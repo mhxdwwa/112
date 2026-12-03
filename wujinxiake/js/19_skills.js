@@ -3957,33 +3957,45 @@ function castArcherSunset(){
   }
 }
 
-/* ===================== 斗战僧（金箍棒 · 棍法） ===================== */
-/* 1 横扫千军 */
+/* ===================== 伏魔僧（禅杖 · 少林棍法） ===================== */
+/* 1 横扫千军 —— v54 重做：三段扫击全部绑定活坐标，并追加强追踪禅杖气弹，
+   敌人走位/跳跃也甩不掉（原来只在原地扫，目标一动就落空） */
 function castMonkeySweep(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 120);
+  const A = skillAtkVal(p), tg = skAim(p, 320);
   skCastPose(p, 0.44, '横 扫 千 军', '#ffb43a', 34);
   for(let i=0;i<3;i++) skAt(i*70, ()=>{
-    const s = skSpot(p, tg, 100, 300);
-    addEffect('axeSwing', s.x, s.y-40, 0.35, {color:'#ffb43a', facing:p.facing, r:120});
+    const s = skSpot(p, tg, 130, 560);
+    const fx = tg.x >= p.x ? 1 : -1;
+    p.facing = fx;
+    addEffect('axeSwing', s.x, s.y-40, 0.35, {color:'#ffb43a', facing:fx, r:130});
+  });
+  /* ★ 智能追踪：三道禅杖气弹取目标实时坐标，飞行中持续修正方向 */
+  for(let i=0;i<3;i++) skAt(110+i*95, ()=>{
+    const s = skSpot(p, tg, 130, 560);
+    heroShot(p, p.x + p.facing*38, p.y-54, s.x, s.y-10, A*10, 'staff',
+      ['#ffb43a','#ffe08a','#fff5d0'], {speed:1050, w:26, hh:28, scale:1.4, life:0.95});
   });
   skAt(200, ()=>{
-    const s = skSpot(p, tg, 110, 340);
-    meleeAoe(p, s.x, s.y, 165, A*32, {kb:220});
-    heroBurst(s.x, s.y, '#ffb43a', '#ffe08a', 130);
+    const s = skSpot(p, tg, 140, 580);
+    meleeAoe(p, s.x, s.y, 175, A*32, {kb:220});
+    heroBurst(s.x, s.y, '#ffb43a', '#ffe08a', 140);
     skShake(8, 0.05, '#ffb43a');
   });
 }
-/* 2 七十二变 */
+/* 2 金钟罩（原七十二变）—— v54：分身改为伏魔僧自己的实心精灵，不再是剑士 */
 function castMonkeyClone(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 200);
   skCastPose(p, 0.6, '金 钟 罩', '#ffcf6a', 40);
-  /* 七十二变：多个分身从四面扑向目标 */
+  /* 六个少林武僧分身从四面扑向目标 */
   for(let i=0;i<6;i++) skAt(i*90, ()=>{
     const s = skSpot(p, tg, 90, 620);
     const side = i%2 ? 1 : -1;
-    addEffect('charClone', s.x + side*(180-i*22), s.y, 0.5, {color:'#ffb43a', facing:-side, scale:0.9});
+    addEffect('charClone', s.x + side*(180-i*22), s.y, 0.5, {
+      spriteKey:'monkey', weaponIdx:13, anim:'skill',
+      color:'#ffb43a', facing:-side, scale:1, alpha:0.95
+    });
     heroShot(p, s.x + side*180, s.y-46, s.x, s.y, A*14, 'staff',
       ['#ffb43a','#ffe08a','#fff5d0'], {speed:1000, w:22, hh:24, scale:1.4});
   });

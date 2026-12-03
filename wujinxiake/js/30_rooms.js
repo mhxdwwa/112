@@ -1113,6 +1113,21 @@ function drawProjectile(pr){
       ctx.quadraticCurveTo(0, -fr*0.5, fr*0.8, fr*0.35);
       ctx.stroke();
       ctx.restore();
+    } else if(sub === 'staff'){
+      /* ★ 伏魔僧禅杖气弹：金色短杖 + 禅环，旋转对准飞行方向（取代兜底绿弹） */
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const sw = pr.w * sc, sl = sw * 1.5;
+      const sg = ctx.createLinearGradient(-sl, 0, sl, 0);
+      sg.addColorStop(0, 'rgba(255,176,58,0)');
+      sg.addColorStop(0.45, col || '#ffb43a');
+      sg.addColorStop(1, core || '#fff5d0');
+      ctx.strokeStyle = sg; ctx.lineWidth = Math.max(3, sw * 0.3); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-sl, 0); ctx.lineTo(sl, 0); ctx.stroke();
+      ctx.strokeStyle = glow || '#ffe08a'; ctx.lineWidth = Math.max(1.5, sw * 0.12);
+      ctx.beginPath(); ctx.arc(sl * 0.82, 0, sw * 0.42, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(-sl * 0.62, 0, sw * 0.28, -0.9, 0.9); ctx.stroke();
+      ctx.restore();
     } else {
       /* 兜底：绿弹 */
       const rr = pr.w * 0.9 * sc;

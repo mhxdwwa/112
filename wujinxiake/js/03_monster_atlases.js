@@ -63,7 +63,8 @@ regMonsterAtlas('abtaotie',  'assets/monsters/bear_atlas.webp',     99.3,  202.2
 regMonsterAtlas('abkunpeng', 'assets/monsters/phoenix_atlas.webp',  101.0, 195.0, 192.6, 142);
 regMonsterAtlas('abtiger', 'assets/monsters/abtiger_atlas.webp', 97.5, 195.2, 192.6, 128, true);
 regMonsterAtlas('assassin', 'assets/monsters/assassin_atlas.webp', 122.0, 221.6, 192.6, 110);
-regMonsterAtlas('bandit', 'assets/monsters/bandit_atlas.webp', 101.8, 201.0, 192.6, 110, true);
+/* ★ v54 朝向修复：bandit 美术原生朝右，原来标 faceLeft:true 会让敌人（facing=-1）反向朝右背离玩家 */
+regMonsterAtlas('bandit', 'assets/monsters/bandit_atlas.webp', 101.8, 201.0, 192.6, 110);
 regMonsterAtlas('bat', 'assets/monsters/bat_atlas.webp', 94.4, 195.2, 192.6, 110);
 regMonsterAtlas('bear', 'assets/monsters/bear_atlas.webp', 99.3, 202.2, 192.6, 110);
 regMonsterAtlas('boss', 'assets/monsters/boss_atlas.webp', 93.5, 191.6, 192.6, 110);

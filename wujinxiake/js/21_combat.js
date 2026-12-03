@@ -658,7 +658,7 @@ function update(dt){
               const prefix = (typeof TIER_NAME_PREFIX !== 'undefined') ? TIER_NAME_PREFIX[t.id] : '';
               if(slot === 'weapon'){
                 const wt = eq.weaponType || 'sword';
-                eq.name = prefix + '·' + ((typeof SIMPLE_WEAPON_NAMES !== 'undefined' && SIMPLE_WEAPON_NAMES[wt]) || '铁剑');
+                eq.name = prefix + '·' + ((typeof SIMPLE_WEAPON_NAMES !== 'undefined' && SIMPLE_WEAPON_NAMES[wt]) || '凡品兵刃');
               } else {
                 eq.name = prefix + '·' + ((typeof SIMPLE_EQUIP_NAMES !== 'undefined' && SIMPLE_EQUIP_NAMES[slot]) || '布衣');
               }
@@ -1364,7 +1364,7 @@ function update(dt){
     }
     
     /* ★ 智能追踪：技能投射物自动追踪最近敌人；远程普攻粒子追着发射瞬间锁定的敌人初始位置飞 */
-    if((pr.lockPos || !pr.noHoming) && pr.life > 0.1 && !pr.isFireOrb){
+    if(!pr.noHoming && (pr.lockPos || pr.life > 0.1) && !pr.isFireOrb){
       const projSrc = pr.owner || (pr.enemy ? { isPlayer:false } : p);
       let targetX = null, targetY = null;
       if(pr.lockPos){
@@ -1412,8 +1412,9 @@ function update(dt){
       }
     }
     /* ★ 技能智能追踪：玩家方技能飞行体每帧微调水平朝向，锁定敌人当前位置
-       —— 只改水平分量，保留原有的抛物线/透视手感；纯视觉体不参与 */
-    if(!pr.enemy && !pr.noHit && pr.dmg > 0 && pr.owner && pr.owner.isPlayer){
+       —— 只改水平分量，保留原有的抛物线/透视手感；纯视觉体不参与
+       ★ v54：noHoming 的远程普攻弹跳过这里，确保严格水平直飞 */
+    if(!pr.noHoming && !pr.enemy && !pr.noHit && pr.dmg > 0 && pr.owner && pr.owner.isPlayer){
       const tg2 = getSkillTarget(pr.owner, true);
       if(tg2 && skAlive(tg2)){
         const dx2 = tg2.x - pr.x;

@@ -50,10 +50,10 @@ function wikiGenItem(slot, tierIdx, lvIdx, k, wtIdx){
       /* 粉/橙/史诗：从 ELITE 名池取专属名 */
       const elite = ELITE_WEAPON_NAMES[wt] || ELITE_WEAPON_NAMES.sword;
       const pool = elite[tier.id] || [];
-      name = pool.length ? pool[k % pool.length] : (SIMPLE_WEAPON_NAMES[wt] || '铁剑');
+      name = pool.length ? pool[k % pool.length] : (SIMPLE_WEAPON_NAMES[wt] || '凡品兵刃');
     } else {
       /* 白/蓝/紫：前缀 + 基础名 */
-      name = TIER_NAME_PREFIX[tier.id] + '·' + (SIMPLE_WEAPON_NAMES[wt] || '铁剑');
+      name = TIER_NAME_PREFIX[tier.id] + '·' + (SIMPLE_WEAPON_NAMES[wt] || '凡品兵刃');
     }
   } else {
     if(ti >= 3){

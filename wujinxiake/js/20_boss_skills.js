@@ -1630,7 +1630,10 @@ function fireBasicProjectile(p, c){
     x:sx, y:sy, h:40, vx, vy,   /* ★ h 只抬视觉高度：法术弹从手臂高度平飞，不贴地 */
     life:1.15, w:cfg.w, hh:cfg.hh,
     dmg:atkVal, pierce:cfg.pierce, hitSet:new Set(),
-    color:cfg.color, glow:cfg.glow, core:cfg.core, rot:0, owner:p, trail:true
+    color:cfg.color, glow:cfg.glow, core:cfg.core, rot:0, owner:p, trail:true,
+    /* ★ v54：远程普攻必须纯水平直射——关掉 21_combat.js 的两处自动追踪块，
+       敌人走位/跳跃都能躲开普攻；技能弹不受影响（技能弹没有 noHoming）。 */
+    noHoming:true
   };
   G.projectiles.push(pr);
   /* ★ 贴脸补伤：敌人紧贴玩家（含侧后贴身）时，发射瞬间即对近身敌人结算一次伤害，
