@@ -276,6 +276,8 @@ function drawFighterSprite(p, scaleMul){
   const bob = mount ? Math.sin((G ? G.t : 0) * 2.2) * 1.6 * sc : 0;
 
   ctx.save();
+  /* ★ 藏形匿影：隐身时角色半透明 */
+  if(p.stealthT > 0) ctx.globalAlpha = 0.30;
   if(ang || bob){
     ctx.translate(p.x, py);
     ctx.rotate(ang);

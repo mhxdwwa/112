@@ -1581,6 +1581,13 @@ function tryUseSkill(p, idx){
   const cdr = Math.min(0.5, (p.cdReducePct || 0) / 100);
   const cdMul = (p.cdReduction || 1) * (1 - cdr);
   p.cds[idx] = sk.cd * cdMul;
+  /* ★ 影刃「藏形匿影」：隐身中释放其它技能立即破隐，且这一招必定暴击 */
+  if(p.stealthT > 0 && !(w.id === 'shadow' && idx === 1)){
+    p.stealthT = 0;
+    p.forceCrit = true;
+    spawnText(p.x, p.y - 150, 110, '破隐一击', '#ff5fa2', 24);
+    addEffect('afterImage', p.x, p.y, 0.3, {color:'#ff5fa2', facing:p.facing || 1});
+  }
   /* ★ PK 伤害预算：一招技能合计只打掉目标一定比例的最大生命，
      保证六招全放完约掉一半血，且不受技能段数影响 */
   if(G && G.isPvp){
@@ -1607,8 +1614,8 @@ function tryPlayerAttack(p){
   playSound(c.sound);
 }
 
-/* ★ 远程普攻：发射法术投射物（炼药师小草 / 符咒师符纸 / 丹道师仙丹）
-   粒子会智能追着「发射瞬间敌人的初始位置」飞过去，碰到即结算伤害 */
+/* ★ 远程普攻：发射法术投射物（炼药师小草 / 符咒师符纸 / 丹道师仙丹 / 琴师音刃 / 玄冰使冰锥）
+   v51 改为纯直射：只朝面朝方向水平直飞，不再智能追踪敌人（PK 平衡，可用走位/跳跃躲避） */
 function fireBasicProjectile(p, c){
   const w = WEAPONS[p.weaponIdx];
   const cfg = BASIC_SHOT[w.id] || BASIC_SHOT.herb;
@@ -1616,43 +1623,14 @@ function fireBasicProjectile(p, c){
   const dir = p.facing || 1;
   /* 枪口贴近身体（远程角色贴脸也要能命中），并对齐敌方躯干高度带 */
   const sx = p.x + dir * 22, sy = p.y - 12;
-  /* ★ 锁定目标初始位置：发射瞬间选取最近敌人（PvP 则选对手），记录其当前位置作为追踪点 */
-  let lockX = p.x + dir * 620, lockY = sy, hasLock = false;
-  if(G.isPvp){
-    const opp = (p === G.player) ? G.player2 : G.player;
-    if(opp && !opp.dead){ lockX = opp.x; lockY = opp.y - 6; hasLock = true; }
-  } else {
-    /* 优先锁定面朝方向最近的敌人（不往背后拐），前方没有才取全局最近 */
-    let best = null, bd = Infinity;
-    for(const e of G.enemies){
-      if(!e.alive) continue;
-      if((e.x - p.x) * dir < -30) continue;  /* 身后超过 30px 的不瞄 */
-      const d = (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y);
-      if(d < bd){ bd = d; best = e; }
-    }
-    if(!best){
-      for(const e of G.enemies){
-        if(!e.alive) continue;
-        const d = (e.x - p.x) * (e.x - p.x) + (e.y - p.y) * (e.y - p.y);
-        if(d < bd){ bd = d; best = e; }
-      }
-    }
-    if(best){ lockX = best.x; lockY = best.y - 6; hasLock = true; }
-  }
-  /* 初始飞行方向：有锁定目标时朝目标飞，否则按朝向直飞 */
-  let vx = dir * cfg.speed, vy = 0;
-  if(hasLock){
-    const ddx = lockX - sx, ddy = lockY - sy;
-    const dd = Math.hypot(ddx, ddy);
-    if(dd > 1){ vx = (ddx / dd) * cfg.speed; vy = (ddy / dd) * cfg.speed; }
-  }
+  /* ★ v51 纯直射：不做任何目标锁定，水平直飞 */
+  const vx = dir * cfg.speed, vy = 0;
   const pr = {
     kind:'spellShot', subKind:w.id,
     x:sx, y:sy, h:40, vx, vy,   /* ★ h 只抬视觉高度：法术弹从手臂高度平飞，不贴地 */
     life:1.15, w:cfg.w, hh:cfg.hh,
     dmg:atkVal, pierce:cfg.pierce, hitSet:new Set(),
-    color:cfg.color, glow:cfg.glow, core:cfg.core, rot:0, owner:p, trail:true,
-    lockPos:hasLock, lockX, lockY, homingStr:7
+    color:cfg.color, glow:cfg.glow, core:cfg.core, rot:0, owner:p, trail:true
   };
   G.projectiles.push(pr);
   /* ★ 贴脸补伤：敌人紧贴玩家（含侧后贴身）时，发射瞬间即对近身敌人结算一次伤害，

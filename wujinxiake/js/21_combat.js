@@ -1547,6 +1547,7 @@ function update(dt){
   if(p.invuln > 0) p.invuln -= dt;
   if(p.hitFlash > 0) p.hitFlash -= dt;
   if(p.hurtT > 0) p.hurtT -= dt;
+  if(p.stealthT > 0) p.stealthT -= dt;
   if(p.comboWindow > 0) p.comboWindow -= dt;
   if(p.attackBuffer > 0) p.attackBuffer -= dt;
 
@@ -1557,6 +1558,7 @@ function update(dt){
     if(p2.invuln > 0) p2.invuln -= dt;
     if(p2.hitFlash > 0) p2.hitFlash -= dt;
     if(p2.hurtT > 0) p2.hurtT -= dt;
+    if(p2.stealthT > 0) p2.stealthT -= dt;
     if(p2.comboWindow > 0) p2.comboWindow -= dt;
     if(p2.attackBuffer > 0) p2.attackBuffer -= dt;
   }

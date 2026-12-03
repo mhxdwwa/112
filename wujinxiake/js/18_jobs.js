@@ -605,6 +605,8 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || target.invuln>0) return;
+  /* ★ 藏形匿影：隐身中的角色无法被攻击到 */
+  if(target.stealthT > 0){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ PK 技能伤害预算：按最大生命百分比结算，超出预算的部分直接截断
      —— 这样无论技能有几段伤害，一招打完的总量都稳定 */
   let budgeted = false;
@@ -615,7 +617,10 @@ function damagePvpPlayer(target,dmg,src,opt){
     dmg = cut;
     budgeted = true;
   }
-  const isCrit = !budgeted && Math.random() < 0.12;
+  /* ★ 影刃破隐：这一击必定暴击 */
+  const forcedP = !!(src && src.forceCrit);
+  if(forcedP) src.forceCrit = false;
+  const isCrit = forcedP || (!budgeted && Math.random() < 0.12);
   const final = isCrit ? Math.round(dmg*1.5) : Math.round(dmg);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
@@ -661,8 +666,11 @@ function damageEnemy(e,dmg,src,opt){
     const eb = (src.elemBonusPct || 0) / 100;
     if(db > 0 || eb > 0) dmg *= (1 + db + eb);
   }
+  /* ★ 影刃「藏形匿影」：破隐之后的第一击必定暴击（只消耗一次） */
+  const forced = !!(src && src.forceCrit);
+  if(forced) src.forceCrit = false;
   const critChance = 0.15 + (src && src.critBonus ? src.critBonus : 0);
-  const isCrit = !blocked && Math.random() < critChance;
+  const isCrit = forced || (!blocked && Math.random() < critChance);
   /* ★ DNF 词条：暴击伤害 */
   const critMul = 1.8 + ((src && src.critDmgPct) || 0) / 100;
   const final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
@@ -788,6 +796,8 @@ function killEnemy(e){
 function damagePlayer(dmg){
   const p = G.player;
   if(p.invuln > 0 || p.dead) return;
+  /* ★ 藏形匿影：隐身中无法被怪物 / BOSS 命中 */
+  if(p.stealthT > 0){ spawnText(p.x, p.y, 150, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 格挡机制：在格挡窗口内受击触发格挡 */
   if(p.parryActive){
     /* 成功格挡！ */

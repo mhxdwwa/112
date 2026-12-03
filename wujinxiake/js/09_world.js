@@ -91,43 +91,43 @@ const WEAPONS = [
     ] },
   { id:'zither', name:'焦尾琴', color:'#b388ff', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'sweep',dmg:0.80,reach:118,windup:0.05,strike:0.05,recover:0.09,kb:110,sound:'swordSwing'},{type:'thrust',dmg:0.85,reach:124,windup:0.06,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'sweep',dmg:0.95,reach:128,windup:0.07,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'chop',dmg:1.15,reach:134,windup:0.09,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:148,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
-    skills:[
-      {name:'裂弦音刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础琴技',desc:'拨弦成刃，一道紫色音刃呼啸而出'},
-      {name:'广陵散',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《晋书》· 嵇康',desc:'一曲广陵散，音符化作利刃萦绕周身，绞杀来敌'},
-      {name:'十面埋伏',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'琵琶古曲 ·《十面埋伏》',desc:'杀声充耳，四面楚歌——音波从四面八方涌向敌阵'},
-      {name:'高山流水',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.3,src:'《列子》· 伯牙子期',desc:'巍巍高山，洋洋流水——琴音化虹，疗伤涤尘又荡退群敌'},
-      {name:'胡笳十八拍',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《胡笳十八拍》· 蔡文姬',desc:'十八拍声声泣血，拍拍催魂——音浪层层叠涌拍碎敌阵'},
-      {name:'大音希声',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《道德经》· 老子',desc:'大音希声，大象无形——一声无声之音，天地俱寂，万敌俱灭'}
+        skills:[
+      {name:'高山流水',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《列子·汤问》· 伯牙子期',desc:'巍巍高山压顶，洋洋流水荡敌——两道琴音先后而至'},
+      {name:'余音绕梁',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《列子·汤问》· 韩娥',desc:'一曲既罢，余音绕梁——音波三叠回荡绞杀四周，终章轰然炸开'},
+      {name:'十面埋伏',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'琵琶古曲《十面埋伏》· 垓下之围',desc:'四面楚歌，杀机四伏——八方伏兵虚影合围，音刃三波齐落'},
+      {name:'阳春白雪',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.3,src:'古曲《阳春白雪》· 师旷',desc:'阳春煦雪涤尘——荡退群敌并回复自身两成半气血'},
+      {name:'胡笳十八拍',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《胡笳十八拍》· 蔡文姬',desc:'十八拍声声泣血——音刃连闪十八拍，音浪六重叠涌拍碎敌阵'},
+      {name:'广陵散',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《晋书》· 嵇康绝响',desc:'临刑索琴，曲终绝响——四道音罡横扫天地俱寂，绝响震慑全场'}
     ] },
   { id:'shadow', name:'双影匕', color:'#ff5fa2', atkMul:1.30, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.85,reach:105,windup:0.04,strike:0.04,recover:0.08,kb:100,sound:'swordSwing'},{type:'sweep',dmg:0.90,reach:110,windup:0.05,strike:0.05,recover:0.09,kb:120,sound:'swordSwing'},{type:'thrust',dmg:1.00,reach:112,windup:0.06,strike:0.05,recover:0.11,kb:140,sound:'swordSwing'},{type:'sweep',dmg:1.25,reach:118,windup:0.08,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.70,reach:130,windup:0.14,strike:0.09,recover:0.26,kb:400,launch:true,sound:'swordSwing'} ],
-    skills:[
-      {name:'影袭',key:'1',cost:12,cd:2.2,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础影技',desc:'化影突进，双匕掠过之处血光乍现'},
-      {name:'影分身',key:'2',cost:22,cd:5.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础影技',desc:'身化三影，三向齐出，虚影皆可伤敌'},
-      {name:'影缚千缠',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'基础影技',desc:'暗影如蔓缠住敌人双腿，动弹不得'},
-      {name:'血影突',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'基础影技 · 血影一脉',desc:'血影附匕，穿敌而过，路径之上寸草不生'},
-      {name:'千影绝杀',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'基础影技 · 千影流',desc:'千道影刃自四面八方同时刺出，无处可逃'},
-      {name:'影遁·无声绝杀',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:19.0,src:'《刺客列传》',desc:'遁入影中，无声无息——再现身时，一击封喉'}
+        skills:[
+      {name:'图穷匕见',key:'1',cost:12,cd:2.2,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《战国策》· 荆轲刺秦',desc:'化影掠至敌后，图穷匕见——双匕交叉一击重创'},
+      {name:'藏形匿影',key:'2',cost:20,cd:14.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《鬼谷子》· 藏形匿影',desc:'隐入暗影，敌人无法伤你分毫——隐身中出招即破隐，破隐一击必定暴击'},
+      {name:'见血封喉',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《刺客列传》· 毒匕一脉',desc:'淬毒双匕封喉定身，血毒三袭攻心'},
+      {name:'以血还血',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'《刺客列传》· 血影一脉',desc:'穿敌而过汲取鲜血——伤敌愈己，血煞余波两段追击'},
+      {name:'鱼肠匕现',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'《刺客列传》· 专诸刺王僚',desc:'鱼肠藏刃自天而降——匕雨三落，一匕穿甲炸裂'},
+      {name:'白虹贯日',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:19.0,src:'《战国策》· 聂政刺韩傀',desc:'聂政之刺韩傀，白虹贯日——遁影十天裂，十字双斩一击贯日'}
     ] },
   { id:'beast', name:'兽魂铃', color:'#35d0ba', atkMul:1.20, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.05,reach:120,windup:0.09,strike:0.07,recover:0.14,kb:170,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:126,windup:0.10,strike:0.07,recover:0.15,kb:190,sound:'bladeSwing'},{type:'chop',dmg:1.20,reach:130,windup:0.11,strike:0.08,recover:0.17,kb:220,sound:'bladeSwing'},{type:'upcut',dmg:1.40,reach:134,windup:0.13,strike:0.09,recover:0.20,kb:280,sound:'bladeSwing'},{type:'slam',dmg:3.00,reach:150,windup:0.18,strike:0.11,recover:0.32,kb:520,launch:true,sound:'bladeSwing'} ],
-    skills:[
-      {name:'灵犬突咬',key:'1',cost:12,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础驭兽术',desc:'摇铃唤出灵犬，扑咬前方敌人'},
-      {name:'蜂群刺针',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础驭兽术',desc:'铃声一荡，蜂群倾巢而出，螫刺成雨'},
-      {name:'白虎啸',key:'3',cost:38,cd:12.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.3,src:'《山海经》· 白虎',desc:'白虎虚影自铃中跃出，一声啸风震碎敌阵'},
-      {name:'玄武镇岳',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《山海经》· 玄武',desc:'玄武镇地，坚如磐岳——震慑四方并回复自身伤势'},
-      {name:'朱雀焚天',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《山海经》· 朱雀',desc:'朱雀展翅，燎原焚天——兽魂之火吞噬一切'},
-      {name:'万兽朝宗',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《山海经》· 百兽之祖',desc:'兽魂铃大响，百兽之魂自四面八方奔涌而来，踏碎敌阵'}
+        skills:[
+      {name:'哮天犬',key:'1',cost:12,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《西游记》· 二郎神',desc:'摇铃唤出哮天犬，兽魂扑咬重创敌人'},
+      {name:'九尾魅火',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《山海经》· 青丘九尾',desc:'九尾狐火萦身绽开——魅焰三荡灼敌，终章火莲盛放'},
+      {name:'白虎啸风',key:'3',cost:38,cd:12.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.3,src:'《山海经》· 白虎',desc:'风从虎啸——啸风横扫震退四方，慑服定身'},
+      {name:'玄武镇岳',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《山海经》· 玄武',desc:'玄武镇地坚如磐岳——震慑四方定身并回复两成气血'},
+      {name:'朱雀焚天',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《山海经》· 朱雀',desc:'朱雀展翅燎原——火径铺地，焚天两波吞噬一切'},
+      {name:'四象归宗',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《礼记》· 四象',desc:'青龙白虎朱雀玄武依次降临各显神通，四象归一踏碎敌阵'}
     ] },
   { id:'frost', name:'冰魄杖', color:'#7fb2ff', atkMul:1.08, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.80,reach:120,windup:0.05,strike:0.04,recover:0.09,kb:110,sound:'swordSwing'},{type:'sweep',dmg:0.85,reach:126,windup:0.06,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'thrust',dmg:0.95,reach:130,windup:0.07,strike:0.05,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.20,reach:136,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:146,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
-    skills:[
-      {name:'冰锥术',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础冰法',desc:'凝气成锥，数枚冰锥破空而出'},
-      {name:'寒冰环',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础冰法',desc:'冰环自脚下扩散，冻结所过之处的敌人'},
-      {name:'霜冻新星',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'基础冰法',desc:'极寒新星炸裂，霜气吞没整片战场'},
-      {name:'冰封千里',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《庄子》· 北冥玄冰',desc:'杖指之处，冰封千里——大地尽成寒狱'},
-      {name:'冰龙卷',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'基础冰法 · 龙卷一脉',desc:'冰龙自杖尖盘旋而出，卷起漫天冰屑撕碎敌阵'},
-      {name:'寂灭冰狱',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《淮南子》· 九幽寒狱',desc:'九幽寒狱降临，万籁俱灭——冰狱之内再无生机'}
+        skills:[
+      {name:'北冥玄冰',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《庄子·逍遥游》· 北冥',desc:'北冥寒气凝锥，三度破空而出'},
+      {name:'冰魄银针',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《神雕侠侣》· 李莫愁',desc:'杖尖迸出银针如雨，三轮攒射寒毒入骨'},
+      {name:'雪拥蓝关',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《左迁至蓝关》· 韩愈',desc:'雪拥蓝关马不前——冰浪吞敌，冻敌于原地'},
+      {name:'千里冰封',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《沁园春·雪》',desc:'千里冰封——三重冰环层层冻土封敌'},
+      {name:'万里雪飘',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《沁园春·雪》',desc:'万里雪飘——雪龙盘旋推进，风雪三压终章炸裂'},
+      {name:'广寒降世',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《淮南子》· 嫦娥奔月',desc:'广寒宫自九天而降——寒狱三震，万籁俱灭再无生机'}
     ] }
 ];
 
