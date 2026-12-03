@@ -2953,6 +2953,9 @@ function castZitherMountWater(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 240);
   skCastPose(p, 0.7, '高 山 流 水', '#b388ff', 40);
+  /* ★ v56 职业签名阵：zither · note */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'note', r:170, h:52,
+    color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.25});
   skCastAura(p, 0.7, '#b388ff', 5);
   ripple(p.x, p.y, 0.6, {r:120, rings:2, gap:0.14, color:'#b388ff', h:60});
   /* 高山：一道沉厚音波压顶 */
@@ -3018,6 +3021,9 @@ function castZitherAmbush(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 260);
   skCastPose(p, 1.2, '十 面 埋 伏', '#b388ff', 40);
+  /* ★ v56 职业签名阵：zither · note */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'note', r:170, h:52,
+    color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.25});
   skCastAura(p, 1.2, '#b388ff', 5);
   skAt(260, ()=>{
     const s = skSpot(p, tg, 160, 780);
@@ -3120,6 +3126,9 @@ function castZitherGuangling(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 260);
   skCastPose(p, 1.3, '广 陵 散', '#e6d9ff', 44);
+  /* ★ v56 职业签名阵：zither · note */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'note', r:170, h:52,
+    color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.25});
   skCastAura(p, 1.3, '#e6d9ff', 6);
   addEffect('skyGlow', p.x, p.y - 300, 1.6, {color:'#b388ff'});
   ripple(p.x, p.y, 1.4, {r:220, rings:3, gap:0.12, color:'#b388ff', h:66});
@@ -3170,6 +3179,9 @@ function castShadowDaggerReveal(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 200);
   skCastPose(p, 0.45, '图 穷 匕 见', '#ff5fa2', 36);
+  /* ★ v56 职业签名阵：shadow · dagger */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'dagger', r:170, h:52,
+    color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.25});
   const sx = p.x;
   shadowAfter(p, p.x, p.y, 4);
   skAt(110, ()=>{
@@ -3210,6 +3222,9 @@ function castShadowSealThroat(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 240);
   skCastPose(p, 0.8, '见 血 封 喉', '#ff5fa2', 36);
+  /* ★ v56 职业签名阵：shadow · dagger */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'dagger', r:170, h:52,
+    color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.25});
   skCastAura(p, 0.8, '#ff5fa2', 4);
   skAt(250, ()=>{
     const s = skStrike(p, tg, 135, 660, '#ff5fa2');
@@ -3308,6 +3323,9 @@ function castShadowWhiteRainbow(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 250);
   skCastPose(p, 1.0, '白 虹 贯 日', '#ffe2ef', 44);
+  /* ★ v56 职业签名阵：shadow · dagger */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'dagger', r:170, h:52,
+    color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.25});
   /* 遁影：短暂无敌 + 暗影收束 */
   p.invuln = Math.max(p.invuln || 0, 0.6);
   for(let i = 0; i < 8; i++){
@@ -3367,6 +3385,9 @@ function castBeastXiaotian(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 220);
   skCastPose(p, 0.5, '哮 天 犬', '#35d0ba', 36);
+  /* ★ v56 职业签名阵：beast · paw */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'paw', r:170, h:52,
+    color:'#35d0ba', color2:'#ffd166', color3:'#d8fff4', spin:1.25});
   skCastAura(p, 0.5, '#35d0ba', 4);
   addEffect('hitRing', p.x, p.y - 60, 0.3, {color:'#ffd166', r:44});
   skAt(160, ()=>{
@@ -3432,6 +3453,9 @@ function castBeastTigerRoar(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 260);
   skCastPose(p, 0.85, '白 虎 啸 风', '#e8f4ff', 40);
+  /* ★ v56 职业签名阵：beast · paw */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'paw', r:170, h:52,
+    color:'#35d0ba', color2:'#ffd166', color3:'#d8fff4', spin:1.25});
   skCastAura(p, 0.85, '#e8f4ff', 5);
   skAt(200, ()=>{
     const s = skSpot(p, tg, 150, 700);
@@ -3540,6 +3564,9 @@ function castBeastFourSymbols(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 260);
   skCastPose(p, 1.5, '四 象 归 宗', '#35d0ba', 44);
+  /* ★ v56 职业签名阵：beast · paw */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'paw', r:170, h:52,
+    color:'#35d0ba', color2:'#ffd166', color3:'#d8fff4', spin:1.25});
   skCastAura(p, 1.5, '#35d0ba', 6);
   addEffect('runeCircle', p.x, p.y, 1.6, {color:'#35d0ba', color2:'#bff2e8', r:180, n:7, speed:3.8});
   addEffect('skyGlow', p.x, p.y - 300, 1.4, {color:'#35d0ba'});
@@ -3599,6 +3626,9 @@ function castFrostBeiming(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 240);
   skCastPose(p, 0.55, '北 冥 玄 冰', '#7fb2ff', 36);
+  /* ★ v56 职业签名阵：frost · ice */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'ice', r:170, h:52,
+    color:'#7fb2ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.25});
   skCastAura(p, 0.55, '#7fb2ff', 4);
   for(let w = 0; w < 3; w++){
     const last = (w === 2);
@@ -3653,6 +3683,9 @@ function castFrostBlueGate(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 260);
   skCastPose(p, 0.9, '雪 拥 蓝 关', '#bfe0ff', 40);
+  /* ★ v56 职业签名阵：frost · ice */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'ice', r:170, h:52,
+    color:'#7fb2ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.25});
   skCastAura(p, 0.9, '#7fb2ff', 5);
   skAt(430, ()=>{
     const s = skSpot(p, tg, 160, 700);
@@ -3745,6 +3778,9 @@ function castFrostGuanghan(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 260);
   skCastPose(p, 1.2, '广 寒 降 世', '#eaf6ff', 44);
+  /* ★ v56 职业签名阵：frost · ice */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'ice', r:170, h:52,
+    color:'#7fb2ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.25});
   skCastAura(p, 1.2, '#eaf6ff', 6);
   addEffect('skyGlow', p.x, p.y - 300, 1.6, {color:'#bfe0ff'});
   addEffect('runeCircle', p.x, p.y, 1.5, {color:'#7fb2ff', color2:'#eaf6ff', r:210, n:8, speed:3.2});
@@ -3851,6 +3887,9 @@ function castArcherAim(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 300);
   skCastPose(p, 0.4, '百 步 穿 杨', '#ffcf5a', 34);
+  /* ★ v56 职业签名阵：archer · sun */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:170, h:52,
+    color:'#ffb43a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.25});
   skCastAura(p, 0.4, '#ffcf5a', 3);
   skAt(180, ()=>{
     heroShot(p, p.x + p.facing*40, p.y-58, tg.x, tg.y, A*30, 'arrow',
@@ -3876,6 +3915,9 @@ function castArcherSun(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 360);
   skCastPose(p, 0.72, '后 羿 射 日', '#ffb03a', 44);
+  /* ★ v56 职业签名阵：archer · sun */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:170, h:52,
+    color:'#ffb43a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.25});
   skCastAura(p, 0.7, '#ffcf5a', 4);
   /* 九日凌空 */
   for(let i=0;i<5;i++){
@@ -3940,6 +3982,9 @@ function castArcherSunset(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   skCastPose(p, 1.0, '落 日 神 弓', '#ff8a3a', 54);
+  /* ★ v56 职业签名阵：archer · sun */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:170, h:52,
+    color:'#ffb43a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.25});
   for(let i=0;i<6;i++) skAt(i*80, ()=>{
     const s = skSpot(p, tg, 120, 860);
     addEffect('skyCrack', s.x + rand(-100,100), 110, 1.1, {width:260, color:'#ff8a3a'});
@@ -3971,6 +4016,9 @@ function castMonkeySweep(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 320);
   skCastPose(p, 0.44, '横 扫 千 军', '#ffb43a', 34);
+  /* ★ v56 职业签名阵：monkey · bell */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'bell', r:170, h:52,
+    color:'#ffcf6a', color2:'#ff8a2a', color3:'#fff5d0', spin:1.25});
   for(let i=0;i<3;i++) skAt(i*70, ()=>{
     const s = skSpot(p, tg, 130, 560);
     const fx = tg.x >= p.x ? 1 : -1;
@@ -4021,6 +4069,9 @@ function castMonkeyEyes(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 340);
   skCastPose(p, 0.62, '狮 子 吼', '#ffcf6a', 42);
+  /* ★ v56 职业签名阵：monkey · bell */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'bell', r:170, h:52,
+    color:'#ffcf6a', color2:'#ff8a2a', color3:'#fff5d0', spin:1.25});
   addEffect('skyGlow', p.x, p.y-90, 0.6, {color:'#ff7a2a'});
   /* 金光三射，追踪 */
   for(let i=0;i<3;i++) skAt(300+i*470, ()=>{
@@ -4076,6 +4127,9 @@ function castMonkeyBuddha(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 440);
   skCastPose(p, 1.0, '金 刚 伏 魔', '#ffd166', 56);
+  /* ★ v56 职业签名阵：monkey · bell */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'bell', r:170, h:52,
+    color:'#ffcf6a', color2:'#ff8a2a', color3:'#fff5d0', spin:1.25});
   for(let i=0;i<6;i++) skAt(i*90, ()=>{
     const s = skSpot(p, tg, 120, 860);
     addEffect('skyGlow', s.x, 130, 0.8, {color:'#ffd166'});
@@ -4100,6 +4154,9 @@ function castStratPouch(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 300);
   skCastPose(p, 0.42, '锦 囊 妙 计', '#8fd0ff', 34);
+  /* ★ v56 职业签名阵：strategist · array */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'array', r:170, h:52,
+    color:'#8fd0ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.25});
   skAt(180, ()=>{
     heroShot(p, p.x+p.facing*36, p.y-56, tg.x, tg.y, A*29, 'talisman',
       ['#8fd0ff','#cfe8ff','#eaf6ff'], {speed:950, w:22, hh:26, scale:1.3});
@@ -4126,6 +4183,9 @@ function castStratFire(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 360);
   skCastPose(p, 0.7, '火 烧 赤 壁', '#ff7a3a', 44);
+  /* ★ v56 职业签名阵：strategist · array */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'array', r:170, h:52,
+    color:'#8fd0ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.25});
   for(let i=0;i<6;i++) skAt(i*85, ()=>{
     const s = skSpot(p, tg, 100, 740);
     addEffect('groundFire', s.x + rand(-140,140), s.y, 0.6, {color:'#ff7a3a'});
@@ -4188,6 +4248,9 @@ function castStratStarfall(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   skCastPose(p, 1.0, '星 落 五 丈 原', '#6ea8ff', 54);
+  /* ★ v56 职业签名阵：strategist · array */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'array', r:170, h:52,
+    color:'#8fd0ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.25});
   for(let i=0;i<7;i++) skAt(i*80, ()=>{
     const s = skSpot(p, tg, 120, 840);
     addEffect('skyCrack', s.x + rand(-140,140), 110, 0.9, {width:200, color:'#8fd0ff'});
@@ -4216,6 +4279,9 @@ function castPainterBloom(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 300);
   skCastPose(p, 0.44, '妙 笔 生 花', '#ff7a8a', 34);
+  /* ★ v56 职业签名阵：painter · scroll */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'scroll', r:170, h:52,
+    color:'#ff7a8a', color2:'#20242e', color3:'#ffe8ea', spin:1.25});
   skCastAura(p, 0.44, '#ff7a8a', 3);
   skAt(190, ()=>{
     heroShot(p, p.x+p.facing*36, p.y-56, tg.x, tg.y, A*30, 'ink',
@@ -4263,6 +4329,9 @@ function castPainterPrison(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.64, '画 地 为 牢', '#ff7a8a', 44);
+  /* ★ v56 职业签名阵：painter · scroll */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'scroll', r:170, h:52,
+    color:'#ff7a8a', color2:'#20242e', color3:'#ffe8ea', spin:1.25});
   skAt(240, ()=>{
     const s = skSpot(p, tg, 110, 780);
     for(let k=0;k<10;k++){
@@ -4307,6 +4376,9 @@ function castPainterWu(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   skCastPose(p, 1.0, '吴 带 当 风', '#ff5a6e', 56);
+  /* ★ v56 职业签名阵：painter · scroll */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'scroll', r:170, h:52,
+    color:'#ff7a8a', color2:'#20242e', color3:'#ffe8ea', spin:1.25});
   for(let i=0;i<7;i++) skAt(i*85, ()=>{
     const s = skSpot(p, tg, 120, 840);
     addEffect('spiritAvatar', s.x + rand(-160,160), s.y-50, 0.55, {color:'#ffc0c8', kind:'phoenix', scale:1.2});
@@ -4335,6 +4407,9 @@ function castPoetWine(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 120);
   skCastPose(p, 0.44, '将 进 酒', '#8ff0c8', 34);
+  /* ★ v56 职业签名阵：poet · fan */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'fan', r:170, h:52,
+    color:'#8ff0c8', color2:'#6fe0b0', color3:'#ffffff', spin:1.25});
   for(let i=0;i<3;i++) skAt(i*70, ()=>{
     const s = skSpot(p, tg, 100, 300);
     addEffect('slashArc', s.x, s.y-40, 0.35, {color:'#8ff0c8', facing:p.facing, r:120});
@@ -4385,6 +4460,9 @@ function castPoetTenSteps(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.58, '十 步 杀 一 人', '#8ff0c8', 46);
+  /* ★ v56 职业签名阵：poet · fan */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'fan', r:170, h:52,
+    color:'#8ff0c8', color2:'#6fe0b0', color3:'#ffffff', spin:1.25});
   /* 瞬影连斩：一路残影冲向目标 */
   for(let i=0;i<5;i++) skAt(i*110, ()=>{
     const s = skSpot(p, tg, 100, 780);
@@ -4422,6 +4500,9 @@ function castPoetImmortal(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   skCastPose(p, 1.0, '谪 仙 下 凡', '#d0ffe8', 56);
+  /* ★ v56 职业签名阵：poet · fan */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'fan', r:170, h:52,
+    color:'#8ff0c8', color2:'#6fe0b0', color3:'#ffffff', spin:1.25});
   for(let i=0;i<6;i++) skAt(i*85, ()=>{
     const s = skSpot(p, tg, 120, 840);
     addEffect('skyCrack', s.x + rand(-140,140), 110, 0.9, {width:220, color:'#8ff0c8'});
@@ -4450,6 +4531,9 @@ function castSerpentFlood(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 320);
   skCastPose(p, 0.46, '水 漫 金 山', '#8fe8ff', 36);
+  /* ★ v56 职业签名阵：serpent · umbrella */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'umbrella', r:170, h:52,
+    color:'#8fe8ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.25});
   skCastAura(p, 0.45, '#8fe8ff', 3);
   for(let i=0;i<4;i++) skAt(i*80, ()=>{
     const s = skSpot(p, tg, 100, 680);
@@ -4486,6 +4570,9 @@ function castSerpentFang(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 360);
   skCastPose(p, 0.62, '白 蛇 吐 信', '#8fe8ff', 44);
+  /* ★ v56 职业签名阵：serpent · umbrella */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'umbrella', r:170, h:52,
+    color:'#8fe8ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.25});
   for(let i=0;i<4;i++) skAt(i*85, ()=>{
     const s = skSpot(p, tg, 100, 740);
     addEffect('spiritAvatar', s.x + rand(-100,100), s.y-40, 0.5, {color:'#c8f4ff', kind:'snake', scale:1.2});
@@ -4545,6 +4632,9 @@ function castSerpentBridge(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   skCastPose(p, 1.0, '情 深 断 桥', '#4ac8ff', 56);
+  /* ★ v56 职业签名阵：serpent · umbrella */
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'umbrella', r:170, h:52,
+    color:'#8fe8ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.25});
   for(let i=0;i<7;i++) skAt(i*82, ()=>{
     const s = skSpot(p, tg, 120, 840);
     addEffect('skyCrack', s.x + rand(-150,150), 110, 0.8, {width:220, color:'#8fe8ff'});

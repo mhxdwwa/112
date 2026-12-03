@@ -604,6 +604,21 @@ const FX_DECOR = { hitRing:1, slashArc:1, emberBurst:1, shockWave:1, groundCrack
 function addEffect(type,x,y,dur,extra){
   const PFX = window.PFX || (window.PFX = { cap:560, scale:1, slow:0, shadow:1 });
   const maxFx = (PFX.fxMax !== undefined) ? PFX.fxMax : (PFX.slow ? 36 : 78);
+  /* ★ v56：所有「角色分身/残影/法相」自动绑定当前施法职业的精灵。
+     原来只有 charClone/afterImage 的旧 8 职索引，新职业一律回落到 sword，
+     于是琴师、诗剑仙放技能会冒出剑客分身。 */
+  if(type === 'afterImage' || type === 'charClone' || type === 'asuraAvatar'){
+    const src = (typeof currentSkillCaster !== 'undefined' && currentSkillCaster)
+      ? currentSkillCaster
+      : ((extra && extra.owner && extra.owner.isPlayer) ? extra.owner
+        : ((G && G.lastSkillCaster) || (G && G.player)));
+    const w = src && WEAPONS && WEAPONS[src.weaponIdx];
+    if(w){
+      extra = Object.assign({}, extra || {});
+      if(extra.spriteKey === undefined) extra.spriteKey = w.id;
+      if(extra.weaponIdx === undefined) extra.weaponIdx = src.weaponIdx;
+    }
+  }
   if(G.effects.length >= maxFx){
     if(FX_DECOR[type]) return;              /* 装饰类：直接不生成 */
     G.effects.shift();                      /* 关键类：挤掉最老的特效 */

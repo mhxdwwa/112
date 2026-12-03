@@ -1638,6 +1638,7 @@ function tryUseSkill(p, idx){
   }
   currentSkillCaster = p;
   currentSkillIdx = idx;
+  G.lastSkillCaster = p;   /* ★ v56：延迟回调里的分身/残影仍要知道本体职业 */
   const skillFn = SKILL_FUNCS[w.id][idx];
   skillFn();
   currentSkillCaster = null;

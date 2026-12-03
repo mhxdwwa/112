@@ -2670,7 +2670,7 @@ function drawEffects(dt){
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = clamp(aiK * (ef.alpha || 0.5), 0, 1);
       /* ★ 残影按职业取图集（补上斧/符/丹，斧系瞬影才有本体拖影） */
-      const AI_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron'];
+      const AI_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost','archer','monkey','strategist','painter','poet','serpent'];
       const aiAt = CHAR_ATLASES[ef.spriteKey || AI_KEYS[ef.weaponIdx || 0]];
       let drew = false;
       if(aiAt && aiAt.ready && aiAt.img && aiAt.img.naturalWidth){
@@ -2820,6 +2820,131 @@ function drawEffects(dt){
         ctx.restore();
         ctx.globalCompositeOperation = 'source-over';
       }
+    }
+    else if(ef.type === 'skillSigil'){
+      /* ★ v56 职业签名阵：一个技能一个几何符号，解决「全是光球光爆」的问题。
+         三层结构：旋转虚线环（背景）→ 职业符号（核心）→ 流动星点（前景）；
+         主色70% / 辅色20% / 点缀10%，颜色对比避免使用相邻色。 */
+      const ak = clamp(ef.t/ef.dur, 0, 1);
+      const alpha = ak<0.12 ? ak/0.12 : (ak>0.72 ? (1-ak)/0.28 : 1);
+      const R = (ef.r||150)*sc*(0.72 + 0.28*Math.sin(Math.min(1,ak*2.2)*Math.PI/2));
+      const c1=ef.color||'#ffffff', c2=ef.color2||c1, c3=ef.color3||'#ffffff';
+      const spin = ef.spin||1.1;
+      ctx.save();
+      ctx.translate(ef.x, ef.y - (ef.h||46)*sc);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = clamp(alpha,0,1)*0.88;
+      /* 背景层：双层反向旋转环 + 刻度 */
+      ctx.save(); ctx.rotate(ak*spin);
+      ctx.strokeStyle=c1; ctx.lineWidth=Math.max(1.5,R*0.018);
+      ctx.setLineDash([R*0.11,R*0.07]); ctx.beginPath(); ctx.arc(0,0,R*0.82,0,TAU); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+      ctx.save(); ctx.rotate(-ak*spin*0.6);
+      ctx.strokeStyle=c2; ctx.lineWidth=Math.max(1,R*0.012);
+      for(let i=0;i<8;i++){
+        const a=i*TAU/8;
+        ctx.beginPath(); ctx.moveTo(Math.cos(a)*R*0.90,Math.sin(a)*R*0.90);
+        ctx.lineTo(Math.cos(a)*R*1.04,Math.sin(a)*R*1.04); ctx.stroke();
+      }
+      ctx.restore();
+      /* 核心层：职业专属几何符号 */
+      ctx.save(); ctx.scale(R/100, R/100);
+      ctx.lineWidth=3.2; ctx.lineCap='round'; ctx.lineJoin='round';
+      const kind=ef.kind||'note';
+      if(kind==='note'){
+        /* 琴师：三枚跳跃音符 + 五线谱 */
+        ctx.strokeStyle=c2; ctx.fillStyle=c3;
+        for(let i=-1;i<=1;i++){ ctx.save(); ctx.translate(i*38,-i*12);
+          ctx.beginPath(); ctx.ellipse(-11,26,13,9,-0.4,0,TAU); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(2,24); ctx.lineTo(2,-36); ctx.quadraticCurveTo(28,-24,22,-4); ctx.stroke(); ctx.restore(); }
+        ctx.strokeStyle=c1; ctx.globalAlpha*=0.55;
+        for(let j=0;j<4;j++){ ctx.beginPath(); ctx.moveTo(-68,52+j*7); ctx.lineTo(68,52+j*7); ctx.stroke(); }
+      } else if(kind==='dagger'){
+        /* 影刃：交叉双匕 + 血滴 */
+        for(let s=-1;s<=1;s+=2){ ctx.save(); ctx.rotate(s*0.72);
+          ctx.fillStyle=c2; ctx.beginPath(); ctx.moveTo(0,-72); ctx.lineTo(10,-12); ctx.lineTo(0,34); ctx.lineTo(-10,-12); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle=c1; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-18,18); ctx.lineTo(18,18); ctx.stroke(); ctx.restore(); }
+        ctx.fillStyle=c3; ctx.beginPath(); ctx.ellipse(0,58,11,15,0,0,TAU); ctx.fill();
+      } else if(kind==='paw'){
+        /* 驭兽师：三道爪痕 + 兽瞳 */
+        ctx.strokeStyle=c2; ctx.lineWidth=9;
+        for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(-62,10+i*26);
+          ctx.quadraticCurveTo(0,26+i*16,64,4+i*22); ctx.stroke(); }
+        ctx.strokeStyle=c3; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(0,-24,30,20,0,0,TAU); ctx.stroke();
+        ctx.fillStyle=c1; ctx.beginPath(); ctx.ellipse(0,-24,8,12,0,0,TAU); ctx.fill();
+      } else if(kind==='ice'){
+        /* 玄冰使：六角冰晶 + 六向棱线 */
+        ctx.strokeStyle=c2; ctx.lineWidth=5; ctx.beginPath();
+        for(let i=0;i<6;i++){ const a=i*TAU/6; const x=Math.cos(a)*70,y=Math.sin(a)*70;
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.closePath(); ctx.stroke();
+        ctx.strokeStyle=c3; ctx.lineWidth=3;
+        for(let i=0;i<6;i++){ const a=i*TAU/6;
+          ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*70,Math.sin(a)*70); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(Math.cos(a)*42,Math.sin(a)*42);
+          ctx.lineTo(Math.cos(a+0.5)*54,Math.sin(a+0.5)*54);
+          ctx.moveTo(Math.cos(a)*42,Math.sin(a)*42);
+          ctx.lineTo(Math.cos(a-0.5)*54,Math.sin(a-0.5)*54); ctx.stroke(); }
+      } else if(kind==='sun'){
+        /* 神弓手：烈日轮 + 十二道光芒 */
+        ctx.fillStyle=c2; ctx.beginPath(); ctx.arc(0,0,38,0,TAU); ctx.fill();
+        ctx.strokeStyle=c3; ctx.lineWidth=5;
+        for(let i=0;i<12;i++){ const a=i*TAU/12;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a)*50,Math.sin(a)*50);
+          ctx.lineTo(Math.cos(a)*82,Math.sin(a)*82); ctx.stroke(); }
+        ctx.strokeStyle=c1; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(0,0,58,0,TAU); ctx.stroke();
+      } else if(kind==='bell'){
+        /* 伏魔僧：金钟罩 + 钟锤 */
+        ctx.strokeStyle=c2; ctx.lineWidth=6;
+        ctx.beginPath(); ctx.moveTo(-46,44); ctx.quadraticCurveTo(-40,-48,0,-58);
+        ctx.quadraticCurveTo(40,-48,46,44); ctx.closePath(); ctx.stroke();
+        ctx.strokeStyle=c3; ctx.lineWidth=4; ctx.beginPath(); ctx.ellipse(0,46,58,15,0,0,TAU); ctx.stroke();
+        ctx.fillStyle=c1; ctx.beginPath(); ctx.arc(0,62,10,0,TAU); ctx.fill();
+      } else if(kind==='array'){
+        /* 卧龙：八阵图 + 四角军旗 */
+        ctx.strokeStyle=c2; ctx.lineWidth=5; ctx.beginPath();
+        for(let i=0;i<8;i++){ const a=i*TAU/8; const x=Math.cos(a)*74,y=Math.sin(a)*74;
+          if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.closePath(); ctx.stroke();
+        ctx.strokeStyle=c3; ctx.lineWidth=3;
+        for(let i=0;i<4;i++){ const a=i*TAU/4+Math.PI/4;
+          const x=Math.cos(a)*74,y=Math.sin(a)*74;
+          ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-46); ctx.stroke();
+          ctx.fillStyle=c1; ctx.beginPath(); ctx.moveTo(x,y-46); ctx.lineTo(x+24,y-38); ctx.lineTo(x,y-30); ctx.closePath(); ctx.fill(); }
+      } else if(kind==='scroll'){
+        /* 丹青客：展开的画卷 + 朱印 */
+        ctx.strokeStyle=c2; ctx.lineWidth=6;
+        ctx.beginPath(); ctx.moveTo(-72,-54); ctx.lineTo(-72,54); ctx.moveTo(72,-54); ctx.lineTo(72,54); ctx.stroke();
+        ctx.fillStyle=c3; ctx.globalAlpha*=0.55; ctx.fillRect(-72,-48,144,96); ctx.globalAlpha/=0.55;
+        ctx.strokeStyle=c1; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.moveTo(-52,-18); ctx.bezierCurveTo(-16,-44,18,6,52,-20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-52,18); ctx.bezierCurveTo(-12,-6,20,40,52,12); ctx.stroke();
+        ctx.fillStyle=c2; ctx.fillRect(36,26,20,20);
+      } else if(kind==='fan'){
+        /* 诗剑仙：折扇扇面 + 扇骨 */
+        ctx.strokeStyle=c2; ctx.lineWidth=5;
+        ctx.beginPath(); ctx.arc(0,46,78,Math.PI*1.12,Math.PI*1.88); ctx.stroke();
+        ctx.strokeStyle=c3; ctx.lineWidth=3;
+        for(let i=0;i<=6;i++){ const a=Math.PI*1.12+i*(Math.PI*0.76/6);
+          ctx.beginPath(); ctx.moveTo(0,46); ctx.lineTo(Math.cos(a)*78,46+Math.sin(a)*78); ctx.stroke(); }
+        ctx.fillStyle=c1; ctx.beginPath(); ctx.arc(0,46,8,0,TAU); ctx.fill();
+      } else if(kind==='umbrella'){
+        /* 水灵仙：油纸伞伞盖 + 雨滴 */
+        ctx.strokeStyle=c2; ctx.lineWidth=6;
+        ctx.beginPath(); ctx.arc(0,44,78,Math.PI,TAU); ctx.stroke();
+        ctx.strokeStyle=c3; ctx.lineWidth=3;
+        for(let i=0;i<=6;i++){ const a=Math.PI+i*Math.PI/6;
+          ctx.beginPath(); ctx.moveTo(0,44); ctx.lineTo(Math.cos(a)*78,44+Math.sin(a)*78); ctx.stroke(); }
+        ctx.fillStyle=c1;
+        for(let i=0;i<5;i++){ const x=-60+i*30; ctx.beginPath(); ctx.ellipse(x,74+i%2*12,4,9,0,0,TAU); ctx.fill(); }
+      }
+      ctx.restore();
+      /* 前景层：三颗高速环绕星点 */
+      ctx.fillStyle=c3;
+      for(let i=0;i<3;i++){
+        const a=ak*4+i*TAU/3;
+        ctx.globalAlpha=clamp(alpha,0,1)*0.85;
+        ctx.beginPath(); ctx.arc(Math.cos(a)*R*0.55, Math.sin(a)*R*0.55, 3.6*sc, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
     }
     else if(ef.type === 'inkStroke'){
       /* ★ 丹青客水墨笔痕：一道带飞白的弧形墨迹 */
@@ -2976,7 +3101,7 @@ function drawEffects(dt){
       ctx.drawImage(_sprGlow(ef.color || '#bcd9ff'), ef.x - cgr, ef.y - cgr * 0.26, cgr * 2, cgr * 0.52);
 
       /* 角色本体：实心精灵，动作随施法推进（起势 → 举剑 → 挥出） */
-      const CK_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron'];
+      const CK_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost','archer','monkey','strategist','painter','poet','serpent'];
       let cat2 = CHAR_ATLASES[ef.spriteKey || CK_KEYS[ef.weaponIdx || 0]];
       /* 图集还没下载完时退回 256px 预览图，别让分身当场消失 */
       if(typeof charAtlasDrawable === 'function') cat2 = charAtlasDrawable(cat2) || cat2;
