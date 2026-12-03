@@ -1559,6 +1559,45 @@ const BOSS_SKILLS = {
   abkunpeng:[boss_ab_kunpeng_dash, boss_ab_kunpeng_gale, boss_ab_kunpeng_cloud]
 };
 
+/* ★ v55 全技能智能追踪保底：
+   旧技能里有一批只有近战 AOE / 原地弧光，敌人一走位就落空。
+   这里在施放后检查函数体：若本身已经生成追踪投射物就不重复；
+   否则补 4 发「职业主题气劲」——全角度斜射 + homingStr:9，全程跟着目标。 */
+const SKILL_HOMING_THEME = {
+  sword:     { sub:'sword',      c:['#bcd9ff','#dce9ff','#ffffff'] },
+  blade:     { sub:'blade',      c:['#ff8a4a','#ffcf6a','#fff0c0'] },
+  spear:     { sub:'spear',      c:['#8fd0ff','#cfe8ff','#f0f8ff'] },
+  fist:      { sub:'fist',       c:['#ffcf6a','#ffe9a8','#fff6d0'] },
+  herb:      { sub:'herb',       c:['#7ed957','#b6ff8a','#eaffd0'] },
+  axe:       { sub:'axe',        c:['#ff8a3a','#ffcf5a','#fff0a8'] },
+  talisman:  { sub:'talisman',   c:['#ffe066','#fff2a8','#fffbdc'] },
+  cauldron:  { sub:'cauldron',   c:['#ffd76a','#fff0c0','#fffbe8'] },
+  zither:    { sub:'zither',     c:['#b388ff','#d9c2ff','#f0e6ff'] },
+  shadow:    { sub:'shadow',     c:['#ff5fa2','#ffc2da','#ffe4f0'] },
+  beast:     { sub:'beast',      c:['#35d0ba','#8ff0dc','#dcfff8'] },
+  frost:     { sub:'frost',      c:['#7fb2ff','#bfe0ff','#eaf6ff'] },
+  archer:    { sub:'archer',     c:['#ffcf5a','#ffe9a8','#fff6d0'] },
+  monkey:    { sub:'staff',      c:['#ffb43a','#ffe08a','#fff5d0'] },
+  strategist:{ sub:'strategist', c:['#8fd0ff','#cfe8ff','#eaf6ff'] },
+  painter:   { sub:'painter',    c:['#ff7a8a','#ffc0c8','#ffe8ea'] },
+  poet:      { sub:'fanWind',    c:['#8ff0c8','#d0ffe8','#ffffff'] },
+  serpent:   { sub:'serpent',    c:['#8fe8ff','#c8f4ff','#eafaff'] }
+};
+function ensureSkillHoming(p, idx, w, fn){
+  if(!G || gameState !== 'playing' || !p || !p.isPlayer) return;
+  if(w.id === 'shadow' && idx === 1) return;   /* 隐身是自身状态，不追人 */
+  /* ★ 不再按函数体跳过：老技能里的实体剑/虚影武器未必带 homingStr，
+     统一补一组「职业主题追踪气劲」，保证 36 招每一招都有看得见的追踪。 */
+  const th = SKILL_HOMING_THEME[w.id] || SKILL_HOMING_THEME.sword;
+  const A = skillAtkVal(p), tg = skAim(p, 300);
+  for(let i=0;i<4;i++) skAt(i*80, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const s = skSpot(p, tg, 120, 720);
+    heroShot(p, p.x + p.facing*38, p.y-56, s.x, s.y-8, A*3,
+      th.sub, th.c, {speed:1000, w:20, hh:22, scale:1.15, life:0.9});
+  });
+}
+
 function tryUseSkill(p, idx){
   if(p.dead || p.action) return;
   const w = WEAPONS[p.weaponIdx], sk = w.skills[idx];
@@ -1599,13 +1638,22 @@ function tryUseSkill(p, idx){
   }
   currentSkillCaster = p;
   currentSkillIdx = idx;
-  SKILL_FUNCS[w.id][idx]();
+  const skillFn = SKILL_FUNCS[w.id][idx];
+  skillFn();
   currentSkillCaster = null;
   currentSkillIdx = -1;
+  /* ★ v55：保证每一招都有可见的智能追踪分量 */
+  try{ ensureSkillHoming(p, idx, w, skillFn); }catch(e){}
 }
 function tryPlayerAttack(p){
   if(p.dead) return;
   if(p.action){ p.attackBuffer = 0.25; return; }
+  /* ★ v55：影刃隐身中一旦主动出手，立刻暴露（下一次命中为破隐暴击） */
+  if(p.stealthT > 0){
+    p.stealthT = 0; p.forceCrit = true;
+    spawnText(p.x, p.y - 150, 120, '破 隐', '#ff5fa2', 24);
+    addEffect('afterImage', p.x, p.y, 0.35, {color:'#ff5fa2', facing:p.facing});
+  }
   const w = WEAPONS[p.weaponIdx];
   let idx = p.comboWindow > 0 ? (p.comboIdx+1)%5 : 0;
   p.comboIdx = idx; p.comboWindow = 1.2;

@@ -1325,7 +1325,7 @@ function update(dt){
           /* 玩家的光球：追踪对方玩家或最近敌人 */
           if(G.isPvp){
             const opponent = projSrc===G.player ? G.player2 : G.player;
-            if(opponent && !opponent.dead){
+            if(opponent && !opponent.dead && !(opponent.stealthT > 0)){
               targetX = opponent.x;
               targetY = opponent.y;
             }
@@ -1382,7 +1382,7 @@ function update(dt){
         /* PvP模式：也追踪对方玩家 */
         if(G.isPvp){
           const opponent = projSrc===G.player?G.player2:G.player;
-          if(opponent && !opponent.dead){
+          if(opponent && !opponent.dead && !(opponent.stealthT > 0)){
             const d = (opponent.x-pr.x)*(opponent.x-pr.x) + (opponent.y-pr.y)*(opponent.y-pr.y);
             if(d < bestDist){ targetX = opponent.x; targetY = opponent.y; }
           }

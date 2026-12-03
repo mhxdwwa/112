@@ -426,7 +426,7 @@ const PVP_BALANCE = {
   monkey:{hp:3900,mp:210,atk:37,spd:355,atkMul:1.25,desc:'灵动棍法'},
   strategist:{hp:3400,mp:245,atk:33,spd:320,atkMul:1.00,desc:'阵法控场'},
   painter:{hp:3400,mp:240,atk:34,spd:325,atkMul:1.03,desc:'水墨幻术'},
-  poet:{hp:3600,mp:220,atk:35,spd:340,atkMul:1.22,desc:'剑气纵横'},
+  poet:{hp:3600,mp:220,atk:35,spd:340,atkMul:1.22,desc:'墨气纵横'},
   serpent:{hp:3550,mp:240,atk:32,spd:325,atkMul:0.98,desc:'水系控疗'}
 };
 /* ★ PK 技能伤害预算：一次技能合计打掉目标最大生命的百分比

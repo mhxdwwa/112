@@ -174,9 +174,9 @@ const WEAPONS = [
     skills:[
       {name:'将进酒',key:'1',cost:14,cd:2.8,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'李白《将进酒》',desc:'倾壶斟酒，酒气化剑斩出'},
       {name:'举杯邀月',key:'2',cost:24,cd:5.6,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'李白《月下独酌》',desc:'月华倾泻，剑影随杯影三重'},
-      {name:'青莲剑歌',key:'3',cost:38,cd:12.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.3,src:'李白· 青莲剑歌',desc:'剑气如诗，青莲绽放漫天'},
+      {name:'青莲扇舞',key:'3',cost:38,cd:12.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.3,src:'李白· 青莲居士',desc:'扇底生风，青莲绽放漫天'},
       {name:'十步杀一人',key:'4',cost:28,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'李白《侠客行》',desc:'十步一杀，千里不留行'},
-      {name:'剑气纵横',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'李白《侠客行》',desc:'剑气纵横三万里，一剑光寒十九洲'},
+      {name:'墨气纵横',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'李白《侠客行》',desc:'墨气纵横三万里，一扇光寒十九洲'},
       {name:'谪仙下凡',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'李白· 谪仙人',desc:'谪仙临世，诗剑无双——醉斩乾坤'}
     ] },
   { id:'serpent', name:'油纸伞', color:'#8fe8ff', atkMul:1.0, dmgType:'magic',
@@ -192,7 +192,8 @@ const WEAPONS = [
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1 };
+/* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1 };
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */
 const BASIC_SHOT = {
   /* 炼药师：发射一株株散发绿色灵气的小草 */
@@ -210,6 +211,8 @@ const BASIC_SHOT = {
   /* 丹青客：发射一道朱红墨痕 */
   painter:  { color:'#ff7a8a', glow:'#ffc0c8', core:'#ffe8ea', w:24, hh:24, speed:780, pierce:0 },
   /* 水灵仙：发射一颗晶莹水珠 */
-  serpent:  { color:'#8fe8ff', glow:'#c8f4ff', core:'#eafaff', w:22, hh:26, speed:760, pierce:0 }
+  serpent:  { color:'#8fe8ff', glow:'#c8f4ff', core:'#eafaff', w:22, hh:26, speed:760, pierce:0 },
+  /* 神弓手：发射一支实体弓箭（水平直射，可躲） */
+  archer:   { color:'#ffcf5a', glow:'#ffe9a8', core:'#fff6d0', w:28, hh:16, speed:1050, pierce:1 }
 };
 

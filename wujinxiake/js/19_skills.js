@@ -9,7 +9,8 @@ function getSkillTarget(p, wantRef){
   }
   if(G.isPvp){
     const o = p===G.player?G.player2:G.player;
-    if(o && !o.dead) return wantRef ? o : {x:o.x, y:o.y};
+    /* ★ v55：隐身中的影刃不可被锁定为技能目标 */
+    if(o && !o.dead && !(o.stealthT > 0)) return wantRef ? o : {x:o.x, y:o.y};
     return null;
   }
   /* 单人模式：锁定最近存活敌人（不限制方向） */
@@ -2434,7 +2435,8 @@ function castTalismanBind(){
   const A = skillAtkVal(p);
   const tg = skAim(p, 300);
   /* 起手甩出本命符纸（★ 不再是宝剑——符咒师用符不用剑） */
-  setTimeout(()=>{ if(G && gameState==='playing') fxWeaponVolley(p, p.x, p.y-60, tg.x, tg.y, 'realTalisman', 7, {color:'#ffe066', speed:1200, dmg:atkVal*3}); }, 110);
+  /* ★ v55 修复：原写成未定义的 atkVal，导致这一招整段中断、追踪保底也没跑 */
+  setTimeout(()=>{ if(G && gameState==='playing') fxWeaponVolley(p, p.x, p.y-60, tg.x, tg.y, 'realTalisman', 7, {color:'#ffe066', speed:1200, dmg:A*3}); }, 110);
   skCastPose(p, 0.6, '定 身 符', '#ffe066', 34);
   skCastAura(p, 0.6, '#ffe066', 4);
   /* 符纸出手：一路旋转飞向目标，身后洒下金粉 */
@@ -2958,6 +2960,7 @@ function castZitherMountWater(){
     const s = skStrike(p, tg, 150, 720, '#b388ff');
     ripple(s.x, s.y, 0.7, {r:190, rings:2, gap:0.16, color:'#b388ff', h:14, flat:0.32});
     addEffect('groundCrack', s.x, s.y, 0.8, {color:'#b388ff'});
+    addEffect('soundRipple', s.x, s.y, 0.85, {color:'#b388ff', r:190, rings:3, flat:0.3});
     meleeAoe(p, s.x, s.y, 150, A * 28.8, {kb:170});
     skBurst(s.x, s.y - 46, '#b388ff', 6, {grav:220});
     skShake(9, 0.05, '#b388ff');
@@ -3175,6 +3178,7 @@ function castShadowDaggerReveal(){
     shadowAfter(p, sx, p.y, 4);
     addEffect('slashArc', s.x, s.y, 0.2, {facing:p.facing, color:'#ff5fa2', size:1.4});
     addEffect('slashArc', s.x, s.y - 26, 0.2, {facing:-p.facing, color:'#ff88b8', size:1.0, typeStr:'stab'});
+    addEffect('ghostHand', s.x, s.y, 0.55, {color:'#ff5fa2', n:4, gap:44});
     meleeAoe(p, s.x, s.y, 135, A * 60, {kb:240});
     skBurst(s.x, s.y - 50, '#ff5fa2', 7, {grav:240});
     skShake(9, 0.05, '#ff5fa2');
@@ -3185,8 +3189,8 @@ function castShadowDaggerReveal(){
 function castShadowStealth(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   skCastPose(p, 0.4, '藏 形 匿 影', '#ff5fa2', 38);
-  /* 真隐身：4.5 秒内不会被任何攻击命中（伤害层统一拦截） */
-  p.stealthT = 4.5;
+  /* 真隐身：固定 4 秒内不会被任何攻击命中（伤害层统一拦截）；主动出手立刻破隐 */
+  p.stealthT = 4;
   p.invuln = Math.max(p.invuln || 0, 0.2);
   /* 匿影烟尘 */
   for(let i = 0; i < 8; i++){
@@ -3369,6 +3373,7 @@ function castBeastXiaotian(){
     const s = skSpot(p, tg, 135, 640);
     /* 哮天犬自施法者身侧扑向目标 */
     summonBeast(p, s, 0.9, {mkey:'wolf', color:'#7fe8d4', scale:0.95});
+    addEffect('spiritAvatar', s.x, s.y, 0.75, {color:'#35d0ba', scale:1.15, kind:'dragon'});
     skAt(420, ()=>{
       /* 到位后落咬：第二只自上而下俯咬 */
       const s2 = skSpot(p, tg, 135, 640);
@@ -3606,6 +3611,7 @@ function castFrostBeiming(){
       }
       /* 冰锥自地面刺出 */
       iceShape(s.x, s.y, 0.7, {shape:'spike', n:5, scale:1.0 + w * 0.15});
+      addEffect('skyPillar', s.x, s.y, 0.6, {height:520, color:'#bfe0ff'});
       meleeAoe(p, s.x, s.y, 128, A * 45.6, {kb:last ? 260 : 140});
       for(let k = 0; k < 4; k++){
         spawnParticles(s.x + rand(-46, 46), s.y - rand(20, 100), 2,
@@ -3876,6 +3882,7 @@ function castArcherSun(){
     skAt(i*90, ()=>{
       const s = skSpot(p, tg, 90, 760);
       addEffect('skyGlow', s.x + rand(-180,180), 130 + rand(-30,30), 0.5, {color:'#ffcf5a'});
+      addEffect('meteorFall', s.x, s.y, 0.65, {color:'#ffcf5a', n:3, gap:76, size:26, from:560});
     });
   }
   /* 三波实伤箭雨，间隔 ≥0.45s */
@@ -3988,6 +3995,9 @@ function castMonkeyClone(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 200);
   skCastPose(p, 0.6, '金 钟 罩', '#ffcf6a', 40);
+  /* ★ 金钟罩：金色钟形护罩 + 炁轮，突出少林武僧专属感 */
+  addEffect('dharmaWheel', p.x, p.y, 1.0, {color:'#ffcf6a', color2:'#fff0a8', r:155, n:8, speed:2.6});
+  addEffect('goldenPillar', p.x, p.y, 0.7, {color:'#ffcf6a'});
   /* 六个少林武僧分身从四面扑向目标 */
   for(let i=0;i<6;i++) skAt(i*90, ()=>{
     const s = skSpot(p, tg, 90, 620);
@@ -4119,6 +4129,7 @@ function castStratFire(){
   for(let i=0;i<6;i++) skAt(i*85, ()=>{
     const s = skSpot(p, tg, 100, 740);
     addEffect('groundFire', s.x + rand(-140,140), s.y, 0.6, {color:'#ff7a3a'});
+    addEffect('flameDragon', s.x, s.y, 0.8, {color:'#ff7a3a', r:80, n:18, h:420});
   });
   for(let w=0; w<2; w++) skAt(560+w*490, ()=>{
     const s = skSpot(p, tg, 110, 760);
@@ -4260,6 +4271,7 @@ function castPainterPrison(){
         {color:'#20242e', color2:'#ff7a8a', angle:a});
     }
     addEffect('runeCircle', s.x, s.y, 1.0, {color:'#ff7a8a', color2:'#ffc0c8', r:210, n:10, speed:2.4});
+    addEffect('palmPrint', s.x, s.y, 0.85, {color:'#ff7a8a', scale:1.5});
     meleeAoe(p, s.x, s.y, 230, A*36, {kb:80});
     stunFoes(p, s.x, s.y, 230, 1.3, '画牢', '#ff7a8a');
   });
@@ -4326,6 +4338,7 @@ function castPoetWine(){
   for(let i=0;i<3;i++) skAt(i*70, ()=>{
     const s = skSpot(p, tg, 100, 300);
     addEffect('slashArc', s.x, s.y-40, 0.35, {color:'#8ff0c8', facing:p.facing, r:120});
+    addEffect('inkStroke', s.x, s.y-26, 0.45, {color:'#8ff0c8', color2:'#ffffff', angle:p.facing>0?0:Math.PI});
   });
   skAt(200, ()=>{
     const s = skSpot(p, tg, 110, 320);
@@ -4349,11 +4362,11 @@ function castPoetMoon(){
     skShake(9, 0.05, '#8ff0c8');
   });
 }
-/* 3 青莲剑歌 */
+/* 3 青莲扇舞（原青莲剑歌） */
 function castPoetLotus(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 360);
-  skCastPose(p, 0.68, '青 莲 剑 歌', '#6fe0b0', 46);
+  skCastPose(p, 0.68, '青 莲 扇 舞', '#6fe0b0', 46);
   for(let i=0;i<6;i++) skAt(i*80, ()=>{
     const s = skSpot(p, tg, 100, 740);
     addEffect('lotusBurst', s.x + rand(-120,120), s.y, 0.5, {color:'#8ff0c8', color2:'#d0ffe8'});
@@ -4386,11 +4399,11 @@ function castPoetTenSteps(){
     skShake(15, 0.08, '#8ff0c8');
   });
 }
-/* 5 剑气纵横 */
+/* 5 墨气纵横（原剑气纵横） */
 function castPoetSwordQi(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 400);
-  skCastPose(p, 0.78, '剑 气 纵 横', '#6fe0b0', 50);
+  skCastPose(p, 0.78, '墨 气 纵 横', '#6fe0b0', 50);
   skCastAura(p, 0.76, '#8ff0c8', 4);
   for(let w=0; w<3; w++) skAt(600+w*490, ()=>{
     const s = skSpot(p, tg, 110, 800);
@@ -4441,6 +4454,7 @@ function castSerpentFlood(){
   for(let i=0;i<4;i++) skAt(i*80, ()=>{
     const s = skSpot(p, tg, 100, 680);
     addEffect('shockWave', s.x + rand(-80,80), s.y+2, 0.4, {facing:p.facing, r:160, color:'#8fe8ff'});
+    addEffect('lotusBurst', s.x, s.y, 0.6, {color:'#8fe8ff', color2:'#c8f4ff', r:140});
   });
   skAt(300, ()=>{
     const s = skSpot(p, tg, 110, 700);

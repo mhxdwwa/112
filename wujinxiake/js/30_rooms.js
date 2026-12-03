@@ -1128,6 +1128,92 @@ function drawProjectile(pr){
       ctx.beginPath(); ctx.arc(sl * 0.82, 0, sw * 0.42, 0, TAU); ctx.stroke();
       ctx.beginPath(); ctx.arc(-sl * 0.62, 0, sw * 0.28, -0.9, 0.9); ctx.stroke();
       ctx.restore();
+    } else if(sub === 'archer'){
+      /* ★ 神弓手：实体羽箭（普攻/技能共用），箭杆+箭镞+尾羽 */
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const al = pr.w * 1.35 * sc;
+      ctx.strokeStyle = '#8a5a2b'; ctx.lineWidth = Math.max(1.5, 2.6*sc); ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-al, 0); ctx.lineTo(al*0.7, 0); ctx.stroke();
+      ctx.fillStyle = core || '#fff6d0';
+      ctx.beginPath(); ctx.moveTo(al, 0); ctx.lineTo(al*0.62, -4.5*sc); ctx.lineTo(al*0.62, 4.5*sc); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = col || '#ffcf5a';
+      ctx.beginPath(); ctx.moveTo(-al, 0); ctx.lineTo(-al*0.62, -5*sc); ctx.lineTo(-al*0.45, 0); ctx.lineTo(-al*0.62, 5*sc); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if(sub === 'zither'){
+      /* ★ 琴师：跳动的音符 + 音波尾迹 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const zr = pr.w * 0.8 * sc;
+      ctx.fillStyle = core || '#f0e6ff';
+      ctx.beginPath(); ctx.ellipse(-zr*0.3, zr*0.35, zr*0.38, zr*0.26, -0.4, 0, TAU); ctx.fill();
+      ctx.strokeStyle = glow || '#d9c2ff'; ctx.lineWidth = Math.max(1.5, zr*0.16); ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(zr*0.05, zr*0.3); ctx.lineTo(zr*0.05, -zr*0.9); ctx.quadraticCurveTo(zr*0.7, -zr*0.7, zr*0.62, -zr*0.2); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'shadow'){
+      /* ★ 影刃：血色短匕 + 残影 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const srw = pr.w * sc;
+      ctx.fillStyle = col || '#ff5fa2';
+      ctx.beginPath(); ctx.moveTo(srw*1.1, 0); ctx.lineTo(-srw*0.2, -srw*0.34); ctx.lineTo(-srw*0.6, 0); ctx.lineTo(-srw*0.2, srw*0.34); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = glow || '#ffc2da'; ctx.lineWidth = Math.max(1.5, srw*0.12);
+      ctx.beginPath(); ctx.moveTo(-srw*0.6, 0); ctx.lineTo(-srw*1.1, 0); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'beast'){
+      /* ★ 驭兽师：三道兽爪灵光 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const bw = pr.w * sc;
+      ctx.strokeStyle = col || '#35d0ba'; ctx.lineWidth = Math.max(2, bw*0.18); ctx.lineCap='round';
+      for(let k=-1;k<=1;k++){
+        ctx.beginPath(); ctx.moveTo(-bw*0.9, k*bw*0.42);
+        ctx.quadraticCurveTo(bw*0.1, k*bw*0.5 - bw*0.25, bw*0.95, k*bw*0.42 - bw*0.12);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if(sub === 'frost'){
+      /* ★ 玄冰使：菱形冰棱 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const iw = pr.w * 0.85 * sc;
+      ctx.fillStyle = glow || '#bfe0ff';
+      ctx.beginPath(); ctx.moveTo(iw*1.25,0); ctx.lineTo(0,-iw*0.62); ctx.lineTo(-iw*1.1,0); ctx.lineTo(0,iw*0.62); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = core || '#eaf6ff'; ctx.lineWidth = Math.max(1, iw*0.12);
+      ctx.beginPath(); ctx.moveTo(-iw*1.1,0); ctx.lineTo(iw*1.25,0); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'strategist'){
+      /* ★ 卧龙：火箭 + 阵纹尾焰 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const hw = pr.w * sc;
+      ctx.strokeStyle = '#c8a06a'; ctx.lineWidth = Math.max(1.5, hw*0.16);
+      ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(hw*0.6, 0); ctx.stroke();
+      ctx.fillStyle = col || '#8fd0ff';
+      ctx.beginPath(); ctx.moveTo(hw, 0); ctx.lineTo(hw*0.55, -hw*0.4); ctx.lineTo(hw*0.55, hw*0.4); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = glow || '#cfe8ff'; ctx.lineWidth = Math.max(1, hw*0.1);
+      ctx.beginPath(); ctx.arc(-hw*0.35, 0, hw*0.5, -1.1, 1.1); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'painter'){
+      /* ★ 丹青客：一撇朱红墨痕 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const pw = pr.w * sc;
+      ctx.strokeStyle = col || '#ff7a8a'; ctx.lineWidth = Math.max(2, pw*0.36); ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-pw, pw*0.35); ctx.quadraticCurveTo(0, -pw*0.55, pw, pw*0.18); ctx.stroke();
+      ctx.strokeStyle = glow || '#ffc0c8'; ctx.lineWidth = Math.max(1, pw*0.12);
+      ctx.beginPath(); ctx.moveTo(-pw*0.8, pw*0.2); ctx.quadraticCurveTo(0, -pw*0.3, pw*0.8, pw*0.1); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'serpent'){
+      /* ★ 水灵仙：水珠 + 涟漪 */
+      ctx.save(); ctx.translate(px, py);
+      const wr = pr.w * 0.8 * sc;
+      const wg = ctx.createRadialGradient(0, 0, 1, 0, 0, wr);
+      wg.addColorStop(0, core || '#eafaff'); wg.addColorStop(0.55, glow || '#c8f4ff'); wg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(0, 0, wr, 0, TAU); ctx.fill();
+      ctx.strokeStyle = col || '#8fe8ff'; ctx.lineWidth = Math.max(1, wr*0.12);
+      ctx.beginPath(); ctx.ellipse(0, wr*0.35, wr*0.85, wr*0.3, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'sword' || sub === 'blade' || sub === 'spear' || sub === 'fist' || sub === 'axe'){
+      /* ★ 近战职业的追踪气劲：直接画职业武器轮廓，一眼能认出是谁的招 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0); ctx.scale(0.52, 0.52);
+      ctx.globalCompositeOperation = 'source-over';
+      drawWeapon(sub, 0, 0, 0);
+      ctx.restore();
     } else {
       /* 兜底：绿弹 */
       const rr = pr.w * 0.9 * sc;

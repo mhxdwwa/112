@@ -135,7 +135,7 @@ const CHARACTERS = [
     pal:{skin:'#f0d9b8', cloth:'#e8f4ee', cloth2:'#a8d8c0', belt:'#7fd4b0', hat:'#cfe8da', pants:'#a8d8c0'},
     hp:4900, mp:95, atk:12, spd:278, crit:6,
     color:'#8ff0c8',
-    skillDesc:['将进酒', '举杯邀月', '青莲剑歌', '十步杀一人', '剑气纵横', '谪仙下凡']
+    skillDesc:['将进酒', '举杯邀月', '青莲扇舞', '十步杀一人', '墨气纵横', '谪仙下凡']
   },
   {
     id:'serpent', name:'水灵仙', title:'白蛇仙子', weaponIdx:17, weaponType:'serpent',
