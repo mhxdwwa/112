@@ -1256,6 +1256,140 @@ function _fxBlur(v){
   if(P.shadow <= 0) return 0;
   return v * P.shadow;
 }
+/* ★ 驭兽师粒子灵兽：纯 Canvas 路径绘制的发光灵兽（无图片依赖）
+   形态：wolf狼 fox狐 tiger虎 bear玄武 bear形 phoenix朱雀 dragon青龙 snake蛇 qilin麒麟 */
+function drawBeastSpirit(ctx, x, y, ef){
+  const s = (ef.scale || 1) * 0.9;
+  const f = ef.facing || 1;
+  const col = ef.color || '#7fe8d4';
+  const t = ef.t || 0;
+  const bob = Math.sin(t * 10) * 3;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.scale(f * s, s);
+  /* 发光底晕 */
+  const glow = ctx.createRadialGradient(0, -20, 4, 0, -20, 56);
+  glow.addColorStop(0, col + 'aa');
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(0, -20, 56, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+  const body = col, edge = '#ffffff';
+  function limb(pts, w, c){
+    ctx.strokeStyle = c || body; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.stroke();
+  }
+  function blob(cx, cy, rx, ry, ang, c){
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang || 0);
+    ctx.fillStyle = c || body;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  const key = ef.mkey || 'wolf';
+  if(key === 'phoenix' || key === 'dragon' || key === 'snake'){
+    /* 飞行/蛇形类 */
+    if(key === 'phoenix'){
+      const flap = Math.sin(t * 14) * 0.5;
+      /* 双翼 */
+      for(const sd of [1, -1]){
+        ctx.save(); ctx.rotate(sd * (0.5 + flap * 0.4));
+        blob(0, -6, 34, 9, 0, col + 'cc');
+        blob(-16, -10, 20, 6, -0.4, col + '99');
+        ctx.restore();
+      }
+      blob(14, -14, 12, 8, 0.2, body);                 /* 身 */
+      blob(26, -22, 7, 6, 0, body);                    /* 头 */
+      limb([[31, -22], [38, -19]], 2.4, '#ffd166');    /* 喙 */
+      limb([[24, -28], [21, -33]], 2.2, '#ffd166');    /* 冠羽 */
+      /* 火尾 */
+      limb([[2, -12], [-14, -8 + Math.sin(t*9)*4], [-30, -4 + Math.sin(t*9+1)*6]], 6, '#ff7a4a');
+      limb([[2, -12], [-12, -16 + Math.sin(t*9+2)*4], [-26, -18]], 4, '#ffd166');
+    } else if(key === 'dragon'){
+      /* 蛇形 S 身 */
+      const wig = Math.sin(t * 8) * 6;
+      ctx.strokeStyle = body; ctx.lineWidth = 11;
+      ctx.beginPath();
+      ctx.moveTo(-34, -8);
+      ctx.quadraticCurveTo(-14, -30 + wig, 6, -12);
+      ctx.quadraticCurveTo(24, 4, 40, -14 + wig);
+      ctx.stroke();
+      ctx.strokeStyle = edge; ctx.lineWidth = 2; ctx.globalAlpha *= 0.5; ctx.stroke(); ctx.globalAlpha /= 0.5;
+      blob(44, -20 + wig, 10, 8, 0, body);             /* 头 */
+      limb([[50, -26 + wig], [56, -34 + wig]], 2.6, '#ffd166');  /* 角 */
+      limb([[50, -24 + wig], [58, -22 + wig]], 1.8, edge);       /* 须 */
+      limb([[-34, -6], [-46, -2]], 7, col + 'aa');     /* 尾鳍 */
+    } else { /* snake 蛇 */
+      const wig = Math.sin(t * 9) * 7;
+      ctx.strokeStyle = body; ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(-30, 0);
+      ctx.quadraticCurveTo(-14, -22 + wig, 4, -8);
+      ctx.quadraticCurveTo(20, 4 + wig, 34, -10);
+      ctx.stroke();
+      blob(38, -14, 8, 6, 0.3, body);
+      limb([[42, -18], [45, -24]], 1.6, edge);         /* 信子 */
+    }
+  } else {
+    /* 四足兽类：wolf / fox / tiger / bear / qilin */
+    const cfg = {
+      wolf:  { bl:26, bh:9,  leg:12, tail:16, ear:5, mane:0 },
+      fox:   { bl:24, bh:8,  leg:11, tail:22, ear:6, mane:0 },
+      tiger: { bl:30, bh:11, leg:13, tail:18, ear:4, mane:0, stripes:1 },
+      bear:  { bl:28, bh:13, leg:10, tail:6,  ear:5, mane:0, bulk:1 },
+      qilin: { bl:28, bh:10, leg:14, tail:18, ear:3, mane:1, horn:1 }
+    }[key] || {};
+    const bl = cfg.bl || 26, bh = cfg.bh || 9, leg = cfg.leg || 12;
+    const run = Math.sin(t * 12) * 3;                 /* 奔跑起伏 */
+    /* 四腿 */
+    limb([[bl * 0.4 - 6, -bh], [bl * 0.4 - 6 + run * 0.6, leg]], cfg.bulk ? 6 : 3.4);
+    limb([[bl * 0.4 + 6, -bh], [bl * 0.4 + 6 - run * 0.6, leg]], cfg.bulk ? 6 : 3.4);
+    limb([[-bl * 0.5, -bh], [-bl * 0.5 - run * 0.6, leg]], cfg.bulk ? 6 : 3.4);
+    limb([[-bl * 0.5 + 9, -bh], [-bl * 0.5 + 9 + run * 0.6, leg]], cfg.bulk ? 6 : 3.4);
+    /* 躯干 */
+    blob(0, -bh - 2, bl * 0.55, bh, 0, body);
+    /* 尾 */
+    limb([[ -bl * 0.5, -bh - 3], [-bl * 0.5 - 8, -bh - 10 + Math.sin(t*8)*4], [-bl * 0.5 - cfg.tail, -bh - 4 + Math.sin(t*8+1)*5]], key === 'fox' ? 7 : 4, key === 'fox' ? col : body);
+    /* 头颈 */
+    const hx = bl * 0.55, hy = -bh - 6;
+    limb([[bl * 0.3, -bh - 3], [hx - 4, hy]], cfg.bulk ? 9 : 6, body);
+    blob(hx, hy, 8, 6.5, -0.15, body);
+    /* 耳 */
+    limb([[hx - 1, hy - 5], [hx - 2, hy - 5 - cfg.ear]], 2.6, body);
+    limb([[hx + 4, hy - 4], [hx + 5, hy - 4 - cfg.ear * 0.8]], 2.6, body);
+    /* 吻/眼 */
+    blob(hx + 7, hy + 1, 3.5, 2.5, 0, body);
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(hx + 3, hy - 1.5, 1.6, 0, TAU); ctx.fill();
+    /* 鬃毛（麒麟） */
+    if(cfg.mane){
+      for(let i = 0; i < 4; i++)
+        limb([[bl * 0.15 + i * 7, -bh - 7 - i * 0.5], [bl * 0.1 + i * 7, -bh - 13 - i * 0.8]], 2.4, col);
+    }
+    /* 角（麒麟） */
+    if(cfg.horn){
+      limb([[hx + 1, hy - 5], [hx + 4, hy - 15]], 2.8, '#ffd166');
+      limb([[hx - 2, hy - 5], [hx - 6, hy - 12]], 2.4, '#ffd166');
+    }
+    /* 虎纹 */
+    if(cfg.stripes){
+      ctx.strokeStyle = edge; ctx.lineWidth = 1.6; ctx.globalAlpha *= 0.6;
+      for(let i = 0; i < 3; i++){
+        ctx.beginPath(); ctx.moveTo(-10 + i * 9, -bh - 9); ctx.lineTo(-8 + i * 9, -bh - 1); ctx.stroke();
+      }
+      ctx.globalAlpha /= 0.6;
+    }
+  }
+  /* 灵体微光 */
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.fillStyle = col + '22';
+  ctx.beginPath(); ctx.arc(0, -16, 40, 0, TAU); ctx.fill();
+  ctx.restore();
+}
 function drawEffects(dt){
   /* ★ 屏外特效直接跳过绘制：大地图里技能常在视野外空转，
      以前照样每帧画带 shadowBlur 的大特效，白烧一大半性能 */
@@ -1268,7 +1402,7 @@ function drawEffects(dt){
      单帧里同类型装饰特效最多画 20 层，再多的直接跳过（肉眼几乎看不出差别，填充率省一大截）。 */
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
-                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8 };
+                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -2465,6 +2599,35 @@ function drawEffects(dt){
         const fx = ef.x + (ef.dx || 0) * k + (ef.facing || 1) * lunge;
         ctx.globalAlpha = clamp(aa, 0, 1) * (ef.alpha || 0.9);
         drawSpriteFrame(at, ef.anim || 'atk1', k, fx, ef.y, ef.facing || 1, bx, {color: ef.color || '#7fe8d4', alpha: 0.4, blur: 22});
+      }
+    }
+    else if(ef.type === 'beastSpirit'){
+      /* ★ 驭兽师粒子灵兽：纯 Canvas 路径绘制的发光灵兽，从施法者飞向目标（不用图片） */
+      const fly = ef.dur * 0.78;
+      const prog = Math.min(1, ef.t / fly);
+      const ease = 1 - Math.pow(1 - prog, 2);           /* 减速逼近 */
+      const bx = ef.sx + (ef.tx - ef.sx) * ease;
+      const by = ef.sy + (ef.ty - ef.sy) * ease - Math.sin(prog * Math.PI) * (ef.arc || 80);
+      const drawY = by - (ef.h0 || 0);
+      let aa = 1;
+      if(ef.t < 0.12) aa = ef.t / 0.12;
+      else if(ef.t > ef.dur * 0.82) aa = Math.max(0, 1 - (ef.t - ef.dur * 0.82) / (ef.dur * 0.18));
+      /* 到达瞬间：灵兽化作粒子迸散 */
+      if(prog >= 1 && !ef.burst){
+        ef.burst = true;
+        spawnParticles(bx, drawY, 12, {color:ef.color, spMin:80, spMax:260, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:6, grav:160});
+        spawnParticles(bx, drawY, 6, {color:'#ffffff', spMin:40, spMax:140, lifeMin:0.2, lifeMax:0.4, sizeMin:1, sizeMax:3, grav:60});
+      }
+      /* 飞行粒子拖尾 */
+      if(!ef.burst && Math.random() < 0.55){
+        spawnParticles(bx + rand(-8, 8), drawY + rand(-10, 12), 1,
+          {color:ef.color, spMin:10, spMax:70, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:5, grav:-30});
+      }
+      if(aa > 0.02){
+        ctx.save();
+        ctx.globalAlpha = clamp(aa, 0, 1);
+        drawBeastSpirit(ctx, bx, drawY, ef);
+        ctx.restore();
       }
     }
     else if(ef.type === 'iceShape'){
