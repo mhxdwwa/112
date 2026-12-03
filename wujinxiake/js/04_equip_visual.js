@@ -654,7 +654,7 @@ function drawWeaponGlowShape(c, len, wtype, colFn, glow, alpha, maxLen){
 /* ===== 武器发光定位配置（相对脚底原点，bodyPx 比例；朝右为正；a=握把/尾端，b=尖端/头）=====
    坐标来自对 8 职业 idle 预览图的逐一量取，保证发光轮廓精确贴合「手中武器」，
    而不是另做一把漂浮武器。★ 格斗家直接定为双拳发光（fist）。 */
-const WEAPON_GLOW_LEN = { sword:134, blade:120, spear:150, axe:116, herb:102, talisman:68 };
+const WEAPON_GLOW_LEN = { sword:134, blade:120, spear:150, axe:116, herb:102, talisman:68, zither:96, shadow:88, beast:132, frost:142 };
 const WEAPON_GLOW = {
   sword:    { type:'beam', shape:'sword',    aX:-0.133, aY:-0.558, bX:0.65,  bY:0.075,  gripFrac:0   },
   blade:    { type:'beam', shape:'blade',    aX:-0.075, aY:-0.592, bX:0.483, bY:0.067,  gripFrac:0   },
@@ -664,6 +664,11 @@ const WEAPON_GLOW = {
   talisman: { type:'beam', shape:'talisman', aX:0.162,  aY:-0.95,  bX:0.125, bY:-1.117, gripFrac:0   },
   fist:     { type:'fist', fX:0.408, fY:-0.642, bX:0.067, bY:-0.525 },
   cauldron: { type:'blob', cx:-0.375, cy:-1.08, r:0.12 },
+  /* 新职业：沿用最接近的发光轮廓形状（琴→符纸形 / 影刃→刀形 / 兽魂铃→枪形 / 冰魄杖→枪形） */
+  zither:   { type:'beam', shape:'talisman', aX:0.05,  aY:-0.72,  bX:0.42,  bY:-0.42,  gripFrac:0   },
+  shadow:   { type:'beam', shape:'blade',    aX:-0.06,  aY:-0.60,  bX:0.46,  bY:-0.02,  gripFrac:0   },
+  beast:    { type:'beam', shape:'spear',    aX:-0.10,  aY:0.12,   bX:0.34,  bY:-0.98,  gripFrac:0.5 },
+  frost:    { type:'beam', shape:'spear',    aX:-0.11,  aY:-0.02,  bX:0.30,  bY:-1.02,  gripFrac:0.5 },
   __default:{ type:'beam', shape:'sword',    aX:-0.133, aY:-0.558, bX:0.65,  bY:0.075,  gripFrac:0   }
 };
 

@@ -6,6 +6,8 @@ const equipIconImgs = {};
     wi_sword:'icons/wi_sword.webp', wi_blade:'icons/wi_blade.webp', wi_spear:'icons/wi_spear.webp',
     wi_fist:'icons/wi_fist.webp', wi_herb:'icons/wi_herb.webp', wi_axe:'icons/wi_axe.webp',
     wi_talisman:'icons/wi_talisman.webp', wi_cauldron:'icons/wi_cauldron.webp',
+    wi_zither:'icons/wi_zither.webp', wi_shadow:'icons/wi_shadow.webp',
+    wi_beast:'icons/wi_beast.webp', wi_frost:'icons/wi_frost.webp',
     eq_head:'icons/eq_head.webp', eq_armor:'icons/eq_armor.webp', eq_shoes:'icons/eq_shoes.webp',
     eq_necklace:'icons/eq_necklace.webp', eq_ring:'icons/eq_ring.webp', eq_bracer:'icons/eq_bracer.webp'
   };

@@ -35,6 +35,22 @@ const CHAR_ATLASES = {
   cauldron: { url:'assets/chars/danmaster_atlas.webp?v=2', ready:false, img:new Image(),  /* 丹道师（32帧动作版：待机4/跑步8/推鼎8/施法8/跳跃4，朝右） */
     cellW:256, cellH:256, cols:8, rows:8,
     feetX:128, groundY:244, bodyH:186.0, bodyWorld:116,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  zither: { url:'assets/chars/zither_atlas.webp?v=1', ready:false, img:new Image(),  /* 琴师（32帧动作版：待机4/跑步8/拨弦8/施法8/跳跃4，朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  shadow: { url:'assets/chars/shadow_atlas.webp?v=1', ready:false, img:new Image(),  /* 影刃（32帧动作版：待机4/疾跑8/双匕8/影杀8/跳跃4，朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:108,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  beast: { url:'assets/chars/beast_atlas.webp?v=1', ready:false, img:new Image(),  /* 驭兽师（32帧动作版：待机4/跑步8/挥铃8/唤兽8/跳跃4，朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:199.0, bodyWorld:116,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  frost: { url:'assets/chars/frost_atlas.webp?v=1', ready:false, img:new Image(),  /* 玄冰使（32帧动作版：待机4/跑步8/掷冰锥8/施法8/跳跃4，朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:108,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
 /* ===== 图集加载策略（首屏提速）=====

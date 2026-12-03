@@ -554,7 +554,7 @@ function handleInput(){
   }
   if(gameState === 'charSelect'){
     const step = charSelectState.step;
-    const N = CHARACTERS.length, COLS = 4;
+    const N = CHARACTERS.length, COLS = 6;
     let sel = charSelectState.selections[step];
     if(pressed['KeyA'] || pressed['ArrowLeft']) sel = (sel + N - 1) % N;
     if(pressed['KeyD'] || pressed['ArrowRight']) sel = (sel + 1) % N;
@@ -587,14 +587,14 @@ function handleInput(){
     if(pvpState === 'select1'){
       if(pressed['KeyA'] || pressed['ArrowLeft']) pvpSelect[0] = (pvpSelect[0]+NW-1)%NW;
       if(pressed['KeyD'] || pressed['ArrowRight']) pvpSelect[0] = (pvpSelect[0]+1)%NW;
-      if(pressed['KeyW'] || pressed['ArrowUp']) pvpSelect[0] = (pvpSelect[0]+NW-4)%NW;
-      if(pressed['KeyS'] || pressed['ArrowDown']) pvpSelect[0] = (pvpSelect[0]+4)%NW;
+      if(pressed['KeyW'] || pressed['ArrowUp']) pvpSelect[0] = (pvpSelect[0]+NW-6)%NW;
+      if(pressed['KeyS'] || pressed['ArrowDown']) pvpSelect[0] = (pvpSelect[0]+6)%NW;
       if(pressed['Space'] || pressed['KeyJ']) pvpState = 'select2';
     } else {
       if(pressed['ArrowLeft']) pvpSelect[1] = (pvpSelect[1]+NW-1)%NW;
       if(pressed['ArrowRight']) pvpSelect[1] = (pvpSelect[1]+1)%NW;
-      if(pressed['ArrowUp']) pvpSelect[1] = (pvpSelect[1]+NW-4)%NW;
-      if(pressed['ArrowDown']) pvpSelect[1] = (pvpSelect[1]+4)%NW;
+      if(pressed['ArrowUp']) pvpSelect[1] = (pvpSelect[1]+NW-6)%NW;
+      if(pressed['ArrowDown']) pvpSelect[1] = (pvpSelect[1]+6)%NW;
       if(pressed['Enter'] || pressed['NumpadEnter'] || pressed['Numpad1']) startPvpFight();
     }
     for(const k in pressed) delete pressed[k]; return;

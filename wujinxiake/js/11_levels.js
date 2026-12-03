@@ -417,7 +417,11 @@ const PVP_BALANCE = {
   herb:{hp:3300,mp:220,atk:28,spd:330,atkMul:0.98,desc:'毒愈双修'},
   axe:{hp:4000,mp:150,atk:40,spd:270,atkMul:1.42,desc:'一斧撼岳'},
   talisman:{hp:3250,mp:230,atk:32,spd:335,atkMul:1.02,desc:'符雷控场'},
-  cauldron:{hp:3550,mp:210,atk:35,spd:300,atkMul:1.18,desc:'炉火焚天'}
+  cauldron:{hp:3550,mp:210,atk:35,spd:300,atkMul:1.18,desc:'炉火焚天'},
+  zither:{hp:3300,mp:225,atk:31,spd:330,atkMul:1.05,desc:'音波控场'},
+  shadow:{hp:3100,mp:180,atk:38,spd:370,atkMul:1.30,desc:'暴击连影'},
+  beast:{hp:3700,mp:195,atk:34,spd:305,atkMul:1.20,desc:'召唤压制'},
+  frost:{hp:3300,mp:230,atk:32,spd:320,atkMul:1.08,desc:'冰封迟滞'}
 };
 /* ★ PK 技能伤害预算：一次技能合计打掉目标最大生命的百分比
    六招合计 5.0% + 6.5% + 7.5% + 9% + 10% + 12% = 50% */

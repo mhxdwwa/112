@@ -939,15 +939,15 @@ function drawCharSelect(){
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 34px "Microsoft YaHei"';
   ctx.fillText(title, VW/2, 52);
   ctx.fillStyle = '#7f93a8'; ctx.font = '13px "Microsoft YaHei"';
-  ctx.fillText('八位行者，八条通往墟巅的路', VW/2, 74);
+  ctx.fillText('十二位行者，十二条通往墟巅的路', VW/2, 74);
   
   if(isPvp && step===1){
     ctx.fillStyle = '#aaa'; ctx.font = '14px "Microsoft YaHei"';
     ctx.fillText(`玩家1已选择：${CHARACTERS[charSelectState.selections[0]].name}`, VW/2, 92);
   }
   
-  /* ★ 8 职业：2 行 × 4 列 */
-  const COLS = 4, cardW = 228, cardH = 246, gapX = 18, gapY = 12;
+  /* ★ 12 职业：2 行 × 6 列 */
+  const COLS = 6, cardW = 186, cardH = 246, gapX = 14, gapY = 12;
   const totalW = cardW * COLS + gapX * (COLS - 1);
   const startX = VW/2 - totalW/2;
   const startY = isPvp && step === 1 ? 104 : 88;
@@ -1018,17 +1018,17 @@ function drawCharSelect(){
     ];
     for(let si=0; si<4; si++){
       const [label, ratio, color] = stats[si];
-      const gx = cx + 14 + (si % 2) * 104;
+      const gx = cx + 12 + (si % 2) * 86;
       const gy = cy + 200 + Math.floor(si / 2) * 20;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#7f93a5'; ctx.font = '9px "Microsoft YaHei"';
       ctx.fillText(label, gx, gy + 7);
       ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.fillRect(gx + 22, gy + 1, 66, 5);
-      const grd = ctx.createLinearGradient(gx + 22, 0, gx + 88, 0);
+      ctx.fillRect(gx + 22, gy + 1, 52, 5);
+      const grd = ctx.createLinearGradient(gx + 22, 0, gx + 74, 0);
       grd.addColorStop(0, color); grd.addColorStop(1, 'rgba(255,255,255,0.85)');
       ctx.fillStyle = grd;
-      ctx.fillRect(gx + 22, gy + 1, 66 * clamp(ratio, 0, 1), 5);
+      ctx.fillRect(gx + 22, gy + 1, 52 * clamp(ratio, 0, 1), 5);
     }
     
     charSelectClickRegions.push({id:'char', index:i, x:cx, y:cy, w:cardW, h:cardH});

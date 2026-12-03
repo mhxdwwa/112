@@ -64,6 +64,38 @@ const CHARACTERS = [
     hp:5000, mp:88, atk:12, spd:230, crit:3,
     color:'#ff7a4a',
     skillDesc:['丹火', '鼎镇压', '三昧真火', '九转金丹', '九龙神火罩', '八卦炉·炼天']
+  },
+  {
+    id:'zither', name:'琴师', title:'弦上仙音', weaponIdx:8, weaponType:'zither',
+    desc:'琴音化刃，音波控场，远程削弱型',
+    pal:{skin:'#f0d9b8', cloth:'#5a3a7a', cloth2:'#3a2454', belt:'#c9a2ff', hat:'#2e1a3e', pants:'#3a2454'},
+    hp:5000, mp:105, atk:10, spd:255, crit:4,
+    color:'#b388ff',
+    skillDesc:['裂弦音刃', '广陵散', '十面埋伏', '高山流水', '胡笳十八拍', '大音希声']
+  },
+  {
+    id:'shadow', name:'影刃', title:'暗影猎手', weaponIdx:9, weaponType:'shadow',
+    desc:'双匕嗜血，来去无踪，超高暴击型',
+    pal:{skin:'#e8c8a0', cloth:'#2a2438', cloth2:'#1a1624', belt:'#ff5fa2', hat:'#16121e', pants:'#1a1624'},
+    hp:4800, mp:75, atk:13, spd:300, crit:8,
+    color:'#ff5fa2',
+    skillDesc:['影袭', '影分身', '影缚千缠', '血影突', '千影绝杀', '影遁·无声绝杀']
+  },
+  {
+    id:'beast', name:'驭兽师', title:'万兽灵官', weaponIdx:10, weaponType:'beast',
+    desc:'铃唤百兽，魂灵护体，召唤压制型',
+    pal:{skin:'#f0d9b8', cloth:'#2a5a50', cloth2:'#163a34', belt:'#ffb04a', hat:'#1e3a30', pants:'#163a34'},
+    hp:5200, mp:85, atk:11, spd:245, crit:3,
+    color:'#35d0ba',
+    skillDesc:['灵犬突咬', '蜂群刺针', '白虎啸', '玄武镇岳', '朱雀焚天', '万兽朝宗']
+  },
+  {
+    id:'frost', name:'玄冰使', title:'冰魄真人', weaponIdx:11, weaponType:'frost',
+    desc:'冰封万里，霜冻迟滞，远程控制型',
+    pal:{skin:'#f0d9b8', cloth:'#3a5a8a', cloth2:'#243a5e', belt:'#bfe0ff', hat:'#1a2e4a', pants:'#243a5e'},
+    hp:4900, mp:110, atk:11, spd:250, crit:4,
+    color:'#7fb2ff',
+    skillDesc:['冰锥术', '寒冰环', '霜冻新星', '冰封千里', '冰龙卷', '寂灭冰狱']
   }
 ];
 
@@ -258,7 +290,7 @@ function startPvpVsAI(charIdx){
   const char1 = CHARACTERS[charIdx];
   /* AI随机选一个不同的职业 */
   let aiIdx;
-  do { aiIdx = Math.floor(Math.random()*4); } while(aiIdx === charIdx);
+  do { aiIdx = Math.floor(Math.random()*CHARACTERS.length); } while(aiIdx === charIdx);
   const char2 = CHARACTERS[aiIdx];
 
   const w1 = WEAPONS[char1.weaponIdx], w2 = WEAPONS[char2.weaponIdx];

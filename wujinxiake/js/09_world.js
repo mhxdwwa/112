@@ -7,7 +7,7 @@ const ROOM_WIDTH = 1800;
 const ROOM_TOTAL = 4;          /* 3 个普通房间 + 1 个 BOSS 房间 */
 function depthScale(y){ return 0.78 + clamp((y-GY_TOP)/GY_DEPTH, 0, 1) * 0.42; }
 
-const WEAPON_ID_BY_IDX = ['sword','blade','spear','fist','herb','axe','talisman','cauldron'];
+const WEAPON_ID_BY_IDX = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost'];
 const WEAPONS = [
   { id:'sword', name:'青锋剑', color:'#9fe6ff', atkMul:1.0, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.8,reach:115,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:0.9,reach:110,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:1.0,reach:120,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:1.2,reach:125,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:140,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'swordSwing'} ],
@@ -88,11 +88,51 @@ const WEAPONS = [
       {name:'九转金丹',key:'4',cost:27,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《西游记》· 太上老君',desc:'九转金丹出炉，丹香四溢，服之伤势尽复'},
       {name:'九丹神火罩',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《封神演义》· 太乙真人',desc:'九枚金丹环罩敌阵，本命鼎倒扣成罩，罩内丹火焚尽'},
       {name:'八卦炉·炼天煮海',key:'6',cost:76,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《西游记》· 太上老君',desc:'八卦阵纹铺开，本命鼎倒扣天地，炉火冲天、金丹如雨'}
+    ] },
+  { id:'zither', name:'焦尾琴', color:'#b388ff', atkMul:1.05, dmgType:'magic',
+    combo:[ {type:'sweep',dmg:0.80,reach:118,windup:0.05,strike:0.05,recover:0.09,kb:110,sound:'swordSwing'},{type:'thrust',dmg:0.85,reach:124,windup:0.06,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'sweep',dmg:0.95,reach:128,windup:0.07,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'chop',dmg:1.15,reach:134,windup:0.09,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:148,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'裂弦音刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础琴技',desc:'拨弦成刃，一道紫色音刃呼啸而出'},
+      {name:'广陵散',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《晋书》· 嵇康',desc:'一曲广陵散，音符化作利刃萦绕周身，绞杀来敌'},
+      {name:'十面埋伏',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'琵琶古曲 ·《十面埋伏》',desc:'杀声充耳，四面楚歌——音波从四面八方涌向敌阵'},
+      {name:'高山流水',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.3,src:'《列子》· 伯牙子期',desc:'巍巍高山，洋洋流水——琴音化虹，疗伤涤尘又荡退群敌'},
+      {name:'胡笳十八拍',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《胡笳十八拍》· 蔡文姬',desc:'十八拍声声泣血，拍拍催魂——音浪层层叠涌拍碎敌阵'},
+      {name:'大音希声',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《道德经》· 老子',desc:'大音希声，大象无形——一声无声之音，天地俱寂，万敌俱灭'}
+    ] },
+  { id:'shadow', name:'双影匕', color:'#ff5fa2', atkMul:1.30, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:0.85,reach:105,windup:0.04,strike:0.04,recover:0.08,kb:100,sound:'swordSwing'},{type:'sweep',dmg:0.90,reach:110,windup:0.05,strike:0.05,recover:0.09,kb:120,sound:'swordSwing'},{type:'thrust',dmg:1.00,reach:112,windup:0.06,strike:0.05,recover:0.11,kb:140,sound:'swordSwing'},{type:'sweep',dmg:1.25,reach:118,windup:0.08,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.70,reach:130,windup:0.14,strike:0.09,recover:0.26,kb:400,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'影袭',key:'1',cost:12,cd:2.2,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础影技',desc:'化影突进，双匕掠过之处血光乍现'},
+      {name:'影分身',key:'2',cost:22,cd:5.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础影技',desc:'身化三影，三向齐出，虚影皆可伤敌'},
+      {name:'影缚千缠',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'基础影技',desc:'暗影如蔓缠住敌人双腿，动弹不得'},
+      {name:'血影突',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'基础影技 · 血影一脉',desc:'血影附匕，穿敌而过，路径之上寸草不生'},
+      {name:'千影绝杀',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'基础影技 · 千影流',desc:'千道影刃自四面八方同时刺出，无处可逃'},
+      {name:'影遁·无声绝杀',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:19.0,src:'《刺客列传》',desc:'遁入影中，无声无息——再现身时，一击封喉'}
+    ] },
+  { id:'beast', name:'兽魂铃', color:'#35d0ba', atkMul:1.20, dmgType:'phys',
+    combo:[ {type:'chop',dmg:1.05,reach:120,windup:0.09,strike:0.07,recover:0.14,kb:170,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:126,windup:0.10,strike:0.07,recover:0.15,kb:190,sound:'bladeSwing'},{type:'chop',dmg:1.20,reach:130,windup:0.11,strike:0.08,recover:0.17,kb:220,sound:'bladeSwing'},{type:'upcut',dmg:1.40,reach:134,windup:0.13,strike:0.09,recover:0.20,kb:280,sound:'bladeSwing'},{type:'slam',dmg:3.00,reach:150,windup:0.18,strike:0.11,recover:0.32,kb:520,launch:true,sound:'bladeSwing'} ],
+    skills:[
+      {name:'灵犬突咬',key:'1',cost:12,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础驭兽术',desc:'摇铃唤出灵犬，扑咬前方敌人'},
+      {name:'蜂群刺针',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础驭兽术',desc:'铃声一荡，蜂群倾巢而出，螫刺成雨'},
+      {name:'白虎啸',key:'3',cost:38,cd:12.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.3,src:'《山海经》· 白虎',desc:'白虎虚影自铃中跃出，一声啸风震碎敌阵'},
+      {name:'玄武镇岳',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《山海经》· 玄武',desc:'玄武镇地，坚如磐岳——震慑四方并回复自身伤势'},
+      {name:'朱雀焚天',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《山海经》· 朱雀',desc:'朱雀展翅，燎原焚天——兽魂之火吞噬一切'},
+      {name:'万兽朝宗',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《山海经》· 百兽之祖',desc:'兽魂铃大响，百兽之魂自四面八方奔涌而来，踏碎敌阵'}
+    ] },
+  { id:'frost', name:'冰魄杖', color:'#7fb2ff', atkMul:1.08, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.80,reach:120,windup:0.05,strike:0.04,recover:0.09,kb:110,sound:'swordSwing'},{type:'sweep',dmg:0.85,reach:126,windup:0.06,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'thrust',dmg:0.95,reach:130,windup:0.07,strike:0.05,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.20,reach:136,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:146,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'冰锥术',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础冰法',desc:'凝气成锥，数枚冰锥破空而出'},
+      {name:'寒冰环',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础冰法',desc:'冰环自脚下扩散，冻结所过之处的敌人'},
+      {name:'霜冻新星',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'基础冰法',desc:'极寒新星炸裂，霜气吞没整片战场'},
+      {name:'冰封千里',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《庄子》· 北冥玄冰',desc:'杖指之处，冰封千里——大地尽成寒狱'},
+      {name:'冰龙卷',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'基础冰法 · 龙卷一脉',desc:'冰龙自杖尖盘旋而出，卷起漫天冰屑撕碎敌阵'},
+      {name:'寂灭冰狱',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《淮南子》· 九幽寒狱',desc:'九幽寒狱降临，万籁俱灭——冰狱之内再无生机'}
     ] }
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1 };
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */
 const BASIC_SHOT = {
   /* 炼药师：发射一株株散发绿色灵气的小草 */
@@ -100,6 +140,10 @@ const BASIC_SHOT = {
   /* 符咒师：发射一枚较小的黄符纸 */
   talisman: { color:'#ffe066', glow:'#fff2a8', core:'#fff7d0', w:20, hh:26, speed:900, pierce:0 },
   /* 丹道师：发射一枚枚发光的仙丹 */
-  cauldron: { color:'#ffd76a', glow:'#fff0c0', core:'#fffbe8', w:22, hh:24, speed:700, pierce:1 }
+  cauldron: { color:'#ffd76a', glow:'#fff0c0', core:'#fffbe8', w:22, hh:24, speed:700, pierce:1 },
+  /* 琴师：发射一枚枚紫色音符音刃 */
+  zither:   { color:'#b388ff', glow:'#d9c2ff', core:'#f0e6ff', w:24, hh:24, speed:780, pierce:0 },
+  /* 玄冰使：发射一枚枚晶莹的冰锥 */
+  frost:    { color:'#7fb2ff', glow:'#bfe0ff', core:'#eaf6ff', w:22, hh:28, speed:820, pierce:0 }
 };
 
