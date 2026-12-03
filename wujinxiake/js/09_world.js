@@ -128,11 +128,71 @@ const WEAPONS = [
       {name:'千里冰封',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《沁园春·雪》',desc:'千里冰封——三重冰环层层冻土封敌'},
       {name:'万里雪飘',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《沁园春·雪》',desc:'万里雪飘——雪龙盘旋推进，风雪三压终章炸裂'},
       {name:'广寒降世',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《淮南子》· 嫦娥奔月',desc:'广寒宫自九天而降——寒狱三震，万籁俱灭再无生机'}
+    ] },
+  { id:'archer', name:'彤弓', color:'#ffcf5a', atkMul:1.08, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:1.0,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'百步穿杨',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《史记》· 养由基',desc:'一箭穿云，百步之外取敌首级'},
+      {name:'一箭双雕',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《北史》· 长孙晟',desc:'一箭贯双雕，两道金光分射前后'},
+      {name:'后羿射日',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《淮南子》· 后羿',desc:'彤弓素矰，九日陨落——天火箭雨覆盖战场'},
+      {name:'辕门射戟',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《三国演义》· 吕布',desc:'辕门一箭正中画戟小枝，箭气贯穿千军'},
+      {name:'万箭归宗',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《水浒传》· 花荣',desc:'漫天箭雨自九天倾落，万箭所指无处可逃'},
+      {name:'落日神弓',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《山海经》· 彤弓素矰',desc:'一箭落日，天崩地裂——神弓一开，日月无光'}
+    ] },
+  { id:'monkey', name:'禅杖', color:'#ffcf6a', atkMul:1.18, dmgType:'phys',
+    combo:[ {type:'chop',dmg:1.2,reach:130,windup:0.08,strike:0.07,recover:0.13,kb:200,sound:'bladeSwing'},{type:'sweep',dmg:1.3,reach:140,windup:0.09,strike:0.07,recover:0.15,kb:240,sound:'bladeSwing'},{type:'upcut',dmg:1.4,reach:135,windup:0.10,strike:0.08,recover:0.16,kb:280,sound:'bladeSwing'},{type:'chop',dmg:1.6,reach:145,windup:0.12,strike:0.09,recover:0.18,kb:350,sound:'bladeSwing'},{type:'slam',dmg:3.4,reach:160,windup:0.16,strike:0.10,recover:0.36,kb:600,launch:true,sound:'bladeSwing'} ],
+    skills:[
+      {name:'横扫千军',key:'1',cost:14,cd:2.8,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'少林基础棍法',desc:'禅杖横扫一片，杖风裂地'},
+      {name:'金钟罩',key:'2',cost:24,cd:5.6,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'少林七十二绝技 · 金钟罩',desc:'金钟护体，佛光三叠震退四方'},
+      {name:'狮子吼',key:'3',cost:38,cd:12.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.3,src:'少林七十二绝技 · 狮子吼',desc:'佛门狮子吼，金光如雷震彻群邪'},
+      {name:'伏魔禅杖',key:'4',cost:28,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'少林伏魔禅杖',desc:'禅杖暴涨万丈，挟佛光当头砸落'},
+      {name:'少林棍法',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'少林 · 五虎棍法',desc:'棍影翻飞如龙，金光炸裂伏群魔'},
+      {name:'金刚伏魔',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'少林 · 金刚伏魔神通',desc:'金刚法相现世，禅杖一击定乾坤'}
+    ] },
+  { id:'strategist', name:'羽扇', color:'#8fd0ff', atkMul:1.0, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:100,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:130,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:160,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:380,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'锦囊妙计',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《三国演义》· 诸葛亮',desc:'锦囊化金光飞出，算无遗策'},
+      {name:'借东风',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《三国演义》· 赤壁',desc:'呼啸东风卷起，风刃割裂敌阵'},
+      {name:'火烧赤壁',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《三国演义》· 赤壁之战',desc:'连环船起火，火海吞噬连环'},
+      {name:'八阵图',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《三国演义》· 诸葛亮',desc:'八门金锁阵现，困敌于阵中'},
+      {name:'空城计',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《三国演义》· 诸葛亮',desc:'抚琴退敌，琴音化阵震慑群雄'},
+      {name:'星落五丈原',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《三国演义》· 诸葛亮殒星',desc:'将星陨落，天火焚尽五丈原'}
+    ] },
+  { id:'painter', name:'狼毫笔', color:'#ff7a8a', atkMul:1.02, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:100,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:130,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:160,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:380,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'妙笔生花',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《西京杂记》· 董仲舒',desc:'笔锋落处，繁花绽放化刃'},
+      {name:'画龙点睛',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《历代名画记》· 张僧繇',desc:'一笔点晴，画龙破壁而出'},
+      {name:'墨分五色',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'中国画论· 墨分五色',desc:'焦浓重淡清，五色墨浪层层染敌'},
+      {name:'画地为牢',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《西游记》· 画地为牢',desc:'一笔圈地成牢，困敌其中'},
+      {name:'山河社稷图',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《封神演义》· 女娲',desc:'画卷展开，山河压顶吞敌'},
+      {name:'吴带当风',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《历代名画记》· 吴道子',desc:'吴带当风，天衣飞扬——满卷仙神破画而出'}
+    ] },
+  { id:'poet', name:'折扇', color:'#8ff0c8', atkMul:1.10, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:1.0,reach:120,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:115,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:125,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:130,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:140,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'将进酒',key:'1',cost:14,cd:2.8,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'李白《将进酒》',desc:'倾壶斟酒，酒气化剑斩出'},
+      {name:'举杯邀月',key:'2',cost:24,cd:5.6,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'李白《月下独酌》',desc:'月华倾泻，剑影随杯影三重'},
+      {name:'青莲剑歌',key:'3',cost:38,cd:12.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.3,src:'李白· 青莲剑歌',desc:'剑气如诗，青莲绽放漫天'},
+      {name:'十步杀一人',key:'4',cost:28,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'李白《侠客行》',desc:'十步一杀，千里不留行'},
+      {name:'剑气纵横',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'李白《侠客行》',desc:'剑气纵横三万里，一剑光寒十九洲'},
+      {name:'谪仙下凡',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'李白· 谪仙人',desc:'谪仙临世，诗剑无双——醉斩乾坤'}
+    ] },
+  { id:'serpent', name:'油纸伞', color:'#8fe8ff', atkMul:1.0, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:100,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:130,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:160,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:380,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'水漫金山',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《白蛇传》· 白素贞',desc:'水浪滔天，漫过金山寺'},
+      {name:'断桥残雪',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《白蛇传》· 断桥',desc:'断桥雪落，冰晶碎雪纷飞'},
+      {name:'白蛇吐信',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《白蛇传》· 白蛇',desc:'白蛇虚影吐信，毒雾侵蚀敌体'},
+      {name:'西湖烟雨',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《白蛇传》· 西湖',desc:'烟雨如丝，润物疗伤且困敌'},
+      {name:'青蛇缠身',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《白蛇传》· 小青',desc:'青蛇环绕，绞杀四方'},
+      {name:'情深断桥',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《白蛇传》· 白素贞',desc:'千年情深，断桥水幕遮天——水淹金山再无退路'}
     ] }
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1 };
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */
 const BASIC_SHOT = {
   /* 炼药师：发射一株株散发绿色灵气的小草 */
@@ -144,6 +204,12 @@ const BASIC_SHOT = {
   /* 琴师：发射一枚枚紫色音符音刃 */
   zither:   { color:'#b388ff', glow:'#d9c2ff', core:'#f0e6ff', w:24, hh:24, speed:780, pierce:0 },
   /* 玄冰使：发射一枚枚晶莹的冰锥 */
-  frost:    { color:'#7fb2ff', glow:'#bfe0ff', core:'#eaf6ff', w:22, hh:28, speed:820, pierce:0 }
+  frost:    { color:'#7fb2ff', glow:'#bfe0ff', core:'#eaf6ff', w:22, hh:28, speed:820, pierce:0 },
+  /* 卧龙：发射一枚蓝色阵法符光 */
+  strategist:{ color:'#8fd0ff', glow:'#cfe8ff', core:'#eaf6ff', w:24, hh:24, speed:760, pierce:0 },
+  /* 丹青客：发射一道朱红墨痕 */
+  painter:  { color:'#ff7a8a', glow:'#ffc0c8', core:'#ffe8ea', w:24, hh:24, speed:780, pierce:0 },
+  /* 水灵仙：发射一颗晶莹水珠 */
+  serpent:  { color:'#8fe8ff', glow:'#c8f4ff', core:'#eafaff', w:22, hh:26, speed:760, pierce:0 }
 };
 

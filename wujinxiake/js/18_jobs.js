@@ -45,7 +45,7 @@ const CHARACTERS = [
     id:'mountaineer', name:'撼山者', title:'开山力士', weaponIdx:5, weaponType:'axe',
     desc:'巨斧开山，一击撼岳，超高爆发型',
     pal:{skin:'#d8b48a', cloth:'#5a3a1a', cloth2:'#3a2408', belt:'#ffb04a', hat:'#2e1e0a', pants:'#3a2408'},
-    hp:5000, mp:55, atk:14, spd:205, crit:2,
+    hp:5000, mp:80, atk:14, spd:205, crit:2,
     color:'#ffb04a',
     skillDesc:['劈山式', '三板斧', '旋风斧', '力劈华山', '刑天舞干戚', '盘古开天']
   },
@@ -96,6 +96,54 @@ const CHARACTERS = [
     hp:4900, mp:110, atk:11, spd:250, crit:4,
     color:'#7fb2ff',
     skillDesc:['冰锥术', '寒冰环', '霜冻新星', '冰封千里', '冰龙卷', '寂灭冰狱']
+  },
+  {
+    id:'archer', name:'神弓手', title:'百步穿杨', weaponIdx:12, weaponType:'archer',
+    desc:'彤弓劲箭，一击必中，远程精准爆发型',
+    pal:{skin:'#e8c8a0', cloth:'#7a2418', cloth2:'#4a1408', belt:'#ffd166', hat:'#3a0e08', pants:'#4a1408'},
+    hp:4800, mp:100, atk:12, spd:262, crit:7,
+    color:'#ffcf5a',
+    skillDesc:['百步穿杨', '一箭双雕', '后羿射日', '辕门射戟', '万箭归宗', '落日神弓']
+  },
+  {
+    id:'monkey', name:'伏魔僧', title:'少林武僧', weaponIdx:13, weaponType:'monkey',
+    desc:'禅杖横扫，金刚伏魔，近战灵动爆发型',
+    pal:{skin:'#d8b48a', cloth:'#c8721a', cloth2:'#8a3a10', belt:'#8a1a10', hat:'#0a0a0a', pants:'#5a2a10'},
+    hp:5200, mp:90, atk:13, spd:285, crit:4,
+    color:'#ffcf6a',
+    skillDesc:['横扫千军', '金钟罩', '狮子吼', '伏魔禅杖', '少林棍法', '金刚伏魔']
+  },
+  {
+    id:'strategist', name:'卧龙', title:'诸葛武侯', weaponIdx:14, weaponType:'strategist',
+    desc:'羽扇纶巾，运筹帷幄，远程阵法控场型',
+    pal:{skin:'#f0d9b8', cloth:'#1e3358', cloth2:'#12213b', belt:'#cfe4ff', hat:'#0d1a2e', pants:'#12213b'},
+    hp:4700, mp:120, atk:10, spd:255, crit:4,
+    color:'#8fd0ff',
+    skillDesc:['锦囊妙计', '借东风', '火烧赤壁', '八阵图', '空城计', '星落五丈原']
+  },
+  {
+    id:'painter', name:'丹青客', title:'画圣', weaponIdx:15, weaponType:'painter',
+    desc:'妙笔生花，画龙点睛，远程水墨幻术型',
+    pal:{skin:'#f0d9b8', cloth:'#20242e', cloth2:'#12151c', belt:'#ff5a6e', hat:'#0e1016', pants:'#12151c'},
+    hp:4700, mp:115, atk:11, spd:256, crit:5,
+    color:'#ff7a8a',
+    skillDesc:['妙笔生花', '画龙点睛', '墨分五色', '画地为牢', '山河社稷图', '吴带当风']
+  },
+  {
+    id:'poet', name:'诗剑仙', title:'青莲居士', weaponIdx:16, weaponType:'poet',
+    desc:'诗酒风流，墨气纵横，近战飘逸爆发型',
+    pal:{skin:'#f0d9b8', cloth:'#e8f4ee', cloth2:'#a8d8c0', belt:'#7fd4b0', hat:'#cfe8da', pants:'#a8d8c0'},
+    hp:4900, mp:95, atk:12, spd:278, crit:6,
+    color:'#8ff0c8',
+    skillDesc:['将进酒', '举杯邀月', '青莲剑歌', '十步杀一人', '剑气纵横', '谪仙下凡']
+  },
+  {
+    id:'serpent', name:'水灵仙', title:'白蛇仙子', weaponIdx:17, weaponType:'serpent',
+    desc:'油纸伞下，水漫金山，远程水系控疗型',
+    pal:{skin:'#f0d9b8', cloth:'#eaf6ff', cloth2:'#a8d8f0', belt:'#7fe0ff', hat:'#d0ecff', pants:'#a8d8f0'},
+    hp:4900, mp:110, atk:10, spd:258, crit:3,
+    color:'#8fe8ff',
+    skillDesc:['水漫金山', '断桥残雪', '白蛇吐信', '西湖烟雨', '青蛇缠身', '情深断桥']
   }
 ];
 

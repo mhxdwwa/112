@@ -1093,6 +1093,26 @@ function drawProjectile(pr){
       ctx.scale(0.52, 0.52);
       drawWeapon('cauldron', 0, 0, 0);
       ctx.restore();
+    } else if(sub === 'fanWind'){
+      /* ★ 诗剑仙折扇风刃：一弯青绿色月牙风刃 + 流苏墨气 */
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const fr = pr.w * 0.9 * sc;
+      const fg = ctx.createLinearGradient(-fr, 0, fr, 0);
+      fg.addColorStop(0, 'rgba(140,240,200,0)');
+      fg.addColorStop(0.5, glow || '#8ff0c8');
+      fg.addColorStop(1, core || '#ffffff');
+      ctx.strokeStyle = fg; ctx.lineWidth = Math.max(3, fr*0.42); ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(-fr, fr*0.4);
+      ctx.quadraticCurveTo(0, -fr*0.9, fr, fr*0.2);
+      ctx.stroke();
+      ctx.strokeStyle = col || '#6fe0b0'; ctx.lineWidth = Math.max(1.5, fr*0.16);
+      ctx.beginPath();
+      ctx.moveTo(-fr*0.7, fr*0.5);
+      ctx.quadraticCurveTo(0, -fr*0.5, fr*0.8, fr*0.35);
+      ctx.stroke();
+      ctx.restore();
     } else {
       /* 兜底：绿弹 */
       const rr = pr.w * 0.9 * sc;
@@ -1402,7 +1422,7 @@ function drawEffects(dt){
      单帧里同类型装饰特效最多画 20 层，再多的直接跳过（肉眼几乎看不出差别，填充率省一大截）。 */
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
-                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4 };
+                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -2629,6 +2649,107 @@ function drawEffects(dt){
         drawBeastSpirit(ctx, bx, drawY, ef);
         ctx.restore();
       }
+    }
+    else if(ef.type === 'spiritAvatar'){
+      /* ★ 六新职业灵兽虚影：纯 Canvas 发光路径绘制龙/虎/凤凰/蛇/狮，随施法浮现 */
+      const ak = k;
+      let alpha = ak < 0.18 ? ak/0.18 : (ak > 0.7 ? (1-ak)/0.3 : 1);
+      alpha = clamp(alpha, 0, 1);
+      if(alpha > 0.02){
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha * 0.9;
+        ctx.save();
+        ctx.translate(ef.x, ef.y - 40);
+        const S = (ef.scale || 1) * (0.7 + Math.sin(ak*Math.PI)*0.3);
+        ctx.scale(S, S);
+        const col = ef.color || '#ffffff';
+        ctx.shadowColor = col; ctx.shadowBlur = 12;
+        ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.fillStyle = col;
+        const kind = ef.kind || 'dragon';
+        if(kind === 'snake'){
+          /* 蛇形：S 形盘绕身躯 + 头 + 信子 */
+          ctx.beginPath();
+          ctx.moveTo(-46, 22);
+          ctx.bezierCurveTo(-20, 40, 6, -6, 34, 10);
+          ctx.bezierCurveTo(52, 22, 50, -26, 30, -30);
+          ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(32, -30, 12, 8, -0.3, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(44, -30); ctx.lineTo(56, -34); ctx.moveTo(44, -28); ctx.lineTo(57, -27); ctx.stroke();
+          ctx.fillStyle = '#ff6a6a'; ctx.beginPath(); ctx.arc(36, -33, 2.2, 0, TAU); ctx.fill();
+        } else if(kind === 'phoenix'){
+          /* 凤凰：展翅 + 长尾 */
+          ctx.beginPath(); ctx.ellipse(0, 0, 10, 18, 0, 0, TAU); ctx.fill();
+          for(let w=-1; w<=1; w+=2){
+            ctx.beginPath();
+            ctx.moveTo(0, -6);
+            ctx.quadraticCurveTo(w*38, -50, w*62, -18);
+            ctx.quadraticCurveTo(w*34, -16, 0, 6);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(w*6, 14);
+            ctx.quadraticCurveTo(w*30, 46, w*46, 60);
+            ctx.stroke();
+          }
+          ctx.beginPath(); ctx.arc(0, -20, 7, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(0,-26); ctx.lineTo(4,-38); ctx.lineTo(-4,-38); ctx.closePath(); ctx.fill();
+        } else if(kind === 'tiger'){
+          /* 虎/狮：猛兽身躯 + 头 + 利爪 */
+          ctx.beginPath(); ctx.ellipse(-6, 6, 32, 18, 0, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(30, -8, 16, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(24,-22); ctx.lineTo(20,-34); ctx.lineTo(30,-24); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(36,-22); ctx.lineTo(40,-34); ctx.lineTo(44,-22); ctx.fill();
+          for(let l=-1;l<=1;l+=2){
+            ctx.beginPath(); ctx.moveTo(l*18, 16); ctx.lineTo(l*24, 40); ctx.stroke();
+          }
+          ctx.beginPath(); ctx.moveTo(-36, 4); ctx.quadraticCurveTo(-60, -14, -54, -34); ctx.stroke();
+        } else {
+          /* 龙：蜿蜒长身 + 角 + 须（默认 dragon） */
+          ctx.beginPath();
+          ctx.moveTo(-52, 26);
+          ctx.bezierCurveTo(-24, 44, -4, -2, 26, 6);
+          ctx.bezierCurveTo(48, 12, 44, -32, 22, -34);
+          ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(22, -34, 14, 9, -0.2, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(18,-42); ctx.lineTo(12,-58); ctx.lineTo(26,-45); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(30,-42); ctx.lineTo(38,-56); ctx.lineTo(40,-38); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(34,-30); ctx.quadraticCurveTo(56,-26, 58,-12); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(28,-36, 2.4, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    }
+    else if(ef.type === 'inkStroke'){
+      /* ★ 丹青客水墨笔痕：一道带飞白的弧形墨迹 */
+      const ak = k;
+      const alpha = clamp(ak<0.15?ak/0.15:(1-ak)/0.85, 0, 1) * 0.92;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(ef.x, ef.y);
+      ctx.rotate(ef.angle || 0);
+      ctx.globalCompositeOperation = 'source-over';
+      const wdt = (ef.w || 150), hgt = (ef.h || 40);
+      /* 主墨痕（一头浓一头淡） */
+      const g = ctx.createLinearGradient(-wdt/2, 0, wdt/2, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(0.25, ef.color || '#20242e');
+      g.addColorStop(0.75, ef.color2 || '#ff7a8a');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = hgt*0.32; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-wdt/2, hgt*0.3);
+      ctx.quadraticCurveTo(0, -hgt*0.5, wdt/2, -hgt*0.1);
+      ctx.stroke();
+      /* 飞白：几道细丝 */
+      ctx.strokeStyle = ef.color2 || '#ff7a8a'; ctx.lineWidth = 1.6; ctx.globalAlpha = alpha*0.6;
+      for(let i=0;i<3;i++){
+        ctx.beginPath();
+        ctx.moveTo(-wdt*0.3 + i*10, hgt*0.18 - i*4);
+        ctx.quadraticCurveTo(0, -hgt*0.4 - i*3, wdt*0.3, -hgt*0.06 - i*3);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
     else if(ef.type === 'iceShape'){
       /* ★ 玄冰使凝冰：各种形态的冰块（尖刺/晶锥/冰墙/冰莲/冰牢/坠冰） */

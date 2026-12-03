@@ -656,7 +656,7 @@ function drawWeaponGlowShape(c, len, wtype, colFn, glow, alpha, maxLen){
 /* ===== 武器发光定位配置（相对脚底原点，bodyPx 比例；朝右为正；a=握把/尾端，b=尖端/头）=====
    坐标来自对 8 职业 idle 预览图的逐一量取，保证发光轮廓精确贴合「手中武器」，
    而不是另做一把漂浮武器。★ 格斗家直接定为双拳发光（fist）。 */
-const WEAPON_GLOW_LEN = { sword:134, blade:120, spear:150, axe:116, herb:102, talisman:68, zither:96, shadow:88, beast:132, frost:142 };
+const WEAPON_GLOW_LEN = { sword:134, blade:120, spear:150, axe:116, herb:102, talisman:68, zither:96, shadow:88, beast:132, frost:142, archer:150, monkey:160, strategist:110, painter:120, poet:134, serpent:120 };
 const WEAPON_GLOW = {
   sword:    { type:'beam', shape:'sword',    aX:-0.133, aY:-0.558, bX:0.65,  bY:0.075,  gripFrac:0   },
   blade:    { type:'beam', shape:'blade',    aX:-0.075, aY:-0.592, bX:0.483, bY:0.067,  gripFrac:0   },
@@ -671,6 +671,13 @@ const WEAPON_GLOW = {
   shadow:   { type:'beam', shape:'blade',    aX:-0.06,  aY:-0.60,  bX:0.46,  bY:-0.02,  gripFrac:0   },
   beast:    { type:'beam', shape:'spear',    aX:-0.10,  aY:0.12,   bX:0.34,  bY:-0.98,  gripFrac:0.5 },
   frost:    { type:'beam', shape:'spear',    aX:-0.11,  aY:-0.02,  bX:0.30,  bY:-1.02,  gripFrac:0.5 },
+  /* 新增六职业：彤弓→枪形 / 金箍棒→棍(枪形) / 羽扇→符纸形 / 毛笔→枪形 / 青锋剑→剑形 / 油纸伞→枪形 */
+  archer:   { type:'beam', shape:'spear',    aX:-0.10,  aY:-0.05,  bX:0.40,  bY:-0.90,  gripFrac:0.4 },
+  monkey:   { type:'beam', shape:'spear',    aX:-0.12,  aY:-0.10,  bX:0.42,  bY:-1.00,  gripFrac:0.4 },
+  strategist:{ type:'beam', shape:'talisman', aX:0.06,   aY:-0.72,  bX:0.40,  bY:-0.46,  gripFrac:0   },
+  painter:  { type:'beam', shape:'spear',    aX:-0.08,  aY:-0.02,  bX:0.34,  bY:-0.98,  gripFrac:0.5 },
+  poet:     { type:'beam', shape:'sword',    aX:-0.10,  aY:-0.50,  bX:0.55,  bY:0.02,   gripFrac:0   },
+  serpent:  { type:'beam', shape:'spear',    aX:-0.10,  aY:-0.04,  bX:0.30,  bY:-0.96,  gripFrac:0.5 },
   __default:{ type:'beam', shape:'sword',    aX:-0.133, aY:-0.558, bX:0.65,  bY:0.075,  gripFrac:0   }
 };
 

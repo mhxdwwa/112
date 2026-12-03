@@ -878,14 +878,14 @@ function drawPvpSelect(){
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 32px "Microsoft YaHei"';
   ctx.fillText(pvpState==='select1'?'玩家1 选择职业':'玩家2 选择职业', VW/2, 58);
 
-  const cardW = 236, cardH = 232, gapX = 16, gapY = 14;
-  const totalW = cardW*4 + gapX*3;
-  const startX = VW/2 - totalW/2, startY = 92;
+  const COLS = 6, cardW = 186, cardH = 176, gapX = 14, gapY = 8;
+  const totalW = cardW*COLS + gapX*(COLS-1);
+  const startX = VW/2 - totalW/2, startY = 96;
 
   for(let i=0;i<CHARACTERS.length;i++){
     const ch = CHARACTERS[i];
     const w = WEAPONS[ch.weaponIdx], b = PVP_BALANCE[w.id];
-    const col = i % 4, row = Math.floor(i / 4);
+    const col = i % COLS, row = Math.floor(i / COLS);
     const sx = startX + col*(cardW+gapX), sy = startY + row*(cardH+gapY);
     const sel = (pvpState==='select1'&&pvpSelect[0]===ch.weaponIdx)||(pvpState==='select2'&&pvpSelect[1]===ch.weaponIdx);
     ctx.fillStyle = sel?'rgba(60,120,200,0.45)':'rgba(20,20,30,0.66)';
@@ -895,30 +895,30 @@ function drawPvpSelect(){
 
     /* 立绘 */
     const at = CHAR_ATLASES[w.id];
-    const feetY = sy + 116;
+    const feetY = sy + 94;
     if(at && charAtlasDrawable(at)){
       const _t = G ? G.t : performance.now()*0.001;
-      drawCharCardSprite(ch.weaponIdx, sx+cardW/2, feetY, 120*((at.bodyWorld||110)/110), _t*0.34 + i*0.05);
+      drawCharCardSprite(ch.weaponIdx, sx+cardW/2, feetY, 92*((at.bodyWorld||110)/110), _t*0.34 + i*0.05);
     }
     ctx.textAlign = 'center';
-    ctx.fillStyle = ch.color; ctx.font = 'bold 20px "Microsoft YaHei"';
-    ctx.fillText(ch.name, sx+cardW/2, sy+146);
-    ctx.fillStyle = '#b8c6d4'; ctx.font = '11px "Microsoft YaHei"';
-    ctx.fillText(w.name + ' · ' + (b?b.desc:'均衡'), sx+cardW/2, sy+164);
+    ctx.fillStyle = ch.color; ctx.font = 'bold 17px "Microsoft YaHei"';
+    ctx.fillText(ch.name, sx+cardW/2, sy+116);
+    ctx.fillStyle = '#b8c6d4'; ctx.font = '10px "Microsoft YaHei"';
+    ctx.fillText(w.name + ' · ' + (b?b.desc:'均衡'), sx+cardW/2, sy+133);
     /* 血量 / 攻击 */
-    ctx.fillStyle = '#8fa6b8'; ctx.font = '10px "Microsoft YaHei"';
-    ctx.fillText('生命 ' + (b?b.hp:'-') + '　攻击 ' + (b?b.atk:'-') + '　速度 ' + (b?b.spd:'-'), sx+cardW/2, sy+184);
+    ctx.fillStyle = '#8fa6b8'; ctx.font = '9px "Microsoft YaHei"';
+    ctx.fillText('生命 ' + (b?b.hp:'-') + '　攻击 ' + (b?b.atk:'-') + '　速度 ' + (b?b.spd:'-'), sx+cardW/2, sy+149);
     /* 六技能点阵 */
     for(let k=0;k<6;k++){
-      const bx = sx + cardW/2 - 52 + k*18;
+      const bx = sx + cardW/2 - 45 + k*15;
       ctx.fillStyle = k < 2 ? ch.color : hexA(ch.color, 0.35);
-      ctx.beginPath(); ctx.arc(bx, sy+204, 4, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx, sy+165, 3.5, 0, TAU); ctx.fill();
     }
     pvpSelectClickRegions.push({id:'weapon', index:ch.weaponIdx, x:sx, y:sy, w:cardW, h:cardH});
   }
 
   ctx.textAlign = 'center';
-  const btnY = 596, btnW = 220, btnH = 50, btnX = VW/2-btnW/2;
+  const btnY = 652, btnW = 220, btnH = 46, btnX = VW/2-btnW/2;
   const pulse = 0.8+Math.sin(performance.now()*0.004)*0.2;
   ctx.fillStyle = `rgba(60,180,120,${0.5*pulse})`;
   ctx.beginPath(); ctx.roundRect(btnX,btnY,btnW,btnH,10); ctx.fill();
@@ -939,18 +939,18 @@ function drawCharSelect(){
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 34px "Microsoft YaHei"';
   ctx.fillText(title, VW/2, 52);
   ctx.fillStyle = '#7f93a8'; ctx.font = '13px "Microsoft YaHei"';
-  ctx.fillText('十二位行者，十二条通往墟巅的路', VW/2, 74);
+  ctx.fillText('十八位行者，十八条通往墟巅的路', VW/2, 74);
   
   if(isPvp && step===1){
     ctx.fillStyle = '#aaa'; ctx.font = '14px "Microsoft YaHei"';
     ctx.fillText(`玩家1已选择：${CHARACTERS[charSelectState.selections[0]].name}`, VW/2, 92);
   }
   
-  /* ★ 12 职业：2 行 × 6 列 */
-  const COLS = 6, cardW = 186, cardH = 246, gapX = 14, gapY = 12;
+  /* ★ 18 职业：3 行 × 6 列 */
+  const COLS = 6, cardW = 186, cardH = 176, gapX = 14, gapY = 8;
   const totalW = cardW * COLS + gapX * (COLS - 1);
   const startX = VW/2 - totalW/2;
-  const startY = isPvp && step === 1 ? 104 : 88;
+  const startY = 100;
   
   for(let i=0;i<CHARACTERS.length;i++){
     const char = CHARACTERS[i];
@@ -975,19 +975,19 @@ function drawCharSelect(){
     
     /* 立绘区 */
     const previewX = cx + cardW/2;
-    const feetY = cy + 122;
+    const feetY = cy + 90;
     ctx.save();
-    ctx.beginPath(); ctx.roundRect(cx+1, cy+1, cardW-2, 138, 9); ctx.clip();
+    ctx.beginPath(); ctx.roundRect(cx+1, cy+1, cardW-2, 96, 9); ctx.clip();
     const glow = ctx.createRadialGradient(previewX, feetY-52, 5, previewX, feetY-52, 96);
     glow.addColorStop(0, hexA(char.color, sel ? 0.26 : 0.12));
     glow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow; ctx.fillRect(cx, cy, cardW, 140);
+    ctx.fillStyle = glow; ctx.fillRect(cx, cy, cardW, 100);
     ctx.fillStyle = 'rgba(0,0,0,0.38)';
     ctx.beginPath(); ctx.ellipse(previewX, feetY+3, 44, 8, 0, 0, TAU); ctx.fill();
     ctx.restore();
     
     const at = CHAR_ATLASES[weapon.id];
-    const bodyPx = 128 * ((at ? at.bodyWorld : 110) / 110);
+    const bodyPx = 92 * ((at ? at.bodyWorld : 110) / 110);
     let drawn = false;
     if(at && charAtlasDrawable(at)){
       const _selT = G ? G.t : performance.now()*0.001;
@@ -995,19 +995,19 @@ function drawCharSelect(){
     }
     if(!drawn){
       ctx.save();
-      ctx.translate(previewX, cy + 64); ctx.scale(1.12, 1.12);
+      ctx.translate(previewX, cy + 46); ctx.scale(0.82, 0.82);
       drawCharPreview(char, weapon);
       ctx.restore();
     }
     
     /* 名称 */
     ctx.textAlign = 'center';
-    ctx.fillStyle = char.color; ctx.font = 'bold 21px "Microsoft YaHei"';
-    ctx.fillText(char.name, cx+cardW/2, cy+156);
-    ctx.fillStyle = '#b8c6d4'; ctx.font = '11px "Microsoft YaHei"';
-    ctx.fillText(char.title + ' · ' + weapon.name, cx+cardW/2, cy+173);
-    ctx.fillStyle = '#8398aa'; ctx.font = '10px "Microsoft YaHei"';
-    ctx.fillText(char.desc, cx+cardW/2, cy+189);
+    ctx.fillStyle = char.color; ctx.font = 'bold 18px "Microsoft YaHei"';
+    ctx.fillText(char.name, cx+cardW/2, cy+114);
+    ctx.fillStyle = '#b8c6d4'; ctx.font = '10px "Microsoft YaHei"';
+    ctx.fillText(char.title + ' · ' + weapon.name, cx+cardW/2, cy+130);
+    ctx.fillStyle = '#8398aa'; ctx.font = '9px "Microsoft YaHei"';
+    ctx.fillText(char.desc, cx+cardW/2, cy+144);
     
     /* 四维条 2×2 */
     const stats = [
@@ -1018,8 +1018,8 @@ function drawCharSelect(){
     ];
     for(let si=0; si<4; si++){
       const [label, ratio, color] = stats[si];
-      const gx = cx + 12 + (si % 2) * 86;
-      const gy = cy + 200 + Math.floor(si / 2) * 20;
+      const gx = cx + 10 + (si % 2) * 88;
+      const gy = cy + 154 + Math.floor(si / 2) * 12;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#7f93a5'; ctx.font = '9px "Microsoft YaHei"';
       ctx.fillText(label, gx, gy + 7);
@@ -1036,7 +1036,7 @@ function drawCharSelect(){
   
   /* 确认按钮 */
   ctx.textAlign = 'center';
-  const btnY = 632, btnW = 240, btnH = 48, btnX = VW/2-btnW/2;
+  const btnY = 652, btnW = 240, btnH = 46, btnX = VW/2-btnW/2;
   const pulse = 0.8+Math.sin(performance.now()*0.004)*0.2;
   ctx.fillStyle = `rgba(60,180,120,${0.5*pulse})`;
   ctx.beginPath(); ctx.roundRect(btnX, btnY, btnW, btnH, 10); ctx.fill();
