@@ -35,8 +35,12 @@ function skAlive(r){
 /* ★v68 PK回血统一折扣：PK里回血按此系数缩放，避免治疗职业互吸血打不死。
    单人/组队不受影响。要调PK治疗强度只改这一个常量。 */
 const PVP_HEAL_SCALE = 0.5;
+/* ★v77 回血硬上限：PK 中任意单个回血技能，实际回血不超过最大生命的 10%。
+   与 PVP_HEAL_SCALE 双重约束，取两者较小值，杜绝治疗职业一口奶满。 */
+const PVP_HEAL_CAP_PCT = 0.10;
 function pvpHeal(p, amount){
-  const a = (G && G.isPvp) ? Math.round((amount||0) * PVP_HEAL_SCALE) : (amount||0);
+  let a = (G && G.isPvp) ? Math.round((amount||0) * PVP_HEAL_SCALE) : (amount||0);
+  if(G && G.isPvp && p && p.maxHp) a = Math.min(a, Math.floor(p.maxHp * PVP_HEAL_CAP_PCT));
   if(a <= 0) return 0;
   p.hp = Math.min(p.maxHp, p.hp + a);
   return a;

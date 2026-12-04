@@ -706,9 +706,13 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
     } }
   }
 }
+/* ★v77 PK伤害增强：血量上调后需同步放大实际伤害，才能打满预算(预算封顶保剩血20%)。
+   放大后由 PVP_SKILL_FRAC 预算截断，最终掉血仍受控，不会秒杀。 */
+const PVP_DAMAGE_BOOST = 2.5;
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || target.invuln>0) return;
+  dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到 */
   if(target.stealthT > 0){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击 */
