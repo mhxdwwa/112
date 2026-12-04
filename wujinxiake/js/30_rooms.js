@@ -1622,7 +1622,10 @@ function drawFxSprite(ef, k){
          批次号在 1400ms 窗口内唯一，足以精确归属本招。 */
       for(let q=G.effects.length-1;q>=0;q--){
         const o=G.effects[q];
-        if(o && o._leadSeq === ef._leadSeq) G.effects.splice(q,1);
+        /* ★v76b 关键修复：排除图片特效自身(ef)和所有 fxSprite——
+           它们虽带 _leadSeq 用于归属本招，但图片是主视觉，绝不能被自己清掉。
+           否则显化瞬间图片被删，只剩粒子，正是"看不到图片技能"的根因。 */
+        if(o && o !== ef && o.type !== 'fxSprite' && o._leadSeq === ef._leadSeq) G.effects.splice(q,1);
       }
     }
     const rp = Math.min(1,(k-HIT)/(1-HIT));
