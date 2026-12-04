@@ -4720,19 +4720,19 @@ function castSerpentFlood(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 320);
   skCastPose(p, 0.46, '水 漫 金 山', '#8fe8ff', 36);
-  /* ★ v56 职业签名阵：serpent · umbrella */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'umbrella', r:170, h:52,
-    color:'#8fe8ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.25});
-  skCastAura(p, 0.45, '#8fe8ff', 3);
-  for(let i=0;i<4;i++) skAt(i*80, ()=>{
-    const s = skSpot(p, tg, 100, 680);
-    addEffect('shockWave', s.x + rand(-80,80), s.y+2, 0.4, {facing:p.facing, r:160, color:'#8fe8ff'});
-    addEffect('lotusBurst', s.x, s.y, 0.6, {color:'#8fe8ff', color2:'#c8f4ff', r:140});
+  const seed = Math.floor((G.t||0)*1000)%9999;
+  /* ★v66 水漫金山：3道滔天浪头朝目标推进，浪尖卷曲带泡沫（纯水系，无通用光爆） */
+  for(let i=0;i<3;i++) skAt(i*110, ()=>{
+    const s = skSpot(p, tg, 110, 720);
+    addEffect('waterFx', s.x, s.y, 0.62, {kind:'wave', r:150, facing:p.facing, seed:seed+i});
   });
-  skAt(300, ()=>{
-    const s = skSpot(p, tg, 110, 700);
-    heroBurst(s.x, s.y, '#4ac8ff', '#c8f4ff', 150);
-    meleeAoe(p, s.x, s.y, 180, A*31, {kb:140});
+  skAt(340, ()=>{
+    const s = skSpot(p, tg, 110, 720);
+    addEffect('waterFx', s.x, s.y, 0.8, {kind:'wave', r:190, facing:p.facing, seed:seed+9});
+    heroShot(p, p.x+p.facing*40, p.y-56, s.x, s.y, A*20, 'water',
+      ['#4ac8ff','#8fe8ff','#ffffff'], {speed:1080, w:24, hh:24, scale:1.5, life:0.9,
+        flight:{type:'arc', amp:60, freq:5}});
+    meleeAoe(p, s.x, s.y, 175, A*22, {kb:150});
     skShake(8, 0.04, '#8fe8ff');
   });
 }
@@ -4741,16 +4741,17 @@ function castSerpentSnow(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 340);
   skCastPose(p, 0.6, '断 桥 残 雪', '#c8f4ff', 42);
+  const seed = Math.floor((G.t||0)*1000)%9999;
   for(let w=0; w<2; w++) skAt(320+w*470, ()=>{
     const s = skSpot(p, tg, 100, 720);
-    for(let k=0;k<5;k++){
-      heroShot(p, s.x+rand(-150,150), s.y-260, s.x, s.y, A*24, 'ice',
-        ['#8fe8ff','#c8f4ff','#ffffff'], {speed:1060, w:20, hh:24, scale:1.3, life:0.9});
+    /* ★v66 断桥残雪：冰棱从天而降 + 横跨雪桥，冰系水系而非毒雾 */
+    addEffect('waterFx', s.x, s.y, 0.85, {kind:'icefall', r:150, seed:seed+w});
+    for(let k=0;k<3;k++){
+      heroShot(p, s.x+rand(-130,130), s.y-260, s.x, s.y, A*18, 'ice',
+        ['#8fe8ff','#c8f4ff','#ffffff'], {speed:1040, w:18, hh:22, scale:1.2, life:0.9});
     }
-    iceShape(s.x, s.y, 0.7, {shape:'spike', n:4, scale:1.0});
-    heroBurst(s.x, s.y, '#8fe8ff', '#ffffff', 180);
-    meleeAoe(p, s.x, s.y, 200, A*36, {kb:180});
-    stunFoes(p, s.x, s.y, 190, 0.6, '残雪', '#c8f4ff');
+    meleeAoe(p, s.x, s.y, 195, A*26, {kb:180});
+    stunFoes(p, s.x, s.y, 185, 0.6, '残雪', '#c8f4ff');
     skShake(10, 0.05, '#c8f4ff');
   });
 }
@@ -4759,20 +4760,19 @@ function castSerpentFang(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 360);
   skCastPose(p, 0.62, '白 蛇 吐 信', '#8fe8ff', 44);
-  /* ★ v56 职业签名阵：serpent · umbrella */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'umbrella', r:170, h:52,
-    color:'#8fe8ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.25});
-  for(let i=0;i<4;i++) skAt(i*85, ()=>{
-    const s = skSpot(p, tg, 100, 740);
-    addEffect('spiritAvatar', s.x + rand(-100,100), s.y-40, 0.5, {color:'#c8f4ff', kind:'snake', scale:1.2});
-    addEffect('poisonCloud', s.x + rand(-60,60), s.y, 0.7, {color:'#8fe8ff', r:80});
+  const seed = Math.floor((G.t||0)*1000)%9999;
+  for(let i=0;i<3;i++) skAt(i*95, ()=>{
+    const s = skSpot(p, tg, 110, 740);
+    /* ★v66 白蛇吐信：水化白蛇蜿蜒突刺 + 分叉蛇信 */
+    addEffect('waterFx', s.x, s.y, 0.55, {kind:'serpent', r:135, facing:p.facing, seed:seed+i});
   });
   for(let w=0; w<2; w++) skAt(560+w*480, ()=>{
     const s = skSpot(p, tg, 110, 760);
-    heroShot(p, p.x+p.facing*40, p.y-56, s.x, s.y, A*38, 'water',
-      ['#4ac8ff','#8fe8ff','#ffffff'], {speed:1140, w:26, hh:26, scale:1.6, pierce:2});
-    heroBurst(s.x, s.y, '#4ac8ff', '#c8f4ff', 200);
-    meleeAoe(p, s.x, s.y, 215, A*44, {kb:200});
+    addEffect('waterFx', s.x, s.y, 0.7, {kind:'serpent', r:160, facing:p.facing, seed:seed+w*7});
+    heroShot(p, p.x+p.facing*40, p.y-56, s.x, s.y, A*28, 'water',
+      ['#4ac8ff','#8fe8ff','#ffffff'], {speed:1140, w:26, hh:26, scale:1.6, pierce:2,
+        flight:{type:'wobble', amp:24, freq:9}});
+    meleeAoe(p, s.x, s.y, 205, A*32, {kb:200});
     skShake(11, 0.06, '#8fe8ff');
   });
 }
@@ -4781,16 +4781,18 @@ function castSerpentRain(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.7, '西 湖 烟 雨', '#8fe8ff', 46);
-  for(let i=0;i<7;i++) skAt(i*85, ()=>{
+  const seed = Math.floor((G.t||0)*1000)%9999;
+  /* ★v66 西湖烟雨：斜落雨丝 + 地面涟漪，疗愈水雾 */
+  for(let i=0;i<4;i++) skAt(i*110, ()=>{
     const s = skSpot(p, tg, 110, 780);
-    addEffect('poisonCloud', s.x + rand(-150,150), s.y - rand(0,60), 0.8, {color:'#c8f4ff', r:90});
+    addEffect('waterFx', s.x+rand(-60,60), s.y, 0.85, {kind:'rain', r:140, seed:seed+i});
   });
   for(let w=0; w<2; w++) skAt(600+w*480, ()=>{
     const s = skSpot(p, tg, 110, 780);
-    heroBurst(s.x, s.y, '#8fe8ff', '#ffffff', 210);
-    meleeAoe(p, s.x, s.y, 235, A*44, {kb:160});
-    stunFoes(p, s.x, s.y, 230, 1.0, '烟雨', '#c8f4ff');
-    /* 烟雨润物：回复气血与内力 */
+    addEffect('waterFx', s.x, s.y, 1.0, {kind:'rain', r:170, seed:seed+w*5});
+    meleeAoe(p, s.x, s.y, 225, A*30, {kb:160});
+    stunFoes(p, s.x, s.y, 220, 1.0, '烟雨', '#c8f4ff');
+    /* 烟雨润物：回复气血与内力（水系疗愈定位保留） */
     p.hp = Math.min(p.maxHp, p.hp + p.maxHp*0.08);
     p.mp = Math.min(p.maxMp, p.mp + 30);
     skShake(10, 0.05, '#c8f4ff');
@@ -4801,18 +4803,18 @@ function castSerpentCoil(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.72, '青 蛇 缠 身', '#4ac8ff', 46);
+  const seed = Math.floor((G.t||0)*1000)%9999;
   for(let w=0; w<3; w++) skAt(520+w*480, ()=>{
     const s = skSpot(p, tg, 110, 800);
-    for(let k=0;k<4;k++){
-      addEffect('vine', s.x + (k-1.5)*50, s.y, 0.7, {color:'#4ac8ff', color2:'#c8f4ff', h:150, n:3});
+    /* ★v66 青蛇缠身：水龙螺旋上升缠绕目标 */
+    addEffect('waterFx', s.x, s.y, 0.95, {kind:'coil', r:130, seed:seed+w});
+    for(let k=0;k<3;k++){
+      heroShot(p, s.x+rand(-130,130), s.y-280, s.x, s.y, A*16, 'water',
+        ['#4ac8ff','#8fe8ff','#ffffff'], {speed:1120, w:20, hh:20, scale:1.3, life:0.9,
+          flight:{type:'spiral', amp:28, freq:10}});
     }
-    for(let k=0;k<4;k++){
-      heroShot(p, s.x+rand(-140,140), s.y-280, s.x, s.y, A*20, 'water',
-        ['#4ac8ff','#8fe8ff','#ffffff'], {speed:1120, w:22, hh:22, scale:1.4, life:0.9});
-    }
-    heroBurst(s.x, s.y, '#4ac8ff', '#c8f4ff', 205);
-    meleeAoe(p, s.x, s.y, 235, A*46, {kb:220});
-    stunFoes(p, s.x, s.y, 220, 0.7, '蛇缠', '#4ac8ff');
+    meleeAoe(p, s.x, s.y, 225, A*32, {kb:220});
+    stunFoes(p, s.x, s.y, 215, 0.7, '蛇缠', '#4ac8ff');
     skShake(12, 0.06, '#4ac8ff');
   });
 }
@@ -4821,35 +4823,23 @@ function castSerpentBridge(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   skCastPose(p, 1.0, '情 深 断 桥', '#4ac8ff', 56);
-  /* ★ v56 职业签名阵：serpent · umbrella */
+  const seed = Math.floor((G.t||0)*1000)%9999;
   addEffect('skillSigil', p.x, p.y, 1.0, {kind:'umbrella', r:170, h:52,
     color:'#8fe8ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.25});
-  for(let i=0;i<7;i++) skAt(i*82, ()=>{
-    const s = skSpot(p, tg, 120, 840);
-    addEffect('skyCrack', s.x + rand(-150,150), 110, 0.8, {width:220, color:'#8fe8ff'});
-    addEffect('skillSigil', s.x, s.y, 0.7, {kind:'umbrella', r:150, h:40, color:'#c8f4ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.3});
-    addEffect('spiritAvatar', s.x + rand(-140,140), s.y-50, 0.5, {color:'#c8f4ff', kind:'snake', scale:1.3});
-  });
+  /* ★v66 情深断桥：巨型水龙卷——多层旋转水环向上收束（终极技） */
   const shocks = [820, 1520, 2260];
   for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
     const s = skSpot(p, tg, 120, 860);
-    for(let k=0;k<5;k++){
-      heroShot(p, s.x+rand(-200,200), s.y-360, s.x, s.y, A*36, 'water',
-        ['#4ac8ff','#8fe8ff','#ffffff'], {speed:1260, w:26, hh:26, scale:1.7, life:0.9});
-    }
-    iceShape(s.x, s.y, 0.9, {shape:'lotus', r:190, scale:1.1});
-    heroBurst(s.x, s.y, '#4ac8ff', '#ffffff', 285);
-    meleeAoe(p, s.x, s.y, 300, A*62, {kb:400, launch:w===2});
-    stunFoes(p, s.x, s.y, 270, 0.9, '断桥', '#c8f4ff');
-    skShake(19, 0.12, '#8fe8ff');
-    G.flash = Math.max(G.flash||0, 0.2); G.hitFlashColor = '#c8f4ff';
-    fxHitstop(0.08);
+    addEffect('waterFx', s.x, s.y, 1.25, {kind:'vortex', r:185, seed:seed+w});
+    heroShot(p, p.x+p.facing*40, p.y-60, s.x, s.y, A*34, 'water',
+      ['#4ac8ff','#8fe8ff','#ffffff'], {speed:1200, w:28, hh:28, scale:1.7, life:1.0,
+        flight:{type:'arc', amp:90, freq:5}});
+    meleeAoe(p, s.x, s.y, 290, A*42, {kb:380, launch:w===2});
+    stunFoes(p, s.x, s.y, 260, 0.9, '断桥', '#c8f4ff');
+    skShake(17, 0.1, '#8fe8ff');
+    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#c8f4ff';
   });
 }
-
-
-
-
 const SKILL_FUNCS = {
   sword:[castSwordQi, castSwordSky, castSwordRain, castSwordDugu, castSwordTruthArray, castSwordCome],
   blade:[castBladeFire, castBladeArray, castBladeStorm, castBladeAbyss, castBladeFrostSix, castBladeRulerFlame],

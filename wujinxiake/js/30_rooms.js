@@ -1545,6 +1545,138 @@ function strokePath(pts){
   ctx.stroke();
 }
 
+/* ★★ v66 水灵仙专属水系视觉：6招6种形态，全部围绕「水」——浪/冰/蛇/雨/缠/漩涡。
+   统一调用入口 drawWaterFx(kind,...)；几何集中、半透明分层，不复用通用毒雾/光爆。 */
+function drawWaterFx(ef, k, sc){
+  const kind = ef.kind || 'wave';
+  const x = ef.x, y = ef.y;
+  const t = (G.t || 0);
+  const C1 = '#4ac8ff', C2 = '#8fe8ff', C3 = '#eafaff';
+  const fade = Math.min(1, (1-k)*3.2) * Math.min(1, k*10);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  if(kind === 'wave'){
+    /* 水漫金山：3道推进的滔天浪头，每道是"浪尖卷曲+泡沫"，朝 facing 推进 */
+    const dir = ef.facing || 1, R = (ef.r||150)*sc;
+    const adv = k * R * 1.4;
+    for(let w=0; w<3; w++){
+      const wx = x + dir*(adv - w*R*0.42);
+      const baseY = y, hh = R*(0.8 - w*0.16)*(0.6+0.4*Math.sin(k*Math.PI));
+      const a = fade*(0.5 - w*0.12);
+      const g = ctx.createLinearGradient(wx, baseY-hh, wx, baseY);
+      g.addColorStop(0,'rgba(234,250,255,'+(a*0.9)+')');
+      g.addColorStop(0.5,'rgba(143,232,255,'+a+')');
+      g.addColorStop(1,'rgba(74,200,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(wx-dir*R*0.5, baseY);
+      ctx.quadraticCurveTo(wx-dir*R*0.3, baseY-hh*0.9, wx+dir*R*0.1, baseY-hh);
+      ctx.quadraticCurveTo(wx+dir*R*0.5, baseY-hh*0.7, wx+dir*R*0.55, baseY);
+      ctx.closePath(); ctx.fill();
+      /* 浪尖泡沫点 */
+      ctx.fillStyle='rgba(234,250,255,'+(a*0.8)+')';
+      for(let i=0;i<4;i++){
+        const ph=(i/4);
+        ctx.beginPath(); ctx.arc(wx+dir*R*(0.05+ph*0.45), baseY-hh*(0.95-ph*0.25)+randSeed((ef.seed||1)+w*9+i)*10, 2.5+randSeed(i+w)*2, 0, TAU); ctx.fill();
+      }
+    }
+  } else if(kind === 'icefall'){
+    /* 断桥残雪：从天而降的冰棱簇 + 地面雪桥弧 */
+    const R=(ef.r||150)*sc;
+    for(let i=0;i<7;i++){
+      const bx=x+(randSeed((ef.seed||1)+i)*2-1)*R;
+      const fall=Math.min(1, k*2.2 + randSeed(i+50)*0.3);
+      const topY=y-R*1.9*fall, hh=R*(0.6+randSeed(i+7)*0.4);
+      ctx.fillStyle='rgba(143,232,255,'+(fade*0.35)+')';
+      ctx.strokeStyle='rgba(234,250,255,'+(fade*0.85)+')'; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.moveTo(bx-7,topY); ctx.lineTo(bx,topY+hh); ctx.lineTo(bx+7,topY); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+    /* 雪桥：一道横跨的冰弧 */
+    ctx.strokeStyle='rgba(234,250,255,'+(fade*0.7)+')'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.moveTo(x-R, y+6); ctx.quadraticCurveTo(x, y-R*0.42, x+R, y+6); ctx.stroke();
+  } else if(kind === 'serpent'){
+    /* 白蛇吐信：水化白蛇——蜿蜒的S形水带 + 分叉蛇信 */
+    const dir=ef.facing||1, R=(ef.r||140)*sc;
+    for(let s=0;s<2;s++){
+      const sy=y-s*22;
+      ctx.strokeStyle=s===0?'rgba(234,250,255,'+(fade*0.9)+')':'rgba(74,200,255,'+(fade*0.55)+')';
+      ctx.lineWidth=s===0?9:16;
+      ctx.beginPath();
+      ctx.moveTo(x-dir*R*0.6, sy);
+      for(let i=1;i<=22;i++){
+        const p=i/22;
+        const px=x-dir*R*0.6 + dir*R*1.2*p;
+        const py=sy + Math.sin(p*Math.PI*3 + t*6 + s)*R*0.22;
+        ctx.lineTo(px,py);
+      }
+      ctx.stroke();
+    }
+    /* 蛇头 + 信子 */
+    const hx=x+dir*R*0.6, hy=y+Math.sin(Math.PI*3+t*6)*R*0.22;
+    ctx.fillStyle='rgba(234,250,255,'+(fade*0.9)+')';
+    ctx.beginPath(); ctx.ellipse(hx,hy,14,9,0,0,TAU); ctx.fill();
+    ctx.strokeStyle='rgba(255,120,150,'+(fade*0.9)+')'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(hx+dir*10,hy); ctx.lineTo(hx+dir*24,hy-6);
+    ctx.moveTo(hx+dir*10,hy); ctx.lineTo(hx+dir*24,hy+6); ctx.stroke();
+  } else if(kind === 'rain'){
+    /* 西湖烟雨：斜落的雨丝 + 地面涟漪 + 疗愈水雾 */
+    const R=(ef.r||140)*sc;
+    ctx.strokeStyle='rgba(143,232,255,'+(fade*0.6)+')'; ctx.lineWidth=2;
+    for(let i=0;i<18;i++){
+      const rx=x+(randSeed((ef.seed||1)+i)*2-1)*R*1.3;
+      const ph=(k*2.4 + i*0.07)%1;
+      const ry=y-R*1.5 + ph*R*1.6;
+      ctx.globalAlpha=fade*(1-ph*0.5);
+      ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-8,ry+22); ctx.stroke();
+    }
+    ctx.globalAlpha=fade;
+    /* 涟漪 */
+    for(let i=0;i<3;i++){
+      const rr=R*(0.3+i*0.3)*(0.5+k*0.7);
+      ctx.strokeStyle='rgba(234,250,255,'+(fade*(0.5-i*0.12))+')'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.ellipse(x,y,rr,rr*0.32,0,0,TAU); ctx.stroke();
+    }
+  } else if(kind === 'coil'){
+    /* 青蛇缠身：水龙螺旋上升缠绕目标 */
+    const R=(ef.r||130)*sc;
+    for(let c=0;c<2;c++){
+      ctx.strokeStyle=c===0?'rgba(143,232,255,'+(fade*0.8)+')':'rgba(74,200,255,'+(fade*0.5)+')';
+      ctx.lineWidth=c===0?7:13;
+      ctx.beginPath();
+      for(let i=0;i<=40;i++){
+        const p=i/40;
+        const yy=y - p*R*2.1;
+        const ang=p*Math.PI*5 + t*3 + c*Math.PI;
+        const xx=x+Math.cos(ang)*R*(0.45+0.15*Math.sin(p*Math.PI));
+        if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+      }
+      ctx.stroke();
+    }
+  } else if(kind === 'vortex'){
+    /* 情深断桥：巨型水龙卷——多层旋转水环向上收束 */
+    const R=(ef.r||180)*sc;
+    for(let L=0;L<5;L++){
+      const p=L/5;
+      const yy=y - p*R*2.4;
+      const rr=R*(0.95-p*0.62);
+      const spin=t*(2.2+p*1.5)+L*0.7;
+      ctx.strokeStyle='rgba('+(L%2?'143,232,255':'74,200,255')+','+(fade*(0.65-p*0.35))+')';
+      ctx.lineWidth=3.5-p*1.5;
+      ctx.beginPath();
+      ctx.ellipse(x, yy, rr, rr*0.35, 0, spin, spin+Math.PI*1.7); ctx.stroke();
+      /* 水珠 */
+      for(let i=0;i<3;i++){
+        const a=spin+i*2.1;
+        ctx.fillStyle='rgba(234,250,255,'+(fade*0.7)+')';
+        ctx.beginPath(); ctx.arc(x+Math.cos(a)*rr, yy+Math.sin(a)*rr*0.35, 2+p*2, 0, TAU); ctx.fill();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawEffects(dt){
   /* ★ 屏外特效直接跳过绘制：大地图里技能常在视野外空转，
      以前照样每帧画带 shadowBlur 的大特效，白烧一大半性能 */
@@ -1558,7 +1690,7 @@ function drawEffects(dt){
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
                       groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8, statusLock: 8,
-                      chainLightning: 6, magmaErupt: 6, iceNova: 6 };
+                      chainLightning: 6, magmaErupt: 6, iceNova: 6, waterFx: 8 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -1853,6 +1985,12 @@ function drawEffects(dt){
         ctx.beginPath(); ctx.moveTo(px,py-sz); ctx.lineTo(px+sz*0.6,py); ctx.lineTo(px,py+sz); ctx.lineTo(px-sz*0.6,py); ctx.closePath(); ctx.fill();
       }
       ctx.globalAlpha=1;
+    }
+    else if(ef.type === 'waterFx'){
+      /* ★★ v66 水灵仙专属水系特效（6招6形态） */
+      ctx.save();
+      drawWaterFx(ef, k, sc);
+      ctx.restore();
     }
     else if(ef.type === 'vine'){
       /* 藤蔓：从地面向上生长，带叶片 */

@@ -398,6 +398,18 @@ function startPvpFight(){
   updateSkillIcons(1, pvpSelect[0]);
   updateSkillIcons(2, pvpSelect[1]);
 }
+/* ★★ v66 PK属性合理化：把 PVP_BALANCE 的定位属性写入玩家对象。
+   crit→暴击率、dodge→回避率、int→技能伤害加成、mpRegen→回蓝倍率。 */
+function applyPvpAttributes(pl, bal){
+  if(!pl || !bal) return pl;
+  pl.critBonus = (bal.crit || 0) / 100;
+  pl.dodgeRate = (bal.dodge || 0) / 100;
+  pl.skillIntBonus = (bal.int || 0) * 0.004;   /* 智力转技能伤害：50智≈+20% */
+  pl.mpRegenMul = bal.mpRegen || 1;
+  pl.pvpDodge = (bal.dodge || 0) / 100;
+  return pl;
+}
+
 function makePvpPlayer(num, weaponIdx, bal){
   const pl = { isPlayer:true, playerNum:num, x:VW*0.35, y:600, h:0, vy:0, kx:0, facing:num===1?1:-1,
     hp:bal.hp, maxHp:bal.hp, mp:bal.mp, maxMp:bal.mp, level:60, exp:0, expNext:80,
@@ -413,6 +425,7 @@ function makePvpPlayer(num, weaponIdx, bal){
     MOUNT.ensure(pl);
     if(pl.equipment && pl.equipment.mount) pl.equipment.mount.model = 'wing';
   }
+  applyPvpAttributes(pl, bal);   /* ★v66 定位属性 */
   return pl;
 }
 function makePlayer(){
@@ -526,6 +539,7 @@ function makePvpPlayerWithChar(num, char, bal){
     MOUNT.ensure(pl);
     if(pl.equipment && pl.equipment.mount) pl.equipment.mount.model = 'wing';
   }
+  applyPvpAttributes(pl, bal);   /* ★v66 定位属性 */
   return pl;
 }
 
@@ -670,20 +684,18 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(!target || target.dead || target.invuln>0) return;
   /* ★ 藏形匿影：隐身中的角色无法被攻击到 */
   if(target.stealthT > 0){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
-  /* ★ PK 技能伤害预算：按最大生命百分比结算，超出预算的部分直接截断
-     —— 这样无论技能有几段伤害，一招打完的总量都稳定 */
-  let budgeted = false;
-  if(src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
-    if(src.pvpBudget.left <= 0) return;
-    const cut = Math.min(dmg, src.pvpBudget.left);
-    src.pvpBudget.left -= cut;
-    dmg = cut;
-    budgeted = true;
-  }
   /* ★ 影刃破隐：这一击必定暴击 */
   const forcedP = !!(src && src.forceCrit);
   if(forcedP) src.forceCrit = false;
-  const isCrit = forcedP || (!budgeted && Math.random() < 0.12);
+  let budgeted = false;
+  /* ★v66 回避率：被攻击方按 dodgeRate 概率闪避（隐身/被连携控住时不可闪） */
+  if(!forcedP && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
+    spawnText(target.x, target.y - 60, 130, '闪避', '#9fe8ff', 18);
+    addEffect('afterImage', target.x, target.y, 0.22, {color:'#9fe8ff', facing:target.facing||1});
+    return;
+  }
+  const critChance = 0.10 + (src && src.critBonus ? src.critBonus : 0);
+  const isCrit = forcedP || (!budgeted && Math.random() < critChance);
   /* ★ v57：影刃破隐后的强化暴击窗口 */
   const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
   /* ★★ v64 状态连携增伤（PK 同步）：目标处于连携状态时后续技能额外增伤 */
@@ -692,7 +704,18 @@ function damagePvpPlayer(target,dmg,src,opt){
     dmg *= (1 + (target.statusMark.bonus || 0));
     linkedName = target.statusMark.name || '连携';
   }
-  const final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
+  let final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
+  /* ★★ v66 PK平衡关键修复：预算必须封在【最终伤害】上。
+     旧版先截 dmg 再乘暴击/连携 → 暴击1.5x、连携1.6x 直接突破预算，一套技能秒人。
+     现在先算出含暴击/连携的 final，再用预算截断 final，确保一招总量真正封顶。 */
+  if(src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+    if(src.pvpBudget.left <= 0) return;
+    const cut = Math.min(final, src.pvpBudget.left);
+    src.pvpBudget.left -= cut;
+    final = cut;
+    budgeted = true;
+  }
+  if(final <= 0) return;
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);

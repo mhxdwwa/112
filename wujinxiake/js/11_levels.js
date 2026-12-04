@@ -410,29 +410,31 @@ const ENEMY_POOLS = {
   boss_pool:['phoenix','qilin','demon_mage','thunder_god','fire_god','dark_lord']
 };
 const PVP_BALANCE = {
-  sword:{hp:3600,mp:180,atk:30,spd:340,atkMul:0.42,desc:'攻守兼备'},
-  blade:{hp:3400,mp:170,atk:34,spd:300,atkMul:0.85,desc:'重击高伤'},
-  spear:{hp:3450,mp:170,atk:33,spd:320,atkMul:1.13,desc:'长距控制'},
-  fist:{hp:3800,mp:200,atk:26,spd:380,atkMul:1.40,desc:'迅捷连击'},
-  herb:{hp:3300,mp:220,atk:28,spd:330,atkMul:0.98,desc:'毒愈双修'},
-  axe:{hp:4000,mp:225,atk:40,spd:270,atkMul:1.42,desc:'一斧撼岳'},
-  talisman:{hp:3250,mp:230,atk:32,spd:335,atkMul:1.02,desc:'符雷控场'},
-  cauldron:{hp:3550,mp:210,atk:35,spd:300,atkMul:1.18,desc:'炉火焚天'},
-  zither:{hp:3300,mp:225,atk:31,spd:330,atkMul:1.05,desc:'音波控场'},
-  shadow:{hp:3100,mp:180,atk:38,spd:370,atkMul:1.30,desc:'暴击连影'},
-  beast:{hp:3700,mp:195,atk:34,spd:305,atkMul:1.20,desc:'召唤压制'},
-  frost:{hp:3300,mp:230,atk:32,spd:320,atkMul:1.08,desc:'冰封迟滞'},
-  archer:{hp:3450,mp:225,atk:34,spd:330,atkMul:1.05,desc:'精准爆发'},
-  monkey:{hp:3900,mp:210,atk:37,spd:355,atkMul:1.25,desc:'灵动棍法'},
-  strategist:{hp:3400,mp:245,atk:33,spd:320,atkMul:1.00,desc:'阵法控场'},
-  painter:{hp:3400,mp:240,atk:34,spd:325,atkMul:1.03,desc:'水墨幻术'},
-  poet:{hp:3600,mp:220,atk:35,spd:340,atkMul:1.22,desc:'墨气纵横'},
-  serpent:{hp:3550,mp:240,atk:32,spd:325,atkMul:0.98,desc:'水系控疗'}
+  sword:{hp:3600,mp:180,atk:30,spd:340,atkMul:0.42,crit:8,dodge:5,int:0,mpRegen:1.0,desc:'攻守兼备·均衡'},
+  blade:{hp:3400,mp:170,atk:34,spd:300,atkMul:0.85,crit:12,dodge:6,int:0,mpRegen:1.0,desc:'重击高伤·高暴'},
+  spear:{hp:3450,mp:170,atk:33,spd:320,atkMul:1.13,crit:9,dodge:6,int:0,mpRegen:1.0,desc:'长距控制·均衡'},
+  fist:{hp:3800,mp:200,atk:26,spd:380,atkMul:1.40,crit:11,dodge:10,int:0,mpRegen:1.1,desc:'迅捷连击·高回避'},
+  herb:{hp:3300,mp:220,atk:28,spd:330,atkMul:0.98,crit:6,dodge:5,int:30,mpRegen:1.4,desc:'毒愈双修·回蓝快'},
+  axe:{hp:4000,mp:225,atk:40,spd:270,atkMul:1.42,crit:7,dodge:2,int:0,mpRegen:0.9,desc:'一斧撼岳·高血低回避'},
+  talisman:{hp:3250,mp:230,atk:32,spd:335,atkMul:1.02,crit:8,dodge:4,int:45,mpRegen:1.5,desc:'符雷控场·高智'},
+  cauldron:{hp:3550,mp:210,atk:35,spd:300,atkMul:1.18,crit:8,dodge:3,int:35,mpRegen:1.3,desc:'炉火焚天·法坦'},
+  zither:{hp:3300,mp:225,atk:31,spd:330,atkMul:1.05,crit:7,dodge:5,int:45,mpRegen:1.5,desc:'音波控场·高智'},
+  shadow:{hp:3100,mp:180,atk:38,spd:370,atkMul:1.30,crit:22,dodge:16,int:0,mpRegen:1.0,desc:'暴击连影·高暴高回避'},
+  beast:{hp:3700,mp:195,atk:34,spd:305,atkMul:1.20,crit:9,dodge:4,int:15,mpRegen:1.2,desc:'召唤压制·高血'},
+  frost:{hp:3300,mp:230,atk:32,spd:320,atkMul:1.08,crit:7,dodge:4,int:50,mpRegen:1.6,desc:'冰封迟滞·高智回蓝'},
+  archer:{hp:3450,mp:225,atk:34,spd:330,atkMul:1.05,crit:16,dodge:8,int:10,mpRegen:1.1,desc:'精准爆发·高暴'},
+  monkey:{hp:3900,mp:210,atk:37,spd:355,atkMul:1.25,crit:10,dodge:7,int:0,mpRegen:1.0,desc:'灵动棍法·高血灵活'},
+  strategist:{hp:3400,mp:245,atk:33,spd:320,atkMul:1.00,crit:6,dodge:4,int:55,mpRegen:1.6,desc:'阵法控场·最高智'},
+  painter:{hp:3400,mp:240,atk:34,spd:325,atkMul:1.03,crit:8,dodge:6,int:45,mpRegen:1.4,desc:'水墨幻术·高智'},
+  poet:{hp:3600,mp:220,atk:35,spd:340,atkMul:1.22,crit:13,dodge:7,int:20,mpRegen:1.2,desc:'墨气纵横·均衡偏暴'},
+  serpent:{hp:3550,mp:240,atk:32,spd:325,atkMul:0.98,crit:7,dodge:6,int:48,mpRegen:1.6,desc:'水系控疗·高智回蓝快'},
 };
 /* ★ PK 技能伤害预算：一次技能合计打掉目标最大生命的百分比
    六招合计 5.0% + 6.5% + 7.5% + 9% + 10% + 12% = 50% */
-/* ★ 练习模式（本地对战）技能伤害预算：每招占总生命的比例
-   原来 6 招合计仅 50%，对战拖太久；现提高到合计约 85%，一套技能+普攻即可分胜负
-   （单招最高 17%，仍不会一击秒杀） */
-const PVP_SKILL_FRAC = [0.110, 0.125, 0.135, 0.145, 0.160, 0.175];
+/* ★★ v66 PK伤害预算修复（用户诉求：一套技能打完敌人应还剩部分血量，给喘息机会）
+   原合计 85% + 暴击1.5x/连携1.6x 突破预算 → 一套秒杀。
+   现：①damagePvpPlayer 预算改封在最终伤害(含暴击/连携)上；②预算合计降到 55%，
+   六招全放完约掉 55% 血，敌人剩 45%，必须靠普攻/走位才能分胜负。
+   分级递增保持"第6技能最强"的体验：7/8/8.8/9.5/10.5/11.5% */
+const PVP_SKILL_FRAC = [0.070, 0.080, 0.088, 0.095, 0.105, 0.115];
 
