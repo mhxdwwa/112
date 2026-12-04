@@ -391,8 +391,9 @@ function updatePlayer(p, dt){
               spMin:70, spMax:230, lifeMin:0.22, lifeMax:0.55, sizeMin:2, sizeMax:7, grav:-60});
           }
         } else if(w.id === 'poet'){
-          /* ★ v61 诗剑仙：折扇横挥，扇风弧严格朝 p.facing（与近战判定同向）。
-             素材原生朝右、已去掉 faceLeft，人物挥扇方向与此处特效一致。 */
+          /* ★ v63 诗剑仙：折扇横挥，扇风弧严格朝 p.facing（与近战判定同向）。
+             素材帧实际原生朝左，图集已恢复 faceLeft:true：facing=1 时人物翻转为朝右，
+             此处特效也用 p.facing=1 朝右，人物挥扇方向与特效、判定三者一致。 */
           const hx = p.x + p.facing * (c.reach * 0.55), hy = p.y - 52;
           addEffect('slashArc', hx, hy, 0.22, {facing:p.facing, color:'#7fffd4', size:1.25});
           addEffect('hitRing', hx, hy, 0.3, {color:'#b388ff', r:48});
