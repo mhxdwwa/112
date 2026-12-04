@@ -184,10 +184,10 @@ const WEAPONS = [
     skills:[
       {name:'水漫金山',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《白蛇传》· 白素贞',desc:'水浪滔天，漫过金山寺'},
       {name:'断桥残雪',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《白蛇传》· 断桥',desc:'断桥雪落，冰晶碎雪纷飞'},
-      {name:'白蛇吐信',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《白蛇传》· 白蛇',desc:'白蛇虚影吐信，毒雾侵蚀敌体'},
+      {name:'情深断桥',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《白蛇传》· 白素贞',desc:'千年情深，水龙卷遮天——断桥水幕困敌'},
       {name:'西湖烟雨',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《白蛇传》· 西湖',desc:'烟雨如丝，润物疗伤且困敌'},
       {name:'青蛇缠身',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《白蛇传》· 小青',desc:'青蛇环绕，绞杀四方'},
-      {name:'情深断桥',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《白蛇传》· 白素贞',desc:'千年情深，断桥水幕遮天——水淹金山再无退路'}
+      {name:'白蛇吐信',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《白蛇传》· 白蛇',desc:'白蛇化蛟——冰龙虚影从天而降，张口喷水吞天噬地'},
     ] }
 ];
 

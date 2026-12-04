@@ -4868,6 +4868,6 @@ const SKILL_FUNCS = {
   strategist:[castStratPouch, castStratWind, castStratFire, castStratArray, castStratEmpty, castStratStarfall],
   painter:[castPainterBloom, castPainterDragon, castPainterInk, castPainterPrison, castPainterScroll, castPainterWu],
   poet:[castPoetWine, castPoetMoon, castPoetLotus, castPoetTenSteps, castPoetSwordQi, castPoetImmortal],
-  serpent:[castSerpentFlood, castSerpentSnow, castSerpentFang, castSerpentRain, castSerpentCoil, castSerpentBridge]
+  serpent:[castSerpentFlood, castSerpentSnow, castSerpentBridge, castSerpentRain, castSerpentCoil, castSerpentFang]
 };
 
