@@ -203,7 +203,7 @@ regFxImg('frostGuanghan',   'assets/fx/frostGuanghan.webp?v=2');
 
 
 /* ★v74 其余15职业技能美术素材：85张 */
-regFxImg('sword0', 'assets/fx/sword0.webp?v=1');
+regFxImg('sword0', 'assets/fx/sword0.webp?v=2');
 regFxImg('sword1', 'assets/fx/sword1.webp?v=1');
 regFxImg('sword2', 'assets/fx/sword2.webp?v=1');
 regFxImg('sword3', 'assets/fx/sword3.webp?v=1');

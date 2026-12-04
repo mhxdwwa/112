@@ -1710,9 +1710,16 @@ function tryUseSkill(p, idx){
       const _fc = FX_SKILL_MAP[w.id] && FX_SKILL_MAP[w.id][idx];
       if(_fc){
         const _aim = skAim(p, 260);
-        addEffect('fxSprite', _aim.x, _aim.y-20, 1.2, {
-          img:_fc.img, r:_fc.r, sizeMul:_fc.sizeMul, anchorY:_fc.anchorY,
-          flashR:_fc.flashR, tint:_fc.tint, facing:(p.facing||1),
+        /* ★v75 大招(idx5)程序特效本身已很华丽(白柱/爆炸/圣兽)，图片降权：
+           缩小尺寸、缩短存活、减弱闪白，只做"从手打出的引子"，避免同帧叠加糊成一团。
+           普通技能图片保持醒目，仍是主视觉。 */
+        const _ult = (idx === 5);
+        addEffect('fxSprite', _aim.x, _aim.y-20, _ult ? 0.85 : 1.2, {
+          img:_fc.img, r:_fc.r,
+          sizeMul:_ult ? (_fc.sizeMul*0.68) : _fc.sizeMul,
+          anchorY:_fc.anchorY,
+          flashR:_ult ? (_fc.flashR*0.6) : _fc.flashR,
+          tint:_fc.tint, facing:(p.facing||1),
           fromX:p.x + (p.facing||1)*40, fromY:p.y-50
         });
       }

@@ -1630,13 +1630,14 @@ function drawFxSprite(ef, k){
   /* ===== 阶段③ 命中：闪白 + 冲击光晕 + 碎片爆散(k HIT~0.74) ===== */
   if(k >= HIT && k < 0.76){
     const bp=Math.min(1,(k-HIT)/0.16);
-    /* 命中瞬间图片快速冲到终点并微微放大 */
-    if(hasImg && bp<0.5){
+    /* ★v75 命中瞬间图片快速淡出：图片负责"飞向敌人"，命中爆炸交还给技能自身程序特效，
+       两者分时主导，避免图片与程序爆炸/白柱同帧叠加糊成一团 */
+    if(hasImg && bp<0.45){
       const aspect=img.naturalWidth/img.naturalHeight;
-      const scl=1.0+0.12*(bp/0.5);
+      const scl=1.0+0.06*(bp/0.45);
       const iw=Rf*sizeMul*scl, ih=iw/aspect;
       const cx=tx, cy=ty-(ay-0.5)*ih;
-      ctx.globalAlpha=0.9;
+      ctx.globalAlpha=0.85*(1-bp/0.45);   // 随命中进度快速淡出
       if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
       ctx.drawImage(img, cx-iw/2, cy-ih/2, iw, ih);
       if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
@@ -1645,17 +1646,18 @@ function drawFxSprite(ef, k){
     /* 闪白(2-3帧) */
     const flash=Math.max(0, 1-(k-HIT)/0.07);
     if(flash>0 && ef.flashR){
-      const fg=ctx.createRadialGradient(tx,ty,1,tx,ty,ef.flashR);
-      fg.addColorStop(0,'rgba(255,255,255,'+(flash*0.92)+')');
-      fg.addColorStop(0.45,'rgba('+tint+','+(flash*0.55)+')');
+      /* ★v75 收敛过曝：技能自身程序特效已有白光，图片层闪白克制，避免叠加死白糊成一团 */
+      const fg=ctx.createRadialGradient(tx,ty,1,tx,ty,ef.flashR*0.75);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flash*0.38)+')');
+      fg.addColorStop(0.45,'rgba('+tint+','+(flash*0.28)+')');
       fg.addColorStop(1,'rgba('+tint+',0)');
-      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(tx,ty,ef.flashR,0,TAU); ctx.fill();
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(tx,ty,ef.flashR*0.75,0,TAU); ctx.fill();
     }
     /* 冲击光晕 */
     const gr=Rf*(0.5+bp*0.9);
     const gg=ctx.createRadialGradient(tx,ty,gr*0.2,tx,ty,gr);
     gg.addColorStop(0,'rgba('+tint+',0)');
-    gg.addColorStop(0.7,'rgba('+tint+','+(0.3*(1-bp))+')');
+    gg.addColorStop(0.7,'rgba('+tint+','+(0.16*(1-bp))+')');
     gg.addColorStop(1,'rgba('+tint+',0)');
     ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(tx,ty,gr,0,TAU); ctx.fill();
     /* 碎片爆散 */
