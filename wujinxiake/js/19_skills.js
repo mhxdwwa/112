@@ -4096,7 +4096,8 @@ function castArcherSun(){
   for(let i=0;i<5;i++){
     skAt(i*90, ()=>{
       const s = skSpot(p, tg, 90, 760);
-      addEffect('skillSigil', s.x, s.y, 130, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
+      /* ★ v62：修正 dur=130（漏小数点）导致日轮签名阵在对战场景残留 130 秒 */
+      addEffect('skillSigil', s.x, s.y, 1.1, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
       addEffect('meteorFall', s.x, s.y, 0.65, {color:'#ffcf5a', n:3, gap:76, size:26, from:560});
     });
   }
