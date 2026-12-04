@@ -1553,124 +1553,417 @@ function drawWaterFx(ef, k, sc){
   const t = (G.t || 0);
   const C1 = '#4ac8ff', C2 = '#8fe8ff', C3 = '#eafaff';
   const fade = Math.min(1, (1-k)*3.2) * Math.min(1, k*10);
+  /* ★v68 五阶段节奏权重(玄幻打斗节奏规范)：起势→蓄能→释放→命中闪白→余波 */
+  let rise, charge, release, flashP, after;
+  if(k < 0.12){ rise=k/0.12; charge=0; release=0; flashP=0; after=0; }
+  else if(k < 0.26){ rise=1; charge=(k-0.12)/0.14; release=0; flashP=0; after=0; }
+  else if(k < 0.60){ rise=1; charge=1; release=(k-0.26)/0.34; flashP=0; after=0; }
+  else if(k < 0.70){ rise=1; charge=1; release=1; flashP=(k-0.60)/0.10; after=0; }
+  else { rise=1; charge=1; release=1; flashP=1-(k-0.70)/0.30; after=(k-0.70)/0.30; }
+  const glow = 1 - after*0.55; /* 命中后亮度随时间衰减，不长亮 */
+  /* ★v68 水特效专用确定性随机：黄金比例扩散，避免 randSeed(seed+i) 连续输入挤成同值 */
+  const wRnd=(n)=>{let v=(n>>>0)||1;v=Math.imul(v,0x9E3779B1)>>>0;v=(v^(v<<13))>>>0;v=(v^(v>>>17))>>>0;v=(v^(v<<5))>>>0;return v/4294967296;};
   ctx.globalCompositeOperation = 'lighter';
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
   if(kind === 'wave'){
-    /* 水漫金山：3道推进的滔天浪头，每道是"浪尖卷曲+泡沫"，朝 facing 推进 */
+    /* ★v67 水漫金山——按玄幻打斗VFX规范重构（不再是几何弧）：
+       图层=白心过曝→冰青辉光→分节流动浪体→暖金高光→水沫；节奏=蓄能→推进→命中闪白→余波；
+       浪体由多段带相位差的正弦点连成(分节流动)，非单一quadratic硬弧。 */
     const dir = ef.facing || 1, R = (ef.r||150)*sc;
-    const adv = k * R * 1.4;
+    const seed = ef.seed||1;
+    /* 五阶段节奏权重 */
+    let prog, waveA, flash = 0, sprayA = 0;
+    if(k < 0.15){ prog = 0; waveA = k/0.15*0.5; }             /* 蓄能 */
+    else if(k < 0.62){ prog = (k-0.15)/0.47; waveA = 1; }      /* 推进 */
+    else if(k < 0.74){ prog = 1; waveA = 1; flash = (k-0.62)/0.12; }  /* 命中闪白 */
+    else { prog = 1; waveA = Math.max(0,1-(k-0.74)/0.26); sprayA = (k-0.74)/0.26; } /* 余波 */
+    const adv = prog * R * 1.7;
+    const baseY = y + 6;
+    /* 三道浪：每道由14段相位差点构成，分节流动 */
     for(let w=0; w<3; w++){
-      const wx = x + dir*(adv - w*R*0.42);
-      const baseY = y, hh = R*(0.8 - w*0.16)*(0.6+0.4*Math.sin(k*Math.PI));
-      const a = fade*(0.5 - w*0.12);
-      const g = ctx.createLinearGradient(wx, baseY-hh, wx, baseY);
-      g.addColorStop(0,'rgba(234,250,255,'+(a*0.9)+')');
-      g.addColorStop(0.5,'rgba(143,232,255,'+a+')');
-      g.addColorStop(1,'rgba(74,200,255,0)');
-      ctx.fillStyle = g;
+      const wx = x + dir*(adv - w*R*0.5);
+      const hh = R*(0.95 - w*0.2)*(0.7+0.3*Math.sin(prog*Math.PI));
+      const a = waveA*(0.9 - w*0.18);
+      if(a<=0) continue;
+      /* ★卷浪轮廓：浪体从水面升起→浪尖【向前卷成钩状】(非拱形)，带中空卷腔。
+         用贝塞尔控制，dir方向为浪的前进方向。 */
+      const L=wx-dir*R*0.72, shoulderX=wx-dir*R*0.18, topX=wx+dir*R*0.16;
+      const lipX=wx+dir*R*0.58, frontX=wx+dir*R*1.02;
+      const topY=baseY-hh, lipY=baseY-hh*0.86;
+      /* 轮廓路径：左水线→浪肩→浪尖→前卷唇→【前甩水帘：向前下方凸出，非竖直硬切】 */
       ctx.beginPath();
-      ctx.moveTo(wx-dir*R*0.5, baseY);
-      ctx.quadraticCurveTo(wx-dir*R*0.3, baseY-hh*0.9, wx+dir*R*0.1, baseY-hh);
-      ctx.quadraticCurveTo(wx+dir*R*0.5, baseY-hh*0.7, wx+dir*R*0.55, baseY);
-      ctx.closePath(); ctx.fill();
-      /* 浪尖泡沫点 */
-      ctx.fillStyle='rgba(234,250,255,'+(a*0.8)+')';
-      for(let i=0;i<4;i++){
-        const ph=(i/4);
-        ctx.beginPath(); ctx.arc(wx+dir*R*(0.05+ph*0.45), baseY-hh*(0.95-ph*0.25)+randSeed((ef.seed||1)+w*9+i)*10, 2.5+randSeed(i+w)*2, 0, TAU); ctx.fill();
+      ctx.moveTo(L, baseY);
+      ctx.bezierCurveTo(L+dir*R*0.12, baseY-hh*0.5, shoulderX-dir*R*0.05, baseY-hh*0.95, topX, topY);
+      ctx.bezierCurveTo(topX+dir*R*0.28, topY-hh*0.1, lipX-dir*R*0.05, lipY-hh*0.22, lipX, lipY);
+      ctx.bezierCurveTo(lipX+dir*R*0.24, lipY+hh*0.06, frontX-dir*R*0.12, baseY-hh*0.3, frontX, baseY);
+      ctx.closePath();
+      /* ① 深色轮廓底：上重下透的渐变，避免整块实心色块 */
+      const dg=ctx.createLinearGradient(wx, topY, wx, baseY);
+      dg.addColorStop(0,'rgba(16,54,116,'+(a*0.5)+')');
+      dg.addColorStop(0.55,'rgba(20,66,140,'+(a*0.22)+')');
+      dg.addColorStop(1,'rgba(24,74,158,0)');
+      ctx.fillStyle=dg; ctx.fill();
+      /* ② 冰青渐变体：上亮下透明 */
+      const g=ctx.createLinearGradient(wx, topY-hh*0.2, wx, baseY);
+      g.addColorStop(0,'rgba(190,240,255,'+(a*0.95)+')');
+      g.addColorStop(0.3,'rgba(106,197,255,'+(a*0.85)+')');
+      g.addColorStop(0.72,'rgba(58,123,255,'+(a*0.5)+')');
+      g.addColorStop(1,'rgba(30,74,168,0)');
+      ctx.fillStyle=g; ctx.fill();
+      /* ③ 卷腔暗部：浪尖卷曲处的中空阴影（立体感关键） */
+      ctx.fillStyle='rgba(20,60,130,'+(a*0.4)+')';
+      ctx.beginPath();
+      ctx.ellipse(wx+dir*R*0.34, baseY-hh*0.74, R*0.17, R*0.1, dir*0.5, 0, TAU); ctx.fill();
+      /* ④ 白心过曝浪尖线：卷浪顶缘一道亮白核心 */
+      ctx.strokeStyle='rgba(245,253,255,'+(a*1.0)+')';
+      ctx.lineWidth=3.5; ctx.lineCap='round';
+      ctx.beginPath();
+      ctx.moveTo(shoulderX, baseY-hh*0.9);
+      ctx.bezierCurveTo(topX-dir*R*0.1, topY-hh*0.06, topX+dir*R*0.24, topY-hh*0.06, lipX, lipY);
+      ctx.stroke();
+      /* ⑤ 内部螺旋水流纹：3条随浪卷曲的亮纹，非直线 */
+      ctx.strokeStyle='rgba(224,246,255,'+(a*0.5)+')'; ctx.lineWidth=1.6;
+      for(let q=0;q<3;q++){
+        const off=q*hh*0.16;
+        ctx.beginPath();
+        ctx.moveTo(L+dir*R*0.2, baseY-off*0.2);
+        ctx.bezierCurveTo(shoulderX, baseY-hh*0.5-off, topX, baseY-hh*0.72-off, wx+dir*R*0.32, baseY-hh*0.6-off);
+        ctx.stroke();
+      }
+      /* ⑥ 前缘泡沫溶解：沿卷唇→前水线撒渐隐水珠，消除竖直硬切线 */
+      for(let i=0;i<9;i++){
+        const tt=i/8;
+        const px=lipX+dir*(frontX-lipX)*tt;
+        const py=lipY+(baseY-lipY)*Math.pow(tt,0.72);
+        const rr=(3+randSeed(seed+w*17+i)*4.2)*(1-tt*0.55);
+        ctx.fillStyle='rgba(228,249,255,'+(a*0.7*(1-tt*0.45))+')';
+        ctx.beginPath(); ctx.arc(px,py,rr,0,TAU); ctx.fill();
+      }
+      /* ⑦ 暖金高光点：冷暖对撞，浪尖前缘少量 */
+      ctx.fillStyle='rgba(254,197,102,'+(a*0.85)+')';
+      for(let i=0;i<3;i++){
+        ctx.beginPath(); ctx.arc(lipX+dir*randSeed(seed+w*9+i)*R*0.1, lipY-randSeed(i+w)*R*0.06, 2+randSeed(seed+i)*2.5, 0, TAU); ctx.fill();
+      }
+      /* ⑧ 卷尖破碎泡沫：浪尖前方飞散的白沫 */
+      ctx.fillStyle='rgba(240,252,255,'+(a*0.75)+')';
+      for(let i=0;i<5;i++){
+        const fx=lipX+dir*randSeed(seed+i*3)*R*0.22, fy=lipY-randSeed(seed+i*7)*hh*0.3;
+        ctx.beginPath(); ctx.arc(fx, fy, 1.5+randSeed(i+w)*2.8, 0, TAU); ctx.fill();
+      }
+    }
+    /* ④ 命中闪白：浪头正前方的径向过曝 + 环形气浪 */
+    if(flash>0){
+      const hx=x+dir*R*1.7, hy=baseY-R*0.4;
+      const fg=ctx.createRadialGradient(hx,hy,1,hx,hy,R*0.55);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flash*0.9)+')');
+      fg.addColorStop(0.4,'rgba(180,235,255,'+(flash*0.6)+')');
+      fg.addColorStop(1,'rgba(106,197,255,0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(hx,hy,R*0.55,0,TAU); ctx.fill();
+      ctx.strokeStyle='rgba(240,252,255,'+(flash*0.7)+')'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.ellipse(hx, baseY, R*(0.3+flash*0.5), R*0.14, 0, 0, TAU); ctx.stroke();
+    }
+    /* ⑤ 余波水沫：统一向上飘散的水点 */
+    if(sprayA>0){
+      ctx.fillStyle='rgba(200,240,255,'+((1-sprayA)*0.7)+')';
+      for(let i=0;i<14;i++){
+        const px=x+dir*R*(0.5+randSeed(seed+i)*1.4);
+        const py=baseY - sprayA*R*(0.3+randSeed(i+30)*0.9);
+        ctx.beginPath(); ctx.arc(px, py, 1.5+randSeed(i+7)*2.5, 0, TAU); ctx.fill();
       }
     }
   } else if(kind === 'icefall'){
-    /* 断桥残雪：从天而降的冰棱簇 + 地面雪桥弧 */
-    const R=(ef.r||150)*sc;
-    for(let i=0;i<7;i++){
-      const bx=x+(randSeed((ef.seed||1)+i)*2-1)*R;
-      const fall=Math.min(1, k*2.2 + randSeed(i+50)*0.3);
-      const topY=y-R*1.9*fall, hh=R*(0.6+randSeed(i+7)*0.4);
-      ctx.fillStyle='rgba(143,232,255,'+(fade*0.35)+')';
-      ctx.strokeStyle='rgba(234,250,255,'+(fade*0.85)+')'; ctx.lineWidth=1.8;
-      ctx.beginPath(); ctx.moveTo(bx-7,topY); ctx.lineTo(bx,topY+hh); ctx.lineTo(bx+7,topY); ctx.closePath();
-      ctx.fill(); ctx.stroke();
+    /* ★v68 断桥残雪——冰系模块04规格重做：贴地霜雾→六棱冰锥(折射+次表面散射)→表面高光斑→锥尖白心→悬浮冰屑→暖金高光。
+       色：冰晶白/冰青蓝/天蓝三色内，熔金仅点高光。节奏按五阶段。 */
+    const R=(ef.r||150)*sc, seed=ef.seed||1;
+    /* ① 贴地霜雾：从落点向两侧蔓延(贴地流，非飘空) */
+    const frost=Math.min(1, rise*1.2)*glow;
+    if(frost>0){
+      const fog=ctx.createRadialGradient(x,y+4,2,x,y+4,R*1.15);
+      fog.addColorStop(0,'rgba(190,236,255,'+(frost*0.5)+')');
+      fog.addColorStop(0.6,'rgba(106,188,255,'+(frost*0.22)+')');
+      fog.addColorStop(1,'rgba(58,123,255,0)');
+      ctx.fillStyle=fog; ctx.beginPath(); ctx.ellipse(x,y+4,R*1.15,R*0.2,0,0,TAU); ctx.fill();
     }
-    /* 雪桥：一道横跨的冰弧 */
-    ctx.strokeStyle='rgba(234,250,255,'+(fade*0.7)+')'; ctx.lineWidth=4;
-    ctx.beginPath(); ctx.moveTo(x-R, y+6); ctx.quadraticCurveTo(x, y-R*0.42, x+R, y+6); ctx.stroke();
+    /* ② 六棱冰锥簇：分相位差从天而降，带渐隐拖尾 */
+    for(let i=0;i<7;i++){
+      const bx=x+(wRnd(seed+i)*2-1)*R*0.95;
+      const hh=R*(0.7+wRnd(i+7)*0.4);
+      const fall=Math.min(1, release*1.35 + wRnd(i+50)*0.22);
+      if(fall<=0) continue;
+      const tipY=y-hh*(1-fall), topY=tipY-hh;
+      const a=glow*(1-after*0.5)*(0.55+0.45*charge);
+      const w=8+wRnd(i+3)*5;
+      /* 深色轮廓底：亮背景上增加重量(可读) */
+      ctx.fillStyle='rgba(16,54,116,'+(a*0.4)+')';
+      ctx.beginPath(); ctx.moveTo(bx,tipY); ctx.lineTo(bx-w,topY+hh*0.18);
+      ctx.lineTo(bx-w*0.5,topY); ctx.lineTo(bx+w*0.5,topY);
+      ctx.lineTo(bx+w,topY+hh*0.18); ctx.closePath(); ctx.fill();
+      /* 冰体：折射渐变(次表面散射感) */
+      const ig=ctx.createLinearGradient(bx-w,topY,bx+w,tipY);
+      ig.addColorStop(0,'rgba(127,227,255,'+(a*0.85)+')');
+      ig.addColorStop(0.45,'rgba(106,197,255,'+(a*0.7)+')');
+      ig.addColorStop(1,'rgba(58,123,255,'+(a*0.5)+')');
+      ctx.fillStyle=ig; ctx.fill();
+      /* 表面高光斑(镜面反射) + 锥尖白心过曝 */
+      ctx.strokeStyle='rgba(245,253,255,'+(a*0.95)+')'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(bx-w*0.35,topY+hh*0.12); ctx.lineTo(bx,tipY); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,'+(a*0.9)+')';
+      ctx.beginPath(); ctx.arc(bx,tipY,2.5,0,TAU); ctx.fill();
+      /* 渐隐拖尾(向上) */
+      ctx.strokeStyle='rgba(127,227,255,'+(a*0.28)+')'; ctx.lineWidth=w*0.8;
+      ctx.beginPath(); ctx.moveTo(bx,topY); ctx.lineTo(bx,topY-hh*0.5); ctx.stroke();
+    }
+    /* ③ 命中闪白2-3帧 + 贴地环形气浪 */
+    if(flashP>0){
+      const fg=ctx.createRadialGradient(x,y,1,x,y,R*0.7);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flashP*0.9)+')');
+      fg.addColorStop(0.4,'rgba(190,236,255,'+(flashP*0.6)+')');
+      fg.addColorStop(1,'rgba(106,188,255,0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(x,y,R*0.7,0,TAU); ctx.fill();
+      ctx.strokeStyle='rgba(234,250,255,'+(flashP*0.8)+')'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.ellipse(x,y+4,R*(0.4+flashP*0.5),R*0.16,0,0,TAU); ctx.stroke();
+    }
+    /* ④ 悬浮细密冰屑(环境粒子) */
+    if(after>0 || charge>0){
+      const pa=Math.max(after,charge*0.4)*glow;
+      ctx.fillStyle='rgba(220,246,255,'+(pa*0.7)+')';
+      for(let i=0;i<16;i++){
+        const px=x+(wRnd(seed+i*3)*2-1)*R*1.1;
+        const py=y-wRnd(i+11)*R*(0.4+after*1.0);
+        ctx.beginPath(); ctx.arc(px,py,1+wRnd(i+21)*2,0,TAU); ctx.fill();
+      }
+    }
+    /* ⑤ 熔金高光点：冷暖对撞 */
+    if(flashP>0 || charge>0.6){
+      const ga=Math.max(flashP,(charge-0.6)*2)*glow;
+      ctx.fillStyle='rgba(254,197,102,'+(ga*0.8)+')';
+      for(let i=0;i<4;i++){
+        const px=x+(wRnd(seed+i*9)*2-1)*R*0.6;
+        ctx.beginPath(); ctx.arc(px,y-wRnd(i+5)*R*0.3,1.5+wRnd(i)*2,0,TAU); ctx.fill();
+      }
+    }
   } else if(kind === 'serpent'){
-    /* 白蛇吐信：水化白蛇——蜿蜒的S形水带 + 分叉蛇信 */
-    const dir=ef.facing||1, R=(ef.r||140)*sc;
-    for(let s=0;s<2;s++){
-      const sy=y-s*22;
-      ctx.strokeStyle=s===0?'rgba(234,250,255,'+(fade*0.9)+')':'rgba(74,200,255,'+(fade*0.55)+')';
-      ctx.lineWidth=s===0?9:16;
+    /* ★v68d 白蛇吐信——AI美术素材巨蛇(FX_IMAGES.divineSerpent)：真蛇形+张口喷水+水花，
+       程序化几何仅在素材未加载时降级。动态叠加五阶段/逼近/命中闪白/水沫。 */
+    const dir=ef.facing||1, R=(ef.r||140)*sc, seed=ef.seed||1;
+    const img = (typeof FX_IMAGES!=='undefined') ? FX_IMAGES.divineSerpent : null;
+    if(img && img.ok && img.complete && img.naturalWidth){
+      /* 图片 960x640，素材内蛇头在中部偏右、喷水朝右。
+         让蛇头喷水口落在敌人(x,y)：缩放后把图片右中部对准目标。 */
+      const aspect = img.naturalWidth / img.naturalHeight;   // ≈1.5
+      let iw = R*4.2, ih = iw/aspect;
+      /* 逼近：蓄能略小、释放放大到满 */
+      const scaleUp = 0.86 + 0.14*release;
+      iw *= scaleUp; ih *= scaleUp;
+      /* 图片中心：喷水口(约图片宽0.62、高0.42处)对准敌人上方一点 */
+      const mouthU=0.62, mouthV=0.42;
+      const cx = x - (mouthU-0.5)*iw*dir;
+      const cy = y - R*0.55 - (mouthV-0.5)*ih;
+      /* 五阶段整体透明度：蓄能淡入→释放满→命中略闪→余波淡出 */
+      let ia = 0;
+      if(k < 0.12) ia = (k/0.12)*0.55;
+      else if(k < 0.26) ia = 0.55 + (k-0.12)/0.14*0.45;
+      else if(k < 0.70) ia = 1;
+      else ia = Math.max(0, 1-(k-0.70)/0.30);
+      ia *= glow;
+      ctx.save();
+      ctx.globalCompositeOperation='lighter';
+      ctx.globalAlpha = ia;
+      if(dir<0){ /* 朝左：水平翻转 */
+        ctx.translate(cx, cy); ctx.scale(-1,1); ctx.translate(-cx,-cy);
+      }
+      ctx.drawImage(img, cx-iw/2, cy-ih/2, iw, ih);
+      ctx.globalAlpha = 1;
+      /* 命中闪白：径向过曝盖在喷水落点 */
+      if(flashP>0){
+        const bg=ctx.createRadialGradient(x,y,1,x,y,R*0.8);
+        bg.addColorStop(0,'rgba(255,255,255,'+(flashP*0.95)+')');
+        bg.addColorStop(0.35,'rgba(190,236,255,'+(flashP*0.65)+')');
+        bg.addColorStop(1,'rgba(106,188,255,0)');
+        ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(x,y,R*0.8,0,TAU); ctx.fill();
+        ctx.strokeStyle='rgba(240,252,255,'+(flashP*0.6)+')'; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.ellipse(x,y+4,R*(0.3+flashP*0.5),R*0.16,0,0,TAU); ctx.stroke();
+      }
+      /* 环境水沫 */
+      if(after>0 || flashP>0){
+        const pa=Math.max(after,flashP*0.7);
+        ctx.fillStyle='rgba(200,240,255,'+(pa*0.55)+')';
+        for(let i=0;i<16;i++){
+          const px=x+(wRnd(seed+i*3)*2-1)*R*1.3;
+          const py=y-wRnd(i+11)*R*(0.3+after*1.0);
+          ctx.beginPath(); ctx.arc(px,py,1.5+wRnd(i+21)*2.5,0,TAU); ctx.fill();
+        }
+      }
+      ctx.restore();
+    } else {
+      /* 降级：图片未加载时，用简化几何巨蛇(避免白屏) */
+      const a=glow*(0.45+0.55*release);
+      const headX=x-dir*R*1.1, headY=y-R*1.35;
+      ctx.strokeStyle='rgba(16,54,116,'+(a*0.6)+')'; ctx.lineWidth=R*0.28; ctx.lineCap='round';
       ctx.beginPath();
-      ctx.moveTo(x-dir*R*0.6, sy);
-      for(let i=1;i<=22;i++){
-        const p=i/22;
-        const px=x-dir*R*0.6 + dir*R*1.2*p;
-        const py=sy + Math.sin(p*Math.PI*3 + t*6 + s)*R*0.22;
-        ctx.lineTo(px,py);
+      for(let i=0;i<=24;i++){
+        const p=i/24, bx=headX-dir*(1-p)*R*2.3, by=headY-(1-p)*R*1.0+Math.sin(p*Math.PI*2)*R*0.3;
+        if(i===0)ctx.moveTo(bx,by); else ctx.lineTo(bx,by);
       }
       ctx.stroke();
+      ctx.strokeStyle='rgba(127,227,255,'+(a*0.8)+')'; ctx.lineWidth=R*0.15; ctx.stroke();
+      if(flashP>0){
+        const bg=ctx.createRadialGradient(x,y,1,x,y,R*0.7);
+        bg.addColorStop(0,'rgba(255,255,255,'+(flashP*0.9)+')');
+        bg.addColorStop(1,'rgba(106,188,255,0)');
+        ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(x,y,R*0.7,0,TAU); ctx.fill();
+      }
     }
-    /* 蛇头 + 信子 */
-    const hx=x+dir*R*0.6, hy=y+Math.sin(Math.PI*3+t*6)*R*0.22;
-    ctx.fillStyle='rgba(234,250,255,'+(fade*0.9)+')';
-    ctx.beginPath(); ctx.ellipse(hx,hy,14,9,0,0,TAU); ctx.fill();
-    ctx.strokeStyle='rgba(255,120,150,'+(fade*0.9)+')'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.moveTo(hx+dir*10,hy); ctx.lineTo(hx+dir*24,hy-6);
-    ctx.moveTo(hx+dir*10,hy); ctx.lineTo(hx+dir*24,hy+6); ctx.stroke();
-  } else if(kind === 'rain'){
-    /* 西湖烟雨：斜落的雨丝 + 地面涟漪 + 疗愈水雾 */
-    const R=(ef.r||140)*sc;
-    ctx.strokeStyle='rgba(143,232,255,'+(fade*0.6)+')'; ctx.lineWidth=2;
-    for(let i=0;i<18;i++){
-      const rx=x+(randSeed((ef.seed||1)+i)*2-1)*R*1.3;
-      const ph=(k*2.4 + i*0.07)%1;
-      const ry=y-R*1.5 + ph*R*1.6;
-      ctx.globalAlpha=fade*(1-ph*0.5);
-      ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-8,ry+22); ctx.stroke();
+  } else if(kind === 'rain'){  } else if(kind === 'rain'){  } else if(kind === 'rain'){
+    /* ★v68 西湖烟雨——细亮雨丝(斜落带拖尾)→从中心传播的涟漪→向上飘的疗愈水雾(模块07)→暖金疗愈光点。 */
+    const R=(ef.r||140)*sc, seed=ef.seed||1;
+    const a=glow*(0.4+0.6*release);
+    /* ① 雨幕：细、亮、斜落，带渐隐拖尾 */
+    for(let i=0;i<26;i++){
+      const rx=x+(wRnd(seed+i)*2-1)*R*1.3;
+      const ph=(release*1.6 + wRnd(i+40))%1;
+      const ry=y-R*1.5 + ph*R*1.75;
+      const len=R*(0.15+wRnd(i+9)*0.1);
+      const ra=a*(1-ph*0.55)*0.85;
+      ctx.strokeStyle='rgba(106,169,255,'+(ra*0.25)+')'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(rx+6,ry-len*0.5); ctx.lineTo(rx-8,ry+len); ctx.stroke();
+      ctx.strokeStyle='rgba(190,240,255,'+ra+')'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(rx+4,ry); ctx.lineTo(rx-6,ry+len); ctx.stroke();
+      if(i%4===0){ ctx.fillStyle='rgba(245,253,255,'+(ra*0.9)+')'; ctx.beginPath(); ctx.arc(rx-6,ry+len,1.6,0,TAU); ctx.fill(); }
     }
-    ctx.globalAlpha=fade;
-    /* 涟漪 */
-    for(let i=0;i<3;i++){
-      const rr=R*(0.3+i*0.3)*(0.5+k*0.7);
-      ctx.strokeStyle='rgba(234,250,255,'+(fade*(0.5-i*0.12))+')'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.ellipse(x,y,rr,rr*0.32,0,0,TAU); ctx.stroke();
+    /* ② 涟漪：从中心向外传播(有传播顺序，非整屏同时) */
+    for(let i=0;i<4;i++){
+      const delay=i*0.12, rp=Math.max(0,(release-delay)/(1-delay));
+      if(rp<=0) continue;
+      const rr=R*(0.25+rp*0.9);
+      ctx.strokeStyle='rgba(127,227,255,'+(a*(1-rp)*0.7)+')'; ctx.lineWidth=2.5-rp;
+      ctx.beginPath(); ctx.ellipse(x,y+4,rr,rr*0.3,0,0,TAU); ctx.stroke();
+    }
+    /* ③ 疗愈水雾：统一向上飘升(模块07灵气气场) */
+    if(charge>0 || after>0){
+      const ma=Math.max(after,charge*0.5)*glow;
+      ctx.fillStyle='rgba(200,244,255,'+(ma*0.45)+')';
+      for(let i=0;i<18;i++){
+        const mx=x+(wRnd(seed+i*7)*2-1)*R*1.1;
+        const my=y+4-(wRnd(i+3)+after*0.8)*R*1.2;
+        ctx.beginPath(); ctx.arc(mx,my,2+wRnd(i+13)*3,0,TAU); ctx.fill();
+      }
+    }
+    /* ④ 命中闪白 */
+    if(flashP>0){
+      const fg=ctx.createRadialGradient(x,y,1,x,y,R*0.55);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flashP*0.85)+')');
+      fg.addColorStop(0.5,'rgba(190,236,255,'+(flashP*0.5)+')');
+      fg.addColorStop(1,'rgba(106,188,255,0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(x,y,R*0.55,0,TAU); ctx.fill();
+    }
+    /* ⑤ 暖金疗愈光点：冷暖对撞 */
+    if(flashP>0 || charge>0.6){
+      const ga=Math.max(flashP,(charge-0.6)*2)*glow;
+      ctx.fillStyle='rgba(254,197,102,'+(ga*0.75)+')';
+      for(let i=0;i<5;i++){
+        ctx.beginPath(); ctx.arc(x+(wRnd(seed+i*5)*2-1)*R*0.9, y-wRnd(i+2)*R*0.6, 1.5+wRnd(i)*2,0,TAU); ctx.fill();
+      }
     }
   } else if(kind === 'coil'){
-    /* 青蛇缠身：水龙螺旋上升缠绕目标 */
-    const R=(ef.r||130)*sc;
-    for(let c=0;c<2;c++){
-      ctx.strokeStyle=c===0?'rgba(143,232,255,'+(fade*0.8)+')':'rgba(74,200,255,'+(fade*0.5)+')';
-      ctx.lineWidth=c===0?7:13;
+    /* ★v68 青蛇缠身——分节发光水龙螺旋上升缠绕(模块16神兽虚影)：双龙螺旋→鳞光分节→白心→上扬水珠。 */
+    const R=(ef.r||130)*sc, seed=ef.seed||1;
+    const a=glow*(0.5+0.5*release), H=R*(0.5+release*1.5);
+    for(let s=0;s<2;s++){
+      const spin=t*2.4 + s*Math.PI;
+      const lx=(p)=>x+Math.cos(p*Math.PI*4.5+spin)*R*(0.4+0.1*Math.sin(p*Math.PI));
+      const ly=(p)=>y - p*H;
+      /* ① 连贯龙身(天蓝底) */
+      ctx.strokeStyle='rgba(106,169,255,'+(a*0.45)+')'; ctx.lineWidth=R*0.15; ctx.lineCap='round';
       ctx.beginPath();
-      for(let i=0;i<=40;i++){
-        const p=i/40;
-        const yy=y - p*R*2.1;
-        const ang=p*Math.PI*5 + t*3 + c*Math.PI;
-        const xx=x+Math.cos(ang)*R*(0.45+0.15*Math.sin(p*Math.PI));
-        if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
-      }
+      for(let i=0;i<=30;i++){ const p=i/30; if(i===0)ctx.moveTo(lx(p),ly(p)); else ctx.lineTo(lx(p),ly(p)); }
       ctx.stroke();
+      /* ② 分节鳞光 + 白心 */
+      for(let i=0;i<22;i++){
+        const p=i/21;
+        const shine=0.5+0.5*Math.sin(p*Math.PI*7 - t*8 + s);
+        const rr=(3+shine*3.2)*(1-p*0.45);
+        ctx.fillStyle='rgba(127,227,255,'+(a*(0.6+shine*0.4))+')';
+        ctx.beginPath(); ctx.arc(lx(p),ly(p),rr,0,TAU); ctx.fill();
+        if(shine>0.6){
+          ctx.fillStyle='rgba(245,253,255,'+(a*(shine-0.6)*2.2)+')';
+          ctx.beginPath(); ctx.arc(lx(p),ly(p),rr*0.55,0,TAU); ctx.fill();
+        }
+      }
+    }
+    /* ③ 命中闪光环 + 过曝心 */
+    if(flashP>0){
+      ctx.strokeStyle='rgba(245,253,255,'+(flashP*0.85)+')'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.ellipse(x,y+4,R*(0.4+flashP*0.6),R*0.18,0,0,TAU); ctx.stroke();
+      const fg=ctx.createRadialGradient(x,y-R*0.5,1,x,y-R*0.5,R*0.5);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flashP*0.8)+')');
+      fg.addColorStop(1,'rgba(106,169,255,0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(x,y-R*0.5,R*0.5,0,TAU); ctx.fill();
+    }
+    /* ④ 上扬水珠(环境粒子) */
+    if(after>0 || charge>0){
+      const pa=Math.max(after,charge*0.4)*glow;
+      ctx.fillStyle='rgba(200,244,255,'+(pa*0.55)+')';
+      for(let i=0;i<16;i++){
+        const ang=wRnd(seed+i)*TAU;
+        ctx.beginPath(); ctx.arc(x+Math.cos(ang)*R*(0.3+wRnd(i+7)*0.5), y-wRnd(i+3)*H*(0.3+after*0.9), 1.5+wRnd(i+11)*2.2,0,TAU); ctx.fill();
+      }
     }
   } else if(kind === 'vortex'){
-    /* 情深断桥：巨型水龙卷——多层旋转水环向上收束 */
-    const R=(ef.r||180)*sc;
-    for(let L=0;L<5;L++){
-      const p=L/5;
-      const yy=y - p*R*2.4;
-      const rr=R*(0.95-p*0.62);
-      const spin=t*(2.2+p*1.5)+L*0.7;
-      ctx.strokeStyle='rgba('+(L%2?'143,232,255':'74,200,255')+','+(fade*(0.65-p*0.35))+')';
-      ctx.lineWidth=3.5-p*1.5;
-      ctx.beginPath();
-      ctx.ellipse(x, yy, rr, rr*0.35, 0, spin, spin+Math.PI*1.7); ctx.stroke();
+    /* ★v68 情深断桥——巨型水龙卷：光柱核心(过曝)→多层旋转水环向上收束→螺旋上升水尘→逐层外扩环浪→暖金高光(模块09+16)。 */
+    const R=(ef.r||180)*sc, seed=ef.seed||1;
+    const a=glow*(0.4+0.6*release);
+    /* ① 光柱核心(体积光+过曝) */
+    const col=ctx.createLinearGradient(x,y-R*2.4,x,y);
+    col.addColorStop(0,'rgba(127,227,255,0)');
+    col.addColorStop(0.5,'rgba(106,197,255,'+(a*0.25)+')');
+    col.addColorStop(1,'rgba(190,240,255,'+(a*0.4)+')');
+    ctx.fillStyle=col; ctx.beginPath();
+    ctx.moveTo(x-R*0.18,y-R*2.4); ctx.lineTo(x+R*0.18,y-R*2.4);
+    ctx.lineTo(x+R*0.5,y); ctx.lineTo(x-R*0.5,y); ctx.closePath(); ctx.fill();
+    /* ② 多层旋转水环(向上收束) */
+    for(let L=0;L<6;L++){
+      const p=L/6, yy=y-p*R*2.2, rr=R*(0.95-p*0.68);
+      const spin=t*(2+p*1.8)+L*0.8;
+      /* 深色轮廓(亮背景可读性) */
+      ctx.strokeStyle='rgba(16,54,116,'+(a*(0.3-p*0.15))+')'; ctx.lineWidth=6-p*3;
+      ctx.beginPath(); ctx.ellipse(x,yy,rr,rr*0.32,0,0,TAU); ctx.stroke();
+      /* 主色辉光(分节弧) */
+      ctx.strokeStyle='rgba(106,169,255,'+(a*(0.6-p*0.3))+')'; ctx.lineWidth=3.5-p*1.5;
+      ctx.beginPath(); ctx.ellipse(x,yy,rr,rr*0.32,0,spin,spin+Math.PI*1.7); ctx.stroke();
+      /* 白心高光弧 */
+      ctx.strokeStyle='rgba(245,253,255,'+(a*0.7)+')'; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.ellipse(x,yy,rr*0.97,rr*0.31,0,spin,spin+0.7); ctx.stroke();
       /* 水珠 */
-      for(let i=0;i<3;i++){
-        const a=spin+i*2.1;
-        ctx.fillStyle='rgba(234,250,255,'+(fade*0.7)+')';
-        ctx.beginPath(); ctx.arc(x+Math.cos(a)*rr, yy+Math.sin(a)*rr*0.35, 2+p*2, 0, TAU); ctx.fill();
+      for(let i=0;i<4;i++){
+        const ang=spin+i*1.6;
+        ctx.fillStyle='rgba(220,246,255,'+(a*0.7)+')';
+        ctx.beginPath(); ctx.arc(x+Math.cos(ang)*rr,yy+Math.sin(ang)*rr*0.32,1.5+p*2,0,TAU); ctx.fill();
+      }
+    }
+    /* ③ 螺旋上升水尘 */
+    for(let i=0;i<20;i++){
+      const p=(wRnd(seed+i)+after*0.5)%1, ang=p*Math.PI*5+t*3, rr=R*(0.8-p*0.6);
+      ctx.fillStyle='rgba(190,236,255,'+(a*(1-p)*0.6)+')';
+      ctx.beginPath(); ctx.arc(x+Math.cos(ang)*rr, y-p*R*2.2, 1.5+wRnd(i)*2,0,TAU); ctx.fill();
+    }
+    /* ④ 命中闪白 + 逐层外扩环浪 */
+    if(flashP>0){
+      const fg=ctx.createRadialGradient(x,y,1,x,y,R*0.6);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flashP*0.9)+')');
+      fg.addColorStop(0.4,'rgba(190,236,255,'+(flashP*0.6)+')');
+      fg.addColorStop(1,'rgba(106,188,255,0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(x,y,R*0.6,0,TAU); ctx.fill();
+      ctx.strokeStyle='rgba(240,252,255,'+(flashP*0.7)+')'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.ellipse(x,y+4,R*(0.5+flashP*0.6),R*0.2,0,0,TAU); ctx.stroke();
+    }
+    /* ⑤ 熔金高光点：冷暖对撞 */
+    if(flashP>0 || charge>0.6){
+      const ga=Math.max(flashP,(charge-0.6)*2)*glow;
+      ctx.fillStyle='rgba(254,197,102,'+(ga*0.8)+')';
+      for(let i=0;i<5;i++){
+        ctx.beginPath(); ctx.arc(x+(wRnd(seed+i*11)*2-1)*R*0.7, y-wRnd(i+6)*R*0.9, 1.5+wRnd(i)*2,0,TAU); ctx.fill();
       }
     }
   }

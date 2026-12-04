@@ -179,3 +179,18 @@ charImages[1].src = '职业_大刀剑客.webp';
 charImages[2].src = '职业_长枪枪手.webp';
 charImages[3].src = '职业_格斗家.webp';
 
+/* ★★ v68 通用技能特效图片注册表（美术素材替代程序化几何）
+   后续任何技能想用图片特效：在这里加一行 FX_IMAGES.名字，然后在 drawWaterFx/新分支里画即可。
+   img.ok 表示已加载完成，未加载时可降级到几何绘制。 */
+const FX_IMAGES = {};
+function regFxImg(key, path){
+  const im = new Image();
+  im.ok = false;
+  im.onload = function(){ im.ok = true; };
+  im.onerror = function(){ im.ok = false; };
+  im.src = path;
+  FX_IMAGES[key] = im;
+  return im;
+}
+regFxImg('divineSerpent', 'assets/fx/divine_serpent.webp?v=1');
+

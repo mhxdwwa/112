@@ -32,6 +32,15 @@ function skAlive(r){
   if(typeof r.hp === 'number' && r.hp <= 0) return false;
   return true;
 }
+/* ★v68 PK回血统一折扣：PK里回血按此系数缩放，避免治疗职业互吸血打不死。
+   单人/组队不受影响。要调PK治疗强度只改这一个常量。 */
+const PVP_HEAL_SCALE = 0.5;
+function pvpHeal(p, amount){
+  const a = (G && G.isPvp) ? Math.round((amount||0) * PVP_HEAL_SCALE) : (amount||0);
+  if(a <= 0) return 0;
+  p.hp = Math.min(p.maxHp, p.hp + a);
+  return a;
+}
 
 function castSwordQi(){
   /* 剑开天门：锁定目标位置，天空裂开，飞剑攻击目标 */
@@ -2044,13 +2053,13 @@ function castHerbDew(){
       if(foe && !foe.dead){
         drained = p.maxHp * 0.06 + A * 14;
         damagePvpPlayer(foe, drained, p, {kb:110});
-        healed = Math.min(p.maxHp - p.hp, p.maxHp * 0.08 + A * 6);
-        p.hp += Math.max(4, healed);
+        healed = Math.min((p.maxHp - p.hp)/PVP_HEAL_SCALE, p.maxHp * 0.08 + A * 6);
+        healed = pvpHeal(p, Math.max(4, healed));
         skDrain(p, foe, '#7ed957');
         spawnText(foe.x, foe.y, 170, '吸取', '#b6ff8a', 22);
       } else {
-        healed = Math.min(p.maxHp - p.hp, p.maxHp * 0.22);
-        p.hp += healed;
+        healed = Math.min((p.maxHp - p.hp)/PVP_HEAL_SCALE, p.maxHp * 0.22);
+        healed = pvpHeal(p, healed);
       }
       p.mp = Math.min(p.maxMp, p.mp + 30);
       if(healed >= 1) spawnText(p.x, p.y, 190, '+' + Math.round(healed), '#7ed957', 28);
@@ -2061,7 +2070,7 @@ function castHerbDew(){
       return;
     }
     meleeAoe(p, p.x, p.y, 220, A * 45, {kb:260, launch:true});
-    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.22);
+    pvpHeal(p, p.maxHp * 0.22);
     p.mp = Math.min(p.maxMp, p.mp + 30);
     /* ★ 组队：同一治疗光环也覆盖附近队友 */
     try{ if(window.ONLINE && ONLINE.healAllies) ONLINE.healAllies(0.22, 300); }catch(e){}
@@ -2143,18 +2152,18 @@ function castHerbShennong(){
       let healed = 0;
       if(foe && !foe.dead){
         damagePvpPlayer(foe, p.maxHp * 0.10 + A * 30, p, {kb:200});
-        healed = Math.min(p.maxHp - p.hp, p.maxHp * 0.12 + A * 10);
-        p.hp += Math.max(8, healed);
+        healed = Math.min((p.maxHp - p.hp)/PVP_HEAL_SCALE, p.maxHp * 0.12 + A * 10);
+        healed = pvpHeal(p, Math.max(8, healed));
         skDrain(p, foe, '#b6ff8a');
         spawnText(foe.x, foe.y, 180, '百草噬命', '#b6ff8a', 24);
       } else {
-        healed = Math.min(p.maxHp - p.hp, p.maxHp * 0.35);
-        p.hp += healed;
+        healed = Math.min((p.maxHp - p.hp)/PVP_HEAL_SCALE, p.maxHp * 0.35);
+        healed = pvpHeal(p, healed);
       }
       p.mp = Math.min(p.maxMp, p.mp + 50);
       if(healed >= 1) spawnText(p.x, p.y, 210, '+' + Math.round(healed), '#7ed957', 30);
     } else {
-      p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.35);
+      pvpHeal(p, p.maxHp * 0.35);
       p.mp = Math.min(p.maxMp, p.mp + 50);
       try{ if(window.ONLINE && ONLINE.healAllies) ONLINE.healAllies(0.35, 360); }catch(e){}
       spawnText(p.x, p.y, 220, '+' + Math.round(p.maxHp * 0.35), '#7ed957', 34);
@@ -2791,7 +2800,7 @@ function castCauldronPill(){
     if(!G || gameState !== 'playing') return;
     if(p.action && p.action.type === 'cast') p.action = null;
     /* 九丹入体 */
-    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.25);
+    pvpHeal(p, p.maxHp * 0.25);
     p.mp = Math.min(p.maxMp, p.mp + 40);
     try{ if(window.ONLINE && ONLINE.healAllies) ONLINE.healAllies(0.25, 280); }catch(e){}
     p.invuln = Math.max(p.invuln || 0, 0.9);
@@ -3083,7 +3092,7 @@ function castZitherSpringSnow(){
     meleeAoe(p, p.x, p.y, 240, A * 72, {kb:340});
     skShake(9, 0.06, '#e6f4ff');
     /* 治愈：回复 25% 最大生命 */
-    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.25);
+    pvpHeal(p, p.maxHp * 0.25);
     spawnText(p.x, p.y - 150, 90, '+' + Math.round(p.maxHp * 0.25), '#7af0c8', 22);
     for(let k = 0; k < 8; k++){
       skAt(k * 45, ()=>{
@@ -3269,7 +3278,7 @@ function castShadowBloodReturn(){
     /* 吸血：回复伤害 15% */
     const heal = A * 52 * 0.15;
     if(tg.ref) skDrain(p, tg.ref, '#ff5fa2');
-    p.hp = Math.min(p.maxHp, p.hp + heal);
+    pvpHeal(p, heal);
     spawnText(p.x, p.y - 150, 90, '+' + Math.round(heal), '#ff88b8', 20);
     for(let i = 0; i < 5; i++){
       spawnParticles(s.x + rand(-40, 40), s.y - rand(20, 90), 3,
@@ -3505,7 +3514,7 @@ function castBeastTurtleGuard(){
     addEffect('lightBloom', s.x, s.y - 56, 0.5, {r:190, rays:16, color:'#7fe8d4'});
     meleeAoe(p, s.x, s.y, 260, A * 92, {kb:230});
     stunFoes(p, s.x, s.y, 265, 1.0, '镇压', '#7fe8d4');
-    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.22);
+    pvpHeal(p, p.maxHp * 0.22);
     spawnText(p.x, p.y - 150, 90, '+' + Math.round(p.maxHp * 0.22), '#7af0c8', 22);
     for(let k = 0; k < 8; k++){
       skAt(k * 45, ()=>{
@@ -4793,7 +4802,7 @@ function castSerpentRain(){
     meleeAoe(p, s.x, s.y, 225, A*30, {kb:160});
     stunFoes(p, s.x, s.y, 220, 1.0, '烟雨', '#c8f4ff');
     /* 烟雨润物：回复气血与内力（水系疗愈定位保留） */
-    p.hp = Math.min(p.maxHp, p.hp + p.maxHp*0.08);
+    pvpHeal(p, p.maxHp*0.08);
     p.mp = Math.min(p.maxMp, p.mp + 30);
     skShake(10, 0.05, '#c8f4ff');
   });
