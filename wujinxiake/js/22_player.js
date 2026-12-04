@@ -73,6 +73,15 @@ function updatePlayer(p, dt){
       if(mx !== 0) p.facing = mx>0?1:-1;
       p.state = 'run';
     } else p.state = 'idle';
+    /* ★★ v65 PK 自动转向：对手绕到身后、玩家没有主动按左右键、且不在攻击动作中时，
+       自动转身面向对手，避免"呆呆背对敌人"。有主动输入时完全听玩家的，不抢操作。 */
+    if(G.isPvp && mx === 0 && !p.action){
+      const foe = (p === G.player) ? G.player2 : G.player;
+      if(foe && !foe.dead && (foe.stealthT||0) <= 0){
+        const want = (foe.x >= p.x) ? 1 : -1;
+        if(want !== p.facing) p.facing = want;
+      }
+    }
   }
 
   const maxX = G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R);
@@ -399,9 +408,10 @@ function updatePlayer(p, dt){
               spMin:70, spMax:230, lifeMin:0.22, lifeMax:0.55, sizeMin:2, sizeMax:7, grav:-60});
           }
         } else if(w.id === 'poet'){
-          /* ★ v64 诗剑仙：专用「折扇挥风」——扇骨从身前展开、风刃尖端明确指向 p.facing。
+          /* ★ v64/v65 诗剑仙：专用「折扇挥风」——扇骨从身前展开、风刃尖端明确指向 p.facing。
              取代通用 slashArc 旋转弧（那个开口朝内像回拉，用户始终觉得方向反）。
-             fanSlash 内部用 ctx.scale(facing,1)，所有几何都朝攻击方向展开，方向一目了然。 */
+             fanSlash 内部用 ctx.scale(facing,1)，所有几何都朝攻击方向展开，方向一目了然。
+             v65 模型重做后图集原生朝右、无faceLeft，人物与特效同向。 */
           const hx = p.x + p.facing * (c.reach * 0.5), hy = p.y - 54;
           addEffect('fanSlash', hx, hy, 0.26, {facing:p.facing, color:'#7fffd4', size:1.0});
           addEffect('hitRing', hx, hy, 0.28, {color:'#b388ff', r:42});

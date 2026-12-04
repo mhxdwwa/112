@@ -69,7 +69,7 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8,
     feetX:128, groundY:244, bodyH:200.0, bodyWorld:108,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  poet: { url:'assets/chars/poet_atlas.webp?v=3', ready:false, img:new Image(), faceLeft:true,  /* 诗剑仙·折扇（32帧动作版；素材帧实际原生朝左，必须 faceLeft:true 才能在 facing=1 时朝右，与剑士等基准角色一致。v62 误判为朝右并去掉 faceLeft，导致站立/进场方向反了；v63 修正） */
+  poet: { url:'assets/chars/poet_atlas.webp?v=5', ready:false, img:new Image(),  /* ★v65 诗剑仙模型完全重做：全部姿势在生图时即为【严格朝右侧身】，图集原生朝右，与剑士基准一致；去掉 faceLeft，facing=1 直接朝右，无需任何翻转。彻底解决反复的方向问题。 */
     cellW:256, cellH:256, cols:8, rows:8,
     feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
