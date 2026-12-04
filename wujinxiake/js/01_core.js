@@ -291,7 +291,7 @@ regFxImg('poet5', 'assets/fx/poet5.webp?v=1');
 
 const FX_SKILL_MAP = {
   sword: {
-    0:{img:"sword0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
+    0:{img:"sword0",r:165,sizeMul:2.4,anchorY:0.5,flashR:125,tint:"190,236,255",revealY:-46},
     1:{img:"sword1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
     2:{img:"sword2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
     3:{img:"sword3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},

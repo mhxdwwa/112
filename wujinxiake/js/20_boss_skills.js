@@ -1701,6 +1701,12 @@ function tryUseSkill(p, idx){
   }
   currentSkillCaster = p;
   currentSkillIdx = idx;
+  /* ★v76 引子批次号：技能释放窗口内 addEffect 给引子型特效打此标记，
+     fxSprite 显化时清掉同批次引子。窗口在 skillFn 同步+其 setTimeout 内保持，
+     用超时在 1.4s 后自动失效，避免误伤下一招/对手。 */
+  window.CURRENT_CAST_SEQ = (window.CURRENT_CAST_SEQ || 0) + 1;
+  const _myCastSeq = window.CURRENT_CAST_SEQ;
+  setTimeout(()=>{ if(window.CURRENT_CAST_SEQ === _myCastSeq) window.CURRENT_CAST_SEQ = 0; }, 1400);
   G.lastSkillCaster = p;   /* ★ v56：延迟回调里的分身/残影仍要知道本体职业 */
   const skillFn = SKILL_FUNCS[w.id][idx];
   skillFn();
@@ -1719,8 +1725,11 @@ function tryUseSkill(p, idx){
           sizeMul:_ult ? (_fc.sizeMul*0.68) : _fc.sizeMul,
           anchorY:_fc.anchorY,
           flashR:_ult ? (_fc.flashR*0.6) : _fc.flashR,
+          revealY:_fc.revealY||0,
           tint:_fc.tint, facing:(p.facing||1),
-          fromX:p.x + (p.facing||1)*40, fromY:p.y-50
+          fromX:p.x + (p.facing||1)*40, fromY:p.y-50,
+          /* ★v76 本招批次+施法者：显化那一刻清掉同批次重复引子(天空裂痕/光柱/引子剑) */
+          _leadSeq:_myCastSeq, _leadOwner:p
         });
       }
     }

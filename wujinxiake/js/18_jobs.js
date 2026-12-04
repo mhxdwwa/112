@@ -637,8 +637,35 @@ function addEffect(type,x,y,dur,extra){
     if(FX_DECOR[type]) return;              /* 装饰类：直接不生成 */
     G.effects.shift();                      /* 关键类：挤掉最老的特效 */
   }
-  G.effects.push(Object.assign({type,x,y,t:0,dur}, extra||{}));
+  /* ★v76 引子批次标记：技能释放窗口内产生的"引子型"程序特效打上批次号，
+     供 fxSprite 在敌处显化那一刻精准清掉本招重复引子(天空裂痕/光柱/引子剑等)。
+     命中/爆炸/伤害反馈类不在白名单，全部保留。非技能窗口(普攻/敌人)不标记。 */
+  /* ★v76 引子压制：图片 fxSprite 一旦进入显化阶段(LEAD_PURGE_SEQ >= 本批次)，
+     同批次的引子型程序特效(天空裂痕/光柱/引子剑)直接不生成——它们多由 setTimeout 延迟产生，
+     显化时还没生成，事后清不到，只能在生成入口拦截。命中/爆炸反馈类不在白名单，照常生成。 */
+  if(FX_LEAD_TYPES[type] && window.LEAD_PURGE_SEQ === window.CURRENT_CAST_SEQ && window.CURRENT_CAST_SEQ > 0){
+    return;
+  }
+  const _fx = Object.assign({type,x,y,t:0,dur}, extra||{});
+  /* ★所有 fxSprite(统一注入 + 19_skills 手写)都自动归属当前技能批次，
+     这样玄冰使/水灵仙等手写图片的招式也能压制自己的重复引子 */
+  if(type === 'fxSprite' && window.CURRENT_CAST_SEQ > 0 && !_fx._leadSeq){
+    _fx._leadSeq = window.CURRENT_CAST_SEQ;
+  }
+  if(window.CURRENT_CAST_SEQ > 0 && FX_LEAD_TYPES[type]){
+    _fx._leadSeq = window.CURRENT_CAST_SEQ;
+    /* ★绑定施法者：PK 双人同时放技能时，fxSprite 只清自己的引子，不误伤对手 */
+    if(typeof currentSkillCaster !== 'undefined' && currentSkillCaster) _fx._leadOwner = currentSkillCaster;
+  }
+  G.effects.push(_fx);
 }
+/* 引子型特效白名单：起手/天空/汇聚/引子飞行类——与图片主视觉意象重复，可清。
+   不含 explosion/hitRing/groundCrack/slashArc/iceNova 等命中反馈。 */
+const FX_LEAD_TYPES = {
+  skyCrack:1, skyPillar:1, flyingSword:1, goldenPillar:1, meteorFall:1,
+  qiCharge:1, bladeOrbit:1, axeOrbit:1, pillOrbit:1, waterOrb:1, fireBall:1,
+  iceShard:1, comet:1, beam:1
+};
 function spawnText(x,y,h,text,color,size){
   /* ★ 飘字上限：每帧 strokeText+fillText 很贵，堆太多会拖慢（尤其连招数字） */
   if(G.texts.length > 36) G.texts.shift();

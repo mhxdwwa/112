@@ -93,26 +93,10 @@ function castSwordQi(){
       playSound('swordSwing');
       if(p.action && p.action.type==='swordCharge') p.action = null;
       
-      /* 剑从手中飞向天空裂痕 */
-      const handX = p.x + p.facing*40;
-      const handY = p.y - 70;
-      
-      /* 飞剑特效 - 使用模型剑 */
-      addEffect('flyingSword', handX, handY, 0.6, {
-        targetX: crackX(), targetY: crackY(), 
-        color:'#9fe6ff', weaponId:'sword'
-      });
-      
-      /* 剑飞行轨迹：只在剑身后留少量气流碎屑（原来每步 3 颗发光点） */
-      for(let i=0;i<8;i++){
-        setTimeout(()=>{
-          if(!G || gameState!=='playing') return;
-          const progress = i/8;
-          const sx = handX + (crackX()-handX)*progress;
-          const sy = handY + (crackY()-handY)*progress;
-          spawnParticles(sx, sy, 1, {color:'#93b6c4', angle:Math.atan2(crackY()-handY, crackX()-handX)+Math.PI, spread:0.35, spMin:40, spMax:110, lifeMin:0.18, lifeMax:0.35, sizeMin:2, sizeMax:4, grav:-40});
-        }, i*45);
-      }
+      /* ★v76 引子剑改由 fxSprite 光球承担：删掉原 flyingSword 斜向引子剑。
+         旧版从手飞向"天空裂痕"的斜剑(剑尖朝右上)与 v76 敌处显化的横向飞剑(剑尖朝右)
+         同时出现、方向打架，是画面违和的主因。光球引路 → 天门裂痕 → 敌身横向剑显化，
+         一条动线，意象统一。 */
       
       /* 第四阶段：剑到达裂痕后炸裂攻击 */
       setTimeout(()=>{

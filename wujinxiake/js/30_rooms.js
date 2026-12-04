@@ -1550,138 +1550,132 @@ function strokePath(pts){
 /* ★v68 确定性随机(黄金比例扩散)：fxSprite与waterFx共用，避免 randSeed(连续i) 挤成同值 */
 function wRnd(n){let v=(n>>>0)||1;v=Math.imul(v,0x9E3779B1)>>>0;v=(v^(v<<13))>>>0;v=(v^(v>>>17))>>>0;v=(v^(v<<5))>>>0;return v/4294967296;}
 
-/* ★★ v73 通用能量体飞行特效渲染器：角色手部放出冰能量体 -> 沿弧线扑向敌人(递减残影) -> 命中爆发。
-   观感=角色释放冰能量形态技能攻击敌人，不是凭空贴图。imgFlip 可翻转原生朝向。
-   参数：img/r/sizeMul/facing/anchorY/fromX/fromY/flashR/tint
-   fromX/fromY 为角色手部位置；终点为 ef.x/ef.y(敌人)。 */
+/* ★★ v76 技能特效：能量光球飞行 → 敌处显化大图 + 粒子搭配。
+   用户方案：角色手部发出小光球粒子(不丢一张大图)，光球弧线飞向敌人，
+   抵达后技能图片在敌人身上/附近"长出来"(scale+淡入)，粒子贯穿全程做搭配。
+   阶段：①起手汇聚 ②光球飞行(无大图) ③敌处显化(白心炸开+图片长出+碎片+环绕余韵)。
+   参数：img/r/sizeMul/facing/anchorY/fromX/fromY/flashR/tint/mode(预留扩展) */
 function drawFxSprite(ef, k){
   const key = ef.img;
   const img = (typeof FX_IMAGES!=='undefined' && key) ? FX_IMAGES[key] : null;
   const hasImg = img && img.ok && img.complete && img.naturalWidth;
   const dir = ef.facing||1;
-  const flip = ef.imgFlip ? -dir : dir;  // 图片原生朝向与技能方向相反时翻转
+  const flip = ef.imgFlip ? -dir : dir;
   const seed = ef.seed||4242;
   const tx = ef.x, ty = ef.y;
   const fx = (ef.fromX===undefined)? tx-dir*280 : ef.fromX;
   const fy = (ef.fromY===undefined)? ty-30 : ef.fromY;
   const Rf = ef.r||150;
   const tint = ef.tint || '190,236,255';
-  const HIT = 0.58;                    // 命中时刻(k)
+  const HIT = 0.40;                    // 光球抵达敌人的时刻(k)，之后大图在敌处显化
   const ay = (ef.anchorY===undefined)?0.5:ef.anchorY;
   const sizeMul = ef.sizeMul || 4.0;
+  const mode = ef.mode || 'manifest';  // 显化模式，预留按技能扩展
 
   ctx.globalCompositeOperation='lighter';
 
-  /* ===== 阶段① 起手汇聚：角色手部的能量光点(k 0~0.12) ===== */
-  if(k < 0.14){
-    const g=k/0.14;
+  /* ① 起手汇聚：手部能量光点(k<0.12) */
+  if(k < 0.12){
+    const g=k/0.12;
     for(let i=0;i<12;i++){
       const ang=wRnd(seed+i*7)*TAU, rr=Rf*(0.5-g*0.45);
       const px=fx+Math.cos(ang)*rr, py=fy+Math.sin(ang)*rr*0.6;
-      ctx.fillStyle='rgba('+tint+','+(0.85*(1-g*0.4))+')';
+      ctx.fillStyle='rgba('+tint+','+(0.9*(1-g*0.3))+')';
       ctx.beginPath(); ctx.arc(px,py,2+wRnd(i)*3,0,TAU); ctx.fill();
     }
   }
 
-  /* ===== 阶段② 能量体沿弧线飞向敌人(k 0~HIT)，带递减残影 ===== */
+  /* ② 光球飞行(k<HIT)：只画能量光球+拖尾粒子，绝不画大图 → 消除贴图飞行感 */
   if(k < HIT){
-    const p = Math.min(1, k/HIT);          // 飞行进度 0~1
-    const pe = p*p*(3-2*p);                // smoothstep，起停有惯性
-    const arc = Math.sin(p*Math.PI)*Rf*0.55; // 抛物拱高
+    const p = Math.min(1, k/HIT);
+    const pe = p*p*(3-2*p);
+    const arc = Math.sin(p*Math.PI)*Rf*0.42;
     const curX = fx + (tx-fx)*pe;
     const curY = fy + (ty-fy)*pe - arc;
-    const scl = 0.34 + 0.66*pe;            // 由小变大(远处飞来)
-    if(hasImg){
-      const aspect=img.naturalWidth/img.naturalHeight;
-      const iw=Rf*sizeMul*scl, ih=iw/aspect;
-      const cx=curX-(ay-0.5)*ih*0;         // 图片中心对齐飞行点
-      const cy=curY-(ay-0.5)*ih;
-      /* 残影：3层，逐渐靠后、更透明、更小 */
-      const trails=3;
-      for(let t=trails;t>=1;t--){
-        const tp=Math.max(0, pe - t*0.07);
-        const tArc=Math.sin(Math.min(1,tp)*Math.PI)*Rf*0.55;
-        const bx=fx+(tx-fx)*tp, by=fy+(ty-fy)*tp-tArc;
-        const bs=0.34+0.66*tp;
-        const tw=Rf*sizeMul*bs, th=tw/aspect;
-        ctx.globalAlpha=0.16*(1-t/(trails+1))*(1-p*0.3);
-        if(flip<0){ ctx.translate(bx,by); ctx.scale(-1,1); ctx.translate(-bx,-by); }
-        ctx.drawImage(img, bx-tw/2, by-(ay-0.5)*th-th/2, tw, th);
-        if(flip<0){ ctx.translate(bx,by); ctx.scale(-1,1); ctx.translate(-bx,-by); }
-      }
-      /* 能量体本体 */
-      ctx.globalAlpha=Math.min(1, 0.35+p*0.9);
-      if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
-      ctx.drawImage(img, cx-iw/2, cy-ih/2, iw, ih);
-      if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
-      ctx.globalAlpha=1;
-    }
-    /* 飞行拖尾粒子(能量碎屑) */
-    for(let i=0;i<10;i++){
-      const bp=Math.max(0,pe-i*0.02);
-      const bArc=Math.sin(Math.min(1,bp)*Math.PI)*Rf*0.55;
-      const bx=fx+(tx-fx)*bp+(wRnd(seed+i*3)-0.5)*24;
-      const by=fy+(ty-fy)*bp-bArc+(wRnd(i*5)-0.5)*20;
-      ctx.fillStyle='rgba('+tint+','+(0.6*(1-i/10))+')';
-      ctx.beginPath(); ctx.arc(bx,by,(2+wRnd(i)*3)*(1-i/14),0,TAU); ctx.fill();
+    const orbR = Rf*0.2*(0.8+0.4*pe);
+    const og=ctx.createRadialGradient(curX,curY,0,curX,curY,orbR);
+    og.addColorStop(0,'rgba(255,255,255,0.95)');
+    og.addColorStop(0.4,'rgba('+tint+',0.85)');
+    og.addColorStop(1,'rgba('+tint+',0)');
+    ctx.fillStyle=og; ctx.beginPath(); ctx.arc(curX,curY,orbR,0,TAU); ctx.fill();
+    for(let i=0;i<12;i++){
+      const bp=Math.max(0,pe-i*0.03);
+      const bArc=Math.sin(Math.min(1,bp)*Math.PI)*Rf*0.42;
+      const bx=fx+(tx-fx)*bp+(wRnd(seed+i*3)-0.5)*22;
+      const by=fy+(ty-fy)*bp-bArc+(wRnd(i*5)-0.5)*18;
+      ctx.fillStyle='rgba('+tint+','+(0.72*(1-i/12))+')';
+      ctx.beginPath(); ctx.arc(bx,by,(2+wRnd(i)*3)*(1-i/16),0,TAU); ctx.fill();
     }
   }
 
-  /* ===== 阶段③ 命中：闪白 + 冲击光晕 + 碎片爆散(k HIT~0.74) ===== */
-  if(k >= HIT && k < 0.76){
-    const bp=Math.min(1,(k-HIT)/0.16);
-    /* ★v75 命中瞬间图片快速淡出：图片负责"飞向敌人"，命中爆炸交还给技能自身程序特效，
-       两者分时主导，避免图片与程序爆炸/白柱同帧叠加糊成一团 */
-    if(hasImg && bp<0.45){
+  /* ③ 敌处显化(k>=HIT)：光球命中→白心炸开→技能图片从中心长出→粒子搭配余韵 */
+  if(k >= HIT){
+    /* ★v76 显化瞬间清掉本招"重复引子"：天空裂痕/光柱/引子剑等程序特效与图片意象打架，
+       图片一旦在敌处显化就接管主视觉，引子使命完成，清掉避免两套视觉同时出现。
+       只清同批次(_leadSeq)+同施法者(_leadOwner)的引子，命中/爆炸反馈类不在白名单不受影响。 */
+    if(!ef._leadPurged && ef._leadSeq && typeof G !== 'undefined' && G.effects){
+      ef._leadPurged = true;
+      /* ① 开启压制：此后同批次延迟生成的引子在 addEffect 入口直接被丢弃 */
+      window.LEAD_PURGE_SEQ = ef._leadSeq;
+      /* ② 清掉显化前已生成的同批次引子(双保险)。
+         只按 _leadSeq 匹配：延迟 setTimeout 里 currentSkillCaster 已清空，引子没有 owner，
+         批次号在 1400ms 窗口内唯一，足以精确归属本招。 */
+      for(let q=G.effects.length-1;q>=0;q--){
+        const o=G.effects[q];
+        if(o && o._leadSeq === ef._leadSeq) G.effects.splice(q,1);
+      }
+    }
+    const rp = Math.min(1,(k-HIT)/(1-HIT));
+    /* 3a 命中白心炸开 */
+    const flash = Math.max(0, 1-(k-HIT)/0.10);
+    if(flash>0 && ef.flashR){
+      const fg=ctx.createRadialGradient(tx,ty,1,tx,ty,ef.flashR*0.7);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flash*0.5)+')');
+      fg.addColorStop(0.45,'rgba('+tint+','+(flash*0.3)+')');
+      fg.addColorStop(1,'rgba('+tint+',0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(tx,ty,ef.flashR*0.7,0,TAU); ctx.fill();
+    }
+    /* 3b 技能图片在敌处显化：scale 0.2→1 + 淡入，尾部淡出 */
+    if(hasImg){
+      const grow = Math.min(1, rp/0.24);
+      const ge = 1-Math.pow(1-grow,3);
+      const scl = 0.2+0.8*ge;
       const aspect=img.naturalWidth/img.naturalHeight;
-      const scl=1.0+0.06*(bp/0.45);
       const iw=Rf*sizeMul*scl, ih=iw/aspect;
-      const cx=tx, cy=ty-(ay-0.5)*ih;
-      ctx.globalAlpha=0.85*(1-bp/0.45);   // 随命中进度快速淡出
+      const cx=tx, cy=ty-(ay-0.5)*ih+(ef.revealY||0);
+      let alpha = Math.min(1, ge*1.5);
+      if(rp>0.82) alpha *= Math.max(0,1-(rp-0.82)/0.18);
+      ctx.globalAlpha=alpha;
       if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
       ctx.drawImage(img, cx-iw/2, cy-ih/2, iw, ih);
       if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
       ctx.globalAlpha=1;
     }
-    /* 闪白(2-3帧) */
-    const flash=Math.max(0, 1-(k-HIT)/0.07);
-    if(flash>0 && ef.flashR){
-      /* ★v75 收敛过曝：技能自身程序特效已有白光，图片层闪白克制，避免叠加死白糊成一团 */
-      const fg=ctx.createRadialGradient(tx,ty,1,tx,ty,ef.flashR*0.75);
-      fg.addColorStop(0,'rgba(255,255,255,'+(flash*0.38)+')');
-      fg.addColorStop(0.45,'rgba('+tint+','+(flash*0.28)+')');
-      fg.addColorStop(1,'rgba('+tint+',0)');
-      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(tx,ty,ef.flashR*0.75,0,TAU); ctx.fill();
-    }
-    /* 冲击光晕 */
-    const gr=Rf*(0.5+bp*0.9);
+    /* 3c 冲击光晕 + 放射碎片 + 环绕余韵(与图片层层搭配) */
+    const gr=Rf*(0.5+rp*0.9);
     const gg=ctx.createRadialGradient(tx,ty,gr*0.2,tx,ty,gr);
     gg.addColorStop(0,'rgba('+tint+',0)');
-    gg.addColorStop(0.7,'rgba('+tint+','+(0.16*(1-bp))+')');
+    gg.addColorStop(0.7,'rgba('+tint+','+(0.14*(1-rp))+')');
     gg.addColorStop(1,'rgba('+tint+',0)');
     ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(tx,ty,gr,0,TAU); ctx.fill();
-    /* 碎片爆散 */
-    for(let i=0;i<14;i++){
-      const ang=wRnd(seed+i*23)*TAU, spd=Rf*(0.5+wRnd(i*7)*0.8);
-      const px=tx+Math.cos(ang)*spd*bp, py=ty+Math.sin(ang)*spd*0.6*bp;
-      const sz=(3+wRnd(i)*5)*(1-bp*0.5);
-      ctx.fillStyle='rgba(245,253,255,'+(0.9*(1-bp))+')';
-      ctx.beginPath(); ctx.moveTo(px,py-sz); ctx.lineTo(px+sz*0.5,py); ctx.lineTo(px,py+sz); ctx.lineTo(px-sz*0.5,py); ctx.closePath(); ctx.fill();
+    if(rp<0.4){
+      const bp=rp/0.4;
+      for(let i=0;i<14;i++){
+        const ang=wRnd(seed+i*23)*TAU, spd=Rf*(0.5+wRnd(i*7)*0.8);
+        const px=tx+Math.cos(ang)*spd*bp, py=ty+Math.sin(ang)*spd*0.6*bp;
+        const sz=(3+wRnd(i)*5)*(1-bp*0.5);
+        ctx.fillStyle='rgba(245,253,255,'+(0.85*(1-bp))+')';
+        ctx.beginPath(); ctx.moveTo(px,py-sz); ctx.lineTo(px+sz*0.5,py); ctx.lineTo(px,py+sz); ctx.lineTo(px-sz*0.5,py); ctx.closePath(); ctx.fill();
+      }
     }
-  }
-
-  /* ===== 阶段④ 余波：淡出上浮的粒子 ===== */
-  if(k > 0.76){
-    const ap=(k-0.76)/0.24;
-    ctx.fillStyle='rgba('+tint+','+(0.5*(1-ap))+')';
-    for(let i=0;i<10;i++){
-      const ang=wRnd(seed+i*19)*TAU+ap*1.2, rr=Rf*(0.4+wRnd(i*5)*0.8);
-      ctx.beginPath(); ctx.arc(tx+Math.cos(ang)*rr, ty+Math.sin(ang)*rr*0.5-ap*40, 1.5+wRnd(i)*2.5,0,TAU); ctx.fill();
+    for(let i=0;i<12;i++){
+      const ang=wRnd(seed+i*19)*TAU + rp*1.4, rr=Rf*(0.4+wRnd(i*5)*0.9);
+      ctx.fillStyle='rgba('+tint+','+(0.5*(1-rp))+')';
+      ctx.beginPath(); ctx.arc(tx+Math.cos(ang)*rr, ty+Math.sin(ang)*rr*0.5-rp*30, 1.5+wRnd(i)*2.5,0,TAU); ctx.fill();
     }
   }
   ctx.globalAlpha=1;
 }
-
 function drawWaterFx(ef, k, sc){
   const kind = ef.kind || 'wave';
   const x = ef.x, y = ef.y;
