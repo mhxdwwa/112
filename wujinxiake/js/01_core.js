@@ -194,10 +194,215 @@ function regFxImg(key, path){
 }
 regFxImg('divineSerpent', 'assets/fx/divine_serpent.webp?v=1');
 /* 玄冰使·冰系6技能美术素材 */
-regFxImg('frostBeiming',    'assets/fx/frostBeiming.webp?v=1');
-regFxImg('frostNeedles',    'assets/fx/frostNeedles.webp?v=1');
-regFxImg('frostBlueGate',   'assets/fx/frostBlueGate.webp?v=1');
-regFxImg('frostThousandLi', 'assets/fx/frostThousandLi.webp?v=1');
-regFxImg('frostSnowDragon', 'assets/fx/frostSnowDragon.webp?v=1');
-regFxImg('frostGuanghan',   'assets/fx/frostGuanghan.webp?v=1');
+regFxImg('frostBeiming',    'assets/fx/frostBeiming.webp?v=2');
+regFxImg('frostNeedles',    'assets/fx/frostNeedles.webp?v=2');
+regFxImg('frostBlueGate',   'assets/fx/frostBlueGate.webp?v=2');
+regFxImg('frostThousandLi', 'assets/fx/frostThousandLi.webp?v=2');
+regFxImg('frostSnowDragon', 'assets/fx/frostSnowDragon.webp?v=2');
+regFxImg('frostGuanghan',   'assets/fx/frostGuanghan.webp?v=2');
 
+
+/* ★v74 其余15职业技能美术素材：85张 */
+regFxImg('sword0', 'assets/fx/sword0.webp?v=1');
+regFxImg('sword1', 'assets/fx/sword1.webp?v=1');
+regFxImg('sword2', 'assets/fx/sword2.webp?v=1');
+regFxImg('sword3', 'assets/fx/sword3.webp?v=1');
+regFxImg('sword4', 'assets/fx/sword4.webp?v=1');
+regFxImg('sword5', 'assets/fx/sword5.webp?v=1');
+regFxImg('blade0', 'assets/fx/blade0.webp?v=1');
+regFxImg('blade1', 'assets/fx/blade1.webp?v=1');
+regFxImg('blade2', 'assets/fx/blade2.webp?v=1');
+regFxImg('blade3', 'assets/fx/blade3.webp?v=1');
+regFxImg('blade4', 'assets/fx/blade4.webp?v=1');
+regFxImg('blade5', 'assets/fx/blade5.webp?v=1');
+regFxImg('spear0', 'assets/fx/spear0.webp?v=1');
+regFxImg('spear1', 'assets/fx/spear1.webp?v=1');
+regFxImg('spear2', 'assets/fx/spear2.webp?v=1');
+regFxImg('spear3', 'assets/fx/spear3.webp?v=1');
+regFxImg('spear4', 'assets/fx/spear4.webp?v=1');
+regFxImg('spear5', 'assets/fx/spear5.webp?v=1');
+regFxImg('fist0', 'assets/fx/fist0.webp?v=1');
+regFxImg('fist1', 'assets/fx/fist1.webp?v=1');
+regFxImg('fist2', 'assets/fx/fist2.webp?v=1');
+regFxImg('fist3', 'assets/fx/fist3.webp?v=1');
+regFxImg('fist4', 'assets/fx/fist4.webp?v=1');
+regFxImg('fist5', 'assets/fx/fist5.webp?v=1');
+regFxImg('herb0', 'assets/fx/herb0.webp?v=1');
+regFxImg('herb1', 'assets/fx/herb1.webp?v=1');
+regFxImg('herb2', 'assets/fx/herb2.webp?v=1');
+regFxImg('herb4', 'assets/fx/herb4.webp?v=1');
+regFxImg('herb5', 'assets/fx/herb5.webp?v=1');
+regFxImg('axe0', 'assets/fx/axe0.webp?v=1');
+regFxImg('axe1', 'assets/fx/axe1.webp?v=1');
+regFxImg('axe2', 'assets/fx/axe2.webp?v=1');
+regFxImg('axe3', 'assets/fx/axe3.webp?v=1');
+regFxImg('axe4', 'assets/fx/axe4.webp?v=1');
+regFxImg('axe5', 'assets/fx/axe5.webp?v=1');
+regFxImg('talisman0', 'assets/fx/talisman0.webp?v=1');
+regFxImg('talisman1', 'assets/fx/talisman1.webp?v=1');
+regFxImg('talisman2', 'assets/fx/talisman2.webp?v=1');
+regFxImg('talisman3', 'assets/fx/talisman3.webp?v=1');
+regFxImg('talisman4', 'assets/fx/talisman4.webp?v=1');
+regFxImg('talisman5', 'assets/fx/talisman5.webp?v=1');
+regFxImg('cauldron0', 'assets/fx/cauldron0.webp?v=1');
+regFxImg('cauldron1', 'assets/fx/cauldron1.webp?v=1');
+regFxImg('cauldron2', 'assets/fx/cauldron2.webp?v=1');
+regFxImg('cauldron4', 'assets/fx/cauldron4.webp?v=1');
+regFxImg('cauldron5', 'assets/fx/cauldron5.webp?v=1');
+regFxImg('zither0', 'assets/fx/zither0.webp?v=1');
+regFxImg('zither1', 'assets/fx/zither1.webp?v=1');
+regFxImg('zither2', 'assets/fx/zither2.webp?v=1');
+regFxImg('zither4', 'assets/fx/zither4.webp?v=1');
+regFxImg('zither5', 'assets/fx/zither5.webp?v=1');
+regFxImg('beast0', 'assets/fx/beast0.webp?v=1');
+regFxImg('beast1', 'assets/fx/beast1.webp?v=1');
+regFxImg('beast2', 'assets/fx/beast2.webp?v=1');
+regFxImg('beast4', 'assets/fx/beast4.webp?v=1');
+regFxImg('beast5', 'assets/fx/beast5.webp?v=1');
+regFxImg('archer0', 'assets/fx/archer0.webp?v=1');
+regFxImg('archer1', 'assets/fx/archer1.webp?v=1');
+regFxImg('archer2', 'assets/fx/archer2.webp?v=1');
+regFxImg('archer3', 'assets/fx/archer3.webp?v=1');
+regFxImg('archer4', 'assets/fx/archer4.webp?v=1');
+regFxImg('archer5', 'assets/fx/archer5.webp?v=1');
+regFxImg('monkey0', 'assets/fx/monkey0.webp?v=1');
+regFxImg('monkey2', 'assets/fx/monkey2.webp?v=1');
+regFxImg('monkey3', 'assets/fx/monkey3.webp?v=1');
+regFxImg('monkey4', 'assets/fx/monkey4.webp?v=1');
+regFxImg('monkey5', 'assets/fx/monkey5.webp?v=1');
+regFxImg('strategist0', 'assets/fx/strategist0.webp?v=1');
+regFxImg('strategist1', 'assets/fx/strategist1.webp?v=1');
+regFxImg('strategist2', 'assets/fx/strategist2.webp?v=1');
+regFxImg('strategist3', 'assets/fx/strategist3.webp?v=1');
+regFxImg('strategist4', 'assets/fx/strategist4.webp?v=1');
+regFxImg('strategist5', 'assets/fx/strategist5.webp?v=1');
+regFxImg('painter0', 'assets/fx/painter0.webp?v=1');
+regFxImg('painter1', 'assets/fx/painter1.webp?v=1');
+regFxImg('painter2', 'assets/fx/painter2.webp?v=1');
+regFxImg('painter3', 'assets/fx/painter3.webp?v=1');
+regFxImg('painter4', 'assets/fx/painter4.webp?v=1');
+regFxImg('painter5', 'assets/fx/painter5.webp?v=1');
+regFxImg('poet0', 'assets/fx/poet0.webp?v=1');
+regFxImg('poet1', 'assets/fx/poet1.webp?v=1');
+regFxImg('poet2', 'assets/fx/poet2.webp?v=1');
+regFxImg('poet3', 'assets/fx/poet3.webp?v=1');
+regFxImg('poet4', 'assets/fx/poet4.webp?v=1');
+regFxImg('poet5', 'assets/fx/poet5.webp?v=1');
+
+const FX_SKILL_MAP = {
+  sword: {
+    0:{img:"sword0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
+    1:{img:"sword1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
+    2:{img:"sword2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
+    3:{img:"sword3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
+    4:{img:"sword4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,236,255"},
+    5:{img:"sword5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"190,236,255"},
+  },
+  blade: {
+    0:{img:"blade0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,150,110"},
+    1:{img:"blade1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,150,110"},
+    2:{img:"blade2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,110,90"},
+    3:{img:"blade3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,120,80"},
+    4:{img:"blade4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,220,255"},
+    5:{img:"blade5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,160,90"},
+  },
+  spear: {
+    0:{img:"spear0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,220,130"},
+    1:{img:"spear1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,220,130"},
+    2:{img:"spear2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,220,130"},
+    3:{img:"spear3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,220,130"},
+    4:{img:"spear4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,220,130"},
+    5:{img:"spear5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"150,210,255"},
+  },
+  fist: {
+    0:{img:"fist0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,215,120"},
+    1:{img:"fist1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,150,255"},
+    2:{img:"fist2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,150,90"},
+    3:{img:"fist3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,210,120"},
+    4:{img:"fist4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,200,110"},
+    5:{img:"fist5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"190,230,150"},
+  },
+  herb: {
+    0:{img:"herb0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,235,140"},
+    1:{img:"herb1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,235,140"},
+    2:{img:"herb2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"140,220,120"},
+    4:{img:"herb4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"120,200,110"},
+    5:{img:"herb5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"150,235,140"},
+  },
+  axe: {
+    0:{img:"axe0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,190,120"},
+    1:{img:"axe1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,190,120"},
+    2:{img:"axe2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,190,120"},
+    3:{img:"axe3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,190,120"},
+    4:{img:"axe4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,180,110"},
+    5:{img:"axe5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,210,140"},
+  },
+  talisman: {
+    0:{img:"talisman0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,225,130"},
+    1:{img:"talisman1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,150,255"},
+    2:{img:"talisman2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,225,130"},
+    3:{img:"talisman3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,150,255"},
+    4:{img:"talisman4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,225,130"},
+    5:{img:"talisman5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"140,230,160"},
+  },
+  cauldron: {
+    0:{img:"cauldron0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,160,100"},
+    1:{img:"cauldron1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,160,100"},
+    2:{img:"cauldron2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,170,100"},
+    4:{img:"cauldron4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,160,100"},
+    5:{img:"cauldron5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,180,110"},
+  },
+  zither: {
+    0:{img:"zither0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,150,255"},
+    1:{img:"zither1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,150,255"},
+    2:{img:"zither2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,150,255"},
+    4:{img:"zither4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,150,255"},
+    5:{img:"zither5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"210,160,255"},
+  },
+  beast: {
+    0:{img:"beast0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"120,230,190"},
+    1:{img:"beast1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,230,190"},
+    2:{img:"beast2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,230,220"},
+    4:{img:"beast4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,150,100"},
+    5:{img:"beast5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"180,230,180"},
+  },
+  archer: {
+    0:{img:"archer0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,215,130"},
+    1:{img:"archer1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,215,130"},
+    2:{img:"archer2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,170,100"},
+    3:{img:"archer3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,215,130"},
+    4:{img:"archer4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,215,130"},
+    5:{img:"archer5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,200,120"},
+  },
+  monkey: {
+    0:{img:"monkey0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,205,120"},
+    2:{img:"monkey2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,205,120"},
+    3:{img:"monkey3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,205,120"},
+    4:{img:"monkey4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,205,120"},
+    5:{img:"monkey5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,215,130"},
+  },
+  strategist: {
+    0:{img:"strategist0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"160,215,255"},
+    1:{img:"strategist1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,220,255"},
+    2:{img:"strategist2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,160,100"},
+    3:{img:"strategist3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"160,215,255"},
+    4:{img:"strategist4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,215,255"},
+    5:{img:"strategist5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,190,120"},
+  },
+  painter: {
+    0:{img:"painter0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,160,190"},
+    1:{img:"painter1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,190,255"},
+    2:{img:"painter2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"180,200,240"},
+    3:{img:"painter3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"160,180,230"},
+    4:{img:"painter4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,200,230"},
+    5:{img:"painter5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"230,200,150"},
+  },
+  poet: {
+    0:{img:"poet0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"160,235,190"},
+    1:{img:"poet1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,235,255"},
+    2:{img:"poet2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"160,235,190"},
+    3:{img:"poet3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,235,255"},
+    4:{img:"poet4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,200,200"},
+    5:{img:"poet5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"190,235,170"},
+  },
+};

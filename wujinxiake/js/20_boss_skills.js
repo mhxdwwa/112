@@ -1704,6 +1704,20 @@ function tryUseSkill(p, idx){
   G.lastSkillCaster = p;   /* ★ v56：延迟回调里的分身/残影仍要知道本体职业 */
   const skillFn = SKILL_FUNCS[w.id][idx];
   skillFn();
+  /* ★★ v74 其余15职业技能美术素材：按技能落点从手部飞出攻击(85招) */
+  try{
+    if(typeof FX_SKILL_MAP !== 'undefined'){
+      const _fc = FX_SKILL_MAP[w.id] && FX_SKILL_MAP[w.id][idx];
+      if(_fc){
+        const _aim = skAim(p, 260);
+        addEffect('fxSprite', _aim.x, _aim.y-20, 1.2, {
+          img:_fc.img, r:_fc.r, sizeMul:_fc.sizeMul, anchorY:_fc.anchorY,
+          flashR:_fc.flashR, tint:_fc.tint, facing:(p.facing||1),
+          fromX:p.x + (p.facing||1)*40, fromY:p.y-50
+        });
+      }
+    }
+  }catch(e){}
   /* ★★ v64 状态连招：状态技命中后给敌人挂「连携状态」（禁锢+易伤）。
      集中在此处施加，9职业只靠 STATUS_COMBO 配置差异，避免改9个技能函数易漏。 */
   try{ applyStatusCombo(p, w.id, idx); }catch(e){}

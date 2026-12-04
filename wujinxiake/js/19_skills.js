@@ -3678,7 +3678,7 @@ function castFrostNeedles(){
     skAt(220 + v * 460, ()=>{
       const s = skSpot(p, tg, 140, 760);
       /* ★v69 美术素材层：frostNeedles */
-      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostNeedles', r:150, sizeMul:3.2, facing:p.facing, anchorY:0.45, grow:false, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:110});
+      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostNeedles', r:150, sizeMul:3.2, facing:p.facing, anchorY:0.5, grow:false, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:110});
       /* 凝出五枚冰晶针 */
       for(let i = 0; i < 5; i++){
         skAt(i * 30, ()=>{
@@ -3708,7 +3708,7 @@ function castFrostBlueGate(){
   skAt(430, ()=>{
     const s = skSpot(p, tg, 160, 700);
       /* ★v69 美术素材层：frostBlueGate */
-      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostBlueGate', r:150, sizeMul:3.2, facing:p.facing, anchorY:0.55, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:130});
+      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostBlueGate', r:150, sizeMul:3.2, facing:p.facing, imgFlip:true, anchorY:0.5, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:130});
     /* 冰墙追着敌人立：挡在施法者与目标之间 */
     iceShape(s.x - p.facing * 80, s.y, 1.4, {shape:'wall', w:190, h0:130, scale:1.2});
     iceShape(s.x - p.facing * 150, s.y, 1.2, {shape:'wall', w:140, h0:100, scale:1.0});
@@ -3744,7 +3744,7 @@ function castFrostSealThousandLi(){
       /* 每环都追着目标当前位置炸开 */
       const s = skSpot(p, tg, 170, 660);
       /* ★v69 美术素材层：frostThousandLi */
-      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostThousandLi', r:160, sizeMul:3.2, facing:p.facing, anchorY:0.6, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:140});
+      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostThousandLi', r:160, sizeMul:3.2, facing:p.facing, anchorY:0.5, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:140});
       /* 冰锥从目标四周地面刺出 */
       for(let i = 0; i < 3; i++){
         iceShape(s.x + rand(-150, 150), s.y + rand(-26, 26), 0.9, {shape:'spike', n:5, scale:0.8 + w * 0.2});
@@ -3773,7 +3773,7 @@ function castFrostSnowDragon(){
     skAt(300 + w * 520, ()=>{
       const s = skSpot(p, tg, 150, 780);
       /* ★v69 美术素材层：frostSnowDragon */
-      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostSnowDragon', r:170, sizeMul:3.6, facing:p.facing, anchorY:0.42, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:140});
+      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostSnowDragon', r:170, sizeMul:3.6, facing:p.facing, anchorY:0.5, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:140});
       iceShape(s.x + rand(-60, 60), s.y, 0.75, {shape:'comet', fromH:430, scale:1.15, rot:rand(-0.2, 0.2)});
       iceShape(s.x + rand(-120, 120), s.y, 0.75, {shape:'comet', fromH:460, scale:0.8, rot:rand(-0.3, 0.3)});
       skAt(420, ()=>{
