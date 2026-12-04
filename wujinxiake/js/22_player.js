@@ -390,6 +390,17 @@ function updatePlayer(p, dt){
             spawnParticles(hx, hy, 1, {color:i % 3 === 0 ? '#fff6c8' : (i % 2 ? '#ff7a4a' : '#ffb04a'), angle:ang, spread:0.55,
               spMin:70, spMax:230, lifeMin:0.22, lifeMax:0.55, sizeMin:2, sizeMax:7, grav:-60});
           }
+        } else if(w.id === 'poet'){
+          /* ★ v61 诗剑仙：折扇横挥，扇风弧严格朝 p.facing（与近战判定同向）。
+             素材原生朝右、已去掉 faceLeft，人物挥扇方向与此处特效一致。 */
+          const hx = p.x + p.facing * (c.reach * 0.55), hy = p.y - 52;
+          addEffect('slashArc', hx, hy, 0.22, {facing:p.facing, color:'#7fffd4', size:1.25});
+          addEffect('hitRing', hx, hy, 0.3, {color:'#b388ff', r:48});
+          for(let i = 0; i < 5; i++){
+            const ang = p.facing > 0 ? (-0.6 + Math.random() * 1.2) : (Math.PI - 0.6 + Math.random() * 1.2);
+            spawnParticles(hx, hy, 1, {color:i % 2 ? '#7fffd4' : '#ffffff', angle:ang, spread:0.5,
+              spMin:70, spMax:200, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:5, grav:180});
+          }
         }
         G.shake = Math.max(G.shake, c.dmg>1.5?10:5);
         G.hitstop = Math.max(G.hitstop, c.dmg>1.5?0.06:0.03);
