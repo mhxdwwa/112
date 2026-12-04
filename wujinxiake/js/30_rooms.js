@@ -1511,6 +1511,22 @@ function drawBeastSpirit(ctx, x, y, ef){
   ctx.beginPath(); ctx.arc(0, -16, 40, 0, TAU); ctx.fill();
   ctx.restore();
 }
+/* ★ v58 职业专属「三连杀」演出：借鉴程序化环形三连杀的方法论
+   （多层倾斜光环穿插 + 三段递进打击 + 几何光刃 + 三色 ramp），
+   但每个职业用完全不同的环形态 / 刃型 / 碎片 / 配色，绝不照搬同一套光球。
+   单对象程序化绘制：一次 addEffect 画完三段，避免堆几十个对象拖性能。 */
+const TRIAD_STYLE = {
+  zither:     { ring:'string',   blade:'string', shard:'note',    c1:'#7fe3ff', c2:'#b388ff', c3:'#ffe9a8', tilt:0.42,  spin:1.3  },
+  shadow:     { ring:'crescent', blade:'dagger', shard:'drop',    c1:'#b06bff', c2:'#ff4f8b', c3:'#2b0f3a', tilt:-0.5,  spin:-1.6 },
+  beast:      { ring:'paw',      blade:'claw',   shard:'feather', c1:'#ffc25a', c2:'#ff7a3d', c3:'#fff1c2', tilt:0.3,   spin:1.1  },
+  frost:      { ring:'snow',     blade:'ice',    shard:'crystal', c1:'#7fe0ff', c2:'#d8f6ff', c3:'#4aa8ff', tilt:0,     spin:1.5  },
+  archer:     { ring:'sun',      blade:'arrow',  shard:'feather', c1:'#ffcf3f', c2:'#ff7a1f', c3:'#fff2c0', tilt:0.25,  spin:1.2  },
+  monkey:     { ring:'bell',     blade:'staff',  shard:'rune',    c1:'#ffd166', c2:'#ff7a3d', c3:'#fff1c2', tilt:0.36,  spin:1.4  },
+  strategist: { ring:'array',    blade:'flag',   shard:'rune',    c1:'#5fd0ff', c2:'#ff3b5c', c3:'#9d7bff', tilt:0.45,  spin:-1.2 },
+  painter:    { ring:'ink',      blade:'brush',  shard:'ink',     c1:'#394052', c2:'#ff5a5a', c3:'#f2f2f2', tilt:0.2,   spin:1.0  },
+  poet:       { ring:'fan',      blade:'petal',  shard:'petal',   c1:'#7fffd4', c2:'#b388ff', c3:'#ffffff', tilt:0.32,  spin:-1.35},
+  serpent:    { ring:'umbrella', blade:'rain',   shard:'drop',    c1:'#b388ff', c2:'#7fd4ff', c3:'#e0f7ff', tilt:0.4,   spin:1.25 }
+};
 function drawEffects(dt){
   /* ★ 屏外特效直接跳过绘制：大地图里技能常在视野外空转，
      以前照样每帧画带 shadowBlur 的大特效，白烧一大半性能 */
@@ -1523,7 +1539,7 @@ function drawEffects(dt){
      单帧里同类型装饰特效最多画 20 层，再多的直接跳过（肉眼几乎看不出差别，填充率省一大截）。 */
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
-                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8 };
+                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8, triadBurst: 3 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -2943,6 +2959,94 @@ function drawEffects(dt){
         const a=ak*4+i*TAU/3;
         ctx.globalAlpha=clamp(alpha,0,1)*0.85;
         ctx.beginPath(); ctx.arc(Math.cos(a)*R*0.55, Math.sin(a)*R*0.55, 3.6*sc, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+    else if(ef.type === 'triadBurst'){
+      /* ★ v58 三连杀：三段递进打击，每段一层倾斜光环穿插 + 一批几何光刃 + 多边形碎片。
+         借鉴视频「程序化环形三连杀」的时间节奏与多层环穿插，
+         形态由 TRIAD_STYLE 按职业派生，10 职业彼此完全不同。 */
+      const ak = clamp(ef.t/ef.dur, 0, 1);
+      const st = (typeof TRIAD_STYLE !== 'undefined' && TRIAD_STYLE[ef.kind]) ? TRIAD_STYLE[ef.kind] : TRIAD_STYLE.frost;
+      const c1 = ef.color || st.c1, c2 = ef.color2 || st.c2, c3 = ef.color3 || st.c3;
+      const R0 = (ef.r || 180) * sc;
+      ctx.save();
+      ctx.translate(ef.x, ef.y - (ef.h || 56) * sc);
+      ctx.globalCompositeOperation = 'lighter';
+      const flat = (ef.flat !== undefined) ? ef.flat : 0.42;        /* 环的透视压扁比 */
+      const spin = ef.spin || st.spin;
+      for(let layer = 0; layer < 3; layer++){
+        const st0 = ak - layer * 0.16;                               /* 三段递进：0 / .16 / .32 */
+        if(st0 <= 0 || st0 > 0.70) continue;
+        const lp = st0 / 0.70;                                        /* 本段进度 0..1 */
+        const fade = lp < 0.14 ? lp/0.14 : (lp > 0.62 ? (1-lp)/0.38 : 1);
+        const rr = R0 * (0.34 + lp * 0.78) * (1 - layer * 0.10);
+        const col = layer === 0 ? c1 : (layer === 1 ? c2 : c3);
+        ctx.save();
+        ctx.globalAlpha = clamp(fade,0,1) * 0.82;
+        /* --- 三层穿插光环：外虚线环 + 中实环 + 内刻度环，反向旋转 --- */
+        const a1 = ak * spin + layer * 0.6;
+        ctx.save(); ctx.rotate(ak*spin);
+        ctx.strokeStyle = c1; ctx.lineWidth = Math.max(1.4, rr*0.014);
+        ctx.setLineDash([rr*0.09, rr*0.06]);
+        ctx.beginPath(); ctx.ellipse(0,0, rr*1.06, rr*1.06*flat, 0, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]); ctx.restore();
+        ctx.save(); ctx.rotate(-a1*0.8);
+        ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.8, rr*0.026);
+        ctx.beginPath(); ctx.ellipse(0,0, rr, rr*flat, 0, 0, TAU); ctx.stroke();
+        ctx.restore();
+        ctx.save(); ctx.rotate(a1*0.5);
+        ctx.strokeStyle = c3; ctx.lineWidth = Math.max(1, rr*0.012);
+        for(let t=0;t<10;t++){ const a=t*TAU/10;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a)*rr*0.74, Math.sin(a)*rr*0.74*flat);
+          ctx.lineTo(Math.cos(a)*rr*0.88, Math.sin(a)*rr*0.88*flat); ctx.stroke(); }
+        ctx.restore();
+        /* --- 几何光刃：按职业 blade 变化，从中心放射的直线刃 --- */
+        const bladeN = st.blade==='claw' ? 3 : (st.blade==='dagger' || st.blade==='staff' || st.blade==='arrow') ? 2 : 4;
+        ctx.save(); ctx.rotate(a1*0.65);
+        for(let b=0;b<bladeN;b++){
+          const a = b*TAU/bladeN + (st.blade==='claw' ? Math.PI/2 : 0);
+          const len = rr * (0.96 + 0.06*Math.sin(b*2.3));
+          ctx.save(); ctx.rotate(a);
+          const grd = ctx.createLinearGradient(rr*0.18,0,len,0);
+          grd.addColorStop(0,'rgba(255,255,255,0)'); grd.addColorStop(0.42,col); grd.addColorStop(1,c3);
+          ctx.strokeStyle = grd; ctx.lineWidth = Math.max(2, rr*0.022*(1-lp*0.3)); ctx.lineCap='round';
+          ctx.beginPath(); ctx.moveTo(rr*0.18,0); ctx.lineTo(len,0); ctx.stroke();
+          if(st.blade==='dagger' || st.blade==='arrow' || st.blade==='staff'){
+            ctx.fillStyle = c3; ctx.beginPath(); ctx.moveTo(len+rr*0.10,0);
+            ctx.lineTo(len-rr*0.06,-rr*0.045); ctx.lineTo(len-rr*0.06,rr*0.045); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+        /* --- 多边形碎片：径向飞散 + 自旋，形态按 shard 变化 --- */
+        const shN = 7;
+        for(let s=0;s<shN;s++){
+          const a = s*TAU/shN - a1*0.9;
+          const d = rr * (0.52 + lp*0.30);
+          const px = Math.cos(a)*d, py = Math.sin(a)*d*flat;
+          ctx.save(); ctx.translate(px,py); ctx.rotate(a1*1.8 + s);
+          const sz = Math.max(2.2, rr*0.045*(1-lp*0.35));
+          ctx.globalAlpha = clamp(fade,0,1)*0.9;
+          ctx.fillStyle = (s%3===0)?c3:((s%3===1)?col:c2);
+          ctx.beginPath();
+          if(st.shard==='crystal'){            /* 菱形冰晶 */
+            ctx.moveTo(0,-sz); ctx.lineTo(sz*0.55,0); ctx.lineTo(0,sz); ctx.lineTo(-sz*0.55,0);
+          } else if(st.shard==='drop' || st.shard==='petal'){  /* 水滴/花瓣 */
+            ctx.moveTo(0,-sz); ctx.quadraticCurveTo(sz,sz*0.5,0,sz);
+            ctx.quadraticCurveTo(-sz,sz*0.5,0,-sz);
+          } else if(st.shard==='note'){        /* 音符 */
+            ctx.ellipse(-sz*0.35,sz*0.5,sz*0.5,sz*0.36,-0.35,0,TAU); ctx.fill();
+            ctx.fillRect(sz*0.1,-sz*1.1,sz*0.16,sz*1.6); ctx.restore(); continue;
+          } else if(st.shard==='rune' || st.shard==='feather'){ /* 方符/羽片 */
+            ctx.moveTo(-sz*0.5,-sz); ctx.lineTo(sz*0.5,-sz*0.4);
+            ctx.lineTo(sz*0.5,sz); ctx.lineTo(-sz*0.5,sz*0.4);
+          } else {                             /* 三角碎锋 */
+            ctx.moveTo(0,-sz); ctx.lineTo(sz*0.8,sz*0.7); ctx.lineTo(-sz*0.8,sz*0.7);
+          }
+          ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+        ctx.restore();
       }
       ctx.restore();
     }

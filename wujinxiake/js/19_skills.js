@@ -3938,6 +3938,44 @@ function heroBurst(x, y, color, color2, R){
     {grav:260, spMin:90, spMax:280});
 }
 
+/* ★ v58 职业专属三连杀演出：纯视觉，不改任何伤害与 PK 预算。
+   借鉴视频「程序化环形三连杀」的递进打击节奏，但形态/配色按职业派生。
+   第 6 技能与连招终结技在目标处展开，让 10 个职业各有招牌收尾。 */
+const TRIAD_COLORS = {
+  zither:     ['#7fe3ff','#b388ff','#ffe9a8'],
+  shadow:     ['#c06bff','#ff4f8b','#2b0f3a'],
+  beast:      ['#ffc25a','#ff7a3d','#fff1c2'],
+  frost:      ['#7fe0ff','#d8f6ff','#4aa8ff'],
+  archer:     ['#ffcf3f','#ff7a1f','#fff2c0'],
+  monkey:     ['#ffd166','#ff7a3d','#fff1c2'],
+  strategist: ['#5fd0ff','#ff3b5c','#9d7bff'],
+  painter:    ['#8a93a8','#ff5a5a','#f2f2f2'],
+  poet:       ['#7fffd4','#b388ff','#ffffff'],
+  serpent:    ['#b388ff','#7fd4ff','#e0f7ff']
+};
+function castTriad(p, idx){
+  if(!p) return;
+  const wid = (WEAPONS[p.weaponIdx] || {}).id;
+  const pal = TRIAD_COLORS[wid];
+  if(!pal) return;                                   /* 仅后 10 职业有专属三连杀 */
+  /* 只在关键招式铺陈：第 6 技能(idx5) 与第 3 技能(idx2)，避免招招放大招失节奏 */
+  if(idx !== 5 && idx !== 2) return;
+  const isFin = idx === 5;
+  const ref = getSkillTarget(p, true);
+  const tx = ref ? ref.x : p.x + p.facing * 220;
+  const ty = ref ? ref.y : p.y;
+  const R = isFin ? 200 : 150;
+  addEffect('triadBurst', tx, ty, isFin ? 1.30 : 1.05, {
+    kind: wid, r: R, h: 54, flat: 0.42,
+    color: pal[0], color2: pal[1], color3: pal[2]
+  });
+  /* 连招终结（终结技或已触发连携）：多铺一层反旋大环，强化「三连杀」压迫感 */
+  if(isFin || p.comboMul > 1){
+    G.flash = Math.max(G.flash || 0, isFin ? 0.14 : 0.08);
+    G.hitFlashColor = pal[0];
+  }
+}
+
 /* ===================== 神弓手（彤弓 · 金箭） ===================== */
 /* 1 百步穿杨 */
 function castArcherAim(){

@@ -1664,6 +1664,8 @@ function tryUseSkill(p, idx){
   skillFn();
   currentSkillCaster = null;
   currentSkillIdx = -1;
+  /* ★ v58：后 10 职业关键招式展开专属三连杀演出（纯视觉，不改伤害/预算） */
+  try{ if(typeof castTriad === 'function') castTriad(p, idx); }catch(e){}
   /* ★ v55：保证每一招都有可见的智能追踪分量 */
   try{ ensureSkillHoming(p, idx, w, skillFn); }catch(e){}
 }
