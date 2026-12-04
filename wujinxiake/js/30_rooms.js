@@ -1547,6 +1547,151 @@ function strokePath(pts){
 
 /* ★★ v66 水灵仙专属水系视觉：6招6种形态，全部围绕「水」——浪/冰/蛇/雨/缠/漩涡。
    统一调用入口 drawWaterFx(kind,...)；几何集中、半透明分层，不复用通用毒雾/光爆。 */
+/* ★v68 确定性随机(黄金比例扩散)：fxSprite与waterFx共用，避免 randSeed(连续i) 挤成同值 */
+function wRnd(n){let v=(n>>>0)||1;v=Math.imul(v,0x9E3779B1)>>>0;v=(v^(v<<13))>>>0;v=(v^(v>>>17))>>>0;v=(v^(v<<5))>>>0;return v/4294967296;}
+
+/* ★★ v71 通用AI美术素材特效渲染器：图片作为"命中爆发的定格"，前面用粒子飞行汇聚。
+   阶段：① 0~0.32 粒子从起点飞向终点(菱形冰晶/光点/光刃碎屑，带拖尾)，图片不显示
+         ② 0.32~0.44 图片从0.15爆发放大到1.12(过冲)，径向冲击波环+碎片爆散，闪白
+         ③ 0.44~0.70 图片回弹到1.0稳定显示，环绕粒子
+         ④ 0.70~1 图片淡出+上浮+缩小，残留粒子飘散
+   参数：img/r/sizeMul/facing/anchorX/anchorY/fromX/fromY/flashR/tint(粒子色)
+   未加载图片时也画飞行粒子，不会白屏。 */
+function drawFxSprite(ef, k){
+  const key = ef.img;
+  const img = (typeof FX_IMAGES!=='undefined' && key) ? FX_IMAGES[key] : null;
+  const hasImg = img && img.ok && img.complete && img.naturalWidth;
+  const dir = ef.facing||1;
+  const seed = ef.seed||4242;
+  const tx = ef.x, ty = ef.y;
+  const fx = (ef.fromX===undefined)? tx-dir*260 : ef.fromX;
+  const fy = (ef.fromY===undefined)? ty : ef.fromY;
+  const Rf = ef.r||150;
+  const tint = ef.tint || '190,236,255';
+  const PHASE_FLY=0.32, PHASE_BURST=0.44, PHASE_HOLD=0.70;
+
+  /* ===== 阶段① 飞行粒子：从起点飞向终点 ===== */
+  if(k < PHASE_BURST){
+    const fly = Math.min(1, k/PHASE_FLY);       // 飞行进度 0~1
+    const eased = fly*fly*(3-2*fly);            // smoothstep
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<16;i++){
+      const off = wRnd(seed+i*7)*0.18;          // 各粒子相位差
+      const pf = Math.max(0, Math.min(1, (fly-off)/(1-off)));
+      const pe = pf*pf*(3-2*pf);
+      // 起点散开 -> 终点收束
+      const sdx=(wRnd(seed+i*3)-0.5)*70, sdy=(wRnd(seed+i*11)-0.5)*40;
+      const tdx=(wRnd(seed+i*13)-0.5)*Rf*1.3, tdy=(wRnd(seed+i*17)-0.5)*Rf*0.7;
+      const px = fx+sdx + (tx+tdx - (fx+sdx))*pe;
+      const py = fy+sdy + (ty+tdy - (fy+sdy))*pe - Math.sin(pe*Math.PI)*40; // 抛物拱
+      const sz = (3+wRnd(i)*4)*(1-pf*0.3);
+      // 拖尾
+      const bpx = fx+sdx + (tx+tdx-(fx+sdx))*Math.max(0,pe-0.06);
+      const bpy = fy+sdy + (ty+tdy-(fy+sdy))*Math.max(0,pe-0.06) - Math.sin(Math.max(0,pe-0.06)*Math.PI)*40;
+      ctx.strokeStyle='rgba('+tint+','+(0.5*(1-pf*0.4))+')'; ctx.lineWidth=sz*0.6; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(bpx,bpy); ctx.lineTo(px,py); ctx.stroke();
+      // 粒子本体：菱形冰晶 / 圆光点交替
+      if(i%2===0){
+        ctx.fillStyle='rgba(245,253,255,'+(0.95*(1-pf*0.3))+')';
+        ctx.beginPath(); ctx.moveTo(px,py-sz); ctx.lineTo(px+sz*0.5,py); ctx.lineTo(px,py+sz); ctx.lineTo(px-sz*0.5,py); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.fillStyle='rgba('+tint+','+(0.9*(1-pf*0.3))+')';
+        ctx.beginPath(); ctx.arc(px,py,sz*0.55,0,TAU); ctx.fill();
+      }
+    }
+  }
+
+  /* ===== 阶段②④ 图片爆发显现 + 余波（分片下落，破除贴图感） ===== */
+  if(hasImg && k >= PHASE_FLY*0.85){
+    const aspect = img.naturalWidth / img.naturalHeight;
+    const sizeMul = ef.sizeMul || 4.0;
+    const baseW = Rf*sizeMul, baseH = baseW/aspect;
+    const iw = baseW, ih = baseH;
+    const ax = (ef.anchorX===undefined)?0.5:ef.anchorX;
+    const ay = (ef.anchorY===undefined)?0.5:ef.anchorY;
+    const cx = tx - (ax-0.5)*iw*dir;
+    const cy = ty - (ay-0.5)*ih - (ef.driftY||0)*Math.max(0,(k-PHASE_HOLD)/(1-PHASE_HOLD));
+    /* 出场进度：0(未出现) -> 1(全部落位) */
+    let ep;
+    if(k < PHASE_BURST) ep = (k-PHASE_FLY*0.85)/(PHASE_BURST-PHASE_FLY*0.85);
+    else ep = 1;
+    ep = Math.max(0, Math.min(1, ep));
+    /* 余波淡出 */
+    let a = (k<PHASE_HOLD) ? 1 : Math.max(0, 1-(k-PHASE_HOLD)/(1-PHASE_HOLD));
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha = Math.max(0,Math.min(1,a));
+    /* 6个竖切片，带相位差依次从上方落下到位 + 轻微横向错位 */
+    const SLICES = 6;
+    const sw = img.naturalWidth/SLICES;
+    for(let i=0;i<SLICES;i++){
+      const delay = i*0.055;                       // 每片延迟
+      const lp = Math.max(0, Math.min(1, (ep-delay)/(1-delay)));
+      if(lp<=0) continue;
+      const le = lp*lp*(3-2*lp);
+      const drop = (1-le)*(-Rf*1.8);                // 从上方落下
+      const jitterX = (1-le)*(wRnd(seed+i*3)-0.5)*Rf*0.5;
+      const dx = cx-iw/2 + (i/SLICES)*iw;
+      const dw = iw/SLICES + 1;                     // +1 消除切片缝
+      const dy = cy-ih/2 + drop;
+      if(dir<0){
+        /* 朝左：整片水平镜像映射 */
+        const sxSrc = img.naturalWidth - (i+1)*sw;
+        ctx.save(); ctx.translate(tx*2,0); ctx.scale(-1,1);
+        ctx.drawImage(img, sxSrc, 0, sw+1, img.naturalHeight, dx, dy, dw, ih);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, i*sw, 0, sw+1, img.naturalHeight, dx, dy, dw, ih);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* ===== 命中瞬间：柔和径向光晕 + 碎片爆散 + 闪白（无横带） ===== */
+  if(k >= PHASE_FLY && k < PHASE_HOLD){
+    const bp = Math.min(1,(k-PHASE_FLY)/(PHASE_BURST-PHASE_FLY));
+    ctx.globalCompositeOperation='lighter';
+    /* 柔和径向光晕(替代椭圆环，不横贯屏幕) */
+    if(bp<1){
+      const gr = Rf*(0.5+bp*0.9);
+      const gg=ctx.createRadialGradient(tx,ty,gr*0.2,tx,ty,gr);
+      gg.addColorStop(0,'rgba('+tint+',0)');
+      gg.addColorStop(0.7,'rgba('+tint+','+(0.28*(1-bp))+')');
+      gg.addColorStop(1,'rgba('+tint+',0)');
+      ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(tx,ty,gr,0,TAU); ctx.fill();
+      /* 碎片爆散：菱形冰屑向外飞 */
+      for(let i=0;i<14;i++){
+        const ang=wRnd(seed+i*23)*TAU, spd=Rf*(0.5+wRnd(i*7)*0.8);
+        const px=tx+Math.cos(ang)*spd*bp, py=ty+Math.sin(ang)*spd*0.6*bp;
+        const sz=(3+wRnd(i)*5)*(1-bp*0.5);
+        ctx.fillStyle='rgba(245,253,255,'+(0.9*(1-bp))+')';
+        ctx.beginPath(); ctx.moveTo(px,py-sz); ctx.lineTo(px+sz*0.5,py); ctx.lineTo(px,py+sz); ctx.lineTo(px-sz*0.5,py); ctx.closePath(); ctx.fill();
+      }
+    }
+    /* 命中闪白：2-3帧径向过曝 */
+    const flash = (k>=PHASE_FLY && k<PHASE_FLY+0.06) ? (1-(k-PHASE_FLY)/0.06) : 0;
+    if(flash>0 && ef.flashR){
+      const fg=ctx.createRadialGradient(tx,ty,1,tx,ty,ef.flashR);
+      fg.addColorStop(0,'rgba(255,255,255,'+(flash*0.9)+')');
+      fg.addColorStop(0.45,'rgba('+tint+','+(flash*0.55)+')');
+      fg.addColorStop(1,'rgba('+tint+',0)');
+      ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(tx,ty,ef.flashR,0,TAU); ctx.fill();
+    }
+  }
+
+  /* ===== 余波：环绕缓慢飘散的粒子 ===== */
+  if(k > PHASE_HOLD){
+    const ap=(k-PHASE_HOLD)/(1-PHASE_HOLD);
+    ctx.globalCompositeOperation='lighter';
+    ctx.fillStyle='rgba('+tint+','+(0.5*(1-ap))+')';
+    for(let i=0;i<10;i++){
+      const ang=wRnd(seed+i*19)*TAU + ap*1.2;
+      const rr=Rf*(0.5+wRnd(i*5)*0.9)*(1+ap*0.3);
+      ctx.beginPath(); ctx.arc(tx+Math.cos(ang)*rr, ty+Math.sin(ang)*rr*0.5-ap*40, 1.5+wRnd(i)*2.5,0,TAU); ctx.fill();
+    }
+  }
+  ctx.globalAlpha=1;
+}
+
 function drawWaterFx(ef, k, sc){
   const kind = ef.kind || 'wave';
   const x = ef.x, y = ef.y;
@@ -1561,8 +1706,6 @@ function drawWaterFx(ef, k, sc){
   else if(k < 0.70){ rise=1; charge=1; release=1; flashP=(k-0.60)/0.10; after=0; }
   else { rise=1; charge=1; release=1; flashP=1-(k-0.70)/0.30; after=(k-0.70)/0.30; }
   const glow = 1 - after*0.55; /* 命中后亮度随时间衰减，不长亮 */
-  /* ★v68 水特效专用确定性随机：黄金比例扩散，避免 randSeed(seed+i) 连续输入挤成同值 */
-  const wRnd=(n)=>{let v=(n>>>0)||1;v=Math.imul(v,0x9E3779B1)>>>0;v=(v^(v<<13))>>>0;v=(v^(v>>>17))>>>0;v=(v^(v<<5))>>>0;return v/4294967296;};
   ctx.globalCompositeOperation = 'lighter';
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
@@ -1815,7 +1958,7 @@ function drawWaterFx(ef, k, sc){
         ctx.fillStyle=bg; ctx.beginPath(); ctx.arc(x,y,R*0.7,0,TAU); ctx.fill();
       }
     }
-  } else if(kind === 'rain'){  } else if(kind === 'rain'){  } else if(kind === 'rain'){
+  } else if(kind === 'rain'){
     /* ★v68 西湖烟雨——细亮雨丝(斜落带拖尾)→从中心传播的涟漪→向上飘的疗愈水雾(模块07)→暖金疗愈光点。 */
     const R=(ef.r||140)*sc, seed=ef.seed||1;
     const a=glow*(0.4+0.6*release);
@@ -1983,7 +2126,7 @@ function drawEffects(dt){
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
                       groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8, statusLock: 8,
-                      chainLightning: 6, magmaErupt: 6, iceNova: 6, waterFx: 8 };
+                      chainLightning: 6, magmaErupt: 6, iceNova: 6, waterFx: 8, fxSprite: 8 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -2283,6 +2426,12 @@ function drawEffects(dt){
       /* ★★ v66 水灵仙专属水系特效（6招6形态） */
       ctx.save();
       drawWaterFx(ef, k, sc);
+      ctx.restore();
+    }
+    else if(ef.type === 'fxSprite'){
+      /* ★★ v69 通用AI美术素材特效：其它职业技能的帧图片，统一走这里 */
+      ctx.save();
+      drawFxSprite(ef, k);
       ctx.restore();
     }
     else if(ef.type === 'vine'){

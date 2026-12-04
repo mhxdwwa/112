@@ -193,4 +193,11 @@ function regFxImg(key, path){
   return im;
 }
 regFxImg('divineSerpent', 'assets/fx/divine_serpent.webp?v=1');
+/* 玄冰使·冰系6技能美术素材 */
+regFxImg('frostBeiming',    'assets/fx/frostBeiming.webp?v=1');
+regFxImg('frostNeedles',    'assets/fx/frostNeedles.webp?v=1');
+regFxImg('frostBlueGate',   'assets/fx/frostBlueGate.webp?v=1');
+regFxImg('frostThousandLi', 'assets/fx/frostThousandLi.webp?v=1');
+regFxImg('frostSnowDragon', 'assets/fx/frostSnowDragon.webp?v=1');
+regFxImg('frostGuanghan',   'assets/fx/frostGuanghan.webp?v=1');
 
