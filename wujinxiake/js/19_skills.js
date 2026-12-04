@@ -3940,7 +3940,119 @@ function heroBurst(x, y, color, color2, R){
 
 /* ★ v59：撤销 v58 的全局统一三连杀（castTriad/TRIAD_COLORS）。
    10 职业套同一套环骨架，看起来处处雷同，与「各有特色」的目标相反。
-   各职业回归 heroBurst 专属命中 + skillSigil 签名阵，这两套本就形态各异。 */
+   各职业回归 heroBurst 专属命中 + skillSigil 签名阵，这两套本就形态各异。
+
+   ★ v60：逐职业「独立设计」收尾演出——不共用任何统一骨架。
+   只借鉴视频「三段递进打击」的节奏思想，具体形态每职业完全不同：
+   琴=音波同心环 / 影=三段瞬闪 / 兽=四灵兽扑击 / 冰=冰晶逐层绽放 /
+   弓=金箭天降 / 僧=三重金钟 / 卧龙=八阵展开 / 画=水墨三笔 /
+   诗=折扇三开 / 水灵=油纸伞水刃。纯视觉，不改伤害与 PK 预算。 */
+function castFinisher(p, wid){
+  if(!p || wid === undefined) return;
+  const tg = skAim(p, 240);
+  const TX = () => tg.x, TY = () => tg.y;
+  const sk = (ms, fn)=> skAt(ms, ()=>{ if(G && gameState === 'playing') fn(); });
+  switch(wid){
+    /* 琴师：三层音波同心环由内向外扩散，环上五线谱，最后宫音炸开 */
+    case 'zither':
+      addEffect('skillSigil', p.x, p.y, 1.1, {kind:'note', r:160, h:52,
+        color:'#7fe3ff', color2:'#b388ff', color3:'#ffe9a8', spin:1.1});
+      for(let i=0;i<3;i++) sk(i*180, ()=>{
+        addEffect('soundRipple', TX(), TY()-40, 0.85, {color:i===2?'#ffe9a8':'#b388ff', r:190+i*40, rings:2, flat:0.32});
+      });
+      sk(560, ()=> addEffect('runeCircle', TX(), TY(), 0.9, {color:'#7fe3ff', color2:'#ffe9a8', r:150, n:5, speed:3}));
+      break;
+    /* 影刃：不画任何环——三次瞬闪各留残影+一道细十字斩，收尾鬼手 */
+    case 'shadow':
+      for(let i=0;i<3;i++) sk(i*170, ()=>{
+        const fx = TX() + (i-1)*54;
+        addEffect('afterImage', fx, p.y, 0.3, {color:'#ff5fa2', facing:p.facing});
+        addEffect('slashArc', fx, TY(), 0.22, {facing:i%2?1:-1, color:'#ff5fa2', size:1.05, typeStr:'stab'});
+      });
+      sk(520, ()=>{ addEffect('ghostHand', TX(), TY(), 0.5, {color:'#ff5fa2', n:4, gap:40}); });
+      break;
+    /* 驭兽师：四道灵兽影从四方位扑向目标（不用环） */
+    case 'beast': {
+      const beasts = [
+        {mkey:'wolf', color:'#7fe8d4', ox:-150, oy:-30},
+        {mkey:'tiger',color:'#ffc25a', ox:150, oy:-10},
+        {mkey:'fox',  color:'#ff8a6a', ox:-90, oy:60},
+        {mkey:'eagle',color:'#bfe0ff', ox:110, oy:70}
+      ];
+      beasts.forEach((b,i)=> sk(i*140, ()=>{
+        addEffect('beastSpirit', TX()+b.ox, TY()+b.oy, 0.55,
+          {sx:TX()+b.ox, sy:TY()+b.oy, tx:TX(), ty:TY()-42, mkey:b.mkey, color:b.color, scale:1.0, arc:60});
+      }));
+      sk(620, ()=> addEffect('shockWave', TX(), TY()+2, 0.5, {facing:1, r:200, color:'#ffc25a'}));
+      break;
+    }
+    /* 玄冰使：六角冰晶由外到内逐层绽放，纯几何不画环 */
+    case 'frost':
+      for(let i=0;i<3;i++) sk(i*200, ()=>{
+        iceShape(TX(), TY(), 0.9, {shape:i===0?'lotus':'spike', r:190-i*40, scale:1.25-i*0.15, color:'#eaf6ff'});
+      });
+      sk(640, ()=> addEffect('iceShape', TX(), TY(), 0.7, {shape:'prison', r:150, scale:1.1, color:'#7fb2ff'}));
+      break;
+    /* 神弓手：一支金箭从天垂直钉落，落点日轮（不是环扩散） */
+    case 'archer':
+      sk(120, ()=>{
+        heroShot(p, TX()+rand(-40,40), TY()-420, TX(), TY(), 0, 'arrow',
+          ['#ffcf3f','#ff7a1f','#fff2c0'], {keepOrigin:true, speed:1600, w:30, hh:34, scale:2.2, life:0.55});
+      });
+      sk(340, ()=>{
+        addEffect('skillSigil', TX(), TY(), 0.8, {kind:'sun', r:150, h:40, color:'#ffcf3f', color2:'#ff7a1f', color3:'#fff2c0', spin:1.2});
+        addEffect('hitRing', TX(), TY(), 0.4, {color:'#fff2c0', r:130});
+      });
+      break;
+    /* 伏魔僧：三重金钟自上而下收束扣住目标，钟体轮廓非环 */
+    case 'monkey':
+      for(let i=0;i<3;i++) sk(i*190, ()=>{
+        addEffect('skillSigil', TX(), TY()-i*8, 0.8, {kind:'bell', r:165-i*28, h:40,
+          color:'#ffd166', color2:'#ff7a3d', color3:'#fff1c2', spin:i%2?1.1:-1.1});
+      });
+      sk(600, ()=> addEffect('dharmaWheel', TX(), TY(), 0.7, {color:'#ffd166', r:150, n:8, speed:2.4}));
+      break;
+    /* 卧龙：八阵图在地面展开，四面军旗依次立起 */
+    case 'strategist':
+      addEffect('skillSigil', TX(), TY(), 1.2, {kind:'array', r:180, h:40,
+        color:'#5fd0ff', color2:'#ff3b5c', color3:'#9d7bff', spin:0.9});
+      for(let i=0;i<4;i++) sk(220+i*130, ()=>{
+        const a = i*Math.PI/2 + Math.PI/4;
+        addEffect('runeCircle', TX()+Math.cos(a)*120, TY()+Math.sin(a)*60, 0.6,
+          {color:'#ff3b5c', color2:'#5fd0ff', r:70, n:4, speed:2.6});
+      });
+      break;
+    /* 丹青客：三道水墨笔锋自左至右扫过，收尾一枚朱印 */
+    case 'painter':
+      for(let i=0;i<3;i++) sk(i*180, ()=>{
+        addEffect('inkStroke', TX(), TY()-30+i*26, 0.65,
+          {color:'#20242e', color2:i===2?'#ff5a5a':'#8a93a8', w:230, h:52, angle:-0.35+i*0.32});
+      });
+      sk(600, ()=> addEffect('palmPrint', TX(), TY(), 0.6, {color:'#ff5a5a', scale:1.15}));
+      break;
+    /* 诗剑仙：三柄折扇自下而上依次展开，扇面荡出墨气 */
+    case 'poet':
+      for(let i=0;i<3;i++) sk(i*190, ()=>{
+        addEffect('skillSigil', TX()+(i-1)*46, TY()-i*22, 0.75, {kind:'fan', r:120+i*14, h:34,
+          color:'#7fffd4', color2:'#b388ff', color3:'#ffffff', spin:i%2?1:-1});
+      });
+      sk(600, ()=> addEffect('soundRipple', TX(), TY()-40, 0.6, {color:'#b388ff', r:170, rings:2, flat:0.3}));
+      break;
+    /* 水灵仙：油纸伞在主目标头顶旋开，伞缘甩出三道水刃+水莲 */
+    case 'serpent':
+      addEffect('skillSigil', TX(), TY()-70, 1.1, {kind:'umbrella', r:160, h:34,
+        color:'#b388ff', color2:'#7fd4ff', color3:'#e0f7ff', spin:1.3});
+      for(let i=0;i<3;i++) sk(220+i*150, ()=>{
+        addEffect('slashArc', TX()+(i-1)*50, TY(), 0.24,
+          {facing:i%2?1:-1, color:'#7fd4ff', size:1.0, typeStr:'stab'});
+      });
+      sk(680, ()=> addEffect('lotusBurst', TX(), TY(), 0.7,
+        {colors:['#b388ff','#7fd4ff','#e0f7ff','#ffffff'], r:140, rotateSpeed:2}));
+      break;
+    default:
+      break;                                   /* 前 8 职业保留各自原有表现，不套用 */
+  }
+}
 
 /* ===================== 神弓手（彤弓 · 金箭） ===================== */
 /* 1 百步穿杨 */

@@ -1664,8 +1664,11 @@ function tryUseSkill(p, idx){
   skillFn();
   currentSkillCaster = null;
   currentSkillIdx = -1;
-  /* ★ v59：撤销 v58 全局统一三连杀——10 职业套同一骨架反而失去辨识度。
-     各职业回归自身专属命中(heroBurst)与签名阵(skillSigil)，那些本就形态各异。 */
+  /* ★ v60：后 10 职业第 6 技能各自展开【独立设计】的收尾演出（纯视觉）。
+     castFinisher 内部按武器分支，10 套形态完全不同，不套统一骨架、不改伤害。 */
+  if(idx === 5 && typeof castFinisher === 'function'){
+    try{ castFinisher(p, w.id); }catch(e){}
+  }
   /* ★ v55：保证每一招都有可见的智能追踪分量 */
   try{ ensureSkillHoming(p, idx, w, skillFn); }catch(e){}
 }
@@ -1687,12 +1690,18 @@ function tryPlayerAttack(p){
   playSound(c.sound);
 }
 
+/* ★ v60 远程普攻伤害折扣：远程角色能在安全距离输出、几乎不吃反击，
+   若与近战用同一套 combo dmg 系数会明显过强。现统一乘 0.68，
+   使「远程普攻力 < 近战普攻力」符合常识（核算后远程有效系数 1.60~2.33，
+   近战 2.28~5.11，整体远程偏弱、个别高伤法系接近近战下限）。
+   仅作用于普攻投射物，不影响任何技能与 PK 技能预算。 */
+const RANGED_BASIC_DMG_MUL = 0.68;
 /* ★ 远程普攻：发射法术投射物（炼药师小草 / 符咒师符纸 / 丹道师仙丹 / 琴师音刃 / 玄冰使冰锥）
    v51 改为纯直射：只朝面朝方向水平直飞，不再智能追踪敌人（PK 平衡，可用走位/跳跃躲避） */
 function fireBasicProjectile(p, c){
   const w = WEAPONS[p.weaponIdx];
   const cfg = BASIC_SHOT[w.id] || BASIC_SHOT.herb;
-  const atkVal = playerAtk() * (c.dmg || 1.0);
+  const atkVal = playerAtk() * (c.dmg || 1.0) * RANGED_BASIC_DMG_MUL;
   const dir = p.facing || 1;
   /* 枪口贴近身体（远程角色贴脸也要能命中），并对齐敌方躯干高度带 */
   const sx = p.x + dir * 22, sy = p.y - 12;
