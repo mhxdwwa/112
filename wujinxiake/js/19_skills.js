@@ -1746,7 +1746,8 @@ function castSixPathsFist(){
     addEffect('hitRing', cx, cy, 0.8, { color:'#ffd86b', r:300 });
     addEffect('skyCrack', cx, cy - 220, 1.1, { width:420, color:'#ffd86b' });
     /* 万法破除：无视敌人防御（opt.ignoreDef） */
-    meleeAoe(p, cx, cy, 320, A*200, { kb:640, launch:true, ignoreDef:true });
+    /* ★ v57：终极技伤害封顶——由 A*200 提升到 A*260 */
+    meleeAoe(p, cx, cy, 320, A*260, { kb:640, launch:true, ignoreDef:true });
     meleeAoe(p, cx, cy, 540, A*46, { kb:240 });
     addEffect('lightBloom', cx, cy - 50, 0.7, {r:250, rays:22, color:'#ffd86b'});      /* 六道终结：光爆 */
     skBloomRing(cx, cy, 230, 12, '#ffce6b', 80);
@@ -3033,7 +3034,7 @@ function castZitherAmbush(){
       addEffect('afterImage', s.x + Math.cos(a) * rr, s.y, 0.5, {color:'#b388ff', facing:Math.cos(a) >= 0 ? -1 : 1, scale:0.75});
       skAt(i * 55, ()=>{ ripple(s.x + Math.cos(a) * 120, s.y + Math.sin(a) * 60, 0.55, {r:120, rings:1, color:'#d9c2ff', h:8, flat:0.4}); });
     }
-    addEffect('skyGlow', s.x, s.y - 280, 0.8, {color:'#b388ff'});
+    addEffect('skillSigil', s.x, s.y, 0.8, {kind:'note', r:150, h:40, color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.3});
   });
   for(let w = 0; w < 3; w++){
     const last = (w === 2);
@@ -3064,7 +3065,7 @@ function castZitherSpringSnow(){
   const A = skillAtkVal(p);
   skCastPose(p, 1.0, '阳 春 白 雪', '#e6f4ff', 40);
   skCastAura(p, 1.0, '#e6f4ff', 5);
-  addEffect('skyGlow', p.x, p.y - 280, 1.2, {color:'#e6f4ff'});
+  addEffect('skillSigil', p.x, p.y, 1.2, {kind:'note', r:150, h:40, color:'#e6f4ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.3});
   for(let i = 0; i < 10; i++){
     skAt(i * 60, ()=>{
       spawnParticles(p.x + rand(-90, 90), p.y - rand(120, 190), 2,
@@ -3130,7 +3131,7 @@ function castZitherGuangling(){
   addEffect('skillSigil', p.x, p.y, 1.0, {kind:'note', r:170, h:52,
     color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.25});
   skCastAura(p, 1.3, '#e6d9ff', 6);
-  addEffect('skyGlow', p.x, p.y - 300, 1.6, {color:'#b388ff'});
+  addEffect('skillSigil', p.x, p.y, 1.6, {kind:'note', r:150, h:40, color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.3});
   ripple(p.x, p.y, 1.4, {r:220, rings:3, gap:0.12, color:'#b388ff', h:66});
   /* 本命琴灵虚影 */
   addEffect('asuraAvatar', p.x - p.facing * 42, p.y, 1.2, {facing:p.facing, color:'#b388ff', spriteKey:'zither', anim:'skill', ghostH:126});
@@ -3337,7 +3338,7 @@ function castShadowWhiteRainbow(){
   skAt(860, ()=>{
     const s = skSpot(p, tg, 150, 740);
     addEffect('skyCrack', s.x, s.y - 210, 1.0, {width:260, color:'#ffe2ef'});
-    addEffect('skyGlow', s.x, s.y - 280, 1.0, {color:'#ff5fa2'});
+    addEffect('skillSigil', s.x, s.y, 1.0, {kind:'dagger', r:150, h:40, color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.3});
     G.flash = Math.max(G.flash || 0, 0.3); G.hitFlashColor = '#fff';
   });
   skAt(980, ()=>{
@@ -3465,7 +3466,7 @@ function castBeastTigerRoar(){
   skAt(480, ()=>{
     const s = skSpot(p, tg, 160, 700);
     addEffect('shockWave', s.x, s.y + 2, 0.6, {facing:p.facing, r:380, color:'#e8f4ff'});
-    addEffect('skyGlow', s.x, s.y - 280, 0.7, {color:'#e8f4ff'});
+    addEffect('skillSigil', s.x, s.y, 0.7, {kind:'paw', r:150, h:40, color:'#e8f4ff', color2:'#ffd166', color3:'#d8fff4', spin:1.3});
     addEffect('lightBloom', s.x, s.y - 60, 0.45, {r:210, rays:18, color:'#e8f4ff'});
     /* 风刃横扫 */
     for(let i = 0; i < 6; i++){
@@ -3549,7 +3550,7 @@ function castBeastSuzaku(){
     const s = skSpot(p, tg, 150, 800);
     addEffect('explosion', s.x, s.y, 0.65, {color:'#ff7a4a', r:220});
     addEffect('fireLotus', s.x, s.y - 30, 0.95, {scale:2.6, spin:1.5, bloomDur:0.26});
-    addEffect('skyGlow', s.x, s.y - 280, 0.8, {color:'#ff7a4a'});
+    addEffect('skillSigil', s.x, s.y, 0.8, {kind:'paw', r:150, h:40, color:'#ff7a4a', color2:'#ffd166', color3:'#d8fff4', spin:1.3});
     meleeAoe(p, s.x, s.y, 205, A * 105.6, {kb:300, launch:true});
     for(let k = 0; k < 6; k++){
       spawnParticles(s.x + rand(-90, 90), s.y - rand(20, 130), 3,
@@ -3569,7 +3570,7 @@ function castBeastFourSymbols(){
     color:'#35d0ba', color2:'#ffd166', color3:'#d8fff4', spin:1.25});
   skCastAura(p, 1.5, '#35d0ba', 6);
   addEffect('runeCircle', p.x, p.y, 1.6, {color:'#35d0ba', color2:'#bff2e8', r:180, n:7, speed:3.8});
-  addEffect('skyGlow', p.x, p.y - 300, 1.4, {color:'#35d0ba'});
+  addEffect('skillSigil', p.x, p.y, 1.4, {kind:'paw', r:150, h:40, color:'#35d0ba', color2:'#ffd166', color3:'#d8fff4', spin:1.3});
   const seq = [
     { name:'青龙', mkey:'dragon',  color:'#3ad07a', kb:160, stun:0,
       fx:(p, s)=>{ summonBeast(p, s, 1.0, {mkey:'dragon', color:'#3ad07a', scale:1.15});
@@ -3717,7 +3718,7 @@ function castFrostSealThousandLi(){
   const tg = skAim(p, 260);
   skCastPose(p, 1.1, '千 里 冰 封', '#bfe0ff', 42);
   skCastAura(p, 1.1, '#7fb2ff', 5);
-  addEffect('skyGlow', p.x, p.y - 290, 1.2, {color:'#bfe0ff'});
+  addEffect('skillSigil', p.x, p.y, 1.2, {kind:'ice', r:150, h:40, color:'#bfe0ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.3});
   for(let w = 0; w < 3; w++){
     skAt(320 + w * 470, ()=>{
       /* 每环都追着目标当前位置炸开 */
@@ -3782,7 +3783,7 @@ function castFrostGuanghan(){
   addEffect('skillSigil', p.x, p.y, 1.0, {kind:'ice', r:170, h:52,
     color:'#7fb2ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.25});
   skCastAura(p, 1.2, '#eaf6ff', 6);
-  addEffect('skyGlow', p.x, p.y - 300, 1.6, {color:'#bfe0ff'});
+  addEffect('skillSigil', p.x, p.y, 1.6, {kind:'ice', r:150, h:40, color:'#bfe0ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.3});
   addEffect('runeCircle', p.x, p.y, 1.5, {color:'#7fb2ff', color2:'#eaf6ff', r:210, n:8, speed:3.2});
   /* 广寒宫自天而降 */
   skAt(760, ()=>{
@@ -3846,6 +3847,11 @@ function castFrostGuanghan(){
 /* ---- 六职业通用投射物：全角度 + 强追踪 ---- */
 function heroShot(p, x, y, tx, ty, dmg, subKind, colors, opt){
   opt = opt || {};
+  /* ★ v57：消灭「敌人头顶掉光球」套路——凡是起点远高于目标且就在目标头顶，
+     一律改为从施法者身侧发射，形成全角度斜射，轨迹更有方向感。 */
+  if(!opt.keepOrigin && ty - y > 170 && Math.abs(x - tx) < 300){
+    x = p.x + p.facing*40; y = p.y - 56;
+  }
   const dx = tx - x, dy = ty - y, dd = Math.hypot(dx, dy) || 1;
   const sp = opt.speed || 900;
   const vx = dx / dd * sp, vy0 = dy / dd * sp;
@@ -3875,10 +3881,61 @@ function heroVolley(p, n, dmgEach, subKind, colors, opt){
 }
 /* ---- 通用落点爆发（华丽但克制）---- */
 function heroBurst(x, y, color, color2, R){
-  addEffect('explosion', x, y, 0.55, {color:color, r:R || 120});
-  addEffect('lightBloom', x, y, 0.5, {r:(R||120)*1.5, rays:14, color:color2, rot:rand(0,TAU)});
-  addEffect('shockWave', x, y + 2, 0.5, {facing:1, r:(R||120)*1.7, color:color2});
-  skBurst(x, y, color, 10, {grav:260, spMin:90, spMax:280});
+  /* ★ v57：命中表现按职业分化——不再18个职业共用「爆炸+光晕+冲击波+粒子」四件套。
+     只保留少量点缀粒子，主体改用职业标志性几何/物象。 */
+  const R0 = R || 120;
+  const src = (typeof currentSkillCaster !== 'undefined' && currentSkillCaster)
+    || (G && G.lastSkillCaster) || (G && G.player);
+  const wid = (src && WEAPONS && WEAPONS[src.weaponIdx]) ? WEAPONS[src.weaponIdx].id : 'sword';
+  switch(wid){
+    case 'zither':
+      addEffect('soundRipple', x, y, 0.7, {color:color2, r:R0*1.45, rings:3, flat:0.3});
+      addEffect('runeCircle', x, y, 0.6, {color:color, color2:color2, r:R0, n:5, speed:2.4});
+      break;
+    case 'shadow':
+      addEffect('ghostHand', x, y, 0.55, {color:color, n:4, gap:42});
+      addEffect('bloodStain', x, y, 0.7, {size:R0*0.7});
+      break;
+    case 'beast':
+      addEffect('spiritAvatar', x, y, 0.7, {color:color, scale:1.15, kind:'dragon'});
+      addEffect('shockWave', x, y+2, 0.5, {facing:1, r:R0*1.6, color:color2});
+      break;
+    case 'frost':
+      addEffect('iceShape', x, y, 0.7, {shape:'spike', n:5, scale:1.15});
+      addEffect('hitRing', x, y, 0.45, {color:color2, r:R0});
+      break;
+    case 'archer':
+      addEffect('meteorFall', x, y, 0.55, {color:color2, n:3, gap:70, size:24, from:420});
+      addEffect('hitRing', x, y, 0.4, {color:color, r:R0*0.8});
+      break;
+    case 'monkey':
+      addEffect('dharmaWheel', x, y, 0.6, {color:color, color2:color2, r:R0, n:8, speed:2.6});
+      addEffect('shockWave', x, y+2, 0.5, {facing:1, r:R0*1.5, color:color2});
+      break;
+    case 'strategist':
+      addEffect('flameDragon', x, y, 0.75, {color:color, r:R0*0.55, n:18, h:400});
+      addEffect('runeCircle', x, y, 0.6, {color:color2, color2:color, r:R0, n:8, speed:2.2});
+      break;
+    case 'painter':
+      addEffect('inkStroke', x, y, 0.6, {color:'#20242e', color2:color, w:R0*2, h:60, angle:rand(-0.6,0.6)});
+      addEffect('palmPrint', x, y, 0.6, {color:color2, scale:1.1});
+      break;
+    case 'poet':
+      addEffect('skillSigil', x, y, 0.65, {kind:'fan', r:R0, h:30, color:color, color2:color2, color3:'#ffffff'});
+      addEffect('soundRipple', x, y, 0.5, {color:color2, r:R0*1.2, rings:2, flat:0.3});
+      break;
+    case 'serpent':
+      addEffect('lotusBurst', x, y, 0.7, {color:color, color2:color2, r:R0});
+      addEffect('shockWave', x, y+2, 0.55, {facing:1, r:R0*1.6, color:color2});
+      break;
+    default:
+      addEffect('explosion', x, y, 0.55, {color:color, r:R0});
+      addEffect('lightBloom', x, y, 0.5, {r:R0*1.5, rays:14, color:color2, rot:rand(0,TAU)});
+      addEffect('shockWave', x, y+2, 0.5, {facing:1, r:R0*1.7, color:color2});
+  }
+  /* 点缀粒子：从10颗降到4~6颗，避免一团糊光 */
+  skBurst(x, y, color, (wid==='fist'||wid==='axe') ? 7 : 4,
+    {grav:260, spMin:90, spMax:280});
 }
 
 /* ===================== 神弓手（彤弓 · 金箭） ===================== */
@@ -3907,7 +3964,7 @@ function castArcherTwin(){
       heroShot(p, p.x+p.facing*40, p.y-58, tg.x + i*60, tg.y - 20, A*22, 'arrow',
         ['#ffcf5a','#fff0a8','#fffbe0'], {speed:1080, w:20, hh:22, scale:1.4});
     }
-    addEffect('skyGlow', p.x, 120, 0.4, {color:'#fff0a8'});
+    addEffect('skillSigil', p.x, p.y, 0.4, {kind:'sun', r:150, h:40, color:'#fff0a8', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
   });
 }
 /* 3 后羿射日 */
@@ -3923,7 +3980,7 @@ function castArcherSun(){
   for(let i=0;i<5;i++){
     skAt(i*90, ()=>{
       const s = skSpot(p, tg, 90, 760);
-      addEffect('skyGlow', s.x + rand(-180,180), 130 + rand(-30,30), 0.5, {color:'#ffcf5a'});
+      addEffect('skillSigil', s.x, s.y, 130, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
       addEffect('meteorFall', s.x, s.y, 0.65, {color:'#ffcf5a', n:3, gap:76, size:26, from:560});
     });
   }
@@ -3963,7 +4020,7 @@ function castArcherRain(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 400);
   skCastPose(p, 0.8, '万 箭 归 宗', '#ffd166', 46);
-  skAt(200, ()=> addEffect('skyGlow', p.x + p.facing*200, 120, 1.0, {color:'#ffcf5a'}));
+  skAt(200, ()=> addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3}));
   for(let w=0; w<3; w++){
     skAt(620 + w*520, ()=>{
       const s = skSpot(p, tg, 110, 820);
@@ -3988,7 +4045,7 @@ function castArcherSunset(){
   for(let i=0;i<6;i++) skAt(i*80, ()=>{
     const s = skSpot(p, tg, 120, 860);
     addEffect('skyCrack', s.x + rand(-100,100), 110, 1.1, {width:260, color:'#ff8a3a'});
-    addEffect('skyGlow', s.x, 140, 1.0, {color:'#ffcf5a'});
+    addEffect('skillSigil', s.x, s.y, 1.0, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
   });
   /* 终章三震 */
   const shocks = [800, 1500, 2250];
@@ -4072,7 +4129,7 @@ function castMonkeyEyes(){
   /* ★ v56 职业签名阵：monkey · bell */
   addEffect('skillSigil', p.x, p.y, 1.0, {kind:'bell', r:170, h:52,
     color:'#ffcf6a', color2:'#ff8a2a', color3:'#fff5d0', spin:1.25});
-  addEffect('skyGlow', p.x, p.y-90, 0.6, {color:'#ff7a2a'});
+  addEffect('skillSigil', p.x, p.y, 0.6, {kind:'bell', r:150, h:40, color:'#ff7a2a', color2:'#ff8a2a', color3:'#fff5d0', spin:1.3});
   /* 金光三射，追踪 */
   for(let i=0;i<3;i++) skAt(300+i*470, ()=>{
     const s = skSpot(p, tg, 100, 700);
@@ -4132,7 +4189,7 @@ function castMonkeyBuddha(){
     color:'#ffcf6a', color2:'#ff8a2a', color3:'#fff5d0', spin:1.25});
   for(let i=0;i<6;i++) skAt(i*90, ()=>{
     const s = skSpot(p, tg, 120, 860);
-    addEffect('skyGlow', s.x, 130, 0.8, {color:'#ffd166'});
+    addEffect('skillSigil', s.x, s.y, 0.8, {kind:'bell', r:150, h:40, color:'#ffd166', color2:'#ff8a2a', color3:'#fff5d0', spin:1.3});
     addEffect('runeCircle', s.x, s.y, 0.7, {color:'#ffb43a', color2:'#fff0a8', r:180, n:8, speed:2.6});
   });
   const shocks = [860, 1560, 2300];
@@ -4254,7 +4311,7 @@ function castStratStarfall(){
   for(let i=0;i<7;i++) skAt(i*80, ()=>{
     const s = skSpot(p, tg, 120, 840);
     addEffect('skyCrack', s.x + rand(-140,140), 110, 0.9, {width:200, color:'#8fd0ff'});
-    addEffect('skyGlow', s.x, 130, 0.7, {color:'#cfe8ff'});
+    addEffect('skillSigil', s.x, s.y, 0.7, {kind:'array', r:150, h:40, color:'#cfe8ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.3});
   });
   const shocks = [820, 1520, 2260];
   for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
@@ -4358,7 +4415,7 @@ function castPainterScroll(){
   skCastPose(p, 0.82, '山 河 社 稷 图', '#ff5a6e', 48);
   for(let i=0;i<5;i++) skAt(i*95, ()=>{
     const s = skSpot(p, tg, 120, 800);
-    addEffect('skyGlow', s.x, 130, 0.8, {color:'#ff7a8a'});
+    addEffect('skillSigil', s.x, s.y, 0.8, {kind:'scroll', r:150, h:40, color:'#ff7a8a', color2:'#20242e', color3:'#ffe8ea', spin:1.3});
     addEffect('spiritAvatar', s.x + rand(-140,140), s.y-40, 0.5, {color:'#ff7a8a', kind:'tiger', scale:1.3});
   });
   for(let w=0; w<2; w++) skAt(720+w*510, ()=>{
@@ -4427,7 +4484,7 @@ function castPoetMoon(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 340);
   skCastPose(p, 0.6, '举 杯 邀 月', '#8ff0c8', 42);
-  addEffect('skyGlow', p.x + p.facing*120, 130, 0.7, {color:'#d0ffe8'});
+  addEffect('skillSigil', p.x, p.y, 0.7, {kind:'fan', r:150, h:40, color:'#d0ffe8', color2:'#6fe0b0', color3:'#ffffff', spin:1.3});
   for(let i=0;i<3;i++) skAt(280+i*470, ()=>{
     const s = skSpot(p, tg, 100, 700);
     heroShot(p, p.x+p.facing*40, p.y-60, s.x, s.y, A*36, 'fanWind',
@@ -4506,7 +4563,7 @@ function castPoetImmortal(){
   for(let i=0;i<6;i++) skAt(i*85, ()=>{
     const s = skSpot(p, tg, 120, 840);
     addEffect('skyCrack', s.x + rand(-140,140), 110, 0.9, {width:220, color:'#8ff0c8'});
-    addEffect('skyGlow', s.x, 140, 0.7, {color:'#d0ffe8'});
+    addEffect('skillSigil', s.x, s.y, 0.7, {kind:'fan', r:150, h:40, color:'#d0ffe8', color2:'#6fe0b0', color3:'#ffffff', spin:1.3});
   });
   const shocks = [820, 1520, 2260];
   for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
@@ -4638,7 +4695,7 @@ function castSerpentBridge(){
   for(let i=0;i<7;i++) skAt(i*82, ()=>{
     const s = skSpot(p, tg, 120, 840);
     addEffect('skyCrack', s.x + rand(-150,150), 110, 0.8, {width:220, color:'#8fe8ff'});
-    addEffect('skyGlow', s.x, 135, 0.7, {color:'#c8f4ff'});
+    addEffect('skillSigil', s.x, s.y, 0.7, {kind:'umbrella', r:150, h:40, color:'#c8f4ff', color2:'#4ac8ff', color3:'#eafaff', spin:1.3});
     addEffect('spiritAvatar', s.x + rand(-140,140), s.y-50, 0.5, {color:'#c8f4ff', kind:'snake', scale:1.3});
   });
   const shocks = [820, 1520, 2260];

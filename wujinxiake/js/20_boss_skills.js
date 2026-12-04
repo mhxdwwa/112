@@ -1624,9 +1624,30 @@ function tryUseSkill(p, idx){
   if(p.stealthT > 0 && !(w.id === 'shadow' && idx === 1)){
     p.stealthT = 0;
     p.forceCrit = true;
+    /* ★ v57：破隐后 1.8 秒内所有命中都是强化暴击（PvE ×3.0 / PvP ×2.4） */
+    p.shadowCritUntil = (G.t || 0) + 1.8;
+    p.shadowCritMul = 3.0;
     spawnText(p.x, p.y - 150, 110, '破隐一击', '#ff5fa2', 24);
     addEffect('afterImage', p.x, p.y, 0.3, {color:'#ff5fa2', facing:p.facing || 1});
   }
+  /* ★ v57 技能连携：1→2 / 3→4 / 5→6 在 3 秒内接续释放触发职业专属连招 */
+  const nowT = G.t || 0;
+  if(!p.comboUntil || nowT > p.comboUntil) p.comboChain = 0;
+  p.comboChain = Math.min(5, (p.comboChain || 0) + 1);
+  p.comboUntil = nowT + 3.0;
+  p.comboMul = 1;
+  const lastT = (p.lastSkillT === undefined || p.lastSkillT === null) ? -99 : p.lastSkillT;
+  if(idx >= 1 && idx % 2 === 1 && p.lastSkillIdx === idx - 1 && nowT - lastT <= 3.0){
+    const names = (typeof SKILL_COMBO_NAMES !== 'undefined' && SKILL_COMBO_NAMES[w.id]) || ['连携','连携','连携'];
+    const nm = names[Math.floor((idx - 1) / 2)] || '连携';
+    p.comboMul = 1.45;
+    spawnText(p.x, p.y - 170, 125, '连携·' + nm, '#ffd166', 26);
+    addEffect('hitRing', p.x, p.y, 0.45, {color:'#ffd166', r:110});
+    G.flash = Math.max(G.flash || 0, 0.08); G.hitFlashColor = '#ffd166';
+  } else if(p.comboChain >= 2){
+    p.comboMul = 1 + 0.12 * (p.comboChain - 1);
+  }
+  p.lastSkillIdx = idx; p.lastSkillT = nowT;
   /* ★ PK 伤害预算：一招技能合计只打掉目标一定比例的最大生命，
      保证六招全放完约掉一半血，且不受技能段数影响 */
   if(G && G.isPvp){
@@ -1652,6 +1673,7 @@ function tryPlayerAttack(p){
   /* ★ v55：影刃隐身中一旦主动出手，立刻暴露（下一次命中为破隐暴击） */
   if(p.stealthT > 0){
     p.stealthT = 0; p.forceCrit = true;
+    p.shadowCritUntil = (G.t || 0) + 1.8; p.shadowCritMul = 3.0;
     spawnText(p.x, p.y - 150, 120, '破 隐', '#ff5fa2', 24);
     addEffect('afterImage', p.x, p.y, 0.35, {color:'#ff5fa2', facing:p.facing});
   }

@@ -684,7 +684,9 @@ function damagePvpPlayer(target,dmg,src,opt){
   const forcedP = !!(src && src.forceCrit);
   if(forcedP) src.forceCrit = false;
   const isCrit = forcedP || (!budgeted && Math.random() < 0.12);
-  const final = isCrit ? Math.round(dmg*1.5) : Math.round(dmg);
+  /* ★ v57：影刃破隐后的强化暴击窗口 */
+  const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
+  const final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
   playSound('impact');
@@ -735,7 +737,9 @@ function damageEnemy(e,dmg,src,opt){
   const critChance = 0.15 + (src && src.critBonus ? src.critBonus : 0);
   const isCrit = forced || (!blocked && Math.random() < critChance);
   /* ★ DNF 词条：暴击伤害 */
-  const critMul = 1.8 + ((src && src.critDmgPct) || 0) / 100;
+  let critMul = 1.8 + ((src && src.critDmgPct) || 0) / 100;
+  /* ★ v57：影刃破隐后的强化暴击窗口，所有命中都吃到 ×3.0 */
+  if(src && src.shadowCritUntil > (G.t||0)) critMul = src.shadowCritMul || 3.0;
   const final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
   /* ★ DNF 词条：附加伤害（独立追加一段） */
   let addVal = 0;
