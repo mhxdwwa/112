@@ -1,5 +1,11 @@
 /* ===== 玩家更新 ===== */
 function updatePlayer(p, dt){
+  /* ★★ v64 连携状态递减：禁锢期间冷却只缓慢推进（与敌人 rootT 行为一致） */
+  if((p.rootT || 0) > 0){
+    p.rootT = Math.max(0, p.rootT - dt);
+    for(let i = 0; i < 6; i++) p.cds[i] = Math.max(0, (p.cds[i]||0) - dt * 0.5);
+    if(p.rootT === 0) p.statusMark = null;
+  }
   if(p.kx && Math.abs(p.kx) > 1){
     p.x += p.kx*dt; p.kx *= Math.pow(0.001, dt);
     p.x = clamp(p.x, WORLD_L + 120, WORLD_R);
@@ -28,6 +34,8 @@ function updatePlayer(p, dt){
     canMove = true;
   }
 
+  /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间完全无法移动 */
+  if((p.rootT || 0) > 0) canMove = false;
   const moveSpeed = p.moveSpeed || 350;
   if(canMove){
     let mx=0, my=0;
@@ -391,16 +399,16 @@ function updatePlayer(p, dt){
               spMin:70, spMax:230, lifeMin:0.22, lifeMax:0.55, sizeMin:2, sizeMax:7, grav:-60});
           }
         } else if(w.id === 'poet'){
-          /* ★ v63 诗剑仙：折扇横挥，扇风弧严格朝 p.facing（与近战判定同向）。
-             素材帧实际原生朝左，图集已恢复 faceLeft:true：facing=1 时人物翻转为朝右，
-             此处特效也用 p.facing=1 朝右，人物挥扇方向与特效、判定三者一致。 */
-          const hx = p.x + p.facing * (c.reach * 0.55), hy = p.y - 52;
-          addEffect('slashArc', hx, hy, 0.22, {facing:p.facing, color:'#7fffd4', size:1.25});
-          addEffect('hitRing', hx, hy, 0.3, {color:'#b388ff', r:48});
-          for(let i = 0; i < 5; i++){
-            const ang = p.facing > 0 ? (-0.6 + Math.random() * 1.2) : (Math.PI - 0.6 + Math.random() * 1.2);
-            spawnParticles(hx, hy, 1, {color:i % 2 ? '#7fffd4' : '#ffffff', angle:ang, spread:0.5,
-              spMin:70, spMax:200, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:5, grav:180});
+          /* ★ v64 诗剑仙：专用「折扇挥风」——扇骨从身前展开、风刃尖端明确指向 p.facing。
+             取代通用 slashArc 旋转弧（那个开口朝内像回拉，用户始终觉得方向反）。
+             fanSlash 内部用 ctx.scale(facing,1)，所有几何都朝攻击方向展开，方向一目了然。 */
+          const hx = p.x + p.facing * (c.reach * 0.5), hy = p.y - 54;
+          addEffect('fanSlash', hx, hy, 0.26, {facing:p.facing, color:'#7fffd4', size:1.0});
+          addEffect('hitRing', hx, hy, 0.28, {color:'#b388ff', r:42});
+          for(let i = 0; i < 3; i++){
+            const ang = p.facing > 0 ? (-0.4 + Math.random() * 0.8) : (Math.PI - 0.4 + Math.random() * 0.8);
+            spawnParticles(hx + p.facing*14, hy, 1, {color:i % 2 ? '#9fffe0' : '#ffffff', angle:ang, spread:0.35,
+              spMin:90, spMax:180, lifeMin:0.18, lifeMax:0.34, sizeMin:2, sizeMax:4, grav:140});
           }
         }
         G.shake = Math.max(G.shake, c.dmg>1.5?10:5);

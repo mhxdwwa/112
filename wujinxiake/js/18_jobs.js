@@ -686,7 +686,14 @@ function damagePvpPlayer(target,dmg,src,opt){
   const isCrit = forcedP || (!budgeted && Math.random() < 0.12);
   /* ★ v57：影刃破隐后的强化暴击窗口 */
   const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
+  /* ★★ v64 状态连携增伤（PK 同步）：目标处于连携状态时后续技能额外增伤 */
+  let linkedName = '';
+  if(src && src.isPlayer && target.statusMark && (G.t||0) >= (target.statusMark.armAt||0) && (G.t||0) < target.statusMark.until){
+    dmg *= (1 + (target.statusMark.bonus || 0));
+    linkedName = target.statusMark.name || '连携';
+  }
   const final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
+  if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
   playSound('impact');
@@ -740,7 +747,15 @@ function damageEnemy(e,dmg,src,opt){
   let critMul = 1.8 + ((src && src.critDmgPct) || 0) / 100;
   /* ★ v57：影刃破隐后的强化暴击窗口，所有命中都吃到 ×3.0 */
   if(src && src.shadowCritUntil > (G.t||0)) critMul = src.shadowCritMul || 3.0;
+  /* ★★ v64 状态连携增伤：目标处于「连携状态」（且已过施放者自身伤害窗口）时，
+     后续技能命中额外增伤，实现 1+1>3。状态技本体伤害不吃自己的加成。 */
+  let linkedName = '', linkedColor = '';
+  if(src && src.isPlayer && e.statusMark && (G.t||0) >= (e.statusMark.armAt||0) && (G.t||0) < e.statusMark.until){
+    dmg *= (1 + (e.statusMark.bonus || 0));
+    linkedName = e.statusMark.name || '连携'; linkedColor = e.statusMark.color || '#ffd166';
+  }
   const final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
+  if(linkedName) spawnText(e.x + 26, e.y - 30, 150 + e.h, '连携·' + linkedName, linkedColor, 18);
   /* ★ DNF 词条：附加伤害（独立追加一段） */
   let addVal = 0;
   if(src && src.isPlayer && !blocked && (src.addDmgPct || 0) > 0){

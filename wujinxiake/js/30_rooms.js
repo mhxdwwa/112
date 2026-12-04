@@ -1511,6 +1511,40 @@ function drawBeastSpirit(ctx, x, y, ef){
   ctx.beginPath(); ctx.arc(0, -16, 40, 0, TAU); ctx.fill();
   ctx.restore();
 }
+/* 确定性伪随机：同一 seed 永远返回同值，保证闪电/裂纹每帧形状稳定 */
+function randSeed(seed){
+  let s = (seed >>> 0) || 1;
+  s = (s ^ (s << 13)) >>> 0; s = (s ^ (s >>> 17)) >>> 0; s = (s ^ (s << 5)) >>> 0;
+  return s / 4294967296;
+}
+/* ★★ v64 程序化闪电：分形中点位移生成锯齿路径，seed 决定形状（每帧稳定不闪）。
+   返回点数组 [{x,y}...]。depth 越大越细节，rough 越大越狂野。 */
+function lightningPath(x0, y0, x1, y1, seed, depth, rough){
+  let s = (seed >>> 0) || 1;
+  const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  let pts = [{x:x0, y:y0}, {x:x1, y:y1}];
+  let r = rough;
+  for(let d = 0; d < depth; d++){
+    const next = [pts[0]];
+    for(let i = 0; i < pts.length - 1; i++){
+      const a = pts[i], b = pts[i+1];
+      const mx = (a.x+b.x)/2, my = (a.y+b.y)/2;
+      /* 垂直于线段方向的偏移 */
+      const dx = b.x-a.x, dy = b.y-a.y, len = Math.hypot(dx,dy)||1;
+      const off = (rnd()-0.5) * r * len;
+      next.push({x: mx + (-dy/len)*off, y: my + (dx/len)*off});
+      next.push(b);
+    }
+    pts = next; r *= 0.55;
+  }
+  return pts;
+}
+function strokePath(pts){
+  ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+  for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.stroke();
+}
+
 function drawEffects(dt){
   /* ★ 屏外特效直接跳过绘制：大地图里技能常在视野外空转，
      以前照样每帧画带 shadowBlur 的大特效，白烧一大半性能 */
@@ -1523,7 +1557,8 @@ function drawEffects(dt){
      单帧里同类型装饰特效最多画 20 层，再多的直接跳过（肉眼几乎看不出差别，填充率省一大截）。 */
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
-                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8 };
+                      groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8, statusLock: 8,
+                      chainLightning: 6, magmaErupt: 6, iceNova: 6 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -1552,6 +1587,272 @@ function drawEffects(dt){
         ctx.strokeStyle = ef.color; ctx.lineWidth = 15*(1-k*0.5); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(0,0,70,-1.2,1.2); ctx.stroke();
       }
+    }
+    else if(ef.type === 'fanSlash'){
+      /* ★ v64 诗剑仙专用「折扇挥风」：所有几何在 scale(facing,1) 后画，
+         扇骨与风刃尖全部指向 +x（=攻击方向），透明度收敛、集中不散乱。 */
+      ctx.globalCompositeOperation = 'lighter';
+      const open = Math.min(1, k*3.2);              /* 前30%快速展开扇面 */
+      const fade = (1-k)*(1-k);                      /* 平滑淡出，避免残影 */
+      const S = (ef.size||1) * sc;
+      ctx.translate(ef.x, ef.y - 8*sc);
+      ctx.scale(ef.facing * S, S);                   /* 关键：朝攻击方向展开 */
+      const R = 92, a0 = -1.05, a1 = 1.05;           /* 扇形张角（朝右开口） */
+      /* 半透明扇面：青→白渐变，低透明度收敛 */
+      const g = ctx.createRadialGradient(0,0,6, 0,0,R);
+      g.addColorStop(0, 'rgba(255,255,255,'+(0.42*fade*open)+')');
+      g.addColorStop(0.55, 'rgba(127,255,212,'+(0.30*fade*open)+')');
+      g.addColorStop(1, 'rgba(90,220,180,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,a0,a1); ctx.closePath(); ctx.fill();
+      /* 扇骨：从扇柄向尖端放射，随展开角度收拢→张开 */
+      ctx.strokeStyle = 'rgba(224,255,244,'+(0.7*fade)+')';
+      ctx.lineWidth = 2.2; ctx.lineCap='round';
+      const bones = 7, cur = a0 + (a1-a0)*open;
+      for(let i=0;i<bones;i++){
+        const a = a0 + (cur-a0)*(i/(bones-1));
+        ctx.beginPath(); ctx.moveTo(0,0);
+        ctx.lineTo(Math.cos(a)*R*0.96, Math.sin(a)*R*0.96); ctx.stroke();
+      }
+      /* 扇缘主弧：明确的外沿，尖端在正前方 */
+      ctx.strokeStyle = 'rgba(160,255,220,'+(0.85*fade)+')';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.arc(0,0,R,a0,a1); ctx.stroke();
+      /* 三道风刃：朝 +x（攻击方向）递进射出，短促集中 */
+      for(let i=0;i<3;i++){
+        const rr = R*(0.55 + i*0.2), off = (i-1)*0.32;
+        ctx.strokeStyle = 'rgba(180,255,235,'+((0.55-i*0.12)*fade)+')';
+        ctx.lineWidth = 3 - i*0.6;
+        ctx.beginPath(); ctx.arc(0,0,rr, off-0.5, off+0.5); ctx.stroke();
+      }
+      /* 扇柄握点：一点暖色竹节，锚定挥扇起点 */
+      ctx.globalCompositeOperation='source-over';
+      ctx.fillStyle='rgba(210,170,110,'+(0.8*fade)+')';
+      ctx.beginPath(); ctx.ellipse(-4,0,7,4,0,0,Math.PI*2); ctx.fill();
+    }
+    else if(ef.type === 'statusLock'){
+      /* ★★ v64 连携禁锢：9种形态各异的「困住敌人」视觉，低透明度、集中几何、不堆粒子。
+         k 从0→1贯穿状态全程：入场淡入、稳定维持、结束淡出。shape 决定形态。 */
+      const SH = ef.shape || 'ice';
+      const col = ef.color || '#8fd6ff';
+      const R = (ef.r || 70) * sc;
+      const env = Math.min(1, k*8) * Math.min(1, (1-k)*6);   /* 平滑淡入淡出 */
+      const a = 0.5 * env;
+      const spin = (G.t||0) * 0.5;
+      ctx.translate(ef.x, ef.y);
+      ctx.globalCompositeOperation = 'lighter';
+      /* 通用地面锚环：所有形态共有的"被钉在地上"暗示 */
+      ctx.strokeStyle = col; ctx.globalAlpha = a*0.5; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, R*0.9, R*0.3, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.globalAlpha = a;
+      if(SH === 'ice'){
+        /* 冰封：地面霜环 + 4根半透明冰棱从脚下升起 */
+        for(let i=0;i<5;i++){
+          const ang = (i/5)*Math.PI*2 + 0.2, bx = Math.cos(ang)*R*0.6, by = Math.sin(ang)*R*0.22;
+          const hh = R*(1.1 + 0.25*Math.sin(i*2));
+          ctx.fillStyle = 'rgba(180,230,255,'+(a*0.5)+')';
+          ctx.beginPath(); ctx.moveTo(bx-8,0); ctx.lineTo(bx, -hh); ctx.lineTo(bx+8,0); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle='rgba(230,250,255,'+a+')'; ctx.lineWidth=1.5; ctx.stroke();
+        }
+      } else if(SH === 'strings'){
+        /* 十面埋伏：纵横琴弦织成笼 */
+        ctx.strokeStyle=col; ctx.lineWidth=1.6;
+        for(let i=-2;i<=2;i++){
+          const x = i*R*0.32;
+          ctx.beginPath(); ctx.moveTo(x, -R*1.3); ctx.quadraticCurveTo(x+Math.sin(G.t*2+i)*8, -R*0.6, x, 0); ctx.stroke();
+        }
+      } else if(SH === 'paw'){
+        /* 虎威震慑：地面虎爪印 + 震荡环 */
+        ctx.fillStyle='rgba(255,180,90,'+(a*0.6)+')';
+        ctx.beginPath(); ctx.ellipse(0,-6,R*0.42,R*0.28,0,0,Math.PI*2); ctx.fill();
+        for(let i=0;i<4;i++){ ctx.beginPath(); ctx.ellipse((i-1.5)*R*0.24,-R*0.34,R*0.1,R*0.13,0,0,Math.PI*2); ctx.fill(); }
+      } else if(SH === 'arrow'){
+        /* 辕门钉地：数支箭从上方钉入地面 */
+        ctx.strokeStyle=col; ctx.lineWidth=3;
+        for(let i=-1;i<=1;i++){
+          const x=i*R*0.4;
+          ctx.beginPath(); ctx.moveTo(x, -R*1.2); ctx.lineTo(x, -4); ctx.stroke();
+          ctx.fillStyle='rgba(255,240,190,'+a+')';
+          ctx.beginPath(); ctx.moveTo(x-7,-16); ctx.lineTo(x,-4); ctx.lineTo(x+7,-16); ctx.closePath(); ctx.fill();
+        }
+      } else if(SH === 'bell'){
+        /* 狮子吼·定：金色钟罩扣下 */
+        ctx.fillStyle='rgba(255,220,120,'+(a*0.28)+')';
+        ctx.beginPath(); ctx.ellipse(0,-R*0.5,R*0.7,R*0.85,0,Math.PI,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='rgba(255,235,170,'+a+')'; ctx.lineWidth=2.5; ctx.stroke();
+      } else if(SH === 'array'){
+        /* 八阵困龙：旋转八卦阵 + 八道阵光 */
+        ctx.strokeStyle=col; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.ellipse(0,-R*0.4,R*0.85,R*0.32,0,0,Math.PI*2); ctx.stroke();
+        for(let i=0;i<8;i++){
+          const ang=spin+i*Math.PI/4;
+          ctx.beginPath(); ctx.moveTo(Math.cos(ang)*R*0.3, -R*0.4+Math.sin(ang)*R*0.12);
+          ctx.lineTo(Math.cos(ang)*R*0.85, -R*0.4+Math.sin(ang)*R*0.32); ctx.stroke();
+        }
+      } else if(SH === 'ink'){
+        /* 画地为牢：水墨方框牢笼 */
+        ctx.strokeStyle='rgba(140,230,180,'+a+')'; ctx.lineWidth=3;
+        const s=R*0.62;
+        ctx.strokeRect(-s,-s*2.1,s*2,s*2.1);
+        ctx.globalAlpha=a*0.25; ctx.fillStyle=col; ctx.fillRect(-s,-s*2.1,s*2,s*2.1);
+      } else if(SH === 'fan'){
+        /* 诗咒缚：折扇形光茧 */
+        ctx.fillStyle='rgba(127,255,212,'+(a*0.3)+')';
+        ctx.beginPath(); ctx.moveTo(0,-R*0.9); ctx.arc(0,-R*0.9,R*1.2,-1.1,1.1); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='rgba(180,255,230,'+a+')'; ctx.lineWidth=2;
+        for(let i=0;i<=6;i++){ const ang=-1.1+i*(2.2/6); ctx.beginPath(); ctx.moveTo(0,-R*0.9);
+          ctx.lineTo(Math.cos(ang)*R*1.2,-R*0.9+Math.sin(ang)*R*1.2); ctx.stroke(); }
+      } else if(SH === 'coil'){
+        /* 青蛇缠身：双螺旋缠绕 */
+        ctx.strokeStyle=col; ctx.lineWidth=4; ctx.lineCap='round';
+        for(let c=0;c<2;c++){
+          ctx.beginPath();
+          for(let i=0;i<=24;i++){
+            const yy=-R*1.9+(i/24)*R*1.9;
+            const xx=Math.sin(i*0.55+spin*2+c*Math.PI)*R*0.6;
+            if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+          }
+          ctx.stroke();
+        }
+      }
+    }
+    else if(ef.type === 'chainLightning'){
+      /* ★★ v64 全屏落雷（借鉴DNFRenderer/参考图1）：主雷从天劈向目标 + 多级分叉 + 落点爆闪 + 地面裂纹。
+         seed 固定形状不闪；k 控制"劈下→驻留→消散"三段。 */
+      const col = ef.color || '#8ad4ff', core = ef.core || '#ffffff';
+      const flash = k < 0.12 ? 1 : (k < 0.55 ? 0.6 : Math.max(0, 1-(k-0.55)/0.45));
+      const tx = ef.x, ty = ef.y;
+      const topY = ty - (ef.drop || 620);
+      ctx.globalCompositeOperation = 'lighter';
+      const branches = ef.branches || 3;
+      /* 主雷 + 分叉：每条独立 seed */
+      for(let b=0;b<=branches;b++){
+        const seed = (ef.seed || 1) + b*7919;
+        const jx = b===0 ? 0 : randSeed(seed) * 90 - 45;
+        const pts = lightningPath(tx + jx, topY - randSeed(seed+3)*90, tx, ty, seed, 5, 0.42);
+        const isMain = b===0;
+        /* 外层辉光 */
+        ctx.strokeStyle = col; ctx.globalAlpha = flash*(isMain?0.35:0.18);
+        ctx.lineWidth = isMain?18:9; ctx.lineJoin='round'; ctx.lineCap='round';
+        strokePath(pts);
+        /* 内层亮芯 */
+        ctx.strokeStyle = core; ctx.globalAlpha = flash*(isMain?0.95:0.6);
+        ctx.lineWidth = isMain?4.5:2.2; strokePath(pts);
+        /* 沿途节点爆点 */
+        if(isMain){
+          ctx.fillStyle = core; ctx.globalAlpha = flash*0.8;
+          for(let i=3;i<pts.length-2;i+=4){
+            ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, 2.5+randSeed(seed+i)*2, 0, TAU); ctx.fill();
+          }
+        }
+      }
+      /* 落点爆闪：多层光环 + 十字星芒 */
+      ctx.globalAlpha = flash;
+      const R = 40 + flash*36;
+      const g = ctx.createRadialGradient(tx, ty, 2, tx, ty, R);
+      g.addColorStop(0, core); g.addColorStop(0.35, col); g.addColorStop(1, 'rgba(120,200,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(tx, ty, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = core; ctx.lineWidth = 3; ctx.globalAlpha = flash*0.9;
+      ctx.beginPath(); ctx.moveTo(tx-R*1.2,ty); ctx.lineTo(tx+R*1.2,ty);
+      ctx.moveTo(tx,ty-R*0.9); ctx.lineTo(tx,ty+R*0.9); ctx.stroke();
+      /* 地面裂纹：从落点放射 */
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = flash*0.55;
+      for(let i=0;i<7;i++){
+        const a = (i/7)*Math.PI*2 + randSeed((ef.seed||1)+i)*0.4;
+        const pts = lightningPath(tx, ty, tx+Math.cos(a)*(70+randSeed(i+90)*60), ty+Math.sin(a)*18,
+                                  (ef.seed||1)+i*31, 3, 0.5);
+        strokePath(pts);
+      }
+      ctx.globalAlpha = 1;
+    }
+    else if(ef.type === 'magmaErupt'){
+      /* ★★ v64 火焰地裂（借鉴参考图2）：地面放射熔岩裂纹 + 中心升腾火柱 + 火星 + 暗红烟云。
+         透明度分层：底层暗红烟(0.25)→中层橙焰(0.6)→芯部亮黄白(0.9)，集中不散。 */
+      const tx = ef.x, ty = ef.y;
+      const grow = Math.min(1, k*3.5), fade = Math.min(1,(1-k)*4);
+      const R = (ef.r || 140) * sc;
+      ctx.globalCompositeOperation = 'lighter';
+      /* 地面熔岩裂纹：8道从中心放射的锯齿裂缝 */
+      ctx.lineCap='round'; ctx.lineJoin='round';
+      for(let i=0;i<8;i++){
+        const a = (i/8)*Math.PI*2 + randSeed((ef.seed||1)+i)*0.5;
+        const ex = tx + Math.cos(a)*R*(0.9+randSeed(i+50)*0.5), ey = ty + Math.sin(a)*R*0.25;
+        const crack = lightningPath(tx, ty, ex, ey, (ef.seed||1)+i*17, 3, 0.55);
+        ctx.strokeStyle='rgba(255,90,20,'+(fade*0.5)+')'; ctx.lineWidth=7*grow; strokePath(crack);
+        ctx.strokeStyle='rgba(255,220,90,'+(fade*0.85)+')'; ctx.lineWidth=2.5*grow; strokePath(crack);
+      }
+      /* 中心熔岩池光晕 */
+      const pool = ctx.createRadialGradient(tx, ty, 3, tx, ty, R*0.6);
+      pool.addColorStop(0,'rgba(255,240,160,'+(fade*0.9)+')');
+      pool.addColorStop(0.4,'rgba(255,120,30,'+(fade*0.55)+')');
+      pool.addColorStop(1,'rgba(180,40,10,0)');
+      ctx.fillStyle=pool; ctx.beginPath(); ctx.ellipse(tx,ty,R*0.6,R*0.22,0,0,TAU); ctx.fill();
+      /* 中心火柱：3层火舌，随 k 上升 */
+      const flames = [ {c:'rgba(200,50,10,',w:0.9,h:1.0,a:0.35}, {c:'rgba(255,130,25,',w:0.62,h:0.82,a:0.6}, {c:'rgba(255,240,150,',w:0.3,h:0.62,a:0.92} ];
+      for(let L=0;L<flames.length;L++){
+        const f=flames[L];
+        ctx.fillStyle=f.c+(fade*f.a)+')';
+        ctx.beginPath();
+        const baseY=ty, topY=ty-R*f.h*grow;
+        ctx.moveTo(tx-R*0.34*f.w, baseY);
+        ctx.quadraticCurveTo(tx-R*0.2*f.w, ty-R*0.45*f.h*grow, tx+Math.sin(G.t*7+L)*8, topY);
+        ctx.quadraticCurveTo(tx+R*0.22*f.w, ty-R*0.45*f.h*grow, tx+R*0.34*f.w, baseY);
+        ctx.closePath(); ctx.fill();
+      }
+      /* 上升火星 */
+      ctx.fillStyle='rgba(255,200,90,'+(fade*0.8)+')';
+      for(let i=0;i<10;i++){
+        const ph=(k*1.4 + i*0.13)%1;
+        const px=tx+(randSeed((ef.seed||1)+i*13)-0.5)*R*1.1;
+        const py=ty - ph*R*1.3*grow;
+        ctx.globalAlpha=fade*(1-ph)*0.9;
+        ctx.beginPath(); ctx.arc(px,py,1.8+randSeed(i+7)*2.2,0,TAU); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    }
+    else if(ef.type === 'iceNova'){
+      /* ★★ v64 冰晶爆发（借鉴参考图3）：中心冰蓝冲天光柱 + 放射冰棱簇 + 漂浮碎晶 + 地面冰裂。
+         透明：外冰(0.35)→内亮(0.85)，几何棱面集中。 */
+      const tx = ef.x, ty = ef.y;
+      const grow=Math.min(1,k*3.2), fade=Math.min(1,(1-k)*4);
+      const R=(ef.r||130)*sc;
+      ctx.globalCompositeOperation='lighter';
+      /* 中心冲天光柱 */
+      const beam=ctx.createLinearGradient(tx,ty-R*2.4,tx,ty);
+      beam.addColorStop(0,'rgba(150,220,255,0)');
+      beam.addColorStop(0.6,'rgba(170,230,255,'+(fade*0.5)+')');
+      beam.addColorStop(1,'rgba(240,252,255,'+(fade*0.9)+')');
+      ctx.fillStyle=beam;
+      ctx.beginPath(); ctx.moveTo(tx-R*0.16,ty); ctx.lineTo(tx-R*0.05,ty-R*2.4*grow);
+      ctx.lineTo(tx+R*0.05,ty-R*2.4*grow); ctx.lineTo(tx+R*0.16,ty); ctx.closePath(); ctx.fill();
+      /* 放射冰棱簇：一圈棱柱从地面斜刺而出 */
+      for(let i=0;i<9;i++){
+        const a=(i/9)*Math.PI*2;
+        const bx=tx+Math.cos(a)*R*0.72, by=ty+Math.sin(a)*R*0.2;
+        const hh=R*(0.75+randSeed((ef.seed||1)+i)*0.5)*grow;
+        const lean=Math.cos(a)*R*0.2;
+        ctx.fillStyle='rgba(120,190,255,'+(fade*0.32)+')';
+        ctx.strokeStyle='rgba(210,240,255,'+(fade*0.8)+')'; ctx.lineWidth=1.8;
+        ctx.beginPath(); ctx.moveTo(bx-9,by); ctx.lineTo(bx+lean,by-hh); ctx.lineTo(bx+9,by); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      /* 地面冰裂 */
+      ctx.strokeStyle='rgba(180,230,255,'+(fade*0.5)+')'; ctx.lineWidth=2;
+      for(let i=0;i<7;i++){
+        const a=(i/7)*Math.PI*2;
+        strokePath(lightningPath(tx,ty,tx+Math.cos(a)*R*1.1,ty+Math.sin(a)*R*0.3,(ef.seed||1)+i*23,3,0.45));
+      }
+      /* 漂浮碎晶 + 雪花点 */
+      for(let i=0;i<8;i++){
+        const ph=(k*0.8+i*0.11)%1;
+        const px=tx+(randSeed((ef.seed||1)+i*5)-0.5)*R*1.8;
+        const py=ty-R*(0.2+ph*1.6)*grow;
+        const sz=(3+randSeed(i+40)*5)*(1-ph*0.4);
+        ctx.globalAlpha=fade*(1-ph*0.6);
+        ctx.fillStyle='rgba(200,240,255,0.8)';
+        ctx.beginPath(); ctx.moveTo(px,py-sz); ctx.lineTo(px+sz*0.6,py); ctx.lineTo(px,py+sz); ctx.lineTo(px-sz*0.6,py); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha=1;
     }
     else if(ef.type === 'vine'){
       /* 藤蔓：从地面向上生长，带叶片 */

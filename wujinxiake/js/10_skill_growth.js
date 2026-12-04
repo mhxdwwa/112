@@ -73,6 +73,25 @@ const SKILL_COMBO_NAMES = {
   poet:['诗酒相连','青莲叠影','谪仙醉月'], serpent:['水势相连','断桥残雪','情深金山']
 };
 
+/* ★★ v64 状态连招系统（模仿影刃「破隐→强化暴击」的 1+1>3 思路，给后10职业除影刃外各一套）
+   设计：每个职业有一招「状态技」，命中后给敌人挂 statusMark（禁锢：无法移动/放技能，复用 rootT）。
+   在状态持续时间内，后续所有技能命中该目标 → 触发「连携增伤」dmgMul，飘专属提示。
+   ★ 关键：各职业的 状态名/颜色/持续/增伤/形态 全部不同，不共用一套骨架换色。
+   字段：idx=状态技能索引(0..5)；name=状态名；color=主题色；dur=禁锢秒数；bonus=后续增伤(0.55=+55%)；
+        radius=施加范围；shape=视觉形态标识（渲染层据此画不同禁锢）。 */
+const STATUS_COMBO = {
+  zither:    { idx:2, name:'十面埋伏', color:'#b388ff', dur:2.2, bonus:0.55, radius:200, shape:'strings' },
+  beast:     { idx:2, name:'虎威震慑', color:'#ffb04a', dur:2.0, bonus:0.50, radius:180, shape:'paw' },
+  frost:     { idx:3, name:'冰封千里', color:'#8fd6ff', dur:2.6, bonus:0.65, radius:220, shape:'ice' },
+  archer:    { idx:3, name:'辕门钉地', color:'#ffd166', dur:1.8, bonus:0.60, radius:150, shape:'arrow' },
+  monkey:    { idx:2, name:'狮子吼·定', color:'#ffcf5a', dur:2.0, bonus:0.55, radius:190, shape:'bell' },
+  strategist:{ idx:3, name:'八阵困龙', color:'#c9a6ff', dur:2.4, bonus:0.60, radius:230, shape:'array' },
+  painter:   { idx:3, name:'画地为牢', color:'#7fe0b0', dur:2.3, bonus:0.55, radius:200, shape:'ink' },
+  poet:      { idx:3, name:'诗咒缚',   color:'#7fffd4', dur:1.8, bonus:0.62, radius:170, shape:'fan' },
+  serpent:   { idx:4, name:'青蛇缠身', color:'#5fe0a8', dur:2.2, bonus:0.55, radius:190, shape:'coil' }
+};
+/* 目标身上的连携状态：statusMark = { until:G.t+dur, bonus, name, color, by:职业id } */
+
 /* ★ v46 装备差距「乘法层」
    p.atk 是加法堆出来的：玩家基础攻击 + 全部防具 + 四维折算。
    基础攻击在后期占比越来越小 → 换一件好武器、点满强化，最后只涨几个百分点，

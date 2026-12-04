@@ -2501,9 +2501,14 @@ function castTalismanThunder(){
     const s = skSpot(p, tg, 260, 680);
     const cx = clamp(s.x, WORLD_L + 40, WORLD_R - 40), cy = s.y;
     meleeAoe(p, cx, cy, 240, A * 45, {kb:200});
+    /* ★★ v64 全屏落雷：角色站立引雷，多道分叉闪电从天劈向目标区域（稳定不闪的分形闪电） */
+    const seed = Math.floor((G.t||0)*1000) % 9999;
+    addEffect('chainLightning', cx, cy, 0.75, {color:'#ffe066', core:'#ffffff', branches:3, seed:seed, drop:640});
+    addEffect('chainLightning', cx - 120, cy, 0.62, {color:'#bfe0ff', core:'#ffffff', branches:2, seed:seed+77, drop:520});
+    addEffect('chainLightning', cx + 130, cy, 0.62, {color:'#bfe0ff', core:'#ffffff', branches:2, seed:seed+233, drop:560});
     addEffect('explosion', cx, cy, 0.6, {color:'#fff6b0', r:144});
-    addEffect('emberBurst', cx, cy - 24, 0.7, {color:'#ffe066', r:240, n:18, rot:rand(0, TAU)});
-    skShake(14, 0.15, '#ffe066');
+    skShake(16, 0.18, '#ffe066');
+    G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor='#fff6b0';
   });
 }
 
@@ -3794,6 +3799,8 @@ function castFrostGuanghan(){
   /* 第一震：冰莲盛放 */
   skAt(980, ()=>{
     const s = skSpot(p, tg, 175, 800);
+    /* ★★ v64 冰晶爆发：中心冰柱冲天 + 放射冰棱簇 + 漂浮碎晶（参考图3） */
+    addEffect('iceNova', s.x, s.y, 1.15, {color:'#8fd6ff', r:200, seed:Math.floor((G.t||0)*1000)%9999});
     iceShape(s.x, s.y, 1.3, {shape:'lotus', r:210, scale:1.25});
     addEffect('explosion', s.x, s.y, 0.85, {color:'#bfe0ff', r:300});
     addEffect('explosion', s.x, s.y, 0.6, {color:'#fff', r:220});
@@ -3855,14 +3862,17 @@ function heroShot(p, x, y, tx, ty, dmg, subKind, colors, opt){
   const dx = tx - x, dy = ty - y, dd = Math.hypot(dx, dy) || 1;
   const sp = opt.speed || 900;
   const vx = dx / dd * sp, vy0 = dy / dd * sp;
+  const flight = opt.flight || null;   /* ★ v64 弧线/形状飞行：{type:'arc'|'wobble'|'spiral', amp, freq} */
   G.projectiles.push({
     kind:'spellShot', subKind:subKind,
-    x, y, h: opt.h || 44, vx, vy: vy0,
+    x, y, baseX:x, baseY:y, travel:0, flight:flight,
+    h: opt.h || 44, vx, vy: vy0,
     life: opt.life || 1.25, w: opt.w || 24, hh: opt.hh || 26, dmg,
     pierce: opt.pierce !== undefined ? opt.pierce : 1,
     hitSet:new Set(), color:colors[0], glow:colors[1], core:colors[2],
     rot: Math.atan2(vy0, vx), owner:p, trail:true, scale:opt.scale || 1.25,
-    homingStr: 9
+    homingStr: flight ? 0 : 9,   /* ★ 弧线飞行关闭强追踪，走自己的轨迹 */
+    noHoming: flight ? true : false
   });
 }
 /* ---- 从施法者射向活目标的一串追踪弹（斜射） ---- */
@@ -4121,8 +4131,10 @@ function castArcherHalberd(){
   const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.56, '辕 门 射 戟', '#ffcf5a', 42);
   skAt(260, ()=>{
+    /* ★★ v64 弧线飞行：辕门射戟改为抛物线飞行箭，中途抬起再落向目标（非直线） */
     heroShot(p, p.x+p.facing*40, p.y-58, tg.x, tg.y, A*46, 'arrow',
-      ['#ffcf5a','#fff0a8','#ffffff'], {speed:1450, w:30, hh:30, scale:2.0, pierce:3});
+      ['#ffcf5a','#fff0a8','#ffffff'], {speed:1450, w:30, hh:30, scale:2.0, pierce:3,
+        flight:{type:'arc', amp:95, freq:5}});
     addEffect('skyCrack', tg.x, 130, 0.8, {width:180, color:'#fff0a8'});
   });
   skAt(760, ()=>{
@@ -4143,7 +4155,8 @@ function castArcherRain(){
       const s = skSpot(p, tg, 110, 820);
       for(let k=0;k<12;k++){
         heroShot(p, s.x + rand(-260,260), s.y - 360, s.x + rand(-40,40), s.y, A*12,
-          'arrow', ['#ffcf5a','#fff0a8','#fffbe0'], {speed:1150, w:18, hh:20, scale:1.1, life:0.8});
+          'arrow', ['#ffcf5a','#fff0a8','#fffbe0'], {speed:1150, w:18, hh:20, scale:1.1, life:0.8,
+            flight:{type:'wobble', amp:22, freq:9}});
       }
       heroBurst(s.x, s.y, '#ffb03a', '#fff0a8', 200);
       meleeAoe(p, s.x, s.y, 230, A*40, {kb:200});
@@ -4367,8 +4380,9 @@ function castStratFire(){
   });
   for(let w=0; w<2; w++) skAt(560+w*490, ()=>{
     const s = skSpot(p, tg, 110, 760);
+    /* ★★ v64 火焰地裂：放射熔岩裂纹 + 中心火柱升腾（分层透明度，非粒子乱堆） */
+    addEffect('magmaErupt', s.x, s.y, 0.95, {color:'#ff7a3a', r:190, seed:Math.floor((G.t||0)*1000)%9999});
     heroBurst(s.x, s.y, '#ff6a2a', '#ffcf5a', 200);
-    addEffect('explosion', s.x, s.y, 0.7, {color:'#ff7a3a', r:240});
     meleeAoe(p, s.x, s.y, 235, A*52, {kb:220});
     skShake(14, 0.07, '#ff7a3a');
   });
@@ -4688,7 +4702,8 @@ function castPoetImmortal(){
     addEffect('gateSlash', s.x, s.y-40, 0.6, {color:'#d0ffe8', scale:1.8});
     for(let k=0;k<3;k++){
       heroShot(p, s.x+rand(-180,180), s.y-350, s.x, s.y, A*40, 'fanWind',
-        ['#6fe0b0','#8ff0c8','#ffffff'], {speed:1320, w:28, hh:26, scale:1.8, life:0.9});
+        ['#6fe0b0','#8ff0c8','#ffffff'], {speed:1320, w:28, hh:26, scale:1.8, life:0.9,
+          flight:{type:'spiral', amp:34, freq:11}});
     }
     heroBurst(s.x, s.y, '#6fe0b0', '#ffffff', 280);
     meleeAoe(p, s.x, s.y, 295, A*62, {kb:400, launch:w===2});

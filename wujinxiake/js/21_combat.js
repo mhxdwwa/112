@@ -785,6 +785,7 @@ function update(dt){
     /* ★ 定身 / 缠绕：不能移动与出手，但冷却仍缓慢推进 */
     if(e.rootT > 0){
       e.rootT -= dt;
+      if(e.rootT <= 0){ e.rootT = 0; e.statusMark = null; }  /* ★ v64 禁锢结束清连携标记 */
       e.atkCd -= dt * 0.5; e.skillCd -= dt * 0.5;
       e.action = null;
       if(e.mp < e.maxMp) e.mp = Math.min(e.maxMp, e.mp + 3 * dt);
@@ -1457,6 +1458,30 @@ function update(dt){
     }
     pr.x += pr.vx * rawDt;                      // ★ 用 rawDt，投射物不被 hitstop 减速
     pr.y += pr.vy * rawDt;
+    /* ★★ v64 弧线/形状飞行：baseX/baseY 沿直线匀速推进，再把 flight 偏移叠加到实际位置。
+       碰撞检测用 pr.x/pr.y，所以弧线会真实改变命中轨迹。arc=抛物线、wobble=蛇形、spiral=螺旋。 */
+    if(pr.flight){
+      pr.travel = (pr.travel || 0) + rawDt;
+      pr.baseX = (pr.baseX === undefined ? pr.x : pr.baseX + pr.vx * rawDt);
+      pr.baseY = (pr.baseY === undefined ? pr.y : pr.baseY + pr.vy * rawDt);
+      const fl = pr.flight, amp = fl.amp || 60, freq = fl.freq || 5;
+      const prog = Math.min(1, pr.travel / Math.max(0.2, pr.life + pr.travel - 0.1));
+      if(fl.type === 'arc'){
+        /* 抛物线：垂直方向抬起 -amp*sin(πt) */
+        pr.x = pr.baseX; pr.y = pr.baseY - amp * Math.sin(Math.PI * prog);
+        pr.rot = Math.atan2(pr.vy - amp*Math.PI*Math.cos(Math.PI*prog)/Math.max(0.1,pr.life), pr.vx);
+      } else if(fl.type === 'wobble'){
+        /* 蛇形：垂直方向正弦摆动 */
+        const off = Math.sin(pr.travel * freq) * amp;
+        pr.x = pr.baseX; pr.y = pr.baseY + off;
+        pr.rot = Math.atan2(pr.vy + Math.cos(pr.travel*freq)*amp*freq, pr.vx);
+      } else if(fl.type === 'spiral'){
+        /* 螺旋：绕直行轴旋转 */
+        const ang = pr.travel * freq;
+        pr.x = pr.baseX + Math.cos(ang) * amp; pr.y = pr.baseY + Math.sin(ang) * amp * 0.5;
+        pr.rot = ang;
+      }
+    }
     pr.life -= rawDt;
     if(pr.life <= 0
        || pr.x < projLeftLimit || pr.x > projRightLimit

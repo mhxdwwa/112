@@ -1598,8 +1598,50 @@ function ensureSkillHoming(p, idx, w, fn){
   });
 }
 
+/* ★★ v64 状态连招核心：施加「连携状态」（禁锢 + 后续易伤）
+   模仿影刃「破隐→强化暴击」的 1+1>3 思路；9职业配置见 STATUS_COMBO。
+   statusMark 结构：{until, bonus, name, color, shape, by}； damageEnemy/damagePvpPlayer 据此增伤。 */
+function applyStatusCombo(p, wid, idx){
+  if(typeof STATUS_COMBO === 'undefined') return;
+  const cfg = STATUS_COMBO[wid];
+  if(!cfg || idx !== cfg.idx) return;                  /* 只有专属状态技才施加 */
+  const now = G.t || 0;
+  const mark = { until: now + cfg.dur, armAt: now + 0.12, bonus: cfg.bonus, name: cfg.name,
+                 color: cfg.color, shape: cfg.shape, by: wid };
+  let applied = false;
+  const pushMark = (t) => {
+    if(!t || t.dead || (t.alive === false)) return;
+    /* 隐身目标不受控 */
+    if(t.stealthT > 0) return;
+    t.rootT = Math.max(t.rootT || 0, cfg.dur);          /* 复用现有定身：不能移动/放技能 */
+    t.rootColor = cfg.color;
+    t.statusMark = Object.assign({}, mark);
+    applied = true;
+    /* 专属禁锢视觉：每种 shape 在渲染层画得不一样 */
+    addEffect('statusLock', t.x, t.y, cfg.dur, {shape:cfg.shape, color:cfg.color, r:cfg.radius*0.5});
+  };
+  if(G && G.isPvp){
+    const o = (p === G.player) ? G.player2 : G.player;
+    pushMark(o);
+  } else {
+    /* 单人：以技能目标为圆心，范围内敌人全部施加 */
+    const tg = (typeof getSkillTarget === 'function') ? getSkillTarget(p, false) : null;
+    const cx = (tg && skAlive(tg)) ? tg.x : p.x + (p.facing||1) * 140;
+    const cy = (tg && skAlive(tg)) ? tg.y : p.y;
+    for(const e of G.enemies){
+      if(e.alive && Math.abs(e.x - cx) <= cfg.radius && Math.abs(e.y - cy) <= 110) pushMark(e);
+    }
+  }
+  if(applied){
+    spawnText(p.x, p.y - 190, 140, '连携状态 · ' + cfg.name, cfg.color, 22);
+    G.flash = Math.max(G.flash || 0, 0.06); G.hitFlashColor = cfg.color;
+  }
+}
+
 function tryUseSkill(p, idx){
   if(p.dead || p.action) return;
+  /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间无法释放技能 */
+  if((p.rootT || 0) > 0){ spawnText(p.x, p.y - 90, 120, '禁锢中', p.rootColor || '#8fd6ff', 16); return; }
   const w = WEAPONS[p.weaponIdx], sk = w.skills[idx];
   if(!sk || !SKILL_FUNCS[w.id] || !SKILL_FUNCS[w.id][idx]) return;
   /* ★ PK 模式：六招全开，不受等级与任务限制 */
@@ -1662,6 +1704,9 @@ function tryUseSkill(p, idx){
   G.lastSkillCaster = p;   /* ★ v56：延迟回调里的分身/残影仍要知道本体职业 */
   const skillFn = SKILL_FUNCS[w.id][idx];
   skillFn();
+  /* ★★ v64 状态连招：状态技命中后给敌人挂「连携状态」（禁锢+易伤）。
+     集中在此处施加，9职业只靠 STATUS_COMBO 配置差异，避免改9个技能函数易漏。 */
+  try{ applyStatusCombo(p, w.id, idx); }catch(e){}
   currentSkillCaster = null;
   currentSkillIdx = -1;
   /* ★ v60：后 10 职业第 6 技能各自展开【独立设计】的收尾演出（纯视觉）。
@@ -1674,6 +1719,8 @@ function tryUseSkill(p, idx){
 }
 function tryPlayerAttack(p){
   if(p.dead) return;
+  /* ★★ v64 连携状态：被禁锢期间无法普攻 */
+  if((p.rootT || 0) > 0) return;
   if(p.action){ p.attackBuffer = 0.25; return; }
   /* ★ v55：影刃隐身中一旦主动出手，立刻暴露（下一次命中为破隐暴击） */
   if(p.stealthT > 0){
