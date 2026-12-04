@@ -514,6 +514,7 @@ function update(dt){
 
   /* ★ 结算界面下暂停波次状态机，避免重复触发结算；只保留玩家移动 */
   if(!G.isPvp && gameState === 'playing'){
+    if(G.waveState === 'fight') G.roomElapsed = (G.roomElapsed || 0) + dt;
     if(G.waveState === 'idle'){
       startWave();
     } else if(G.waveState === 'intro'){
@@ -523,11 +524,56 @@ function update(dt){
       if(G.enemies.filter(e=>e.alive).length === 0){
         G.waveState = 'cleared'; G.waveTimer = 1.5;
         const isBossWave = G.currentIsBoss;
+        /* ★ v78 房间结算：记录清房数据 + 限时/宝库/密室额外奖励 */
+        let roomBonusTxt = '';
+        const _rm = G.currentRoom;
+        if(_rm && !isBossWave){
+          const rk = _rm.kind;
+          p.questStats = p.questStats || {};
+          p.questStats.roomClears = p.questStats.roomClears || {};
+          p.questStats.roomClears[rk] = (p.questStats.roomClears[rk] || 0) + 1;
+          p.questStats.lastClearSec = Math.round(G.roomElapsed || 0);
+          if(!G.roomBonusClaimed){
+            G.roomBonusClaimed = true;
+            let bonusGold = 0, bonusMat = null, bonusEq = false;
+            if(rk === 'timed' && (!G.roomDeadline || (G.t || 0) <= G.roomDeadline)){
+              bonusGold = 180 + (G.levelIdx || 0) * 40;
+              bonusMat = DROP_MATERIALS[1];
+              roomBonusTxt = '⏱ 限时达标 +' + bonusGold + '金币';
+            }
+            if(rk === 'treasure'){
+              bonusGold = 120 + (G.levelIdx || 0) * 30;
+              bonusMat = DROP_MATERIALS[1];
+              roomBonusTxt = '◆ 宝库清查 +' + bonusGold + '金币 · 材料';
+            }
+            if(rk === 'midboss'){
+              bonusGold = 150 + (G.levelIdx || 0) * 35;
+              bonusMat = DROP_MATERIALS[2];
+              roomBonusTxt = '✦ 副将已败 +' + bonusGold + '金币 · 高级强化石';
+            }
+            if(rk === 'hidden'){
+              bonusEq = true;
+              roomBonusTxt = '? 密室发现 · 额外装备';
+              p.questStats.hiddenClears = (p.questStats.hiddenClears || 0) + 1;
+            }
+            if(bonusGold) p.gold = (p.gold || 0) + bonusGold;
+            if(bonusMat && typeof addMaterial === 'function') addMaterial(bonusMat.id, 1);
+            else if(bonusMat){ p.materials = p.materials || {}; p.materials[bonusMat.id] = (p.materials[bonusMat.id] || 0) + 1; }
+            if(bonusEq && typeof addToInventory === 'function'){
+              const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
+              const _lv = dropLevelIdx(G.levelIdx || 0);
+              let _eq = generateEquipment(slot, _lv, G.difficulty ? G.difficulty - 1 : 0);
+              if(typeof enforceEpicLimit === 'function') _eq = enforceEpicLimit(_eq, _lv);
+              addToInventory(_eq);
+            }
+            if(roomBonusTxt){ questToastMsg('房间奖励', roomBonusTxt, '#ffd166'); }
+          }
+        }
         if(isBossWave){
           G.bannerText = `${getLevelConfig(G.levelIdx||0).name} 通关！`; G.bannerTimer = 2.0;
         } else {
-          G.bannerText = `第 ${(G.waveIdx||0)+1} 房间已清空 — 前往右侧传送门`;
-          G.bannerTimer = 2.2;
+          G.bannerText = `第 ${(G.waveIdx||0)+1} 房间已清空${roomBonusTxt ? ' · ' + roomBonusTxt : ''} — 前往右侧传送门`;
+          G.bannerTimer = roomBonusTxt ? 3.2 : 2.2;
           /* ★ DNF 式：开启传送门，玩家需走到门口才能推进 */
           G.portal = { x: ROOM_WIDTH - 130, t: 0 };
         }
@@ -541,6 +587,12 @@ function update(dt){
         if(wasBossWave){
           /* 关卡通过，显示结算界面 */
           const p = G.player;
+          /* ★ v78 限时任务：记录本关领主房清场用时（秒），取历史最好成绩 */
+          p.questStats = p.questStats || {};
+          p.questStats.bestClear = p.questStats.bestClear || {};
+          const _sec = Math.round(G.roomElapsed || 0);
+          const _oldBest = p.questStats.bestClear[G.levelIdx];
+          if(_sec > 0 && (!_oldBest || _sec < _oldBest)) p.questStats.bestClear[G.levelIdx] = _sec;
           const kills = G.totalKills || 0;
           const gold = Math.floor(500 + G.levelIdx * 300 + Math.random() * 200);
           p.gold = (p.gold || 0) + gold;          
@@ -556,7 +608,9 @@ function update(dt){
           
           // ★ 通关必定奖励：1-2件装备 + 材料
           const diffMul = G.diffMul || 1.0;
-          const rewardEquipCount = diffMul >= 3.5 ? 2 : (diffMul >= 2.0 ? 2 : 1);
+          /* ★ v78：通关奖励也按概率，不再固定 1~2 件 */
+          const rewardEquipCount = diffMul >= 3.5 ? 1 + (Math.random() < 0.35 ? 1 : 0)
+                                 : (diffMul >= 2.0 ? 1 : (Math.random() < 0.5 ? 1 : 0));
           const rewardMats = [];
           const rewardEquips = [];
           
@@ -564,7 +618,9 @@ function update(dt){
           const slots = ['weapon', 'head', 'armor', 'shoes', 'necklace', 'ring', 'bracer'];
           for(let i = 0; i < rewardEquipCount; i++){
             const slot = slots[Math.floor(Math.random() * slots.length)];
-            const equip = generateEquipment(slot, dropLevelIdx(G.levelIdx));
+            const _dlv = dropLevelIdx(G.levelIdx);
+            let equip = generateEquipment(slot, _dlv);
+            if(typeof enforceEpicLimit === 'function') equip = enforceEpicLimit(equip, _dlv);
             
             // 难度越高，高品质概率越大
             const qualityBonus = diffMul * 0.1;

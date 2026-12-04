@@ -36,6 +36,25 @@ function questStepProgress(p, st){
   if(st.type === 'level') return { cur: Math.min(st.level, p.level || 1), max: st.level, txt:'Lv.' + (p.level || 1) + ' / ' + st.level };
   if(st.type === 'enhance') return { cur: Math.min(st.lv, maxEnhanceLv(p)), max: st.lv, txt:'+' + maxEnhanceLv(p) + ' / +' + st.lv };
   if(st.type === 'clear') return { cur: questStepDone(p, st) ? 1 : 0, max: 1, txt: questStepDone(p, st) ? '已完成' : '未通关' };
+  if(st.type === 'collect'){
+    const have = Math.min(st.count, ((p.materials || {})[st.mat]) || 0);
+    return { cur: have, max: st.count, txt: have + ' / ' + st.count };
+  }
+  /* ★ v78 新任务类型的进度显示 */
+  if(st.type === 'bounty' || st.type === 'explore' || st.type === 'clearRoom'){
+    const key = questStatKey(st);
+    const base = (p.quest && p.quest.statBase && p.quest.statBase[key]) || 0;
+    const need = st.type === 'bounty' ? st.count : (st.count || 1);
+    const cur = Math.min(need, Math.max(0, questStatValue(p, key) - base));
+    return { cur: cur, max: need, txt: cur + ' / ' + need };
+  }
+  if(st.type === 'timed'){
+    const best = (((p.questStats || {}).bestClear || {})[st.level | 0]) || 0;
+    const ok = questStepDone(p, st);
+    return { cur: ok ? 1 : 0, max: 1,
+             txt: ok ? '达标 ' + best + 's' : (best ? '最好 ' + best + 's' : '未完成') };
+  }
+  if(st.type === 'choice') return { cur: questStepDone(p, st) ? 1 : 0, max: 1, txt: questStepDone(p, st) ? '已抉择' : '待抉择' };
   return { cur: questStepDone(p, st) ? 1 : 0, max: 1, txt: questStepDone(p, st) ? '已完成' : '进行中' };
 }
 function questToastMsg(title, sub, color){
@@ -83,7 +102,8 @@ function grantQuestReward(p, q, skipExp){
     const slots = ['weapon','head','armor','shoes','necklace','ring','bracer'];
     for(let i = 0; i < r.equip; i++){
       const slot = slots[Math.floor(Math.random() * slots.length)];
-      const eq = generateEquipment(slot, Math.max(0, (G && G.levelIdx) || 0), 1);
+      let eq = generateEquipment(slot, Math.max(0, (G && G.levelIdx) || 0), 1);
+      if(typeof enforceEpicLimit === 'function') eq = enforceEpicLimit(eq, Math.max(0, (G && G.levelIdx) || 0));
       addToInventory(eq);
     }
   }
@@ -94,14 +114,19 @@ function updateQuests(dt){
   const p = G.player;
   const q = questOf(p);
   if(!q) return;
+  q.statBase = q.statBase || {};
   if(q.killsBase === undefined){
     const c0 = MAIN_QUESTS[q.idx], s0 = c0 && c0.steps[q.step];
     q.killsBase = (s0 && s0.type === 'kills') ? (p.questKills || 0) : 0;
+    const k0 = questStatKey(s0);
+    if(k0) q.statBase[k0] = questStatValue(p, k0);
   }
   const setKillBase = () => {
     const c = MAIN_QUESTS[q.idx];
     const s = c && c.steps[q.step];
     if(s && s.type === 'kills') q.killsBase = p.questKills || 0;
+    const k = questStatKey(s);
+    if(k) q.statBase[k] = questStatValue(p, k);
   };
   /* 防御：奖励发放异常也不能卡死任务链（先推进，奖励 try/catch） */
   let guard = 0;

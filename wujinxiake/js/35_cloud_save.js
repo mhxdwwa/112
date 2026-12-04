@@ -21,7 +21,7 @@ const PERSIST = [
   'potions', 'potionCd',
   'hp', 'mp', 'pills',
   /* ★ 任务进度也要存：不然每次读档都退回「序章·余烬」，第一个任务永远做不完 */
-  'quest', 'prologueSeen', 'questKills'
+  'quest', 'prologueSeen', 'questKills', 'questStats'
 ];
 
 let uid = '', uname = '';
@@ -292,6 +292,8 @@ function loadLocal(){
 /* ---------- 云端 ---------- */
 async function pullCloud(){
   if(!logged() || !sb()) return null;
+  /* ★ v78：登录成功后刷新史诗/传说全服限量计数 */
+  if(typeof initEpicLimits === 'function') initEpicLimits();
   try{
     const res = await sb().from(TABLE).select('data,updated_at').eq('user_id', uid).maybeSingle();
     if(res.error){

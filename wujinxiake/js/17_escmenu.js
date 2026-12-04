@@ -512,16 +512,34 @@ function drawEquipWiki(){
 }
 
 /* ---- 剧情对话 ---- */
-function showDialogue(lines, onEnd){
-  DIALOGUE = { lines: lines.slice(), idx:0, t:0, chars:0, onEnd: onEnd || null };
+/* ★ v78 剧情抉择：choices = [{text, value, reply}]，读完对白后出现可点选项 */
+let dialogueChoiceRegions = [];
+function showDialogue(lines, onEnd, choices){
+  DIALOGUE = { lines: lines.slice(), idx:0, t:0, chars:0, onEnd: onEnd || null,
+               choices: (choices && choices.length) ? choices : null, picking:false };
+}
+function chooseDialogue(i){
+  if(!DIALOGUE || !DIALOGUE.choices || !DIALOGUE.picking) return;
+  const c = DIALOGUE.choices[i];
+  if(!c) return;
+  if(c.reply) DIALOGUE.lines.push(c.reply);
+  const cb = DIALOGUE.onEnd;
+  const val = c.value;
+  DIALOGUE = null;
+  if(typeof cb === 'function') cb(val);
 }
 function advanceDialogue(){
   if(!DIALOGUE) return;
+  if(DIALOGUE.picking) return;   /* 抉择阶段：只能点/按数字选择 */
   const line = DIALOGUE.lines[DIALOGUE.idx] || '';
   if(DIALOGUE.chars < line.length){ DIALOGUE.chars = line.length; return; }
   DIALOGUE.idx++;
   DIALOGUE.chars = 0;
   if(DIALOGUE.idx >= DIALOGUE.lines.length){
+    if(DIALOGUE.choices && DIALOGUE.choices.length){
+      DIALOGUE.picking = true;
+      return;
+    }
     const cb = DIALOGUE.onEnd;
     DIALOGUE = null;
     if(cb) cb();
@@ -548,6 +566,7 @@ function updateDialogue(dt){
 }
 function drawDialogue(){
   if(!DIALOGUE) return;
+  dialogueChoiceRegions = [];
   const x = 80, w = VW - 160, h = 210, y = VH - h - 42;
   ctx.save();
   /* 压暗 */
@@ -579,7 +598,23 @@ function drawDialogue(){
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(255,220,150,' + (0.55 + 0.45 * Math.sin(performance.now() * 0.006)) + ')';
   ctx.font = '13px "Microsoft YaHei"';
-  ctx.fillText('空格 / 点击 继续   (' + (DIALOGUE.idx + 1) + '/' + DIALOGUE.lines.length + ')', x + w - 28, y + h - 18);
+  ctx.fillText(DIALOGUE.picking ? '按 1 / 2 或点击选项做出抉择'
+    : '空格 / 点击 继续   (' + (DIALOGUE.idx + 1) + '/' + DIALOGUE.lines.length + ')', x + w - 28, y + h - 18);
+  /* ★ 抉择按钮：在对话框下方横排，颜色区分两种取向 */
+  if(DIALOGUE.picking && DIALOGUE.choices){
+    const n = DIALOGUE.choices.length, bw = Math.min(360, (w - 80) / n - 16), bh = 46;
+    const gap = 16, totalW = n * bw + (n - 1) * gap;
+    for(let i = 0; i < n; i++){
+      const bx = x + (w - totalW) / 2 + i * (bw + gap), by = y + h - 68;
+      const c = DIALOGUE.choices[i];
+      ctx.fillStyle = i === 0 ? 'rgba(94,224,138,0.92)' : 'rgba(232,170,94,0.92)';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
+      ctx.textAlign = 'center'; ctx.fillStyle = '#10201a';
+      ctx.font = 'bold 15px "Microsoft YaHei"';
+      ctx.fillText((i + 1) + ' · ' + c.text, bx + bw / 2, by + 29);
+      dialogueChoiceRegions.push({ x:bx, y:by, w:bw, h:bh, idx:i });
+    }
+  }
   ctx.restore();
 }
 function wrapText(text, x, y, maxW, lh){
@@ -943,6 +978,19 @@ function drawQuestMenu(){
   const btnH = 38;
   const btnW = 140;
   
+  /* ★ v78 剧情抉择按钮：当前步骤是 choice 时，打开抉择对话 */
+  if(isCur && cq){
+    const cst = cq.steps[q.step];
+    if(cst && cst.type === 'choice' && !q.readyTurnIn){
+      const cw = 150, cx = rx + rw - cw - 160;
+      ctx.fillStyle = 'rgba(201,162,255,0.9)';
+      ctx.beginPath(); ctx.roundRect(cx, btnY, cw, btnH, 8); ctx.fill();
+      ctx.fillStyle = '#201330'; ctx.font = 'bold 15px "Microsoft YaHei"';
+      ctx.fillText('作出抉择', cx + cw / 2, btnY + 25);
+      questClickRegions.push({ id:'choice', step:cst, x:cx, y:btnY, w:cw, h:btnH });
+    }
+  }
+
   /* 交付任务按钮（当 readyTurnIn 时显示） */
   if(isCur && q.readyTurnIn && cq){
     const turnInX = rx + rw - btnW - 10;

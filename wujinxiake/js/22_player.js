@@ -557,6 +557,13 @@ function updatePlayer(p, dt){
 function handleInput(){
   /* ★ 剧情对话优先：对话进行中，确认键/空格只用于翻页，不触发战斗操作 */
   if(DIALOGUE){
+    if(DIALOGUE.picking && typeof chooseDialogue === 'function'){
+      if(pressed['Digit1']) chooseDialogue(0);
+      else if(pressed['Digit2']) chooseDialogue(1);
+      else if(pressed['Digit3']) chooseDialogue(2);
+      for(const k in pressed) delete pressed[k];
+      return;
+    }
     if(pressed['Space'] || pressed['KeyJ'] || pressed['Enter'] || pressed['Escape'] || pressed['KeyK']){
       advanceDialogue();
       for(const k in pressed) delete pressed[k];
@@ -697,6 +704,12 @@ function startWave(){
   G.currentHpMul = hpMul; G.currentAtkMul = atkMul; G.currentSpdMul = spdMul;
   G.currentLvlCfg = lvl;                 /* ★ 供 spawnWaveEnemies 读取每波增量 */
   G.roomTotal = bossWaveIdx + 1;
+  /* ★ v78 房间元数据：类型 / 限时 / 精英与隐藏标记 */
+  const room = (lvl.rooms && lvl.rooms[waveIdx]) || null;
+  G.currentRoom = room;
+  G.roomElapsed = 0;
+  G.roomDeadline = (room && room.timeLimit) ? (G.t || 0) + room.timeLimit : 0;
+  G.roomBonusClaimed = false;
   preloadLevelMonsters(lvl);   /* ★ 本关所有怪兽贴图预载 */
   G.waveState = 'intro'; G.waveTimer = 1.8;
   G.roomIdx = waveIdx;
@@ -709,12 +722,30 @@ function startWave(){
     if(G.camera) G.camera.x = 0;
   }
   if(waveIdx < bossWaveIdx){
-    /* 小怪房：波次超出模板长度时循环取用，靠 extraPerWave 继续加码 */
-    const srcIdx = waveIdx % lvl.waves.length;
-    G.currentWave = lvl.waves[srcIdx] || lvl.waves[0];
+    /* ★ v78：按房间计划取怪，而不是整关模板循环 */
+    const src = (room && room.enemies && room.enemies.length) ? room.enemies : (lvl.waves[waveIdx % lvl.waves.length] || lvl.waves[0]);
+    G.currentWave = src && src.length ? src : ['bandit'];
     G.currentIsBoss = false;
-    G.bannerText = `第 ${waveIdx+1}/${bossWaveIdx} 房间 · 清空后前往右侧传送门`;
-    G.bannerTimer = 2.2;
+    const rk = (room && room.kind) || 'normal';
+    if(rk === 'midboss') G.currentBossName = lvl.bossName;
+    const rkDef = (typeof ROOM_KINDS !== 'undefined' && ROOM_KINDS[rk]) || { icon:'·', name:'巡守' };
+    G.bannerText = `第 ${waveIdx+1}/${bossWaveIdx} 房间 · ${rkDef.icon} ${rkDef.name}间` +
+      (rk === 'timed' ? ` · ${room.timeLimit}秒内清场有奖` : '') + ' · 清空后前往右侧传送门';
+    G.bannerTimer = 2.6;
+    /* ★ 探索类任务：密室 / 宝库首次进入计数（同一关同一房间只记一次） */
+    if(rk === 'hidden' || rk === 'treasure'){
+      const pl = G.player;
+      if(pl){
+        pl.questStats = pl.questStats || {};
+        pl.questStats.roomsEntered = pl.questStats.roomsEntered || {};
+        pl.questStats.seenRooms = pl.questStats.seenRooms || [];
+        const token = lvlIdx + ':' + waveIdx;
+        if(pl.questStats.seenRooms.indexOf(token) < 0){
+          pl.questStats.seenRooms.push(token);
+          pl.questStats.roomsEntered[rk] = (pl.questStats.roomsEntered[rk] || 0) + 1;
+        }
+      }
+    }
   } else {
     /* Boss波 */
     G.currentWave = [lvl.boss];

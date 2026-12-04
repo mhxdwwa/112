@@ -37,7 +37,7 @@ const MAIN_QUESTS = [
 
   { id:'q2', chapter:'第一章', title:'剿匪令',
     brief:'外围清了，寨子里的山贼还在。去匪寨找寨主算账。',
-    steps:[ { type:'kills', count:15, text:'击败 15 名山贼（找传送使·青鸾进「乱石岗」）' } ],
+    steps:[ { type:'bounty', enemy:'bandit', count:15, text:'委托：击败 15 名山贼（可按 Tab 查看委托目标）' } ],
     reward:{ gold:300, exp:1500 },
     outro:'山贼的血溅在灯罩上，灯芯却更亮了一分。',
     tip:'多刷几趟乱石岗攒击杀数。' },
@@ -51,10 +51,27 @@ const MAIN_QUESTS = [
 
   { id:'q3b', chapter:'第一章', title:'斩草除根',
     brief:'寨主死了，小喽啰却还想给自家大王报仇。',
-    steps:[ { type:'kills', count:40, text:'再击败 40 名敌人' } ],
+    steps:[
+      { type:'bounty', enemy:'brute', count:8, text:'委托：击败 8 名山贼头目（精英房更容易遇到）' },
+      { type:'collect', mat:'enhance_stone_low', count:4, text:'收集 4 块下级强化石交给铁匠' }
+    ],
     reward:{ gold:500, exp:3000 },
     outro:'乱石岗安静了。守门人说：北边的狼谷，该去看看了。',
-    tip:'多刷几趟「乱石岗·匪寨」，等级练到 7 级。' },
+    tip:'强化石可从怪物掉落或商店购买。' },
+
+  { id:'q3c', chapter:'第一章', title:'灯下的抉择',
+    brief:'寨主留下的灯牌上刻着两个名字。阿箬问你：该把另一个名字记进灯里吗？',
+    steps:[ { type:'choice', choiceId:'bandit_name',
+      lines:['（阿箬把灯牌递过来，上面第二个名字被刀划花了。）',
+             '「他也是山贼。可他临死前，把孩子推下了墙。」',
+             '「灯要记住人。你说，这名字该不该记？」'],
+      options:[{ text:'记下他的名字', value:'remember', reply:'阿箬点头：「灯不挑人，灯只记得人。」' },
+               { text:'只记该记的', value:'forget', reply:'阿箬沉默片刻：「也好，灯芯装不下太多恨。」' }],
+      after:'灯芯微微一亮，像是在回应你的选择。',
+      text:'在任务面板点击「作出抉择」，回答阿箬的问题' } ],
+    reward:{ gold:350, sp:1, exp:2000 },
+    outro:'「你记住的东西，不会白记。」阿箬把灯牌收进了袖子里。',
+    tip:'剧情抉择会写进存档，不同选择会改变后续对白。' },
 
   /* ── 第二章 · 野狼谷（Lv.7~13）── */
   { id:'q4', chapter:'第二章', title:'狼谷入口',
@@ -67,7 +84,7 @@ const MAIN_QUESTS = [
 
   { id:'q5', chapter:'第二章', title:'狼口拔牙',
     brief:'狼群没散，反而越聚越多。得一路杀到狼巢。',
-    steps:[ { type:'kills', count:60, text:'击败 60 名敌人（推荐刷「野狼谷」）' } ],
+    steps:[ { type:'timed', level:2, sec:120, text:'挑战：120 秒内通关「野狼谷·谷口」领主房' } ],
     reward:{ gold:700, exp:8000 },
     outro:'狼谷的雾散了些。灯说：油还差一口，等你再强一点。',
     tip:'反复通关「野狼谷」攒击杀。' },
@@ -89,14 +106,20 @@ const MAIN_QUESTS = [
 
   { id:'q7b', chapter:'第三章', title:'冥桥之战',
     brief:'冥桥之上，骷髅将军镇守。击败它，拿到灯牌。',
-    steps:[ { type:'clear', level:5, text:'通关「阴兵道·冥桥」' } ],
+    steps:[
+      { type:'clear', level:5, text:'通关「阴兵道·冥桥」' },
+      { type:'explore', kind:'hidden', count:1, text:'探索：进入并清空 1 间密室（金色小地图标记）' }
+    ],
     reward:{ gold:1200, sp:3, equip:1, exp:20000 },
     outro:'骷髅将军跪下时，铠甲里掉出一块灯牌。上面刻着你师父的名字。',
     tip:'你开始明白：九灯不是九处地方，是九个人的一生。' },
 
   { id:'q8', chapter:'第三章', title:'百鬼夜行',
     brief:'灯牌招鬼。一路上的阴兵，都得送回去。',
-    steps:[ { type:'kills', count:100, text:'击败 100 名敌人（推荐刷「阴兵道」）' } ],
+    steps:[
+      { type:'bounty', enemy:'ghost', count:40, text:'委托：驱逐 40 只游魂（阴兵道）' },
+      { type:'collect', mat:'enhance_stone_mid', count:3, text:'收集 3 块中级强化石' }
+    ],
     reward:{ gold:1200, exp:30000 },
     outro:'夜行结束，晨光爬上灯柱。灯说：还差一点火候。',
     tip:'多刷「阴兵道」，攒击杀、攒经验。' },
@@ -132,7 +155,7 @@ const MAIN_QUESTS = [
 
   { id:'q12', chapter:'第四章', title:'狐火百盏',
     brief:'假灯灭了一盏，还有一百盏在岭子里晃。全灭了，才算干净。',
-    steps:[ { type:'kills', count:150, text:'击败 150 名敌人（推荐刷「妖魔岭」）' } ],
+    steps:[ { type:'clearRoom', kind:'elite', count:5, text:'挑战：清空 5 间精英房（精英房首只怪会变大）' } ],
     reward:{ gold:2500, exp:60000 },
     outro:'最后一盏狐火熄了。岭子里第一次有了真正的夜。',
     tip:'刷「妖魔岭」攒击杀和经验。' },
@@ -170,7 +193,10 @@ const MAIN_QUESTS = [
 
   { id:'q16', chapter:'第五章', title:'兽潮',
     brief:'青龙让了路，兽群却没散。潮水一样的兽，得一波波退。',
-    steps:[ { type:'kills', count:250, text:'击败 250 名敌人（推荐刷「万兽谷」）' } ],
+    steps:[
+      { type:'bounty', enemy:'tiger', count:30, text:'委托：击败 30 只猛虎（万兽谷）' },
+      { type:'explore', kind:'treasure', count:1, text:'探索：清空 1 间宝库房' }
+    ],
     reward:{ gold:5000, exp:100000 },
     outro:'兽潮退去，谷底的灯柱上抓痕累累，却还亮着。',
     tip:'刷「万兽谷」攒击杀和经验。' },
@@ -199,7 +225,10 @@ const MAIN_QUESTS = [
 
   { id:'q19', chapter:'第六章', title:'长夜',
     brief:'魔将偷的灯油流回了阴间，招来更多不该来的东西。',
-    steps:[ { type:'kills', count:350, text:'击败 350 名敌人（推荐刷「幽冥殿」）' } ],
+    steps:[
+      { type:'timed', level:15, sec:90, text:'挑战：90 秒内通关「幽冥殿·密库」领主房' },
+      { type:'collect', mat:'enhance_stone_high', count:2, text:'收集 2 块高级强化石' }
+    ],
     reward:{ gold:8000, exp:160000 },
     outro:'长夜将尽。灯说：再撑一撑，天亮之前有一道雷。',
     tip:'刷「幽冥殿」攒击杀和经验。' },
@@ -236,7 +265,16 @@ const MAIN_QUESTS = [
 
   { id:'q22', chapter:'第七章', title:'雷火淬灯',
     brief:'雷火是天给的最后一份淬火。先强化装备，再登顶。',
-    steps:[ { type:'enhance', lv:10, text:'把任意装备强化到 +10' } ],
+    steps:[
+      { type:'enhance', lv:10, text:'把任意装备强化到 +10' },
+      { type:'choice', choiceId:'thunder_answer',
+        lines:['（雷神的声音从云里压下来：「你替守灯人续命，值得吗？」）',
+               '「第一代守灯人烧了自己，第九代也烧了自己。轮到你了。」'],
+        options:[{ text:'灯照人，不照我', value:'lamp', reply:'雷云静了一瞬：「……这句话，师傅说过。」' },
+                 { text:'我只要他们活着', value:'people', reply:'雷声笑了：「比灯更像人。」' }],
+        after:'雷神收了锤子，让开峰顶的路。',
+        text:'在任务面板作出抉择，回应雷神' }
+    ],
     reward:{ gold:12000, exp:250000 },
     outro:'淬火完成。你的影子在雷光里站得笔直。',
     tip:'找铁匠把装备强化到 +10，高级强化石在高阶副本出。' },
@@ -276,7 +314,16 @@ let questToast = null;
 
 function questOf(p){
   if(!p) return null;
-  if(!p.quest) p.quest = { idx:0, step:0, done:[] };
+  if(!p.quest) p.quest = { idx:0, step:0, done:[], v:QUEST_V };
+  /* ★ v78 任务数据改版：保留已完成任务与章节进度，只把「进行中任务」的步骤重置，
+     避免旧存档 step 指向新步骤导致任务链卡死。 */
+  if(p.quest.v !== QUEST_V){
+    p.quest.v = QUEST_V;
+    p.quest.step = 0;
+    p.quest.readyTurnIn = false;
+    p.quest.killsBase = undefined;
+    p.quest.statBase = {};
+  }
   return p.quest;
 }
 function currentQuest(p){
@@ -289,6 +336,39 @@ function maxEnhanceLv(p){
   if(!p || !p.equipment) return 0;
   for(const k in p.equipment){ const eq = p.equipment[k]; if(eq) mx = Math.max(mx, eq.enhance || 0); }
   return mx;
+}
+
+/* ============================================================
+   ★ v78 任务统计：新增「委托 / 限时 / 探索 / 抉择」四类目标所需的累计值。
+   所有计数都从「接取该步之后」开始算（与 killsBase 同样规则），
+   避免老存档里已有的击杀数直接把新任务刷完。
+   ============================================================ */
+const QUEST_V = 2;
+function questStatKey(st){
+  if(!st) return '';
+  switch(st.type){
+    case 'kills':     return 'all';
+    case 'bounty':    return 'e:' + st.enemy;
+    case 'explore':   return 'r:' + st.kind;
+    case 'clearRoom': return 'c:' + st.kind;
+    case 'choice':    return 'ch:' + (st.choiceId || 'default');
+    case 'timed':     return 't:' + st.level;
+    default:          return '';
+  }
+}
+function questStatValue(p, key){
+  const s = (p && p.questStats) || {};
+  if(key === 'all') return p && p.questKills || 0;
+  if(key.indexOf('e:') === 0) return ((s.kills || {})[key.slice(2)]) || 0;
+  if(key.indexOf('r:') === 0) return ((s.roomsEntered || {})[key.slice(2)]) || 0;
+  if(key.indexOf('c:') === 0) return ((s.roomClears || {})[key.slice(2)]) || 0;
+  if(key.indexOf('ch:') === 0) return ((s.choice || {})[key.slice(3)]) !== undefined ? 1 : 0;
+  if(key.indexOf('t:') === 0){
+    const lv = parseInt(key.slice(2), 10);
+    const best = (s.bestClear || {})[lv];
+    return (best && best > 0) ? 1 : 0;
+  }
+  return 0;
 }
 function questStepDone(p, st){
   if(!st) return false;
@@ -306,6 +386,16 @@ function questStepDone(p, st){
     }
     case 'enhance': return maxEnhanceLv(p) >= st.lv;
     case 'collect': return (((p.materials || {})[st.mat]) || 0) >= st.count;
+    case 'bounty':    return questStatValue(p, 'e:' + st.enemy) - ((p.quest && p.quest.statBase && p.quest.statBase['e:' + st.enemy]) || 0) >= st.count;
+    case 'explore':   return questStatValue(p, 'r:' + st.kind) - ((p.quest && p.quest.statBase && p.quest.statBase['r:' + st.kind]) || 0) >= (st.count || 1);
+    case 'clearRoom': return questStatValue(p, 'c:' + st.kind) - ((p.quest && p.quest.statBase && p.quest.statBase['c:' + st.kind]) || 0) >= (st.count || 1);
+    case 'choice':    return questStatValue(p, 'ch:' + (st.choiceId || 'default')) >= 1;
+    case 'timed': {
+      const lv = st.level | 0;
+      const best = (((p.questStats || {}).bestClear || {})[lv]) || 0;
+      const cleared = (p.clearedLevels || []).indexOf(lv) >= 0;
+      return cleared && best > 0 && best <= st.sec;
+    }
     default: return false;
   }
 }
@@ -368,6 +458,7 @@ function skipAllEligibleQuests(p){
     q.step = 0;
     q.readyTurnIn = false;
     q.killsBase = undefined;
+    q.statBase = {};
   }
   return skipped;
 }

@@ -28,8 +28,12 @@ let equipHoverRegions = [];
 function handleCanvasClick(cx, cy){
   initAudio();
   const pos = screenToCanvas(cx, cy);
-  /* ★ 剧情对话：点击任意位置继续 */
-  if(DIALOGUE){ advanceDialogue(); return; }
+  /* ★ 剧情对话：抉择阶段点选项，其余点击任意位置继续 */
+  if(DIALOGUE){
+    const _ch = hitTestRegion(pos.x, pos.y, (typeof dialogueChoiceRegions !== 'undefined' ? dialogueChoiceRegions : []) || []);
+    if(_ch && typeof chooseDialogue === 'function'){ chooseDialogue(_ch.idx); return; }
+    advanceDialogue(); return;
+  }
   
   /* 战斗中点击背包按钮 / 药水按钮 */
   if(gameState === 'playing'){
@@ -517,6 +521,19 @@ function handleCanvasClick(cx, cy){
     const r = hitTestRegion(pos.x, pos.y, questClickRegions);
     if(r && r.id === 'back') gameState = questReturnState || 'town';
     else if(r && r.id === 'view'){ questViewIdx = r.idx; }
+    else if(r && r.id === 'choice'){
+      /* ★ v78 剧情抉择：选项写进 questStats.choice，任务判定据此推进 */
+      const st = r.step || {};
+      const pq = G && G.player;
+      showDialogue(st.lines || ['（灯芯晃了一下，像是在等你开口。）'], function(value){
+        if(pq){
+          pq.questStats = pq.questStats || {};
+          pq.questStats.choice = pq.questStats.choice || {};
+          pq.questStats.choice[st.choiceId || 'default'] = value;
+        }
+        questToastMsg('抉择已定', st.after || '你的答案被灯芯记住了。', '#c9a2ff');
+      }, st.options || []);
+    }
     else if(r && r.id === 'skip'){
       /* ★ DNF式跳过任务：直接完成当前及之前的所有可跳过任务 */
       const pq = G && G.player;
@@ -563,7 +580,7 @@ function handleCanvasClick(cx, cy){
         ], function(){
           qq.done.push(cq2.id);
           try { grantQuestReward(pq, cq2); } catch(e){}
-          qq.idx++; qq.step = 0; qq.readyTurnIn = false; qq.killsBase = undefined;
+          qq.idx++; qq.step = 0; qq.readyTurnIn = false; qq.killsBase = undefined; qq.statBase = {};
           const nq = MAIN_QUESTS[qq.idx];
           questToastMsg('任务完成 · ' + cq2.chapter + '「' + cq2.title + '」',
             '奖励已发放：' + (parts.join(' · ') || '无'), '#ffd166');

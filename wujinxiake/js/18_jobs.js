@@ -862,6 +862,10 @@ function killEnemy(e){
   G.combo += 1; G.comboTimer = 2.0 * (p.comboExtMul || 1); G.totalKills++;
   /* ★ 主线任务：击杀计数 */
   p.questKills = (p.questKills || 0) + 1;
+  /* ★ v78 委托任务：按怪物类型单独累计（bounty） */
+  p.questStats = p.questStats || {};
+  p.questStats.kills = p.questStats.kills || {};
+  if(e.typeKey) p.questStats.kills[e.typeKey] = (p.questStats.kills[e.typeKey] || 0) + 1;
   /* ★ Roguelike: 经验加成 */
   const expGain = Math.round(e.def.exp * 1.8 * (p.expMul || 1));
   p.exp += expGain; p.mp = Math.min(p.maxMp, p.mp+10);

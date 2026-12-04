@@ -40,7 +40,12 @@ function spawnWaveEnemies(){
      ★ 上限 18→12：之前后期一波能到 18 只，全挤在玩家右侧一小片区域里太密集 */
   const _cfg = G.currentLvlCfg || getLevelConfig(G.levelIdx || 0);
   const _extra = isBossWave ? 0 : ((_cfg.extraPerWave || 0) + (G.waveIdx || 0));
-  const _total = Math.min(12, wave.length + _extra);
+  /* ★ v78 房间类型修正：宝库房少怪好打、精英/密室房第一只升格精英 */
+  const _room = G.currentRoom || null;
+  const _roomKind = (isBossWave ? 'boss' : (_room && _room.kind) || 'normal');
+  const _eliteRoom = (!isBossWave && (_roomKind === 'elite' || _roomKind === 'hidden' || _roomKind === 'midboss'));
+  let _total = Math.min(12, wave.length + _extra);
+  if(!isBossWave && _roomKind === 'treasure') _total = Math.max(3, _total - 2);
 
   for(let i=0;i<_total;i++){
     const typeKey = wave[i % wave.length];
@@ -74,6 +79,18 @@ function spawnWaveEnemies(){
     const eLv = (G.levelIdx || 0) + 1;
     const eDef = isBossWave ? Math.round(80 * Math.pow(1.05, eLv)) : Math.round(50 * Math.pow(1.05, eLv));
     const en = { isEnemy:true, alive:true, typeKey, def, x:ex, y:clamp(ey, GY_TOP+50, GY_BOTTOM-30), h:0, vy:0, kx:0, hp, maxHp:hp, mp:baseDef.maxMp, maxMp:baseDef.maxMp, atk, level:eLv, defense:eDef, facing:-1, radius:26*scale, scale, spdMul:spdMul, state:'idle', walkPhase:rand(0,TAU), atkCd:rand(0.8,1.6), skillCd:rand(2,4), hurtT:0, hitFlash:0, launchT:0, deathT:0, action:null };
+    /* ★ v78：精英房 / 密室房把首只怪升格为精英，血攻显著拉开 */
+    if(_eliteRoom && i === 0){
+      const _mb = _roomKind === 'midboss';
+      en.elite = true;
+      en.hp = Math.round(en.hp * (_mb ? 3.2 : 1.9)); en.maxHp = en.hp;
+      en.atk = Math.round(en.atk * (_mb ? 2.0 : 1.5));
+      en.def = Object.assign({}, en.def, { elite:true, name:_mb ? (G.currentBossName || en.def.name) + '·副将' : en.def.name });
+      en.scale = Math.min(_mb ? 2.6 : 2.4, (en.scale || 1) * (_mb ? 1.5 : 1.3));
+      en.radius = 26 * en.scale;
+    }
+    if(_roomKind === 'hidden') en.hiddenRoom = true;
+    if(_roomKind === 'treasure') en.treasureGuard = true;
     /* ★ 组队刷图：给每只怪一个全队通用的编号（房间号:出场序号），
        队友广播「我打第几只、打了多少」时靠它对上号 */
     en.ekey = (G.waveIdx || 0) + ':' + i;

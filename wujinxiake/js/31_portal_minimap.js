@@ -397,6 +397,8 @@ function drawRoomMinimap(){
   if(!G || G.isPvp || gameState !== 'playing') return;
   const total = G.roomTotal || ROOM_TOTAL;
   const cur = G.roomIdx || 0;
+  /* ★ v78：小地图按房间类型着色（精英/限时/宝库/密室一眼可辨） */
+  const _rooms = (G.currentLvlCfg && G.currentLvlCfg.rooms) || null;
   const nodeW = 46, nodeH = 30, gap = 16;
   const totalW = total * nodeW + (total - 1) * gap;
   const x0 = 26, y0 = 28;
@@ -426,8 +428,11 @@ function drawRoomMinimap(){
     }
 
     /* 房间格 */
+    const rk = (_rooms && _rooms[i] && _rooms[i].kind) || (isBoss ? 'boss' : 'normal');
+    const rkDef = (typeof ROOM_KINDS !== 'undefined' && ROOM_KINDS[rk]) || null;
     let fill = 'rgba(40,46,62,0.9)', border = 'rgba(120,130,150,0.6)';
     if(isBoss){ fill = 'rgba(70,20,24,0.9)'; border = 'rgba(230,90,80,0.85)'; }
+    else if(rkDef && rk !== 'normal'){ border = hexA(rkDef.color, 0.85); }
     if(done){ fill = 'rgba(24,58,40,0.92)'; border = 'rgba(90,220,150,0.9)'; }
     if(nowRoom){
       const pulse = 0.6 + Math.sin((G.t || 0) * 4) * 0.4;
@@ -450,6 +455,9 @@ function drawRoomMinimap(){
     } else if(isBoss){
       ctx.fillStyle = nowRoom ? '#ffb0a0' : '#e2605a';
       ctx.fillText('☠', nx + nodeW/2, ny + nodeH/2 + 1);
+    } else if(rkDef && rk !== 'normal'){
+      ctx.fillStyle = nowRoom ? '#ffffff' : rkDef.color;
+      ctx.fillText(rkDef.icon, nx + nodeW/2, ny + nodeH/2 + 1);
     } else {
       ctx.fillStyle = nowRoom ? '#ffd166' : '#7b8798';
       ctx.fillText(String(i + 1), nx + nodeW/2, ny + nodeH/2 + 1);
@@ -748,7 +756,16 @@ function drawUI(){
     if(lvl){
       ctx.fillText(lvl.name, VW-30, 36);
       ctx.font = '14px "Microsoft YaHei"'; ctx.fillStyle = '#aaa';
-      const waveLabel = waveIdx < 3 ? `第 ${waveIdx+1}/3 波` : 'BOSS战';
+      const totalRooms = lvl.roomCount || lvl.waveCount || (lvl.bossWaveIdx + 1) || 4;
+      const rm = (lvl.rooms && lvl.rooms[waveIdx]) || null;
+      const rk = rm && ROOM_KINDS[rm.kind] ? ROOM_KINDS[rm.kind] : null;
+      let waveLabel = waveIdx >= totalRooms - 1
+        ? `领主战 · ${lvl.bossName || ''}`
+        : `第 ${waveIdx+1}/${totalRooms} 房 · ${rk ? rk.icon + ' ' + rk.name : '巡守'}`;
+      if(rm && rm.timeLimit && G.waveState === 'fight' && G.roomDeadline){
+        const left = Math.max(0, Math.ceil(G.roomDeadline - (G.t || 0)));
+        waveLabel += ` · 剩余 ${left}s`;
+      }
       ctx.fillText(waveLabel, VW-30, 56);
     } else {
       ctx.fillText('全部通关！', VW-30, 40);

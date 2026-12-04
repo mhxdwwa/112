@@ -29,6 +29,8 @@ function drawLevelSelect(){
   } else if(levelSelectFilter){
     const GNAMES = { 0:'传送使·青鸾 —— 初阶 1~22 级地图', 7:'传送使·朱明 —— 进阶 22~41 级地图', 13:'传送使·白泽 —— 高阶 41~60 级地图' };
     filterSub = GNAMES[levelSelectFilter.from] || '传送使 · 专区地图';
+  } else {
+    filterSub = '九灯世界 · ' + MAP_REGIONS.length + ' 大区 · ' + LEVEL_TEMPLATES.length + ' 张地图 · 每图 4~6 间房';
   }
   ctx.fillStyle = '#6f8b9e';
   ctx.font = '14px "Microsoft YaHei"';
@@ -172,9 +174,15 @@ function drawLevelSelect(){
     let bossLabel = lvl.bossName || '未知';
     if(bossLabel.length > 9) bossLabel = bossLabel.slice(0, 9) + '…';
     if(isAbyss) bossLabel = '🐍 ' + bossLabel;
-    ctx.fillText('Boss：' + bossLabel, bx + badgeW + 10, cy + 50);
+    ctx.fillText('Boss：' + bossLabel + ' · ' + (lvl.roomCount || 4) + '房', bx + badgeW + 10, cy + 50);
     ctx.fillStyle = isAbyss ? 'rgba(232,208,255,0.9)' : 'rgba(127,155,176,0.8)';
-    ctx.fillText('推荐 Lv.' + recLv + (isAbyss ? ' · Boss难度×10 · 史诗掉率大增' : ''), bx + badgeW + 10, cy + 66);
+    /* ★ v78：卡片上直接展示房间构成，玩家进图前就知道这关有什么玩法 */
+    const roomIcos = (lvl.rooms || []).map(function(rm){
+      const d = ROOM_KINDS[rm.kind];
+      return d ? d.icon : '·';
+    }).join('');
+    const regionName = (lvl.region && lvl.region.name) || '';
+    ctx.fillText('Lv.' + recLv + ' · ' + regionName + ' · ' + roomIcos, bx + badgeW + 10, cy + 66);
 
     /* 右侧状态：未解锁显示锁，已通关显示勾，未通关不显示（减少噪音） */
     ctx.textAlign = 'right';

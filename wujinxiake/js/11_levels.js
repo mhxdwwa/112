@@ -332,17 +332,93 @@ const LEVEL_TEMPLATES = [
     enemyHpMul:4.8, enemyAtkMul:1.7, enemySpdMul:1.4 }
 ];
 
+/* ============================================================
+   ★★ v78 世界地图重构：章节 → 关卡 → 房间 三层结构
+   —— 关卡索引保持不变（老存档 clearedLevels / 任务 level 引用不失效），
+      只在其上叠加「大区」与「房间计划」两层元数据。
+   ============================================================ */
+const MAP_REGIONS = [
+  { id:'luanshi',  chapter:'第一章', name:'乱石岗',   from:0,  to:1,  color:'#c9a227', desc:'匪寨哨卡，拾灯人第一课' },
+  { id:'wolfvale', chapter:'第二章', name:'野狼谷',   from:2,  to:3,  color:'#a8d08d', desc:'狼群与巨熊的领地' },
+  { id:'ghostway', chapter:'第三章', name:'阴兵道',   from:4,  to:6,  color:'#7fc8ff', desc:'冥桥幽室，不死不认灯' },
+  { id:'demonhill',chapter:'第四章', name:'妖魔岭',   from:7,  to:9,  color:'#c9a2ff', desc:'狐火与毒沼，幻术丛生' },
+  { id:'beastvale',chapter:'第五章', name:'万兽谷',   from:10, to:12, color:'#ffb36b', desc:'魔兽、青龙与火麒麟' },
+  { id:'darkhall', chapter:'第六章', name:'幽冥殿',   from:13, to:15, color:'#8b9dff', desc:'阴兵精锐，法压全场' },
+  { id:'thunder',  chapter:'第七章', name:'天雷峰',   from:16, to:17, color:'#ffe066', desc:'神兽降世，天威难测' },
+  { id:'lordhall', chapter:'第八章', name:'魔尊殿',   from:18, to:19, color:'#ff6a7a', desc:'灯影尽头，最后一战' },
+  { id:'outside',  chapter:'终章',   name:'灯外之地', from:20, to:23, color:'#7de6ff', desc:'九灯之外，不认灯的东西' },
+  { id:'abyss',    chapter:'秘境',   name:'秘境八境', from:24, to:31, color:'#b06bff', desc:'子夜鬼门后的八道试炼' }
+];
+function regionOfLevel(levelIdx){
+  const i = Math.max(0, levelIdx | 0);
+  for(let k = 0; k < MAP_REGIONS.length; k++){
+    const r = MAP_REGIONS[k];
+    if(i >= r.from && i <= r.to) return r;
+  }
+  return MAP_REGIONS[MAP_REGIONS.length - 1];
+}
+
+/* 房间类型：每种房间有独立目标与奖励节奏，避免「一路清怪到 BOSS」的单调 */
+const ROOM_KINDS = {
+  normal:   { name:'巡守',   color:'#93a9bd', icon:'·', desc:'清剿守卫，推进下一间' },
+  elite:    { name:'精英',   color:'#ff8a5a', icon:'★', desc:'精英坐镇，血量攻击大幅提升' },
+  timed:    { name:'限时',   color:'#ffd166', icon:'⏱', desc:'限时清场，达标额外赏金' },
+  treasure: { name:'宝库',   color:'#7fe0b0', icon:'◆', desc:'守财之敌，额外金币与材料' },
+  hidden:   { name:'密室',   color:'#c9a2ff', icon:'?', desc:'隐秘房间，稀有掉落加成' },
+  midboss:  { name:'副将',   color:'#ff9f6b', icon:'✦', desc:'守关副将，先行拦路' },
+  boss:     { name:'领主',   color:'#ff5a6e', icon:'☠', desc:'BOSS 驻地，通关判定' }
+};
+
+/* 房间计划：按关卡索引确定性生成，同一关每次进入房间构成一致（便于刷图与任务计数） */
+function buildRoomPlan(tpl, levelIdx, chapter, isAbyss){
+  const roomCount = isAbyss ? 4 : (levelIdx < 4 ? 4 : (levelIdx < 16 ? 5 : 6));
+  const rooms = [];
+  const pool = (tpl && tpl.waves && tpl.waves.length) ? tpl.waves : [['bandit']];
+  for(let k = 0; k < roomCount - 1; k++){
+    const r = wRnd(levelIdx * 131 + k * 17 + 7);
+    let kind = 'normal';
+    if(k === 0) kind = r < 0.22 ? 'elite' : 'normal';
+    else if(k === 1) kind = r < 0.34 ? 'elite' : (r < 0.68 ? 'timed' : 'hidden');
+    else if(k === 2 && roomCount >= 5) kind = r < 0.50 ? 'treasure' : (r < 0.72 ? 'hidden' : 'normal');
+    else if(k === 3 && roomCount >= 6) kind = r < 0.48 ? 'elite' : 'timed';
+    else kind = r < 0.16 ? 'elite' : 'normal';
+    if(isAbyss && k === 0) kind = 'elite';       /* 秘境进门就是硬仗 */
+    /* ★ 副将房：中段出现领主的先锋，让 BOSS 不在「永远是最后一间」之外毫无铺垫 */
+    if(!isAbyss && k >= 2 && roomCount >= 5 && r < 0.24) kind = 'midboss';
+    const src = (kind === 'midboss') ? [tpl.boss] : (pool[k % pool.length] || pool[0]);
+    rooms.push({
+      kind: kind,
+      name: ROOM_KINDS[kind].name + '间',
+      enemies: src.slice(),
+      mini: kind === 'midboss',
+      timeLimit: kind === 'timed' ? (48 + Math.min(60, levelIdx * 2)) : 0,
+      roomIdx: k
+    });
+  }
+  rooms.push({
+    kind:'boss', name:'领主殿', enemies:[tpl.boss],
+    timeLimit:0, roomIdx: roomCount - 1, boss:true
+  });
+  return rooms;
+}
+
 /* 无限关卡生成函数 */
 function getLevelConfig(levelIdx){
   const TPL_N = LEVEL_TEMPLATES.length;
   const template = LEVEL_TEMPLATES[levelIdx % TPL_N];
   /* ★ 秘境五境：数值已按 ×10 难度写死在模板里，这里直通并给掉落加成 */
   if(template && template.isAbyss){
+    const abRooms = buildRoomPlan(template, levelIdx, 0, true);
+    const abWaveCount = abRooms.length;
     return {
       name: template.name,
       desc: template.desc,
       theme: template.theme,
-      waves: template.waves,
+      region: regionOfLevel(levelIdx),
+      rooms: abRooms,
+      roomCount: abWaveCount,
+      roomPlan: abRooms,
+      waves: abRooms.map(function(r){ return r.enemies.slice(); }),
       boss: template.boss,
       bossName: template.bossName,
       bossHpMul: template.bossHpMul,
@@ -351,7 +427,8 @@ function getLevelConfig(levelIdx){
       enemyHpMul: template.enemyHpMul,
       enemyAtkMul: template.enemyAtkMul,
       enemySpdMul: template.enemySpdMul || 1.2,
-      waveCount: template.waves.length,
+      waveCount: abWaveCount,
+      bossWaveIdx: abWaveCount - 1,
       extraPerWave: 0,
       isAbyss: true,
       abyssDropBonus: 3   /* 秘境掉率加成：传说/史诗概率大增 */
@@ -375,17 +452,24 @@ function getLevelConfig(levelIdx){
     ? template.bossName
     : (ENEMY_TYPES[bossKey] ? ENEMY_TYPES[bossKey].name.replace(/^(怪物|魔兽|妖怪|神兽|阴兵|天神|鬼魂)·/, '') : template.bossName);
 
-  /* ★ 波数：3 小怪房 + 1 BOSS 房为基准，每轮回多一波，最多 7 波 */
-  const waveCount = Math.min(7, 4 + chapter);
+  /* ★ v78 房间计划：普通关 4~6 间，含巡守/精英/限时/宝库/密室/领主六类房间。
+     轮回不再单纯加波数，而是把已有房间类型重新排布 + 小幅加怪，避免「越轮回越无聊」。 */
+  const rooms = buildRoomPlan(template, levelIdx, chapter, false);
+  const waveCount = rooms.length;
 
-  /* ★ 每波额外怪数：随关卡与轮回递增 */
-  const extraPerWave = Math.min(8, Math.floor(levelIdx / 5) + chapter * 2);
+  /* ★ 每波额外怪数：随关卡与轮回递增（收紧上限，防止后期挤成一坨） */
+  const extraPerWave = Math.min(6, Math.floor(levelIdx / 6) + chapter);
 
   return {
     name: '第' + (levelIdx+1) + '关·' + prefix + template.name,
     desc: template.desc + (chapter > 0 ? '（第' + (chapter+1) + '轮回）' : ''),
     theme: template.theme,
-    waves: template.waves,
+    region: regionOfLevel(levelIdx),
+    rooms: rooms,
+    roomCount: waveCount,
+    roomPlan: rooms,
+    waves: rooms.map(function(r){ return r.enemies.slice(); }),
+    bossWaveIdx: waveCount - 1,
     boss: bossKey,
     bossName: bossLabel + (chapter > 0 ? ' +' + chapter : ''),
     bossHpMul: template.bossHpMul * (1 + chapter * 0.15),

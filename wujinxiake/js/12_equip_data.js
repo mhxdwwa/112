@@ -7,9 +7,9 @@ const EQUIP_TIERS = [
   { id:'common',   name:'普通', color:'#C7D2DE', glow:0,  ring:1.0, alpha:0.30, baseMul:1.0, extraStats:0, dropRate:0.60 },
   { id:'advanced', name:'高级', color:'#2E9BFF', glow:0,  ring:1.0, alpha:0.45, baseMul:1.3, extraStats:1, dropRate:0.25 },
   { id:'rare',     name:'稀有', color:'#8B5CF6', glow:6,  ring:1.5, alpha:0.62, baseMul:1.7, extraStats:2, dropRate:0.10 },
-  { id:'epic',     name:'神器', color:'#FF3D9A', glow:10, ring:1.5, alpha:0.72, baseMul:2.2, extraStats:3, dropRate:0.04 },
-  { id:'legend',   name:'传说', color:'#FF6A1A', glow:14, ring:2.0, alpha:0.88, baseMul:2.8, extraStats:4, dropRate:0.009 },
-  { id:'mythic',   name:'史诗', color:'#FFD24A', glow:18, ring:2.0, alpha:1.00, baseMul:3.5, extraStats:5, dropRate:0.001, shine:true }
+  { id:'epic',     name:'神器', color:'#FF3D9A', glow:10, ring:1.5, alpha:0.72, baseMul:2.2, extraStats:3, dropRate:0.008 },
+  { id:'legend',   name:'传说', color:'#FF6A1A', glow:14, ring:2.0, alpha:0.88, baseMul:2.8, extraStats:4, dropRate:0.0005 },
+  { id:'mythic',   name:'史诗', color:'#FFD24A', glow:18, ring:2.0, alpha:1.00, baseMul:3.5, extraStats:5, dropRate:0.00003, shine:true }
 ];
 
 /* ★ 装备品级（五档）：影响整体属性倍率 0.85 ~ 1.20
@@ -628,18 +628,21 @@ function generateEquipment(slot, levelIdx, diffBonus, minTier, minGrade){
   // diffBonus: 普通=0, 困难=1, 地狱=2
   const diff = diffBonus || 0;
   
-  /* ★ 品阶掉率（重调）：粉装不再是「每局都有」的廉价货
-     普通：[白蓝为主]　困难：紫装多一点　地狱：才可能见粉/橙
-     秘境（diff>=3）：粉/橙明显提升，史诗只在这里和地狱里出，且都极低 */
-  let rates = [0.62, 0.26, 0.10, 0.018, 0, 0];
+  /* ★★ v78 品阶掉率收敛（用户诉求：粉色以上不再泛滥，全部按几率）
+       普通：神器 0.8%，不出传说/史诗
+       困难：神器 2.8%，传说 0.2%
+       地狱：神器 4.5%，传说 0.5%，史诗 0.03%
+       秘境：神器 6.2%，传说 0.77%，史诗 0.08%
+       史诗另有「每件装备全服限量」二次闸门（见 13_drops.js EPIC_LIMITS）。 */
+  let rates = [0.70, 0.24, 0.052, 0.008, 0, 0];
   if(diff >= 1){
-    rates = [0.42, 0.30, 0.20, 0.050, 0.004, 0];
+    rates = [0.60, 0.27, 0.100, 0.028, 0.002, 0];
   }
   if(diff >= 2){
-    rates = [0.30, 0.28, 0.25, 0.100, 0.030, 0.002];
+    rates = [0.52, 0.29, 0.140, 0.045, 0.005, 0.0003];
   }
   if(diff >= 3){
-    rates = [0.28, 0.30, 0.30, 0.085, 0.040, 0.010];
+    rates = [0.46, 0.30, 0.170, 0.062, 0.0077, 0.0008];
   }
 
   // 普通难度不出史诗（mythic）/ 传说

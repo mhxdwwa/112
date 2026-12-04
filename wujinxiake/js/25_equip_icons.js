@@ -1234,11 +1234,14 @@ function drawStageClear(){
         const q = questOf(G.player);
         const step = cq.steps[q.step] || cq.steps[0];
         if(step){
-          if(step.type === 'kills' && !questStepDone(G.player, step)){
-            needContinue = true; // 击杀任务未完成
-          } else if(step.type === 'clear' && step.level === (stageClearData ? stageClearData.levelIdx : G.levelIdx)){
-            // 通关任务：刚通关的地图就是任务目标，但可能还需要刷击杀
+          const justCleared = (stageClearData ? stageClearData.levelIdx : G.levelIdx);
+          if(step.type === 'clear' && step.level === justCleared){
             needContinue = false;
+          } else if(step.type === 'story' || step.type === 'choice'){
+            needContinue = false;
+          } else if(!questStepDone(G.player, step)){
+            /* ★ v78：击杀 / 委托 / 探索 / 限时 / 收集 未完成时都提供「继续任务」 */
+            needContinue = true;
           }
         }
       }

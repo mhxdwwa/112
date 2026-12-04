@@ -1,9 +1,84 @@
 /* ===== 掉落系统 ===== */
+/* ★ v78 掉率收敛：粉色以上不再靠 BOSS 保底泛滥，全部按概率掉落。
+   - 小怪 3% 出装，精英 14%，BOSS 固定 1 件（秘境 2 件），且不再有紫/粉保底。
+   - 品阶概率统一由 generateEquipment 的 rates 控制，难度/秘境只做小幅加权。 */
 const DROP_TABLE = {
-  normal: { equipRate:0.05, propRate:0.10, materialRate:0.15, gold: 10 },
-  elite: { equipRate:0.25, propRate:0.50, materialRate:0.60, gold: 50 },
+  normal: { equipRate:0.03, propRate:0.10, materialRate:0.15, gold: 10 },
+  elite: { equipRate:0.14, propRate:0.50, materialRate:0.60, gold: 50 },
   boss: { equipRate:1.0, propRate:1.0, materialRate:1.0, gold: 200 }
 };
+
+/* ============================================================
+   ★★ v78 史诗 / 传说「每件装备全服限量」
+   —— 服务端表 wujinxiake_epic_limits（SQL 见 sql/wujinxiake_epic_limits.sql）
+      · mythic 史诗：每件全服 1 件
+      · legend 传说：每件全服 3 件
+   表或 RPC 不可用时自动降级为「本机限量」，不影响游戏流程。
+   ============================================================ */
+const EPIC_LIMIT_CAP = { mythic:1, legend:3 };
+const EPIC_LIMITS = { counts:{}, loaded:false, localKey:'wjx_epic_claims_v1' };
+function epicEqKey(eq){
+  return [eq && eq.tier, eq && eq.slot, eq && eq.name].join('|');
+}
+function epicCapOf(tier){ return EPIC_LIMIT_CAP[tier] || 0; }
+function epicLoadLocal(){
+  try{
+    const raw = localStorage.getItem(EPIC_LIMITS.localKey) || '{}';
+    const d = JSON.parse(raw);
+    if(d && typeof d === 'object') EPIC_LIMITS.counts = d;
+  }catch(e){ EPIC_LIMITS.counts = {}; }
+}
+function epicSaveLocal(key){
+  try{ localStorage.setItem(EPIC_LIMITS.localKey, JSON.stringify(EPIC_LIMITS.counts)); }catch(e){}
+}
+function initEpicLimits(){
+  epicLoadLocal();
+  try{
+    if(window.SB && window.AUTH && window.AUTH.loggedIn){
+      window.SB.from('wujinxiake_epic_limits').select('eq_key,cnt').then(function(res){
+        if(res && res.data){
+          for(let i = 0; i < res.data.length; i++){
+            const row = res.data[i];
+            if(row && row.eq_key) EPIC_LIMITS.counts[row.eq_key] = Math.max(EPIC_LIMITS.counts[row.eq_key] || 0, row.cnt || 0);
+          }
+        }
+        EPIC_LIMITS.loaded = true;
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+function epicClaim(key, cap){
+  EPIC_LIMITS.counts[key] = (EPIC_LIMITS.counts[key] || 0) + 1;
+  epicSaveLocal(key);
+  try{
+    if(window.SB && window.AUTH && window.AUTH.loggedIn && typeof window.SB.rpc === 'function'){
+      window.SB.rpc('wjx_claim_epic', { p_key:key, p_cap:cap }).then(function(res){
+        /* RPC 成功会把服务端最新计数回写，避免多端竞态 */
+        if(res && res.data && typeof res.data.cnt === 'number'){
+          EPIC_LIMITS.counts[key] = Math.max(EPIC_LIMITS.counts[key] || 0, res.data.cnt);
+          epicSaveLocal(key);
+        }
+      }).catch(function(){});
+    }
+  }catch(e){}
+}
+/* 对一件已生成的装备做限量闸门；超额则降级为「神器」而不是凭空消失 */
+function enforceEpicLimit(eq, ladderIdx){
+  if(!eq) return eq;
+  const cap = epicCapOf(eq.tier);
+  if(!cap) return eq;
+  const key = epicEqKey(eq);
+  if((EPIC_LIMITS.counts[key] || 0) < cap){
+    epicClaim(key, cap);
+    return eq;
+  }
+  const lv = (ladderIdx !== undefined && ladderIdx !== null) ? ladderIdx : Math.max(0, Math.min(6, eq.level || 0));
+  const down = generateEquipment(eq.slot, lv, 0, 3, 0);
+  down.level = eq.level;
+  down.grade = eq.grade; down.gradeMul = eq.gradeMul;
+  if(typeof rollEquipDnf === 'function') rollEquipDnf(down);
+  return down;
+}
 
 /* ============================================================
    ★ 药水（2026-10-23 改）：删掉「永久加属性的属性丹」，
@@ -184,27 +259,27 @@ function rollEnemyDrops(enemy, levelIdx){
   const goldAmt = Math.round(goldBase * diffMul * (isBoss ? (1 + abyssBonus * 0.4) : 1));
   drops.push({ type:'gold', amount: goldAmt });
 
-  /* ★ 装备：数量与品阶按「小怪 < 精英 < BOSS」拉开差距
-       - 小怪：低概率、且吃不到秘境品阶加成（免得小兵掉高质量装备）
-       - 精英：必掉 1~2 件
-       - BOSS：必掉 3~5 件，品阶额外 +2 档，并带保底（普通紫装 / 秘境粉装） */
+  /* ★ v78 装备掉落：取消 BOSS 3~5 件与紫/粉保底。
+       数量按怪种拉开（小怪 3% / 精英 14% / BOSS 1 件 / 秘境 BOSS 2 件），
+       品阶完全交给概率表；难度与秘境只给 1 档以内的加权。 */
   let eqCount = 0, tierBonus = diffBonus, minTier = 0, minGrade = 0;
   if(isBoss){
-    eqCount = 3 + (Math.random() < 0.5 ? 1 : 0) + (abyssBonus ? 1 : 0);
-    tierBonus = diffBonus + 2 + abyssBonus;
-    minTier  = abyssBonus ? 3 : 2;      /* 秘境 boss 粉色保底，普通 boss 紫色保底 */
-    minGrade = 3;                       /* 至少上级品级 */
+    eqCount = 1 + (abyssBonus ? 1 : 0);
+    tierBonus = diffBonus + (abyssBonus ? 1 : 0);
+    minTier  = 0;                       /* ★ 不再有紫色/粉色保底 */
+    minGrade = 2;                       /* 品级至少中级 */
   } else if(isElite){
-    eqCount = 1 + (Math.random() < 0.35 ? 1 : 0);
-    tierBonus = diffBonus + 1;
-    minGrade = 2;
+    eqCount = Math.random() < table.equipRate ? 1 : 0;
+    tierBonus = diffBonus;
+    minGrade = 1;
   } else {
     eqCount = Math.random() < Math.min(1.0, table.equipRate) ? 1 : 0;
-    tierBonus = diffBonus;              /* ★ 小怪不再享用秘境品阶加成 */
+    tierBonus = diffBonus;              /* ★ 小怪不吃秘境品阶加成 */
   }
   for(let i = 0; i < eqCount; i++){
     const slot = EQUIP_SLOTS[Math.floor(Math.random() * EQUIP_SLOTS.length)];
-    const _dropEq = generateEquipment(slot, dLv, tierBonus, minTier, minGrade);
+    let _dropEq = generateEquipment(slot, dLv, tierBonus, minTier, minGrade);
+    _dropEq = enforceEpicLimit(_dropEq, dLv);   /* ★ 全服限量闸门 */
     drops.push({ type:'equip', equip: _dropEq });
     announceDrop(_dropEq);              /* ★ 传说 / 史诗全屏公告 */
   }
@@ -215,7 +290,7 @@ function rollEnemyDrops(enemy, levelIdx){
       isBoss: isBoss, isElite: isElite, abyss: !!(lvlConfig && lvlConfig.isAbyss),
       rateMul: isBoss ? (3 + abyssBonus) : 1
     });
-    if(_mo){ drops.push({ type:'equip', equip: _mo }); announceDrop(_mo); }
+    if(_mo){ _mo = enforceEpicLimit(_mo, dLv); drops.push({ type:'equip', equip: _mo }); announceDrop(_mo); }
   }
 
   /* ★ 药水：BOSS 一次给足 */
@@ -245,4 +320,7 @@ function rollEnemyDrops(enemy, levelIdx){
 
   return drops;
 }
+
+/* 登录后拉取全服限量计数（未登录则保持本机限量） */
+initEpicLimits();
 
