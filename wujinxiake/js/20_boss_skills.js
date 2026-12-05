@@ -790,7 +790,7 @@ function boss_fox_blink(){
     if(!G||gameState!=='playing'||!e.alive)return;
     /* 瞬移到玩家侧后方 */
     e.x = clamp(p.x + (p.facing>0?-110:110), WORLD_L+80, WORLD_R-80);
-    e.y = p.y; e.facing = p.x>e.x?1:-1;
+    e.y = p.y; e.lane = entLane(p); e.facing = p.x>e.x?1:-1; /* ★ v80：瞬移同步轨道 */
     bfx('hitRing',e.x,e.y,0.35,{color:'#cc66ff',r:60});
     playSound('bladeSwing');
     bfx('slashArc',e.x+e.facing*60,e.y,0.4,{facing:e.facing,color:'#cc66ff',size:3.4,typeStr:'blade'});
@@ -886,7 +886,7 @@ function boss_phoenix_dive(){
   setTimeout(()=>{
     if(!G||gameState!=='playing'||!e.alive)return;
     const tx=G.player.x, ty=G.player.y;
-    e.x=tx; e.y=ty;
+    e.x=tx; e.y=ty; e.lane=entLane(G.player); /* ★ v80：俯冲落点同步轨道 */
     e.h=220;
     for(let i=0;i<8;i++) setTimeout(()=>{
       if(!G||gameState!=='playing'||!e.alive)return;
@@ -1076,7 +1076,7 @@ function boss_ab_thunder_descend(){
   e.action={type:'enemySkill',t:0,dur:1.6,hitAt:0.99,hitDone:false};
   setTimeout(()=>{
     if(!G||gameState!=='playing'||!e.alive)return;
-    e.x=px+rand(-40,40); e.y=py;
+    e.x=px+rand(-40,40); e.y=py; e.lane=entLane(G.player); /* ★ v80：落点同步轨道 */
     playSound('thunder'); playSound('explosion');
     bfx('explosion',e.x,e.y,0.9,{r:173,color:'#c8a0ff'});
     bfx('lightning',e.x,-50,0.8,{endX:e.x,endY:e.y,color:'#dbe4e8',width:22});
@@ -1200,7 +1200,7 @@ function boss_ab_tiger_dash(){
     setTimeout(()=>{
       if(!G||gameState!=='playing'||!e.alive)return;
       const px=G.player.x, py=G.player.y;
-      e.x=px+(G.player.x>e.x?-1:1)*70+rand(-30,30); e.y=py;
+      e.x=px+(G.player.x>e.x?-1:1)*70+rand(-30,30); e.y=py; e.lane=entLane(G.player); /* ★ v80：落点同步轨道 */
       e.facing=G.player.x>e.x?1:-1;
       playSound('bladeSwing');
       bfx('slashArc',e.x+e.facing*50,e.y-20,0.35,{facing:e.facing,color:'#a0f0e0',size:3.2,typeStr:'blade'});
@@ -1793,14 +1793,14 @@ function fireBasicProjectile(p, c){
     /* ★ v54：远程普攻必须纯水平直射——关掉 21_combat.js 的两处自动追踪块，
        敌人走位/跳跃都能躲开普攻；技能弹不受影响（技能弹没有 noHoming）。 */
     noHoming:true,
-    /* ★ v79：远程普攻也用 5 身位竖向判定（21_combat.js 读取） */
-    basic:true
+    /* ★★ v80：远程普攻只沿发射者当前轨道水平飞行，锁定同一轨道目标 */
+    basic:true, lane:entLane(p)
   };
   G.projectiles.push(pr);
-  /* ★ 贴脸补伤：敌人紧贴玩家（含侧后贴身）时，发射瞬间即对近身敌人结算一次伤害，
-     避免“敌人很近反而粒子打不到”的问题（飞行弹也会继续命中更远的敌人） */
+  /* ★ 贴脸补伤：只允许命中同一身位轨道的近身敌人（★ v80 轨道制） */
+  const shotLane = entLane(p);
   for(const e of G.enemies){
-    if(!e.alive) continue;
+    if(!e.alive || entLane(e) !== shotLane) continue;
     const dx = e.x - p.x;
     if(Math.abs(dx) < pr.w*0.5 + e.radius + 16
        && Math.abs((e.y - sy)*2.2) < BASIC_ATTACK_V_TOL + e.radius*0.6){

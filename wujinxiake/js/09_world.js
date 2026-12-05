@@ -1,6 +1,30 @@
 /* ===== 世界配置 ===== */
 const GY_TOP = 470, GY_BOTTOM = 665;
 const GY_DEPTH = GY_BOTTOM - GY_TOP;
+/* ★★ v80 竖向 5 身位轨道制：玩家与怪物只能站在 5 条固定 y 轨道上。
+   视觉站位与命中判定共用同一个 lane，杜绝「看起来打到了却没伤害」。
+   轨道覆盖角色可站立的完整纵深，间距 40 世界像素（约 1 个身位）。 */
+const LANE_COUNT = 5;
+const LANE_TOP = GY_TOP + 25;          /* 495：最上（最远）轨道 */
+const LANE_BOTTOM = GY_BOTTOM - 10;    /* 655：最下（最近）轨道 */
+const LANE_GAP = (LANE_BOTTOM - LANE_TOP) / (LANE_COUNT - 1);
+const LANE_Y = [LANE_TOP, LANE_TOP+LANE_GAP, LANE_TOP+LANE_GAP*2, LANE_TOP+LANE_GAP*3, LANE_BOTTOM];
+function laneY(i){ return LANE_Y[clamp(Math.round(i)||0, 0, LANE_COUNT-1)]; }
+function nearestLane(y){ return clamp(Math.round((y - LANE_TOP) / LANE_GAP), 0, LANE_COUNT-1); }
+/* 兼容尚未带 lane 字段的实体（老存档 / 特殊召唤物） */
+function entLane(o){ return (o && o.lane !== undefined && o.lane !== null) ? clamp(Math.round(o.lane),0,LANE_COUNT-1) : nearestLane(o ? o.y : LANE_TOP); }
+/* ★★ v80 敌人 AI 纵向追击：一次只切换一条轨道（带冷却），不再连续 y 移动 */
+function steerEnemyLane(e, target, dt){
+  if(!e || !target) return;
+  if((e.laneCd || 0) > 0){ e.laneCd -= dt; return; }
+  if(e.lane === undefined || e.lane === null) e.lane = nearestLane(e.y);
+  const want = entLane(target);
+  const cur = entLane(e);
+  if(want === cur) return;
+  e.lane = clamp(cur + Math.sign(want - cur), 0, LANE_COUNT-1);
+  e.y = laneY(e.lane);
+  e.laneCd = 0.26;  /* 切轨冷却：给玩家反应时间，也避免整波怪瞬间对齐 */
+}
 const WORLD_L = 70, WORLD_R = VW - 70;
 /* ★ DNF 式房间：每个房间是一段独立的世界宽度，清空后走到右侧传送门进入下一房间 */
 const ROOM_WIDTH = 1800;

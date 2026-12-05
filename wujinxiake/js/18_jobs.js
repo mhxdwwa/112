@@ -267,8 +267,8 @@ function startPvpWithChar(char1Idx, char2Idx){
     combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0, bannerText:'', bannerTimer:0, isPvp:true };
   G.player = makePvpPlayerWithChar(1, char1, bal1);
   G.player2 = makePvpPlayerWithChar(2, char2, bal2);
-  G.player.x = VW*0.25; G.player.y = 580; G.player.facing = 1;
-  G.player2.x = VW*0.75; G.player2.y = 580; G.player2.facing = -1;
+  G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
+  G.player2.x = VW*0.75; G.player2.y = laneY(2); G.player2.facing = -1;
   gameState = 'playing';
   G.waveState = 'fight';
   G.bannerText = '对决开始！'; G.bannerTimer = 1.5;
@@ -301,7 +301,7 @@ function startGatekeeperPvp(){
 
   /* 玩家1 = 当前角色（保留等级装备） */
   G.player = p;
-  G.player.x = VW*0.25; G.player.y = 580; G.player.facing = 1;
+  G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
   G.player.hp = G.player.maxHp; // 满血进入PK
   G.player.dead = false;
   G.player.state = 'idle';
@@ -311,7 +311,7 @@ function startGatekeeperPvp(){
 
   /* 玩家2 = AI对手 */
   G.player2 = {
-    isPlayer:true, playerNum:2, x:VW*0.75, y:580, h:0, vy:0, kx:0, facing:-1,
+    isPlayer:true, playerNum:2, x:VW*0.75, y:laneY(2), h:0, vy:0, kx:0, facing:-1,
     hp:aiHp, maxHp:aiHp, mp:p.maxMp, maxMp:p.maxMp, level:lv, exp:0, expNext:80,
     atk:aiAtk, weaponIdx:p.weaponIdx, charId: char.id,
     state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
@@ -355,8 +355,8 @@ function startPvpVsAI(charIdx){
   G.player2 = makePvpPlayerWithChar(2, char2, bal2);
   G.player2.isAI = true; /* AI自动行动 */
 
-  G.player.x = VW*0.25; G.player.y = 580; G.player.facing = 1;
-  G.player2.x = VW*0.75; G.player2.y = 580; G.player2.facing = -1;
+  G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
+  G.player2.x = VW*0.75; G.player2.y = laneY(2); G.player2.facing = -1;
 
   gameState = 'playing';
   G.waveState = 'fight';
@@ -389,8 +389,8 @@ function startPvpFight(){
   const w1 = WEAPONS[pvpSelect[0]], w2 = WEAPONS[pvpSelect[1]];
   G.player = makePvpPlayer(1, pvpSelect[0], PVP_BALANCE[w1.id]);
   G.player2 = makePvpPlayer(2, pvpSelect[1], PVP_BALANCE[w2.id]);
-  G.player.x = VW*0.25; G.player.y = 580; G.player.facing = 1;
-  G.player2.x = VW*0.75; G.player2.y = 580; G.player2.facing = -1;
+  G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
+  G.player2.x = VW*0.75; G.player2.y = laneY(2); G.player2.facing = -1;
   gameState = 'playing';
   G.waveState = 'fight';
   G.bannerText = '对决开始！'; G.bannerTimer = 1.5;
@@ -411,7 +411,7 @@ function applyPvpAttributes(pl, bal){
 }
 
 function makePvpPlayer(num, weaponIdx, bal){
-  const pl = { isPlayer:true, playerNum:num, x:VW*0.35, y:600, h:0, vy:0, kx:0, facing:num===1?1:-1,
+  const pl = { isPlayer:true, playerNum:num, x:VW*0.35, y:laneY(3), h:0, vy:0, kx:0, facing:num===1?1:-1,
     hp:bal.hp, maxHp:bal.hp, mp:bal.mp, maxMp:bal.mp, level:60, exp:0, expNext:80,
     atk:bal.atk, weaponIdx, state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
     invuln:0, hitFlash:0, hurtT:0, dead:false, cds:[0,0,0,0,0,0], moveSpeed:bal.spd, launchT:0, jumpT:0, landingT:0, landingStartH:0,
@@ -429,7 +429,7 @@ function makePvpPlayer(num, weaponIdx, bal){
   return pl;
 }
 function makePlayer(){
-  return { isPlayer:true, playerNum:1, x:VW*0.35, y:600, h:0, vy:0, kx:0, facing:1,
+  return { isPlayer:true, playerNum:1, x:VW*0.35, y:laneY(3), h:0, vy:0, kx:0, facing:1,
     hp:150, maxHp:150, mp:100, maxMp:100, level:1, exp:0, expNext:80, atk:15, weaponIdx:0,
     state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
     invuln:0, hitFlash:0, hurtT:0, dead:false, cds:[0,0,0,0,0,0], moveSpeed:350,
@@ -439,7 +439,7 @@ function makePlayer(){
     dodgeT:0, dodgeCd:0, dodgeDir:0, stamina:100, maxStamina:100 };
 }
 function makePlayerWithChar(char){
-  return { isPlayer:true, playerNum:1, x:VW*0.35, y:600, h:0, vy:0, kx:0, facing:1,
+  return { isPlayer:true, playerNum:1, x:VW*0.35, y:laneY(3), h:0, vy:0, kx:0, facing:1,
     hp:char.hp, maxHp:char.hp, mp:char.mp, maxMp:char.mp, 
     /* ★ 改进2: 血条延迟效果 */
     displayHp:char.hp, damageHp:char.hp,
@@ -524,7 +524,7 @@ function calcDnfDamage(baseDmg, src, target){
   return Math.round(baseDmg * defReduction * lvCorrection);
 }
 function makePvpPlayerWithChar(num, char, bal){
-  const pl = { isPlayer:true, playerNum:num, x:VW*0.35, y:600, h:0, vy:0, kx:0, facing:num===1?1:-1,
+  const pl = { isPlayer:true, playerNum:num, x:VW*0.35, y:laneY(3), h:0, vy:0, kx:0, facing:num===1?1:-1,
     hp:bal.hp, maxHp:bal.hp, mp:bal.mp, maxMp:bal.mp, level:60, exp:0, expNext:80,
     atk:bal.atk, weaponIdx:char.weaponIdx, state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
     invuln:0, hitFlash:0, hurtT:0, dead:false, cds:[0,0,0,0,0,0], moveSpeed:bal.spd, launchT:0, jumpT:0, landingT:0, landingStartH:0,
@@ -674,13 +674,12 @@ function spawnText(x,y,h,text,color,size){
 function playerAtk(){ const p = currentSkillCaster || G.player; return p.atk * WEAPONS[p.weaponIdx].atkMul; }
 function getAtk(src){ const p = src || currentSkillCaster || G.player; const w = WEAPONS[p.weaponIdx]; return p.atk * (w ? w.atkMul : 1.0); }
 
-/* ★★ v79 普攻竖向判定：用户反馈「敌人在面前却打不到」。
-   游戏里 y 轴按 2.2 倍压缩绘制，1 个角色身位按 72 屏幕像素算，
-   5 身位 = 360 屏幕像素（约 164 世界 y），覆盖敌人整条生成带（±85 世界 y）。
-   只作用于「普攻」，技能判定保持原样，避免技能范围失控。 */
-const BODY_SLOT_PX = 72;
-const BASIC_ATTACK_V_SLOTS = 5;
-const BASIC_ATTACK_V_TOL = BASIC_ATTACK_V_SLOTS * BODY_SLOT_PX;
+/* ★★ v80 普攻竖向判定：改为 5 身位「轨道制」——玩家与怪物都吸附到固定轨道，
+   普攻只命中同一条轨道的目标。视觉站位 == 命中判定，彻底消除「看到打到却没伤害」。
+   （保留旧常量名，供尚未改造的调用点引用；值缩小为单轨道容差，避免跨轨道误命中。） */
+const BODY_SLOT_PX = 40;
+const BASIC_ATTACK_V_SLOTS = 1;
+const BASIC_ATTACK_V_TOL = BODY_SLOT_PX * BASIC_ATTACK_V_SLOTS;
 /* 普攻命中瞬间给一个白圈，让「打到了」一眼可见 */
 function markBasicHit(e){
   if(!e) return;
@@ -690,9 +689,12 @@ function markBasicHit(e){
 function meleeHitRect(src,cx,cy,w,h,dmg,opt){
   opt = opt||{};
   const basic = !!opt.basic;
+  /* ★★ v80 轨道制：普攻先按轨道硬过滤——不同身位的敌人绝不会被「视觉误伤」 */
+  const srcLane = basic ? entLane(src) : -1;
   if(src.isPlayer){
     for(const e of G.enemies){
       if(!e.alive) continue;
+      if(basic && entLane(e) !== srcLane) continue;
       const vTol = basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (h/2 + e.radius*0.6);
       if(Math.abs(e.x-cx) < w/2+e.radius && Math.abs((e.y-cy)*2.2) < vTol){
         damageEnemy(e,dmg,src,opt);
@@ -701,6 +703,7 @@ function meleeHitRect(src,cx,cy,w,h,dmg,opt){
     }
     if(G.isPvp){
       const t = src===G.player?G.player2:G.player;
+      if(basic && t && entLane(t) !== srcLane) return;
       const vTol = basic ? BASIC_ATTACK_V_TOL + 25 : h/2 + 25;
       if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-cx)<w/2+30 && Math.abs((t.y-cy)*2.2)<vTol){
         damagePvpPlayer(t,dmg,src,opt);

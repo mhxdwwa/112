@@ -886,23 +886,23 @@ function update(dt){
         const _nearLine = Math.max(40, _reach * 0.30);  /* 比这条线还近就往后退 */
 
         if(adx > _farLine){
-          /* 距离太远，快速接近 */
+          /* 距离太远，快速接近（纵向按轨道切换） */
           e.x += Math.sign(dx)*moveSpeed*1.25*dt;
-          if(ady > 8) e.y += Math.sign(dy)*moveSpeed*0.9*dt;
+          steerEnemyLane(e, p, dt);
         } else if(adx < _nearLine){
           /* 距离太近，根据情况后退或绕圈 */
           if(Math.random() < 0.3){
-            /* 绕圈移动 */
+            /* 绕圈移动：横向绕圈，纵向仍对齐玩家轨道 */
             const circleAngle = Math.atan2(dy, dx) + Math.PI/2;
             e.x += Math.cos(circleAngle)*moveSpeed*0.8*dt;
-            e.y += Math.sin(circleAngle)*moveSpeed*0.6*dt;
+            steerEnemyLane(e, p, dt);
           } else {
             /* 后退 */
             e.x -= Math.sign(dx)*moveSpeed*0.6*dt;
           }
         } else {
-          /* 已经在攻击距离内：对齐纵向，别乱漂 */
-          if(ady > 12) e.y += Math.sign(dy)*moveSpeed*0.8*dt;
+          /* 已经在攻击距离内：对齐轨道，别乱漂 */
+          steerEnemyLane(e, p, dt);
         }
         
         /* Boss格挡：更频繁 */
@@ -920,7 +920,7 @@ function update(dt){
           /* 太远，靠近 */
           e.x += Math.sign(dx)*moveSpeed*dt;
         }
-        if(ady > 8) e.y += Math.sign(dy)*moveSpeed*0.7*dt;
+        steerEnemyLane(e, p, dt);
         /* ★ 补上射击：原先这个分支只走位不开火，长兵器怪全程站着不动 */
         if(e.atkCd <= 0 && adx < 440 && ady < 90){
           e.atkCd = rand(1.05, 1.65);
@@ -939,36 +939,37 @@ function update(dt){
         /* 刺客型：绕后偷袭 */
         const flankAngle = Math.atan2(dy, dx) + (e.facing > 0 ? -0.8 : 0.8);
         if(adx > e.def.reach * 0.8){
-          /* 接近目标，但尝试绕到侧面或后方 */
+          /* 接近目标，但尝试绕到侧面或后方（纵向按轨道切换） */
           e.x += Math.sign(dx)*moveSpeed*dt;
-          e.y += Math.sign(dy)*moveSpeed*0.9*dt;
+          steerEnemyLane(e, p, dt);
         } else if(adx < e.def.reach * 0.5){
           /* 已接近，发动攻击 */
-          if(e.atkCd <= 0 && ady < 50){
+          if(e.atkCd <= 0 && entLane(e) === entLane(p)){ /* ★ v80：刺客近战必须同轨道 */
             e.atkCd = rand(0.8, 1.2);
             e.action = {type:'attack', t:0, dur:0.35, hitAt:0.4, hitDone:false};
           }
         }
       } else if(isTank){
-        /* 坦克型：缓慢逼近，偶尔格挡 */
+        /* 坦克型：缓慢逼近，偶尔格挡（纵向按轨道切换） */
         if(adx > e.def.reach * 0.7){
           e.x += Math.sign(dx)*moveSpeed*0.8*dt;
-          if(ady > 8) e.y += Math.sign(dy)*moveSpeed*0.6*dt;
+          steerEnemyLane(e, p, dt);
         }
         /* 格挡机制：玩家攻击时有概率格挡 */
         if(!e.blocking && Math.random() < 0.001 && adx < e.def.reach){
           e.blocking = 0.8; /* 格挡持续0.8秒 */
         }
       } else {
-        /* 普通近战：直接追击 */
+        /* 普通近战：直接追击（纵向按轨道切换） */
         if(adx > e.def.reach*0.6) e.x += Math.sign(dx)*moveSpeed*dt;
-        if(ady > 8) e.y += Math.sign(dy)*moveSpeed*0.7*dt;
+        steerEnemyLane(e, p, dt);
       }
     }
     /* ★ 修复：敌人不能跑到画面左侧可见范围之外 */
     const camLeft = (G.camera) ? G.camera.x : 0;
     const enemyLeftBound = Math.max(WORLD_L, camLeft - 60);
-    e.x = clamp(e.x, enemyLeftBound, enemyMaxX); e.y = clamp(e.y, GY_TOP+20, GY_BOTTOM-10); e.walkPhase += dt*9;
+    /* ★★ v80：敌人纵向位置永远吸附到身位轨道，杜绝停在两条轨道之间 */
+    e.x = clamp(e.x, enemyLeftBound, enemyMaxX); e.y = laneY(entLane(e)); e.walkPhase += dt*9;
 
     /* ★ Boss技能释放：使用Boss专属技能 */
     if(e.skillCd <= 0 && !e.action && e.mp >= 20 && adx < 500 && ady < 120){
@@ -1030,7 +1031,7 @@ function update(dt){
     let _attackers = 0;
     for(const o of G.enemies){ if(o !== e && o.alive && o.action && o.action.type === 'attack') _attackers++; }
     const _canSwing = _attackers < 3 || isBoss;
-    if(!e.action && _canSwing && e.atkCd <= 0 && adx < e.def.reach && ady < 62){
+    if(!e.action && _canSwing && e.atkCd <= 0 && adx < e.def.reach && entLane(e) === entLane(p)){ /* ★ v80：普攻必须同轨道 */
       e.atkCd = isBoss ? rand(0.45, 0.8) : (e.affix === 'elite' ? rand(0.6, 0.95) : rand(0.85, 1.35));
       e.action = {type:'attack', t:0, dur:isBoss ? 0.3 : 0.4, hitAt:0.5, hitDone:false};
       /* 出手瞬间转向玩家，避免因走位漂移打空 */
@@ -1330,6 +1331,7 @@ function update(dt){
         if(projSrc.isPlayer){
           for(const e of G.enemies){
             if(!e.alive || (pr.hitSet && pr.hitSet.has(e))) continue;
+            if(pr.basic && pr.lane !== undefined && entLane(e) !== pr.lane) continue; /* ★ v80 轨道制 */
             const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (pr.hh*0.5+e.radius*0.6);
             if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < vTol){
               hitEnemy = e;
@@ -1338,8 +1340,9 @@ function update(dt){
           }
           if(G.isPvp && !hitEnemy){
             const t = projSrc===G.player?G.player2:G.player;
+            const laneOk = !(pr.basic && pr.lane !== undefined && t && entLane(t) !== pr.lane); /* ★ v80 轨道制 */
             const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + 25) : (pr.hh*0.5+25);
-            if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
+            if(laneOk && t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
               hitEnemy = t;
             }
           }
@@ -1554,6 +1557,7 @@ function update(dt){
       if(projSrc.isPlayer){
         for(const e of G.enemies){
           if(!e.alive || (pr.hitSet && pr.hitSet.has(e))) continue;
+          if(pr.basic && pr.lane !== undefined && entLane(e) !== pr.lane) continue; /* ★ v80 轨道制 */
           const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (pr.hh*0.5+e.radius*0.6);
           if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < vTol){
             damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
@@ -1566,8 +1570,9 @@ function update(dt){
         if(removed){ G.projectiles.splice(i,1); continue; }
         if(G.isPvp && !removed){
           const t = projSrc===G.player?G.player2:G.player;
+          const laneOk = !(pr.basic && pr.lane !== undefined && t && entLane(t) !== pr.lane); /* ★ v80 轨道制 */
           const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + 25) : (pr.hh*0.5+25);
-          if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
+          if(laneOk && t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
             damagePvpPlayer(t, pr.dmg, projSrc, {kb:200});
             if(pr.basic) markBasicHit(t);
             if(pr.hitSet) pr.hitSet.add(t);

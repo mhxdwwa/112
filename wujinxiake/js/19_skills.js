@@ -2189,7 +2189,7 @@ function axeBlinkTo(p, tg, dist){
        alpha:0.5 - i * 0.09, color:'#ffb04a'});
   }
   addEffect('lightBloom', p.x, p.y - 70, 0.3, {r:80, rays:10, color:'#ffb04a'});
-  p.x = bx; p.y = by; p.h = 0; p.vy = 0; p.kx = 0; p.launchT = 0;
+  p.x = bx; p.y = laneY(entLane(ref)); p.lane = entLane(ref); p.h = 0; p.vy = 0; p.kx = 0; p.launchT = 0; /* ★ v80：瞬身落点吸附目标轨道 */
   p.facing = (ref.x >= p.x) ? 1 : -1;
   addEffect('lightBloom', p.x, p.y - 66, 0.38, {r:110, rays:12, color:'#ffd08a'});
   addEffect('hitRing', p.x, p.y, 0.28, {color:'#ffd08a', r:70});

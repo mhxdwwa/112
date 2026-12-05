@@ -741,7 +741,7 @@ function startLevel(levelIdx){
   G.totalKills = 0;
   const p = G.player;
   p.x = VW*0.2;
-  p.y = 600;
+  p.y = laneY(entLane(p)); /* ★ v80：进入地下城保留当前身位轨道 */
   p.hp = p.maxHp;
   p.mp = p.maxMp;
   /* ★ 修复: 重置玩家状态，防止第二次进入地下城角色消失/无法动弹 */

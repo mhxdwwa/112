@@ -74,11 +74,14 @@ function spawnWaveEnemies(){
     const _slot = i % 6, _ring = Math.floor(i / 6);
     const spawnDist = isBossWave ? 600+rand(-30,30) : 470 + _slot*130 + _ring*90 + rand(-40,40);
     const ex = p.x + spawnDist, ey = p.y+rand(-85,85);
+    /* ★★ v80 轨道制：怪物生成时吸附到最近身位轨道，绝不停在两条轨道之间。
+       BOSS 强制与玩家同轨道，保证「一进场就在同一条线上」可以被清楚看见。 */
+    const spawnLane = isBossWave ? entLane(p) : clamp(nearestLane(ey), 0, LANE_COUNT-1);
     const spdMul = G.currentSpdMul || 1.0;
     /* ★ DNF式：敌人等级和防御 */
     const eLv = (G.levelIdx || 0) + 1;
     const eDef = isBossWave ? Math.round(80 * Math.pow(1.05, eLv)) : Math.round(50 * Math.pow(1.05, eLv));
-    const en = { isEnemy:true, alive:true, typeKey, def, x:ex, y:clamp(ey, GY_TOP+50, GY_BOTTOM-30), h:0, vy:0, kx:0, hp, maxHp:hp, mp:baseDef.maxMp, maxMp:baseDef.maxMp, atk, level:eLv, defense:eDef, facing:-1, radius:26*scale, scale, spdMul:spdMul, state:'idle', walkPhase:rand(0,TAU), atkCd:rand(0.8,1.6), skillCd:rand(2,4), hurtT:0, hitFlash:0, launchT:0, deathT:0, action:null };
+    const en = { isEnemy:true, alive:true, typeKey, def, x:ex, y:laneY(spawnLane), lane:spawnLane, h:0, vy:0, kx:0, hp, maxHp:hp, mp:baseDef.maxMp, maxMp:baseDef.maxMp, atk, level:eLv, defense:eDef, facing:-1, radius:26*scale, scale, spdMul:spdMul, state:'idle', walkPhase:rand(0,TAU), atkCd:rand(0.8,1.6), skillCd:rand(2,4), hurtT:0, hitFlash:0, launchT:0, deathT:0, action:null, laneCd:0 };
     /* ★ v78：精英房 / 密室房把首只怪升格为精英，血攻显著拉开 */
     if(_eliteRoom && i === 0){
       const _mb = _roomKind === 'midboss';

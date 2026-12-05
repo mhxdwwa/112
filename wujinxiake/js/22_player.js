@@ -37,16 +37,16 @@ function updatePlayer(p, dt){
   /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间完全无法移动 */
   if((p.rootT || 0) > 0) canMove = false;
   const moveSpeed = p.moveSpeed || 350;
+  /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
+  if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){
     let mx=0, my=0;
     if(p.isAI && G && G.player){
-      /* 守门人PK：AI自动走向玩家 */
+      /* 守门人PK：AI自动走向玩家（横向连续，纵向按轨道切换） */
       const dx = G.player.x - p.x;
-      const dy = G.player.y - p.y;
-      const dist = Math.hypot(dx, dy);
+      const dist = Math.hypot(dx, G.player.y - p.y);
       if(dist > 60){
         mx = dx / dist;
-        my = dy / dist;
       } else {
         /* 近距离：随机攻击 */
         if(!p.action && Math.random() < 0.02){
@@ -55,24 +55,48 @@ function updatePlayer(p, dt){
       }
     } else {
       /* ★ v41 键位：地下城/城镇PK 用自定义键位（默认 ↑↓←→）；
-         练习模式双人局 P1 走经典 WASD、P2 走方向键，由 kbProfile 分流 */
+         ★★ v80：↑↓ 不再是连续 y 移动，而是切换身位轨道（用 kbPressed 单次触发） */
       const pn = p.playerNum || 1;
       if(kbDown('left', pn))  mx--;
       if(kbDown('right', pn)) mx++;
-      if(kbDown('up', pn))    my--;
-      if(kbDown('down', pn))  my++;
     }
     const touch = getTouchInput(p.playerNum);
     if(touch.mx !== 0 || touch.my !== 0){ mx += touch.mx; my += touch.my; }
+
+    /* ★★ v80 轨道切换：每按一次上/下只换一条轨道，按住不会连跳 */
+    let laneStep = 0;
+    if(p.isAI){
+      if(G && G.player){
+        const want = (G.player.lane !== undefined) ? G.player.lane : nearestLane(G.player.y);
+        if(want !== p.lane) laneStep = Math.sign(want - p.lane);
+      }
+    } else {
+      const pn = p.playerNum || 1;
+      if(kbPressed('up', pn)) laneStep = -1;
+      else if(kbPressed('down', pn)) laneStep = 1;
+      /* 触屏纵向：检测方向变化（边沿），避免按住持续换轨 */
+      const tDir = touch.my < -0.35 ? -1 : touch.my > 0.35 ? 1 : 0;
+      if(tDir !== 0 && tDir !== p._laneTouchDir) laneStep = tDir;
+      p._laneTouchDir = tDir;
+    }
+    if(laneStep !== 0){
+      const nextLane = clamp(p.lane + laneStep, 0, LANE_COUNT-1);
+      if(nextLane !== p.lane){
+        p.lane = nextLane;
+        p.y = laneY(p.lane);
+        p.walkPhase += dt*12;
+        p.state = 'run';
+      }
+    }
+
     if(mx || my){
       const len = Math.hypot(mx,my)||1;
       let sp = (keys['ShiftLeft']||keys['ShiftRight'])?1.5:1;
       p.x += (mx/len)*moveSpeed*sp*dt;
-      p.y += (my/len)*(moveSpeed*0.75)*sp*dt;
       p.walkPhase += dt*(sp>1?16:11);
       if(mx !== 0) p.facing = mx>0?1:-1;
       p.state = 'run';
-    } else p.state = 'idle';
+    } else if(!laneStep) p.state = 'idle';
     /* ★★ v65 PK 自动转向：对手绕到身后、玩家没有主动按左右键、且不在攻击动作中时，
        自动转身面向对手，避免"呆呆背对敌人"。有主动输入时完全听玩家的，不抢操作。 */
     if(G.isPvp && mx === 0 && !p.action){
@@ -86,7 +110,8 @@ function updatePlayer(p, dt){
 
   const maxX = G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R);
   p.x = clamp(p.x, WORLD_L + 120, maxX);
-  p.y = clamp(p.y, GY_TOP+25, GY_BOTTOM-8);
+  /* ★★ v80：玩家纵向位置永远吸附到当前身位轨道，杜绝视觉与判定错位 */
+  p.y = laneY(p.lane);
 
   if(p.landingT > 0){
     p.landingT -= dt;
@@ -113,7 +138,8 @@ function updatePlayer(p, dt){
     const dodgeSpeed = 600;
     p.x += p.dodgeDir * dodgeSpeed * dt;
     p.x = clamp(p.x, WORLD_L + 120, G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R));
-    p.y = clamp(p.y, GY_TOP+25, GY_BOTTOM-8);
+    /* ★★ v80：玩家纵向位置永远吸附到当前身位轨道，杜绝视觉与判定错位 */
+  p.y = laneY(p.lane);
     /* 翻滚动画：身体蜷缩旋转 */
     const dodgeProg = 1 - (p.dodgeT / 0.4);
     p.bodyLean = Math.sin(dodgeProg * Math.PI) * 0.8 * p.dodgeDir;
@@ -721,7 +747,7 @@ function startWave(){
   if(waveIdx > 0 && G.player){
     G.player.x = WORLD_L + 140;
     G.player.h = 0; G.player.vy = 0; G.player.kx = 0;
-    G.player.y = 600;
+    G.player.y = laneY(entLane(G.player)); /* ★ v80：换房保留当前身位轨道 */
     if(G.camera) G.camera.x = 0;
   }
   if(waveIdx < bossWaveIdx){

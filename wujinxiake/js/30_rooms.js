@@ -561,6 +561,20 @@ function drawGround(){
     const yy = GY_TOP + (i / 9) * (i / 9) * GY_DEPTH;
     ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(VW, yy); ctx.stroke();
   }
+  /* ★★ v80 五身位轨道线：玩家与怪物只能站在这 5 条线上，普攻只命中同线目标。
+     显示出来让玩家一眼判断「我和敌人是否在同一身位」，避免疑惑普攻为何打空。 */
+  if(typeof LANE_Y !== 'undefined'){
+    ctx.save();
+    ctx.setLineDash([14, 10]);
+    ctx.lineWidth = 1.5;
+    for(let i=0;i<LANE_COUNT;i++){
+      const ly = laneY(i);
+      /* 中间轨道（玩家开局默认轨道 2）稍亮，其余更淡 */
+      ctx.strokeStyle = hexA(pal.accent, i === 2 ? 0.30 : 0.18);
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(VW, ly); ctx.stroke();
+    }
+    ctx.restore();
+  }
   /* 纵向砖缝（跟随相机） */
   const off = camX * 0.6 % 120;
   for(let i = -2; i < VW / 120 + 2; i++){

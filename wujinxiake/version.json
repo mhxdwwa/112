@@ -1,5 +1,5 @@
 {
- "v": "79",
- "t": "2026-12-05 14:20",
- "note": "v79 普攻命中修复。根因:普攻竖向判定 hitH=50~110 再乘2.2压缩,实际世界y容差仅25~32px,敌人生成散布±85,视觉上在面前却判定落空。①18_jobs新增 BODY_SLOT_PX=72 / BASIC_ATTACK_V_SLOTS=5 / BASIC_ATTACK_V_TOL=360,meleeHitRect 支持 opt.basic 使用5身位竖向判定(约164世界y),并加 markBasicHit 白色命中圈。②22_player 近战普攻传 basic:true,横向前缘+36px容错,特效长度同步+36。③20_boss_skills 远程普攻投射物打 basic:true、贴脸判定改用5身位;④21_combat 两处投射物碰撞与PK判定读取 basic 容差。技能判定完全不变。验证:verify_v79 浏览器实测6项全PASS(同高/竖80/竖150/横150命中、超5身位不命中、远程竖80命中),0报错,截图确认命中圈与伤害数字清晰。"
+ "v": "80",
+ "t": "2026-12-05 15:10",
+ "note": "v80 竖向5身位轨道制（替代v79宽判定）。用户澄清:竖直方向只设5个身位,角色与怪兽都移动到对应身位,视觉站位==真实命中。①09_world 新增 LANE_COUNT=5 / LANE_Y=[495,535,575,615,655] / laneY() / nearestLane() / entLane() / steerEnemyLane();②22_player ↑↓改为 kbPressed 单次切轨(不再连续y移动),每帧强制 p.y=laneY(p.lane),触屏边沿切轨,PK AI 也按轨道追;③23_town_sys 怪物生成吸附轨道,BOSS强制与玩家同轨;④21_combat 敌人AI纵向追击全部改成 steerEnemyLane 切轨(带0.26s冷却),敌人攻击触发改为同轨道判定,敌人移动后强制吸附轨道;⑤18_jobs meleeHitRect 普攻先按 entLane 硬过滤,只命中同轨目标,技能的 basic 关闭时保持原范围;⑥20_boss_skills 远程普攻投射物记录 lane,贴脸补伤同轨过滤,瞬移技能同步轨道;⑦19_skills 撼山者瞬身落点吸附目标轨道;⑧30_rooms 地面绘制5条虚线轨道线,中间轨(玩家默认)稍亮。验证:verify_v80 浏览器实测14项全PASS(轨道基础设施/上下切轨/近战同轨命中跨轨不命中/技能不受限/远程同轨命中跨轨不命中/敌人AI切轨追击/始终站轨),0报错,截图确认轨道线清晰。"
 }
