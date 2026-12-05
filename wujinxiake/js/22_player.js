@@ -315,13 +315,16 @@ function updatePlayer(p, dt){
           if(c.type === 'slam'){ hitW = c.reach*1.2; hitH = 100; }
           if(c.type === 'cloudHands'){ hitW = c.reach*1.4; hitH = 110; }
           if(c.type === 'push' || c.type === 'press'){ hitW = c.reach*1.2; hitH = 90; }
-          meleeHitRect(p, hitCx, hitCy, hitW, hitH, playerAtk()*c.dmg, {kb:c.kb, launch:c.launch});
+          hitW += 36;   /* ★ v79：前缘多给 36px 容错，敌人在身前就不会「擦肩而过」 */
+          /* ★ v79：普攻竖向判定放宽到 5 身位，避免「人在面前却打不到」 */
+          meleeHitRect(p, hitCx, hitCy, hitW, hitH, playerAtk()*c.dmg,
+                       {kb:c.kb, launch:c.launch, basic:true});
         }
         /* ★ 普攻特效长度 = 实际命中前缘（命中矩形前缘 ≈ 0.6*reach + 0.5*判定宽），
            玩家一眼就能看出攻击够不够得着 */
         const extF = (c.type === 'thrust') ? 1.25 : (c.type === 'slam') ? 1.2
                    : (c.type === 'cloudHands') ? 1.3 : (c.type === 'push' || c.type === 'press') ? 1.2 : 1.15;
-        const ext = extF * c.reach;
+        const ext = extF * c.reach + 36;   /* ★ v79：特效长度同步加长，判定到哪就看到哪 */
         if(w.id === 'sword'){
           const size = Math.max(0.6, (ext - 60) / 75);    /* slashArc 尖端恰好落在命中前缘 */
           if(c.type === 'thrust') addEffect('slashArc', p.x, p.y, 0.15, {facing:p.facing, color:'#9fe6ff', size, typeStr:'stab'});

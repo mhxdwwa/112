@@ -1330,14 +1330,16 @@ function update(dt){
         if(projSrc.isPlayer){
           for(const e of G.enemies){
             if(!e.alive || (pr.hitSet && pr.hitSet.has(e))) continue;
-            if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < pr.hh*0.5+e.radius*0.6){
+            const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (pr.hh*0.5+e.radius*0.6);
+            if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < vTol){
               hitEnemy = e;
               break;
             }
           }
           if(G.isPvp && !hitEnemy){
             const t = projSrc===G.player?G.player2:G.player;
-            if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25){
+            const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + 25) : (pr.hh*0.5+25);
+            if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
               hitEnemy = t;
             }
           }
@@ -1552,8 +1554,10 @@ function update(dt){
       if(projSrc.isPlayer){
         for(const e of G.enemies){
           if(!e.alive || (pr.hitSet && pr.hitSet.has(e))) continue;
-          if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < pr.hh*0.5+e.radius*0.6){
+          const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (pr.hh*0.5+e.radius*0.6);
+          if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < vTol){
             damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
+            if(pr.basic) markBasicHit(e);
             if(pr.hitSet) pr.hitSet.add(e);
             if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
             break;
@@ -1562,8 +1566,10 @@ function update(dt){
         if(removed){ G.projectiles.splice(i,1); continue; }
         if(G.isPvp && !removed){
           const t = projSrc===G.player?G.player2:G.player;
-          if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25){
+          const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + 25) : (pr.hh*0.5+25);
+          if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
             damagePvpPlayer(t, pr.dmg, projSrc, {kb:200});
+            if(pr.basic) markBasicHit(t);
             if(pr.hitSet) pr.hitSet.add(t);
             if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
           }

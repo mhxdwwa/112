@@ -674,13 +674,38 @@ function spawnText(x,y,h,text,color,size){
 function playerAtk(){ const p = currentSkillCaster || G.player; return p.atk * WEAPONS[p.weaponIdx].atkMul; }
 function getAtk(src){ const p = src || currentSkillCaster || G.player; const w = WEAPONS[p.weaponIdx]; return p.atk * (w ? w.atkMul : 1.0); }
 
+/* ★★ v79 普攻竖向判定：用户反馈「敌人在面前却打不到」。
+   游戏里 y 轴按 2.2 倍压缩绘制，1 个角色身位按 72 屏幕像素算，
+   5 身位 = 360 屏幕像素（约 164 世界 y），覆盖敌人整条生成带（±85 世界 y）。
+   只作用于「普攻」，技能判定保持原样，避免技能范围失控。 */
+const BODY_SLOT_PX = 72;
+const BASIC_ATTACK_V_SLOTS = 5;
+const BASIC_ATTACK_V_TOL = BASIC_ATTACK_V_SLOTS * BODY_SLOT_PX;
+/* 普攻命中瞬间给一个白圈，让「打到了」一眼可见 */
+function markBasicHit(e){
+  if(!e) return;
+  addEffect('hitRing', e.x, e.y, 0.22, { color:'#ffffff', r:46 });
+}
+
 function meleeHitRect(src,cx,cy,w,h,dmg,opt){
   opt = opt||{};
+  const basic = !!opt.basic;
   if(src.isPlayer){
-    for(const e of G.enemies){ if(!e.alive) continue; if(Math.abs(e.x-cx) < w/2+e.radius && Math.abs((e.y-cy)*2.2) < h/2+e.radius*0.6) damageEnemy(e,dmg,src,opt); }
+    for(const e of G.enemies){
+      if(!e.alive) continue;
+      const vTol = basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (h/2 + e.radius*0.6);
+      if(Math.abs(e.x-cx) < w/2+e.radius && Math.abs((e.y-cy)*2.2) < vTol){
+        damageEnemy(e,dmg,src,opt);
+        if(basic) markBasicHit(e);
+      }
+    }
     if(G.isPvp){
       const t = src===G.player?G.player2:G.player;
-      if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-cx)<w/2+30 && Math.abs((t.y-cy)*2.2)<h/2+25) damagePvpPlayer(t,dmg,src,opt);
+      const vTol = basic ? BASIC_ATTACK_V_TOL + 25 : h/2 + 25;
+      if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-cx)<w/2+30 && Math.abs((t.y-cy)*2.2)<vTol){
+        damagePvpPlayer(t,dmg,src,opt);
+        if(basic) markBasicHit(t);
+      }
     }
   } else {
     const t = G.player;

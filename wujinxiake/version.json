@@ -1,5 +1,5 @@
 {
- "v": "78",
- "t": "2026-12-04 21:10",
- "note": "v78 地图/任务/掉落全面重做。①地图:新增MAP_REGIONS十大区+ROOM_KINDS七类房间,getLevelConfig确定性生成房间计划(普通4~6间/秘境4间),巡守/精英/限时/宝库/密室/副将/领主;boss固定在最后一间,副将房在中段;小地图与选关卡片显示房间类型图标。②任务:新增bounty委托/explore探索/clearRoom清房/timed限时/choice剧情抉择五类步骤与统计questStats(已存档),重写第一章至第七章共10个任务;抉择对话支持1/2键或点选。③掉率:取消BOSS 3~5件+紫粉保底,改为小怪3%/精英14%/BOSS1件(秘境2件);粉以上按概率(普通0.7%/困难2.9%/地狱5.2%/秘境7.0%),通关翻牌奖励也按概率。④史诗稀缺:mythic每件全服1件、legend每件3件,超额自动降级为神器;Supabase表wujinxiake_epic_limits+RPC wjx_claim_epic(SQL见sql/),表不可用时降级本机限量。验证:verify_v78 143 PASS/0 FAIL(32关房间结构/8类任务判定/8万次掉率抽样/限量降级),浏览器冒烟0报错,抉择/小地图/选关截图确认。"
+ "v": "79",
+ "t": "2026-12-05 14:20",
+ "note": "v79 普攻命中修复。根因:普攻竖向判定 hitH=50~110 再乘2.2压缩,实际世界y容差仅25~32px,敌人生成散布±85,视觉上在面前却判定落空。①18_jobs新增 BODY_SLOT_PX=72 / BASIC_ATTACK_V_SLOTS=5 / BASIC_ATTACK_V_TOL=360,meleeHitRect 支持 opt.basic 使用5身位竖向判定(约164世界y),并加 markBasicHit 白色命中圈。②22_player 近战普攻传 basic:true,横向前缘+36px容错,特效长度同步+36。③20_boss_skills 远程普攻投射物打 basic:true、贴脸判定改用5身位;④21_combat 两处投射物碰撞与PK判定读取 basic 容差。技能判定完全不变。验证:verify_v79 浏览器实测6项全PASS(同高/竖80/竖150/横150命中、超5身位不命中、远程竖80命中),0报错,截图确认命中圈与伤害数字清晰。"
 }
