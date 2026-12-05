@@ -497,35 +497,35 @@ const ENEMY_POOLS = {
    ★ atkMul 字段为历史预留、当前未启用：实际伤害走 WEAPONS[].atkMul 与技能预算池。
      保留仅为数据完整，勿在伤害公式里直接引用它。 */
 const PVP_BALANCE = {
-  sword:{hp:5040,mp:228,atk:30,spd:340,atkMul:0.42,crit:8,dodge:5,int:0,mpRegen:1.0,desc:'攻守兼备·均衡'},
-  blade:{hp:4760,mp:245,atk:34,spd:300,atkMul:0.85,crit:12,dodge:6,int:0,mpRegen:1.0,desc:'重击高伤·高暴'},
-  spear:{hp:4830,mp:239,atk:33,spd:320,atkMul:1.13,crit:9,dodge:6,int:0,mpRegen:1.0,desc:'长距控制·均衡'},
-  fist:{hp:5320,mp:240,atk:26,spd:380,atkMul:1.40,crit:11,dodge:10,int:0,mpRegen:1.1,desc:'迅捷连击·高回避'},
-  herb:{hp:4620,mp:220,atk:28,spd:330,atkMul:0.98,crit:6,dodge:5,int:30,mpRegen:1.4,desc:'毒愈双修·回蓝快'},
-  axe:{hp:5600,mp:225,atk:40,spd:270,atkMul:1.42,crit:7,dodge:2,int:0,mpRegen:0.9,desc:'一斧撼岳·高血低回避'},
-  talisman:{hp:4550,mp:230,atk:32,spd:335,atkMul:1.02,crit:8,dodge:4,int:45,mpRegen:1.5,desc:'符雷控场·高智'},
-  cauldron:{hp:4970,mp:241,atk:35,spd:300,atkMul:1.18,crit:8,dodge:3,int:35,mpRegen:1.3,desc:'炉火焚天·法坦'},
-  zither:{hp:4620,mp:225,atk:31,spd:330,atkMul:1.05,crit:7,dodge:5,int:45,mpRegen:1.5,desc:'音波控场·高智'},
-  shadow:{hp:4340,mp:232,atk:38,spd:370,atkMul:1.30,crit:22,dodge:16,int:0,mpRegen:1.0,desc:'暴击连影·高暴高回避'},
-  beast:{hp:5180,mp:236,atk:34,spd:305,atkMul:1.20,crit:9,dodge:4,int:15,mpRegen:1.2,desc:'召唤压制·高血'},
-  frost:{hp:4620,mp:230,atk:32,spd:320,atkMul:1.08,crit:7,dodge:4,int:50,mpRegen:1.6,desc:'冰封迟滞·高智回蓝'},
-  archer:{hp:4830,mp:225,atk:34,spd:330,atkMul:1.05,crit:16,dodge:8,int:10,mpRegen:1.1,desc:'精准爆发·高暴'},
-  monkey:{hp:5460,mp:242,atk:37,spd:355,atkMul:1.25,crit:10,dodge:7,int:0,mpRegen:1.0,desc:'灵动棍法·高血灵活'},
-  strategist:{hp:4760,mp:245,atk:33,spd:320,atkMul:1.00,crit:6,dodge:4,int:55,mpRegen:1.6,desc:'阵法控场·最高智'},
-  painter:{hp:4760,mp:240,atk:34,spd:325,atkMul:1.03,crit:8,dodge:6,int:45,mpRegen:1.4,desc:'水墨幻术·高智'},
-  poet:{hp:5040,mp:242,atk:35,spd:340,atkMul:1.22,crit:13,dodge:7,int:20,mpRegen:1.2,desc:'墨气纵横·均衡偏暴'},
-  serpent:{hp:4970,mp:240,atk:32,spd:325,atkMul:0.98,crit:7,dodge:6,int:48,mpRegen:1.6,desc:'水系控疗·高智回蓝快'},
+  sword:{hp:6300,mp:228,atk:30,spd:340,atkMul:0.42,crit:8,dodge:5,int:0,mpRegen:1.0,desc:'攻守兼备·均衡'},
+  blade:{hp:5950,mp:245,atk:34,spd:300,atkMul:0.85,crit:12,dodge:6,int:0,mpRegen:1.0,desc:'重击高伤·高暴'},
+  spear:{hp:6040,mp:239,atk:33,spd:320,atkMul:1.13,crit:9,dodge:6,int:0,mpRegen:1.0,desc:'长距控制·均衡'},
+  fist:{hp:6650,mp:240,atk:26,spd:380,atkMul:1.40,crit:11,dodge:10,int:0,mpRegen:1.1,desc:'迅捷连击·高回避'},
+  herb:{hp:5780,mp:220,atk:28,spd:330,atkMul:0.98,crit:6,dodge:5,int:30,mpRegen:1.4,desc:'毒愈双修·回蓝快'},
+  axe:{hp:7000,mp:225,atk:40,spd:270,atkMul:1.42,crit:7,dodge:2,int:0,mpRegen:0.9,desc:'一斧撼岳·高血低回避'},
+  talisman:{hp:5690,mp:230,atk:32,spd:335,atkMul:1.02,crit:8,dodge:4,int:45,mpRegen:1.5,desc:'符雷控场·高智'},
+  cauldron:{hp:6210,mp:241,atk:35,spd:300,atkMul:1.18,crit:8,dodge:3,int:35,mpRegen:1.3,desc:'炉火焚天·法坦'},
+  zither:{hp:5780,mp:225,atk:31,spd:330,atkMul:1.05,crit:7,dodge:5,int:45,mpRegen:1.5,desc:'音波控场·高智'},
+  shadow:{hp:5430,mp:232,atk:38,spd:370,atkMul:1.30,crit:22,dodge:16,int:0,mpRegen:1.0,desc:'暴击连影·高暴高回避'},
+  beast:{hp:6480,mp:236,atk:34,spd:305,atkMul:1.20,crit:9,dodge:4,int:15,mpRegen:1.2,desc:'召唤压制·高血'},
+  frost:{hp:5780,mp:230,atk:32,spd:320,atkMul:1.08,crit:7,dodge:4,int:50,mpRegen:1.6,desc:'冰封迟滞·高智回蓝'},
+  archer:{hp:6040,mp:225,atk:34,spd:330,atkMul:1.05,crit:16,dodge:8,int:10,mpRegen:1.1,desc:'精准爆发·高暴'},
+  monkey:{hp:6830,mp:242,atk:37,spd:355,atkMul:1.25,crit:10,dodge:7,int:0,mpRegen:1.0,desc:'灵动棍法·高血灵活'},
+  strategist:{hp:5950,mp:245,atk:33,spd:320,atkMul:1.00,crit:6,dodge:4,int:55,mpRegen:1.6,desc:'阵法控场·最高智'},
+  painter:{hp:5950,mp:240,atk:34,spd:325,atkMul:1.03,crit:8,dodge:6,int:45,mpRegen:1.4,desc:'水墨幻术·高智'},
+  poet:{hp:6300,mp:242,atk:35,spd:340,atkMul:1.22,crit:13,dodge:7,int:20,mpRegen:1.2,desc:'墨气纵横·均衡偏暴'},
+  serpent:{hp:6210,mp:240,atk:32,spd:325,atkMul:0.98,crit:7,dodge:6,int:48,mpRegen:1.6,desc:'水系控疗·高智回蓝快'},
 };
-/* ★★ PK 技能伤害预算（v82 校准注释与代码一致）
-   每招伤害 = 目标最大生命 × 对应比例；常规六招 7+9+10+11+13+8 = 58%，
-   乱按一套剩 42% 血，绝不能只靠无脑滚键盘秒人。分级递增保持"第6招最强"。
-   ★ v82 关键修复：预算改为「累加池」——放招时把额度加进池，窗口内延迟命中
-   也从同一池扣总额；PK 下允许技能互相打断(否则 storm/cast 类技能会锁死连招)。
-   旧版每招重建预算对象 + 动作锁，实测多数职业一套只掉 8~12%。 */
-const PVP_SKILL_FRAC = [0.070, 0.090, 0.100, 0.110, 0.130, 0.080];
-/* ★★ v82 大招条件爆发：大招(idx5)默认只有 8%（上面数组最后一项）；
-   若目标身上有本职业 statusMark（状态技命中）→ 大招额外 +PVP_ULTI_BURST，
-   一套连招可达 96%（留 4% 悬念）。乱按不接状态则全套仅 58%，绝打不死。
-   ★ 这就是「会不会连招决定胜负」：会接状态+大招 ≈ 秒杀，乱按 ≈ 打不死。 */
-const PVP_ULTI_BURST = 0.38;
+/* ★★ PK 技能伤害预算（v83）
+   每招伤害 = 目标最大生命 × 对应比例；按用户要求，伤害顺序严格 1<2<3<4<5<6：
+   6+8+10+12+14+16 = 66%，不接2技能连携时打掉66%，敌人剩34%。
+   2技能固定触发连携：下一招额外 +PVP_LINK_BUFF；
+   若下一招就是6技能，则改为大招爆发 +PVP_ULTI_BURST，全套最高 66+14 = 80%，敌人剩20%。 */
+const PVP_SKILL_FRAC = [0.060, 0.080, 0.100, 0.120, 0.140, 0.160];
+const PVP_LINK_BUFF = 0.060;
+/* ★★ v83 大招条件爆发：只有「2技能→6技能」才吃这 14%；
+   若按 2→3/4/5，则只吃普通下一招 +6%，大招不再最大化。 */
+const PVP_ULTI_BURST = 0.140;
+/* ★★ v83 练习模式大招CD固定1分钟；单人冒险仍用 WEAPONS[].skills[5].cd。 */
+const PVP_ULTI_CD = 60;
 

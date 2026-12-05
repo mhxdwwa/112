@@ -737,9 +737,9 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
     } }
   }
 }
-/* ★v77/v82 PK伤害增强：血量上调后需同步放大实际伤害，才能打满预算。
-   放大后由 PVP_SKILL_FRAC 预算截断：常规六招封顶 58%，接状态再放大招可达 96%。 */
-const PVP_DAMAGE_BOOST = 2.5;
+/* ★v77/v83 PK伤害增强：血量再次上调后需同步放大实际伤害，才能打满预算。
+   放大后由 PVP_SKILL_FRAC 预算截断：常规六招封顶66%，2技能接6技能最高80%。 */
+const PVP_DAMAGE_BOOST = 3.2;
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || target.invuln>0) return;
@@ -772,9 +772,9 @@ function damagePvpPlayer(target,dmg,src,opt){
     linkedName = target.statusMark.name || '连携';
   }
   let final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
-  /* ★★ v66/v82 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
+  /* ★★ v66/v83 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
-     v82 改成累加池后，六招额度在窗口内累加，连招延迟命中也从同一池扣，常规总额封顶58%。 */
+     v83：六招额度在8秒窗口内累加，常规总额封顶66%，2技能接6技能最高80%。 */
   if(!opt.basic && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池

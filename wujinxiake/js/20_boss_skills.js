@@ -1598,8 +1598,9 @@ function ensureSkillHoming(p, idx, w, fn){
   });
 }
 
-/* ★★ v82 状态连招核心：施加「连携状态」（多形态 + 后续易伤 + 解锁大招爆发）
-   模仿影刃「破隐→强化暴击」的 1+1>3 思路；18职业配置见 STATUS_COMBO。
+/* ★★ v82/v83 状态表现核心：2技能命中后给对手挂职业属性状态（多形态 + 后续易伤）。
+   ★ v83 起：大招爆发与否由施法者 skill2Link 决定，不再看这里的 statusMark；
+     这里只负责定身/降攻/感电/隐身等“看得见的职业特色”。
    kind: root=定身/weaken=降攻/shock=感电易伤/self=自身隐身(影刃现有逻辑,此处跳过)。
    statusMark 结构：{until, armAt, bonus, name, color, shape, by, kind, atkMul}。 */
 function applyStatusCombo(p, wid, idx){
@@ -1674,6 +1675,8 @@ function tryUseSkill(p, idx){
   const cdr = Math.min(0.5, (p.cdReducePct || 0) / 100);
   const cdMul = (p.cdReduction || 1) * (1 - cdr);
   p.cds[idx] = sk.cd * cdMul;
+  /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。 */
+  if(G && G.isPvp && idx === 5 && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
@@ -1705,46 +1708,55 @@ function tryUseSkill(p, idx){
     p.comboMul = 1 + 0.12 * (p.comboChain - 1);
   }
   p.lastSkillIdx = idx; p.lastSkillT = nowT;
-  /* ★★ v82 PK 伤害预算：改成「累加池」，修复连招时后招覆盖前招预算的严重失衡。
-     旧版每招都重建 p.pvpBudget 对象 → 快速连招时前面招式的延迟伤害结算时
-     用的是最后一招的额度(只有20%)，实测多数职业一套只掉8~12%。
+  /* ★★ v83 全职业统一：只有【2技能】触发连携，玩家不用猜每职业状态技位置。
+     2技能后给施法者自己挂 skill2Link：下一招额外 +6% 伤害；
+     若下一招就是6技能，则改为大招爆发 +14%，这是理论最大伤害。
+     文字必须显示“获得了什么属性”，避免玩家看不见增益。 */
+  const comboCfg = (typeof STATUS_COMBO !== 'undefined') ? STATUS_COMBO[w.id] : null;
+  if(G && G.isPvp && idx === 1){
+    p.skill2Link = { by:w.id, until:nowT + 8, name:comboCfg ? comboCfg.name : '2技能连携' };
+    spawnText(p.x, p.y - 200, 150, '2技能·' + (comboCfg ? comboCfg.name : '连携') + '：下一技能伤害+6%',
+      comboCfg ? comboCfg.color : '#ffd166', 22);
+    addEffect('hitRing', p.x, p.y, 0.45, {color:comboCfg ? comboCfg.color : '#ffd166', r:100});
+  }
+  let linkedNext = false;
+  if(G && G.isPvp && idx !== 1 && p.skill2Link && p.skill2Link.by === w.id && nowT <= p.skill2Link.until){
+    linkedNext = true;
+    p.skill2Link = null;   /* 只增益下一招，避免2技能一次触发全轮爆发 */
+  }
+  /* ★★ v82/v83 PK 伤害预算：累加池，修复连招时后招覆盖前招预算的严重失衡。
      新版：每次放招把该招额度【加进池】，窗口内持续累加、伤害从池统一扣；
-     常规六招总额封顶 58%，接状态再放大招额外 +38% → 96%。 */
+     常规六招总额封顶66%，2技能接6技能最高80%。 */
   if(G && G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
     let frac = PVP_SKILL_FRAC[idx] || 0.08;
-    /* ★★ v82 大招条件爆发：状态技命中对手后，第6招解锁爆炸伤害。
-       状态技由 STATUS_COMBO[wid].idx 定义；影刃是自身隐身(stealthT→破隐必暴)，单独判定。 */
     let burst = false;
-    if(idx === 5){
-      const cfg = (typeof STATUS_COMBO !== 'undefined') ? STATUS_COMBO[w.id] : null;
-      const markOn = tgt && tgt.statusMark && tgt.statusMark.by === w.id && (G.t||0) < tgt.statusMark.until;
-      const shadowStealth = (w.id === 'shadow') && wasStealth;
-      if(markOn || shadowStealth){
-        frac += (typeof PVP_ULTI_BURST !== 'undefined') ? PVP_ULTI_BURST : 0.38;
+    if(linkedNext){
+      if(idx === 5){
+        frac += (typeof PVP_ULTI_BURST !== 'undefined') ? PVP_ULTI_BURST : 0.14;
         burst = true;
-        /* 消耗状态：爆发后清除，避免一次状态无限触发大招 */
-        if(markOn) tgt.statusMark = null;
-        if(shadowStealth){ p.stealthT = 0; p.forceCrit = true; p.shadowCritUntil = (G.t||0)+2; p.shadowCritMul = 3.0; }
+        if(tgt && tgt.statusMark && tgt.statusMark.by === w.id) tgt.statusMark = null;
+        spawnText(p.x, p.y - 210, 170, '★ 2+6 爆发 ★ 大招伤害+14%', '#ff4444', 30);
+        G.flash = Math.max(G.flash||0, 0.25); G.hitFlashColor = '#ff5533';
+        G.shake = Math.max(G.shake||0, 20); playSound('explosion');
+      } else {
+        frac += (typeof PVP_LINK_BUFF !== 'undefined') ? PVP_LINK_BUFF : 0.06;
+        spawnText(p.x, p.y - 190, 140, '连携·下一技能伤害+6%', comboCfg ? comboCfg.color : '#ffd166', 20);
+        addEffect('hitRing', p.x, p.y, 0.32, {color:comboCfg ? comboCfg.color : '#ffd166', r:80});
       }
     }
     const add = (tgt && tgt.maxHp ? tgt.maxHp : 3000) * frac;
-    if(burst){
-      spawnText(p.x, p.y - 210, 160, '★ 爆 发 ★', '#ff4444', 34);
-      G.flash = Math.max(G.flash||0, 0.25); G.hitFlashColor = '#ff5533';
-      G.shake = Math.max(G.shake||0, 20); playSound('explosion');
-    }
     const now = G.t || 0;
     if(!p.pvpBudget || now >= (p.pvpBudget.until || 0)){
       /* 窗口过期：重建池，从这一招开始重新累计 */
       p.pvpBudget = { left:add, until:now + 8, max:add };
-      if(burst) p.pvpBudget.burstUntil = now + 3;   /* 新建池也要带爆发窗口，避免孤立状态+大招打不出爆发 */
+      if(burst) p.pvpBudget.burstUntil = now + 3;
     } else {
       /* 窗口内：累加本招额度并延长窗口（延迟命中最长约 2s，给足结算时间） */
       p.pvpBudget.left += add;
       p.pvpBudget.max  += add;
       p.pvpBudget.until = now + 8;
-      if(burst) p.pvpBudget.burstUntil = now + 3;  /* 大招爆发窗口：单次扣除豁免上限 */
+      if(burst) p.pvpBudget.burstUntil = now + 3;
     }
   }
   currentSkillCaster = p;

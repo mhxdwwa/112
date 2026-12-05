@@ -696,6 +696,52 @@ function drawPvpSideUI(pl, w, side, panelY, panelH){
   }
 }
 
+/* ★★ v83 练习模式左右长条血蓝：竖条从下往上减少，血条消失一眼可见 */
+function drawPvpBattleBars(){
+  if(!G || !G.isPvp || !G.player || !G.player2) return;
+  const drawSide = (pl, w, isLeft) => {
+    const y = 170, barH = 360, barW = 20;
+    const hpX = isLeft ? 18 : VW - 38;
+    const mpX = isLeft ? 48 : VW - 68;
+    const textX = isLeft ? 78 : VW - 78;
+    const hpR = clamp((pl.hp || 0) / Math.max(1, pl.maxHp || 1), 0, 1);
+    const mpR = clamp((pl.mp || 0) / Math.max(1, pl.maxMp || 1), 0, 1);
+    ctx.save();
+    ctx.textAlign = isLeft ? 'left' : 'right';
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = isLeft ? '#5ee7ff' : '#ff6a5a';
+    ctx.font = 'bold 16px "Microsoft YaHei"';
+    ctx.fillText((isLeft ? 'P1 · ' : 'P2 · ') + (w ? w.name : ''), textX, y - 28);
+
+    const bar = (x, ratio, color, label) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.72)';
+      ctx.beginPath(); ctx.roundRect(x - 2, y - 2, barW + 4, barH + 4, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(x, y, barW, barH, 4); ctx.stroke();
+      const fh = barH * ratio;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y + barH - fh, barW, fh);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 10px "Microsoft YaHei"';
+      ctx.fillText(label, isLeft ? x : x + barW, y - 8);
+      /* 20% 警戒线：配合“还剩两成血”的平衡目标 */
+      ctx.strokeStyle = 'rgba(255,238,140,0.65)'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(x - 3, y + barH * 0.8); ctx.lineTo(x + barW + 3, y + barH * 0.8); ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    bar(hpX, hpR, '#e63946', 'HP');
+    bar(mpX, mpR, '#4aa8ff', 'MP');
+
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px "Microsoft YaHei"';
+    ctx.fillText(`HP ${Math.ceil(pl.hp || 0)} / ${pl.maxHp || 0}`, textX, y + 26);
+    ctx.fillStyle = '#9fd8ff';
+    ctx.fillText(`MP ${Math.floor(pl.mp || 0)} / ${pl.maxMp || 0}`, textX, y + 46);
+    ctx.restore();
+  };
+  drawSide(G.player, WEAPONS[G.player.weaponIdx], true);
+  drawSide(G.player2, WEAPONS[G.player2.weaponIdx], false);
+}
+
 /* ★ 改进1: BOSS顶部大血条 */
 function drawBossHealthBar(){
   if(!G || G.isPvp) return;
@@ -748,6 +794,8 @@ function drawUI(){
   if(!G || !G.player) return;
   /* ★ 主线任务追踪 HUD（左上）—— 放在小地图下方，避免重叠 */
   drawQuestTracker(18, 80);
+  /* ★★ v83：练习模式左右两侧长条血蓝，血条从下往上消失 */
+  if(G.isPvp) drawPvpBattleBars();
   if(!G.isPvp){
     const lvlIdx = G.levelIdx || 0;
     const lvl = getLevelConfig(lvlIdx);
