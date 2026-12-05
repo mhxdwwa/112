@@ -1598,26 +1598,30 @@ function ensureSkillHoming(p, idx, w, fn){
   });
 }
 
-/* ★★ v64 状态连招核心：施加「连携状态」（禁锢 + 后续易伤）
-   模仿影刃「破隐→强化暴击」的 1+1>3 思路；9职业配置见 STATUS_COMBO。
-   statusMark 结构：{until, bonus, name, color, shape, by}； damageEnemy/damagePvpPlayer 据此增伤。 */
+/* ★★ v82 状态连招核心：施加「连携状态」（多形态 + 后续易伤 + 解锁大招爆发）
+   模仿影刃「破隐→强化暴击」的 1+1>3 思路；18职业配置见 STATUS_COMBO。
+   kind: root=定身/weaken=降攻/shock=感电易伤/self=自身隐身(影刃现有逻辑,此处跳过)。
+   statusMark 结构：{until, armAt, bonus, name, color, shape, by, kind, atkMul}。 */
 function applyStatusCombo(p, wid, idx){
   if(typeof STATUS_COMBO === 'undefined') return;
   const cfg = STATUS_COMBO[wid];
   if(!cfg || idx !== cfg.idx) return;                  /* 只有专属状态技才施加 */
+  if(cfg.kind === 'self') return;                      /* 影刃隐身由技能自身实现 */
   const now = G.t || 0;
   const mark = { until: now + cfg.dur, armAt: now + 0.12, bonus: cfg.bonus, name: cfg.name,
-                 color: cfg.color, shape: cfg.shape, by: wid };
+                 color: cfg.color, shape: cfg.shape, by: wid, kind: cfg.kind || 'root', atkMul: cfg.atkMul || 1 };
   let applied = false;
   const pushMark = (t) => {
     if(!t || t.dead || (t.alive === false)) return;
-    /* 隐身目标不受控 */
-    if(t.stealthT > 0) return;
-    t.rootT = Math.max(t.rootT || 0, cfg.dur);          /* 复用现有定身：不能移动/放技能 */
-    t.rootColor = cfg.color;
+    if(t.stealthT > 0) return;                         /* 隐身目标不受控 */
+    /* root 类才定身；weaken/shock 保留行动能力，靠降攻/增伤体现差异 */
+    if(mark.kind === 'root'){
+      t.rootT = Math.max(t.rootT || 0, cfg.dur);
+      t.rootColor = cfg.color;
+    }
     t.statusMark = Object.assign({}, mark);
     applied = true;
-    /* 专属禁锢视觉：每种 shape 在渲染层画得不一样 */
+    /* 专属视觉：每种 shape 在渲染层画得不一样 */
     addEffect('statusLock', t.x, t.y, cfg.dur, {shape:cfg.shape, color:cfg.color, r:cfg.radius*0.5});
   };
   if(G && G.isPvp){
@@ -1639,7 +1643,15 @@ function applyStatusCombo(p, wid, idx){
 }
 
 function tryUseSkill(p, idx){
-  if(p.dead || p.action) return;
+  if(p.dead) return;
+  /* ★★ v82 练习模式连招修复：旧版只要 p.action 存在就拒绝放招，
+     而 storm/cast 类技能动作持续很久 → 连招时后续5招全部放不出来，
+     实测 axe/shadow/frost/serpent 一套只掉8%。PK 下允许后招打断前招动作。
+     单人模式保留原动作锁，避免刷图时误打断自己。 */
+  if(p.action){
+    if(!(G && G.isPvp)) return;
+    p.action = null;
+  }
   /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间无法释放技能 */
   if((p.rootT || 0) > 0){ spawnText(p.x, p.y - 90, 120, '禁锢中', p.rootColor || '#8fd6ff', 16); return; }
   const w = WEAPONS[p.weaponIdx], sk = w.skills[idx];
@@ -1662,8 +1674,11 @@ function tryUseSkill(p, idx){
   const cdr = Math.min(0.5, (p.cdReducePct || 0) / 100);
   const cdMul = (p.cdReduction || 1) * (1 - cdr);
   p.cds[idx] = sk.cd * cdMul;
+  /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
+     导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
+  const wasStealth = (p.stealthT || 0) > 0;
   /* ★ 影刃「藏形匿影」：隐身中释放其它技能立即破隐，且这一招必定暴击 */
-  if(p.stealthT > 0 && !(w.id === 'shadow' && idx === 1)){
+  if(wasStealth && !(w.id === 'shadow' && idx === 1)){
     p.stealthT = 0;
     p.forceCrit = true;
     /* ★ v57：破隐后 1.8 秒内所有命中都是强化暴击（PvE ×3.0 / PvP ×2.4） */
@@ -1690,14 +1705,47 @@ function tryUseSkill(p, idx){
     p.comboMul = 1 + 0.12 * (p.comboChain - 1);
   }
   p.lastSkillIdx = idx; p.lastSkillT = nowT;
-  /* ★ PK 伤害预算：一招技能合计只打掉目标一定比例的最大生命，
-     保证六招全放完约掉一半血，且不受技能段数影响 */
+  /* ★★ v82 PK 伤害预算：改成「累加池」，修复连招时后招覆盖前招预算的严重失衡。
+     旧版每招都重建 p.pvpBudget 对象 → 快速连招时前面招式的延迟伤害结算时
+     用的是最后一招的额度(只有20%)，实测多数职业一套只掉8~12%。
+     新版：每次放招把该招额度【加进池】，窗口内持续累加、伤害从池统一扣；
+     常规六招总额封顶 58%，接状态再放大招额外 +38% → 96%。 */
   if(G && G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
-    p.pvpBudget = {
-      left: (tgt && tgt.maxHp ? tgt.maxHp : 3000) * (PVP_SKILL_FRAC[idx] || 0.08),
-      until: (G.t || 0) + 4.5
-    };
+    let frac = PVP_SKILL_FRAC[idx] || 0.08;
+    /* ★★ v82 大招条件爆发：状态技命中对手后，第6招解锁爆炸伤害。
+       状态技由 STATUS_COMBO[wid].idx 定义；影刃是自身隐身(stealthT→破隐必暴)，单独判定。 */
+    let burst = false;
+    if(idx === 5){
+      const cfg = (typeof STATUS_COMBO !== 'undefined') ? STATUS_COMBO[w.id] : null;
+      const markOn = tgt && tgt.statusMark && tgt.statusMark.by === w.id && (G.t||0) < tgt.statusMark.until;
+      const shadowStealth = (w.id === 'shadow') && wasStealth;
+      if(markOn || shadowStealth){
+        frac += (typeof PVP_ULTI_BURST !== 'undefined') ? PVP_ULTI_BURST : 0.38;
+        burst = true;
+        /* 消耗状态：爆发后清除，避免一次状态无限触发大招 */
+        if(markOn) tgt.statusMark = null;
+        if(shadowStealth){ p.stealthT = 0; p.forceCrit = true; p.shadowCritUntil = (G.t||0)+2; p.shadowCritMul = 3.0; }
+      }
+    }
+    const add = (tgt && tgt.maxHp ? tgt.maxHp : 3000) * frac;
+    if(burst){
+      spawnText(p.x, p.y - 210, 160, '★ 爆 发 ★', '#ff4444', 34);
+      G.flash = Math.max(G.flash||0, 0.25); G.hitFlashColor = '#ff5533';
+      G.shake = Math.max(G.shake||0, 20); playSound('explosion');
+    }
+    const now = G.t || 0;
+    if(!p.pvpBudget || now >= (p.pvpBudget.until || 0)){
+      /* 窗口过期：重建池，从这一招开始重新累计 */
+      p.pvpBudget = { left:add, until:now + 8, max:add };
+      if(burst) p.pvpBudget.burstUntil = now + 3;   /* 新建池也要带爆发窗口，避免孤立状态+大招打不出爆发 */
+    } else {
+      /* 窗口内：累加本招额度并延长窗口（延迟命中最长约 2s，给足结算时间） */
+      p.pvpBudget.left += add;
+      p.pvpBudget.max  += add;
+      p.pvpBudget.until = now + 8;
+      if(burst) p.pvpBudget.burstUntil = now + 3;  /* 大招爆发窗口：单次扣除豁免上限 */
+    }
   }
   currentSkillCaster = p;
   currentSkillIdx = idx;

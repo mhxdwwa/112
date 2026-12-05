@@ -1511,6 +1511,14 @@ function castSpearBlueSilver(){
   const tg = skAim(p, 230);                   /* 活坐标 */
   const tx = () => clamp(tg.x, WORLD_L + 70, WORLD_R - 70);
   const gy = () => clamp(tg.y, GY_TOP + 20, GY_BOTTOM);
+  /* ★v82：本招是多段技能，PK 里每次命中都会给目标 0.3s 无敌，
+     会把 760ms 的霸王枪主伤害和后续三环全部吃掉（实测只剩藤蔓小伤害）。
+     这里只在同一招的每一段结算前清除 PK 目标无敌；总伤害仍由 pvpBudget 封顶。 */
+  const openPvpHit = () => {
+    if(!G || !G.isPvp) return;
+    const t0 = (p === G.player) ? G.player2 : G.player;
+    if(t0) t0.invuln = 0;
+  };
   spawnText(p.x, p.y, 215, '蓝 银 霸 王 枪', '#8fe8ff', 42);
   p.action = { type:'spearCharge', dur:1.0, t:0 };
   skCastAura(p, 1.0, '#4fd0c0', 3);
@@ -1528,6 +1536,7 @@ function castSpearBlueSilver(){
           e.rootT = Math.max(e.rootT || 0, 0.9);
         }
       }
+      openPvpHit();
       meleeAoe(p, gx, gy(), 84, A * 8, {kb: 0});
       skShake(5, 0.02, '#4fd0c0');
     });
@@ -1543,6 +1552,7 @@ function castSpearBlueSilver(){
     addEffect('skyPillar', tx(), gy(), 1.2, {height:820, color:'#8fe8ff'});
     addEffect('lightBloom', tx(), gy() - 30, 0.65, {r:190, rays:18, color:'#4fd0c0'});
     addEffect('hitRing', tx(), gy(), 0.9, {color:'#dbe4e8', r:300});
+    openPvpHit();
     meleeAoe(p, tx(), gy(), 220, A*150, {kb:520, launch:true});
     skShake(28, 0.45, '#8fe8ff');
     fxHitstop(0.12);
@@ -1553,6 +1563,7 @@ function castSpearBlueSilver(){
         if(!G || gameState !== 'playing') return;
         addEffect('lightBloom', tx(), gy() - 26, 0.42, {r:150 + s2 * 70, rays:14 + s2 * 4, color: s2 % 2 ? '#8fe8ff' : '#4fd0c0'});
         addEffect('hitRing', tx(), gy(), 0.5, {color:'#dbe4e8', r:260 + s2 * 90});
+        openPvpHit();
         meleeAoe(p, tx(), gy(), 300 + s2 * 80, A*35, {kb:220 + s2*100, launch: s2 === 2});
         skShake(12, 0.16, '#8fe8ff');
       });

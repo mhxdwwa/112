@@ -737,12 +737,17 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
     } }
   }
 }
-/* ★v77 PK伤害增强：血量上调后需同步放大实际伤害，才能打满预算(预算封顶保剩血20%)。
-   放大后由 PVP_SKILL_FRAC 预算截断，最终掉血仍受控，不会秒杀。 */
+/* ★v77/v82 PK伤害增强：血量上调后需同步放大实际伤害，才能打满预算。
+   放大后由 PVP_SKILL_FRAC 预算截断：常规六招封顶 58%，接状态再放大招可达 96%。 */
 const PVP_DAMAGE_BOOST = 2.5;
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || target.invuln>0) return;
+  /* ★★ v82 降攻状态：攻击方若被挂 weaken（缠绕/封穴/虎威等），伤害按比例下降 */
+  if(src && src.statusMark && src.statusMark.kind === 'weaken'
+     && (G.t||0) >= (src.statusMark.armAt||0) && (G.t||0) < src.statusMark.until){
+    dmg *= (src.statusMark.atkMul || 1);
+  }
   dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到 */
   if(target.stealthT > 0){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
@@ -767,12 +772,18 @@ function damagePvpPlayer(target,dmg,src,opt){
     linkedName = target.statusMark.name || '连携';
   }
   let final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
-  /* ★★ v66 PK平衡关键修复：预算必须封在【最终伤害】上。
-     旧版先截 dmg 再乘暴击/连携 → 暴击1.5x、连携1.6x 直接突破预算，一套技能秒人。
-     现在先算出含暴击/连携的 final，再用预算截断 final，确保一招总量真正封顶。 */
-  if(src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+  /* ★★ v66/v82 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
+     且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
+     v82 改成累加池后，六招额度在窗口内累加，连招延迟命中也从同一池扣，常规总额封顶58%。 */
+  if(!opt.basic && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
-    const cut = Math.min(final, src.pvpBudget.left);
+    /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
+       （-spear 曾出现单段2586把池子清空、后续招式无伤害）。大招爆发额另外允许。 */
+    const tgtMax = (target && target.maxHp) ? target.maxHp : 3000;
+    const inBurst = (G.t||0) < (src.pvpBudget.burstUntil || 0);
+    const perHitCap = inBurst ? Infinity
+      : tgtMax * ((typeof PVP_SKILL_FRAC !== 'undefined' ? Math.max.apply(null, PVP_SKILL_FRAC) : 0.2) + 0.05);
+    const cut = Math.min(final, src.pvpBudget.left, perHitCap);
     src.pvpBudget.left -= cut;
     final = cut;
     budgeted = true;

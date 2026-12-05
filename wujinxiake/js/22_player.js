@@ -1,10 +1,14 @@
 /* ===== 玩家更新 ===== */
 function updatePlayer(p, dt){
-  /* ★★ v64 连携状态递减：禁锢期间冷却只缓慢推进（与敌人 rootT 行为一致） */
+  /* ★★ v64/v82 连携状态递减：禁锢期间冷却只缓慢推进（与敌人 rootT 行为一致） */
   if((p.rootT || 0) > 0){
     p.rootT = Math.max(0, p.rootT - dt);
     for(let i = 0; i < 6; i++) p.cds[i] = Math.max(0, (p.cds[i]||0) - dt * 0.5);
     if(p.rootT === 0) p.statusMark = null;
+  }
+  /* ★★ v82：weaken/shock 类状态不设 rootT，按 until 到期清理，避免永久降攻/易伤 */
+  if(p.statusMark && (p.rootT||0) <= 0 && (G.t||0) >= p.statusMark.until){
+    p.statusMark = null;
   }
   if(p.kx && Math.abs(p.kx) > 1){
     p.x += p.kx*dt; p.kx *= Math.pow(0.001, dt);

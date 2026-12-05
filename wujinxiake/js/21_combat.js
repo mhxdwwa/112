@@ -838,6 +838,8 @@ function update(dt){
     /* ★ 受击硬直只锁动作，不锁冷却——否则玩家连击可以无限控，怪永远不还手 */
     if(e.hurtT > 0){ e.hurtT -= dt; e.atkCd -= dt*0.6; e.skillCd -= dt*0.6; continue; }
     if(e.blocking > 0){ e.blocking -= dt; }
+    /* ★★ v82：weaken/shock 状态不设 rootT，按 until 到期清理 */
+    if(e.statusMark && (e.rootT||0) <= 0 && (G.t||0) >= e.statusMark.until) e.statusMark = null;
     /* ★ 定身 / 缠绕：不能移动与出手，但冷却仍缓慢推进 */
     if(e.rootT > 0){
       e.rootT -= dt;
@@ -1579,7 +1581,7 @@ function update(dt){
               ? entLane(t) === pr.lane && Math.abs(t.x-pr.x) < pr.w*0.5+30
               : Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25;
             if(ok){
-              damagePvpPlayer(t, pr.dmg, projSrc, {kb:200});
+              damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic}); /* ★ v82：远程普攻不吃技能预算 */
               if(pr.basic) markBasicHit(t);
               if(pr.hitSet) pr.hitSet.add(t);
               if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;

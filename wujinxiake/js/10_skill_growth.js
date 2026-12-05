@@ -73,24 +73,39 @@ const SKILL_COMBO_NAMES = {
   poet:['诗酒相连','青莲叠影','谪仙醉月'], serpent:['水势相连','断桥残雪','情深金山']
 };
 
-/* ★★ v64 状态连招系统（模仿影刃「破隐→强化暴击」的 1+1>3 思路，给后10职业除影刃外各一套）
-   设计：每个职业有一招「状态技」，命中后给敌人挂 statusMark（禁锢：无法移动/放技能，复用 rootT）。
-   在状态持续时间内，后续所有技能命中该目标 → 触发「连携增伤」dmgMul，飘专属提示。
-   ★ 关键：各职业的 状态名/颜色/持续/增伤/形态 全部不同，不共用一套骨架换色。
-   字段：idx=状态技能索引(0..5)；name=状态名；color=主题色；dur=禁锢秒数；bonus=后续增伤(0.55=+55%)；
-        radius=施加范围；shape=视觉形态标识（渲染层据此画不同禁锢）。 */
+/* ★★ v82 全18职业状态连招系统（在 v64 九职业基础上扩展到全体，多形态）
+   设计：每个职业有一招「状态技」(idx)，命中后给对手挂 statusMark：
+     - kind='root'   定身：不能移动/放技能（复用 rootT）——冰封/缠绕/困阵
+     - kind='weaken' 虚弱：对手攻击力下降（atkWeaken 倍率），可移动放技能
+     - kind='shock'  感电：对手受后续伤害增加，且自身获额外增伤
+     - kind='self'   自身状态：影刃隐身（破隐必暴），不动对手
+   在状态持续时间内，后续技能命中该目标 → 触发「连携增伤」bonus，飘专属提示；
+   ★ 大招(index5)若有本职业状态在身 → 解锁「爆发」伤害（否则只有基础伤害）。
+   字段：idx=状态技索引；name/color/dur/bonus/radius/shape=表现与增伤；kind=状态类型；
+        atkMul=weaken 时的攻击倍率(0.6=降40%)；desc=展示文案。 */
 const STATUS_COMBO = {
-  zither:    { idx:2, name:'十面埋伏', color:'#b388ff', dur:2.2, bonus:0.55, radius:200, shape:'strings' },
-  beast:     { idx:2, name:'虎威震慑', color:'#ffb04a', dur:2.0, bonus:0.50, radius:180, shape:'paw' },
-  frost:     { idx:3, name:'冰封千里', color:'#8fd6ff', dur:2.6, bonus:0.65, radius:220, shape:'ice' },
-  archer:    { idx:3, name:'辕门钉地', color:'#ffd166', dur:1.8, bonus:0.60, radius:150, shape:'arrow' },
-  monkey:    { idx:2, name:'狮子吼·定', color:'#ffcf5a', dur:2.0, bonus:0.55, radius:190, shape:'bell' },
-  strategist:{ idx:3, name:'八阵困龙', color:'#c9a6ff', dur:2.4, bonus:0.60, radius:230, shape:'array' },
-  painter:   { idx:3, name:'画地为牢', color:'#7fe0b0', dur:2.3, bonus:0.55, radius:200, shape:'ink' },
-  poet:      { idx:3, name:'诗咒缚',   color:'#7fffd4', dur:1.8, bonus:0.62, radius:170, shape:'fan' },
-  serpent:   { idx:4, name:'青蛇缠身', color:'#5fe0a8', dur:2.2, bonus:0.55, radius:190, shape:'coil' }
+  /* —— 近战物理 —— */
+  sword:     { idx:1, name:'剑势·缚',   color:'#9fe6ff', dur:2.2, bonus:0.45, radius:180, shape:'sword',  kind:'root',   desc:'剑意锁身，定身2.2秒' },
+  blade:     { idx:0, name:'修罗血印',  color:'#ff2244', dur:2.6, bonus:0.50, radius:160, shape:'blade',  kind:'weaken', atkMul:0.60, desc:'血印缠身，攻击下降40%' },
+  spear:     { idx:1, name:'枪芒·钉',   color:'#ffd96a', dur:2.0, bonus:0.50, radius:190, shape:'spear',  kind:'root',   desc:'一枪钉地，定身2秒' },
+  fist:      { idx:1, name:'封穴·哑',   color:'#ffcc33', dur:2.4, bonus:0.55, radius:170, shape:'fist',   kind:'weaken', atkMul:0.55, desc:'点穴封脉，攻击下降45%' },
+  axe:       { idx:1, name:'崩山·慑',   color:'#ffb04a', dur:2.2, bonus:0.60, radius:200, shape:'axe',    kind:'root',   desc:'泰山压顶，定身2.2秒' },
+  shadow:    { idx:1, name:'藏形匿影',  color:'#ff5fa2', dur:4.0, bonus:0.80, radius:0,   shape:'shadow', kind:'self',   desc:'隐身4秒，破隐一击必暴' },
+  beast:     { idx:2, name:'虎威震慑',  color:'#ffb04a', dur:2.0, bonus:0.50, radius:180, shape:'paw',    kind:'root',   desc:'虎威慑敌，定身2秒' },
+  monkey:    { idx:2, name:'狮子吼·定', color:'#ffcf5a', dur:2.0, bonus:0.55, radius:190, shape:'bell',   kind:'weaken', atkMul:0.58, desc:'佛吼震耳，攻击下降42%' },
+  poet:      { idx:3, name:'诗咒缚',    color:'#7fffd4', dur:1.8, bonus:0.62, radius:170, shape:'fan',    kind:'shock',  desc:'诗咒附体，感电易伤' },
+  /* —— 法系 —— */
+  herb:      { idx:1, name:'藤缠·蚀',   color:'#7ed957', dur:2.8, bonus:0.45, radius:180, shape:'vine',   kind:'weaken', atkMul:0.60, desc:'毒藤缠身，攻击下降40%' },
+  talisman:  { idx:0, name:'定身符',    color:'#ffe066', dur:2.4, bonus:0.55, radius:160, shape:'talisman',kind:'root',  desc:'符咒定身，无法动弹' },
+  cauldron:  { idx:1, name:'鼎镇·封',   color:'#ff7a4a', dur:2.2, bonus:0.55, radius:190, shape:'cauldron',kind:'root',  desc:'鼎压山河，定身2.2秒' },
+  zither:    { idx:2, name:'十面埋伏',  color:'#b388ff', dur:2.2, bonus:0.55, radius:200, shape:'strings',kind:'shock', desc:'音波感电，易伤叠加' },
+  frost:     { idx:3, name:'冰封千里',  color:'#8fd6ff', dur:2.6, bonus:0.65, radius:220, shape:'ice',    kind:'root',   desc:'寒冰封身，定身2.6秒' },
+  archer:    { idx:3, name:'辕门钉地',  color:'#ffd166', dur:1.8, bonus:0.60, radius:150, shape:'arrow',  kind:'weaken', atkMul:0.62, desc:'一箭钉地，攻击下降38%' },
+  strategist:{ idx:3, name:'八阵困龙',  color:'#c9a6ff', dur:2.4, bonus:0.60, radius:230, shape:'array',  kind:'root',   desc:'八门金锁，定身2.4秒' },
+  painter:   { idx:3, name:'画地为牢',  color:'#7fe0b0', dur:2.3, bonus:0.55, radius:200, shape:'ink',    kind:'root',   desc:'一笔圈牢，定身2.3秒' },
+  serpent:   { idx:4, name:'青蛇缠身',  color:'#5fe0a8', dur:2.2, bonus:0.55, radius:190, shape:'coil',   kind:'weaken', atkMul:0.58, desc:'青蛇绞杀，攻击下降42%' }
 };
-/* 目标身上的连携状态：statusMark = { until:G.t+dur, bonus, name, color, by:职业id } */
+/* 目标身上的连携状态：statusMark = { until, armAt, bonus, name, color, shape, by, kind, atkMul } */
 
 /* ★ v46 装备差距「乘法层」
    p.atk 是加法堆出来的：玩家基础攻击 + 全部防具 + 四维折算。
