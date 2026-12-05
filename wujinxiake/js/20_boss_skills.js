@@ -1780,8 +1780,9 @@ function fireBasicProjectile(p, c){
   const cfg = BASIC_SHOT[w.id] || BASIC_SHOT.herb;
   const atkVal = playerAtk() * (c.dmg || 1.0) * RANGED_BASIC_DMG_MUL;
   const dir = p.facing || 1;
-  /* 枪口贴近身体（远程角色贴脸也要能命中），并对齐敌方躯干高度带 */
-  const sx = p.x + dir * 22, sy = p.y - 12;
+  /* ★ v81：枪口高度用轨道 y 而非视觉 y——平滑过渡中投射物也不会飘出轨道 */
+  const shotLane = entLane(p);
+  const sx = p.x + dir * 22, sy = laneY(shotLane) - 12;
   /* ★ v51 纯直射：不做任何目标锁定，水平直飞 */
   const vx = dir * cfg.speed, vy = 0;
   const pr = {
@@ -1794,16 +1795,14 @@ function fireBasicProjectile(p, c){
        敌人走位/跳跃都能躲开普攻；技能弹不受影响（技能弹没有 noHoming）。 */
     noHoming:true,
     /* ★★ v80：远程普攻只沿发射者当前轨道水平飞行，锁定同一轨道目标 */
-    basic:true, lane:entLane(p)
+    basic:true, lane:shotLane
   };
   G.projectiles.push(pr);
-  /* ★ 贴脸补伤：只允许命中同一身位轨道的近身敌人（★ v80 轨道制） */
-  const shotLane = entLane(p);
+  /* ★ 贴脸补伤：只允许命中同一身位轨道的近身敌人；纵向只看 lane，不看视觉 y */
   for(const e of G.enemies){
     if(!e.alive || entLane(e) !== shotLane) continue;
     const dx = e.x - p.x;
-    if(Math.abs(dx) < pr.w*0.5 + e.radius + 16
-       && Math.abs((e.y - sy)*2.2) < BASIC_ATTACK_V_TOL + e.radius*0.6){
+    if(Math.abs(dx) < pr.w*0.5 + e.radius + 16){
       damageEnemy(e, atkVal, p, {kb:200});
       markBasicHit(e);
       pr.hitSet.add(e);

@@ -1,5 +1,5 @@
 {
- "v": "80",
- "t": "2026-12-05 15:20",
- "note": "v80 竖向5身位轨道制（替代v79宽判定）。用户澄清:竖直方向只设5个身位,角色与怪兽都移动到对应身位,视觉站位==真实命中。①09_world 新增 LANE_COUNT=5 / LANE_Y=[495,535,575,615,655] / laneY() / nearestLane() / entLane() / steerEnemyLane();②22_player ↑↓改为 kbPressed 单次切轨(不再连续y移动),每帧强制 p.y=laneY(p.lane),触屏边沿切轨,PK AI 也按轨道追;③23_town_sys 怪物生成吸附轨道,BOSS强制与玩家同轨;④21_combat 敌人AI纵向追击全部改成 steerEnemyLane 切轨(带0.26s冷却),敌人攻击触发改为同轨道判定,敌人移动后强制吸附轨道;⑤18_jobs meleeHitRect 普攻先按 entLane 硬过滤,只命中同轨目标,技能的 basic 关闭时保持原范围;⑥20_boss_skills 远程普攻投射物记录 lane,贴脸补伤同轨过滤,瞬移技能同步轨道;⑦19_skills 撼山者瞬身落点吸附目标轨道;⑧30_rooms 地面绘制5条虚线轨道线,中间轨(玩家默认)稍亮。验证:verify_v80 浏览器实测14项全PASS(轨道基础设施/上下切轨/近战同轨命中跨轨不命中/技能不受限/远程同轨命中跨轨不命中/敌人AI切轨追击/始终站轨),0报错,截图确认轨道线清晰。v80b:13_drops epicClaim 修复 Supabase RPC returns table 返回数组[{cnt:n}]被误读为对象的问题,兼容数组/对象两种格式,全服限量多端计数回写生效。"
+ "v": "81",
+ "t": "2026-12-05 15:30",
+ "note": "v81 切轨手感优化：解决上下移动一跳一跳。核心改动：lane 瞬时切换(判定不变)，视觉 y 用 approachLaneY() easeOut 平滑追到目标轨道；普攻判定彻底改成「只认 lane、不认 y」——18_jobs meleeHitRect 的 basic 分支、21_combat 两处投射物碰撞、20_boss_skills 贴脸补伤都去掉 y 容差，过渡期间视觉 y 在两轨之间也能正确命中同轨目标。①09_world 新增 approachLaneY(o,dt,rate)，steerEnemyLane 不再瞬间设 e.y；②22_player ↑↓改为按住连续切轨(首次立即切一格,之后每0.14s切一格),玩家 y 每帧 approachLaneY 平滑追轨道;③21_combat 敌人移动后也平滑追轨道;④20_boss_skills 远程投射物发射点改用 laneY(shotLane)-12,平滑中不飘出轨道。验证:verify_v81 浏览器实测11项全PASS(平滑过渡/精确落轨/平滑中同轨命中跨轨不命中/按住连续切轨0->4/松开停止/远程平滑中命中与发射点),0报错,截图确认画面正常。v80b:13_drops epicClaim 兼容 Supabase RPC 数组返回格式。"
 }

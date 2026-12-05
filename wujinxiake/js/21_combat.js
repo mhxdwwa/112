@@ -968,8 +968,8 @@ function update(dt){
     /* ★ 修复：敌人不能跑到画面左侧可见范围之外 */
     const camLeft = (G.camera) ? G.camera.x : 0;
     const enemyLeftBound = Math.max(WORLD_L, camLeft - 60);
-    /* ★★ v80：敌人纵向位置永远吸附到身位轨道，杜绝停在两条轨道之间 */
-    e.x = clamp(e.x, enemyLeftBound, enemyMaxX); e.y = laneY(entLane(e)); e.walkPhase += dt*9;
+    /* ★★ v81：敌人纵向位置平滑追到身位轨道（判定走 lane 不受影响） */
+    e.x = clamp(e.x, enemyLeftBound, enemyMaxX); approachLaneY(e, dt, 16); e.walkPhase += dt*9;
 
     /* ★ Boss技能释放：使用Boss专属技能 */
     if(e.skillCd <= 0 && !e.action && e.mp >= 20 && adx < 500 && ady < 120){
@@ -1331,19 +1331,22 @@ function update(dt){
         if(projSrc.isPlayer){
           for(const e of G.enemies){
             if(!e.alive || (pr.hitSet && pr.hitSet.has(e))) continue;
-            if(pr.basic && pr.lane !== undefined && entLane(e) !== pr.lane) continue; /* ★ v80 轨道制 */
-            const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (pr.hh*0.5+e.radius*0.6);
-            if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < vTol){
-              hitEnemy = e;
-              break;
+            if(pr.basic && pr.lane !== undefined){
+              /* ★ v81：普攻弹只认 lane，不看视觉 y */
+              if(entLane(e) !== pr.lane) continue;
+              if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius){ hitEnemy = e; break; }
+            } else {
+              const vTol = pr.hh*0.5+e.radius*0.6;
+              if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < vTol){ hitEnemy = e; break; }
             }
           }
           if(G.isPvp && !hitEnemy){
             const t = projSrc===G.player?G.player2:G.player;
-            const laneOk = !(pr.basic && pr.lane !== undefined && t && entLane(t) !== pr.lane); /* ★ v80 轨道制 */
-            const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + 25) : (pr.hh*0.5+25);
-            if(laneOk && t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
-              hitEnemy = t;
+            if(t && !t.dead && t.invuln<=0){
+              const ok = pr.basic && pr.lane !== undefined
+                ? entLane(t) === pr.lane && Math.abs(t.x-pr.x) < pr.w*0.5+30
+                : Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25;
+              if(ok) hitEnemy = t;
             }
           }
         }
@@ -1557,9 +1560,10 @@ function update(dt){
       if(projSrc.isPlayer){
         for(const e of G.enemies){
           if(!e.alive || (pr.hitSet && pr.hitSet.has(e))) continue;
-          if(pr.basic && pr.lane !== undefined && entLane(e) !== pr.lane) continue; /* ★ v80 轨道制 */
-          const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (pr.hh*0.5+e.radius*0.6);
-          if(Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < vTol){
+          const hitOk = pr.basic && pr.lane !== undefined
+            ? entLane(e) === pr.lane && Math.abs(e.x-pr.x) < pr.w*0.5+e.radius
+            : Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < pr.hh*0.5+e.radius*0.6;
+          if(hitOk){
             damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
             if(pr.basic) markBasicHit(e);
             if(pr.hitSet) pr.hitSet.add(e);
@@ -1570,13 +1574,16 @@ function update(dt){
         if(removed){ G.projectiles.splice(i,1); continue; }
         if(G.isPvp && !removed){
           const t = projSrc===G.player?G.player2:G.player;
-          const laneOk = !(pr.basic && pr.lane !== undefined && t && entLane(t) !== pr.lane); /* ★ v80 轨道制 */
-          const vTol = pr.basic ? (BASIC_ATTACK_V_TOL + 25) : (pr.hh*0.5+25);
-          if(laneOk && t && !t.dead && t.invuln<=0 && Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < vTol){
-            damagePvpPlayer(t, pr.dmg, projSrc, {kb:200});
-            if(pr.basic) markBasicHit(t);
-            if(pr.hitSet) pr.hitSet.add(t);
-            if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
+          if(t && !t.dead && t.invuln<=0){
+            const ok = pr.basic && pr.lane !== undefined
+              ? entLane(t) === pr.lane && Math.abs(t.x-pr.x) < pr.w*0.5+30
+              : Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25;
+            if(ok){
+              damagePvpPlayer(t, pr.dmg, projSrc, {kb:200});
+              if(pr.basic) markBasicHit(t);
+              if(pr.hitSet) pr.hitSet.add(t);
+              if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
+            }
           }
           if(removed){ G.projectiles.splice(i,1); continue; }
         }

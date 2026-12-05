@@ -22,8 +22,17 @@ function steerEnemyLane(e, target, dt){
   const cur = entLane(e);
   if(want === cur) return;
   e.lane = clamp(cur + Math.sign(want - cur), 0, LANE_COUNT-1);
-  e.y = laneY(e.lane);
   e.laneCd = 0.26;  /* 切轨冷却：给玩家反应时间，也避免整波怪瞬间对齐 */
+  /* ★ v81：y 交给 approachLaneY 平滑追上，不再瞬间吸附 */
+}
+/* ★★ v81 身位平滑过渡：lane 瞬时切换，视觉 y 用 easeOut 平滑追到目标轨道。
+   判定完全走 lane（见 meleeHitRect / 投射物碰撞），所以过渡期间命中依旧准确。 */
+function approachLaneY(o, dt, rate){
+  if(!o) return;
+  const target = laneY(entLane(o));
+  const diff = target - o.y;
+  if(Math.abs(diff) > 0.5) o.y += diff * Math.min(1, dt * (rate || 20));
+  else o.y = target;
 }
 const WORLD_L = 70, WORLD_R = VW - 70;
 /* ★ DNF 式房间：每个房间是一段独立的世界宽度，清空后走到右侧传送门进入下一房间 */

@@ -63,7 +63,8 @@ function updatePlayer(p, dt){
     const touch = getTouchInput(p.playerNum);
     if(touch.mx !== 0 || touch.my !== 0){ mx += touch.mx; my += touch.my; }
 
-    /* ★★ v80 轨道切换：每按一次上/下只换一条轨道，按住不会连跳 */
+    /* ★★ v81 轨道切换：按住 ↑/↓ 连续切轨（先立即切一格，之后每 0.14s 切一格），
+       lane 瞬时切换、视觉 y 平滑追上，手感顺滑且判定不变。 */
     let laneStep = 0;
     if(p.isAI){
       if(G && G.player){
@@ -72,18 +73,39 @@ function updatePlayer(p, dt){
       }
     } else {
       const pn = p.playerNum || 1;
-      if(kbPressed('up', pn)) laneStep = -1;
-      else if(kbPressed('down', pn)) laneStep = 1;
-      /* 触屏纵向：检测方向变化（边沿），避免按住持续换轨 */
+      const upHeld = kbDown('up', pn), downHeld = kbDown('down', pn);
+      const dir = (upHeld ? -1 : 0) + (downHeld ? 1 : 0);
+      if(dir !== 0){
+        if(p._laneHoldDir !== dir){
+          /* 首次按下：立即切一格，并启动重复计时 */
+          laneStep = dir;
+          p._laneHoldDir = dir;
+          p._laneHoldT = 0.22;
+        } else {
+          /* 按住不放：每 0.14 秒再切一格 */
+          p._laneHoldT = (p._laneHoldT || 0) - dt;
+          if(p._laneHoldT <= 0){ laneStep = dir; p._laneHoldT = 0.14; }
+        }
+      } else {
+        p._laneHoldDir = 0;
+        p._laneHoldT = 0;
+      }
+      /* 触屏纵向：持续按住也连续切轨（边沿立即切一格，之后靠定时器） */
       const tDir = touch.my < -0.35 ? -1 : touch.my > 0.35 ? 1 : 0;
-      if(tDir !== 0 && tDir !== p._laneTouchDir) laneStep = tDir;
+      if(tDir !== 0){
+        if(p._laneTouchDir !== tDir){ laneStep = tDir; p._laneHoldDir = tDir; p._laneHoldT = 0.22; }
+        else {
+          p._laneHoldT = (p._laneHoldT || 0) - dt;
+          if(p._laneHoldT <= 0){ laneStep = tDir; p._laneHoldT = 0.14; }
+        }
+      }
       p._laneTouchDir = tDir;
     }
     if(laneStep !== 0){
       const nextLane = clamp(p.lane + laneStep, 0, LANE_COUNT-1);
       if(nextLane !== p.lane){
         p.lane = nextLane;
-        p.y = laneY(p.lane);
+        /* ★ v81：只切 lane，y 由 approachLaneY 平滑追上（不再瞬间跳） */
         p.walkPhase += dt*12;
         p.state = 'run';
       }
@@ -110,8 +132,8 @@ function updatePlayer(p, dt){
 
   const maxX = G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R);
   p.x = clamp(p.x, WORLD_L + 120, maxX);
-  /* ★★ v80：玩家纵向位置永远吸附到当前身位轨道，杜绝视觉与判定错位 */
-  p.y = laneY(p.lane);
+  /* ★★ v81：玩家纵向位置平滑追到当前身位轨道（判定走 lane 不受影响） */
+  approachLaneY(p, dt, 18);
 
   if(p.landingT > 0){
     p.landingT -= dt;
@@ -138,8 +160,8 @@ function updatePlayer(p, dt){
     const dodgeSpeed = 600;
     p.x += p.dodgeDir * dodgeSpeed * dt;
     p.x = clamp(p.x, WORLD_L + 120, G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R));
-    /* ★★ v80：玩家纵向位置永远吸附到当前身位轨道，杜绝视觉与判定错位 */
-  p.y = laneY(p.lane);
+    /* ★ v81：翻滚中同样平滑追轨道 */
+    approachLaneY(p, dt, 18);
     /* 翻滚动画：身体蜷缩旋转 */
     const dodgeProg = 1 - (p.dodgeT / 0.4);
     p.bodyLean = Math.sin(dodgeProg * Math.PI) * 0.8 * p.dodgeDir;

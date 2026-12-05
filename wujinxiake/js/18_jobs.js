@@ -694,20 +694,23 @@ function meleeHitRect(src,cx,cy,w,h,dmg,opt){
   if(src.isPlayer){
     for(const e of G.enemies){
       if(!e.alive) continue;
-      if(basic && entLane(e) !== srcLane) continue;
-      const vTol = basic ? (BASIC_ATTACK_V_TOL + e.radius*0.6) : (h/2 + e.radius*0.6);
-      if(Math.abs(e.x-cx) < w/2+e.radius && Math.abs((e.y-cy)*2.2) < vTol){
-        damageEnemy(e,dmg,src,opt);
-        if(basic) markBasicHit(e);
+      if(basic){
+        /* ★ v81：普攻纵向只看 lane，不看视觉 y（平滑过渡中也照样命中） */
+        if(entLane(e) !== srcLane) continue;
+        if(Math.abs(e.x-cx) < w/2+e.radius){ damageEnemy(e,dmg,src,opt); markBasicHit(e); }
+      } else {
+        const vTol = h/2 + e.radius*0.6;
+        if(Math.abs(e.x-cx) < w/2+e.radius && Math.abs((e.y-cy)*2.2) < vTol) damageEnemy(e,dmg,src,opt);
       }
     }
     if(G.isPvp){
       const t = src===G.player?G.player2:G.player;
-      if(basic && t && entLane(t) !== srcLane) return;
-      const vTol = basic ? BASIC_ATTACK_V_TOL + 25 : h/2 + 25;
-      if(t && !t.dead && t.invuln<=0 && Math.abs(t.x-cx)<w/2+30 && Math.abs((t.y-cy)*2.2)<vTol){
-        damagePvpPlayer(t,dmg,src,opt);
-        if(basic) markBasicHit(t);
+      if(!t || t.dead || t.invuln>0) return;
+      if(basic){
+        if(entLane(t) !== srcLane) return;
+        if(Math.abs(t.x-cx)<w/2+30){ damagePvpPlayer(t,dmg,src,opt); markBasicHit(t); }
+      } else {
+        if(Math.abs(t.x-cx)<w/2+30 && Math.abs((t.y-cy)*2.2)<h/2+25) damagePvpPlayer(t,dmg,src,opt);
       }
     }
   } else {
