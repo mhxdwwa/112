@@ -1,5 +1,5 @@
 {
  "v": "80",
- "t": "2026-12-05 15:10",
- "note": "v80 竖向5身位轨道制（替代v79宽判定）。用户澄清:竖直方向只设5个身位,角色与怪兽都移动到对应身位,视觉站位==真实命中。①09_world 新增 LANE_COUNT=5 / LANE_Y=[495,535,575,615,655] / laneY() / nearestLane() / entLane() / steerEnemyLane();②22_player ↑↓改为 kbPressed 单次切轨(不再连续y移动),每帧强制 p.y=laneY(p.lane),触屏边沿切轨,PK AI 也按轨道追;③23_town_sys 怪物生成吸附轨道,BOSS强制与玩家同轨;④21_combat 敌人AI纵向追击全部改成 steerEnemyLane 切轨(带0.26s冷却),敌人攻击触发改为同轨道判定,敌人移动后强制吸附轨道;⑤18_jobs meleeHitRect 普攻先按 entLane 硬过滤,只命中同轨目标,技能的 basic 关闭时保持原范围;⑥20_boss_skills 远程普攻投射物记录 lane,贴脸补伤同轨过滤,瞬移技能同步轨道;⑦19_skills 撼山者瞬身落点吸附目标轨道;⑧30_rooms 地面绘制5条虚线轨道线,中间轨(玩家默认)稍亮。验证:verify_v80 浏览器实测14项全PASS(轨道基础设施/上下切轨/近战同轨命中跨轨不命中/技能不受限/远程同轨命中跨轨不命中/敌人AI切轨追击/始终站轨),0报错,截图确认轨道线清晰。"
+ "t": "2026-12-05 15:20",
+ "note": "v80 竖向5身位轨道制（替代v79宽判定）。用户澄清:竖直方向只设5个身位,角色与怪兽都移动到对应身位,视觉站位==真实命中。①09_world 新增 LANE_COUNT=5 / LANE_Y=[495,535,575,615,655] / laneY() / nearestLane() / entLane() / steerEnemyLane();②22_player ↑↓改为 kbPressed 单次切轨(不再连续y移动),每帧强制 p.y=laneY(p.lane),触屏边沿切轨,PK AI 也按轨道追;③23_town_sys 怪物生成吸附轨道,BOSS强制与玩家同轨;④21_combat 敌人AI纵向追击全部改成 steerEnemyLane 切轨(带0.26s冷却),敌人攻击触发改为同轨道判定,敌人移动后强制吸附轨道;⑤18_jobs meleeHitRect 普攻先按 entLane 硬过滤,只命中同轨目标,技能的 basic 关闭时保持原范围;⑥20_boss_skills 远程普攻投射物记录 lane,贴脸补伤同轨过滤,瞬移技能同步轨道;⑦19_skills 撼山者瞬身落点吸附目标轨道;⑧30_rooms 地面绘制5条虚线轨道线,中间轨(玩家默认)稍亮。验证:verify_v80 浏览器实测14项全PASS(轨道基础设施/上下切轨/近战同轨命中跨轨不命中/技能不受限/远程同轨命中跨轨不命中/敌人AI切轨追击/始终站轨),0报错,截图确认轨道线清晰。v80b:13_drops epicClaim 修复 Supabase RPC returns table 返回数组[{cnt:n}]被误读为对象的问题,兼容数组/对象两种格式,全服限量多端计数回写生效。"
 }

@@ -53,9 +53,13 @@ function epicClaim(key, cap){
   try{
     if(window.SB && window.AUTH && window.AUTH.loggedIn && typeof window.SB.rpc === 'function'){
       window.SB.rpc('wjx_claim_epic', { p_key:key, p_cap:cap }).then(function(res){
-        /* RPC 成功会把服务端最新计数回写，避免多端竞态 */
-        if(res && res.data && typeof res.data.cnt === 'number'){
-          EPIC_LIMITS.counts[key] = Math.max(EPIC_LIMITS.counts[key] || 0, res.data.cnt);
+        /* RPC 成功会把服务端最新计数回写，避免多端竞态。
+           ★ 修复：PostgREST 对 `returns table(cnt integer)` 返回数组 [{cnt:n}]，
+           不是对象；两种格式都兼容，否则多端计数永远回写不上来。 */
+        const rows = res && res.data;
+        const cnt = Array.isArray(rows) ? (rows[0] && rows[0].cnt) : (rows && rows.cnt);
+        if(typeof cnt === 'number'){
+          EPIC_LIMITS.counts[key] = Math.max(EPIC_LIMITS.counts[key] || 0, cnt);
           epicSaveLocal(key);
         }
       }).catch(function(){});
