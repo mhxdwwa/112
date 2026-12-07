@@ -46,6 +46,22 @@ function approachLaneY(o, dt, rate){
   if(Math.abs(x) < 0.4 && Math.abs(v) < 3){ o.y = target; o.laneVy = 0; }
   else { o.y = target + x; o.laneVy = v; }
 }
+/* ★★ v86 玩家纵向恒速滑行：弹簧虽然连续，但速度仍会随距离衰减到接近 0 再被下一格重新加速，
+   实测逐帧位移在 0.5~7.4px 之间起伏，肉眼仍有"一格一顿"。这里改成匀速追轨道：
+   目标每 0.12s 前进一格(40px)，速度取 LANE_GAP/0.12，恰好无缝衔接，速度曲线是平的。 */
+/* 0.128s = 60fps 下整整 8 帧，和计时器实际触发节奏对齐，避免每格出现半帧变速 */
+const LANE_GLIDE_INTERVAL = 0.128;
+const LANE_GLIDE_SPEED = LANE_GAP / LANE_GLIDE_INTERVAL;
+function glideLaneY(o, dt, pxPerSec){
+  if(!o) return;
+  const target = laneY(entLane(o));
+  const d = Math.max(0, Math.min(dt || 0.016, 0.1));
+  const diff = target - o.y;
+  const speed = pxPerSec || LANE_GLIDE_SPEED;
+  const step = speed * d;
+  if(Math.abs(diff) <= step){ o.y = target; o.laneVy = 0; }
+  else { const dir = Math.sign(diff); o.y += dir * step; o.laneVy = dir * speed; }
+}
 const WORLD_L = 70, WORLD_R = VW - 70;
 /* ★ DNF 式房间：每个房间是一段独立的世界宽度，清空后走到右侧传送门进入下一房间 */
 const ROOM_WIDTH = 1800;

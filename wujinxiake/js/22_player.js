@@ -84,13 +84,13 @@ function updatePlayer(p, dt){
       const dir = (upHeld ? -1 : 0) + (downHeld ? 1 : 0);
       if(dir !== 0){
         const atEdge = dir < 0 ? p.lane <= 0 : p.lane >= LANE_COUNT-1;
-        if(atEdge){ p._laneHoldDir = dir; p._laneHoldT = 0.20; }
+        if(atEdge){ p._laneHoldDir = dir; p._laneHoldT = LANE_GLIDE_INTERVAL; }
         else {
           verticalHeld = true;
           if(p._laneHoldDir !== dir){
             laneStep = dir;
             p._laneHoldDir = dir;
-            p._laneHoldT = 0.20;
+            p._laneHoldT = LANE_GLIDE_INTERVAL;
           } else {
             p._laneHoldT = (p._laneHoldT || 0) - dt;
             while(p._laneHoldT <= 0){ laneStep = dir; p._laneHoldT += 0.12; }
@@ -103,13 +103,13 @@ function updatePlayer(p, dt){
       const tDir = touch.my < -0.35 ? -1 : touch.my > 0.35 ? 1 : 0;
       if(tDir !== 0){
         const atEdge = tDir < 0 ? p.lane <= 0 : p.lane >= LANE_COUNT-1;
-        if(atEdge){ p._laneTouchDir = tDir; p._laneTouchT = 0.20; }
+        if(atEdge){ p._laneTouchDir = tDir; p._laneTouchT = LANE_GLIDE_INTERVAL; }
         else {
           verticalHeld = true;
           if(p._laneTouchDir !== tDir){
             laneStep = tDir;
             p._laneTouchDir = tDir;
-            p._laneTouchT = 0.20;
+            p._laneTouchT = LANE_GLIDE_INTERVAL;
           } else {
             p._laneTouchT = (p._laneTouchT || 0) - dt;
             while(p._laneTouchT <= 0){ laneStep = tDir; p._laneTouchT += 0.12; }
@@ -155,7 +155,8 @@ function updatePlayer(p, dt){
   const maxX = G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R);
   p.x = clamp(p.x, WORLD_L + 120, maxX);
   /* ★★ v81：玩家纵向位置平滑追到当前身位轨道（判定走 lane 不受影响） */
-  approachLaneY(p, dt, 26);
+  /* ★ v86：玩家用恒速滑行，速度曲线平直；PK AI 仍用弹簧（一次对齐多轨需要更快收敛） */
+  if(p.isAI) approachLaneY(p, dt, 26); else glideLaneY(p, dt, LANE_GLIDE_SPEED);
 
   if(p.landingT > 0){
     p.landingT -= dt;
@@ -183,7 +184,8 @@ function updatePlayer(p, dt){
     p.x += p.dodgeDir * dodgeSpeed * dt;
     p.x = clamp(p.x, WORLD_L + 120, G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R));
     /* ★ v81：翻滚中同样平滑追轨道 */
-    approachLaneY(p, dt, 26);
+    /* ★ v86：玩家用恒速滑行，速度曲线平直；PK AI 仍用弹簧（一次对齐多轨需要更快收敛） */
+  if(p.isAI) approachLaneY(p, dt, 26); else glideLaneY(p, dt, LANE_GLIDE_SPEED);
     /* 翻滚动画：身体蜷缩旋转 */
     const dodgeProg = 1 - (p.dodgeT / 0.4);
     p.bodyLean = Math.sin(dodgeProg * Math.PI) * 0.8 * p.dodgeDir;
