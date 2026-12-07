@@ -31,7 +31,7 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 /* ============================ 常量 ============================ */
-const APP_VERSION = '1.2.16'; // 与旧教室端协议兼容：≥1.2.15 才支持弹窗打开网址
+const APP_VERSION = '1.4.26'; // 高于旧安装包 1.4.25；控制端据此判断支持弹窗网址
 const RT_HOST =
   'wss://xbygooadskfqllnhwmet.supabase.co/realtime/v1/websocket?apikey=' +
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhieWdvb2Fkc2tmcWxsbmh3bWV0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI5NjU0NDgsImV4cCI6MjA5ODU0MTQ0OH0.ryfpesmsFqBnaJurlMhjEJOWxZV4oFg3NBu7kQD8EKA' +
@@ -80,6 +80,7 @@ saveConfig();
 let mainWin = null;
 let tray = null;
 let examWin = null;
+let examWinKey = '';               // 当前这场考试的网址，避免重复弹窗 / 抢焦点
 const popups = new Map();          // id -> BrowserWindow
 let seq = 0;
 
@@ -217,7 +218,7 @@ async function handleRpc(m) {
         cfg = Object.assign({}, cfg, next, {
           exam: Object.assign({}, cfg.exam || {}, next.exam || {})
         });
-        if (m.code && /^\d{8}$/.test(String(m.code))) cfg.code = String(m.code);
+        // 和旧版一致：连接码属于本机身份，远程 set 不许改（换码只走 setCode）
         saveConfig();
         applyExam();
         broadcast('cfg', cfg);
@@ -227,14 +228,16 @@ async function handleRpc(m) {
         break;
       }
 
-      case 'reset':
+      case 'reset': {
+        const oldCode = cfg.code;
         cfg = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-        cfg.code = m.code && /^\d{8}$/.test(String(m.code)) ? String(m.code) : cfg.code;
+        cfg.code = oldCode; // 重置配置不能把本机连接码冲掉（旧版同样保留机器码）
         saveConfig();
         applyExam();
         broadcast('cfg', cfg);
         reply(m, { ok: true, config: cfg });
         break;
+      }
 
       case 'openUrl': {
         const url = normalizeUrl(m.url || m.payload || '');
@@ -414,7 +417,8 @@ function openPopup(url, title) {
 function closePopup(id) {
   const win = popups.get(id);
   if (!win || win.isDestroyed()) { popups.delete(id); return false; }
-  try { win.close(); } catch (e) {}
+  // 和考试计时器一样用 destroy()：网页里有 beforeunload 也拦不住远程关闭
+  try { win.destroy(); } catch (e) {}
   popups.delete(id);
   return true;
 }
@@ -422,37 +426,90 @@ function closePopup(id) {
 function closeAllPopups() {
   let n = 0;
   for (const [id, win] of popups) {
-    try { if (!win.isDestroyed()) { win.close(); n++; } } catch (e) {}
+    try { if (!win.isDestroyed()) { win.destroy(); n++; } } catch (e) {}
   }
   popups.clear();
   return n;
 }
 
-/* ============================ 考试计时器窗口 ============================ */
+/* ============================ 考试计时器窗口 ============================
+   关闭链路与旧版 1.4.25 完全一致：
+   手机「结束考试」→ set RPC 带 exam.enabled=false → applyExam() →
+   closeExamWindow() → examWin.destroy()。
+   ★用 destroy() 而不是 close()：计时器页面若注册了 beforeunload，
+     close() 会被页面拖住甚至弹确认框，destroy() 才能真正关掉。
+   ===================================================================== */
+function examTimerUrl() {
+  const ex = cfg.exam || {};
+  const q = [];
+  ['school', 'subject', 'start', 'end', 'theme'].forEach(k => {
+    if (ex[k]) q.push(k + '=' + encodeURIComponent(String(ex[k])));
+  });
+  return TIMER_URL + (q.length ? '?' + q.join('&') : '');
+}
+function examLocalFile() {
+  return path.join(__dirname, 'renderer', 'kaoshijishiqi.html');
+}
+function closeExamWindow() {
+  if (examWin && !examWin.isDestroyed()) {
+    try { examWin.destroy(); } catch (e) { /* ignore */ }
+  }
+  examWin = null;
+  examWinKey = '';
+}
+function openExamWindow(reason) {
+  const ex = cfg.exam || {};
+  if (!ex.enabled) { closeExamWindow(); return false; }
+  const url = examTimerUrl();
+  if (examWin && !examWin.isDestroyed() && examWinKey === url) {
+    // 已经是这一场考试：只带到前台，不重复弹窗
+    try { examWin.show(); examWin.focus(); } catch (e) { /* ignore */ }
+    return true;
+  }
+  closeExamWindow();
+
+  let win;
+  try {
+    win = new BrowserWindow({
+      width: 1080,
+      height: 680,
+      title: '考试计时器',
+      backgroundColor: '#0b1220',
+      autoHideMenuBar: true,
+      alwaysOnTop: true,          // 监考时压在其它窗口上面
+      skipTaskbar: false,
+      resizable: true,
+      webPreferences: {
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true,
+        spellcheck: false
+      }
+    });
+  } catch (e) { return false; }
+
+  examWin = win;
+  examWinKey = url;
+  try { win.setMenuBarVisibility(false); win.setAlwaysOnTop(true); } catch (e) { /* ignore */ }
+  win.loadURL(url).catch(() => {
+    // 教室电脑外网不通时，回退到安装包自带的计时器页面
+    if (fs.existsSync(examLocalFile())) {
+      const i = url.indexOf('?');
+      win.loadFile(examLocalFile(), i > 0 ? { query: url.slice(i + 1) } : undefined).catch(() => {});
+    }
+  });
+  win.on('closed', () => { if (examWin === win) { examWin = null; examWinKey = ''; } });
+  return true;
+}
 function applyExam() {
   const ex = cfg.exam || {};
   if (ex.enabled) {
-    if (examWin && !examWin.isDestroyed()) return; // 已经开着
-    const u = new URL(TIMER_URL);
-    ['school', 'subject', 'start', 'end', 'theme'].forEach(k => {
-      if (ex[k]) u.searchParams.set(k, String(ex[k]));
-    });
-    examWin = new BrowserWindow({
-      width: 900,
-      height: 600,
-      alwaysOnTop: true,
-      skipTaskbar: false,
-      title: '考试计时器',
-      webPreferences: { nodeIntegration: false, contextIsolation: true }
-    });
-    examWin.loadURL(u.toString());
-    examWin.on('closed', () => { examWin = null; });
-    examWin.setAlwaysOnTop(true);
+    const url = examTimerUrl();
+    // 同一场考试已开着就什么都不做，避免每次保存配置都抢焦点
+    if (examWin && !examWin.isDestroyed() && examWinKey === url) return;
+    openExamWindow('config');
   } else {
-    if (examWin && !examWin.isDestroyed()) {
-      try { examWin.close(); } catch (e) {}
-    }
-    examWin = null;
+    closeExamWindow();
   }
 }
 
@@ -549,7 +606,12 @@ app.whenReady().then(() => {
   updateTitle();
   connect();
   applyExam();
+  /* 旧版行为：24 小时内发布过且没点结束的考试，重启后自动恢复计时器窗口 */
+  const ex0 = cfg.exam || {};
+  if (ex0.enabled && ex0.publishedAt && Date.now() - ex0.publishedAt < 24 * 3600 * 1000) {
+    setTimeout(() => { if (!stopped) openExamWindow('restore'); }, 1500);
+  }
 });
 
 app.on('window-all-closed', () => { /* 托盘常驻，不退出 */ });
-app.on('before-quit', () => { stopped = true; clearInterval(hbTimer); });
+app.on('before-quit', () => { stopped = true; clearInterval(hbTimer); closeExamWindow(); });

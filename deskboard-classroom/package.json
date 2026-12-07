@@ -1,6 +1,6 @@
 {
   "name": "deskboard-classroom",
-  "version": "1.2.16",
+  "version": "1.4.26",
   "description": "学勤管家 · 班级桌面管理教室端（含弹窗网址传输、状态列表、远程关闭）",
   "main": "main.js",
   "author": "mhxdwwa",

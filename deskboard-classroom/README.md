@@ -32,7 +32,7 @@ npm install
 npm run dist
 ```
 
-产物在 `dist/` 目录：`班级桌面管理教室端 Setup 1.2.16.exe`，双击安装即可。
+产物在 `dist/` 目录：`班级桌面管理教室端 Setup 1.4.26.exe`，双击安装即可。
 安装后程序常驻系统托盘，主窗口显示连接码。
 
 ## 使用步骤
@@ -44,6 +44,19 @@ npm run dist
 4. 需要关闭时，在手机状态面板点单个「关闭」或「全部关闭」；教室电脑本地
    状态页也能操作。
 
+## 考试模式怎么关（和旧版 1.4.25 一致）
+
+旧版安装包不是靠一条单独的「关窗命令」结束考试的，而是：
+
+1. 手机端点「结束考试」→ 配置里写 `exam.enabled = false`，通过 `set` RPC 推到教室机；
+2. 教室机 `applyRemote → applyConfig → syncExamWindow`；
+3. 识别到 `enabled=false` → `closeExamWindow()` → **强制销毁计时器窗口（destroy，不是 close）**。
+
+本工程完全沿用这条链路（`set → applyExam → closeExamWindow → destroy`），所以手机端原有
+的结束考试按钮照常有效，不需要改控制端。另外也保留了旧版的两个细节：同一场考试不重复
+弹窗；重启后 24 小时内发布过且没结束的考试会自动恢复。传输网页的远程关闭同样改用
+`destroy()`，网页里就算有 `beforeunload` 也关不掉我们。
+
 ## 连接码存哪
 
 配置保存在 `%APPDATA%/deskboard-classroom/config.json`，首次启动自动生成 8 位码。
@@ -54,6 +67,7 @@ npm run dist
 - `main.js` — Electron 主进程：通道连接、RPC 分发、弹窗管理、考试计时器、语音、壁纸
 - `preload.js` — 给本地状态页暴露 `window.deskboardLocal`
 - `renderer/index.html` + `index.js` — 本地状态页（连接码 + 网页列表 + 关闭）
+- `renderer/kaoshijishiqi.html` — 安装包自带的计时器页（外网不通时回退）
 - `package.json` — 依赖与打包配置
 
 ## 通信协议速查
