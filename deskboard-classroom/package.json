@@ -19,6 +19,7 @@
   "build": {
     "appId": "com.xueqin.deskboard.classroom",
     "productName": "班级桌面管理教室端",
+    "electronDist": "node_modules/electron/dist",
     "win": {
       "target": [
         "nsis"
