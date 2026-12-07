@@ -189,7 +189,7 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blueg)}
     <!-- Photo upload UI (Mobile) -->
     <div class="mobile-upload-panel" id="mobileUploadPanel" style="display:none">
       <div class="mobile-upload-title">上传题目图片</div>
-      <input type="tel" class="mobile-code-input" id="mobileCodeInput" placeholder="输入6位数字" maxlength="6" inputmode="numeric" pattern="[0-9]*">
+      <input type="tel" class="mobile-code-input" id="mobileCodeInput" placeholder="输入6~8位数字" maxlength="8" inputmode="numeric" pattern="[0-9]*">
       <div class="mobile-upload-buttons">
         <label class="mobile-upload-btn">
           <input type="file" accept="image/*" capture="environment" id="mobileCameraInput" style="display:none">
@@ -316,7 +316,22 @@ const IMG_STATE = {
   mobilePairCode: null,  // remember pairing code on mobile for continuous uploads
   ws: null,              // WebSocket connection for real-time notifications
   wsConnected: false,    // WebSocket connection status
+  classCode: null,       // ★教室码直连：从 ?code= 读到的本机固定教室码
+  renewTimer: null,      // 教室码配对注册续期定时器（KV 30 分钟过期）
 };
+
+/* ★★★ 教室码直连（v8.1）★★★
+   用法：
+     · 教室电脑打开  shuxuezuotu.html?code=12345678  → 自动用教室码注册配对码并轮询（板书端）
+     · 手机打开        shuxuezuotu.html?code=12345678  → 自动带入教室码、直接进拍照面板（拍照端）
+   这样老师只要连着教室码，点开链接就能拍照传图，不用再手动输 6 位临时码。 */
+(function initClassCode(){
+  try{
+    var p=new URLSearchParams(location.search);
+    var c=(p.get('code')||'').trim();
+    if(/^\d{6,8}$/.test(c)) IMG_STATE.classCode=c;
+  }catch(e){}
+})();
 
 const G={
   ox:0,oy:0,scale:40,tool:'move',color:'#2563eb',
@@ -3460,8 +3475,16 @@ document.getElementById('roleMobile').addEventListener('click',()=>{
   document.getElementById('photoRolePanel').style.display='none';
   document.getElementById('mobileUploadPanel').style.display='flex';
   document.getElementById('mobileCloseBtn').style.display='block';
+  // ★优先用教室码（教室码直连）：自动填好并锁定，老师无需输入
+  if(IMG_STATE.classCode){
+    IMG_STATE.mobilePairCode=IMG_STATE.classCode;
+    document.getElementById('mobileCodeInput').value=IMG_STATE.classCode;
+    document.getElementById('mobileCodeInput').readOnly=true;
+    document.getElementById('mobileCodeInput').style.background='#f3f4f6';
+    document.getElementById('mobileCodeInput').placeholder='教室码已自动填入';
+  }
   // Restore pairing code if we have one from before
-  if(IMG_STATE.mobilePairCode){
+  else if(IMG_STATE.mobilePairCode){
     document.getElementById('mobileCodeInput').value=IMG_STATE.mobilePairCode;
     document.getElementById('mobileCodeInput').readOnly=true;
     document.getElementById('mobileCodeInput').style.background='#f3f4f6';
@@ -3512,30 +3535,50 @@ async function generatePairCode(){
   }
   
   try{
-    // Generate pair code via API
-    const res=await fetch(IMG_STATE.apiBase+'/pair',{method:'POST'});
+    // ★教室码直连：带 ?code= 时用它注册配对码，否则随机生成 6 位码
+    const isClass = !!IMG_STATE.classCode;
+    const url = isClass
+      ? IMG_STATE.apiBase+'/pair?code='+encodeURIComponent(IMG_STATE.classCode)
+      : IMG_STATE.apiBase+'/pair';
+    const res=await fetch(url,{method:'POST'});
     const data=await res.json();
-    if(!data.code) throw new Error('No code returned');
+    if(!data.code) throw new Error(data.error || 'No code returned');
     
     IMG_STATE.pairCode=data.code;
     document.getElementById('pairCodeValue').textContent=data.code;
-    
+    // 教室码模式下把标签改成"教室码"，老师一眼知道这是固定码
+    const label=document.querySelector('.pair-code-label');
+    if(label) label.textContent=isClass?'教室码:':'配对码:';
+
     // Connect WebSocket for instant notifications
     connectWebSocket(data.code);
     
     // Start fallback polling (in case WebSocket fails)
     startFallbackPolling();
+
+    // ★教室码注册 30 分钟过期：每 10 分钟续期一次，保证整天都能用
+    if(isClass) startCodeRenew();
     
     if(statusEl){
-      statusEl.textContent='等待手机上传...';
+      statusEl.textContent=isClass?'教室码已就绪，手机拍照即传...':'等待手机上传...';
       statusEl.className='pair-code-status';
     }
-    console.log('[Photo] Pair code generated, WebSocket connecting');
+    console.log('[Photo] Pair code ready ('+(isClass?'classroom':'random')+'):',data.code);
   }catch(e){
     console.error('[Photo] Failed to generate pair code:',e);
     document.getElementById('pairCodeValue').textContent='ERROR';
     if(statusEl)statusEl.textContent='生成配对码失败';
   }
+}
+
+// ★教室码续期：KV 里 pair:code 30 分钟过期，教室端常开时定期重注册
+function startCodeRenew(){
+  if(IMG_STATE.renewTimer) clearInterval(IMG_STATE.renewTimer);
+  IMG_STATE.renewTimer=setInterval(function(){
+    if(!IMG_STATE.pairCode){ clearInterval(IMG_STATE.renewTimer); IMG_STATE.renewTimer=null; return; }
+    fetch(IMG_STATE.apiBase+'/pair?code='+encodeURIComponent(IMG_STATE.pairCode),{method:'POST'})
+      .catch(function(e){ console.warn('[Photo] renew failed',e); });
+  },10*60*1000); // 10 分钟
 }
 
 // Connect WebSocket for real-time image notifications
@@ -3745,9 +3788,9 @@ async function handleMobileFile(e){
   if(!file)return;
   
   let code=document.getElementById('mobileCodeInput').value.trim();
-  if(!code||code.length!==6||!/^\d{6}$/.test(code)){
+  if(!code||!/^\d{6,8}$/.test(code)){
     const status=document.getElementById('mobileUploadStatus');
-    status.textContent='请输入6位数字配对码';
+    status.textContent='请输入6~8位数字配对码';
     status.className='mobile-upload-status error';
     return;
   }
@@ -4065,6 +4108,38 @@ document.getElementById('imgRemove').addEventListener('click',()=>{
   document.getElementById('imageControls').classList.remove('on');
   drawImage();
 });
+
+/* ★教室码直连 · 手机端自动进入拍照面板
+   手机打开 shuxuezuotu.html?code=12345678 时，直接弹出上传面板并锁定教室码，
+   老师一点「拍照」就传，无需再点工具按钮→选手机→输码 三步。 */
+if(IMG_STATE.classCode && IMG_STATE.isMobile){
+  setTimeout(function(){
+    document.getElementById('tgPhoto').classList.add('on');
+    document.getElementById('photoRolePanel').style.display='none';
+    document.getElementById('mobileUploadPanel').style.display='flex';
+    document.getElementById('mobileCloseBtn').style.display='block';
+    IMG_STATE.mobilePairCode=IMG_STATE.classCode;
+    var ci=document.getElementById('mobileCodeInput');
+    ci.value=IMG_STATE.classCode;
+    ci.readOnly=true;
+    ci.style.background='#f3f4f6';
+    ci.placeholder='教室码已自动填入';
+    var st=document.getElementById('mobileUploadStatus');
+    st.textContent='已连接教室 '+IMG_STATE.classCode+'，直接拍照即可上传';
+    st.className='mobile-upload-status success';
+  },300);
+}
+/* ★教室码直连 · 电脑(板书)端自动进入接收模式
+   教室电脑打开 shuxuezuotu.html?code=12345678 时，自动点亮拍照工具并注册教室码，
+   不用老师手动点「电脑（显示配对码）」。 */
+if(IMG_STATE.classCode && !IMG_STATE.isMobile){
+  setTimeout(function(){
+    document.getElementById('tgPhoto').classList.add('on');
+    document.getElementById('photoRolePanel').style.display='none';
+    document.getElementById('pairCodeDisplay').style.display='inline-flex';
+    generatePairCode();
+  },300);
+}
 
 // Mobile close button
 document.getElementById('mobileCloseBtn').addEventListener('click',()=>{

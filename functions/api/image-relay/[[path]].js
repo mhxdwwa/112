@@ -10,15 +10,22 @@
  * Polling only reads the tiny flag (~50 bytes), not the image.
  * 
  * Endpoints:
- * POST /api/image-relay/pair - Generate pairing code
+ * POST /api/image-relay/pair - Generate a random 6-digit pairing code
+ * POST /api/image-relay/pair?code=XXXXXXXX - Register a custom code (e.g. classroom code)
  * POST /api/image-relay/upload?code=X - Upload image binary
  * GET /api/image-relay/check/:code - Check flag only (fast!)
  * GET /api/image-relay/download/:code - Download image binary
  * DELETE /api/image-relay/clear/:code - Clear image + flag
+ *
+ * v2: 支持教室连接码直连——教室端打开作图工具时用本机固定的 8 位教室码
+ *     注册配对码，手机端连着同一教室码拍照即传，不再需要输入临时 6 位码。
  */
 
 // 单张图片最大体积（KV 单值上限 25MiB，这里留足余量）
 const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+// 配对码允许 6~8 位数字（6 位=原临时配对码，8 位=教室连接码）
+const CODE_RE = /^\d{6,8}$/;
 
 export async function onRequest(context) {
   const { request, env } = context;
@@ -38,9 +45,22 @@ export async function onRequest(context) {
   }
 
   try {
-    // Generate pairing code
+    // Register pairing code — random 6-digit, or a caller-supplied code (classroom code).
+    // 教室端打开作图工具时带 ?code=12345678 注册本机教室码，供手机端直连上传。
     if (path === '/pair' && request.method === 'POST') {
-      const code = generateCode();
+      const supplied = url.searchParams.get('code');
+      let code;
+      if (supplied) {
+        code = String(supplied).trim();
+        if (!CODE_RE.test(code)) {
+          return new Response(JSON.stringify({ error: 'Invalid code: 6-8 digits required' }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
+        }
+      } else {
+        code = generateCode();
+      }
       await env.IMAGE_KV.put(`pair:${code}`, '', { expirationTtl: 1800 });
       return new Response(JSON.stringify({ code }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -53,6 +73,13 @@ export async function onRequest(context) {
       
       if (!code) {
         return new Response(JSON.stringify({ error: 'Missing code parameter' }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+      code = String(code).trim();
+      if (!CODE_RE.test(code)) {
+        return new Response(JSON.stringify({ error: 'Invalid code: 6-8 digits required' }), {
           status: 400,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
