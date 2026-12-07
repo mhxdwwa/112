@@ -69,7 +69,7 @@ export async function onRequest(context) {
 
     // Upload image (binary) + set flag
     if (path === '/upload' && request.method === 'POST') {
-      const code = url.searchParams.get('code');
+      let code = url.searchParams.get('code');
       
       if (!code) {
         return new Response(JSON.stringify({ error: 'Missing code parameter' }), {
