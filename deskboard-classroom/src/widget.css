@@ -1,0 +1,1417 @@
+/* ==========================================================================
+   DeskBoard · 桌面看板样式
+   ========================================================================== */
+
+:root {
+  --accent: #2f6d8f;
+  /* 文字三层色阶：正文近黑、次要深灰、辅助中灰。
+     以前 --ink-3 是 #98a1ab，落在壁纸的亮天空上几乎看不见，整体往上压一档。 */
+  --ink: #18212a;
+  --ink-2: #46525f;
+  --ink-3: #6b7783;
+  /* 板块卡片：磨砂玻璃质感。壁纸再亮，字也始终落在浅色卡面上。 */
+  --panel: rgba(255, 255, 255, .66);
+  --panel-line: rgba(255, 255, 255, .78);
+  --panel-shadow: 0 1px 2px rgba(16, 24, 34, .06), 0 20px 46px -30px rgba(16, 24, 34, .6);
+  --blk-gap: .6rem;          /* 板块之间的统一间距（v40：.9rem → .6rem，块与块挨得更紧） */
+  --card-pad: .82rem .92rem .9rem;
+  --line: rgba(30, 35, 41, .09);
+  --line-strong: rgba(30, 35, 41, .16);
+  --card: #ffffff;
+  --bg1: #fcfbf8;
+  --bg2: #f5f3ed;
+  --bg3: #eff2f4;
+  --amber: #a8761f;
+  --shadow: 0 1px 2px rgba(20, 28, 38, .05), 0 12px 32px -24px rgba(20, 28, 38, .55);
+  --radius: 14px;
+  /* 设计令牌：圆角 / 层级阴影 / 动效曲线，卡片与行统一取这一套，避免各处数值零散 */
+  --r-sm: 9px;
+  --r-md: 13px;
+  --r-lg: 18px;
+  --elev-1: 0 1px 2px rgba(20, 28, 38, .05), 0 2px 10px -6px rgba(20, 28, 38, .16);
+  --elev-2: 0 1px 2px rgba(20, 28, 38, .06), 0 10px 28px -20px rgba(20, 28, 38, .5);
+  --ease-out: cubic-bezier(.2, 0, 0, 1);
+  /* 字体：外观页可切换 */
+  --font-body: "HarmonyOS Sans SC", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+  --font-num: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+}
+
+/* 宋体 · 书卷气 */
+html[data-font="song"] {
+  --font-body: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "SimSun", "STSong", serif;
+}
+/* 楷体 · 手写感 */
+html[data-font="kai"] {
+  --font-body: "KaiTi", "STKaiti", "Kaiti SC", "楷体", "SimSun", serif;
+}
+/* 幼圆 · 圆润亲和 */
+html[data-font="yuan"] {
+  --font-body: "YouYuan", "Yuanti SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+}
+
+/* --------------------------------------------------------------------------
+   主题配色（外观页里可选）
+   深色主题同时也把卡片、分隔线调成浅色半透明，保证对比度
+   -------------------------------------------------------------------------- */
+
+/* 1 象牙白 · 细点阵 */
+[data-theme="ivory"], [data-theme="light"] {
+  --ink: #18212a; --ink-2: #46525f; --ink-3: #6b7783;
+  --line: rgba(31, 43, 51, .09); --line-strong: rgba(31, 43, 51, .16);
+  --card: #ffffff;
+  --bg1: #fdfcf9; --bg2: #f4f1ea; --bg3: #e9eef2;
+  --amber: #b07d22;
+  --shadow: 0 1px 2px rgba(20, 28, 38, .05), 0 12px 32px -24px rgba(20, 28, 38, .55);
+  --bg-pattern: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 11%, transparent) 1.3px, transparent 1.7px);
+  --bg-size: 26px 26px;
+}
+
+/* 2 雾蓝 · 斜向细纹 */
+[data-theme="mist"] {
+  --ink: #14212b; --ink-2: #455665; --ink-3: #647483;
+  --line: rgba(22, 34, 44, .09); --line-strong: rgba(22, 34, 44, .17);
+  --card: #ffffff;
+  --bg1: #f7fafd; --bg2: #e9f1f8; --bg3: #dde9f2;
+  --amber: #9a6a2c;
+  --shadow: 0 1px 2px rgba(20, 40, 60, .05), 0 12px 32px -24px rgba(20, 40, 60, .5);
+  --bg-pattern: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 8%, transparent) 0 1px, transparent 1px 16px);
+  --bg-size: auto;
+}
+
+/* 3 宣纸 · 经纬格 */
+[data-theme="paper"] {
+  --ink: #2b2318; --ink-2: #5f513c; --ink-3: #7d6c56;
+  --line: rgba(43, 35, 24, .12); --line-strong: rgba(43, 35, 24, .2);
+  --card: #fffdf7;
+  --bg1: #fcf8ee; --bg2: #f3ebd9; --bg3: #ebdfc6;
+  --amber: #9a6a24;
+  --shadow: 0 1px 2px rgba(90, 70, 40, .07), 0 12px 32px -24px rgba(90, 70, 40, .5);
+  --bg-pattern: repeating-linear-gradient(0deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 17px),
+                repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 7%, transparent) 0 1px, transparent 1px 17px);
+  --bg-size: auto;
+}
+
+/* 4 松石 · 圆点阵 */
+[data-theme="sage"] {
+  --ink: #16241d; --ink-2: #455c50; --ink-3: #5f7a6c;
+  --line: rgba(27, 42, 34, .1); --line-strong: rgba(27, 42, 34, .18);
+  --card: #ffffff;
+  --bg1: #f8fbf6; --bg2: #eaf2e8; --bg3: #dde9da;
+  --amber: #97762c;
+  --shadow: 0 1px 2px rgba(30, 50, 40, .06), 0 12px 32px -24px rgba(30, 50, 40, .5);
+  --bg-pattern: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 12%, transparent) 1.6px, transparent 1.9px);
+  --bg-size: 30px 30px;
+}
+
+/* 5 石墨（深） · 细网格 */
+[data-theme="graphite"], [data-theme="dark"] {
+  --ink: #ecf0f4; --ink-2: #a3adb8; --ink-3: #6d7883;
+  --line: rgba(255, 255, 255, .09); --line-strong: rgba(255, 255, 255, .16);
+  --card: rgba(255, 255, 255, .045);
+  --bg1: #1a1e25; --bg2: #151920; --bg3: #10131a;
+  --amber: #d6a75a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 16px 40px -28px rgba(0, 0, 0, .9);
+  --bg-pattern: linear-gradient(color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px),
+                linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px);
+  --bg-size: 30px 30px;
+}
+
+/* 6 午夜蓝（深） · 星点 */
+[data-theme="midnight"] {
+  --ink: #e8eff8; --ink-2: #9fb0c4; --ink-3: #6b7d93;
+  --line: rgba(160, 200, 255, .12); --line-strong: rgba(160, 200, 255, .2);
+  --card: rgba(120, 170, 230, .07);
+  --bg1: #141c2a; --bg2: #101724; --bg3: #0b111b;
+  --amber: #d9b273;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -28px rgba(0, 0, 0, .95);
+  --bg-pattern: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 18%, transparent) 1.3px, transparent 1.8px);
+  --bg-size: 34px 34px;
+}
+
+/* 7 墨绿（深） · 圆点阵 */
+[data-theme="forest"] {
+  --ink: #e5efe8; --ink-2: #9db3a5; --ink-3: #6a8074;
+  --line: rgba(150, 220, 180, .12); --line-strong: rgba(150, 220, 180, .2);
+  --card: rgba(140, 220, 175, .06);
+  --bg1: #15201a; --bg2: #111a15; --bg3: #0c1410;
+  --amber: #cfa964;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -28px rgba(0, 0, 0, .95);
+  --bg-pattern: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 12%, transparent) 1.6px, transparent 1.9px);
+  --bg-size: 30px 30px;
+}
+
+/* 8 栗棕（深） · 暖点阵 */
+[data-theme="cocoa"] {
+  --ink: #f2e9df; --ink-2: #bda997; --ink-3: #85705f;
+  --line: rgba(255, 220, 190, .12); --line-strong: rgba(255, 220, 190, .2);
+  --card: rgba(255, 210, 170, .06);
+  --bg1: #1e1915; --bg2: #181310; --bg3: #120e0b;
+  --amber: #d8a86a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -28px rgba(0, 0, 0, .95);
+  --bg-pattern: radial-gradient(circle at center, color-mix(in srgb, var(--accent) 14%, transparent) 1.4px, transparent 1.7px);
+  --bg-size: 26px 26px;
+}
+
+/* 板块卡面的明暗两套：浅色主题用半透明白（磨砂），深色主题用半透明深蓝黑。
+   壁纸照片透一点点出来，但文字的对比度始终由卡面兜住。 */
+[data-theme="ivory"], [data-theme="light"],
+[data-theme="mist"], [data-theme="paper"], [data-theme="sage"] {
+  --panel: rgba(255, 255, 255, .68);
+  --panel-line: rgba(31, 43, 51, .07);
+  --panel-shadow: 0 1px 2px rgba(16, 24, 34, .05), 0 22px 50px -32px rgba(16, 24, 34, .62);
+}
+[data-theme="graphite"], [data-theme="dark"],
+[data-theme="midnight"], [data-theme="forest"], [data-theme="cocoa"] {
+  --panel: rgba(14, 19, 26, .58);
+  --panel-line: rgba(255, 255, 255, .1);
+  --panel-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 22px 50px -32px rgba(0, 0, 0, .9);
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  user-select: none;
+  cursor: default;
+}
+
+.num, .t b {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ---------- 外壳 ---------- */
+.shell {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.55rem 1.5rem .85rem;
+  /* 主题变量都挂在 .shell 上，这里必须重新声明一次颜色：
+     否则 body 上的 color 还是 :root 那套浅色主题的深墨色，深色主题下板块标题会糊成黑字。 */
+  color: var(--ink);
+  background:
+    var(--bg-pattern, none),
+    radial-gradient(130% 55% at 100% 0%, color-mix(in srgb, var(--accent) 11%, transparent) 0%, transparent 62%),
+    radial-gradient(95% 55% at 0% 100%, color-mix(in srgb, var(--amber) 9%, transparent) 0%, transparent 58%),
+    linear-gradient(168deg, var(--bg1) 0%, var(--bg2) 56%, var(--bg3) 100%);
+  background-size: var(--bg-size, auto), auto, auto, auto;
+  background-position: center, center, center, center;
+}
+
+/* 与桌面交界处的一道极细高光，让面板像是"贴"在壁纸上 */
+.shell::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line-strong) 10%, var(--line-strong) 90%, transparent);
+  pointer-events: none;
+}
+.shell[data-side="right"]::after { left: 0; }
+.shell[data-side="left"]::after { right: 0; left: auto; }
+
+/* ---------- 头部 ---------- */
+.hd { flex: 0 0 auto; }
+
+.hd-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.school {
+  font-size: calc(0.76 * var(--su, 1rem));
+  letter-spacing: .22em;
+  color: var(--ink-3);
+  padding-top: .5rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hd-mid {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-top: .35rem;
+}
+.cname {
+  font-size: calc(1.45 * var(--su, 1rem));
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: .02em;
+  line-height: 1.25;
+}
+.wk {
+  font-size: calc(0.68 * var(--su, 1rem));
+  padding: .2rem .5rem;
+  border-radius: 999px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  white-space: nowrap;
+}
+
+.hd-date {
+  font-size: calc(0.78 * var(--su, 1rem));
+  color: var(--ink-2);
+  margin-top: .4rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.hd-date .sep { color: var(--ink-3); opacity: .6; }
+
+.special {
+  margin-top: .7rem;
+  font-size: calc(0.74 * var(--su, 1rem));
+  line-height: 1.5;
+  padding: .5rem .7rem;
+  border-radius: 9px;
+  color: var(--amber);
+  background: color-mix(in srgb, var(--amber) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 26%, transparent);
+  display: flex;
+  gap: .45rem;
+  align-items: flex-start;
+}
+.special b { font-weight: 600; }
+
+/* ---------- 主体 ---------- */
+.body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem .1rem .4rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--blk-gap);
+}
+.body::-webkit-scrollbar { width: 5px; }
+.body::-webkit-scrollbar-track { background: transparent; }
+.body::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+
+/* 板块 = 一张磨砂卡片。
+   以前每个板块只是一段裸文字浮在壁纸上，块与块之间没有边界，
+   间距一松就显得东一块西一块；统一成卡片后，位置、圆角、留白都对齐了。 */
+.sec {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--card-pad);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  box-shadow: var(--panel-shadow);
+  /* 磨砂度与顶端高光走变量：面板透明度调低时按比例淡出（applyAppearance 回写），
+     否则底色全透明了、卡上还留着一层毛玻璃，看起来像「透明度没生效」。 */
+  -webkit-backdrop-filter: blur(var(--card-blur, 16px)) saturate(1.1);
+  backdrop-filter: blur(var(--card-blur, 16px)) saturate(1.1);
+}
+/* 卡片顶端一道极淡高光，叠在照片上时更挺括 */
+.sec::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 var(--card-hi, rgba(255, 255, 255, .55));
+  pointer-events: none;
+}
+[data-theme="graphite"] .sec::after,
+[data-theme="dark"] .sec::after,
+[data-theme="midnight"] .sec::after,
+[data-theme="forest"] .sec::after,
+[data-theme="cocoa"] .sec::after { box-shadow: inset 0 1px 0 var(--card-hi, rgba(255, 255, 255, .06)); }
+
+.sec-b {
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  /* 卡片被列高撑开时，内容在卡内居中，而不是全部挤在卡片上半截、底下留一片白。
+     safe center：内容一旦比卡片高（字号放大/明日课多），自动退回顶对齐——
+     只裁底部、标题始终可见，不会再出现标题被顶出卡片外的“叠影”。 */
+  justify-content: center;
+  justify-content: safe center;
+}
+/* 卡内主内容块直接吃满剩余高度：课表按行等分、明日课程的小块按行等分、
+   值日的今日/明日两行一起撑开 —— 卡片拉多高，内容就跟着铺多满，不留内白。 */
+.sec-b > * {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+/* 入场动画会给内容套一层 .sec-anim，高度也要透传下去，否则第一帧之后会缩回自然高度 */
+.sec-b > .sec-anim {
+  display: flex;
+  flex-direction: column;
+}
+.sec-b > .sec-anim > * {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+/* 多列排布：每列一个 .bcol，列的可用高度分给列内的卡片 */
+.bcol {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--blk-gap);
+  height: 100%;
+}
+/* 量高度时不能让卡片被拉伸，否则量到的都是"填满后的高度" */
+.bcol.probe > .sec { flex: 0 0 auto !important; }
+
+.sec-h {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  margin-bottom: .55rem;
+}
+.sec-h h3 {
+  margin: 0;
+  font-size: calc(1.3 * var(--su, 1rem));
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: .02em;
+  display: flex;
+  align-items: center;
+}
+.sec-h h3::before {
+  content: "";
+  width: 3.5px;
+  height: .92em;
+  border-radius: 3px;
+  /* 渐变竖条比纯色更有层次，又不会抢标题的注意力 */
+  background: linear-gradient(180deg,
+    var(--accent) 0%,
+    color-mix(in srgb, var(--accent) 52%, transparent) 100%);
+  margin-right: .52rem;
+  flex: 0 0 auto;
+}
+.sec-h .meta {
+  margin-left: auto;
+  font-size: calc(0.9 * var(--su, 1rem));
+  color: var(--ink-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 课程列表 ---------- */
+.clist { display: flex; flex-direction: column; }
+.clist .preview { margin-top: .9rem; }
+
+.row {
+  display: grid;
+  grid-template-columns: 3.5rem 1rem 1fr;
+  position: relative;
+  transition: opacity .25s ease;
+}
+.row + .row { margin-top: 1px; }
+
+.t {
+  text-align: right;
+  padding: .72rem .1rem 0 0;
+  line-height: 1.15;
+}
+.t b {
+  display: block;
+  font-size: calc(1.3 * var(--su, 1rem));
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.t i {
+  display: block;
+  font-style: normal;
+  font-size: calc(0.9 * var(--su, 1rem));
+  color: var(--ink-3);
+  margin-top: .12rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rail {
+  display: flex;
+  justify-content: center;
+  position: relative;
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.dot {
+  position: relative;
+  z-index: 1;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #c9d1d9;
+  margin-top: .95rem;
+  box-shadow: 0 0 0 .22rem var(--bg2);
+}
+[data-theme="dark"] .dot { background: #4a545f; }
+
+.c {
+  padding: .68rem 0 .8rem .6rem;
+  min-width: 0;
+}
+.c-top {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+}
+.subj {
+  font-size: calc(1.7 * var(--su, 1rem));
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 以前这里有一层浅色描边阴影，落在亮天空上反而把字边糊掉了 —— 直接去掉 */
+  letter-spacing: .01em;
+}
+.c-sub {
+  font-size: calc(0.84 * var(--su, 1rem));
+  color: var(--ink-3);
+  margin-top: .18rem;
+  display: flex;
+  gap: .45rem;
+  flex-wrap: wrap;
+}
+.c-sub .dotsep { opacity: .5; }
+
+.tag {
+  font-size: calc(0.7 * var(--su, 1rem));
+  line-height: 1.6;
+  padding: 0 .36rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  letter-spacing: .04em;
+  font-weight: 500;
+}
+.tag.now {
+  color: #fff;
+  background: var(--accent);
+}
+.tag.next {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.tag.done {
+  color: var(--ink-3);
+  background: color-mix(in srgb, var(--ink-3) 12%, transparent);
+}
+
+/* 已结束（只轻微淡化，靠「已结束」标签区分） */
+.row.is-done { opacity: .82; }
+
+/* 进行中 */
+.row.is-now .dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 .22rem color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: breathe 2.6s ease-in-out infinite;
+}
+.row.is-now .c {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+  border-radius: 10px;
+  margin: -.06rem -.5rem 0 -.3rem;
+  padding: .56rem .5rem .6rem .85rem;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.row.is-now .subj { color: var(--accent); }
+
+@keyframes breathe {
+  0%, 100% { box-shadow: 0 0 0 .22rem color-mix(in srgb, var(--accent) 22%, transparent); }
+  50% { box-shadow: 0 0 0 .34rem color-mix(in srgb, var(--accent) 8%, transparent); }
+}
+
+.prog {
+  margin-top: .48rem;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  overflow: hidden;
+}
+.prog > i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width .8s linear;
+}
+
+/* ---------- 背景图片模板 ---------- */
+#bgimg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+/* 选中背景图后，主题底色变成半透明罩层：
+   照片透出来 ~20%，文字仍然落在熟悉的主题色上，保证可读性。
+   注意：1) 不再叠主题的点阵/条纹纹理（会在照片上形成一片小点点）；
+         2) 带上 body.wp.has-bgimg：壁纸模式的 body.wp .shell（不透明底）在文件末尾，
+            同权重会按顺序覆盖这里的半透明罩层，导致背景图永远显示不出来 */
+body.has-bgimg .shell,
+body.wp.has-bgimg .shell {
+  /* --wp-a1/2/3 由渲染层按「背景图浓度」写入：
+     数值越小 = 主题色越透明 = 照片越清晰（也不会盖住文字 readability 由下限兜住） */
+  background:
+    radial-gradient(130% 55% at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 62%),
+    radial-gradient(95% 55% at 0% 100%, color-mix(in srgb, var(--amber) 8%, transparent) 0%, transparent 58%),
+    linear-gradient(168deg,
+      color-mix(in srgb, var(--bg1) var(--wp-a1, 72%), transparent) 0%,
+      color-mix(in srgb, var(--bg2) var(--wp-a2, 76%), transparent) 56%,
+      color-mix(in srgb, var(--bg3) var(--wp-a3, 79%), transparent) 100%);
+}
+
+/* ---------- 空状态 ---------- */
+.empty {
+  padding: 1.5rem 1.1rem;
+  text-align: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--card) 55%, transparent);
+}
+.empty .big {
+  font-size: calc(0.95 * var(--su, 1rem));
+  color: var(--ink-2);
+  font-weight: 600;
+  margin-bottom: .3rem;
+}
+.empty .sub { font-size: calc(0.72 * var(--su, 1rem)); color: var(--ink-3); }
+
+/* 下个上课日预览 */
+.preview {
+  margin-top: .7rem;
+  border-top: 1px solid var(--line);
+  padding-top: .65rem;
+  text-align: left;
+}
+.preview .ph {
+  font-size: calc(0.84 * var(--su, 1rem));
+  font-weight: 600;
+  color: var(--ink-3);
+  letter-spacing: .06em;
+  margin-bottom: .45rem;
+}
+.preview .plist { display: flex; flex-direction: column; gap: .4rem; }
+/* 明日课程：等宽小块铺满卡片（时间 + 科目），列数随宽度自适应；
+   行高也等分卡片高度，节次多就多一行，卡片被拉高时每块一起变高，不留白。 */
+.pchips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  gap: .34rem .4rem;
+  align-content: stretch;
+  width: 100%;
+}
+.pchip {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .26rem .5rem .3rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  border: 1px solid var(--line);
+  font-size: calc(1.02 * var(--su, 1rem));
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.pchip em {
+  font-style: normal;
+  font-size: calc(0.82 * var(--su, 1rem));
+  font-weight: 500;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+.pchip b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pitem {
+  display: grid;
+  grid-template-columns: 3.6rem 1fr;
+  gap: .6rem;
+  font-size: calc(1.14 * var(--su, 1rem));
+  align-items: baseline;
+}
+.pitem em {
+  font-style: normal;
+  font-size: calc(0.9 * var(--su, 1rem));
+  color: var(--ink-3);
+  font-family: "Bahnschrift", "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.pitem span { color: var(--ink-2); }
+.pitem span b { font-weight: 700; color: var(--ink); margin-right: .4rem; }
+
+/* ---------- 值日 ---------- */
+.duty-now {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .78rem .85rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+[data-theme="dark"] .duty-now { background: rgba(255, 255, 255, .05); }
+
+.people { display: flex; flex-wrap: wrap; gap: .42rem .78rem; align-items: center; }
+.person {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  font-size: calc(1.18 * var(--su, 1rem));
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.25;
+  /* 关键：名字绝不能在字间断行。之前宽度一紧，"陈二狗" 就竖着排成三行了 */
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.avatar {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: calc(0.8 * var(--su, 1rem));
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0;
+  flex: 0 0 auto;
+  /* 一层内高光 + 一层淡投影，让色块头像看着更立体、不糊在背景里 */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24), 0 1px 3px rgba(20, 26, 34, .16);
+}
+.duty-tag {
+  margin-left: auto;
+  font-size: calc(0.86 * var(--su, 1rem));
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: .1rem .45rem;
+  white-space: nowrap;
+}
+
+.duty-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: .28rem;
+  margin-top: .5rem;
+}
+.dg {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: .4rem .2rem .34rem;
+  text-align: center;
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+}
+.dg b {
+  display: block;
+  font-size: calc(0.68 * var(--su, 1rem));
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-bottom: .1rem;
+}
+.dg span {
+  font-size: calc(0.84 * var(--su, 1rem));
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+.dg.is-today {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.dg.is-today b { color: var(--accent); font-weight: 600; }
+.dg.is-today span { color: var(--accent); font-weight: 600; }
+
+/* ---------- 多值日类型（宿舍值日 / 清洁区值日 …） ---------- */
+.duty-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(252px, 1fr));
+  gap: .58rem;
+  align-items: start;
+}
+.dty {
+  position: relative;
+  padding: .72rem .86rem .78rem;
+  border-radius: var(--r-md);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--elev-1);
+}
+/* 顶部一道极淡的内高光，白卡片叠在壁纸上时更立体（深色主题换成微白光） */
+.dty::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75);
+  pointer-events: none;
+}
+[data-theme="dark"] .dty::before { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+.dty-h {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .48rem;
+  padding-bottom: .42rem;
+  border-bottom: 1px solid var(--line);
+}
+.dty-name {
+  font-size: calc(1.12 * var(--su, 1rem));
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dty-h .duty-tag { margin-left: auto; }
+
+/* 值日板块本身已经是一张磨砂卡片，里面的 .dty 不再画第二层白卡（白卡套白卡会显得脏），
+   改成「标题 + 分隔线 + 内容」的扁平结构，多个值日类型之间用虚线隔开。 */
+.sec[data-mod="duty"] .dty {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  min-height: 0;
+}
+.sec[data-mod="duty"] .dty::before { display: none; }
+.sec[data-mod="duty"] .dty + .dty {
+  margin-top: .5rem;
+  padding-top: .6rem;
+  border-top: 1px dashed var(--line-strong);
+}
+/* 卡片被拉高时，值日里的今日/明日两行一起纵向撑开，名字居中 —— 留白落在行内，不成一道空缝 */
+.sec[data-mod="duty"] .duty-types { align-items: stretch; }
+.sec[data-mod="duty"] .drow {
+  flex: 1 0 auto;
+  align-items: center;
+  max-height: 5.4rem;
+}
+.sec[data-mod="duty"] .drow .dlbl { padding-top: 0; }
+
+/* ---------- 今日 / 明日 两行（按天轮换的值日） ---------- */
+.drow {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: .34rem 0;
+}
+.drow + .drow {
+  border-top: 1px dashed var(--line);
+  margin-top: .1rem;
+}
+.dlbl {
+  flex: 0 0 2.15rem;
+  padding-top: .24rem;
+  font-size: calc(0.8 * var(--su, 1rem));
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.drow .people { flex: 1 1 auto; }
+/* 明日是次要信息：人还在，但压低亮度让"今日"更突出 */
+.drow.is-tom .dlbl { color: var(--ink-3); }
+.drow.is-tom .person { font-size: calc(1.06 * var(--su, 1rem)); opacity: .8; }
+.drow.is-tom .avatar {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: calc(0.7 * var(--su, 1rem));
+  opacity: .85;
+}
+.dtag {
+  margin-left: auto;
+  align-self: center;
+  flex: 0 0 auto;
+  font-size: calc(0.78 * var(--su, 1rem));
+  color: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: .04rem .42rem;
+  white-space: nowrap;
+}
+.person.mut {
+  color: var(--ink-3);
+  font-weight: 500;
+  font-size: calc(1.02 * var(--su, 1rem));
+}
+/* 清洁区这类：不用头像圆圈，纯名字用顿号连排（一行 5 个，多了自动折到第二行） */
+.names {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: calc(1.02 * var(--su, 1rem));
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+  overflow-wrap: anywhere;      /* 名字之间有顿号，正常换行即可；这一行兜底极窄情况 */
+}
+.shell[data-layout="full"] .dty .frow .names {
+  font-size: calc(0.94 * var(--su, 1rem));
+  line-height: 1.4;
+}
+.drow.plain { align-items: flex-start; }
+.drow.plain .names { padding-top: .1rem; }
+
+/* 班级值日（按天轮换）：直接写名字，名字前面不再用色块标姓 —— 
+   圆圈里那个「陈」「林」和后面的全名重复，去掉后一行能多放一个人，也更干净。 */
+.drow .names { font-weight: 500; }
+.drow.is-today .names { font-size: calc(1.16 * var(--su, 1rem)); line-height: 1.5; }
+.drow.is-tom .names { font-size: calc(1.04 * var(--su, 1rem)); line-height: 1.5; color: var(--ink-2); }
+
+.duty-week {
+  margin-top: .55rem;
+  display: flex;
+  flex-direction: column;
+  gap: .32rem;
+}
+.dw-row {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.dw-name {
+  flex: 0 0 5.8rem;
+  font-size: calc(0.82 * var(--su, 1rem));
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dw-row .duty-grid { flex: 1; margin-top: 0; }
+.dw-row .dg { padding: .3rem .15rem .26rem; }
+.dw-row .dg span { font-size: calc(0.8 * var(--su, 1rem)); }
+
+/* ---------- 通知 ---------- */
+.notices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .48rem;
+}
+.notices li {
+  display: flex;
+  gap: .6rem;
+  font-size: calc(1.12 * var(--su, 1rem));
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--ink);
+}
+.bul {
+  flex: 0 0 auto;
+  width: .28rem;
+  height: .28rem;
+  border-radius: 50%;
+  background: var(--ink-3);
+  margin-top: .52rem;
+}
+.notices li.pinned { color: var(--ink); }
+.notices li.pinned .bul { background: var(--amber); }
+
+/* ---------- 底部 ---------- */
+.ft {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding-top: .6rem;
+  border-top: 1px solid var(--line);
+  font-size: calc(0.66 * var(--su, 1rem));
+  color: var(--ink-3);
+}
+.stamp { letter-spacing: .02em; }
+.gear {
+  border: 0;
+  background: transparent;
+  color: var(--ink-3);
+  padding: .2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: .35;
+  transition: opacity .2s, color .2s, background .2s;
+}
+.gear:hover {
+  opacity: 1;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+/* ---------- 整屏壁纸布局 ---------- */
+/* --safe-l / --safe-r 由渲染层根据「桌面图标占位」动态写入，
+   内容整体躲进图标之间最宽的那条空白带，图标区保持干净。
+   设计目标：把可用空白带当成一块仪表盘铺满——头部一行，
+   左侧今日课程（课多时自动分两栏），右侧值日 + 通知，一屏排完不滚动。 */
+.shell[data-layout="full"] {
+  padding:
+    calc(1.2rem + var(--safe-t, 0px))
+    calc(2rem + var(--safe-r, 0px))
+    calc(1.1rem + var(--safe-b, 0px))
+    calc(2rem + var(--safe-l, 0px));
+}
+.shell[data-layout="full"]::after { display: none; }
+
+/* 头部收成一行：左边学校·班级·周次，右边日期，特殊日期横跨一行 */
+.shell[data-layout="full"] .hd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top date"
+    "mid date"
+    "special special";
+  align-items: end;
+  column-gap: 1.2rem;
+  padding-bottom: .7rem;
+  border-bottom: 1px solid var(--line);
+}
+.shell[data-layout="full"] .hd-top { grid-area: top; }
+.shell[data-layout="full"] .hd-mid { grid-area: mid; margin-top: .05rem; }
+.shell[data-layout="full"] .hd-date {
+  grid-area: date; justify-self: end; white-space: nowrap;
+  border-bottom: 0; padding-bottom: 0; margin-top: 0;
+}
+.shell[data-layout="full"] .special { grid-area: special; margin-top: .55rem; }
+.shell[data-layout="full"] .school { padding-top: 0; }
+.shell[data-layout="full"] .cname { font-size: calc(1.85 * var(--su, 1rem)); }
+
+/* 主体：列数由渲染层按「可用宽度 + 板块数量」算好后，用 .bcol 包起来。
+   板块不再按固定格子摆放（原来 1 号板块永远占左边两行、其余全挤右列，
+   于是课程那列底下常常空出一大块），而是按实测高度"哪列短就往哪列放"，
+   再把列内的富余高度按比例分给各卡片，整屏自然填满、也不会挤在一起。 */
+.shell[data-layout="full"] .body {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--blk-gap);
+  padding-top: .85rem;
+  overflow: hidden;               /* 壁纸不会滚动，靠分栏+自适应字号保证一屏排完 */
+}
+/* 单列（极窄空白带 / 板块太少）时直接堆叠，卡片照样能吃掉富余高度 */
+.shell[data-layout="full"] .body > .sec {
+  flex: 1 1 auto;
+  min-height: min-content;
+}
+.shell[data-layout="full"] .bcol > .sec {
+  flex: 1 1 auto;
+  /* 关键：min-content 而不是 0 —— 内容多的时候卡片宁可把整列顶高、
+     交给自动缩字号处理，也不许把自己压扁把内容裁掉 */
+  min-height: min-content;
+  overflow: hidden;
+}
+
+/* 只改清洁区：班级值日、宿舍值日维持原来的大字号，不做全局缩小 */
+/* 三种值日各占一整行（不再两列并排）：卡片宽了，一组 5 个人才排得开、名字也不会被挤成竖排 */
+.shell[data-layout="full"] .duty-types {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .62rem;
+}
+.dty .dty-name { flex: 1 1 auto; min-width: 0; }
+.dty .duty-tag { flex: 0 0 auto; }
+
+/* 紧凑一点，12 节（甚至带休息段的 14 行）也能一屏放下 */
+.shell[data-layout="full"] .sec-h { margin-bottom: .25rem; }
+.shell[data-layout="full"] .sec-h h3 { font-size: calc(0.96 * var(--su, 1rem)); }
+.shell[data-layout="full"] .subj { font-size: calc(0.92 * var(--su, 1rem)); line-height: 1.1; }
+.shell[data-layout="full"] .c-sub { font-size: calc(0.68 * var(--su, 1rem)); line-height: 1.2; margin-top: .06rem; }
+.shell[data-layout="full"] .tag { font-size: calc(0.58 * var(--su, 1rem)); line-height: 1.3; padding: 0 .26rem; }
+.shell[data-layout="full"] .row { grid-template-columns: 3.2rem 1rem 1fr; }
+.shell[data-layout="full"] .row + .row { margin-top: 0; }
+.shell[data-layout="full"] .t { padding-top: .3rem; }
+.shell[data-layout="full"] .t b { font-size: calc(0.8 * var(--su, 1rem)); line-height: 1.1; }
+.shell[data-layout="full"] .t i { font-size: calc(0.64 * var(--su, 1rem)); margin-top: .02rem; }
+.shell[data-layout="full"] .c { padding: .22rem 0 .28rem .5rem; }
+.shell[data-layout="full"] .dot { margin-top: .48rem; }
+.shell[data-layout="full"] .clist,
+.shell[data-layout="full"] .empty { max-width: none; }
+
+/* 课程卡片：富余高度直接分给每一行（行等分纵向拉伸），
+   时间轴上的竖线因此始终连续，看起来就是一张"把整列写完"的课表，
+   而不是内容缩在卡片上半截、底下空一大块。
+   单行最高限制在 4.9rem，节次很少时也不会把一行拉成一条大缝。 */
+.shell[data-layout="full"] .sec[data-mod="courses"] .sec-b {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.shell[data-layout="full"] .sec[data-mod="courses"] .sec-b > .clist,
+.shell[data-layout="full"] .sec[data-mod="courses"] .sec-b > .clist-cols,
+.shell[data-layout="full"] .sec[data-mod="courses"] .empty {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.shell[data-layout="full"] .clist > .row {
+  flex: 1 0 auto;      /* 只长不缩：行绝不被压扁把时间挤在一起，装不下就交给 autoFit 缩字号 */
+  /* 行高下限：开始/结束两个时间摞在一起，再挤就会糊成一团 */
+  min-height: 2.9rem;
+  max-height: 4.9rem;
+}
+
+/* ================= v40 紧凑版 ================= */
+/* 顶部横条融入「今日课程」后，顶栏只剩特殊日期横幅（若有），不再占常规高度 */
+.shell[data-layout="full"].hd-merged .hd { display: block; padding-bottom: 0; border-bottom: 0; }
+.shell[data-layout="full"].hd-merged .hd-top,
+.shell[data-layout="full"].hd-merged .hd-mid,
+.shell[data-layout="full"].hd-merged .hd-date { display: none; }
+.shell[data-layout="full"].hd-merged .special { margin-top: 0; }
+/* 「今日课程」标题行右侧：班级身份 + 周次 + 日期 */
+.shell[data-layout="full"] .sec[data-mod="courses"] .meta.hdinfo {
+  display: flex;
+  align-items: baseline;
+  gap: .7rem;
+  min-width: 0;
+  font-size: calc(0.92 * var(--su, 1rem));
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.shell[data-layout="full"] .sec[data-mod="courses"] .meta.hdinfo b {
+  font-size: calc(1.02 * var(--su, 1rem));
+  font-weight: 700;
+  color: var(--ink-2);
+  letter-spacing: .02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shell[data-layout="full"] .sec[data-mod="courses"] .meta.hdinfo i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+/* 课程行：压低行高上限 + 行内垂直居中，每行下方不再拖一段空白；
+   行整体在卡内居中（装不下时自动退回顶对齐，交给 autoFit 缩字号） */
+.shell[data-layout="full"] .clist { justify-content: safe center; }
+.shell[data-layout="full"] .clist > .row { min-height: 2.35rem; max-height: 2.75rem; }
+.shell[data-layout="full"] .clist > .row .t { display: flex; flex-direction: column; justify-content: center; }
+.shell[data-layout="full"] .clist > .row .c { display: flex; flex-direction: column; justify-content: center; padding: .14rem 0 .18rem .5rem; }
+.shell[data-layout="full"] .clist > .row .rail { align-items: center; }
+.shell[data-layout="full"] .clist > .row .dot { margin-top: 0; }
+/* 值日：今日/明日两行贴合内容自然高度，不再强行拉伸 */
+.shell[data-layout="full"] .sec[data-mod="duty"] .drow {
+  flex: 0 0 auto;
+  align-items: center;
+  padding: .5rem .85rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  border: 1px solid var(--line);
+}
+.shell[data-layout="full"] .sec[data-mod="duty"] .drow + .drow { border-top: 0; margin-top: .5rem; }
+/* 标题紧挨内容 */
+.shell[data-layout="full"] .sec[data-mod="duty"] .sec-b { justify-content: flex-start; }
+/* 标题即类型名：单类值日时块内不再重复一遍「班级值日」，标题紧挨内容 */
+.sec[data-mod="duty"] .duty-types.is-single .dty-h { display: none; }
+/* 多类值日时块内标题收紧，和内容贴在一起 */
+.shell[data-layout="full"] .sec[data-mod="duty"] .dty-h { margin-bottom: .28rem; padding-bottom: .26rem; }
+.shell[data-layout="full"] .duty-types { gap: .32rem; }
+.shell[data-layout="full"] .sec[data-mod="duty"] .dty + .dty { margin-top: .3rem; padding-top: .42rem; }
+.shell[data-layout="full"] .sec[data-mod="duty"] .people { font-size: calc(1.42 * var(--su, 1rem)); letter-spacing: .02em; }
+.shell[data-layout="full"] .sec[data-mod="duty"] .person { font-size: calc(1.5 * var(--su, 1rem)); font-weight: 600; }
+/* 值日块内名字加大：整块被撑高后，小字会显得更空 */
+.shell[data-layout="full"] .sec[data-mod="duty"] .drow.is-today .names { font-size: calc(1.42 * var(--su, 1rem)); font-weight: 600; }
+.shell[data-layout="full"] .sec[data-mod="duty"] .drow.is-tom .names { font-size: calc(1.3 * var(--su, 1rem)); font-weight: 500; }
+.shell[data-layout="full"] .sec[data-mod="duty"] .drow .dlbl { font-size: calc(1.02 * var(--su, 1rem)); }
+/* 通知 / 请假名单：内容块贴合自然高度，卡片被撑高时整块垂直居中（不顶格、不留底洞） */
+.shell[data-layout="full"] .sec[data-mod="custom"] .sec-b > *,
+.shell[data-layout="full"] .sec[data-mod="custom"] .sec-b > .sec-anim > *,
+.shell[data-layout="full"] .sec[data-mod="notices"] .sec-b > *,
+.shell[data-layout="full"] .sec[data-mod="notices"] .sec-b > .sec-anim > * { flex: 0 0 auto; }
+.shell[data-layout="full"] .sec[data-mod="custom"] .notices,
+.shell[data-layout="full"] .sec[data-mod="notices"] .notices { justify-content: flex-start; gap: .42rem; }
+
+/* 课多的时候课程列表分多栏排（每栏最多 6 行，列数由渲染层按行数决定） */
+.clist-cols { display: grid; column-gap: 1.6rem; }
+
+/* 整屏时今天是空课：上排一句话、下排「下一上课日安排」，各占一整行。
+   以前是左右两栏，字号一大 / 可用宽度一窄，左边那句就被挤成一字一行，
+   所以这里固定上下排、都靠左横着写。 */
+.shell[data-layout="full"] .empty {
+  display: block;
+  max-width: none;
+  padding: .85rem 1.15rem;
+  text-align: left;
+  border-style: solid;
+  border-color: var(--line);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+.shell[data-layout="full"] .empty .big { font-size: calc(1.1 * var(--su, 1rem)); margin-bottom: .3rem; }
+.shell[data-layout="full"] .empty .sub { font-size: calc(0.78 * var(--su, 1rem)); }
+.shell[data-layout="full"] .empty .preview {
+  margin-top: .7rem;
+  padding-top: .65rem;
+  padding-left: 0;
+  border-top: 1px solid var(--line);
+  border-left: 0;
+}
+.shell[data-layout="full"] .empty .preview .plist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 1.4rem;
+  row-gap: .3rem;
+}
+
+/* 空白带比较窄时，空课状态竖着排，避免挤 */
+.shell[data-band="mid"] .empty,
+.shell[data-band="narrow"] .empty {
+  display: block;
+  text-align: center;
+  padding: 1.5rem 1.1rem;
+  border-style: dashed;
+}
+.shell[data-band="mid"] .empty .preview,
+.shell[data-band="narrow"] .empty .preview {
+  border-left: 0;
+  padding-left: 0;
+  padding-top: .65rem;
+  border-top: 1px solid var(--line);
+  margin-top: .7rem;
+  text-align: left;
+}
+.shell[data-band="mid"] .empty .preview .plist,
+.shell[data-band="narrow"] .empty .preview .plist { display: flex; flex-direction: column; }
+
+/* 窄空白带：渲染层只给一列（.bcol 不生成，板块直接堆叠），
+   拉高上限放开，内容多时以滚动兜底，绝不被裁掉 */
+.shell[data-band="narrow"] .body {
+  flex-direction: column;
+  gap: var(--blk-gap);
+}
+.shell[data-band="narrow"] .body > .sec {
+  flex: 0 0 auto;
+  max-height: none;
+  overflow: visible;
+}
+.shell[data-band="narrow"] .body > .sec[data-mod="courses"] .clist > .row { max-height: none; }
+.shell[data-band="narrow"] .clist-cols { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+.shell[data-band="narrow"] .clist,
+.shell[data-band="narrow"] .empty { max-width: none; }
+
+.shell[data-band="narrow"] .hd { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "mid" "date" "special"; }
+.shell[data-band="narrow"] .hd-date { justify-self: start; margin-top: .3rem; }
+.shell[data-band="narrow"] .hd-top { flex-wrap: wrap; row-gap: .5rem; }
+.shell[data-band="narrow"] .cname { font-size: calc(1.55 * var(--su, 1rem)); }
+.shell[data-band="narrow"] .school { font-size: calc(0.95 * var(--su, 1rem)); }
+
+/* 图标区与内容区之间的一道极淡分隔，视觉上把留白收住 */
+.shell[data-layout="full"][data-avoid="left"] .body::before {
+  content: "";
+  position: absolute;
+  left: -1.7rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line) 10%, var(--line) 90%, transparent);
+  pointer-events: none;
+}
+.shell[data-layout="full"] .body { position: relative; }
+
+/* 壁纸层模式下收不到鼠标事件，隐藏交互元素；页脚只剩一条分隔线，也一并收掉，
+   把高度让给内容（时间戳早已按需求移除） */
+body.wp .gear { display: none; }
+body.wp .ft { display: none; }
+
+/* ---------- 入场动画 ----------
+   注意：这里**不能**先写 `.sec-anim > * { opacity: 0 }`。
+   壁纸模式是把页面截成静态图，如果正好截在动画开始前/进行中，值日会永久透明。
+   现在默认就是完全可见，动画用 backwards 填充（只在真播放时才有"从透明到不透明"）。 */
+body.booted .sec-anim > * {
+  animation: rise .46s cubic-bezier(.22, .61, .36, 1) backwards;
+}
+body.booted .sec-anim > *:nth-child(2) { animation-delay: .06s; }
+body.booted .sec-anim > *:nth-child(3) { animation-delay: .12s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- 调试可视化 ---------- */
+#dbgbox {
+  position: fixed;
+  display: none;
+  z-index: 9999;
+  outline: 2px dashed #d2453f;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 9999px rgba(210, 69, 63, .16);
+  pointer-events: none;
+}
+#dbgbox::after {
+  content: attr(data-txt);
+  position: absolute;
+  left: 0;
+  top: -1.7em;
+  padding: .12em .5em;
+  font: 600 12px/1.5 "Microsoft YaHei UI", system-ui, sans-serif;
+  color: #fff;
+  background: #d2453f;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   壁纸模式（body.wp）
+   整屏画面会被截图直接设为桌面壁纸：桌面上没有窗口，
+   所以不再需要“贴在壁纸边上”的视觉处理，也不再有可点击控件。
+   ========================================================================== */
+
+body.wp .shell::after { display: none; }      /* 去掉面板与壁纸交界的那道高光 */
+body.wp .gear { display: none; }              /* 不可交互，齿轮没意义 */
+body.wp .shell {
+  /* 壁纸模式下整屏就是一块干净的底，内容区域再叠加渐变 */
+  background:
+    radial-gradient(130% 55% at 100% 0%, color-mix(in srgb, var(--accent) 13%, transparent) 0%, transparent 62%),
+    radial-gradient(95% 55% at 0% 100%, color-mix(in srgb, var(--amber) 11%, transparent) 0%, transparent 58%),
+    linear-gradient(168deg, var(--bg1) 0%, var(--bg2) 56%, var(--bg3) 100%);
+}
+
+/* ---------- 固定分工 / 周末休 / 周末不安排 ---------- */
+.fgroups { display: flex; flex-direction: column; gap: .42rem; }
+.frow {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+}
+.frow b {
+  flex: 0 0 auto;
+  min-width: 4.7rem;
+  padding-top: .3rem;
+  font-size: calc(0.96 * var(--su, 1rem));
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  letter-spacing: .01em;
+}
+.frow .people { flex: 1 1 auto; }
+
+/* ---------- 宿舍值日：一行一个宿舍，整体小一号（4 个宿舍才排得下） ---------- */
+.dty-dorm .dormrow { gap: .5rem; align-items: center; }
+.dty-dorm .dormrow + .dormrow {
+  border-top: 1px dashed var(--line);
+  padding-top: .38rem;
+}
+.dty-dorm .frow b {
+  min-width: 3.9rem;
+  font-size: calc(0.9 * var(--su, 1rem));
+  padding-top: 0;
+}
+.dty-dorm .dsub {
+  flex: 0 0 auto;
+  font-size: calc(0.76 * var(--su, 1rem));
+  font-weight: 600;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 999px;
+  padding: .06rem .42rem;
+  white-space: nowrap;
+}
+.dty-dorm .person { font-size: calc(0.96 * var(--su, 1rem)); gap: .3rem; }
+.dty-dorm .avatar {
+  width: 1.42rem;
+  height: 1.42rem;
+  font-size: calc(0.66 * var(--su, 1rem));
+}
+.dty-dorm .people { gap: .3rem .58rem; }
+.dg.is-off { opacity: .5; }
+.dg.is-off span { color: var(--ink-3); font-weight: 500; }
+.duty-off {
+  padding: .85rem .95rem;
+  border-radius: var(--r-md);
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--elev-1);
+  color: var(--ink-2);
+  font-size: calc(1.1 * var(--su, 1rem));
+  font-weight: 600;
+}
+
+/* ---------------- 板块级字号通道 ----------------
+   教室端 paintSecs() 会把「各板块字号」写成 --sec-fs（默认 1）。
+   这里把它换算成 --su，.sec 内所有 font-size 一律走 calc(N * var(--su, 1rem))，
+   于是「板块字号」只管自己那块，不影响整屏基准字号（autoFit 仍在管根字号）。 */
+.sec, section[data-mod] { --su: calc(1rem * var(--sec-fs, 1)); }
+
+/* ---------------- 倒计时板块 ----------------
+   大字是这一块的主角：数字用 --ink（跟随板块文字色/主题），说明文字用二级色。
+   所有字号走 --su，所以控制台里的「板块字号」对它同样有效。 */
+.cdown {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .3rem;
+  min-height: 100%;
+}
+.cdown-t {
+  font-size: calc(1.04 * var(--su, 1rem));
+  color: var(--ink-2, currentColor);
+  letter-spacing: .05em;
+}
+.cdown-row { display: flex; align-items: baseline; gap: .38rem; }
+.cdown-n {
+  font-size: calc(3.15 * var(--su, 1rem));
+  font-weight: 800;
+  line-height: .98;
+  color: var(--ink, inherit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+.cdown-u {
+  font-size: calc(1.08 * var(--su, 1rem));
+  color: var(--ink-2, currentColor);
+}
+.cdown-today {
+  font-size: calc(.95 * var(--su, 1rem));
+  color: var(--ink-3, currentColor);
+}
+/* 整屏时倒计时卡片内容垂直居中，不要被拉伸成一条 */
+.shell[data-layout="full"] .sec[data-mod="countdown"] .sec-b { justify-content: flex-start; }

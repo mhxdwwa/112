@@ -1,6 +1,7 @@
 node_modules/
 dist/
 dist_icon/
+dist_v2/
 .DS_Store
 *.log
 console.tmp.html

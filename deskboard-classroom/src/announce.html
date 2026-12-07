@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: transparent; overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  }
+  #wrap {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px; box-sizing: border-box;
+  }
+  #card {
+    max-width: 100%;
+    padding: 26px 40px 30px;
+    border-radius: 22px;
+    background: rgba(14, 19, 26, .86);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255,255,255,.12) inset;
+    color: #fff;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(14px) scale(.97);
+    transition: opacity .26s ease, transform .26s cubic-bezier(.2,.9,.3,1.1);
+    backdrop-filter: blur(3px);
+  }
+  #card.on { opacity: 1; transform: translateY(0) scale(1); }
+  #tag {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 14px; letter-spacing: .28em; color: rgba(255,255,255,.62);
+    margin-bottom: 12px;
+  }
+  #tag i {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--accent, #2f6d8f);
+    box-shadow: 0 0 0 0 var(--accent, #2f6d8f);
+    animation: pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255,255,255,.45); }
+    70%  { box-shadow: 0 0 0 10px rgba(255,255,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+  }
+  #txt {
+    font-size: 54px; line-height: 1.32; font-weight: 700;
+    letter-spacing: .02em; word-break: break-word;
+    text-shadow: 0 2px 12px rgba(0,0,0,.35);
+  }
+  #txt.l1 { font-size: 66px; }
+  #txt.l2 { font-size: 54px; }
+  #txt.l3 { font-size: 42px; }
+  #txt.l4 { font-size: 32px; }
+  /* ---------- 语音喊话 ---------- */
+  #vcard {
+    display: none;
+    align-items: center; gap: 22px;
+    padding: 26px 38px;
+    border-radius: 22px;
+    background: rgba(14, 19, 26, .86);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255,255,255,.12) inset;
+    color: #fff;
+    backdrop-filter: blur(3px);
+    opacity: 0; transform: translateY(14px) scale(.97);
+    transition: opacity .26s ease, transform .26s cubic-bezier(.2,.9,.3,1.1);
+  }
+  #vcard.on { display: flex; opacity: 1; transform: translateY(0) scale(1); }
+  #vico {
+    width: 84px; height: 84px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 40px;
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.22), rgba(255,255,255,.06));
+    box-shadow: 0 0 0 3px rgba(255,255,255,.14), 0 0 30px rgba(255,255,255,.12);
+    animation: vpulse 1.5s ease-in-out infinite;
+  }
+  @keyframes vpulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+  #vbars { display: flex; align-items: center; gap: 6px; height: 62px; }
+  #vbars i {
+    display: block; width: 7px; border-radius: 4px;
+    background: linear-gradient(180deg, #fff, rgba(255,255,255,.55));
+    animation: vbar 1s ease-in-out infinite;
+  }
+  #vbars i:nth-child(1) { animation-delay: 0s; }
+  #vbars i:nth-child(2) { animation-delay: .12s; }
+  #vbars i:nth-child(3) { animation-delay: .24s; }
+  #vbars i:nth-child(4) { animation-delay: .36s; }
+  #vbars i:nth-child(5) { animation-delay: .48s; }
+  @keyframes vbar {
+    0%, 100% { height: 14px; opacity: .55; }
+    50% { height: 58px; opacity: 1; }
+  }
+  #vtip {
+    font-size: 16px; letter-spacing: .3em; color: rgba(255,255,255,.62);
+  }
+  #bar {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: linear-gradient(90deg, transparent, var(--accent, #2f6d8f), transparent);
+    opacity: .85;
+  }
+</style>
+</head>
+<body>
+  <div id="wrap">
+    <div id="vcard">
+      <div id="vico">&#128226;</div>
+      <div>
+        <div id="vbars"><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="vtip">语 音 喊 话</div>
+      </div>
+    </div>
+    <div id="card">
+      <div id="tag"><i></i>班 级 喊 话</div>
+      <div id="txt"></div>
+    </div>
+  </div>
+  <div id="bar" style="display:none"></div>
+<script>
+  const card = document.getElementById('card');
+  const txt = document.getElementById('txt');
+  let hideTimer = null;
+
+  function fit(t) {
+    const n = String(t || '').length;
+    txt.className = n <= 10 ? 'l1' : n <= 18 ? 'l2' : n <= 34 ? 'l3' : 'l4';
+  }
+
+  window.__shout = function (payload) {
+    const p = payload || {};
+    if (p.accent) document.documentElement.style.setProperty('--accent', p.accent);
+    txt.textContent = p.text || '';
+    fit(p.text);
+    // 重播动画：先隐藏再显示，保证每次都"弹"一下
+    card.classList.remove('on');
+    void card.offsetWidth;
+    requestAnimationFrame(() => card.classList.add('on'));
+    if (p.speak !== false) window.__speak({ text: p.text || '', rate: p.rate });
+  };
+
+  /* ---------------- 语音播报（Windows 自带的中文语音） ---------------- */
+
+  let voices = [];
+  function loadVoices() {
+    try { voices = window.speechSynthesis.getVoices() || []; } catch (e) { voices = []; }
+  }
+  loadVoices();
+  try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) { /* ignore */ }
+
+  function pickVoice() {
+    if (!voices.length) loadVoices();
+    const zh = voices.filter((v) => /^zh/i.test(v.lang || ''));
+    if (!zh.length) return null;
+    const prefer = zh.find((v) => /xiaoxiao|huihui|yaoyao|yunxi|kangkang|female|女/i.test(v.name || ''));
+    return prefer || zh[0];
+  }
+
+  window.__speak = function (p) {
+    const q = p || {};
+    const text = String(q.text || '').trim();
+    if (!text) return false;
+    try {
+      const ss = window.speechSynthesis;
+      ss.cancel();                       // 新的喊话打断上一句
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = Math.max(0.6, Math.min(1.6, parseFloat(q.rate) || 0.95));
+      u.pitch = 1;
+      u.volume = 1;
+      const v = pickVoice();
+      if (v) { u.voice = v; u.lang = v.lang || 'zh-CN'; }
+      ss.speak(u);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  };
+
+  window.__stopSpeak = function () {
+    try { window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+    if (vAudio) { try { vAudio.pause(); } catch (e) { /* ignore */ } }
+  };
+
+  /* ---------------- 语音喊话（录好的音频，不显示文字） ---------------- */
+  let vAudio = null;
+
+  window.__voice = function (payload) {
+    const p = payload || {};
+    if (p.accent) document.documentElement.style.setProperty('--accent', p.accent);
+
+    const vcard = document.getElementById('vcard');
+    card.classList.remove('on');                 // 文字卡片收起来，只留语音图标
+    vcard.classList.add('on');
+
+    if (vAudio) { try { vAudio.pause(); } catch (e) { /* ignore */ } }
+    vAudio = new Audio(p.audio || '');
+    vAudio.onended = function () { window.__hide(); };
+    vAudio.onerror = function () { window.__hide(); };
+    const started = vAudio.play();
+    if (started && typeof started.catch === 'function') {
+      started.catch(function () { window.__hide(); });
+    }
+  };
+
+  window.__hide = function () {
+    card.classList.remove('on');
+    const vcard = document.getElementById('vcard');
+    if (vcard) vcard.classList.remove('on');
+    if (vAudio) { try { vAudio.pause(); } catch (e) { /* ignore */ } }
+  };
+
+  // 主进程也可能直接 executeJavaScript 调用，兜底保证接口存在
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.__hide(); });
+</script>
+</body>
+</html>

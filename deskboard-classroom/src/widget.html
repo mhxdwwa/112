@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:">
+  <title>DeskBoard</title>
+  <link rel="stylesheet" href="widget.css" id="tplcss">
+</head>
+<body>
+  <div class="shell" id="shell" data-side="right" data-theme="light">
+
+    <header class="hd">
+      <div class="hd-top">
+        <div class="school" id="school"></div>
+      </div>
+      <div class="hd-mid">
+        <h1 class="cname" id="cname">班级看板</h1>
+        <span class="wk" id="week"></span>
+      </div>
+      <div class="hd-date" id="date"></div>
+      <div class="special" id="special" hidden></div>
+    </header>
+
+    <main class="body" id="body"></main>
+
+    <footer class="ft">
+      <span id="stamp" class="stamp"></span>
+      <button class="gear" id="gear" type="button" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <path fill="currentColor" d="M19.4 13a7.9 7.9 0 0 0 0-2l2-1.6-2-3.4-2.4 1a8 8 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a8 8 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.9 7.9 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a8 8 0 0 0 1.7 1l.3 2.5h4l.3-2.5a8 8 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6ZM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/>
+        </svg>
+      </button>
+    </footer>
+
+  </div>
+  <script src="widget-boot.js"></script>
+</body>
+</html>

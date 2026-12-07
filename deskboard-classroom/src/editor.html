@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-src 'self' https:">
+  <title>DeskBoard · 网页控制台</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <div class="app">
+
+    <aside class="side">
+      <div class="brand">
+        <div class="logo">
+          <svg viewBox="0 0 24 24" width="17" height="17"><path fill="currentColor" d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm2.6 4.2v1.9h8.8V8.2H7.6Zm0 3.9v1.9h6.2v-1.9H7.6Zm0 3.9v1.9h8.8v-1.9H7.6Z"/></svg>
+        </div>
+        <div class="brand-t">
+          <b>DeskBoard</b>
+          <span>桌面课表看板 · 网页控制台</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-i is-on" data-tab="basic"><i>01</i>班级信息</button>
+        <button class="nav-i" data-tab="timetable"><i>02</i>课程表</button>
+        <button class="nav-i" data-tab="duty"><i>03</i>值日安排</button>
+        <button class="nav-i" data-tab="notices"><i>04</i>通知公告</button>
+        <button class="nav-i" data-tab="special"><i>05</i>特殊日期</button>
+        <button class="nav-i" data-tab="look"><i>06</i>外观与行为</button>
+        <button class="nav-i" data-tab="exam"><i>07</i>考试模式</button>
+        <button class="nav-i" data-tab="transfer"><i>08</i>传输网址</button>
+      </nav>
+
+      <div class="side-f">
+        <span id="dirty" class="dirty">已保存</span>
+        <small id="host" class="host"></small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div>
+          <h1 id="ttl">班级信息</h1>
+          <p id="sub">这些信息会显示在看板的顶部</p>
+        </div>
+        <div class="acts">
+          <button class="btn ghost" id="btnBack" hidden>← 返回学勤管家</button>
+          <span class="conn" id="conn" data-s="connecting"><i></i><b>连接中…</b></span>
+          <button class="btn ghost" id="btnReset">恢复示例数据</button>
+          <button class="btn" id="btnSave">保存并应用</button>
+        </div>
+      </header>
+
+      <div class="banner" id="banner" hidden></div>
+
+      <div class="pane" id="pane"></div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+  </div>
+  <script src="duty-util.js"></script>
+  <script src="web-shim.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
