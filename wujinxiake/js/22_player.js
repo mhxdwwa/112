@@ -67,62 +67,80 @@ function updatePlayer(p, dt){
     const touch = getTouchInput(p.playerNum);
     if(touch.mx !== 0 || touch.my !== 0){ mx += touch.mx; my += touch.my; }
 
-    /* ★★ v81 轨道切换：按住 ↑/↓ 连续切轨（先立即切一格，之后每 0.14s 切一格），
-       lane 瞬时切换、视觉 y 平滑追上，手感顺滑且判定不变。 */
+    /* ★★ v85 轨道切换：按住 ↑/↓ 连续切轨，lane 瞬时切换、视觉 y 由弹簧连续跟随。
+       关键修复：按住期间“每帧”都算移动中（保持 run 姿态 + 连续推进 walkPhase），
+       不再只有切轨那一帧是 run、其余帧 idle，否则动画会一顿一顿。 */
     let laneStep = 0;
+    let verticalHeld = false;
     if(p.isAI){
       if(G && G.player){
         const want = (G.player.lane !== undefined) ? G.player.lane : nearestLane(G.player.y);
-        if(want !== p.lane) laneStep = Math.sign(want - p.lane);
+        if(want !== p.lane){ laneStep = Math.sign(want - p.lane); verticalHeld = true; }
       }
     } else {
       const pn = p.playerNum || 1;
+      /* 键盘纵向：按住连续切轨（首次立即一格，之后每 0.12s 一格；用 while 兼容低帧率） */
       const upHeld = kbDown('up', pn), downHeld = kbDown('down', pn);
       const dir = (upHeld ? -1 : 0) + (downHeld ? 1 : 0);
       if(dir !== 0){
-        if(p._laneHoldDir !== dir){
-          /* 首次按下：立即切一格，并启动重复计时 */
-          laneStep = dir;
-          p._laneHoldDir = dir;
-          p._laneHoldT = 0.22;
-        } else {
-          /* 按住不放：每 0.14 秒再切一格 */
-          p._laneHoldT = (p._laneHoldT || 0) - dt;
-          if(p._laneHoldT <= 0){ laneStep = dir; p._laneHoldT = 0.14; }
+        const atEdge = dir < 0 ? p.lane <= 0 : p.lane >= LANE_COUNT-1;
+        if(atEdge){ p._laneHoldDir = dir; p._laneHoldT = 0.20; }
+        else {
+          verticalHeld = true;
+          if(p._laneHoldDir !== dir){
+            laneStep = dir;
+            p._laneHoldDir = dir;
+            p._laneHoldT = 0.20;
+          } else {
+            p._laneHoldT = (p._laneHoldT || 0) - dt;
+            while(p._laneHoldT <= 0){ laneStep = dir; p._laneHoldT += 0.12; }
+          }
         }
       } else {
-        p._laneHoldDir = 0;
-        p._laneHoldT = 0;
+        p._laneHoldDir = 0; p._laneHoldT = 0;
       }
-      /* 触屏纵向：持续按住也连续切轨（边沿立即切一格，之后靠定时器） */
+      /* 触屏纵向：独立计时器，避免和键盘方向互相清掉 */
       const tDir = touch.my < -0.35 ? -1 : touch.my > 0.35 ? 1 : 0;
       if(tDir !== 0){
-        if(p._laneTouchDir !== tDir){ laneStep = tDir; p._laneHoldDir = tDir; p._laneHoldT = 0.22; }
+        const atEdge = tDir < 0 ? p.lane <= 0 : p.lane >= LANE_COUNT-1;
+        if(atEdge){ p._laneTouchDir = tDir; p._laneTouchT = 0.20; }
         else {
-          p._laneHoldT = (p._laneHoldT || 0) - dt;
-          if(p._laneHoldT <= 0){ laneStep = tDir; p._laneHoldT = 0.14; }
+          verticalHeld = true;
+          if(p._laneTouchDir !== tDir){
+            laneStep = tDir;
+            p._laneTouchDir = tDir;
+            p._laneTouchT = 0.20;
+          } else {
+            p._laneTouchT = (p._laneTouchT || 0) - dt;
+            while(p._laneTouchT <= 0){ laneStep = tDir; p._laneTouchT += 0.12; }
+          }
         }
+      } else {
+        p._laneTouchDir = 0; p._laneTouchT = 0;
       }
-      p._laneTouchDir = tDir;
     }
     if(laneStep !== 0){
       const nextLane = clamp(p.lane + laneStep, 0, LANE_COUNT-1);
-      if(nextLane !== p.lane){
-        p.lane = nextLane;
-        /* ★ v81：只切 lane，y 由 approachLaneY 平滑追上（不再瞬间跳） */
-        p.walkPhase += dt*12;
-        p.state = 'run';
-      }
+      if(nextLane === p.lane && !p.isAI) verticalHeld = false; /* 顶到边界就不再播跑动 */
+      else p.lane = nextLane;
     }
 
-    if(mx || my){
+    const hMoving = !!(mx || my);
+    const sp = (keys['ShiftLeft']||keys['ShiftRight'])?1.5:1;
+    if(hMoving){
       const len = Math.hypot(mx,my)||1;
-      let sp = (keys['ShiftLeft']||keys['ShiftRight'])?1.5:1;
       p.x += (mx/len)*moveSpeed*sp*dt;
-      p.walkPhase += dt*(sp>1?16:11);
       if(mx !== 0) p.facing = mx>0?1:-1;
-      p.state = 'run';
-    } else if(!laneStep) p.state = 'idle';
+    }
+    /* 横向与纵向共用步频，但只累加一次；纵向按住时逐帧推进，动画不再跳帧 */
+    if(hMoving) p.walkPhase += dt*(sp>1?16:11);
+    else if(verticalHeld) p.walkPhase += dt*11;
+
+    /* 松手后留一小段收尾，视觉 y 还在滑行时继续播跑动，到位后回 idle */
+    if(verticalHeld || laneStep !== 0) p._laneSettleT = 0.18;
+    else p._laneSettleT = Math.max(0, (p._laneSettleT || 0) - dt);
+    if(hMoving || verticalHeld || p._laneSettleT > 0) p.state = 'run';
+    else p.state = 'idle';
     /* ★★ v65 PK 自动转向：对手绕到身后、玩家没有主动按左右键、且不在攻击动作中时，
        自动转身面向对手，避免"呆呆背对敌人"。有主动输入时完全听玩家的，不抢操作。 */
     if(G.isPvp && mx === 0 && !p.action){
@@ -137,7 +155,7 @@ function updatePlayer(p, dt){
   const maxX = G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R);
   p.x = clamp(p.x, WORLD_L + 120, maxX);
   /* ★★ v81：玩家纵向位置平滑追到当前身位轨道（判定走 lane 不受影响） */
-  approachLaneY(p, dt, 18);
+  approachLaneY(p, dt, 26);
 
   if(p.landingT > 0){
     p.landingT -= dt;
@@ -165,7 +183,7 @@ function updatePlayer(p, dt){
     p.x += p.dodgeDir * dodgeSpeed * dt;
     p.x = clamp(p.x, WORLD_L + 120, G.isPvp ? WORLD_R : (G.worldWidth || WORLD_R));
     /* ★ v81：翻滚中同样平滑追轨道 */
-    approachLaneY(p, dt, 18);
+    approachLaneY(p, dt, 26);
     /* 翻滚动画：身体蜷缩旋转 */
     const dodgeProg = 1 - (p.dodgeT / 0.4);
     p.bodyLean = Math.sin(dodgeProg * Math.PI) * 0.8 * p.dodgeDir;

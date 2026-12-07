@@ -25,14 +25,26 @@ function steerEnemyLane(e, target, dt){
   e.laneCd = 0.26;  /* 切轨冷却：给玩家反应时间，也避免整波怪瞬间对齐 */
   /* ★ v81：y 交给 approachLaneY 平滑追上，不再瞬间吸附 */
 }
-/* ★★ v81 身位平滑过渡：lane 瞬时切换，视觉 y 用 easeOut 平滑追到目标轨道。
-   判定完全走 lane（见 meleeHitRect / 投射物碰撞），所以过渡期间命中依旧准确。 */
+/* ★★ v85 身位平滑过渡：lane 瞬时切换，视觉 y 用「临界阻尼弹簧」连续追轨道。
+   - 保留速度 o.laneVy：按住上下连续切轨时，上一格的速度带进下一格，不会每格先减速停住再重新起步（解决“一钝一钝”）。
+   - 解析解积分，低帧率也稳定，不会因 dt 大而过冲。
+   - 判定完全走 lane（见 meleeHitRect / 投射物碰撞），过渡期间命中依旧准确。 */
 function approachLaneY(o, dt, rate){
   if(!o) return;
   const target = laneY(entLane(o));
-  const diff = target - o.y;
-  if(Math.abs(diff) > 0.5) o.y += diff * Math.min(1, dt * (rate || 20));
-  else o.y = target;
+  const d = Math.max(0, Math.min(dt || 0.016, 0.1));
+  const omega = rate || 22;
+  if(o.laneVy === undefined || o.laneVy === null || !isFinite(o.laneVy)) o.laneVy = 0;
+  let x = o.y - target;               /* 位移：起点相对目标 */
+  /* 瞬移/换房等大跨度直接吸附，避免弹簧拉出一条长距离飞行 */
+  if(Math.abs(x) > 120){ o.y = target; o.laneVy = 0; return; }
+  const v0 = o.laneVy;
+  const e = Math.exp(-omega * d);
+  const B = v0 + omega * x;
+  x = (x + B * d) * e;
+  const v = (v0 - omega * B * d) * e;
+  if(Math.abs(x) < 0.4 && Math.abs(v) < 3){ o.y = target; o.laneVy = 0; }
+  else { o.y = target + x; o.laneVy = v; }
 }
 const WORLD_L = 70, WORLD_R = VW - 70;
 /* ★ DNF 式房间：每个房间是一段独立的世界宽度，清空后走到右侧传送门进入下一房间 */

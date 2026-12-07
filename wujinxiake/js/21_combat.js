@@ -971,7 +971,7 @@ function update(dt){
     const camLeft = (G.camera) ? G.camera.x : 0;
     const enemyLeftBound = Math.max(WORLD_L, camLeft - 60);
     /* ★★ v81：敌人纵向位置平滑追到身位轨道（判定走 lane 不受影响） */
-    e.x = clamp(e.x, enemyLeftBound, enemyMaxX); approachLaneY(e, dt, 16); e.walkPhase += dt*9;
+    e.x = clamp(e.x, enemyLeftBound, enemyMaxX); approachLaneY(e, dt, 22); e.walkPhase += dt*9;
 
     /* ★ Boss技能释放：使用Boss专属技能 */
     if(e.skillCd <= 0 && !e.action && e.mp >= 20 && adx < 500 && ady < 120){
