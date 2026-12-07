@@ -20,7 +20,9 @@
     "appId": "com.xueqin.deskboard.classroom",
     "productName": "班级桌面管理教室端",
     "electronDist": "node_modules/electron/dist",
+    "icon": "build/icon.ico",
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         "nsis"
       ]
@@ -34,6 +36,7 @@
       "main.js",
       "preload.js",
       "renderer/**/*",
+      "icon.ico",
       "config.json.example"
     ]
   }

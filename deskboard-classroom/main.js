@@ -38,6 +38,7 @@ const RT_HOST =
   '&vsn=1.0.0';
 const STATUS_PAGE = 'file://' + path.join(__dirname, 'renderer', 'index.html'); // 主窗口：本地状态页
 const TIMER_URL = 'https://wscls.cn/kaoshijishiqi.html';      // 考试计时器页面
+const ICON_PATH = path.join(__dirname, 'icon.ico');            // 用户原来的「关雎阁」图标
 
 /* 默认配置（教室端本地保存；控制端 set 会覆盖） */
 const DEFAULT_CONFIG = {
@@ -387,6 +388,7 @@ function openPopup(url, title) {
     width: 1100,
     height: 760,
     title: title || '网页',
+    icon: ICON_PATH,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true
@@ -479,6 +481,7 @@ function openExamWindow(reason) {
       alwaysOnTop: true,          // 监考时压在其它窗口上面
       skipTaskbar: false,
       resizable: true,
+      icon: ICON_PATH,
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
@@ -543,6 +546,7 @@ function createMainWindow() {
     width: 1180,
     height: 820,
     title: '班级桌面管理 · 教室端',
+    icon: ICON_PATH,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -565,7 +569,10 @@ function updateTitle() {
 
 function createTray() {
   try {
-    tray = new Tray(nativeImage.createEmpty());
+    const trayIcon = fs.existsSync(ICON_PATH)
+      ? nativeImage.createFromPath(ICON_PATH).resize({ width: 16, height: 16 })
+      : nativeImage.createEmpty();
+    tray = new Tray(trayIcon);
     const menu = Menu.buildFromTemplate([
       { label: '显示控制台', click: () => { if (mainWin) mainWin.show(); } },
       { label: ('连接码：' + cfg.code), enabled: false },
