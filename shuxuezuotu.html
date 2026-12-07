@@ -3245,24 +3245,21 @@ document.addEventListener('keydown',e=>{
       draw();
     }else if(IMG_STATE.enabled){
       // Delete image if no object is selected
+      // ★同「移除」按钮：只删显示，保留 pairCode / 轮询 / WebSocket，
+      //   这样删掉一张后手机再拍照仍能自动接收，不用刷新网页。
       saveUndo();
       IMG_STATE.enabled=false;
       IMG_STATE.image=null;
-      IMG_STATE.pairCode=null;
-      IMG_STATE.generation++; // Invalidate any in-flight poll responses
-      IMG_STATE.loading=false;
-      // Clean up blob URL
+      IMG_STATE.generation++; // 作废在途的旧图下载
       if(IMG_STATE.currentBlobUrl){
         URL.revokeObjectURL(IMG_STATE.currentBlobUrl);
         IMG_STATE.currentBlobUrl=null;
       }
-      if(IMG_STATE.pollTimer){
-        clearInterval(IMG_STATE.pollTimer);
-        IMG_STATE.pollTimer=null;
-      }
       imgC.style.pointerEvents='none';
       document.getElementById('imageControls').classList.remove('on');
       drawImage();
+      const st=document.getElementById('pairCodeStatus');
+      if(st && IMG_STATE.pairCode){ st.textContent='等待下一张...'; st.className='pair-code-status'; }
     }
   }
   else if(e.key==='z'&&(e.ctrlKey||e.metaKey)){e.preventDefault();undo()}
@@ -4082,31 +4079,26 @@ document.getElementById('imgScaleDown').addEventListener('click',()=>{
 });
 
 document.getElementById('imgRemove').addEventListener('click',()=>{
-  // Save undo state before removing
+  // ★只移除当前这张图片的「显示」，保留接收通道（配对码 / 轮询 / WebSocket）。
+  //   以前这里会清空 pairCode、停轮询、关 WebSocket，导致老师擦掉一张后
+  //   手机再拍照电脑端再也收不到，必须刷新网页才恢复——这正是"移除后要刷新"
+  //   的根因。现在移除后仍能继续自动接收后续照片。
   saveUndo();
   IMG_STATE.enabled=false;
   IMG_STATE.image=null;
-  IMG_STATE.pairCode=null; // Clear pair code to prevent re-loading
-  IMG_STATE.generation++;  // Invalidate any in-flight poll responses
-  IMG_STATE.loading=false; // Reset loading flag
-  // Clean up blob URL
+  // ★保留 IMG_STATE.pairCode —— 后续照片还要靠它接收
+  IMG_STATE.generation++;  // 作废在途的旧图下载，避免移除后又被在途响应填回来
+  // ★不动 IMG_STATE.loading —— 在途请求完成时会自行复位
+  // ★不清 IMG_STATE.pollTimer、不关 IMG_STATE.ws —— 保持接收通道畅通
   if(IMG_STATE.currentBlobUrl){
     URL.revokeObjectURL(IMG_STATE.currentBlobUrl);
     IMG_STATE.currentBlobUrl=null;
   }
-  if(IMG_STATE.pollTimer){
-    clearInterval(IMG_STATE.pollTimer);
-    IMG_STATE.pollTimer=null;
-  }
-  // Close WebSocket
-  if(IMG_STATE.ws){
-    try{ IMG_STATE.ws.close(); }catch(e){}
-    IMG_STATE.ws=null;
-    IMG_STATE.wsConnected=false;
-  }
   imgC.style.pointerEvents='none';
   document.getElementById('imageControls').classList.remove('on');
   drawImage();
+  const st=document.getElementById('pairCodeStatus');
+  if(st && IMG_STATE.pairCode){ st.textContent='等待下一张...'; st.className='pair-code-status'; }
 });
 
 /* ★教室码直连 · 手机端自动进入拍照面板
