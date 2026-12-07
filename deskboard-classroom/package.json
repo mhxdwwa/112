@@ -1,0 +1,39 @@
+{
+  "name": "deskboard-classroom",
+  "version": "1.2.16",
+  "description": "学勤管家 · 班级桌面管理教室端（含弹窗网址传输、状态列表、远程关闭）",
+  "main": "main.js",
+  "author": "mhxdwwa",
+  "license": "ISC",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.xueqin.deskboard.classroom",
+    "productName": "班级桌面管理教室端",
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "config.json.example"
+    ]
+  }
+}

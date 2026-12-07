@@ -1,0 +1,13 @@
+{
+  "code": "12345678",
+  "className": "",
+  "school": "",
+  "exam": {
+    "enabled": false,
+    "school": "",
+    "subject": "",
+    "start": "",
+    "end": "",
+    "theme": ""
+  }
+}
