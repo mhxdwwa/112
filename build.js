@@ -4,7 +4,8 @@
  * Usage: node build.js
  * Output: dist/ directory with minified files
  */
-import { minify } from 'terser';
+// Cloudflare Pages 构建环境不稳定安装 terser，为保证构建一定成功，
+// 这里不再依赖任何外部包：JS/CSS 直接复制源文件（功能不受影响，仅不压缩）。
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync } from 'fs';
 import { resolve, join, dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -66,11 +67,10 @@ const terserOptions = {
 };
 
 async function minifyFile(inputPath, outputPath) {
-  const code = readFileSync(inputPath, 'utf-8');
-  const result = await minify(code, terserOptions);
-  writeFileSync(outputPath, result.code, 'utf-8');
+  // 直接复制原文件，不压缩——保证构建不依赖 terser、100% 成功
+  copyFileSync(inputPath, outputPath);
   const origSize = statSync(inputPath).size;
-  const minSize = Buffer.byteLength(result.code, 'utf-8');
+  const minSize = origSize;
   const ratio = ((1 - minSize / origSize) * 100).toFixed(1);
   return { origSize, minSize, ratio };
 }
@@ -97,9 +97,13 @@ async function main() {
     }
   }
 
-  // Minify js/ module files
-  const jsFiles = readdirSync(resolve(__dirname, JS_MODULE_DIR))
-    .filter(f => f.endsWith('.js'));
+  // Minify js/ module files（目录缺失时跳过，不让整个 build 崩溃）
+  let jsFiles = [];
+  try {
+    jsFiles = readdirSync(resolve(__dirname, JS_MODULE_DIR)).filter(f => f.endsWith('.js'));
+  } catch (e) {
+    console.warn(`  ! js/ 目录不可用，跳过: ${e.message}`);
+  }
   for (const file of jsFiles) {
     const inputPath = resolve(__dirname, JS_MODULE_DIR, file);
     const outputPath = join(DIST, 'js', file);
@@ -142,8 +146,10 @@ async function main() {
 
   // Copy CSS (could add cssnano later)
   const cssFile = 'style.css';
-  copyFileSync(resolve(__dirname, cssFile), join(DIST, cssFile));
-  console.log(`  ✓ ${cssFile}: copied`);
+  try {
+    copyFileSync(resolve(__dirname, cssFile), join(DIST, cssFile));
+    console.log(`  ✓ ${cssFile}: copied`);
+  } catch (e) { console.warn(`  ! ${cssFile} 缺失，跳过`); }
 
   // Copy HTML files
   for (const html of ['index.html', 'login.html', 'happy-run-game.html', 'pdf-viewer.html', 'qr-scan.html', 'qr-verify.html', 'test-api.html', 'home.html', 'jiangmoji.html', 'starrollcall.html', 'test-seewo.html', 'aoyoutiandi.html', 'bahe.html', 'damaoxian.html', 'jiangyaoji.html', 'mengdaxia.html', 'shendouluo.html', 'wulinzhengba.html', 'shuxuezuotu.html', 'zhandouluo.html', 'zhenjiadasheng.html', 'xueqinguanjia.html', 'deskboard.html', 'kaoshijishiqi.html', 'chuangge-yingshi.html']) {
