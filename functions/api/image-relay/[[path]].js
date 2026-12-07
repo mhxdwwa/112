@@ -45,6 +45,13 @@ export async function onRequest(context) {
   }
 
   try {
+    // 版本探针：用于确认部署的 Functions 是否为新版（v3 支持教室码直连）
+    if (path === '/version' && request.method === 'GET') {
+      return new Response(JSON.stringify({ version: 3, feature: 'classcode-direct', codeRe: CODE_RE.source }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+      });
+    }
+
     // Register pairing code — random 6-digit, or a caller-supplied code (classroom code).
     // 教室端打开作图工具时带 ?code=12345678 注册本机教室码，供手机端直连上传。
     if (path === '/pair' && request.method === 'POST') {
@@ -85,7 +92,14 @@ export async function onRequest(context) {
         });
       }
 
-      const existing = await env.IMAGE_KV.get(`pair:${code}`, { type: 'text' });
+      let existing = await env.IMAGE_KV.get(`pair:${code}`, { type: 'text' });
+      // ★教室码直连双保险：8 位教室码即使没预注册（教室端晚开/码续期失败），
+      //   也允许上传时自动注册，手机拍照照常成功，教室端打开后就能收到。
+      //   6 位临时码仍严格需先 /pair 注册，保持原有安全边界。
+      if (existing === null && /^\d{8}$/.test(code)) {
+        await env.IMAGE_KV.put(`pair:${code}`, '', { expirationTtl: 1800 });
+        existing = '';
+      }
       if (existing === null) {
         return new Response(JSON.stringify({ error: 'Invalid or expired pairing code' }), {
           status: 404,
