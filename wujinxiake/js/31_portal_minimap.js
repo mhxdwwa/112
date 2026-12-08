@@ -1,4 +1,26 @@
 /* ============================================================
+   ★ v88 选角界面滚动状态（每行4角色，24角色需上下滑动）
+   ============================================================ */
+let charSelScroll = 0, charSelScrollMax = 0, charSelRegion = null, charSelBarRegion = null, charSelDrag = null;
+let pvpSelScroll = 0, pvpSelScrollMax = 0, pvpSelRegion = null, pvpSelBarRegion = null, pvpSelDrag = null;
+
+/* ★v88 通用竖向滚动条绘制（选角界面共用）。返回滚动条点击区域供拖拽。 */
+function drawSelScrollBar(trackX, trackY, trackH, contentH, scroll, scrollMax){
+  if(scrollMax <= 0) return null;
+  const trackW = 12;
+  const thumbH = Math.max(34, trackH * trackH / contentH);
+  const maxOff = trackH - thumbH;
+  const thY = trackY + (scroll / scrollMax) * maxOff;
+  ctx.fillStyle = 'rgba(0,0,0,0.42)';
+  ctx.beginPath(); ctx.roundRect(trackX, trackY, trackW, trackH, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(150,200,255,0.75)';
+  ctx.beginPath(); ctx.roundRect(trackX, thY, trackW, thumbH, 6); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath(); ctx.roundRect(trackX+3, thY+4, trackW-6, Math.max(0, thumbH-8), 3); ctx.fill();
+  return { x: trackX-6, y: trackY, w: trackW+12, h: trackH, thumbH: thumbH, maxOff: maxOff };
+}
+
+/* ============================================================
    ★ DNF 式房间传送门（世界坐标绘制）
    ============================================================ */
 function drawRoomPortal(){
@@ -944,27 +966,43 @@ function drawPvpSelect(){
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 32px "Microsoft YaHei"';
   ctx.fillText(pvpState==='select1'?'玩家1 选择职业':'玩家2 选择职业', VW/2, 58);
 
-  const COLS = 6, cardW = 186, cardH = 176, gapX = 14, gapY = 8;
+  /* ★v88 每行4角色 + 上下滑动：24职业分6行，可视区外裁剪，滚动查看 */
+  const COLS = 4, cardW = 236, cardH = 178, gapX = 16, gapY = 10;
   const totalW = cardW*COLS + gapX*(COLS-1);
-  const startX = VW/2 - totalW/2, startY = 96;
+  const startX = VW/2 - totalW/2, viewTop = 92, viewBottom = 636, viewH = viewBottom-viewTop;
+  const rows = Math.ceil(CHARACTERS.length/COLS);
+  const contentH = rows*(cardH+gapY) - gapY;
+  pvpSelScrollMax = Math.max(0, contentH - viewH);
+  pvpSelScroll = clamp(pvpSelScroll, 0, pvpSelScrollMax);
+  pvpSelRegion = { x:startX, y:viewTop, w:totalW, h:viewH };
 
+  ctx.save();
+  ctx.beginPath(); ctx.rect(startX-2, viewTop, totalW+4, viewH); ctx.clip();
   for(let i=0;i<CHARACTERS.length;i++){
     const ch = CHARACTERS[i];
     const w = WEAPONS[ch.weaponIdx], b = PVP_BALANCE[w.id];
     const col = i % COLS, row = Math.floor(i / COLS);
-    const sx = startX + col*(cardW+gapX), sy = startY + row*(cardH+gapY);
+    const sx = startX + col*(cardW+gapX), sy = viewTop + row*(cardH+gapY) - pvpSelScroll;
+    if(sy > viewBottom || sy+cardH < viewTop) continue;   /* 可视区外不绘制、不可点 */
     const sel = (pvpState==='select1'&&pvpSelect[0]===ch.weaponIdx)||(pvpState==='select2'&&pvpSelect[1]===ch.weaponIdx);
     ctx.fillStyle = sel?'rgba(60,120,200,0.45)':'rgba(20,20,30,0.66)';
     ctx.beginPath(); ctx.roundRect(sx,sy,cardW,cardH,9); ctx.fill();
     ctx.strokeStyle = sel?ch.color:'rgba(80,80,100,0.45)'; ctx.lineWidth = sel?3:1.2;
     ctx.beginPath(); ctx.roundRect(sx,sy,cardW,cardH,9); ctx.stroke();
 
-    /* 立绘 */
+    /* 立绘（有图集走精灵帧，无图集走完整程序化角色，避免新职业卡片空白） */
     const at = CHAR_ATLASES[w.id];
     const feetY = sy + 94;
+    let cardDrawn = false;
     if(at && charAtlasDrawable(at)){
       const _t = G ? G.t : performance.now()*0.001;
-      drawCharCardSprite(ch.weaponIdx, sx+cardW/2, feetY, 92*((at.bodyWorld||110)/110), _t*0.34 + i*0.05);
+      cardDrawn = drawCharCardSprite(ch.weaponIdx, sx+cardW/2, feetY, 92*((at.bodyWorld||110)/110), _t*0.34 + i*0.05);
+    }
+    if(!cardDrawn && typeof drawCharPreview === 'function'){
+      ctx.save();
+      ctx.translate(sx+cardW/2, feetY-2); ctx.scale(0.82, 0.82);
+      drawCharPreview(ch, w);
+      ctx.restore();
     }
     ctx.textAlign = 'center';
     ctx.fillStyle = ch.color; ctx.font = 'bold 17px "Microsoft YaHei"';
@@ -982,6 +1020,9 @@ function drawPvpSelect(){
     }
     pvpSelectClickRegions.push({id:'weapon', index:ch.weaponIdx, x:sx, y:sy, w:cardW, h:cardH});
   }
+  ctx.restore();
+  /* 滚动条（右侧）+ 拖拽区 */
+  pvpSelBarRegion = drawSelScrollBar(startX+totalW+10, viewTop, viewH, contentH, pvpSelScroll, pvpSelScrollMax);
 
   ctx.textAlign = 'center';
   const btnY = 652, btnW = 220, btnH = 46, btnX = VW/2-btnW/2;
@@ -1005,25 +1046,33 @@ function drawCharSelect(){
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 34px "Microsoft YaHei"';
   ctx.fillText(title, VW/2, 52);
   ctx.fillStyle = '#7f93a8'; ctx.font = '13px "Microsoft YaHei"';
-  ctx.fillText('十八位行者，十八条通往墟巅的路', VW/2, 74);
-  
+  ctx.fillText(CHARACTERS.length + ' 位行者 · 滚轮或上下拖拽滑动查看更多', VW/2, 74);
+
   if(isPvp && step===1){
     ctx.fillStyle = '#aaa'; ctx.font = '14px "Microsoft YaHei"';
     ctx.fillText(`玩家1已选择：${CHARACTERS[charSelectState.selections[0]].name}`, VW/2, 92);
   }
-  
-  /* ★ 18 职业：3 行 × 6 列 */
-  const COLS = 6, cardW = 186, cardH = 176, gapX = 14, gapY = 8;
+
+  /* ★v88 每行4角色 + 上下滑动：可视区外裁剪，滚动查看 */
+  const COLS = 4, cardW = 236, cardH = 178, gapX = 16, gapY = 10;
   const totalW = cardW * COLS + gapX * (COLS - 1);
   const startX = VW/2 - totalW/2;
-  const startY = 100;
-  
+  const viewTop = (isPvp && step===1) ? 100 : 84, viewBottom = 636, viewH = viewBottom-viewTop;
+  const rows = Math.ceil(CHARACTERS.length/COLS);
+  const contentH = rows*(cardH+gapY) - gapY;
+  charSelScrollMax = Math.max(0, contentH - viewH);
+  charSelScroll = clamp(charSelScroll, 0, charSelScrollMax);
+  charSelRegion = { x:startX, y:viewTop, w:totalW, h:viewH };
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(startX-2, viewTop, totalW+4, viewH); ctx.clip();
   for(let i=0;i<CHARACTERS.length;i++){
     const char = CHARACTERS[i];
     const weapon = WEAPONS[char.weaponIdx];
     const col = i % COLS, row = Math.floor(i / COLS);
     const cx = startX + col * (cardW + gapX);
-    const cy = startY + row * (cardH + gapY);
+    const cy = viewTop + row * (cardH + gapY) - charSelScroll;
+    if(cy > viewBottom || cy+cardH < viewTop) continue;   /* 可视区外不绘制、不可点 */
     const sel = charSelectState.selections[step] === i;
     
     ctx.fillStyle = sel ? 'rgba(52,104,168,0.62)' : 'rgba(18,18,28,0.72)';
@@ -1082,23 +1131,27 @@ function drawCharSelect(){
       ['攻击', char.atk/16, '#ff6a4a'],
       ['速度', char.spd/300, '#ffd96a']
     ];
+    const colW = (cardW - 20) / 2, barW = colW - 30;
     for(let si=0; si<4; si++){
       const [label, ratio, color] = stats[si];
-      const gx = cx + 10 + (si % 2) * 88;
+      const gx = cx + 10 + (si % 2) * colW;
       const gy = cy + 154 + Math.floor(si / 2) * 12;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#7f93a5'; ctx.font = '9px "Microsoft YaHei"';
       ctx.fillText(label, gx, gy + 7);
       ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.fillRect(gx + 22, gy + 1, 52, 5);
-      const grd = ctx.createLinearGradient(gx + 22, 0, gx + 74, 0);
+      ctx.fillRect(gx + 22, gy + 1, barW, 5);
+      const grd = ctx.createLinearGradient(gx + 22, 0, gx + 22 + barW, 0);
       grd.addColorStop(0, color); grd.addColorStop(1, 'rgba(255,255,255,0.85)');
       ctx.fillStyle = grd;
-      ctx.fillRect(gx + 22, gy + 1, 52 * clamp(ratio, 0, 1), 5);
+      ctx.fillRect(gx + 22, gy + 1, barW * clamp(ratio, 0, 1), 5);
     }
     
     charSelectClickRegions.push({id:'char', index:i, x:cx, y:cy, w:cardW, h:cardH});
   }
+  ctx.restore();
+  /* 滚动条（右侧）+ 拖拽区 */
+  charSelBarRegion = drawSelScrollBar(startX+totalW+10, viewTop, viewH, contentH, charSelScroll, charSelScrollMax);
   
   /* 确认按钮 */
   ctx.textAlign = 'center';

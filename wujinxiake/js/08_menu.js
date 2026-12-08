@@ -98,6 +98,7 @@ function handleCanvasClick(cx, cy){
           charSelectState.phase = 'single';
           charSelectState.step = 0;
           charSelectState.selections = [0, 0];
+          if(typeof charSelScroll !== 'undefined') charSelScroll = 0;
           gameState = 'charSelect';
         }
       } else if(r.id==='pvp'){
@@ -105,6 +106,7 @@ function handleCanvasClick(cx, cy){
         charSelectState.phase = 'pvp';
         charSelectState.step = 0;
         charSelectState.selections = [0, 0];
+        if(typeof charSelScroll !== 'undefined') charSelScroll = 0;
         gameState = 'charSelect';
         pvpFromMenu = true;
       }
@@ -122,6 +124,7 @@ function handleCanvasClick(cx, cy){
           /* PvP双人：玩家1选完，玩家2选 */
           if(charSelectState.step===0){
             charSelectState.step = 1;
+            if(typeof charSelScroll !== 'undefined') charSelScroll = 0;
           } else {
             startPvpWithChar(charSelectState.selections[0], charSelectState.selections[1]);
           }
@@ -844,12 +847,46 @@ cvs.addEventListener('wheel', function(e){
     wikiScroll = clamp(wikiScroll + e.deltaY, 0, wikiScrollMax);
     e.preventDefault();
   }
+  /* ★v88 选角界面上下滚动（每行4角色，24职业需滑动） */
+  if(gameState === 'charSelect' && typeof charSelScrollMax !== 'undefined' && charSelScrollMax > 0){
+    charSelScroll = clamp(charSelScroll + e.deltaY, 0, charSelScrollMax);
+    e.preventDefault();
+  }
+  if(gameState === 'pvpSelect' && typeof pvpSelScrollMax !== 'undefined' && pvpSelScrollMax > 0){
+    pvpSelScroll = clamp(pvpSelScroll + e.deltaY, 0, pvpSelScrollMax);
+    e.preventDefault();
+  }
 }, {passive:false});
 let shopScrollDrag = null;
 cvs.addEventListener('pointerdown', function(e){
   const r0 = cvs.getBoundingClientRect();
   const x0 = (e.clientX - r0.left) * (VW / r0.width);
   const y0 = (e.clientY - r0.top) * (VH / r0.height);
+  /* ★v88 选角界面：滚动条拖动 或 卡片列表区域按住拖拽滚动 */
+  if(gameState === 'charSelect' && typeof charSelScrollMax !== 'undefined' && charSelScrollMax > 0){
+    const b = charSelBarRegion;
+    if(b && x0 >= b.x && x0 <= b.x+b.w && y0 >= b.y && y0 <= b.y+b.h){
+      charSelDrag = { y:y0, scroll:charSelScroll, trackH:b.h, maxOff:b.maxOff };
+      e.preventDefault(); return;
+    }
+    const rg = charSelRegion;
+    if(rg && x0 >= rg.x && x0 <= rg.x+rg.w && y0 >= rg.y && y0 <= rg.y+rg.h){
+      charSelDrag = { y:y0, scroll:charSelScroll, listDrag:true };
+      e.preventDefault(); return;
+    }
+  }
+  if(gameState === 'pvpSelect' && typeof pvpSelScrollMax !== 'undefined' && pvpSelScrollMax > 0){
+    const b = pvpSelBarRegion;
+    if(b && x0 >= b.x && x0 <= b.x+b.w && y0 >= b.y && y0 <= b.y+b.h){
+      pvpSelDrag = { y:y0, scroll:pvpSelScroll, trackH:b.h, maxOff:b.maxOff };
+      e.preventDefault(); return;
+    }
+    const rg = pvpSelRegion;
+    if(rg && x0 >= rg.x && x0 <= rg.x+rg.w && y0 >= rg.y && y0 <= rg.y+rg.h){
+      pvpSelDrag = { y:y0, scroll:pvpSelScroll, listDrag:true };
+      e.preventDefault(); return;
+    }
+  }
   if(gameState === 'questMenu' && questScrollBarRegion && questScrollMax > 0){
     const b = questScrollBarRegion;
     if(x0 >= b.x && x0 <= b.x + b.w && y0 >= b.y && y0 <= b.y + b.h){
@@ -895,6 +932,25 @@ cvs.addEventListener('pointerdown', function(e){
 window.addEventListener('pointermove', function(e){
   const r = cvs.getBoundingClientRect();
   const y = (e.clientY - r.top) * (VH / r.height);
+  /* ★v88 选角界面拖拽滚动 */
+  if(gameState === 'charSelect' && charSelDrag){
+    if(charSelDrag.listDrag){
+      charSelScroll = clamp(charSelDrag.scroll - (y - charSelDrag.y), 0, charSelScrollMax);
+    } else {
+      const k = charSelDrag.maxOff > 0 ? charSelScrollMax / charSelDrag.maxOff : 0;
+      charSelScroll = clamp(charSelDrag.scroll + (y - charSelDrag.y) * k, 0, charSelScrollMax);
+    }
+    e.preventDefault(); return;
+  }
+  if(gameState === 'pvpSelect' && pvpSelDrag){
+    if(pvpSelDrag.listDrag){
+      pvpSelScroll = clamp(pvpSelDrag.scroll - (y - pvpSelDrag.y), 0, pvpSelScrollMax);
+    } else {
+      const k = pvpSelDrag.maxOff > 0 ? pvpSelScrollMax / pvpSelDrag.maxOff : 0;
+      pvpSelScroll = clamp(pvpSelDrag.scroll + (y - pvpSelDrag.y) * k, 0, pvpSelScrollMax);
+    }
+    e.preventDefault(); return;
+  }
   if(gameState === 'questMenu' && questScrollDrag && questScrollBarRegion){
     if(questScrollDrag.listDrag){
       questListScroll = clamp(questScrollDrag.scroll - (y - questScrollDrag.y), 0, questScrollMax);
@@ -927,5 +983,5 @@ window.addEventListener('pointermove', function(e){
   }
   e.preventDefault();
 }, {passive:false});
-window.addEventListener('pointerup', function(){ shopScrollDrag = null; questScrollDrag = null; wikiScrollDrag = null; });
+window.addEventListener('pointerup', function(){ shopScrollDrag = null; questScrollDrag = null; wikiScrollDrag = null; charSelDrag = null; pvpSelDrag = null; });
 

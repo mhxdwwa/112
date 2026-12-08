@@ -61,34 +61,55 @@ function drawNameInput(){
 }
 
 function drawCharPreview(char, weapon){
-  /* 简化的角色预览图 */
+  /* ★v88 程序化角色预览（无图集职业用）：完整人形 + 职业配色 + 专属武器，避免选角卡片只显示色块 */
   const pal = char.pal;
-  /* 身体 */
+  ctx.save();
+  ctx.scale(1.15, 1.15);   /* 略微放大，填满卡片立绘区 */
+  /* 披风/ background 光晕由调用方绘制，这里只画人形 */
+  /* 腿 */
+  ctx.strokeStyle = pal.pants; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-5, 8); ctx.lineTo(-6, 24); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5, 8); ctx.lineTo(7, 24); ctx.stroke();
+  ctx.fillStyle = '#2a1a10';
+  ctx.beginPath(); ctx.ellipse(-7, 25, 6, 3, 0, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(8, 25, 6, 3, 0, 0, TAU); ctx.fill();
+  /* 身体（上宽下窄袍形） */
   ctx.fillStyle = pal.cloth;
-  ctx.fillRect(-12, -15, 24, 30);
-  /* 头部 */
-  ctx.fillStyle = pal.skin;
-  ctx.beginPath(); ctx.arc(0, -25, 10, 0, Math.PI*2); ctx.fill();
-  /* 帽子 */
-  ctx.fillStyle = pal.hat;
-  ctx.fillRect(-11, -35, 22, 8);
+  ctx.beginPath();
+  ctx.moveTo(-11, -16); ctx.lineTo(11, -16);
+  ctx.quadraticCurveTo(15, -2, 13, 9); ctx.lineTo(-13, 9);
+  ctx.quadraticCurveTo(-15, -2, -11, -16); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = pal.cloth2;
+  ctx.beginPath(); ctx.moveTo(-11,-16); ctx.lineTo(0,-16); ctx.lineTo(3,9); ctx.lineTo(-13,9); ctx.closePath(); ctx.fill();
   /* 腰带 */
-  ctx.fillStyle = pal.belt;
-  ctx.fillRect(-13, 0, 26, 4);
-  /* 武器简略 */
-  ctx.strokeStyle = weapon.color;
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-  if(weapon.id==='sword' || weapon.id==='spear'){
-    ctx.beginPath(); ctx.moveTo(15, -10); ctx.lineTo(15, -45); ctx.stroke();
-  } else if(weapon.id==='blade'){
-    ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(15, -10); ctx.lineTo(18, -40); ctx.stroke();
-  } else if(weapon.id==='fist'){
-    ctx.fillStyle = weapon.color;
-    ctx.beginPath(); ctx.arc(15, -15, 5, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(-15, -15, 5, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = pal.belt; ctx.fillRect(-13, 0, 26, 4);
+  ctx.fillStyle = '#e8c45a'; ctx.fillRect(-3, 0, 6, 4);
+  /* 手臂 */
+  ctx.strokeStyle = pal.cloth; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(-10, -14); ctx.lineTo(-16, 0); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10, -14); ctx.lineTo(16, -2); ctx.stroke();
+  ctx.strokeStyle = pal.skin; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(-18, 6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(16, -2); ctx.lineTo(20, 2); ctx.stroke();
+  /* 头 */
+  ctx.fillStyle = pal.skin;
+  ctx.beginPath(); ctx.ellipse(0, -28, 10, 12, 0, 0, TAU); ctx.fill();
+  /* 帽子/发髻 */
+  ctx.fillStyle = pal.hat;
+  ctx.beginPath(); ctx.arc(0, -32, 11, Math.PI, TAU); ctx.fill();
+  ctx.fillRect(-12, -33, 24, 4);
+  /* 眼睛 */
+  ctx.fillStyle = '#2a1a10';
+  ctx.beginPath(); ctx.arc(-4, -28, 1.4, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(4, -28, 1.4, 0, TAU); ctx.fill();
+  /* 专属武器（复用战斗绘制分支，覆盖全部新旧职业） */
+  if(typeof drawWeaponWithHands === 'function'){
+    drawWeaponWithHands(weapon.id, 20, 2, 0, pal.skin, -18, 6, 0.4);
+  } else {
+    ctx.strokeStyle = weapon.color; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(16, -4); ctx.lineTo(44, -12); ctx.stroke();
   }
+  ctx.restore();
 }
 
 function drawPvpEnd(){

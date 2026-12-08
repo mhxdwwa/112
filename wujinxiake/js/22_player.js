@@ -653,12 +653,14 @@ function handleInput(){
         /* 双人PK：直接进入武器选择（1级平衡） */
         gameState = 'pvpSelect';
         pvpState = 'select1'; pvpSelect = [0,0]; pvpWinner = -1;
+        if(typeof pvpSelScroll !== 'undefined') pvpSelScroll = 0;
         pvpFromMenu = true;
       } else {
         /* 单人冒险 / 开始：进入职业选择 */
         charSelectState.phase = 'single';
         charSelectState.step = 0;
         charSelectState.selections = [0, 0];
+        if(typeof charSelScroll !== 'undefined') charSelScroll = 0;
         gameState = 'charSelect';
       }
     }
@@ -666,13 +668,23 @@ function handleInput(){
   }
   if(gameState === 'charSelect'){
     const step = charSelectState.step;
-    const N = CHARACTERS.length, COLS = 6;
+    const N = CHARACTERS.length, COLS = 4;
     let sel = charSelectState.selections[step];
-    if(pressed['KeyA'] || pressed['ArrowLeft']) sel = (sel + N - 1) % N;
-    if(pressed['KeyD'] || pressed['ArrowRight']) sel = (sel + 1) % N;
-    if(pressed['KeyW'] || pressed['ArrowUp']) sel = (sel - COLS + N) % N;
-    if(pressed['KeyS'] || pressed['ArrowDown']) sel = (sel + COLS) % N;
+    let moved = false;
+    if(pressed['KeyA'] || pressed['ArrowLeft']){ sel = (sel + N - 1) % N; moved = true; }
+    if(pressed['KeyD'] || pressed['ArrowRight']){ sel = (sel + 1) % N; moved = true; }
+    if(pressed['KeyW'] || pressed['ArrowUp']){ sel = (sel - COLS + N) % N; moved = true; }
+    if(pressed['KeyS'] || pressed['ArrowDown']){ sel = (sel + COLS) % N; moved = true; }
     charSelectState.selections[step] = sel;
+    /* ★v88 键盘选择时自动把选中项滚入可视区（每行4角色） */
+    if(moved && typeof charSelScrollMax !== 'undefined'){
+      const CARD_H = 178, GAP_Y = 10, ROW_H = CARD_H + GAP_Y;
+      const row = Math.floor(sel / COLS);
+      const itemTop = row * ROW_H, itemBottom = itemTop + CARD_H;
+      if(itemTop < charSelScroll) charSelScroll = itemTop;
+      else if(itemBottom > charSelScroll + 552) charSelScroll = itemBottom - 552;
+      charSelScroll = clamp(charSelScroll, 0, charSelScrollMax);
+    }
     if(pressed['Space'] || pressed['KeyJ'] || pressed['Enter']){
       if(charSelectState.phase==='single'){
         startSingleWithChar(charSelectState.selections[0]);
@@ -680,6 +692,7 @@ function handleInput(){
         /* PvP双人：玩家1选完，玩家2选 */
         if(charSelectState.step===0){
           charSelectState.step = 1;
+          if(typeof charSelScroll !== 'undefined') charSelScroll = 0;
         } else {
           startPvpWithChar(charSelectState.selections[0], charSelectState.selections[1]);
         }
@@ -695,18 +708,30 @@ function handleInput(){
     for(const k in pressed) delete pressed[k]; return;
   }
   if(gameState === 'pvpSelect'){
-    const NW = WEAPONS.length;
+    const NW = WEAPONS.length, COLS = 4;
+    /* ★v88 weaponIdx → 卡片行索引（pvpSelect 存的是 weaponIdx） */
+    const widxToCard = (wid) => { let c = 0; CHARACTERS.forEach((ch,i)=>{ if(ch.weaponIdx===wid){ if(!c) c=i; } }); return c; };
+    const autoPvpScroll = (wid) => {
+      if(typeof pvpSelScrollMax === 'undefined') return;
+      const row = Math.floor(widxToCard(wid)/COLS), ROW_H = 178+10;
+      const itemTop = row*ROW_H, itemBottom = itemTop+178;
+      if(itemTop < pvpSelScroll) pvpSelScroll = itemTop;
+      else if(itemBottom > pvpSelScroll+544) pvpSelScroll = itemBottom-544;
+      pvpSelScroll = clamp(pvpSelScroll, 0, pvpSelScrollMax);
+    };
     if(pvpState === 'select1'){
       if(pressed['KeyA'] || pressed['ArrowLeft']) pvpSelect[0] = (pvpSelect[0]+NW-1)%NW;
       if(pressed['KeyD'] || pressed['ArrowRight']) pvpSelect[0] = (pvpSelect[0]+1)%NW;
-      if(pressed['KeyW'] || pressed['ArrowUp']) pvpSelect[0] = (pvpSelect[0]+NW-6)%NW;
-      if(pressed['KeyS'] || pressed['ArrowDown']) pvpSelect[0] = (pvpSelect[0]+6)%NW;
+      if(pressed['KeyW'] || pressed['ArrowUp']) pvpSelect[0] = (pvpSelect[0]+NW-COLS)%NW;
+      if(pressed['KeyS'] || pressed['ArrowDown']) pvpSelect[0] = (pvpSelect[0]+COLS)%NW;
+      if(pressed['KeyA']||pressed['KeyD']||pressed['KeyW']||pressed['KeyS']||pressed['ArrowLeft']||pressed['ArrowRight']||pressed['ArrowUp']||pressed['ArrowDown']) autoPvpScroll(pvpSelect[0]);
       if(pressed['Space'] || pressed['KeyJ']) pvpState = 'select2';
     } else {
       if(pressed['ArrowLeft']) pvpSelect[1] = (pvpSelect[1]+NW-1)%NW;
       if(pressed['ArrowRight']) pvpSelect[1] = (pvpSelect[1]+1)%NW;
-      if(pressed['ArrowUp']) pvpSelect[1] = (pvpSelect[1]+NW-6)%NW;
-      if(pressed['ArrowDown']) pvpSelect[1] = (pvpSelect[1]+6)%NW;
+      if(pressed['ArrowUp']) pvpSelect[1] = (pvpSelect[1]+NW-COLS)%NW;
+      if(pressed['ArrowDown']) pvpSelect[1] = (pvpSelect[1]+COLS)%NW;
+      if(pressed['ArrowLeft']||pressed['ArrowRight']||pressed['ArrowUp']||pressed['ArrowDown']) autoPvpScroll(pvpSelect[1]);
       if(pressed['Enter'] || pressed['NumpadEnter'] || pressed['Numpad1']) startPvpFight();
     }
     for(const k in pressed) delete pressed[k]; return;
