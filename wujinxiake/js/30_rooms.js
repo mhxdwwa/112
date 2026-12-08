@@ -4667,19 +4667,21 @@ function drawBombMarksOn(ent){
   const now = (G && G.t) || 0;
   const groups = {};
   for(const b of bs){ if(!groups[b.type]) groups[b.type] = []; groups[b.type].push(b); }
-  const types = BOMB_ORDER.filter(t => groups[t]);
-  if(!types.length) return;
+  /* ★v99 固定展示 6 种标记（普攻雷管也算一种）：未安装的灰显占位，
+     玩家一眼看出「还差哪种没叠」，也凑齐六格才有收集感。 */
+  const types = BOMB_ORDER;
   const iw = 26, ih = 26, gap = 4;
   const totalW = types.length*iw + (types.length-1)*gap;
   const x0 = -totalW/2, y = -58;
   for(let i=0;i<types.length;i++){
-    const type = types[i], arr = groups[type];
+    const type = types[i], arr = groups[type] || [];
     const cfg = BOMB_TYPES[type] || BOMB_TYPES.normal;
-    /* 该弹种最早到期的一颗决定警戒色与倒计时 */
+    /* 该弹种最早到期的一颗决定警戒色与倒计时；未安装则灰显 */
     let soonest = arr[0];
     for(const b of arr) if(b.until < soonest.until) soonest = b;
-    const age = now - soonest.at, left = Math.max(0, soonest.until - now);
-    const col = age < 7 ? '#49e07d' : (age < 15 ? '#ffd23f' : '#ff4a4a');
+    const age = arr.length ? now - soonest.at : 0;
+    const left = arr.length ? Math.max(0, soonest.until - now) : 99;
+    const col = !arr.length ? '#4a525d' : (age < 7 ? '#49e07d' : (age < 15 ? '#ffd23f' : '#ff4a4a'));
     const x = x0 + i*(iw+gap);
     ctx.fillStyle = 'rgba(4,7,11,0.84)';
     ctx.beginPath(); ctx.roundRect(x, y, iw, ih, 4); ctx.fill();
@@ -4688,8 +4690,12 @@ function drawBombMarksOn(ent){
     ctx.save(); ctx.translate(x+iw/2, y+ih/2 - 3); ctx.scale(iw/19, ih/19);
     ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.3;
     if(type === 'normal'){
-      ctx.beginPath(); ctx.arc(0,0,6,0,TAU); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(2,-9); ctx.stroke();
+      /* 普攻 = 引爆雷管：圆弹体 + 引信 + 溅射火花，六种里唯一的「点火起手」图标 */
+      ctx.beginPath(); ctx.arc(0,1,5.5,0,TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(1,-4); ctx.lineTo(3.5,-8); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(3.5,-8); ctx.lineTo(1.5,-10.5); ctx.moveTo(3.5,-8); ctx.lineTo(6.2,-10);
+      ctx.moveTo(3.5,-8); ctx.lineTo(5.5,-5.8); ctx.stroke();
     } else if(type === 'fire'){
       ctx.beginPath(); ctx.moveTo(0,-8); ctx.quadraticCurveTo(6,-3,5,4);
       ctx.quadraticCurveTo(0,8,-5,4); ctx.quadraticCurveTo(-6,-3,0,-8); ctx.stroke();

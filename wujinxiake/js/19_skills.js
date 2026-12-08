@@ -4874,12 +4874,13 @@ const BOMB_LIFE = 20;
    ★★ v96 规则：每次释放技能只安装 1 颗对应炸弹（不再一次装 2~3 颗），重复释放才继续叠层。
    五种技能弹定位与威力刻意拉开：燃烧持续 / 霰弹覆盖 / 穿甲单体最狠 / 集束多目标 / 核弹终极大威力。
    伤害标定（PK 5900 血）：
-   - 普攻雷管 2%/颗：5 下 = 10% 基础，引爆约 10.8%，只是铺垫，绝不致死。
+   - 普攻雷管仅 0.05%/颗（无 CD 所以必须压到极低）：只做标记铺垫，几乎不贡献伤害。
    - 2-6 技能各放一次（5 颗）= 60% 基础 ×1.14 ≈ 68.5%，仍留一线。
-   - 全技能 + 5 下普攻（10 颗、6 种）= 70% ×1.43 ≈ 99.9%，差最后一口血。
-   - 再补任意 2 颗技能弹才稳定过线 → 这就是设计好的秒杀门槛。 */
+   - 再补任意 2 颗技能弹（7 颗）= 88% ×1.21 ≈ 106%，才稳定过线 → 秒杀门槛。
+   - 普攻可无限打但有 8 颗上限，不会挤掉技能弹；技能弹每种上限 4 颗。 */
 const BOMB_TYPES = {
-  normal:  { name:'普通雷管', short:'普', pct:2,  mul:2.5, color:'#ffd166' },
+  /* ★v98 普攻无 CD，雷管威力必须压到极低(0.05%)，否则无限普攻就能叠满秒杀 */
+  normal:  { name:'普通雷管', short:'普', pct:0.05, mul:0.2, color:'#ffd166' },
   fire:    { name:'燃烧弹',   short:'燃', pct:10, mul:12,  color:'#ff6a2a' },
   scatter: { name:'霰弹',     short:'霰', pct:11, mul:13,  color:'#ffb04a' },
   pierce:  { name:'穿甲弹',   short:'穿', pct:12, mul:14,  color:'#d0d8e8' },
@@ -4906,6 +4907,9 @@ function hasAnyBomb(src){
   const now = G.t || 0;
   return bombHostiles(src).some(t => (t.bombs||[]).some(b => b.until > now));
 }
+/* ★v98 弹种上限：普攻无 CD，限制普通雷管最多 8 颗、技能弹每种 4 颗，
+   防止无限普攻把技能弹从队列里挤掉；总上限 30。 */
+const BOMB_CAP = { normal:8, fire:4, scatter:4, pierce:4, cluster:4, nuke:4 };
 function installBombOn(t, type, owner, n){
   if(!t || t.dead || t.alive === false) return 0;
   const cfg = BOMB_TYPES[type] || BOMB_TYPES.normal;
@@ -4913,7 +4917,13 @@ function installBombOn(t, type, owner, n){
   const now = G.t || 0;
   let added = 0;
   for(let i=0;i<n;i++){
-    if(t.bombs.length >= 18) t.bombs.shift();
+    const same = t.bombs.filter(b => b.type === type);
+    const cap = BOMB_CAP[type] || 4;
+    if(same.length >= cap){
+      const oldIdx = t.bombs.indexOf(same[0]);
+      if(oldIdx >= 0) t.bombs.splice(oldIdx, 1);
+    }
+    if(t.bombs.length >= 30) t.bombs.shift();
     t.bombs.push({
       type, until: now + BOMB_LIFE, at: now,
       dmg: (G.isPvp && t.isPlayer) ? Math.max(1, Math.round((t.maxHp||5000)*cfg.pct/100))
