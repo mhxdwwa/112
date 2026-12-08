@@ -11,6 +11,9 @@ const equipIconImgs = {};
     wi_archer:'icons/wi_archer.webp', wi_monkey:'icons/wi_monkey.webp',
     wi_strategist:'icons/wi_strategist.webp', wi_painter:'icons/wi_painter.webp',
     wi_poet:'icons/wi_poet.webp', wi_serpent:'icons/wi_serpent.webp',
+    /* ★ v90：六新职业武器图标 */
+    wi_bomber:'icons/wi_bomber.webp', wi_wind:'icons/wi_wind.webp', wi_earth:'icons/wi_earth.webp',
+    wi_jiangshi:'icons/wi_jiangshi.webp', wi_ghost:'icons/wi_ghost.webp', wi_demon:'icons/wi_demon.webp',
     eq_head:'icons/eq_head.webp', eq_armor:'icons/eq_armor.webp', eq_shoes:'icons/eq_shoes.webp',
     eq_necklace:'icons/eq_necklace.webp', eq_ring:'icons/eq_ring.webp', eq_bracer:'icons/eq_bracer.webp'
   };
