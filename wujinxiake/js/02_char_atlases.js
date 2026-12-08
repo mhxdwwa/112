@@ -76,6 +76,30 @@ const CHAR_ATLASES = {
   serpent: { url:'assets/chars/serpent_atlas.webp?v=1', ready:false, img:new Image(),  /* 水灵仙（32帧动作版，朝右） */
     cellW:256, cellH:256, cols:8, rows:8,
     feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  bomber: { url:'assets/chars/bomber_atlas.webp?v=1', ready:false, img:new Image(),  /* 炸弹专家（32帧动作版：待机4/跑步用idle填充/投掷8/散弹8/技能8/跳跃4，严格朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:116,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  wind: { url:'assets/chars/wind_atlas.webp?v=1', ready:false, img:new Image(),  /* 御风客（32帧动作版：待机4/跑步用idle填充/挥扇8/旋涡8/技能8/跳跃4，青白羽扇，严格朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  earth: { url:'assets/chars/earth_atlas.webp?v=1', ready:false, img:new Image(),  /* 息壤（32帧动作版：待机4/跑步用idle填充/岩拳8/推印8/技能8/跳跃4，赭黄石甲法坦，严格朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:124,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  jiangshi: { url:'assets/chars/jiangshi_atlas.webp?v=1', ready:false, img:new Image(),  /* 将臣（32帧动作版：待机4/跑步用idle填充/血爪8/血击8/技能8/跳跃4，暗红僵尸王，严格朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:116,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  ghost: { url:'assets/chars/ghost_atlas.webp?v=1', ready:false, img:new Image(),  /* 鬼王（32帧动作版：待机4/跑步用idle填充/鬼杖8/魂击8/技能8/跳跃4，幽绿冥系，严格朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  demon: { url:'assets/chars/demon_atlas.webp?v=1', ready:false, img:new Image(),  /* 妖圣（32帧动作版：待机4/跑步用idle填充/骨刃8/双刺8/技能8/跳跃4，妖紫兽系，严格朝右） */
+    cellW:256, cellH:256, cols:8, rows:8,
+    feetX:128, groundY:244, bodyH:200.0, bodyWorld:120,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
 /* ===== 图集加载策略（首屏提速）=====

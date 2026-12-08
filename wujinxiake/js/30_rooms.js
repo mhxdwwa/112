@@ -3687,7 +3687,7 @@ function drawEffects(dt){
       ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = clamp(aiK * (ef.alpha || 0.5), 0, 1);
       /* ★ 残影按职业取图集（补上斧/符/丹，斧系瞬影才有本体拖影） */
-      const AI_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost','archer','monkey','strategist','painter','poet','serpent'];
+      const AI_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost','archer','monkey','strategist','painter','poet','serpent','bomber','wind','earth','jiangshi','ghost','demon'];
       const aiAt = CHAR_ATLASES[ef.spriteKey || AI_KEYS[ef.weaponIdx || 0]];
       let drew = false;
       if(aiAt && aiAt.ready && aiAt.img && aiAt.img.naturalWidth){
@@ -4141,7 +4141,7 @@ function drawEffects(dt){
       ctx.drawImage(_sprGlow(ef.color || '#bcd9ff'), ef.x - cgr, ef.y - cgr * 0.26, cgr * 2, cgr * 0.52);
 
       /* 角色本体：实心精灵，动作随施法推进（起势 → 举剑 → 挥出） */
-      const CK_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost','archer','monkey','strategist','painter','poet','serpent'];
+      const CK_KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost','archer','monkey','strategist','painter','poet','serpent','bomber','wind','earth','jiangshi','ghost','demon'];
       let cat2 = CHAR_ATLASES[ef.spriteKey || CK_KEYS[ef.weaponIdx || 0]];
       /* 图集还没下载完时退回 256px 预览图，别让分身当场消失 */
       if(typeof charAtlasDrawable === 'function') cat2 = charAtlasDrawable(cat2) || cat2;
