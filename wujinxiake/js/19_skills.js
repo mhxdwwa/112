@@ -4871,24 +4871,29 @@ function castSerpentBridge(){
    每颗炸弹最多存在 20 秒；头顶标记按剩余寿命绿→黄→红，最后 5 秒显示倒计时。 */
 const BOMB_LIFE = 20;
 /* pct/mul 是单颗基础威力（PK 按目标最大血量百分比，闯关按攻击力倍数）。
-   ★★ v93 伤害重新标定（以 PK 5900 血为基准，目标：不能靠几下普攻秒杀）：
-   - 普攻雷管 2%/颗：5 下 = 10% 基础，引爆后约 11%（637 伤害），只是铺垫，绝不致死。
-   - 技能弹单颗 3.5%~8%，是普攻的 2~4 倍；2-6 技能全投（12 颗）= 57.5% 基础，引爆约 73%，仍留一线。
-   - 只有「2-6 全投 + 5 下普攻」（17 颗、6 种）= 67.5% 基础 ×1.45 ≈ 97.9%，
-     差最后一口血；再补任意 2 颗技能弹才稳定过线 → 这就是设计好的秒杀门槛。 */
+   ★★ v96 规则：每次释放技能只安装 1 颗对应炸弹（不再一次装 2~3 颗），重复释放才继续叠层。
+   五种技能弹定位与威力刻意拉开：燃烧持续 / 霰弹覆盖 / 穿甲单体最狠 / 集束多目标 / 核弹终极大威力。
+   伤害标定（PK 5900 血）：
+   - 普攻雷管 2%/颗：5 下 = 10% 基础，引爆约 10.8%，只是铺垫，绝不致死。
+   - 2-6 技能各放一次（5 颗）= 60% 基础 ×1.14 ≈ 68.5%，仍留一线。
+   - 全技能 + 5 下普攻（10 颗、6 种）= 70% ×1.43 ≈ 99.9%，差最后一口血。
+   - 再补任意 2 颗技能弹才稳定过线 → 这就是设计好的秒杀门槛。 */
 const BOMB_TYPES = {
-  normal:  { name:'普通雷管', short:'普', pct:2,   mul:2.5, color:'#ffd166' },
-  fire:    { name:'燃烧弹',   short:'燃', pct:3.5, mul:4.5, color:'#ff6a2a' },
-  scatter: { name:'霰弹',     short:'霰', pct:3.5, mul:4.5, color:'#ffb04a' },
-  pierce:  { name:'穿甲弹',   short:'穿', pct:4.5, mul:6,   color:'#d0d8e8' },
-  cluster: { name:'集束弹',   short:'集', pct:3.5, mul:5,   color:'#b48cff' },
-  nuke:    { name:'核弹',     short:'核', pct:8,   mul:10,  color:'#ff4a1a' }
+  normal:  { name:'普通雷管', short:'普', pct:2,  mul:2.5, color:'#ffd166' },
+  fire:    { name:'燃烧弹',   short:'燃', pct:10, mul:12,  color:'#ff6a2a' },
+  scatter: { name:'霰弹',     short:'霰', pct:11, mul:13,  color:'#ffb04a' },
+  pierce:  { name:'穿甲弹',   short:'穿', pct:12, mul:14,  color:'#d0d8e8' },
+  cluster: { name:'集束弹',   short:'集', pct:13, mul:15,  color:'#b48cff' },
+  nuke:    { name:'核弹',     short:'核', pct:14, mul:18,  color:'#ff4a1a' }
 };
-/* ★ 叠加倍率改为温和线性：每多一颗 +2%，凑齐4种 +5%、6种再 +8%。
-   不再用二次曲线——原曲线让 4 颗雷管就爆表，失去「攒炸弹」的过程感。 */
+/* ★★ v97 叠层收益率：基础伤害 = 各弹种自身威力之和；
+   倍率 = 1 + 0.015k + 0.002k²（k=n-1）+ 弹种协同(4种+5%、6种+8%)。
+   二次项让「每多叠一颗的边际收益」持续变高——这正是吸引玩家一直叠的理由；
+   系数刻意压得很小，5 颗时仅 1.14、10 颗 1.43，不会像旧曲线那样几颗就爆表。
+   弹种威力按技能序号严格递增：燃烧10 < 霰弹11 < 穿甲12 < 集束13 < 核弹14。 */
 function bombStackMul(n, kinds){
   const k = Math.max(0, n-1);
-  return 1 + 0.02*k + (kinds>=4 ? 0.05 : 0) + (kinds>=6 ? 0.08 : 0);
+  return 1 + 0.015*k + 0.002*k*k + (kinds>=4 ? 0.05 : 0) + (kinds>=6 ? 0.08 : 0);
 }
 const BOMB_ORDER = ['normal','fire','scatter','pierce','cluster','nuke'];
 function bombHostiles(src){
@@ -4917,7 +4922,7 @@ function installBombOn(t, type, owner, n){
     });
     added++;
   }
-  if(added) spawnText(t.x, t.y - 95, 140, '安装·' + cfg.name + (n>1 ? '×'+n : ''), cfg.color, 17);
+  if(added) spawnText(t.x, t.y - 95, 140, '安装·' + cfg.name + ' ' + cfg.pct + '%' + (n>1 ? '×'+n : ''), cfg.color, 17);
   return added;
 }
 function installBombAt(src, cx, cy, R, type, n){
@@ -5009,7 +5014,7 @@ function castBomberFire(){
   });
   skAt(580, ()=>{
     const s = skSpot(p, tg, 110, 720);
-    installBombAt(p, s.x, s.y, 190, 'fire', 2);
+    installBombAt(p, s.x, s.y, 190, 'fire', 1);
     addEffect('lightBloom', s.x, s.y, 0.32, {r:82, rays:9, color:'#ff6a2a', rot:0});
     skShake(6, 0.04, '#ff6a2a');
   });
@@ -5029,7 +5034,7 @@ function castBomberScatter(){
   });
   skAt(560, ()=>{
     const s = skSpot(p, tg, 110, 640);
-    installBombAt(p, s.x, s.y, 220, 'scatter', 2);
+    installBombAt(p, s.x, s.y, 220, 'scatter', 1);
     addEffect('lightBloom', s.x, s.y, 0.3, {r:96, rays:10, color:'#ffb04a', rot:0});
     skShake(7, 0.04, '#ffb04a');
   });
@@ -5048,7 +5053,7 @@ function castBomberPierce(){
   });
   skAt(620, ()=>{
     const s = skSpot(p, tg, 130, 800);
-    installBombAt(p, s.x, s.y, 175, 'pierce', 2);
+    installBombAt(p, s.x, s.y, 175, 'pierce', 1);
     addEffect('hitRing', s.x, s.y-20, 0.34, {color:'#d0d8e8', r:110});
     skShake(7, 0.04, '#d0d8e8');
   });
@@ -5073,7 +5078,8 @@ function castBomberCluster(){
       heroShot(p, s.x, s.y-70, s.x+Math.cos(ang)*140, s.y+Math.sin(ang)*34, 0, 'bomber',
         ['#b48cff','#d8c4ff','#f4ecff'], {speed:840, w:16, hh:16, scale:1.0, life:0.75});
     }
-    installBombAt(p, s.x, s.y, 210, 'cluster', 1);
+    /* ★v96 每次释放只装1颗集束弹：三波子母弹只是视觉，装弹只在最后一波结算 */
+    if(w === 2) installBombAt(p, s.x, s.y, 210, 'cluster', 1);
     addEffect('lightBloom', s.x, s.y, 0.28, {r:88, rays:8, color:'#b48cff', rot:0});
     skShake(8, 0.04, '#b48cff');
   });
@@ -5095,7 +5101,7 @@ function castBomberNuke(){
   });
   skAt(900, ()=>{
     const s = skSpot(p, tg, 130, 860);
-    installBombAt(p, s.x, s.y, 270, 'nuke', 3);
+    installBombAt(p, s.x, s.y, 270, 'nuke', 1);
     addEffect('lightBloom', s.x, s.y, 0.5, {r:170, rays:14, color:'#ff4a1a', rot:0});
     skShake(12, 0.07, '#ff4a1a');
     G.flash = Math.max(G.flash||0, 0.1); G.hitFlashColor = '#ffb04a';

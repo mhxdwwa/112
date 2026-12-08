@@ -516,7 +516,8 @@ const PVP_BALANCE = {
   poet:{hp:6300,mp:242,atk:35,spd:340,atkMul:1.22,crit:13,dodge:7,int:20,mpRegen:1.2,desc:'墨气纵横·均衡偏暴'},
   serpent:{hp:6210,mp:240,atk:32,spd:325,atkMul:0.98,crit:7,dodge:6,int:48,mpRegen:1.6,desc:'水系控疗·高智回蓝快'},
   /* ★★ v87 新增6职业 PK 平衡（2+6爆发后仍剩约20%血） */
-  bomber:{hp:5900,mp:238,atk:34,spd:330,atkMul:1.12,crit:9,dodge:6,int:10,mpRegen:1.2,desc:'机关爆破·远程物理'},
+  /* ★v95 引爆0蓝耗；2-6技能总耗218与其他职业六招对齐，MP230/回蓝1.0使放完一轮后需等待回复 */
+  bomber:{hp:5900,mp:230,atk:34,spd:330,atkMul:1.12,crit:9,dodge:6,int:10,mpRegen:1.0,desc:'机关爆破·远程物理·引爆免蓝'},
   wind:{hp:5600,mp:250,atk:31,spd:370,atkMul:1.02,crit:8,dodge:11,int:35,mpRegen:1.4,desc:'扶摇机动·高回避'},
   earth:{hp:6900,mp:225,atk:33,spd:270,atkMul:1.06,crit:4,dodge:2,int:30,mpRegen:1.1,desc:'厚土岩甲·高血法坦'},
   jiangshi:{hp:6800,mp:210,atk:35,spd:280,atkMul:1.15,crit:6,dodge:3,int:5,mpRegen:1.0,desc:'尸王吸血·持久血坦'},

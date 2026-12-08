@@ -134,6 +134,31 @@ function loopBody(now){
   }
   if(gameState === 'pvpEnd'){
     drawSky(); drawFarScenery(); drawGround();
+    if(G){
+      /* ★v95 结算场景保留战场：推进特效时间让击败碎片继续散落，不冻结在半空 */
+      if(G.effects) for(const ef of G.effects) ef.t += dt;
+      const actors = [];
+      if(G.player && !G.player.dead) actors.push(G.player);
+      if(G.isPvp && G.player2 && !G.player2.dead) actors.push(G.player2);
+      for(const a of actors){
+        const sw = Math.max(5, 35-a.h*0.1);
+        drawShadow(a.x, a.y, sw, 0.3);
+      }
+      actors.sort((a,b)=>a.y-b.y);
+      for(const a of actors){
+        const pal = getPlayerPalette(a);
+        const useSprite = !!atlasOf(a.weaponIdx);
+        if(useSprite) drawFighterSprite(a, 1.1);
+        else drawFighter({ x:a.x, y:a.y, h:a.h, facing:a.facing, scale:1.1, pose:a.state,
+          upperArmAng:a.upperArmAng, foreArmAng:a.foreArmAng, backUpperArmAng:a.backUpperArmAng,
+          backForeArmAng:a.backForeArmAng, weaponAng:a.weaponAng, bodyLean:a.bodyLean,
+          kneeBend:a.kneeBend, legPose:a.legPose, weapon:WEAPONS[a.weaponIdx].id,
+          walkPhase:a.walkPhase, pal:pal });
+      }
+      drawEffects(dt);       /* 碎片 + 余烬 */
+      drawTexts();
+      drawVictoryFireworks();
+    }
     drawPvpEnd(); handleInput(); requestAnimationFrame(loop); return;
   }
 

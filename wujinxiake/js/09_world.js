@@ -254,12 +254,12 @@ const WEAPONS = [
   { id:'bomber', name:'爆破弹匣', color:'#ff8a3d', atkMul:1.12, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.9,reach:240,windup:0.05,strike:0.05,recover:0.10,kb:140,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:250,windup:0.06,strike:0.06,recover:0.12,kb:170,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:260,windup:0.08,strike:0.06,recover:0.14,kb:200,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:270,windup:0.10,strike:0.08,recover:0.18,kb:260,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:280,windup:0.15,strike:0.10,recover:0.30,kb:430,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'引爆',key:'1',cost:24,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'墨家机关·火器',desc:'引爆敌人身上全部炸弹；层数与种类越多伤害越高，无炸弹时无法使用；CD较长，需抓准时机'},
-      {name:'燃烧弹',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'火铳·燃烧弹',desc:'抛物线投出2颗燃烧弹，本招不直接伤害，等引爆结算'},
-      {name:'霰弹',key:'3',cost:26,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:3.2,src:'火铳·霰弹',desc:'扇形散射安装2颗霰弹，覆盖一片区域，靠引爆叠加'},
-      {name:'穿甲弹',key:'4',cost:32,cd:9.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:4.4,src:'玄铁穿甲弹',desc:'高速贯穿安装2颗穿甲弹，单颗威力极高'},
-      {name:'集束弹',key:'5',cost:42,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:6.8,src:'子母集束弹',desc:'母弹裂开分三波安装3颗集束弹，叠层速度快'},
-      {name:'核弹',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:12.0,src:'火药–核爆极致',desc:'安装3颗核弹，单颗威力最猛；配合2技能后引爆可秒杀，炸弹20秒后失效'}
+      {name:'引爆',key:'1',cost:0,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'墨家机关·火器',desc:'引爆敌人身上全部炸弹；不消耗内力，层数与种类越多伤害越高，无炸弹时无法使用；CD较长，需抓准时机'},
+      {name:'燃烧弹',key:'2',cost:30,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'火铳·燃烧弹',desc:'抛物线投出2颗燃烧弹，本招不直接伤害，等引爆结算'},
+      {name:'霰弹',key:'3',cost:34,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:3.2,src:'火铳·霰弹',desc:'扇形散射安装2颗霰弹，覆盖一片区域，靠引爆叠加'},
+      {name:'穿甲弹',key:'4',cost:40,cd:9.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:4.4,src:'玄铁穿甲弹',desc:'高速贯穿安装2颗穿甲弹，单颗威力极高'},
+      {name:'集束弹',key:'5',cost:46,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:6.8,src:'子母集束弹',desc:'母弹裂开分三波安装3颗集束弹，叠层速度快'},
+      {name:'核弹',key:'6',cost:68,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:12.0,src:'火药–核爆极致',desc:'安装3颗核弹，单颗威力最猛；放完2-6技能后内力见底，需等回复才能再叠一轮'}
     ] },
   /* 御风客：青白风系，高机动远程法术 */
   { id:'wind', name:'风鸣羽扇', color:'#a8f0ff', atkMul:1.02, dmgType:'magic',

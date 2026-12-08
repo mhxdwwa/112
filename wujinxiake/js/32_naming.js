@@ -112,25 +112,55 @@ function drawCharPreview(char, weapon){
   ctx.restore();
 }
 
+/* ★v95 胜利者头顶简易烟花：两簇循环绽放的彩色粒子，不遮挡战场 */
+function drawVictoryFireworks(){
+  if(!G || !pvpWinner || pvpWinner < 1) return;
+  const winner = pvpWinner === 2 ? G.player2 : G.player;
+  if(!winner || winner.dead) return;
+  const t = ((typeof performance !== 'undefined' ? performance.now() : Date.now())/1000);
+  const cx = winner.x, cy = winner.y - (winner.h || 180)*0.75 - 100*depthScale(winner.y);
+  const cols = ['#ffd166','#ff6a9a','#8fe8ff','#b9ff8f','#c79aff'];
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(let b=0;b<2;b++){
+    const phase = (t*0.62 + b*0.5) % 1;
+    const bx = cx + Math.sin(t*0.9 + b*2)*54;
+    const by = cy - 26 - Math.sin(phase*Math.PI)*48;
+    const r = 8 + phase*42;
+    ctx.globalAlpha = (1-phase)*0.95;
+    for(let i=0;i<12;i++){
+      const a = i/12*TAU + b*0.4;
+      ctx.fillStyle = cols[(i+b)%cols.length];
+      ctx.beginPath();
+      ctx.arc(bx+Math.cos(a)*r, by+Math.sin(a)*r*0.75, Math.max(0.6, 2.8*(1-phase*0.5)), 0, TAU);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 function drawPvpEnd(){
-  ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0,0,VW,VH);
+  /* ★v95 去掉全屏黑幕：战场、胜利者、碎片都保留，只弹出悬浮胜利文字 */
   pvpEndClickRegions = [];
   ctx.textAlign = 'center';
   const gateKeeper = !pvpFromMenu;
-  if(pvpWinner === 0){
-    ctx.fillStyle = '#aaa'; ctx.font = 'bold 56px "Microsoft YaHei"';
-    ctx.fillText('平局！', VW/2, VH/2-20);
-  } else if(gateKeeper){
-    /* 守门人PK：显示胜负 */
-    const win = pvpWinner === 1;
-    ctx.fillStyle = win ? '#ffd700' : '#ff6a4a';
-    ctx.font = 'bold 56px "Microsoft YaHei"';
-    ctx.fillText(win ? '挑战成功！' : '挑战失败...', VW/2, VH/2-20);
-  } else {
-    const w = WEAPONS[pvpSelect[pvpWinner-1]];
-    ctx.fillStyle = w.color; ctx.font = 'bold 56px "Microsoft YaHei"';
-    ctx.fillText(`玩家${pvpWinner} 获胜！`, VW/2, VH/2-20);
-  }
+  let txt, color;
+  if(pvpWinner === 0){ txt = '平 局'; color = '#d8dee8'; }
+  else if(gateKeeper){ const win = pvpWinner === 1; txt = win ? '挑战成功！' : '挑战失败...'; color = win ? '#ffd700' : '#ff8a7a'; }
+  else { txt = `玩家${pvpWinner} 获胜！`; color = (WEAPONS[pvpSelect[pvpWinner-1]] || {}).color || '#ffd166'; }
+  const ty = VH/2 - 118;
+  ctx.save();
+  ctx.font = 'bold 58px "Microsoft YaHei"';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = color; ctx.shadowBlur = 26;
+  ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(0,0,0,0.78)';
+  ctx.strokeText(txt, VW/2, ty);
+  ctx.fillStyle = color; ctx.fillText(txt, VW/2, ty);
+  ctx.shadowBlur = 0;
+  ctx.font = 'bold 15px "Microsoft YaHei"';
+  ctx.fillStyle = 'rgba(215,228,240,0.72)';
+  ctx.fillText('战斗结束', VW/2, ty+48);
+  ctx.restore();
   const btnY = VH/2+70, btnW = 220, btnH = 55, btnX = VW/2-btnW/2;
   ctx.fillStyle = 'rgba(60,120,200,0.5)';
   ctx.beginPath(); ctx.roundRect(btnX,btnY,btnW,btnH,12); ctx.fill();
