@@ -831,6 +831,39 @@ function drawWeaponWithHands(type, wx, wy, ang, skinColor, bWx, bWy, frontArmAng
     ctx.beginPath(); ctx.arc(8, -3, 2, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(10, 0, 2, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.arc(8, 3, 2, 0, TAU); ctx.fill();
+  } else if(type === 'bomber'){
+    /* 炸弹专家：手持爆破弹匣——深色弹体+橙色引信火花 */
+    ctx.fillStyle = '#4a4a52'; ctx.beginPath(); ctx.roundRect(2,-9,30,18,8); ctx.fill();
+    ctx.fillStyle = '#ff8a3d'; ctx.fillRect(2,-9,6,18);
+    ctx.fillStyle = '#ffd08a'; ctx.beginPath(); ctx.arc(34,-10,4,0,TAU); ctx.fill();
+    ctx.fillStyle = skinColor; ctx.beginPath(); ctx.ellipse(10,0,6,5,0,0,TAU); ctx.fill();
+  } else if(type === 'wind'){
+    /* 御风客：一柄青白风刃折扇 */
+    ctx.fillStyle = '#a8f0ff'; ctx.beginPath(); ctx.moveTo(6,0); ctx.lineTo(52,-16); ctx.lineTo(58,0); ctx.lineTo(52,16); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth=1.5;
+    for(let i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(6,0); ctx.lineTo(6+i*14, -16+i*4); ctx.stroke(); }
+    ctx.fillStyle = skinColor; ctx.beginPath(); ctx.ellipse(8,0,5,4,0,0,TAU); ctx.fill();
+  } else if(type === 'earth'){
+    /* 息壤：赭黄石质短杖，顶端岩晶 */
+    ctx.fillStyle = '#7a5a2a'; ctx.fillRect(4,-3,52,6);
+    ctx.fillStyle = '#c9a227'; ctx.beginPath(); ctx.moveTo(56,-3); ctx.lineTo(66,-9); ctx.lineTo(72,0); ctx.lineTo(66,9); ctx.lineTo(56,3); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = skinColor; ctx.beginPath(); ctx.ellipse(12,0,6,5,0,0,TAU); ctx.fill();
+  } else if(type === 'jiangshi'){
+    /* 将臣：暗红血爪——三道利刃 */
+    ctx.fillStyle = '#c8324a';
+    for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(8,i*7); ctx.lineTo(46,i*11); ctx.lineTo(34,i*7+3); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = skinColor; ctx.beginPath(); ctx.ellipse(10,0,6,6,0,0,TAU); ctx.fill();
+  } else if(type === 'ghost'){
+    /* 鬼王：幽绿锁魂幡杆 */
+    ctx.fillStyle = '#26332e'; ctx.fillRect(6,-2,54,4);
+    ctx.fillStyle = '#39d9a0'; ctx.beginPath(); ctx.moveTo(60,-2); ctx.lineTo(78,0); ctx.lineTo(60,2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(66,0,6,0,TAU); ctx.globalAlpha=0.5; ctx.fill(); ctx.globalAlpha=1;
+    ctx.fillStyle = skinColor; ctx.beginPath(); ctx.ellipse(12,0,5,4,0,0,TAU); ctx.fill();
+  } else if(type === 'demon'){
+    /* 妖圣：妖紫兽爪巨刃 */
+    ctx.fillStyle = '#c04aff'; ctx.beginPath(); ctx.moveTo(6,-4); ctx.lineTo(60,-14); ctx.lineTo(70,0); ctx.lineTo(48,8); ctx.lineTo(6,4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(20,-2,32,1.5);
+    ctx.fillStyle = skinColor; ctx.beginPath(); ctx.ellipse(10,0,6,5,0,0,TAU); ctx.fill();
   }
   ctx.restore();
 }
@@ -915,6 +948,28 @@ function drawWeapon(type, wx, wy, ang){
     ctx.fillStyle = '#c0252b'; ctx.beginPath(); ctx.arc(0,-19,1.8,0,TAU); ctx.fill();
     ctx.strokeStyle = '#e84a4a'; ctx.lineWidth = 1.6;                  /* 符尾 */
     ctx.beginPath(); ctx.moveTo(-5,24); ctx.quadraticCurveTo(0,32,4,26); ctx.stroke();
+  /* ★★ v87 新增6职业纯武器形状（投射物/特效用） */
+  } else if(type === 'bomber'){
+    ctx.fillStyle = '#4a4a52'; ctx.beginPath(); ctx.roundRect(-14,-11,28,22,9); ctx.fill();
+    ctx.fillStyle = '#ff8a3d'; ctx.fillRect(-14,-11,5,22);
+    ctx.fillStyle = '#ffd08a'; ctx.beginPath(); ctx.arc(0,-15,4,0,TAU); ctx.fill();
+  } else if(type === 'wind'){
+    ctx.fillStyle = '#a8f0ff'; ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(34,-14); ctx.lineTo(40,0); ctx.lineTo(34,14); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth=1.4;
+    for(let i=1;i<4;i++){ ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(-8+i*12,-14+i*3.5); ctx.stroke(); }
+  } else if(type === 'earth'){
+    ctx.fillStyle = '#7a5a2a'; ctx.fillRect(-4,-3,44,6);
+    ctx.fillStyle = '#c9a227'; ctx.beginPath(); ctx.moveTo(40,-3); ctx.lineTo(50,-9); ctx.lineTo(56,0); ctx.lineTo(50,9); ctx.lineTo(40,3); ctx.closePath(); ctx.fill();
+  } else if(type === 'jiangshi'){
+    ctx.fillStyle = '#c8324a';
+    for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(-6,i*5); ctx.lineTo(34,i*9); ctx.lineTo(24,i*5+3); ctx.closePath(); ctx.fill(); }
+  } else if(type === 'ghost'){
+    ctx.fillStyle = '#26332e'; ctx.fillRect(-4,-2,44,4);
+    ctx.fillStyle = '#39d9a0'; ctx.beginPath(); ctx.moveTo(40,-2); ctx.lineTo(58,0); ctx.lineTo(40,2); ctx.closePath(); ctx.fill();
+    ctx.globalAlpha=0.5; ctx.beginPath(); ctx.arc(48,0,6,0,TAU); ctx.fill(); ctx.globalAlpha=1;
+  } else if(type === 'demon'){
+    ctx.fillStyle = '#c04aff'; ctx.beginPath(); ctx.moveTo(-8,-4); ctx.lineTo(38,-12); ctx.lineTo(48,0); ctx.lineTo(32,7); ctx.lineTo(-8,4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(4,-2,26,1.5);
   }
   ctx.restore();
 }
@@ -2282,6 +2337,76 @@ function drawEffects(dt){
             if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
           }
           ctx.stroke();
+        }
+      } else if(SH === 'fuse'){
+        /* v87 灼印：环绕的火星引信 + 中心倒计时爆点 */
+        ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.setLineDash([6,5]);
+        ctx.beginPath(); ctx.ellipse(0,-R*0.5,R*0.72,R*0.7,0,0,Math.PI*2); ctx.stroke();
+        ctx.setLineDash([]);
+        for(let i=0;i<7;i++){
+          const ang=spin*1.4+i*Math.PI*2/7;
+          const px=Math.cos(ang)*R*0.72, py=-R*0.5+Math.sin(ang)*R*0.7;
+          ctx.fillStyle='rgba(255,210,120,'+a+')'; ctx.beginPath(); ctx.arc(px,py,3.2,0,TAU); ctx.fill();
+        }
+        ctx.fillStyle='rgba(255,140,60,'+(a*0.5)+')'; ctx.beginPath(); ctx.arc(0,-R*0.5,R*0.22,0,TAU); ctx.fill();
+      } else if(SH === 'vortex'){
+        /* v87 风缚：三层旋转风环向上收束 */
+        ctx.strokeStyle=col; ctx.lineCap='round';
+        for(let L=0;L<3;L++){
+          ctx.lineWidth=2.4-L*0.5; ctx.globalAlpha=a*(0.7-L*0.15);
+          const rr=R*(0.85-L*0.2), yy=-R*(0.3+L*0.62);
+          ctx.beginPath();
+          for(let i=0;i<=18;i++){
+            const ang=spin*2+L+i*0.35;
+            const px=Math.cos(ang)*rr, py=yy+Math.sin(ang)*rr*0.3;
+            if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha=a;
+      } else if(SH === 'rock'){
+        /* v87 岩甲：脚下六块悬浮岩石 + 地面压环 */
+        ctx.fillStyle='rgba(190,150,60,'+(a*0.55)+')'; ctx.strokeStyle=col; ctx.lineWidth=1.6;
+        for(let i=0;i<6;i++){
+          const ang=spin*0.6+i*Math.PI*2/6, px=Math.cos(ang)*R*0.75, py=-R*0.5+Math.sin(ang)*R*0.34;
+          const s=R*0.2;
+          ctx.beginPath(); ctx.moveTo(px-s,py+s*0.6); ctx.lineTo(px-s*0.6,py-s);
+          ctx.lineTo(px+s,py-s*0.5); ctx.lineTo(px+s*0.7,py+s); ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      } else if(SH === 'blood'){
+        /* v87 尸气：血色地面涟漪 + 上浮血雾竖条 */
+        ctx.strokeStyle=col; ctx.lineWidth=2.2;
+        for(let i=1;i<=3;i++){ ctx.globalAlpha=a*(0.75-i*0.15);
+          ctx.beginPath(); ctx.ellipse(0,0,R*i*0.34,R*i*0.12,0,0,Math.PI*2); ctx.stroke(); }
+        ctx.globalAlpha=a;
+        for(let i=0;i<5;i++){
+          const px=(i-2)*R*0.28, hh=R*(0.7+0.3*Math.sin(G.t*3+i));
+          ctx.fillStyle='rgba(200,50,74,'+(a*0.35)+')';
+          ctx.beginPath(); ctx.moveTo(px-6,0); ctx.quadraticCurveTo(px+Math.sin(G.t*2+i)*8,-hh*0.6,px,-hh);
+          ctx.quadraticCurveTo(px-10,-hh*0.5,px-6,0); ctx.fill();
+        }
+      } else if(SH === 'soul'){
+        /* v87 勾魂索：幽绿锁链缠身 + 顶端魂灯 */
+        ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.lineCap='round';
+        for(let c=0;c<2;c++){
+          ctx.beginPath();
+          for(let i=0;i<=16;i++){
+            const yy=-R*1.8+(i/16)*R*1.8, xx=Math.sin(i*0.9+spin*2+c*Math.PI)*R*0.55;
+            if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+          }
+          ctx.stroke();
+        }
+        ctx.fillStyle='rgba(120,255,200,'+(a*0.7)+')'; ctx.beginPath(); ctx.arc(0,-R*1.9,7,0,TAU); ctx.fill();
+      } else if(SH === 'demon'){
+        /* v87 妖相：妖紫兽瞳 + 外圈妖气尖芒 */
+        ctx.fillStyle='rgba(192,74,255,'+(a*0.4)+')';
+        ctx.beginPath(); ctx.ellipse(0,-R*0.8,R*0.5,R*0.28,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='rgba(255,120,220,'+a+')'; ctx.beginPath(); ctx.arc(0,-R*0.8,R*0.13,0,TAU); ctx.fill();
+        ctx.strokeStyle=col; ctx.lineWidth=2;
+        for(let i=0;i<9;i++){
+          const ang=spin+i*Math.PI*2/9, ix=Math.cos(ang)*R*0.85, iy=-R*0.8+Math.sin(ang)*R*0.8;
+          ctx.beginPath(); ctx.moveTo(ix,iy);
+          ctx.lineTo(ix+Math.cos(ang)*R*0.22,iy+Math.sin(ang)*R*0.22); ctx.stroke();
         }
       }
     }
@@ -3827,6 +3952,29 @@ function drawEffects(dt){
           ctx.beginPath(); ctx.moveTo(0,44); ctx.lineTo(Math.cos(a)*78,44+Math.sin(a)*78); ctx.stroke(); }
         ctx.fillStyle=c1;
         for(let i=0;i<5;i++){ const x=-60+i*30; ctx.beginPath(); ctx.ellipse(x,74+i%2*12,4,9,0,0,TAU); ctx.fill(); }
+      } else if(kind==='rock'){
+        /* v87 息壤：环绕悬浮岩块 + 地面压环 */
+        ctx.fillStyle=c1; ctx.strokeStyle=c2; ctx.lineWidth=2;
+        for(let i=0;i<8;i++){ const a=ak*0.6+i*TAU/8, rx=Math.cos(a)*72, ry=Math.sin(a)*26;
+          const s=10+(i%3)*3; ctx.beginPath(); ctx.moveTo(rx-s,ry+s*0.6);
+          ctx.lineTo(rx-s*0.6,ry-s); ctx.lineTo(rx+s,ry-s*0.5); ctx.lineTo(rx+s*0.7,ry+s); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        ctx.strokeStyle=c3; ctx.lineWidth=3; ctx.beginPath(); ctx.ellipse(0,52,70,16,0,0,TAU); ctx.stroke();
+      } else if(kind==='blood'){
+        /* v87 将臣：血色涟漪 + 上浮血雾 */
+        ctx.strokeStyle=c1; ctx.lineWidth=2.5;
+        for(let i=1;i<=3;i++){ ctx.globalAlpha=(alpha||1)*(0.7-i*0.15);
+          ctx.beginPath(); ctx.ellipse(0,52,i*26,i*9,0,0,TAU); ctx.stroke(); }
+        ctx.globalAlpha=1; ctx.fillStyle=c2;
+        for(let i=0;i<6;i++){ const rx=-60+i*24, hh=30+(i%3)*16;
+          ctx.beginPath(); ctx.moveTo(rx-6,52); ctx.quadraticCurveTo(rx,52-hh*0.6,rx+Math.sin(ak*2+i)*6,52-hh);
+          ctx.quadraticCurveTo(rx+10,52-hh*0.4,rx+6,52); ctx.fill(); }
+      } else if(kind==='demon'){
+        /* v87 妖圣：妖紫兽瞳 + 外圈妖芒 */
+        ctx.fillStyle=c1; ctx.beginPath(); ctx.ellipse(0,20,58,30,0,0,TAU); ctx.fill();
+        ctx.fillStyle=c3; ctx.beginPath(); ctx.ellipse(0,20,10,26,0,0,TAU); ctx.fill();
+        ctx.strokeStyle=c2; ctx.lineWidth=2.5;
+        for(let i=0;i<10;i++){ const a=ak+i*TAU/10, ix=Math.cos(a)*70, iy=20+Math.sin(a)*56;
+          ctx.beginPath(); ctx.moveTo(ix,iy); ctx.lineTo(ix+Math.cos(a)*12,iy+Math.sin(a)*12); ctx.stroke(); }
       }
       ctx.restore();
       /* 前景层：三颗高速环绕星点 */

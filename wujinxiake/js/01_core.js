@@ -288,6 +288,43 @@ regFxImg('poet2', 'assets/fx/poet2.webp?v=1');
 regFxImg('poet3', 'assets/fx/poet3.webp?v=1');
 regFxImg('poet4', 'assets/fx/poet4.webp?v=1');
 regFxImg('poet5', 'assets/fx/poet5.webp?v=1');
+/* ★★ v87 新增6职业图片特效 */
+regFxImg('bomber0', 'assets/fx/bomber0.webp?v=1');
+regFxImg('bomber1', 'assets/fx/bomber1.webp?v=1');
+regFxImg('bomber2', 'assets/fx/bomber2.webp?v=1');
+regFxImg('bomber3', 'assets/fx/bomber3.webp?v=1');
+regFxImg('bomber4', 'assets/fx/bomber4.webp?v=1');
+regFxImg('bomber5', 'assets/fx/bomber5.webp?v=1');
+regFxImg('wind0', 'assets/fx/wind0.webp?v=1');
+regFxImg('wind1', 'assets/fx/wind1.webp?v=1');
+regFxImg('wind2', 'assets/fx/wind2.webp?v=1');
+regFxImg('wind3', 'assets/fx/wind3.webp?v=1');
+regFxImg('wind4', 'assets/fx/wind4.webp?v=1');
+regFxImg('wind5', 'assets/fx/wind5.webp?v=1');
+regFxImg('earth0', 'assets/fx/earth0.webp?v=1');
+regFxImg('earth1', 'assets/fx/earth1.webp?v=1');
+regFxImg('earth2', 'assets/fx/earth2.webp?v=1');
+regFxImg('earth3', 'assets/fx/earth3.webp?v=1');
+regFxImg('earth4', 'assets/fx/earth4.webp?v=1');
+regFxImg('earth5', 'assets/fx/earth5.webp?v=1');
+regFxImg('jiangshi0', 'assets/fx/jiangshi0.webp?v=1');
+regFxImg('jiangshi1', 'assets/fx/jiangshi1.webp?v=1');
+regFxImg('jiangshi2', 'assets/fx/jiangshi2.webp?v=1');
+regFxImg('jiangshi3', 'assets/fx/jiangshi3.webp?v=1');
+regFxImg('jiangshi4', 'assets/fx/jiangshi4.webp?v=1');
+regFxImg('jiangshi5', 'assets/fx/jiangshi5.webp?v=1');
+regFxImg('ghost0', 'assets/fx/ghost0.webp?v=1');
+regFxImg('ghost1', 'assets/fx/ghost1.webp?v=1');
+regFxImg('ghost2', 'assets/fx/ghost2.webp?v=1');
+regFxImg('ghost3', 'assets/fx/ghost3.webp?v=1');
+regFxImg('ghost4', 'assets/fx/ghost4.webp?v=1');
+regFxImg('ghost5', 'assets/fx/ghost5.webp?v=1');
+regFxImg('demon0', 'assets/fx/demon0.webp?v=1');
+regFxImg('demon1', 'assets/fx/demon1.webp?v=1');
+regFxImg('demon2', 'assets/fx/demon2.webp?v=1');
+regFxImg('demon3', 'assets/fx/demon3.webp?v=1');
+regFxImg('demon4', 'assets/fx/demon4.webp?v=1');
+regFxImg('demon5', 'assets/fx/demon5.webp?v=1');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -404,5 +441,59 @@ const FX_SKILL_MAP = {
     3:{img:"poet3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,235,255"},
     4:{img:"poet4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,200,200"},
     5:{img:"poet5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"190,235,170"},
+  },
+  /* ★★ v87 炸弹专家：橙金火系——抛物弹/散弹/烟雾/子母弹/同心链爆/核爆火柱，tint按明暗错开 */
+  bomber: {
+    0:{img:"bomber0",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"255,150,70"},
+    1:{img:"bomber1",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"255,205,110"},
+    2:{img:"bomber2",r:165,sizeMul:3.3,anchorY:0.5,flashR:110,tint:"205,215,225"},
+    3:{img:"bomber3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,120,70"},
+    4:{img:"bomber4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,175,85"},
+    5:{img:"bomber5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"255,190,100"},
+  },
+  /* ★v87 御风客：青白风系，tint按风刃/气旋/龙卷/风阵/鹏翼/风眼错开 */
+  wind: {
+    0:{img:"wind0",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"190,240,255"},
+    1:{img:"wind1",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"165,225,250"},
+    2:{img:"wind2",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"200,245,255"},
+    3:{img:"wind3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"175,235,255"},
+    4:{img:"wind4",r:165,sizeMul:3.5,anchorY:0.5,flashR:130,tint:"215,250,255"},
+    5:{img:"wind5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"185,240,255"},
+  },
+  /* ★v87 息壤：赭黄石系 */
+  earth: {
+    0:{img:"earth0",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"220,180,90"},
+    1:{img:"earth1",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"205,165,80"},
+    2:{img:"earth2",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"235,195,100"},
+    3:{img:"earth3",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"210,170,85"},
+    4:{img:"earth4",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"225,185,95"},
+    5:{img:"earth5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"230,190,90"},
+  },
+  /* ★v87 将臣：暗红血系 */
+  jiangshi: {
+    0:{img:"jiangshi0",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"220,70,90"},
+    1:{img:"jiangshi1",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"190,55,75"},
+    2:{img:"jiangshi2",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"235,85,95"},
+    3:{img:"jiangshi3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"205,65,85"},
+    4:{img:"jiangshi4",r:165,sizeMul:3.5,anchorY:0.5,flashR:130,tint:"240,90,80"},
+    5:{img:"jiangshi5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"215,70,90"},
+  },
+  /* ★v87 鬼王：幽绿冥系 */
+  ghost: {
+    0:{img:"ghost0",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"110,240,190"},
+    1:{img:"ghost1",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"90,225,175"},
+    2:{img:"ghost2",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"125,245,195"},
+    3:{img:"ghost3",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"100,230,180"},
+    4:{img:"ghost4",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"115,238,188"},
+    5:{img:"ghost5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"105,235,185"},
+  },
+  /* ★v87 妖圣：妖紫兽系 */
+  demon: {
+    0:{img:"demon0",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"200,120,255"},
+    1:{img:"demon1",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"185,105,245"},
+    2:{img:"demon2",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"215,135,255"},
+    3:{img:"demon3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"195,115,250"},
+    4:{img:"demon4",r:165,sizeMul:3.5,anchorY:0.5,flashR:130,tint:"220,140,255"},
+    5:{img:"demon5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"205,125,255"},
   },
 };

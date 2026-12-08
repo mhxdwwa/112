@@ -105,7 +105,14 @@ const STATUS_COMBO = {
   archer:    { idx:1, name:'辕门钉地',  color:'#ffd166', dur:1.8, bonus:0.60, radius:150, shape:'arrow',    kind:'weaken', atkMul:0.62, desc:'一箭钉地，下一技能伤害提升' },
   strategist:{ idx:1, name:'八阵困龙',  color:'#c9a6ff', dur:2.4, bonus:0.60, radius:230, shape:'array',    kind:'root',   desc:'八门金锁，下一技能伤害提升' },
   painter:   { idx:1, name:'画地为牢',  color:'#7fe0b0', dur:2.3, bonus:0.55, radius:200, shape:'ink',      kind:'root',   desc:'一笔圈牢，下一技能伤害提升' },
-  serpent:   { idx:1, name:'青蛇缠身',  color:'#5fe0a8', dur:2.2, bonus:0.55, radius:190, shape:'coil',     kind:'weaken', atkMul:0.58, desc:'青蛇绞杀，下一技能伤害提升' }
+  serpent:   { idx:1, name:'青蛇缠身',  color:'#5fe0a8', dur:2.2, bonus:0.55, radius:190, shape:'coil',     kind:'weaken', atkMul:0.58, desc:'青蛇绞杀，下一技能伤害提升' },
+  /* ★★ v87 新增6职业：2技能统一触发连携，kind/name/shape 各不重复 */
+  bomber:    { idx:1, name:'灼印灼烧',  color:'#ff8a3d', dur:2.4, bonus:0.55, radius:180, shape:'fuse',     kind:'weaken', atkMul:0.60, desc:'弹片灼印，下一技能伤害提升' },
+  wind:      { idx:1, name:'风缚·旋',   color:'#a8f0ff', dur:2.2, bonus:0.55, radius:200, shape:'vortex',   kind:'root',   desc:'罡风缠身，下一技能伤害提升' },
+  earth:     { idx:1, name:'岩甲·镇',   color:'#c9a227', dur:2.6, bonus:0.60, radius:210, shape:'rock',     kind:'root',   desc:'岩甲镇压，下一技能伤害提升' },
+  jiangshi:  { idx:1, name:'尸气·蚀',   color:'#c8324a', dur:2.6, bonus:0.55, radius:190, shape:'blood',    kind:'weaken', atkMul:0.58, desc:'尸气侵蚀，下一技能伤害提升' },
+  ghost:     { idx:1, name:'勾魂索命',  color:'#39d9a0', dur:2.5, bonus:0.60, radius:200, shape:'soul',     kind:'root',   desc:'锁魂定身，下一技能伤害提升' },
+  demon:     { idx:1, name:'妖相威压',  color:'#c04aff', dur:2.2, bonus:0.58, radius:195, shape:'demon',    kind:'shock',  desc:'妖威震慑，下一技能伤害提升' }
 };
 /* 目标身上的连携状态：statusMark = { until, armAt, bonus, name, color, shape, by, kind, atkMul } */
 

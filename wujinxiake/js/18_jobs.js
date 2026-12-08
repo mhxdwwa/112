@@ -144,6 +144,55 @@ const CHARACTERS = [
     hp:4900, mp:110, atk:10, spd:258, crit:3,
     color:'#8fe8ff',
     skillDesc:['水漫金山', '断桥残雪', '白蛇吐信', '西湖烟雨', '青蛇缠身', '情深断桥']
+  },
+  /* ★★ v87 新增6职业 */
+  {
+    id:'bomber', name:'炸弹专家', title:'机关爆破师', weaponIdx:18, weaponType:'bomber',
+    desc:'火器机关，抛物线轰炸，远程爆破型',
+    pal:{skin:'#d8b48a', cloth:'#6a3410', cloth2:'#3a1e08', belt:'#ff8a3d', hat:'#2e1a0a', pants:'#3a2408'},
+    hp:4700, mp:95, atk:12, spd:250, crit:8,
+    color:'#ff8a3d',
+    skillDesc:['投掷炸弹', '散弹喷射', '烟雾弹', '集束炸弹', '回旋链爆', '天火焚城']
+  },
+  {
+    id:'wind', name:'御风客', title:'扶摇游侠', weaponIdx:19, weaponType:'wind',
+    desc:'身法如风，青刃回旋，高机动远程型',
+    pal:{skin:'#f0d9b8', cloth:'#cfeef5', cloth2:'#8fc4d6', belt:'#a8f0ff', hat:'#dff6ff', pants:'#b8dde8'},
+    hp:4400, mp:105, atk:10, spd:290, crit:7,
+    color:'#a8f0ff',
+    skillDesc:['风刃', '御风诀', '风卷残云', '天罡风阵', '鹏翼九霄', '扶摇·风灭苍穹']
+  },
+  {
+    id:'earth', name:'息壤', title:'厚土道人', weaponIdx:20, weaponType:'earth',
+    desc:'地脉岩甲，镇压群敌，近战法术坦克型',
+    pal:{skin:'#d8b48a', cloth:'#7a5a2a', cloth2:'#4a3612', belt:'#c9a227', hat:'#3a2a10', pants:'#4a3612'},
+    hp:5600, mp:90, atk:11, spd:215, crit:3,
+    color:'#c9a227',
+    skillDesc:['石笋破土', '厚土岩甲', '崩山裂地', '土遁移形', '万岩囚笼', '后土·镇岳封天']
+  },
+  {
+    id:'jiangshi', name:'将臣', title:'尸王始祖', weaponIdx:21, weaponType:'jiangshi',
+    desc:'吸血续航，残血狂暴，近战持久型',
+    pal:{skin:'#c8d0c0', cloth:'#4a0e18', cloth2:'#2a0810', belt:'#8b1a2b', hat:'#1a0a10', pants:'#2a1810'},
+    hp:5900, mp:60, atk:13, spd:225, crit:5,
+    color:'#c8324a',
+    skillDesc:['血爪', '尸气缠身', '僵身冲撞', '百尸夜行', '血月尸海', '将臣·不死身']
+  },
+  {
+    id:'ghost', name:'鬼王', title:'森罗之主', weaponIdx:22, weaponType:'ghost',
+    desc:'勾魂束缚，鬼将协战，幽冥控场型',
+    pal:{skin:'#b8c8b0', cloth:'#123a30', cloth2:'#08201a', belt:'#39d9a0', hat:'#0a1814', pants:'#0e2a22'},
+    hp:4600, mp:115, atk:10, spd:252, crit:6,
+    color:'#39d9a0',
+    skillDesc:['鬼火引路', '勾魂索', '万鬼噬', '鬼将协战', '阴兵借道', '森罗殿·鬼王临世']
+  },
+  {
+    id:'demon', name:'妖圣', title:'万妖之尊', weaponIdx:23, weaponType:'demon',
+    desc:'七大圣化相，妖气叠层，近战变形爆发型',
+    pal:{skin:'#e0b890', cloth:'#5a1240', cloth2:'#32081f', belt:'#ff5fa2', hat:'#2a0a1c', pants:'#3a1028'},
+    hp:5200, mp:85, atk:14, spd:255, crit:8,
+    color:'#c04aff',
+    skillDesc:['妖气爪', '妖相毕露', '牛魔撞山', '九尾妖火', '大鹏镇世', '齐天·妖圣临世']
   }
 ];
 

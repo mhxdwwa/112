@@ -249,12 +249,78 @@ const WEAPONS = [
       {name:'西湖烟雨',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《白蛇传》· 西湖',desc:'烟雨如丝，润物疗伤且困敌'},
       {name:'青蛇缠身',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《白蛇传》· 小青',desc:'青蛇环绕，绞杀四方'},
       {name:'白蛇吐信',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《白蛇传》· 白蛇',desc:'白蛇化蛟——冰龙虚影从天而降，张口喷水吞天噬地'},
+    ] },
+  /* ★★ v87 新增6职业：炸弹专家（远程物理·机关爆破，抛物线普攻） */
+  { id:'bomber', name:'爆破弹匣', color:'#ff8a3d', atkMul:1.12, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:0.9,reach:240,windup:0.05,strike:0.05,recover:0.10,kb:140,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:250,windup:0.06,strike:0.06,recover:0.12,kb:170,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:260,windup:0.08,strike:0.06,recover:0.14,kb:200,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:270,windup:0.10,strike:0.08,recover:0.18,kb:260,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:280,windup:0.15,strike:0.10,recover:0.30,kb:430,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'投掷炸弹',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'墨家机关·火器',desc:'手雷划出抛物线飞出，落地轰然炸开'},
+      {name:'散弹喷射',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'火铳·霰弹',desc:'弹匣喷射扇形弹丸，近距覆盖，附"灼印"下一技能增伤'},
+      {name:'烟雾弹',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'战术烟雾弹',desc:'灰白浓烟弥漫，遮蔽视野并震退四周敌人'},
+      {name:'集束炸弹',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'集束弹药',desc:'母弹空中裂开，数十子母弹放射覆盖'},
+      {name:'回旋链爆',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'连环雷阵',desc:'一圈雷火首尾相连回旋引爆，连环不息'},
+      {name:'天火焚城',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'火药–核爆极致',desc:'引爆全场雷火，蘑菇火柱冲天，2+6 连锁大爆'}
+    ] },
+  /* 御风客：青白风系，高机动远程法术 */
+  { id:'wind', name:'风鸣羽扇', color:'#a8f0ff', atkMul:1.02, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:220,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:360,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'风刃',key:'1',cost:12,cd:2.3,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'扶摇·风',desc:'青白弯月风刃破空切出'},
+      {name:'御风诀',key:'2',cd:5.0,cost:22,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'列子·御风',desc:'气旋缠身，风缚敌人并增伤下一招'},
+      {name:'风卷残云',key:'3',cost:36,cd:11.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'风卷残云',desc:'漏斗龙席卷向敌人，卷吸一切'},
+      {name:'天罡风阵',key:'4',cost:26,cd:9.8,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'天罡风阵',desc:'回旋风刃首尾相连成阵，绞杀四方'},
+      {name:'鹏翼九霄',key:'5',cost:46,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'大鹏展翅',desc:'鹏翼遮天，青白风刃如羽倾泻'},
+      {name:'扶摇·风灭苍穹',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'庄子·逍遥游',desc:'风眼撕开苍穹，灭世风暴吞噬天地'}
+    ] },
+  /* 息壤：赭黄石系，近战法术坦克 */
+  { id:'earth', name:'息壤法印', color:'#c9a227', atkMul:1.06, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:1.0,reach:200,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.07,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.09,strike:0.07,recover:0.16,kb:210,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.11,strike:0.09,recover:0.20,kb:270,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:240,windup:0.16,strike:0.11,recover:0.32,kb:450,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'石笋破土',key:'1',cost:12,cd:2.5,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'厚土·岩',desc:'石笋自地面刺出，戳穿敌人'},
+      {name:'厚土岩甲',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'山海经·息壤',desc:'岩甲覆身镇压群敌，震地并增伤下一招'},
+      {name:'崩山裂地',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'崩山裂地',desc:'地浪翻涌开裂，巨岩随地面隆起'},
+      {name:'土遁移形',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'五行·土遁',desc:'土遁突进，于敌脚下破土而出'},
+      {name:'万岩囚笼',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万岩囚笼',desc:'万岩合围成笼，困锁碾杀'},
+      {name:'后土·镇岳封天',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'后土娘娘',desc:'地脉巨掌破土擎天，镇岳封天'}
+    ] },
+  /* 将臣：暗红血系，近战物理吸血持久 */
+  { id:'jiangshi', name:'尸王血爪', color:'#c8324a', atkMul:1.15, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:1.0,reach:205,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.07,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.11,strike:0.09,recover:0.20,kb:280,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.16,strike:0.11,recover:0.32,kb:460,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'血爪',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'尸王·血',desc:'暗红血爪撕裂，汲取鲜血续航'},
+      {name:'尸气缠身',key:'2',cost:20,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'尸气',desc:'尸气侵蚀削弱敌人，强化下一招'},
+      {name:'僵身冲撞',key:'3',cost:34,cd:11.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'僵尸扑跃',desc:'僵身直扑猛撞，击飞前方'},
+      {name:'百尸夜行',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'百尸夜行',desc:'唤来尸群四散扑咬'},
+      {name:'血月尸海',key:'5',cost:44,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'血月',desc:'血月当空，尸海翻涌吞没'},
+      {name:'将臣·不死身',key:'6',cost:68,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'尸王将臣',desc:'尸王真身显现，不死之躯碾压一切'}
+    ] },
+  /* 鬼王：幽绿冥系，远程法术控场 */
+  { id:'ghost', name:'森罗鬼杖', color:'#39d9a0', atkMul:1.02, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:240,windup:0.05,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:250,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:260,windup:0.08,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:270,windup:0.10,strike:0.08,recover:0.18,kb:240,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:280,windup:0.15,strike:0.10,recover:0.30,kb:380,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'鬼火引路',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'幽冥鬼火',desc:'幽绿鬼火飘向敌人，附体灼烧'},
+      {name:'勾魂索',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'黑白无常·勾魂索',desc:'锁魂链缚住敌人，定身并增伤下一招'},
+      {name:'万鬼噬',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'万鬼噬身',desc:'地面鬼影钻出，群鬼撕咬'},
+      {name:'鬼将协战',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'鬼将',desc:'判官鬼将挥笔协战，朱笔勾魂'},
+      {name:'阴兵借道',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'阴兵借道',desc:'阴兵列阵冲锋，幽冥铁骑踏过'},
+      {name:'森罗殿·鬼王临世',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'森罗殿',desc:'鬼门洞开，鬼王虚影临世吞噬众生'}
+    ] },
+  /* 妖圣：妖紫兽系，近战物理变形爆发 */
+  { id:'demon', name:'万妖骨刃', color:'#c04aff', atkMul:1.20, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:170,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:220,windup:0.07,strike:0.06,recover:0.14,kb:200,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:230,windup:0.09,strike:0.07,recover:0.16,kb:230,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:240,windup:0.11,strike:0.09,recover:0.20,kb:290,sound:'swordSwing'},{type:'slam',dmg:2.9,reach:250,windup:0.16,strike:0.11,recover:0.32,kb:470,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'妖气爪',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'妖气',desc:'妖紫气爪撕裂，叠加妖气'},
+      {name:'妖相毕露',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'妖相',desc:'兽瞳威压震慑，妖相叠层增伤'},
+      {name:'牛魔撞山',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'牛魔王',desc:'牛魔虚影俯身撞山，蛮力冲撞'},
+      {name:'九尾妖火',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'九尾狐',desc:'九条狐火尾横扫，妖焰焚身'},
+      {name:'大鹏镇世',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'大鹏金翅雕',desc:'大鹏振翅镇世，金翅妖刃倾泻'},
+      {name:'齐天·妖圣临世',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'齐天大圣',desc:'七大圣虚影齐现，妖圣临世横扫六合'}
     ] }
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1 };
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */
 const BASIC_SHOT = {
   /* 炼药师：发射一株株散发绿色灵气的小草 */
@@ -274,6 +340,12 @@ const BASIC_SHOT = {
   /* 水灵仙：发射一颗晶莹水珠 */
   serpent:  { color:'#8fe8ff', glow:'#c8f4ff', core:'#eafaff', w:22, hh:26, speed:760, pierce:0 },
   /* 神弓手：发射一支实体弓箭（水平直射，可躲） */
-  archer:   { color:'#ffcf5a', glow:'#ffe9a8', core:'#fff6d0', w:28, hh:16, speed:1050, pierce:1 }
+  archer:   { color:'#ffcf5a', glow:'#ffe9a8', core:'#fff6d0', w:28, hh:16, speed:1050, pierce:1 },
+  /* 炸弹专家：发射一颗跳弹，抛物线飞行 */
+  bomber:   { color:'#ff8a3d', glow:'#ffc078', core:'#fff0d8', w:24, hh:24, speed:820, pierce:0, flight:{type:'arc', amp:70, freq:5} },
+  /* 御风客：发射一道青白风刃 */
+  wind:     { color:'#a8f0ff', glow:'#dcfaff', core:'#ffffff', w:24, hh:22, speed:900, pierce:0 },
+  /* 鬼王：发射一团幽绿鬼火 */
+  ghost:    { color:'#39d9a0', glow:'#8affe0', core:'#e0fff4', w:22, hh:24, speed:820, pierce:0 }
 };
 
