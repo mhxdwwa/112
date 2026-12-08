@@ -1324,28 +1324,18 @@ function appInfo() {
 
 // 网页保存 → 合并 → 写盘 → 通知看板重绘；返回最新配置给网页
 // 注意：不能 merge 进旧配置，否则用户在网页里删掉的条目会「复活」
-/* 让这台电脑用默认浏览器打开一个网址（控制台「考试模式 → 传输网址」用） */
-async function openUrlExternal(url) {
-  const u = String(url || '').trim();
-  if (!/^https?:\/\//i.test(u)) return { ok: false, err: '只支持 http / https 网址' };
-  try {
-    await shell.openExternal(u);
-    log('open url', u);
-    return { ok: true };
-  } catch (e) {
-    log('open url failed', e && e.message);
-    return { ok: false, err: (e && e.message) || '打开失败' };
-  }
-}
-
 /* ==========================================================================
-  ★受控网页窗口：控制台「08 传输网址」发来的网址，用【系统浏览器】的
-  "应用窗口"（--app=）模式打开 —— 渲染走系统 Edge/Chrome 的引擎，
-  和普通浏览器网页完全一样流畅（Canvas 游戏不卡），同时每个窗口是独立进程，
-  我们记下 PID，就能像关自己的窗口一样远程关掉它（关单个 / 一键全关都保留）。
-  机器码 / 托盘 / 看板 / 壁纸 / 考试模式等旧版行为全部原样保留。
+  ★受控网页窗口：控制台「08 传输网址」发来的网址
+    · 电脑上有 Microsoft Edge → 用 Edge 的"应用窗口"（--app=）模式打开：
+      渲染走系统浏览器引擎，和普通浏览器一样流畅（Canvas 游戏不卡），窗口是独立进程，
+      记下 PID 即可远程关掉（关单个 / 一键全关都保留）。
+    · 电脑上没有 Edge（部分 Win10 / 精简版）→ 回退到【内置 BrowserWindow】，
+      同样带全套反节流，保证任何电脑都能用手机关掉网页，不会出现"打开了却关不了"。
+    ★绝不再退回 shell.openExternal / 默认浏览器：那条路打开的网页无法远程关闭。
+    两条路径都维持同一套 popupList / popupClose / popupCloseAll 协议，控制端无需改动。
+    机器码 / 托盘 / 看板 / 壁纸 / 考试模式等旧版行为全部原样保留。
   ========================================================================== */
-const popups = new Map();          // id -> {pid, proc, url, title, openedAt, profile}
+const popups = new Map();          // id -> rec（system 进程 或 builtin 窗口）
 let popupSeq = 0;
 
 function normalizeUrl(u) {
@@ -1353,14 +1343,14 @@ function normalizeUrl(u) {
   return /^https?:\/\//i.test(s) ? s : '';
 }
 
-/* 找系统浏览器：优先 Edge，其次 Chrome（教室电脑基本都是 Edge） */
-function findSystemBrowser() {
+/* 只找 Microsoft Edge：有就走系统浏览器应用窗口；没有就走内置窗口（不再找别的浏览器） */
+function findEdgeBrowser() {
+  const local = process.env.LOCALAPPDATA || '';
   const cands = [
     'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'
   ];
+  if (local) cands.push(path.join(local, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
   for (const p of cands) { try { if (fs.existsSync(p)) return p; } catch (e) {} }
   return '';
 }
@@ -1373,10 +1363,17 @@ function isPidAlive(pid) {
   } catch (e) { return false; }
 }
 
+/* 一条 popup 记录是否还活着：system 看进程，builtin 看窗口 */
+function popupAlive(rec) {
+  if (!rec) return false;
+  if (rec.mode === 'builtin') return !!(rec.win && !rec.win.isDestroyed());
+  return isPidAlive(rec.pid);
+}
+
 function popupListData() {
   const out = [];
   for (const [id, rec] of popups) {
-    if (!isPidAlive(rec.pid)) { popups.delete(id); continue; }
+    if (!popupAlive(rec)) { popups.delete(id); continue; }
     out.push({
       id: id,
       url: rec.url || '',
@@ -1397,47 +1394,94 @@ function publishPopupList() {
 function openPopup(url, title) {
   const u = normalizeUrl(url);
   if (!u) return { ok: false, err: '只支持 http / https 网址' };
-  const exe = findSystemBrowser();
-  if (!exe) {
-    // 实在找不到 Edge/Chrome，退回默认浏览器（这种情况下无法远程关闭）
-    try { shell.openExternal(u); return { ok: true, id: '', url: u, note: '已用默认浏览器打开' }; }
-    catch (e) { return { ok: false, err: (e && e.message) || '打开失败' }; }
-  }
   const id = 'p' + (++popupSeq) + '_' + Math.random().toString(16).slice(2, 6);
-  // 独立 user-data-dir：让这个窗口成为独立进程，关它不会误伤老师自己的浏览器窗口
-  const profile = path.join(app.getPath('userData'), 'popups', id);
-  try { fs.mkdirSync(profile, { recursive: true }); } catch (e) {}
-  const args = [
-    '--app=' + u,
-    '--user-data-dir=' + profile,
-    '--no-first-run',
-    '--no-default-browser-check',
-    '--window-size=1100,760',
-    '--disable-background-timer-throttling',
-    '--disable-renderer-backgrounding',
-    '--disable-backgrounding-occluded-windows',
-    '--disable-features=CalculateNativeWinOcclusion'
-  ];
-  let proc;
-  try {
-    proc = spawn(exe, args, { windowsHide: false, detached: false });
-  } catch (e) {
-    return { ok: false, err: (e && e.message) || '启动浏览器失败' };
+  const safeTitle = String(title || '') || u;
+  const exe = findEdgeBrowser();
+
+  /* ---- 路径 A：有 Edge → 系统浏览器应用窗口（渲染流畅，按 PID 关闭） ---- */
+  if (exe) {
+    // 独立 user-data-dir：让这个窗口成为独立进程，关它不会误伤老师自己的浏览器窗口
+    const profile = path.join(app.getPath('userData'), 'popups', id);
+    try { fs.mkdirSync(profile, { recursive: true }); } catch (e) {}
+    const args = [
+      '--app=' + u,
+      '--user-data-dir=' + profile,
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--window-size=1100,760',
+      '--disable-background-timer-throttling',
+      '--disable-renderer-backgrounding',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-features=CalculateNativeWinOcclusion'
+    ];
+    let proc;
+    try {
+      proc = spawn(exe, args, { windowsHide: false, detached: false });
+    } catch (e) {
+      return { ok: false, err: (e && e.message) || '启动浏览器失败' };
+    }
+    const rec = {
+      id: id, mode: 'system', pid: proc.pid, proc: proc, url: u,
+      title: safeTitle, openedAt: Date.now(), profile: profile
+    };
+    popups.set(id, rec);
+    proc.on('exit', () => { popups.delete(id); publishPopupList(); });
+    proc.on('error', () => { popups.delete(id); publishPopupList(); });
+    publishPopupList();
+    log('open Edge app window', id, u, 'pid=' + proc.pid);
+    return { ok: true, id: id, url: u, browser: true };
   }
-  const rec = {
-    id: id, pid: proc.pid, proc: proc, url: u,
-    title: String(title || ''), openedAt: Date.now(), profile: profile
-  };
-  popups.set(id, rec);
-  proc.on('exit', () => { popups.delete(id); publishPopupList(); });
-  proc.on('error', () => { popups.delete(id); publishPopupList(); });
-  publishPopupList();
-  log('open system-browser app window', id, u, 'pid=' + proc.pid);
-  return { ok: true, id: id, url: u, browser: true };
+
+  /* ---- 路径 B：没有 Edge → 内置 BrowserWindow（同样可远程关闭，绝不用默认浏览器） ---- */
+  try {
+    const win = new BrowserWindow({
+      width: 1100,
+      height: 760,
+      minWidth: 480,
+      minHeight: 360,
+      title: safeTitle,
+      icon: ICON,
+      backgroundColor: '#ffffff',
+      show: true,
+      autoHideMenuBar: true,
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: false,
+        backgroundThrottling: false,     // 窗口失焦/被遮挡时仍保持满帧
+        spellcheck: false,
+        devTools: isDev
+      }
+    });
+    try { win.setMenuBarVisibility(false); } catch (e) {}
+    try { win.webContents.setBackgroundThrottling(false); } catch (e) {}
+    const rec = {
+      id: id, mode: 'builtin', win: win, url: u,
+      title: safeTitle, openedAt: Date.now()
+    };
+    popups.set(id, rec);
+    win.on('closed', () => {
+      if (popups.get(id) === rec) popups.delete(id);
+      publishPopupList();
+    });
+    win.loadURL(u);
+    publishPopupList();
+    log('open builtin window (Edge not found)', id, u);
+    return { ok: true, id: id, url: u, builtin: true };
+  } catch (e) {
+    return { ok: false, err: (e && e.message) || '打开窗口失败' };
+  }
 }
 
-function killPopupProcess(rec) {
+/* 关闭一条受控网页记录：system 杀进程；builtin 销毁窗口。两条路都支持手机端远程关。 */
+function closePopupRecord(rec) {
   if (!rec) return false;
+  if (rec.mode === 'builtin') {
+    try {
+      if (rec.win && !rec.win.isDestroyed()) rec.win.destroy();
+    } catch (e) { /* ignore */ }
+    return true;
+  }
   // /T 连同子进程一起结束，避免 Edge 留下后台进程
   try { spawnSync('taskkill', ['/PID', String(rec.pid), '/T', '/F'], { windowsHide: true, timeout: 8000 }); }
   catch (e) { /* ignore */ }
@@ -1450,7 +1494,7 @@ function closePopup(id) {
   const key = String(id || '');
   const rec = popups.get(key);
   if (!rec) { publishPopupList(); return false; }
-  killPopupProcess(rec);
+  closePopupRecord(rec);
   popups.delete(key);
   publishPopupList();
   return true;
@@ -1459,7 +1503,7 @@ function closePopup(id) {
 function closeAllPopups() {
   let n = 0;
   for (const [id, rec] of popups) {
-    killPopupProcess(rec);
+    closePopupRecord(rec);
     n++;
   }
   popups.clear();
@@ -1467,9 +1511,9 @@ function closeAllPopups() {
   return n;
 }
 
-/* 程序退出时把打开的浏览器窗口一并收掉，别留在桌面上 */
+/* 程序退出时把打开的网页窗口一并收掉，别留在桌面上 */
 function closeAllPopupsOnQuit() {
-  try { for (const [, rec] of popups) killPopupProcess(rec); } catch (e) {}
+  try { for (const [, rec] of popups) closePopupRecord(rec); } catch (e) {}
   popups.clear();
 }
 
@@ -1649,7 +1693,7 @@ async function startWeb() {
     dir: __dirname,
     getConfig: () => cfg,
     applyConfig: applyIncoming,
-    openUrl: openUrlExternal,
+    openUrl: (url, title) => openPopup(url, title),
     resetConfig: resetAll,
     getInfo: appInfo,
     scanIcons: () => refreshIcons('web'),
