@@ -74,7 +74,7 @@ setTimeout(function(){
     else if(dev === 'char'){ gameState = 'characterInfo'; }
     else if(dev === 'skill'){ gameState = 'skillMenu'; }
     else if(dev === 'select'){ gameState = 'charSelect'; charSelectState.phase = 'single'; charSelectState.step = 0; }
-    else if(dev === 'pvpselect'){ gameState = 'pvpSelect'; pvpState = 'select1'; pvpSelect = [0, 0]; }
+    else if(dev === 'pvpselect'){ gameState = 'pvpSelect'; pvpState = 'both'; pvpSelect = [0,1]; pvpReady = [false,false]; if(typeof pvpSelScroll !== 'undefined') pvpSelScroll = [0,0]; }
     else if(dev === 'levels'){ gameState = 'levelSelect'; }
     else if(dev === 'gates'){ levelSelectFilter = {from:0,to:2}; gameState = 'levelSelect'; }
     else if(dev === 'abyss'){ levelSelectFilter = 'abyss'; gameState = 'levelSelect'; }

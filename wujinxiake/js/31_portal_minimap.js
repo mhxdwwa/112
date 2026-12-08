@@ -2,7 +2,8 @@
    ★ v88 选角界面滚动状态（每行4角色，24角色需上下滑动）
    ============================================================ */
 let charSelScroll = 0, charSelScrollMax = 0, charSelRegion = null, charSelBarRegion = null, charSelDrag = null;
-let pvpSelScroll = 0, pvpSelScrollMax = 0, pvpSelRegion = null, pvpSelBarRegion = null, pvpSelDrag = null;
+/* ★v107 PK选角改为左右双屏：滚动/点击/拖拽全部按 side(0=玩家1,1=玩家2) 独立 */
+let pvpSelScroll = [0,0], pvpSelScrollMax = [0,0], pvpSelRegion = [null,null], pvpSelBarRegion = [null,null], pvpSelDrag = null;
 
 /* ★v88 通用竖向滚动条绘制（选角界面共用）。返回滚动条点击区域供拖拽。 */
 function drawSelScrollBar(trackX, trackY, trackH, contentH, scroll, scrollMax){
@@ -974,112 +975,158 @@ function drawMenu(){
   ctx.fillStyle = '#666'; ctx.font = '16px "Microsoft YaHei"';
   ctx.fillText('W/S选择 · 回车确认', VW/2, VH-40);
 }
+/* ★★v107 练习模式选角：左右两屏各自独立滚动、独立确认。
+   - 每屏 2 列 × 12 行共 24 职业，列表区 y148~566；
+   - 确认按钮 y622~682，与列表底边留 56px 实体空隙，且先于卡片注册命中区；
+   - 两侧都 ready 才进入对战；任一侧改选会自动取消该侧确认。 */
 function drawPvpSelect(){
   drawSky(); drawFarScenery(); drawGround();
-  ctx.fillStyle = 'rgba(0,0,0,0.86)'; ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle = 'rgba(0,0,0,0.88)'; ctx.fillRect(0,0,VW,VH);
   pvpSelectClickRegions = [];
-  ctx.textAlign = 'center';
-  /* ★v100 顶部标题带：列表区与按钮区彻底分离，杜绝误触 */
-  ctx.fillStyle = 'rgba(8,12,20,0.76)'; ctx.fillRect(0,0,VW,78);
-  ctx.strokeStyle = 'rgba(255,209,102,0.62)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(VW/2-190,72); ctx.lineTo(VW/2+190,72); ctx.stroke();
-  ctx.fillStyle = '#ffd166'; ctx.font = 'bold 30px "Microsoft YaHei"';
-  ctx.fillText(pvpState==='select1'?'玩家1 选择职业':'玩家2 选择职业', VW/2, 40);
-  ctx.fillStyle = '#94a8ba'; ctx.font = '12px "Microsoft YaHei"';
-  ctx.fillText('点击卡片选择 · 拖拽或滚轮浏览 24 位侠客', VW/2, 63);
 
-  /* ★v100 确认按钮【先注册】：hitTestRegion 返回首个命中，按钮永远优先于卡片 */
-  const btnY = 636, btnW = 280, btnH = 56, btnX = VW/2-btnW/2;
-  pvpSelectClickRegions.push({id: pvpState==='select1'?'confirm':'fight', x:btnX, y:btnY, w:btnW, h:btnH});
-
-  /* ★v88 每行4角色 + 上下滑动：24职业分6行，可视区外裁剪，滚动查看 */
-  const COLS = 4, cardW = 236, cardH = 178, gapX = 16, gapY = 10;
-  const totalW = cardW*COLS + gapX*(COLS-1);
-  const startX = VW/2 - totalW/2, viewTop = 88, viewBottom = 616, viewH = viewBottom-viewTop;
+  const sideW = VW/2;
+  const COLS = 2, cardW = Math.min(284, (sideW-56)/2), cardH = 100, gapX = 12, gapY = 8;
+  const totalW = cardW*COLS + gapX;
+  const viewTop = 148, viewBottom = 566, viewH = viewBottom-viewTop;
   const rows = Math.ceil(CHARACTERS.length/COLS);
   const contentH = rows*(cardH+gapY) - gapY;
-  pvpSelScrollMax = Math.max(0, contentH - viewH);
-  pvpSelScroll = clamp(pvpSelScroll, 0, pvpSelScrollMax);
-  pvpSelRegion = { x:startX, y:viewTop, w:totalW, h:viewH };
-  /* 列表区底板 + 细边框 */
-  ctx.fillStyle = 'rgba(6,10,16,0.55)';
-  ctx.beginPath(); ctx.roundRect(startX-10, viewTop-6, totalW+20, viewH+12, 12); ctx.fill();
-  ctx.strokeStyle = 'rgba(125,150,180,0.3)'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.roundRect(startX-10, viewTop-6, totalW+20, viewH+12, 12); ctx.stroke();
+  const btnY = 622, btnW = 260, btnH = 60;
+  const theme = [
+    {main:'#ffd166', soft:'rgba(255,209,102,', name:'玩家 1', keys:'WASD 移动 · 空格确认'},
+    {main:'#7ed6ff', soft:'rgba(126,214,255,', name:'玩家 2', keys:'方向键移动 · 回车确认'}
+  ];
+  const chOf = wid => CHARACTERS.find(c=>c.weaponIdx===wid) || CHARACTERS[wid] || CHARACTERS[0];
 
-  ctx.save();
-  ctx.beginPath(); ctx.rect(startX-2, viewTop, totalW+4, viewH); ctx.clip();
-  for(let i=0;i<CHARACTERS.length;i++){
-    const ch = CHARACTERS[i];
-    const w = WEAPONS[ch.weaponIdx], b = PVP_BALANCE[w.id];
-    const col = i % COLS, row = Math.floor(i / COLS);
-    const sx = startX + col*(cardW+gapX), sy = viewTop + row*(cardH+gapY) - pvpSelScroll;
-    if(sy > viewBottom || sy+cardH < viewTop) continue;   /* 可视区外不绘制、不可点 */
-    const sel = (pvpState==='select1'&&pvpSelect[0]===ch.weaponIdx)||(pvpState==='select2'&&pvpSelect[1]===ch.weaponIdx);
-    if(sel){ ctx.shadowColor = ch.color; ctx.shadowBlur = 16; }
-    ctx.fillStyle = sel?'rgba(48,96,160,0.64)':'rgba(18,22,32,0.74)';
-    ctx.beginPath(); ctx.roundRect(sx,sy,cardW,cardH,10); ctx.fill();
-    ctx.strokeStyle = sel?ch.color:'rgba(95,112,138,0.5)'; ctx.lineWidth = sel?3:1.2;
-    ctx.beginPath(); ctx.roundRect(sx,sy,cardW,cardH,10); ctx.stroke();
-    ctx.shadowBlur = 0;
-    if(sel){
-      ctx.fillStyle = ch.color;
-      ctx.beginPath(); ctx.roundRect(sx+cardW-54, sy+8, 46, 18, 4); ctx.fill();
-      ctx.fillStyle = '#0b1018'; ctx.font = 'bold 11px "Microsoft YaHei"';
-      ctx.fillText('已选择', sx+cardW-31, sy+21);
-    }
+  /* 中缝分隔线 + VS 徽标 */
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(sideW-2,0,4,VH);
+  ctx.fillStyle = theme[0].main; ctx.fillRect(sideW-2,0,2,88);
+  ctx.fillStyle = theme[1].main; ctx.fillRect(sideW,0,2,88);
+  ctx.fillStyle = 'rgba(9,14,24,0.95)';
+  ctx.beginPath(); ctx.arc(sideW,44,26,0,TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.font = 'bold 17px "Microsoft YaHei"';
+  ctx.fillText('VS', sideW, 51);
 
-    /* 立绘（有图集走精灵帧，无图集走完整程序化角色，避免新职业卡片空白） */
-    const at = CHAR_ATLASES[w.id];
-    const feetY = sy + 94;
-    let cardDrawn = false;
-    if(at && charAtlasDrawable(at)){
-      const _t = G ? G.t : performance.now()*0.001;
-      cardDrawn = drawCharCardSprite(ch.weaponIdx, sx+cardW/2, feetY, 92*((at.bodyWorld||110)/110), _t*0.34 + i*0.05);
-    }
-    if(!cardDrawn && typeof drawCharPreview === 'function'){
-      ctx.save();
-      ctx.translate(sx+cardW/2, feetY-2); ctx.scale(0.82, 0.82);
-      drawCharPreview(ch, w);
-      ctx.restore();
-    }
+  for(let side=0; side<2; side++){
+    const x0 = side*sideW, cx = x0+sideW/2, th = theme[side], ready = !!pvpReady[side];
+    /* 顶部信息带 */
+    ctx.fillStyle = 'rgba(8,12,20,0.84)'; ctx.fillRect(x0,0,sideW,88);
     ctx.textAlign = 'center';
-    ctx.fillStyle = ch.color; ctx.font = 'bold 17px "Microsoft YaHei"';
-    ctx.fillText(ch.name, sx+cardW/2, sy+116);
-    ctx.fillStyle = '#b8c6d4'; ctx.font = '10px "Microsoft YaHei"';
-    ctx.fillText(w.name + ' · ' + (b?b.desc:'均衡'), sx+cardW/2, sy+133);
-    /* 血量 / 攻击 */
-    ctx.fillStyle = '#8fa6b8'; ctx.font = '9px "Microsoft YaHei"';
-    ctx.fillText('生命 ' + (b?b.hp:'-') + '　攻击 ' + (b?b.atk:'-') + '　速度 ' + (b?b.spd:'-'), sx+cardW/2, sy+149);
-    /* 六技能点阵 */
-    for(let k=0;k<6;k++){
-      const bx = sx + cardW/2 - 45 + k*15;
-      ctx.fillStyle = k < 2 ? ch.color : hexA(ch.color, 0.35);
-      ctx.beginPath(); ctx.arc(bx, sy+165, 3.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = th.main; ctx.font = 'bold 27px "Microsoft YaHei"';
+    ctx.fillText(th.name+' · 选择你的侠客', cx, 38);
+    ctx.fillStyle = '#94a8ba'; ctx.font = '12px "Microsoft YaHei"';
+    ctx.fillText(th.keys+'　·　滚轮/拖拽浏览 24 位侠客', cx, 62);
+    if(ready){
+      ctx.fillStyle = 'rgba(52,196,124,0.22)';
+      ctx.beginPath(); ctx.roundRect(cx-46,68,92,18,4); ctx.fill();
+      ctx.fillStyle = '#7ce8ac'; ctx.font = 'bold 11px "Microsoft YaHei"';
+      ctx.fillText('已确认', cx, 81);
     }
-    /* ★v100 点击区域裁剪到可视区，绝不越过列表底边（616）覆盖确认按钮 */
-    const cy0 = Math.max(sy, viewTop), cy1 = Math.min(sy+cardH, viewBottom);
-    if(cy1 > cy0) pvpSelectClickRegions.push({id:'weapon', index:ch.weaponIdx, x:sx, y:cy0, w:cardW, h:cy1-cy0});
-  }
-  ctx.restore();
-  /* 滚动条（右侧）+ 拖拽区 */
-  pvpSelBarRegion = drawSelScrollBar(startX+totalW+10, viewTop, viewH, contentH, pvpSelScroll, pvpSelScrollMax);
+    /* 当前选择摘要 */
+    const cur = chOf(pvpSelect[side]), cw = WEAPONS[cur.weaponIdx], cb = PVP_BALANCE[cw.id];
+    ctx.fillStyle = 'rgba(10,16,26,0.7)'; ctx.fillRect(x0+18,96,sideW-36,42);
+    ctx.strokeStyle = th.soft+'0.45)'; ctx.lineWidth = 1;
+    ctx.strokeRect(x0+18,96,sideW-36,42);
+    ctx.fillStyle = cur.color; ctx.font = 'bold 16px "Microsoft YaHei"';
+    ctx.fillText('当前：'+cur.name+' · '+cw.name, cx, 115);
+    ctx.fillStyle = '#9fb4c6'; ctx.font = '11px "Microsoft YaHei"';
+    ctx.fillText('生命 '+cb.hp+'　攻击 '+cb.atk+'　速度 '+cb.spd, cx, 132);
 
-  ctx.textAlign = 'center';
-  /* ★v100 统一用开头(983行)已注册的按钮几何绘制：不再重复声明 const、不再重复注册，
-     视觉按钮与点击区域完全一致，列表底边616与按钮顶边636留20px空隙，杜绝误触。 */
-  const pulse = 0.8+Math.sin(performance.now()*0.004)*0.2;
-  const g = ctx.createLinearGradient(btnX, btnY, btnX, btnY+btnH);
-  g.addColorStop(0, `rgba(104,220,154,${0.58*pulse+0.26})`);
-  g.addColorStop(1, `rgba(34,124,92,${0.58*pulse+0.26})`);
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.roundRect(btnX,btnY,btnW,btnH,12); ctx.fill();
-  ctx.strokeStyle = 'rgba(184,255,216,0.9)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(btnX,btnY,btnW,btnH,12); ctx.stroke();
-  ctx.shadowColor = 'rgba(120,255,190,0.55)'; ctx.shadowBlur = 14;
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 24px "Microsoft YaHei"';
-  ctx.fillText(pvpState==='select1'?'确认选择':'开始战斗！', VW/2, btnY+37);
-  ctx.shadowBlur = 0;
+    /* ★确认按钮【先注册命中区】：与卡片区域相隔 56px，绝不互相覆盖 */
+    const bx = x0 + (sideW-btnW)/2;
+    pvpSelectClickRegions.push({id: side===0?'ready0':'ready1', x:bx, y:btnY, w:btnW, h:btnH});
+
+    /* 独立列表区 */
+    const startX = x0 + (sideW-totalW)/2;
+    pvpSelScrollMax[side] = Math.max(0, contentH-viewH);
+    pvpSelScroll[side] = clamp(pvpSelScroll[side], 0, pvpSelScrollMax[side]);
+    const scroll = pvpSelScroll[side];
+    pvpSelRegion[side] = {x:startX, y:viewTop, w:totalW, h:viewH};
+    ctx.fillStyle = 'rgba(6,10,16,0.62)';
+    ctx.beginPath(); ctx.roundRect(startX-8, viewTop-6, totalW+16, viewH+12, 12); ctx.fill();
+    ctx.strokeStyle = th.soft+'0.38)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.roundRect(startX-8, viewTop-6, totalW+16, viewH+12, 12); ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(startX-2, viewTop, totalW+4, viewH); ctx.clip();
+    for(let i=0;i<CHARACTERS.length;i++){
+      const ch = CHARACTERS[i], w = WEAPONS[ch.weaponIdx], b = PVP_BALANCE[w.id];
+      const col = i%COLS, row = Math.floor(i/COLS);
+      const sx = startX+col*(cardW+gapX), sy = viewTop+row*(cardH+gapY)-scroll;
+      if(sy>viewBottom || sy+cardH<viewTop) continue;
+      const sel = pvpSelect[side]===ch.weaponIdx;
+      if(sel){ ctx.shadowColor = ch.color; ctx.shadowBlur = 14; }
+      ctx.fillStyle = sel ? 'rgba(46,92,150,0.70)' : 'rgba(18,22,32,0.78)';
+      ctx.beginPath(); ctx.roundRect(sx,sy,cardW,cardH,9); ctx.fill();
+      ctx.strokeStyle = sel ? ch.color : 'rgba(95,112,138,0.45)';
+      ctx.lineWidth = sel ? 2.8 : 1.1;
+      ctx.beginPath(); ctx.roundRect(sx,sy,cardW,cardH,9); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      /* 左侧立绘 */
+      const at = CHAR_ATLASES[w.id];
+      let drawn = false;
+      if(at && charAtlasDrawable(at)){
+        const _t = G ? G.t : performance.now()*0.001;
+        drawn = drawCharCardSprite(ch.weaponIdx, sx+56, sy+82, 66, _t*0.30+i*0.05);
+      }
+      if(!drawn && typeof drawCharPreview === 'function'){
+        ctx.save(); ctx.translate(sx+56,sy+80); ctx.scale(0.52,0.52);
+        drawCharPreview(ch,w); ctx.restore();
+      }
+      /* 右侧文字 */
+      ctx.textAlign = 'left';
+      if(sel){
+        ctx.fillStyle = ch.color;
+        ctx.beginPath(); ctx.roundRect(sx+cardW-52, sy+7, 44, 17, 4); ctx.fill();
+        ctx.fillStyle = '#0b1018'; ctx.font = 'bold 10px "Microsoft YaHei"';
+        ctx.textAlign = 'center'; ctx.fillText('已选择', sx+cardW-30, sy+20);
+        ctx.textAlign = 'left';
+      }
+      ctx.fillStyle = ch.color; ctx.font = 'bold 16px "Microsoft YaHei"';
+      ctx.fillText(ch.name, sx+100, sy+30);
+      ctx.fillStyle = '#b8c6d4'; ctx.font = '10px "Microsoft YaHei"';
+      ctx.fillText(w.name+' · '+(b?b.desc:'均衡'), sx+100, sy+49);
+      ctx.fillStyle = '#8fa6b8'; ctx.font = '9px "Microsoft YaHei"';
+      ctx.fillText('生命 '+(b?b.hp:'-')+'　攻击 '+(b?b.atk:'-')+'　速度 '+(b?b.spd:'-'), sx+100, sy+66);
+      for(let k=0;k<6;k++){
+        ctx.fillStyle = k<2 ? ch.color : hexA(ch.color,0.35);
+        ctx.beginPath(); ctx.arc(sx+104+k*14, sy+84, 3.2, 0, TAU); ctx.fill();
+      }
+      /* 卡片命中区严格裁剪在列表可视区内 */
+      const cy0 = Math.max(sy,viewTop), cy1 = Math.min(sy+cardH,viewBottom);
+      if(cy1>cy0) pvpSelectClickRegions.push({id:'weapon', side:side, index:ch.weaponIdx,
+        x:sx, y:cy0, w:cardW, h:cy1-cy0});
+    }
+    ctx.restore();
+    /* 已确认侧列表压暗，但仍可点卡片改选（会自动取消确认） */
+    if(ready){
+      ctx.fillStyle = 'rgba(4,8,14,0.42)'; ctx.fillRect(startX-2,viewTop,totalW+4,viewH);
+    }
+    pvpSelBarRegion[side] = drawSelScrollBar(startX+totalW+10, viewTop, viewH, contentH, scroll, pvpSelScrollMax[side]);
+
+    /* 确认按钮实体绘制（几何与命中区完全一致） */
+    const pulse = 0.82+Math.sin(performance.now()*0.004)*0.18;
+    const g = ctx.createLinearGradient(bx,btnY,bx,btnY+btnH);
+    if(ready){
+      g.addColorStop(0,'rgba(72,214,142,'+(0.62*pulse+0.24)+')');
+      g.addColorStop(1,'rgba(24,112,80,'+(0.62*pulse+0.24)+')');
+    } else {
+      g.addColorStop(0, th.soft+(0.55*pulse+0.25)+')');
+      g.addColorStop(1, th.soft+(0.22*pulse+0.12)+')');
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(bx,btnY,btnW,btnH,12); ctx.fill();
+    ctx.strokeStyle = ready ? 'rgba(184,255,216,0.95)' : th.soft+'0.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(bx,btnY,btnW,btnH,12); ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 23px "Microsoft YaHei"';
+    ctx.fillText(ready ? '✓ 已确认 · 点击取消' : '确认选择', cx, btnY+38);
+    ctx.fillStyle = ready ? '#7ce8ac' : '#8498a8'; ctx.font = '12px "Microsoft YaHei"';
+    const both = pvpReady[0] && pvpReady[1];
+    ctx.fillText(both ? '双方已确认，正在进入对战…' : (ready ? '等待对手确认' : '确认后仍可改选'), cx, 700);
+  }
 }
 
 function drawCharSelect(){

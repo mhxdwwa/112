@@ -672,8 +672,8 @@ function handleInput(){
       if(menuSelection === 1){
         /* 双人PK：直接进入武器选择（1级平衡） */
         gameState = 'pvpSelect';
-        pvpState = 'select1'; pvpSelect = [0,0]; pvpWinner = -1;
-        if(typeof pvpSelScroll !== 'undefined') pvpSelScroll = 0;
+        pvpState = 'both'; pvpSelect = [0,1]; pvpReady = [false,false]; pvpWinner = -1;
+        if(typeof pvpSelScroll !== 'undefined'){ pvpSelScroll = [0,0]; pvpSelDrag = null; }
         pvpFromMenu = true;
       } else {
         /* 单人冒险 / 开始：进入职业选择 */
@@ -728,31 +728,37 @@ function handleInput(){
     for(const k in pressed) delete pressed[k]; return;
   }
   if(gameState === 'pvpSelect'){
-    const NW = WEAPONS.length, COLS = 4;
-    /* ★v88 weaponIdx → 卡片行索引（pvpSelect 存的是 weaponIdx） */
+    /* ★★v107 左右双屏各控各的：玩家1=WASD+空格，玩家2=方向键+回车 */
+    const NW = WEAPONS.length, COLS = 2, ROW_H = 108, VIEW_H = 418;
     const widxToCard = (wid) => { let c = 0; CHARACTERS.forEach((ch,i)=>{ if(ch.weaponIdx===wid){ if(!c) c=i; } }); return c; };
-    const autoPvpScroll = (wid) => {
-      if(typeof pvpSelScrollMax === 'undefined') return;
-      const row = Math.floor(widxToCard(wid)/COLS), ROW_H = 178+10;
-      const itemTop = row*ROW_H, itemBottom = itemTop+178;
-      if(itemTop < pvpSelScroll) pvpSelScroll = itemTop;
-      else if(itemBottom > pvpSelScroll+544) pvpSelScroll = itemBottom-544;
-      pvpSelScroll = clamp(pvpSelScroll, 0, pvpSelScrollMax);
+    const autoScroll = (side, wid) => {
+      if(typeof pvpSelScrollMax === 'undefined' || !pvpSelScrollMax.length) return;
+      const row = Math.floor(widxToCard(wid)/COLS);
+      const itemTop = row*ROW_H, itemBottom = itemTop+100;
+      if(itemTop < pvpSelScroll[side]) pvpSelScroll[side] = itemTop;
+      else if(itemBottom > pvpSelScroll[side]+VIEW_H) pvpSelScroll[side] = itemBottom-VIEW_H;
+      pvpSelScroll[side] = clamp(pvpSelScroll[side], 0, pvpSelScrollMax[side]);
     };
-    if(pvpState === 'select1'){
-      if(pressed['KeyA'] || pressed['ArrowLeft']) pvpSelect[0] = (pvpSelect[0]+NW-1)%NW;
-      if(pressed['KeyD'] || pressed['ArrowRight']) pvpSelect[0] = (pvpSelect[0]+1)%NW;
-      if(pressed['KeyW'] || pressed['ArrowUp']) pvpSelect[0] = (pvpSelect[0]+NW-COLS)%NW;
-      if(pressed['KeyS'] || pressed['ArrowDown']) pvpSelect[0] = (pvpSelect[0]+COLS)%NW;
-      if(pressed['KeyA']||pressed['KeyD']||pressed['KeyW']||pressed['KeyS']||pressed['ArrowLeft']||pressed['ArrowRight']||pressed['ArrowUp']||pressed['ArrowDown']) autoPvpScroll(pvpSelect[0]);
-      if(pressed['Space'] || pressed['KeyJ']) pvpState = 'select2';
-    } else {
-      if(pressed['ArrowLeft']) pvpSelect[1] = (pvpSelect[1]+NW-1)%NW;
-      if(pressed['ArrowRight']) pvpSelect[1] = (pvpSelect[1]+1)%NW;
-      if(pressed['ArrowUp']) pvpSelect[1] = (pvpSelect[1]+NW-COLS)%NW;
-      if(pressed['ArrowDown']) pvpSelect[1] = (pvpSelect[1]+COLS)%NW;
-      if(pressed['ArrowLeft']||pressed['ArrowRight']||pressed['ArrowUp']||pressed['ArrowDown']) autoPvpScroll(pvpSelect[1]);
-      if(pressed['Enter'] || pressed['NumpadEnter'] || pressed['Numpad1']) startPvpFight();
+    const move = (side, d) => {
+      pvpSelect[side] = (pvpSelect[side]+d+NW)%NW;
+      pvpReady[side] = false;                 /* 改选自动取消该侧确认 */
+      autoScroll(side, pvpSelect[side]);
+    };
+    if(pressed['KeyA']) move(0,-1);
+    if(pressed['KeyD']) move(0,1);
+    if(pressed['KeyW']) move(0,-COLS);
+    if(pressed['KeyS']) move(0,COLS);
+    if(pressed['ArrowLeft']) move(1,-1);
+    if(pressed['ArrowRight']) move(1,1);
+    if(pressed['ArrowUp']) move(1,-COLS);
+    if(pressed['ArrowDown']) move(1,COLS);
+    if(pressed['Space'] || pressed['KeyJ']){
+      pvpReady[0] = !pvpReady[0];
+      if(pvpReady[0] && pvpReady[1]) startPvpFight();
+    }
+    if(pressed['Enter'] || pressed['NumpadEnter'] || pressed['Numpad1']){
+      pvpReady[1] = !pvpReady[1];
+      if(pvpReady[0] && pvpReady[1]) startPvpFight();
     }
     for(const k in pressed) delete pressed[k]; return;
   }

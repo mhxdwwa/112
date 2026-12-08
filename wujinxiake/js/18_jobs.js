@@ -207,7 +207,8 @@ const STAT_CAPS = {
 
 /* gameState 已在 01_core.js 提前声明（避免加载期监听器报未定义） */
 let G = null, gameMode = '', menuSelection = 0;
-let pvpState = 'select1', pvpSelect = [0,0], pvpWinner = -1;
+/* ★v107 双屏选角：pvpReady[0/1] 分别记录左右玩家是否确认；两边都 true 才开战 */
+let pvpState = 'both', pvpSelect = [0,1], pvpReady = [false,false], pvpWinner = -1;
 let pvpFromMenu = true; // true=主菜单双人PK(1级平衡)，false=守门人PK(用当前角色属性)
 let savedSingleG = null; // 守门人PK前保存的单人冒险G状态
 
@@ -431,10 +432,18 @@ function newGame(mode){
       levelIdx:0, waveIdx:0, waveState:'fight', waveTimer:0,
       combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0, bannerText:'', bannerTimer:0, isPvp:true };
     gameState = 'pvpSelect';
-    pvpState = 'select1'; pvpSelect = [0,0]; pvpWinner = -1;
+    pvpState = 'both'; pvpSelect = [0,1]; pvpReady = [false,false]; pvpWinner = -1;
+    if(typeof pvpSelScroll !== 'undefined'){ pvpSelScroll = [0,0]; pvpSelDrag = null; }
   }
 }
 function startPvpFight(){
+  /* ★v107 双确认闸门：任意一侧未确认都不开战 */
+  if(!pvpReady || !pvpReady[0] || !pvpReady[1]) return;
+  /* ★v107 从主菜单直接进入选角时 G 可能为 null：这里统一重建对战状态，避免开战即报错 */
+  G = { t:0, player:null, player2:null, enemies:[], projectiles:[], particles:[], effects:[], texts:[],
+    levelIdx:0, waveIdx:0, waveState:'fight', waveTimer:0,
+    combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0,
+    bannerText:'', bannerTimer:0, isPvp:true };
   const w1 = WEAPONS[pvpSelect[0]], w2 = WEAPONS[pvpSelect[1]];
   G.player = makePvpPlayer(1, pvpSelect[0], PVP_BALANCE[w1.id]);
   G.player2 = makePvpPlayer(2, pvpSelect[1], PVP_BALANCE[w2.id]);

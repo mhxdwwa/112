@@ -158,14 +158,16 @@ function handleCanvasClick(cx, cy){
       nameInputBox.focus();
     }
   } else if(gameState==='pvpSelect'){
+    /* ★v107 左右双屏：卡片只改自己那一侧，确认键各自独立，双方确认才开战 */
     const r = hitTestRegion(pos.x, pos.y, pvpSelectClickRegions);
     if(r){
-      if(pvpState==='select1'){
-        if(r.id==='weapon') pvpSelect[0] = r.index;
-        else if(r.id==='confirm') pvpState = 'select2';
-      } else {
-        if(r.id==='weapon') pvpSelect[1] = r.index;
-        else if(r.id==='fight') startPvpFight();
+      if(r.id==='weapon'){
+        pvpSelect[r.side] = r.index;
+        pvpReady[r.side] = false;      /* 改选自动取消该侧确认，防止确认后偷偷换人 */
+      } else if(r.id==='ready0' || r.id==='ready1'){
+        const s = (r.id==='ready0') ? 0 : 1;
+        pvpReady[s] = !pvpReady[s];
+        if(pvpReady[0] && pvpReady[1]) startPvpFight();
       }
     }
   } else if(gameState==='pvpEnd'){
@@ -852,8 +854,12 @@ cvs.addEventListener('wheel', function(e){
     charSelScroll = clamp(charSelScroll + e.deltaY, 0, charSelScrollMax);
     e.preventDefault();
   }
-  if(gameState === 'pvpSelect' && typeof pvpSelScrollMax !== 'undefined' && pvpSelScrollMax > 0){
-    pvpSelScroll = clamp(pvpSelScroll + e.deltaY, 0, pvpSelScrollMax);
+  /* ★v107 双屏选角：滚轮只作用于鼠标所在的那一侧列表 */
+  if(gameState === 'pvpSelect' && pvpSelScrollMax && pvpSelScrollMax.length){
+    const rect = cvs.getBoundingClientRect();
+    const x = (e.clientX-rect.left)*(VW/rect.width);
+    const side = (x>=VW/2) ? 1 : 0;
+    pvpSelScroll[side] = clamp(pvpSelScroll[side] + e.deltaY, 0, pvpSelScrollMax[side]);
     e.preventDefault();
   }
 }, {passive:false});
@@ -875,15 +881,17 @@ cvs.addEventListener('pointerdown', function(e){
       e.preventDefault(); return;
     }
   }
-  if(gameState === 'pvpSelect' && typeof pvpSelScrollMax !== 'undefined' && pvpSelScrollMax > 0){
-    const b = pvpSelBarRegion;
+  /* ★v107 双屏选角：拖拽按 x0 判定属于左侧还是右侧，互不干扰 */
+  if(gameState === 'pvpSelect' && pvpSelScrollMax && pvpSelScrollMax.length){
+    const side = (x0>=VW/2) ? 1 : 0;
+    const b = pvpSelBarRegion[side];
     if(b && x0 >= b.x && x0 <= b.x+b.w && y0 >= b.y && y0 <= b.y+b.h){
-      pvpSelDrag = { y:y0, scroll:pvpSelScroll, trackH:b.h, maxOff:b.maxOff };
+      pvpSelDrag = { side:side, y:y0, scroll:pvpSelScroll[side], trackH:b.h, maxOff:b.maxOff };
       e.preventDefault(); return;
     }
-    const rg = pvpSelRegion;
+    const rg = pvpSelRegion[side];
     if(rg && x0 >= rg.x && x0 <= rg.x+rg.w && y0 >= rg.y && y0 <= rg.y+rg.h){
-      pvpSelDrag = { y:y0, scroll:pvpSelScroll, listDrag:true };
+      pvpSelDrag = { side:side, y:y0, scroll:pvpSelScroll[side], listDrag:true };
       e.preventDefault(); return;
     }
   }
@@ -943,11 +951,12 @@ window.addEventListener('pointermove', function(e){
     e.preventDefault(); return;
   }
   if(gameState === 'pvpSelect' && pvpSelDrag){
+    const s = pvpSelDrag.side;
     if(pvpSelDrag.listDrag){
-      pvpSelScroll = clamp(pvpSelDrag.scroll - (y - pvpSelDrag.y), 0, pvpSelScrollMax);
+      pvpSelScroll[s] = clamp(pvpSelDrag.scroll - (y - pvpSelDrag.y), 0, pvpSelScrollMax[s]);
     } else {
-      const k = pvpSelDrag.maxOff > 0 ? pvpSelScrollMax / pvpSelDrag.maxOff : 0;
-      pvpSelScroll = clamp(pvpSelDrag.scroll + (y - pvpSelDrag.y) * k, 0, pvpSelScrollMax);
+      const k = pvpSelDrag.maxOff > 0 ? pvpSelScrollMax[s] / pvpSelDrag.maxOff : 0;
+      pvpSelScroll[s] = clamp(pvpSelDrag.scroll + (y - pvpSelDrag.y) * k, 0, pvpSelScrollMax[s]);
     }
     e.preventDefault(); return;
   }
