@@ -3,6 +3,7 @@ dist/
 dist_icon/
 dist_v2/
 dist_v3/
+dist_v4/
 .DS_Store
 *.log
 console.tmp.html

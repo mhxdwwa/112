@@ -27,6 +27,8 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+// Windows 原生遮挡检测：窗口被别的窗口压住时也会暂停渲染，一并关掉
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const RES_DIR = isDev ? path.join(__dirname, '..', 'resources') : path.join(process.resourcesPath, 'tools');
 const EMBED_PS = path.join(RES_DIR, 'embed.ps1');
 const KEEP_PS = path.join(RES_DIR, 'keeper.ps1');
@@ -1395,6 +1397,8 @@ function openPopup(url, title) {
   win.__dbUrl = u;
   win.__dbTitle = String(title || '');
   win.__dbOpenedAt = Date.now();
+  // 双保险：webPreferences 之外再用 API 显式设一次，确保窗口开着期间始终满帧
+  try { win.webContents.setBackgroundThrottling(false); } catch (e) { /* ignore */ }
   win.loadURL(u);
   win.webContents.on('page-title-updated', (e, t) => {
     if (!win.__dbTitle && t) win.__dbTitle = t;

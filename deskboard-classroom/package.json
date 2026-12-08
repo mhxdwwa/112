@@ -1,7 +1,7 @@
 {
   "name": "deskboard",
   "productName": "DeskBoard",
-  "version": "1.4.27",
+  "version": "1.4.28",
   "description": "DeskBoard - desktop class timetable & duty widget",
   "main": "src/main.js",
   "author": "DeskBoard",
