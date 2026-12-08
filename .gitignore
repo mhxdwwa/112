@@ -1,1 +1,10 @@
-bm9kZV9tb2R1bGVzLw0KZGlzdC8NCmRpc3RfaWNvbi8NCmRpc3RfdjIvDQpkaXN0X3YzLw0KZGlzdF92NC8NCmRpc3RfdjUvDQouRFNfU3RvcmUNCioubG9nDQpjb25zb2xlLnRtcC5odG1sDQo=
+node_modules/
+dist/
+dist_icon/
+dist_v2/
+dist_v3/
+dist_v4/
+dist_v5/
+.DS_Store
+*.log
+console.tmp.html

@@ -1,1 +1,40 @@
-ew0KICAibmFtZSI6ICJkZXNrYm9hcmQiLA0KICAicHJvZHVjdE5hbWUiOiAiRGVza0JvYXJkIiwNCiAgInZlcnNpb24iOiAiMS40LjI5IiwNCiAgImRlc2NyaXB0aW9uIjogIkRlc2tCb2FyZCAtIGRlc2t0b3AgY2xhc3MgdGltZXRhYmxlICYgZHV0eSB3aWRnZXQiLA0KICAibWFpbiI6ICJzcmMvbWFpbi5qcyIsDQogICJhdXRob3IiOiAiRGVza0JvYXJkIiwNCiAgImxpY2Vuc2UiOiAiTUlUIiwNCiAgImRldkRlcGVuZGVuY2llcyI6IHsNCiAgICAiZWxlY3Ryb24iOiAiXjI4LjMuMyIsDQogICAgImVsZWN0cm9uLWJ1aWxkZXIiOiAiXjI0LjEzLjMiDQogIH0sDQogICJidWlsZCI6IHsNCiAgICAiYXBwSWQiOiAiY29tLmRlc2tib2FyZC5jbGFzc3Jvb20iLA0KICAgICJwcm9kdWN0TmFtZSI6ICJEZXNrQm9hcmQiLA0KICAgICJlbGVjdHJvbkRpc3QiOiAibm9kZV9tb2R1bGVzL2VsZWN0cm9uL2Rpc3QiLA0KICAgICJmaWxlcyI6IFsNCiAgICAgICJwYWNrYWdlLmpzb24iLA0KICAgICAgInNyYy8qKi8qIg0KICAgIF0sDQogICAgImV4dHJhUmVzb3VyY2VzIjogWw0KICAgICAgew0KICAgICAgICAiZnJvbSI6ICJyZXNvdXJjZXMiLA0KICAgICAgICAidG8iOiAidG9vbHMiDQogICAgICB9DQogICAgXSwNCiAgICAid2luIjogew0KICAgICAgImljb24iOiAicmVzb3VyY2VzL2ljb24uaWNvIiwNCiAgICAgICJ0YXJnZXQiOiBbDQogICAgICAgICJuc2lzIg0KICAgICAgXQ0KICAgIH0sDQogICAgIm5zaXMiOiB7DQogICAgICAib25lQ2xpY2siOiBmYWxzZSwNCiAgICAgICJhbGxvd1RvQ2hhbmdlSW5zdGFsbGF0aW9uRGlyZWN0b3J5IjogdHJ1ZSwNCiAgICAgICJjcmVhdGVEZXNrdG9wU2hvcnRjdXQiOiB0cnVlLA0KICAgICAgImNyZWF0ZVN0YXJ0TWVudVNob3J0Y3V0IjogdHJ1ZQ0KICAgIH0NCiAgfQ0KfQ==
+{
+  "name": "deskboard",
+  "productName": "DeskBoard",
+  "version": "1.4.29",
+  "description": "DeskBoard - desktop class timetable & duty widget",
+  "main": "src/main.js",
+  "author": "DeskBoard",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.deskboard.classroom",
+    "productName": "DeskBoard",
+    "electronDist": "node_modules/electron/dist",
+    "files": [
+      "package.json",
+      "src/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources",
+        "to": "tools"
+      }
+    ],
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
