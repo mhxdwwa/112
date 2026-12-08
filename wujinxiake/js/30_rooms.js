@@ -2618,44 +2618,66 @@ function drawEffects(dt){
       ctx.restore();
     }
     else if(ef.type === 'swordQiBarrage'){
-      /* ★v102 剑士十连剑气：全屏随机交叉白/青剑气光线。
-         相位：0~0.18 从中心向外迸射 → 0.18~0.62 全屏交错 → 0.62~1 淡出 */
+      /* ★v103 参考抖音「剑气特效素材」重做：青白月牙弧刃从中心迸射扩散，
+         白心过曝 + 青色柔雾拖尾，10 条交错，其中 1 条曲线穿过敌人。 */
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const camX2 = (G && G.camera) ? G.camera.x : 0;
-      const appear = Math.min(1, k/0.18);
-      const fade = k < 0.62 ? 1 : Math.max(0, 1-(k-0.62)/0.38);
-      const alpha = appear*fade;
       const lines = ef.lines || [];
-      const cx = ef.tx||VW/2, cy = ef.ty||VH/2;
-      /* 每条线：随机相位错峰出现，青色宽辉光 + 白色细核心，必中光线(core)更粗更亮 */
+      const bx = ef.burstX != null ? ef.burstX : (ef.tx || 0);
+      const by = ef.burstY != null ? ef.burstY : (ef.ty || 0);
+      const fade = k < 0.60 ? 1 : Math.max(0, 1-(k-0.60)/0.40);
       for(let i=0;i<lines.length;i++){
         const L = lines[i];
-        const delay = (i%6)*0.035;
-        const la = clamp((appear-delay)/(1-delay), 0, 1)*fade;
-        if(la <= 0) continue;
-        const x1 = L.x1, y1 = L.y1, x2 = L.x2, y2 = L.y2;
-        const core = !!L.core;
-        ctx.globalAlpha = la*(core?0.95:0.66);
-        ctx.strokeStyle = core ? '#a8f4ff' : '#3fd8ff';
-        ctx.lineWidth = core ? (7+3*Math.sin(k*Math.PI)) : (2.2+1.6*Math.sin(k*Math.PI));
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-        ctx.globalAlpha = la*(core?1:0.85);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = core ? 3 : 1.2;
-        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+        const local = clamp((k-(L.delay||0))/0.42, 0, 1);
+        if(local<=0) continue;
+        const g = 1-Math.pow(1-local, 3);
+        const fa = (local>0.72 ? 1-(local-0.72)/0.28 : 1) * fade;
+        if(fa<=0) continue;
+        /* 从爆发中心向外生长 */
+        const x0=bx+(L.x0-bx)*g, y0=by+(L.y0-by)*g;
+        const x1=bx+(L.x1-bx)*g, y1=by+(L.y1-by)*g;
+        const cx=bx+(L.cx-bx)*g, cy=by+(L.cy-by)*g;
+        const dx=x1-x0, dy=y1-y0, len=Math.hypot(dx,dy)||1;
+        const nx=-dy/len, ny=dx/len;
+        const th=L.w*(0.5+0.5*g);
+        const ba=fa*(L.core?1:0.8);
+        /* 外层柔雾青刃：月牙带（起点=终点汇合，中间由控制点撑出厚度） */
+        ctx.beginPath();
+        ctx.moveTo(x0,y0); ctx.quadraticCurveTo(cx,cy,x1,y1);
+        ctx.quadraticCurveTo(cx+nx*th*2, cy+ny*th*2, x0,y0);
+        ctx.closePath();
+        ctx.globalAlpha=ba*0.34;
+        ctx.fillStyle = L.white ? 'rgba(205,238,255,0.95)' : 'rgba(39,222,235,0.95)';
+        ctx.shadowBlur=42; ctx.shadowColor = L.white ? '#dff6ff' : '#25e9ff';
+        ctx.fill();
+        /* 内层白心：更窄的月牙，两端渐隐，模拟视频里的过曝核心 */
+        const grad=ctx.createLinearGradient(x0,y0,x1,y1);
+        grad.addColorStop(0,'rgba(255,255,255,0)');
+        grad.addColorStop(0.28,'rgba(210,250,255,0.85)');
+        grad.addColorStop(0.5,'#ffffff');
+        grad.addColorStop(0.72,'rgba(210,250,255,0.85)');
+        grad.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.beginPath();
+        ctx.moveTo(x0,y0); ctx.quadraticCurveTo(cx,cy,x1,y1);
+        ctx.quadraticCurveTo(cx+nx*th*0.45, cy+ny*th*0.45, x0,y0);
+        ctx.closePath();
+        ctx.globalAlpha=ba*0.9;
+        ctx.shadowBlur=16; ctx.shadowColor='#ffffff';
+        ctx.fillStyle=grad; ctx.fill();
       }
-      /* 中心迸射点：白心 + 青环，随相位扩张 */
-      if(k < 0.5){
-        const rr = 20 + k*150;
-        ctx.globalAlpha = (1-k*2)*0.9;
-        const g = ctx.createRadialGradient(cx,cy,0,cx,cy,rr);
-        g.addColorStop(0,'#ffffff'); g.addColorStop(0.35,'#9fe6ff'); g.addColorStop(1,'rgba(63,216,255,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(cx,cy,rr,0,TAU); ctx.fill();
+      /* 中心过曝白点 + 青色冲击环 */
+      ctx.shadowBlur=0;
+      if(k<0.55){
+        const rr=12+k*105;
+        ctx.globalAlpha=(1-k/0.55)*0.72;
+        const g2=ctx.createRadialGradient(bx,by,0,bx,by,rr);
+        g2.addColorStop(0,'#ffffff'); g2.addColorStop(0.22,'#bff4ff');
+        g2.addColorStop(0.6,'rgba(45,220,255,0.45)'); g2.addColorStop(1,'rgba(20,140,190,0)');
+        ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(bx,by,rr,0,TAU); ctx.fill();
+        ctx.strokeStyle='rgba(180,245,255,0.8)'; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.arc(bx,by,rr*0.7,0,TAU); ctx.stroke();
       }
-      ctx.globalAlpha = 1;
-      ctx.restore();
+      ctx.globalAlpha=1; ctx.restore();
     }
     else if(ef.type === 'fxSprite'){
       /* ★★ v69 通用AI美术素材特效：其它职业技能的帧图片，统一走这里 */

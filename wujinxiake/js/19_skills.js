@@ -5709,24 +5709,34 @@ function triggerSwordQiBarrage(p, basicDmg){
   const camX = (G && G.camera) ? G.camera.x : 0;
   const tx = target.x, ty = (target.y||oy) - 110;
 
-  /* 生成随机交叉光线：约 10 条贯穿全屏的直线，其中一条精确穿过目标 */
+  /* ★v103 参考抖音「剑气特效素材」重做：黑底青白月牙弧刃从中心迸射扩散，
+     10 条交错剑气，其中 1 条曲线精确穿过目标身体（贝塞尔 t=0.5 落在目标上）。 */
   const lines = [];
   const N = 10;
+  const bx = ox + (tx - ox) * 0.35;
+  const by = oy + (ty - oy) * 0.35;
   for(let i=0;i<N;i++){
-    const x1 = camX + rand(-120, VW+120), y1 = rand(-80, VH+40);
-    let x2, y2;
-    if(i === 0){
-      /* 必中光线：以目标点为中心向两侧延长，穿过目标身体 */
-      const ang = rand(0, Math.PI);
-      const L = rand(760, 1050);
-      lines.push({ x1: tx - Math.cos(ang)*L/2, y1: ty - Math.sin(ang)*L/2,
-                   x2: tx + Math.cos(ang)*L/2, y2: ty + Math.sin(ang)*L/2, core:true });
-      continue;
-    }
-    x2 = camX + rand(-120, VW+120); y2 = rand(-80, VH+40);
-    lines.push({ x1, y1, x2, y2 });
+    const core = i === 0;
+    const ang = core ? rand(0, Math.PI*2) : (i/N)*Math.PI*2 + rand(-0.35, 0.35);
+    const dirx = Math.cos(ang), diry = Math.sin(ang);
+    const px = -diry, py = dirx;                 /* 弧的垂直方向 */
+    const L = core ? rand(880, 1120) : rand(520, 900);
+    const off = core ? rand(70, 125) : rand(-180, 180);
+    const baseX = core ? tx : bx, baseY = core ? ty : by;
+    const x0 = baseX - dirx*L*0.5 + px*off;
+    const y0 = baseY - diry*L*0.5 + py*off;
+    const x1 = baseX + dirx*L*0.5 + px*off;
+    const y1 = baseY + diry*L*0.5 + py*off;
+    /* 控制点反偏 off：二次贝塞尔 t=0.5 恰为 (P0+2C+P1)/4 = base（必中） */
+    const cx = baseX - px*off, cy = baseY - py*off;
+    lines.push({ x0, y0, x1, y1, cx, cy,
+                 w: core ? 56 : rand(30, 54),
+                 white: (i % 3 === 1),
+                 delay: (i % 5) * 0.035,
+                 core });
   }
-  addEffect('swordQiBarrage', tx, ty, SWORD_QI_DUR, { lines, tx, ty, camX, mul:SWORD_QI_MUL });
+  addEffect('swordQiBarrage', bx, by, SWORD_QI_DUR,
+    { lines, tx, ty, camX, mul:SWORD_QI_MUL, burstX:bx, burstY:by });
 
   /* 伤害结算：化剑中段（0.3秒）落地，只结算一次，固定必中，普攻通道不吃技能预算池 */
   skAt(300, ()=>{
