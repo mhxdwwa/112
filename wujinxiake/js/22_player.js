@@ -760,6 +760,7 @@ function handleInput(){
       pvpReady[1] = !pvpReady[1];
       if(pvpReady[0] && pvpReady[1]) startPvpFight();
     }
+    if(pressed['Escape']) gameState = 'menu';
     for(const k in pressed) delete pressed[k]; return;
   }
   if(gameState === 'pvpEnd'){

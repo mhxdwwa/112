@@ -983,6 +983,9 @@ function drawPvpSelect(){
   drawSky(); drawFarScenery(); drawGround();
   ctx.fillStyle = 'rgba(0,0,0,0.88)'; ctx.fillRect(0,0,VW,VH);
   pvpSelectClickRegions = [];
+  /* 返回按钮先注册，位于左上角标题带内，不与任何卡片/确认键重叠 */
+  const backBtn = {id:'back', x:16, y:18, w:96, h:30};
+  pvpSelectClickRegions.push(backBtn);
 
   const sideW = VW/2;
   const COLS = 2, cardW = Math.min(284, (sideW-56)/2), cardH = 100, gapX = 12, gapY = 8;
@@ -1127,6 +1130,13 @@ function drawPvpSelect(){
     const both = pvpReady[0] && pvpReady[1];
     ctx.fillText(both ? '双方已确认，正在进入对战…' : (ready ? '等待对手确认' : '确认后仍可改选'), cx, 700);
   }
+  /* 返回按钮实体（几何与命中区一致） */
+  ctx.fillStyle = 'rgba(20,28,40,0.92)';
+  ctx.beginPath(); ctx.roundRect(backBtn.x,backBtn.y,backBtn.w,backBtn.h,7); ctx.fill();
+  ctx.strokeStyle = 'rgba(160,185,210,0.55)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(backBtn.x,backBtn.y,backBtn.w,backBtn.h,7); ctx.stroke();
+  ctx.fillStyle = '#cfe0ee'; ctx.font = '13px "Microsoft YaHei"'; ctx.textAlign = 'center';
+  ctx.fillText('← 返回菜单', backBtn.x+backBtn.w/2, backBtn.y+20);
 }
 
 function drawCharSelect(){
@@ -1219,8 +1229,14 @@ function drawCharSelect(){
     ctx.fillStyle = '#8398aa'; ctx.font = '9px "Microsoft YaHei"';
     ctx.fillText(char.desc, cx+cardW/2, cy+144);
     
-    /* 四维条 2×2 */
-    const stats = [
+    /* 四维条 2×2：★v108 练习模式显示 PVP_BALANCE 实战数值，避免卡片还是旧血量 */
+    const pv = (isPvp && PVP_BALANCE[weapon.id]) ? PVP_BALANCE[weapon.id] : null;
+    const stats = pv ? [
+      ['生命', pv.hp/10000, '#2ee6a8'],
+      ['内力', pv.mp/300, '#c96bff'],
+      ['攻击', pv.atk/50, '#ff6a4a'],
+      ['速度', pv.spd/400, '#ffd96a']
+    ] : [
       ['生命', char.hp/175, '#2ee6a8'],
       ['内力', char.mp/110, '#c96bff'],
       ['攻击', char.atk/16, '#ff6a4a'],

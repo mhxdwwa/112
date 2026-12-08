@@ -102,12 +102,10 @@ function handleCanvasClick(cx, cy){
           gameState = 'charSelect';
         }
       } else if(r.id==='pvp'){
-        /* 双人PK：进入职业选择，选完后打AI */
-        charSelectState.phase = 'pvp';
-        charSelectState.step = 0;
-        charSelectState.selections = [0, 0];
-        if(typeof charSelScroll !== 'undefined') charSelScroll = 0;
-        gameState = 'charSelect';
+        /* ★v108 练习模式统一走左右双屏选角：鼠标与键盘入口保持一致 */
+        gameState = 'pvpSelect';
+        pvpState = 'both'; pvpSelect = [0,1]; pvpReady = [false,false]; pvpWinner = -1;
+        if(typeof pvpSelScroll !== 'undefined'){ pvpSelScroll = [0,0]; pvpSelDrag = null; }
         pvpFromMenu = true;
       }
     }
@@ -168,6 +166,8 @@ function handleCanvasClick(cx, cy){
         const s = (r.id==='ready0') ? 0 : 1;
         pvpReady[s] = !pvpReady[s];
         if(pvpReady[0] && pvpReady[1]) startPvpFight();
+      } else if(r.id==='back'){
+        gameState = 'menu';
       }
     }
   } else if(gameState==='pvpEnd'){
