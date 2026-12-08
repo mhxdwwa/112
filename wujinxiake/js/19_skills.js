@@ -4907,9 +4907,9 @@ function hasAnyBomb(src){
   const now = G.t || 0;
   return bombHostiles(src).some(t => (t.bombs||[]).some(b => b.until > now));
 }
-/* ★v98 弹种上限：普攻无 CD，限制普通雷管最多 8 颗、技能弹每种 4 颗，
-   防止无限普攻把技能弹从队列里挤掉；总上限 30。 */
-const BOMB_CAP = { normal:8, fire:4, scatter:4, pierce:4, cluster:4, nuke:4 };
+/* ★v100 普攻雷管可无限叠加（受20秒寿命自然淘汰）；技能弹每种最多4颗。
+   总上限 60，溢出时优先淘汰最早安装的普通雷管，绝不挤掉技能弹。 */
+const BOMB_CAP = { normal:Infinity, fire:4, scatter:4, pierce:4, cluster:4, nuke:4 };
 function installBombOn(t, type, owner, n){
   if(!t || t.dead || t.alive === false) return 0;
   const cfg = BOMB_TYPES[type] || BOMB_TYPES.normal;
@@ -4923,7 +4923,10 @@ function installBombOn(t, type, owner, n){
       const oldIdx = t.bombs.indexOf(same[0]);
       if(oldIdx >= 0) t.bombs.splice(oldIdx, 1);
     }
-    if(t.bombs.length >= 30) t.bombs.shift();
+    if(t.bombs.length >= 60){
+      const oldNormal = t.bombs.findIndex(b => b.type === 'normal');
+      t.bombs.splice(oldNormal >= 0 ? oldNormal : 0, 1);
+    }
     t.bombs.push({
       type, until: now + BOMB_LIFE, at: now,
       dmg: (G.isPvp && t.isPlayer) ? Math.max(1, Math.round((t.maxHp||5000)*cfg.pct/100))
