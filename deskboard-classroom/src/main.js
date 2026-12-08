@@ -19,6 +19,14 @@ if (process.env.DESKBOARD_SOFTWARE_RENDER === '1') app.disableHardwareAccelerati
 const isDev = !app.isPackaged;
 // 喊话的语音播报是程序主动触发的，没有"用户点击"，需要放开自动播放限制
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+
+/* ★反节流：传输网页（如"无尽侠客"这类 Canvas 游戏）在窗口失去焦点/被遮挡后，
+   Chromium 默认会把后台页面的 requestAnimationFrame 降到约 1fps，游戏看着就"卡住"了。
+   下面三个开关让后台窗口照常满帧运行；普通浏览器对标签页的节流没这么狠，所以浏览器里不卡。
+   只在教室端常驻程序里开，影响范围仅限本机这几个受控窗口。 */
+app.commandLine.appendSwitch('disable-background-timer-throttling');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
 const RES_DIR = isDev ? path.join(__dirname, '..', 'resources') : path.join(process.resourcesPath, 'tools');
 const EMBED_PS = path.join(RES_DIR, 'embed.ps1');
 const KEEP_PS = path.join(RES_DIR, 'keeper.ps1');
@@ -1373,7 +1381,13 @@ function openPopup(url, title) {
       height: 760,
       title: title || '网页',
       icon: ICON,
-      webPreferences: { nodeIntegration: false, contextIsolation: true, sandbox: true }
+      // ★关键一行：窗口失去焦点时不做后台节流，Canvas 游戏照常满帧
+      webPreferences: {
+        nodeIntegration: false,
+        contextIsolation: true,
+        sandbox: true,
+        backgroundThrottling: false
+      }
     });
   } catch (e) {
     return { ok: false, err: (e && e.message) || '打开失败' };

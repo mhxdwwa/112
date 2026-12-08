@@ -1,7 +1,7 @@
 {
   "name": "deskboard",
   "productName": "DeskBoard",
-  "version": "1.4.26",
+  "version": "1.4.27",
   "description": "DeskBoard - desktop class timetable & duty widget",
   "main": "src/main.js",
   "author": "DeskBoard",
@@ -19,11 +19,16 @@
       "src/**/*"
     ],
     "extraResources": [
-      { "from": "resources", "to": "tools" }
+      {
+        "from": "resources",
+        "to": "tools"
+      }
     ],
     "win": {
       "icon": "resources/icon.ico",
-      "target": ["nsis"]
+      "target": [
+        "nsis"
+      ]
     },
     "nsis": {
       "oneClick": false,
