@@ -838,6 +838,10 @@ function update(dt){
     if(e.h > 0){ e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<0){ e.h=0; e.vy=0; } continue; }
     /* ★ 受击硬直只锁动作，不锁冷却——否则玩家连击可以无限控，怪永远不还手 */
     if(e.hurtT > 0){ e.hurtT -= dt; e.atkCd -= dt*0.6; e.skillCd -= dt*0.6; continue; }
+    /* ★★v106 连击硬直：被拳/斧/箭命中后不能还手，冷却缓慢推进 */
+    if(e.cbState && e.cbState.kind === 'hurt' && (G.t||0) < e.cbState.until){
+      e.action = null; e.atkCd -= dt*0.6; e.skillCd -= dt*0.6; continue;
+    }
     if(e.blocking > 0){ e.blocking -= dt; }
     /* ★★ v82：weaken/shock 状态不设 rootT，按 until 到期清理 */
     if(e.statusMark && (e.rootT||0) <= 0 && (G.t||0) >= e.statusMark.until) e.statusMark = null;

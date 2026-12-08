@@ -1655,6 +1655,10 @@ function tryUseSkill(p, idx){
   }
   /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间无法释放技能 */
   if((p.rootT || 0) > 0){ spawnText(p.x, p.y - 90, 120, '禁锢中', p.rootColor || '#8fd6ff', 16); return; }
+  /* ★★v106 连击「硬直」：受击后1秒左右不能出手，负面状态真正生效 */
+  if(p.cbState && p.cbState.kind === 'hurt' && (G.t||0) < p.cbState.until){
+    spawnText(p.x, p.y - 90, 120, (p.cbState.name||'硬直')+'·无法出手', p.cbState.color||'#ffcc33', 16); return;
+  }
   /* ★★v104 符师「镇魂符」：禁技2秒，期间不能放技能（普攻仍可） */
   if(p.cbState && p.cbState.kind === 'silence' && (G.t||0) < p.cbState.until){
     spawnText(p.x, p.y - 90, 120, '镇魂·禁技', p.cbState.color || '#ffe066', 16); return;
@@ -1819,6 +1823,14 @@ function tryPlayerAttack(p){
   if(p.dead) return;
   /* ★★ v64 连携状态：被禁锢期间无法普攻 */
   if((p.rootT || 0) > 0) return;
+  /* ★★v106 连击硬直：与技能入口一致，期间普攻被拦截 */
+  if(p.cbState && p.cbState.kind === 'hurt' && (G.t||0) < p.cbState.until){
+    if((G.t||0) >= (p.cbHurtTipAt||0)){
+      p.cbHurtTipAt = (G.t||0) + 0.6;
+      spawnText(p.x, p.y - 90, 120, (p.cbState.name||'硬直')+'·无法出手', p.cbState.color||'#ffcc33', 16);
+    }
+    return;
+  }
   if(p.action){ p.attackBuffer = 0.25; return; }
   /* ★★ v104 职业普攻最小间隔：不是谁按得快谁就厉害。
      狂点只会把这一击排队到 atkReadyAt，不会加快角色动作；
