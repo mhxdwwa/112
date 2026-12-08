@@ -841,6 +841,15 @@ function update(dt){
     if(e.blocking > 0){ e.blocking -= dt; }
     /* ★★ v82：weaken/shock 状态不设 rootT，按 until 到期清理 */
     if(e.statusMark && (e.rootT||0) <= 0 && (G.t||0) >= e.statusMark.until) e.statusMark = null;
+    /* ★★v104 敌人身上的普攻连击状态：dot持续伤害 + slow缓速 + 到期清理 */
+    if(e.cbState){
+      const cs = e.cbState, nowT = G.t || 0;
+      if(cs.kind === 'dot' && nowT >= (cs.nextTick||0)){
+        cs.nextTick = nowT + 0.5;
+        e.hp -= Math.max(1, Math.round((e.maxHp||e.hp||0) * cs.val));
+      }
+      if(nowT >= cs.until){ e.cbState = null; e.cbSlow = 1; }
+    }
     /* ★ 定身 / 缠绕：不能移动与出手，但冷却仍缓慢推进 */
     if(e.rootT > 0){
       e.rootT -= dt;
@@ -864,8 +873,8 @@ function update(dt){
     if(e.affix === 'regen' && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.012 * dt);
 
     const maxDist = VW*0.4;
-    let moveSpeed = e.def.spd;
-    if(adx > maxDist){ const mul = 1+Math.min((adx-maxDist)/maxDist, 0.8); moveSpeed = e.def.spd*mul; }
+    let moveSpeed = e.def.spd * (e.cbSlow || 1);   /* ★v104 水龙绞杀缓速 */
+    if(adx > maxDist){ const mul = 1+Math.min((adx-maxDist)/maxDist, 0.8); moveSpeed = e.def.spd*mul*(e.cbSlow||1); }
     
     /* ★ Boss AI增强：更聪明的行为模式 */
     const isBoss = e.def.boss;

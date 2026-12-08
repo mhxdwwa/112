@@ -5767,6 +5767,105 @@ function triggerSwordQiBarrage(p, basicDmg){
   skShake(10, 0.08, '#9fe6ff');
 }
 
+/* ===================== ★★v104 22职业「普攻连击·特色终结」 =====================
+   设计原则：连击只统计角色真实打出的那一击（tryPlayerAttack 已按 BASIC_ATK_GAP 限速，
+   狂点只会排队不会加快），所以「谁按得快谁厉害」不成立——快职业按职业节奏也快，
+   但倍率低；慢职业攒得久，倍率高。剑士十连剑气 / 炸弹专家引爆保持专属不在此表。
+   st = 特色状态：root定身 / hurt硬直 / weaken降攻 / vuln易伤 / dot持续伤害 /
+        slow缓速 / blind致盲 / silence禁技 / chaos混乱 / lane吹换轨 / self自身增益 */
+const BASIC_COMBO_CFG = {
+  /* —— 近战：高倍率 + 强状态 —— */
+  blade:      {need:10, mul:3.5, name:'血怒连斩', st:'dot',    stDur:3,   stVal:0.013, color:'#ff3355', shape:'blade'},
+  spear:      {need:11, mul:4.0, name:'百枪钉地', st:'root',   stDur:1.5, color:'#ffd96a', shape:'spear'},
+  fist:       {need:12, mul:3.2, name:'八极震脉', st:'hurt',   stDur:1.5, color:'#ffcc33', shape:'fist'},
+  axe:        {need:9,  mul:5.0, name:'裂地重劈', st:'hurt',   stDur:1.0, color:'#ffb04a', shape:'axe'},
+  shadow:     {need:10, mul:4.0, name:'影袭背刺', st:'blind',  stDur:2,   color:'#ff5fa2', shape:'shadow'},
+  beast:      {need:10, mul:3.0, name:'兽魂合击', st:'hurt',   stDur:0.8, color:'#ffb04a', shape:'paw'},
+  monkey:     {need:11, mul:3.0, name:'金钟反震', st:'self',   stDur:3,   stVal:0.30, color:'#ffcf5a', shape:'bell'},
+  poet:       {need:12, mul:3.5, name:'醉剑十步', st:'self',   stDur:3,   stVal:0.20, color:'#7fffd4', shape:'fan'},
+  earth:      {need:11, mul:3.0, name:'地脉囚笼', st:'root',   stDur:2.0, color:'#c9a227', shape:'rock'},
+  jiangshi:   {need:10, mul:3.5, name:'尸毒噬血', st:'weaken', stDur:3,   stVal:0.75, heal:0.10, color:'#c8324a', shape:'blood'},
+  demon:      {need:9,  mul:4.0, name:'妖相撕裂', st:'dot',    stDur:3,   stVal:0.015, stack:true, color:'#c04aff', shape:'demon'},
+  /* —— 远程：低倍率 + 软控制 —— */
+  herb:       {need:14, mul:2.0, name:'百草缠藤', st:'dot',    stDur:4,   stVal:0.010, slow:0.70, color:'#7ed957', shape:'vine'},
+  talisman:   {need:13, mul:2.2, name:'镇魂符',   st:'silence',stDur:2,   color:'#ffe066', shape:'talisman'},
+  cauldron:   {need:14, mul:2.3, name:'丹火焚身', st:'dot',    stDur:4,   stVal:0.012, color:'#ff7a4a', shape:'cauldron'},
+  zither:     {need:14, mul:1.8, name:'乱心音',   st:'chaos',  stDur:2,   color:'#b388ff', shape:'strings'},
+  frost:      {need:13, mul:2.0, name:'冰封三尺', st:'root',   stDur:2,   color:'#8fd6ff', shape:'ice'},
+  strategist: {need:15, mul:2.0, name:'八阵封脉', st:'vuln',   stDur:3,   stVal:0.20, color:'#c9a6ff', shape:'array'},
+  painter:    {need:13, mul:1.8, name:'画龙点睛', st:'blind',  stDur:2,   color:'#7fe0b0', shape:'ink'},
+  serpent:    {need:14, mul:2.0, name:'水龙绞杀', st:'slow',   stDur:3,   stVal:0.60, rootDur:1.0, color:'#5fe0a8', shape:'coil'},
+  archer:     {need:12, mul:2.5, name:'穿云箭',   st:'hurt',   stDur:0.8, pierce:true, color:'#ffd166', shape:'arrow'},
+  wind:       {need:13, mul:2.0, name:'风缚换轨', st:'lane',   stDur:0.6, color:'#a8f0ff', shape:'vortex'},
+  ghost:      {need:15, mul:2.2, name:'勾魂夺魄', st:'weaken', stDur:3,   stVal:0.70, mana:0.12, color:'#39d9a0', shape:'soul'}
+};
+
+/* 统一施加连击特色状态：复用现有 rootT/statusMark，新增轻量的 cb* 字段 */
+function applyBasicComboStatus(target, cfg, src){
+  if(!target || target.dead || !cfg.st) return;
+  const now = G.t || 0, dur = cfg.stDur || 2;
+  const st = cfg.st;
+  /* ★★v104 颜色统一取职业主色 WEAPONS[].color，不再用配置里手写的近似色 */
+  const _w = (src && WEAPONS[src.weaponIdx]) || null;
+  const mainColor = (_w && _w.color) || cfg.color;
+  cfg = Object.assign({}, cfg, {color:mainColor});
+  if(st === 'root'){ target.rootT = Math.max(target.rootT||0, dur); target.rootColor = cfg.color; }
+  else if(st === 'hurt'){ target.hurtT = Math.max(target.hurtT||0, dur); }
+  else if(st === 'weaken'){
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:cfg.stVal||0.75,
+      until:now+dur, armAt:now, bonus:0, name:cfg.name, color:cfg.color});
+  } else if(st === 'vuln'){
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:cfg.stVal||0.2,
+      until:now+dur, armAt:now, name:cfg.name, color:cfg.color});
+  } else if(st === 'dot' || st === 'slow' || st === 'blind' || st === 'silence' || st === 'chaos'){
+    target.cbState = Object.assign({}, target.cbState||{}, {kind:st, until:now+dur, val:cfg.stVal||1,
+      color:cfg.color, name:cfg.name, by:src});
+    if(st === 'slow') target.cbSlow = cfg.stVal || 0.7;
+    if(cfg.rootDur) target.rootT = Math.max(target.rootT||0, cfg.rootDur);
+  } else if(st === 'lane'){
+    /* 御风客特色：把目标吹到相邻身位（利用现有5轨系统） */
+    const ln = entLane(target), nt = clamp(ln + (Math.random()<0.5?-1:1), 0, LANE_COUNT-1);
+    target.lane = nt;
+    if(stunFoes) stunFoes(src, target.x, target.y, 60, dur, '风缚·换轨', cfg.color);
+  } else if(st === 'self'){
+    /* 自身增益：伏魔僧反伤 / 诗剑仙暴击，记在施法者身上 */
+    src.cbSelf = {kind:cfg.shape, until:now+dur, val:cfg.stVal||0.2};
+  }
+  if(cfg.stack){ src.demonStack = Math.min(5, (src.demonStack||0)+1); spawnText(src.x, src.y-140, 120, '妖气×'+src.demonStack, '#c04aff', 18); }
+  if(cfg.heal && pvpHeal) pvpHeal(src, Math.round((src.maxHp||src.hp||0)*cfg.heal));
+  if(cfg.mana) src.mp = Math.min(src.maxMp||src.mp||0, (src.mp||0) + Math.round((src.maxMp||0)*cfg.mana));
+  /* 统一视觉：每个职业一个专属形态的连击终结特效 */
+  addEffect('basicComboFinisher', target.x, target.y, 0.9,
+    {shape:cfg.shape, color:cfg.color, name:cfg.name, r:150, srcX:src.x, srcY:src.y, facing:src.facing||1});
+  spawnText(target.x, target.y-70, 150, cfg.name, cfg.color, 20);
+}
+
+/* 通用触发：每次真实普攻调用一次（由 tryPlayerAttack 通过闸门后触发） */
+function triggerBasicCombo(p, basicDmg){
+  if(!p || p.dead || p.isPlayer === false) return;
+  const w = WEAPONS[p.weaponIdx]; if(!w) return;
+  const cfg = BASIC_COMBO_CFG[w.id]; if(!cfg) return;       /* 剑士/炸弹专家走专属 */
+  if(p.cbT > 0) return;
+  p.cbHits = (p.cbHits||0) + 1;
+  if(p.cbHits < cfg.need){ if(window.refreshSwordQiCounter) window.refreshSwordQiCounter(); return; }
+  p.cbHits = cfg.need; p.cbT = 0.6;
+  if(window.refreshSwordQiCounter) window.refreshSwordQiCounter();
+  const target = getSkillTarget(p, true);
+  if(!target || !skAlive(target)){ p.cbHits = 1; p.cbT = 0; return; }
+  const dmg = Math.round(basicDmg * cfg.mul);
+  skAt(180, ()=>{
+    if(!G || gameState !== 'playing' || !skAlive(target)) return;
+    const _wc = (WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].color) || cfg.color;
+    spawnText(target.x, target.y - 60, '普攻连击·'+cfg.name, _wc, 22);
+    if(target.isPlayer && G.isPvp) damagePvpPlayer(target, dmg, p, {basic:true, kb:150, forceCrit:false});
+    else damageEnemy(target, dmg, p, {basic:true, kb:150});
+    applyBasicComboStatus(target, cfg, p);
+    G.shake = Math.max(G.shake||0, 12);
+    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = _wc;
+  });
+  skAt(640, ()=>{ if(!p) return; p.cbT = 0; p.cbHits = 1; if(window.refreshSwordQiCounter) window.refreshSwordQiCounter(); });
+}
+
 const SKILL_FUNCS = {
   sword:[castSwordQi, castSwordSky, castSwordRain, castSwordDugu, castSwordTruthArray, castSwordCome],
   blade:[castBladeFire, castBladeArray, castBladeStorm, castBladeAbyss, castBladeFrostSix, castBladeRulerFlame],

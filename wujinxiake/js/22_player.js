@@ -1,5 +1,13 @@
 /* ===== 玩家更新 ===== */
 function updatePlayer(p, dt){
+  /* ★★ v104 职业攻速闸门：狂点排队的普攻，到点后自动打出（不加快动作，只保留输入） */
+  if(p.attackBuffer > 0 && !p.action && !(p.rootT>0) && !p.dead){
+    const nowT = G.t || 0;
+    if(!p.atkReadyAt || nowT >= p.atkReadyAt){
+      p.attackBuffer = 0; p.atkReadyAt = 0;   /* 清零让攻击函数自己写入「本次起手+职业间隔」 */
+      if(typeof tryPlayerAttack === 'function') tryPlayerAttack(p);
+    }
+  }
   /* ★★ v64/v82 连携状态递减：禁锢期间冷却只缓慢推进（与敌人 rootT 行为一致） */
   if((p.rootT || 0) > 0){
     p.rootT = Math.max(0, p.rootT - dt);
@@ -10,6 +18,19 @@ function updatePlayer(p, dt){
   if(p.statusMark && (p.rootT||0) <= 0 && (G.t||0) >= p.statusMark.until){
     p.statusMark = null;
   }
+  /* ★★v104 普攻连击特色状态递减：dot持续伤害 / slow缓速 / blind致盲 / silence禁技 / chaos混乱 */
+  if(p.cbState){
+    const cs = p.cbState, nowT = G.t || 0;
+    if(cs.kind === 'dot' && nowT >= (cs.nextTick||0)){
+      cs.nextTick = nowT + 0.5;
+      p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * cs.val));
+    }
+    if(nowT >= cs.until){
+      p.cbState = null; p.cbSlow = 1; p.cbBlindUntil = 0; p.cbSilenceUntil = 0; p.cbChaosUntil = 0;
+    }
+  }
+  if(p.cbSelf && (G.t||0) >= p.cbSelf.until) p.cbSelf = null;
+  if(p.cbT > 0) p.cbT = Math.max(0, p.cbT - dt);
   if(p.kx && Math.abs(p.kx) > 1){
     p.x += p.kx*dt; p.kx *= Math.pow(0.001, dt);
     p.x = clamp(p.x, WORLD_L + 120, WORLD_R);
@@ -40,7 +61,8 @@ function updatePlayer(p, dt){
 
   /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间完全无法移动 */
   if((p.rootT || 0) > 0) canMove = false;
-  const moveSpeed = p.moveSpeed || 350;
+  /* ★★v104 水灵仙连击「水龙绞杀」缓速：按 cbSlow 系数降低移动速度 */
+  const moveSpeed = (p.moveSpeed || 350) * (p.cbSlow || 1);
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){
@@ -61,8 +83,10 @@ function updatePlayer(p, dt){
       /* ★ v41 键位：地下城/城镇PK 用自定义键位（默认 ↑↓←→）；
          ★★ v80：↑↓ 不再是连续 y 移动，而是切换身位轨道（用 kbPressed 单次触发） */
       const pn = p.playerNum || 1;
-      if(kbDown('left', pn))  mx--;
-      if(kbDown('right', pn)) mx++;
+      /* ★★v104 琴师「乱心音」混乱：左右输入反转2秒 */
+      const _chaos = (p.cbState && p.cbState.kind === 'chaos' && (G.t||0) < p.cbState.until) ? -1 : 1;
+      if(kbDown('left', pn))  mx += -1 * _chaos;
+      if(kbDown('right', pn)) mx +=  1 * _chaos;
     }
     const touch = getTouchInput(p.playerNum);
     if(touch.mx !== 0 || touch.my !== 0){ mx += touch.mx; my += touch.my; }
@@ -396,6 +420,10 @@ function updatePlayer(p, dt){
         if(w.id === 'sword' && typeof triggerSwordQiBarrage === 'function'){
           triggerSwordQiBarrage(p, playerAtk()*c.dmg);
         }
+        /* ★v104 其余22职业：普攻连击特色终结（次数按职业、间隔按 BASIC_ATK_GAP，狂点无效） */
+        if(w.id !== 'sword' && w.id !== 'bomber' && typeof triggerBasicCombo === 'function'){
+          triggerBasicCombo(p, playerAtk()*c.dmg*(RANGED_BASIC_WEAPONS[w.id]?RANGED_BASIC_DMG_MUL:1));
+        }
         /* ★ 普攻特效长度 = 实际命中前缘（命中矩形前缘 ≈ 0.6*reach + 0.5*判定宽），
            玩家一眼就能看出攻击够不够得着 */
         const extF = (c.type === 'thrust') ? 1.25 : (c.type === 'slam') ? 1.2
@@ -499,34 +527,22 @@ function updatePlayer(p, dt){
             spawnParticles(hx + p.facing*14, hy, 1, {color:i % 2 ? '#9fffe0' : '#ffffff', angle:ang, spread:0.35,
               spMin:90, spMax:180, lifeMin:0.18, lifeMax:0.34, sizeMin:2, sizeMax:4, grav:140});
           }
+        } else {
+          /* ★★v104 通用兜底：其余职业（zither/shadow/beast/frost/archer/monkey/strategist/
+             painter/serpent/wind/earth/jiangshi/ghost/demon）普攻特效统一用各自 WEAPONS.color 主色调，
+             不再走默认白光，保证一眼能认出是谁在攻击。 */
+          const main = (w.color || '#ffffff');
+          const size = Math.max(0.7, (ext - 60) / 75);
+          const hx = p.x + p.facing * (c.reach * 0.5), hy = p.y - 54;
+          /* ★v104 美学：一道贴齐命中前缘的月牙弧刃 + 柔光环，不撒刺眼粒子 */
+          addEffect('themeArc', p.x, p.y, 0.30, {facing:p.facing, color:main, size, reach:ext});
         }
         G.shake = Math.max(G.shake, c.dmg>1.5?10:5);
         G.hitstop = Math.max(G.hitstop, c.dmg>1.5?0.06:0.03);
       }
-      /* 太极拳攻击过程中持续产生气劲粒子拖尾 */
-      if(wType === 'fist' && t >= c.windup*0.3 && t < c.windup+c.strike){
-        const handWorldX = p.x + p.facing*30;
-        const handWorldY = p.y - 60;
-        const trailPhase = (t - c.windup*0.3) / (c.strike + c.windup*0.7);
-        /* 手部轨迹粒子 */
-        if(Math.random() < 0.6){
-          const arcAngle = p.facing>0 ? (-0.5+trailPhase*1.0) : (Math.PI+0.5-trailPhase*1.0);
-          const arcR = c.reach * 0.5 * trailPhase;
-          spawnParticles(handWorldX + Math.cos(arcAngle)*arcR, handWorldY + Math.sin(arcAngle)*arcR*0.5, 1, {color:Math.random()>0.5?'#ffcc33':'#ffe088', angle:arcAngle+Math.PI*0.5, spread:0.4, spMin:20, spMax:60, lifeMin:0.15, lifeMax:0.35, sizeMin:2, sizeMax:4, grav:100});
-        }
-      }
-      /* ★ 新职业普攻：挥击过程中持续拖出本职业的专属光屑 */
-      const TRAIL_COL = { herb:'#7ed957', axe:'#ffb04a', talisman:'#ffe066', cauldron:'#ff7a4a' };
-      if(TRAIL_COL[wType] && t >= c.windup * 0.3 && t < c.windup + c.strike){
-        if(Math.random() < 0.75){
-          const tp = (t - c.windup * 0.3) / (c.strike + c.windup * 0.7);
-          const ang = p.facing > 0 ? (-0.5 + tp * 1.0) : (Math.PI + 0.5 - tp * 1.0);
-          const rr = c.reach * 0.5 * tp;
-          spawnParticles(p.x + p.facing * 30 + Math.cos(ang) * rr, p.y - 60 + Math.sin(ang) * rr * 0.5, 1,
-            {color:TRAIL_COL[wType], angle:ang + Math.PI * 0.5, spread:0.4, spMin:20, spMax:70,
-             lifeMin:0.15, lifeMax:0.38, sizeMin:2, sizeMax:5, grav:100});
-        }
-      }
+      /* ★v104 美学精简：删掉手部轨迹粒子与光屑拖尾。
+         普攻视觉由各职业专属弧刃（themeArc/slashArc/fanSlash 等）承担，
+         粒子拖尾既刺眼又占资源且没有识别意义，不再保留。 */
       const cancelTime = c.windup + c.strike;
       if(p.attackBuffer > 0 && t >= cancelTime && p.action.idx < 4){
         p.attackBuffer = 0; p.comboIdx = p.action.idx+1; p.action = null; tryPlayerAttack(p);

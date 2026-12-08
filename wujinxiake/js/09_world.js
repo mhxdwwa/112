@@ -321,6 +321,22 @@ const WEAPONS = [
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
 const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1 };
+
+/* ★★ v104 职业普攻最小间隔（秒）：不是谁按得快谁就厉害，而是角色武器/身法决定节奏。
+   闸门在 tryPlayerAttack 入口生效，狂点只会排队不会加快动作；连击计数只认真实打出的一击。
+   重武器慢而狠（斧0.52 / 刀0.44 / 鼎0.46），轻武器快而轻（匕0.24 / 拳0.26 / 剑0.30），
+   远程居中（弓0.40 / 法系0.34~0.38），风系最快(0.28)。 */
+const BASIC_ATK_GAP = {
+  sword:0.30, blade:0.44, spear:0.36, fist:0.26, herb:0.36, axe:0.52,
+  talisman:0.34, cauldron:0.46, zither:0.36, shadow:0.24, beast:0.38,
+  frost:0.34, archer:0.40, monkey:0.44, strategist:0.34, painter:0.36,
+  poet:0.30, serpent:0.36, bomber:0.42, wind:0.28, earth:0.46,
+  jiangshi:0.40, ghost:0.36, demon:0.34
+};
+function basicAtkGap(p){
+  const w = p && WEAPONS[p.weaponIdx];
+  return (w && BASIC_ATK_GAP[w.id]) ? BASIC_ATK_GAP[w.id] : 0.36;
+}
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */
 const BASIC_SHOT = {
   /* 炼药师：发射一株株散发绿色灵气的小草 */

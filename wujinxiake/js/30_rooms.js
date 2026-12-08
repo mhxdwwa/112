@@ -2275,6 +2275,36 @@ function drawEffects(dt){
         ctx.beginPath(); ctx.arc(0,0,70,-1.2,1.2); ctx.stroke();
       }
     }
+    else if(ef.type === 'themeArc'){
+      /* ★★v104 职业主题普攻弧刃：一道主色月牙 + 细白心，形态利落、不撒粒子。
+         弧口朝攻击方向展开，长度贴齐命中前缘(reach)，看得出「打到哪」。 */
+      ctx.save();
+      /* ★v104 不用 lighter：主色弧在深蓝背景上要保持本色（紫色不能被加成青白） */
+      const fade = (1-k)*(1-k);
+      const S = (ef.size||1)*sc, R = Math.min(105, (ef.reach||120)*0.5)*S;
+      ctx.translate(ef.x + ef.facing*R*0.6, ef.y - 60*sc);
+      ctx.scale(ef.facing*S, S);
+      ctx.rotate(-0.9 + k*1.5);
+      ctx.lineCap = 'round';
+      /* 主色提亮版：把主色向白混合30%，深背景上看得清又保留本色 */
+      const mix = (hex, t) => {
+        const n = parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+        const R2=Math.round(r+(255-r)*t), G2=Math.round(g+(255-g)*t), B2=Math.round(b+(255-b)*t);
+        return 'rgb('+R2+','+G2+','+B2+')';
+      };
+      const main = ef.color || '#ffffff', bright = mix(main, 0.38);
+      /* 外层：主色柔光弧（低透明、宽） */
+      ctx.globalAlpha = fade*0.35;
+      ctx.strokeStyle = main; ctx.lineWidth = 15;
+      ctx.beginPath(); ctx.arc(0,0,R,-1.25,1.25); ctx.stroke();
+      /* 中层：提亮主色实弧（保留本色又看得清） */
+      ctx.globalAlpha = fade*0.95; ctx.strokeStyle = bright; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(0,0,R,-1.2,1.2); ctx.stroke();
+      /* 内芯：细白线提亮刃口 */
+      ctx.globalAlpha = fade*0.55; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0,0,R,-1.15,1.15); ctx.stroke();
+      ctx.restore();
+    }
     else if(ef.type === 'fanSlash'){
       /* ★ v64 诗剑仙专用「折扇挥风」：所有几何在 scale(facing,1) 后画，
          扇骨与风刃尖全部指向 +x（=攻击方向），透明度收敛、集中不散乱。 */
@@ -2678,6 +2708,47 @@ function drawEffects(dt){
         ctx.beginPath(); ctx.arc(bx,by,rr*0.7,0,TAU); ctx.stroke();
       }
       ctx.globalAlpha=1; ctx.restore();
+    }
+    else if(ef.type === 'basicComboFinisher'){
+      /* ★★v104 普攻达次数后的连击终结特效：以职业主色为主的利落绽放。
+         不用刺眼的白色大团和放射碎块——主色双层月牙环旋转张开 + 一小颗提亮核心 + 起手细光轨。 */
+      ctx.save();
+      /* ef.x/ef.y = 目标位置；ef.srcX/srcY = 施法者位置 */
+      const px = ef.x != null ? ef.x : 0, py = ef.y != null ? ef.y : 0;
+      const cx0 = ef.srcX != null ? ef.srcX : px, cy0 = ef.srcY != null ? ef.srcY : py;
+      const col = ef.color || '#ffffff';
+      const cy = py - 56;
+      /* 主色提亮版：深背景上保持本色又看得清 */
+      const n = parseInt(col.slice(1),16), cr=(n>>16)&255, cg=(n>>8)&255, cb=n&255;
+      const bright = 'rgb('+Math.round(cr+(255-cr)*0.35)+','+Math.round(cg+(255-cg)*0.35)+','+Math.round(cb+(255-cb)*0.35)+')';
+      const grow = Math.min(1, k/0.25), fade = k<0.62 ? 1 : Math.max(0, 1-(k-0.62)/0.38);
+      const ease = 1-Math.pow(1-grow,3);
+      const R = (ef.r||150) * 0.72 * (0.35+0.65*ease);
+      ctx.globalCompositeOperation = 'lighter';
+      /* 起手：从施法者到目标的一道细光轨（前30%快速掠过） */
+      if(k < 0.32 && cx0 != null){
+        ctx.globalAlpha = (1-k/0.32)*0.7;
+        ctx.strokeStyle = bright; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx0, cy0-70); ctx.lineTo(px, cy); ctx.stroke();
+      }
+      /* 主色双层月牙环：外环主色柔光、内环提亮实线，旋转张开 */
+      ctx.lineCap = 'round';
+      const spin = k*1.8;
+      ctx.globalAlpha = fade*0.32; ctx.strokeStyle = col; ctx.lineWidth = 12;
+      ctx.beginPath(); ctx.arc(px, cy, R, spin-1.35, spin+1.35); ctx.stroke();
+      ctx.globalAlpha = fade*0.9; ctx.strokeStyle = bright; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(px, cy, R*0.92, spin-1.25, spin+1.25); ctx.stroke();
+      /* 反向细弧：形成交错的月牙，增加层次但不堆粒子 */
+      ctx.globalAlpha = fade*0.55; ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(px, cy, R*0.68, -spin-1.6, -spin+0.9); ctx.stroke();
+      /* 中心小亮点：提亮但不覆盖角色（半径很小、透明度低） */
+      const coreR = Math.min(30, 10+k*22);
+      const g = ctx.createRadialGradient(px,cy,0,px,cy,coreR);
+      g.addColorStop(0,'rgba(255,255,255,'+(fade*0.7)+')');
+      g.addColorStop(0.35,col); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(px,cy,coreR,0,TAU); ctx.fill();
+      ctx.restore();
     }
     else if(ef.type === 'fxSprite'){
       /* ★★ v69 通用AI美术素材特效：其它职业技能的帧图片，统一走这里 */

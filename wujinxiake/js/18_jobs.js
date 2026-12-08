@@ -795,6 +795,10 @@ const PVP_DAMAGE_BOOST = 3.2;
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || target.invuln>0) return;
+  /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
+  if(!opt.bombBlast && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
+    spawnText(target.x, target.y-50, 130, '致盲·落空', src.cbState.color||'#ff5fa2', 16); return;
+  }
   /* ★★ v82 降攻状态：攻击方若被挂 weaken（缠绕/封穴/虎威等），伤害按比例下降 */
   if(src && src.statusMark && src.statusMark.kind === 'weaken'
      && (G.t||0) >= (src.statusMark.armAt||0) && (G.t||0) < src.statusMark.until){
@@ -815,7 +819,9 @@ function damagePvpPlayer(target,dmg,src,opt){
     addEffect('afterImage', target.x, target.y, 0.22, {color:'#9fe8ff', facing:target.facing||1});
     return;
   }
-  const critChance = 0.10 + (src && src.critBonus ? src.critBonus : 0);
+  /* ★★v104 诗剑仙「醉剑十步」自身增益：3秒内暴击率+n%；伏魔僧「金钟反震」由下方反弹处理 */
+  const _comboCrit = (src && src.cbSelf && src.cbSelf.kind === 'fan') ? (src.cbSelf.val||0) : 0;
+  const critChance = 0.10 + (src && src.critBonus ? src.critBonus : 0) + _comboCrit;
   /* ★v92 炸弹引爆走固定叠层伤害，不吃暴击随机，数字稳定可预期 */
   const isCrit = !opt.bombBlast && (forcedP || (!budgeted && Math.random() < critChance));
   /* ★ v57：影刃破隐后的强化暴击窗口 */
@@ -850,6 +856,13 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
+  /* ★★v104 伏魔僧「金钟反震」：3秒内受击反弹n%给攻击者（不吃暴击/不再触发反震，避免递归） */
+  if(target.cbSelf && target.cbSelf.kind === 'bell' && src && src !== target && !src.dead && !opt.bombBlast){
+    const reflect = Math.max(1, Math.round(final * (target.cbSelf.val||0.3)));
+    src.hp -= reflect; src.hitFlash = 0.1;
+    spawnText(src.x, src.y-40, 130, '金钟反震 '+reflect, '#ffcf5a', 18);
+    addEffect('hitRing', src.x, src.y, 0.25, {color:'#ffcf5a', r:50});
+  }
   playSound('impact');
   if(opt.kb){
     const kbForce = Math.min(opt.kb*0.3, 80);

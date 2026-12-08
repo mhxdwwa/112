@@ -237,7 +237,8 @@ function refreshSwordQiCounter(){
     if(!btn) continue;
     let badge = btn.querySelector('.sword-qi-count');
     const w = pl && WEAPONS[pl.weaponIdx];
-    if(!w || w.id !== 'sword'){
+    const cfg = (typeof BASIC_COMBO_CFG !== 'undefined' && w) ? BASIC_COMBO_CFG[w.id] : null;
+    if(!w || (w.id !== 'sword' && !cfg)){
       if(badge) badge.remove();
       continue;
     }
@@ -246,13 +247,21 @@ function refreshSwordQiCounter(){
       badge.className = 'sword-qi-count';
       btn.appendChild(badge);
     }
-    if(pl.swordQiT > 0){
-      badge.textContent = '剑气';
-      badge.classList.add('full');
+    if(w.id === 'sword'){
+      if(pl.swordQiT > 0){ badge.textContent = '剑气'; badge.classList.add('full'); }
+      else {
+        const n = Math.max(1, Math.min(need, pl.swordQiHits || 1));
+        badge.textContent = n + '/' + need;
+        badge.classList.toggle('full', n >= need);
+      }
     } else {
-      const n = Math.max(1, Math.min(need, pl.swordQiHits || 1));
-      badge.textContent = n + '/' + need;
-      badge.classList.toggle('full', n >= need);
+      /* ★v104 其余22职业：显示各自连击次数，终结演出期显示招式名 */
+      if(pl.cbT > 0){ badge.textContent = cfg.name; badge.classList.add('full'); }
+      else {
+        const n = Math.max(1, Math.min(cfg.need, pl.cbHits || 1));
+        badge.textContent = n + '/' + cfg.need;
+        badge.classList.toggle('full', n >= cfg.need);
+      }
     }
   }
 }

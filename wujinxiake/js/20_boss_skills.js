@@ -1655,6 +1655,10 @@ function tryUseSkill(p, idx){
   }
   /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间无法释放技能 */
   if((p.rootT || 0) > 0){ spawnText(p.x, p.y - 90, 120, '禁锢中', p.rootColor || '#8fd6ff', 16); return; }
+  /* ★★v104 符师「镇魂符」：禁技2秒，期间不能放技能（普攻仍可） */
+  if(p.cbState && p.cbState.kind === 'silence' && (G.t||0) < p.cbState.until){
+    spawnText(p.x, p.y - 90, 120, '镇魂·禁技', p.cbState.color || '#ffe066', 16); return;
+  }
   const w = WEAPONS[p.weaponIdx], sk = w.skills[idx];
   if(!sk || !SKILL_FUNCS[w.id] || !SKILL_FUNCS[w.id][idx]) return;
   /* ★ PK 模式：六招全开，不受等级与任务限制 */
@@ -1816,6 +1820,15 @@ function tryPlayerAttack(p){
   /* ★★ v64 连携状态：被禁锢期间无法普攻 */
   if((p.rootT || 0) > 0) return;
   if(p.action){ p.attackBuffer = 0.25; return; }
+  /* ★★ v104 职业普攻最小间隔：不是谁按得快谁就厉害。
+     狂点只会把这一击排队到 atkReadyAt，不会加快角色动作；
+     连击计数挂在真实打出的命中上，因此自然按职业节奏累计。 */
+  const nowT = G.t || 0, gap = (typeof basicAtkGap === 'function') ? basicAtkGap(p) : 0.36;
+  if(p.atkReadyAt && nowT < p.atkReadyAt){
+    p.attackBuffer = Math.max(p.attackBuffer || 0, p.atkReadyAt - nowT + 0.02);
+    return;
+  }
+  p.atkReadyAt = nowT + gap;
   /* ★ v55：影刃隐身中一旦主动出手，立刻暴露（下一次命中为破隐暴击） */
   if(p.stealthT > 0){
     p.stealthT = 0; p.forceCrit = true;
