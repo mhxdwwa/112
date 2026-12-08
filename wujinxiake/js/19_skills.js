@@ -5676,6 +5676,87 @@ function castDemonSaint(){
   });
 }
 
+/* ===== ★v102 剑士「十连剑气」：普攻连续命中10次 → 化剑消失 → 全屏随机交叉剑气必中 ===== */
+const SWORD_QI_NEED = 10;        /* 连续普攻次数 */
+const SWORD_QI_DUR  = 0.85;      /* 化剑持续（角色消失+无敌），秒 */
+const SWORD_QI_MUL  = 5;         /* 伤害=单次普攻的5倍 */
+function triggerSwordQiBarrage(p, basicDmg){
+  if(!p || p.dead || p.isPlayer === false) return;
+  if(p.swordQiT > 0) return;               /* 化剑期间不重复累计、不重复触发 */
+  if(!p.swordQiHits) p.swordQiHits = 0;
+  p.swordQiHits++;
+  if(p.swordQiHits < SWORD_QI_NEED){
+    /* ★v102 普攻图标计数实时刷新（1→10） */
+    if(window.refreshSwordQiCounter) window.refreshSwordQiCounter();
+    return;
+  }
+  p.swordQiHits = SWORD_QI_NEED;           /* 化剑期间保持满格，结束后从1重新计 */
+  if(window.refreshSwordQiCounter) window.refreshSwordQiCounter();
+
+  const target = getSkillTarget(p, true);
+  if(!target || !skAlive(target)) return;  /* 没有可攻击目标则不放空剑气 */
+
+  const ox = p.x, oy = p.y, ol = p.lane;
+  p.swordQiT = SWORD_QI_DUR;
+  p.swordQiX = ox; p.swordQiY = oy; p.swordQiLane = ol;
+  /* 化剑状态已生效，角标切换为「剑气」 */
+  if(window.refreshSwordQiCounter) window.refreshSwordQiCounter();
+  /* 无敌：覆盖整个化剑期（敌人技能/接触伤害均走 invuln 判定） */
+  p.invuln = Math.max(p.invuln||0, SWORD_QI_DUR + 0.05);
+
+  /* ★v102 世界坐标：drawEffects 外层已 translate(-camX)，且屏外剔除按世界坐标判定，
+     光线必须存世界坐标，否则在地图右侧会被误剔除或画到屏幕外。 */
+  const camX = (G && G.camera) ? G.camera.x : 0;
+  const tx = target.x, ty = (target.y||oy) - 110;
+
+  /* 生成随机交叉光线：约 10 条贯穿全屏的直线，其中一条精确穿过目标 */
+  const lines = [];
+  const N = 10;
+  for(let i=0;i<N;i++){
+    const x1 = camX + rand(-120, VW+120), y1 = rand(-80, VH+40);
+    let x2, y2;
+    if(i === 0){
+      /* 必中光线：以目标点为中心向两侧延长，穿过目标身体 */
+      const ang = rand(0, Math.PI);
+      const L = rand(760, 1050);
+      lines.push({ x1: tx - Math.cos(ang)*L/2, y1: ty - Math.sin(ang)*L/2,
+                   x2: tx + Math.cos(ang)*L/2, y2: ty + Math.sin(ang)*L/2, core:true });
+      continue;
+    }
+    x2 = camX + rand(-120, VW+120); y2 = rand(-80, VH+40);
+    lines.push({ x1, y1, x2, y2 });
+  }
+  addEffect('swordQiBarrage', tx, ty, SWORD_QI_DUR, { lines, tx, ty, camX, mul:SWORD_QI_MUL });
+
+  /* 伤害结算：化剑中段（0.3秒）落地，只结算一次，固定必中，普攻通道不吃技能预算池 */
+  skAt(300, ()=>{
+    if(!G || gameState !== 'playing') return;
+    if(!skAlive(target)) return;
+    const dmg = Math.round(basicDmg * SWORD_QI_MUL);
+    spawnText(target.x, target.y - 60, '十连剑气', '#9fe6ff', 22);
+    if(target.isPlayer && G.isPvp){
+      damagePvpPlayer(target, dmg, p, {basic:true, kb:120, forceCrit:false});
+    } else {
+      damageEnemy(target, dmg, p, {basic:true, kb:120});
+    }
+    G.shake = Math.max(G.shake||0, 16);
+    G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#9fe6ff';
+    addEffect('hitRing', target.x, target.y-20, 0.45, {color:'#9fe6ff', r:130});
+  });
+  /* 结束：角色回到消失位置（位置本就没动，这里显式归位并清计时） */
+  skAt(Math.round(SWORD_QI_DUR*1000)+40, ()=>{
+    if(!p || p.dead) return;
+    p.x = p.swordQiX != null ? p.swordQiX : p.x;
+    p.y = p.swordQiY != null ? p.swordQiY : p.y;
+    if(p.swordQiLane != null) p.lane = p.swordQiLane;
+    p.swordQiT = 0;
+    p.swordQiHits = 1;                     /* ★v102 化剑结束后从 1 重新计算 */
+    if(window.refreshSwordQiCounter) window.refreshSwordQiCounter();
+  });
+  spawnText(p.x, p.y - 130, 90, '十连剑气·化剑', '#9fe6ff', 24);
+  skShake(10, 0.08, '#9fe6ff');
+}
+
 const SKILL_FUNCS = {
   sword:[castSwordQi, castSwordSky, castSwordRain, castSwordDugu, castSwordTruthArray, castSwordCome],
   blade:[castBladeFire, castBladeArray, castBladeStorm, castBladeAbyss, castBladeFrostSix, castBladeRulerFlame],

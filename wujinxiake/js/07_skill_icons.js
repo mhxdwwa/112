@@ -223,8 +223,40 @@ function syncTouchSkillIcons(){
       el.dataset.iconFor = tag;
     }
   }
+  if(window.refreshSwordQiCounter) window.refreshSwordQiCounter();
 }
 window.syncTouchSkillIcons = syncTouchSkillIcons;
+
+/* ★v102 剑士「十连剑气」：普攻按钮上的连击计数角标
+   1~10 实时显示；满10化剑期间显示「剑气」；化剑结束回到 1/10。 */
+function refreshSwordQiCounter(){
+  const need = (typeof SWORD_QI_NEED !== 'undefined') ? SWORD_QI_NEED : 10;
+  for(const num of [1, 2]){
+    const pl = (num === 1) ? (G && G.player) : (G && G.player2);
+    const btn = document.querySelector('.attack-btn[data-player="' + num + '"]');
+    if(!btn) continue;
+    let badge = btn.querySelector('.sword-qi-count');
+    const w = pl && WEAPONS[pl.weaponIdx];
+    if(!w || w.id !== 'sword'){
+      if(badge) badge.remove();
+      continue;
+    }
+    if(!badge){
+      badge = document.createElement('span');
+      badge.className = 'sword-qi-count';
+      btn.appendChild(badge);
+    }
+    if(pl.swordQiT > 0){
+      badge.textContent = '剑气';
+      badge.classList.add('full');
+    } else {
+      const n = Math.max(1, Math.min(need, pl.swordQiHits || 1));
+      badge.textContent = n + '/' + need;
+      badge.classList.toggle('full', n >= need);
+    }
+  }
+}
+window.refreshSwordQiCounter = refreshSwordQiCounter;
 
 const skillIconCache = {};
 function getSkillIconImage(weaponId, idx){

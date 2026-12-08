@@ -169,11 +169,11 @@ function loopBody(now){
   ctx.save(); ctx.translate(-camX, 0);
 
   if(G){
-    if(G.player && !G.player.dead){
+    if(G.player && !G.player.dead && !(G.player.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player.h*0.1);
       drawShadow(G.player.x, G.player.y, sw, Math.max(0, 0.4-G.player.h*0.001));
     }
-    if(G.isPvp && G.player2 && !G.player2.dead){
+    if(G.isPvp && G.player2 && !G.player2.dead && !(G.player2.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player2.h*0.1);
       drawShadow(G.player2.x, G.player2.y, sw, Math.max(0, 0.4-G.player2.h*0.001));
     }
@@ -184,12 +184,13 @@ function loopBody(now){
     drawGroundDrops();
 
     const drawables = [];
-    if(G.player && !G.player.dead){
+    /* ★v102 剑士十连剑气：化剑期间角色消失（连影子一起隐藏，见下方影子绘制处） */
+    if(G.player && !G.player.dead && !(G.player.swordQiT > 0)){
       const playerPal = getPlayerPalette(G.player);
       const p1UseSprite = !!atlasOf(G.player.weaponIdx);
       drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1, pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
     }
-    if(G.isPvp && G.player2 && !G.player2.dead){
+    if(G.isPvp && G.player2 && !G.player2.dead && !(G.player2.swordQiT > 0)){
       const player2Pal = getPlayerPalette(G.player2);
       const p2UseSprite = !!atlasOf(G.player2.weaponIdx);
       drawables.push({ y:G.player2.y, fn: p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1, pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal })});

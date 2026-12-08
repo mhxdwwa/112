@@ -42,6 +42,10 @@
 .skill-btn .slot-lock{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:rgba(8,12,18,0.9);border:1px solid rgba(255,255,255,0.45);display:flex;align-items:center;justify-content:center;font-size:9px;color:#ffd166;line-height:1;}
 .skill-icon{width:28px;height:28px;pointer-events:none;}
 .attack-btn .skill-icon{width:36px;height:36px;}
+/* ★v102 剑士十连剑气：普攻按钮上的连击计数角标 */
+.attack-btn .sword-qi-count{position:absolute;top:-11px;left:50%;transform:translateX(-50%);min-width:34px;height:19px;padding:0 6px;border-radius:10px;background:rgba(6,14,22,.92);border:1px solid #7fe6ff;color:#9fe6ff;font-size:11px;font-weight:800;line-height:17px;text-align:center;text-shadow:0 0 6px rgba(63,216,255,.9);box-shadow:0 0 8px rgba(63,216,255,.35);pointer-events:none;white-space:nowrap;z-index:3;}
+.attack-btn .sword-qi-count.full{color:#fff;border-color:#fff;background:rgba(24,92,118,.96);box-shadow:0 0 14px rgba(159,230,255,.95);}
+#touchControls.mobile .attack-btn .sword-qi-count{top:-13px;font-size:10px;min-width:30px;height:17px;line-height:15px;}
 .skill1 .skill-icon,.skill2 .skill-icon,.skill3 .skill-icon{width:26px;height:26px;}
 .skill4 .skill-icon,.skill5 .skill-icon,.skill6 .skill-icon{width:24px;height:24px;}
 .player-label{position:absolute;top:-30px;left:50%;transform:translateX(-50%);color:#fff;font-size:14px;font-weight:bold;text-shadow:0 0 10px rgba(0,0,0,0.8);white-space:nowrap;}

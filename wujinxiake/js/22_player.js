@@ -392,6 +392,10 @@ function updatePlayer(p, dt){
           meleeHitRect(p, hitCx, hitCy, hitW, hitH, playerAtk()*c.dmg,
                        {kb:c.kb, launch:c.launch, basic:true});
         }
+        /* ★v102 剑士「十连剑气」：普攻连续命中10次，角色化剑消失，全屏随机交叉剑气必中敌人一次 */
+        if(w.id === 'sword' && typeof triggerSwordQiBarrage === 'function'){
+          triggerSwordQiBarrage(p, playerAtk()*c.dmg);
+        }
         /* ★ 普攻特效长度 = 实际命中前缘（命中矩形前缘 ≈ 0.6*reach + 0.5*判定宽），
            玩家一眼就能看出攻击够不够得着 */
         const extF = (c.type === 'thrust') ? 1.25 : (c.type === 'slam') ? 1.2

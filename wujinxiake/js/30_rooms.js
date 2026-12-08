@@ -2617,6 +2617,46 @@ function drawEffects(dt){
       drawWaterFx(ef, k, sc);
       ctx.restore();
     }
+    else if(ef.type === 'swordQiBarrage'){
+      /* ★v102 剑士十连剑气：全屏随机交叉白/青剑气光线。
+         相位：0~0.18 从中心向外迸射 → 0.18~0.62 全屏交错 → 0.62~1 淡出 */
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const camX2 = (G && G.camera) ? G.camera.x : 0;
+      const appear = Math.min(1, k/0.18);
+      const fade = k < 0.62 ? 1 : Math.max(0, 1-(k-0.62)/0.38);
+      const alpha = appear*fade;
+      const lines = ef.lines || [];
+      const cx = ef.tx||VW/2, cy = ef.ty||VH/2;
+      /* 每条线：随机相位错峰出现，青色宽辉光 + 白色细核心，必中光线(core)更粗更亮 */
+      for(let i=0;i<lines.length;i++){
+        const L = lines[i];
+        const delay = (i%6)*0.035;
+        const la = clamp((appear-delay)/(1-delay), 0, 1)*fade;
+        if(la <= 0) continue;
+        const x1 = L.x1, y1 = L.y1, x2 = L.x2, y2 = L.y2;
+        const core = !!L.core;
+        ctx.globalAlpha = la*(core?0.95:0.66);
+        ctx.strokeStyle = core ? '#a8f4ff' : '#3fd8ff';
+        ctx.lineWidth = core ? (7+3*Math.sin(k*Math.PI)) : (2.2+1.6*Math.sin(k*Math.PI));
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+        ctx.globalAlpha = la*(core?1:0.85);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = core ? 3 : 1.2;
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      }
+      /* 中心迸射点：白心 + 青环，随相位扩张 */
+      if(k < 0.5){
+        const rr = 20 + k*150;
+        ctx.globalAlpha = (1-k*2)*0.9;
+        const g = ctx.createRadialGradient(cx,cy,0,cx,cy,rr);
+        g.addColorStop(0,'#ffffff'); g.addColorStop(0.35,'#9fe6ff'); g.addColorStop(1,'rgba(63,216,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(cx,cy,rr,0,TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
     else if(ef.type === 'fxSprite'){
       /* ★★ v69 通用AI美术素材特效：其它职业技能的帧图片，统一走这里 */
       ctx.save();
