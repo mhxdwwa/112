@@ -148,14 +148,15 @@ const SKILL_ICONS = {
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4 Q18 8 6 12 Q18 16 6 20" stroke-width="2"/><circle cx="17" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="17" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="17" cy="18" r="2" fill="currentColor" stroke="none"/></svg>`,
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 Q5 10 12 14 Q19 18 12 22" stroke-width="2"/><path d="M12 2 Q19 10 12 14 Q5 18 12 22" stroke-width="2" opacity="0.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>`
   ],
-  /* ★★ v87 炸弹专家：抛物弹/散弹/烟雾/子母弹/链爆/核爆 */
+  /* ★★ v101 炸弹专家：六技能图标全部改为【圆圈内写中文简写】，不再用 SVG 图形。
+     syncTouchSkillIcons()/updateSkillIcons() 直接读本数组塞进 DOM，必须改数据源才彻底生效。 */
   bomber: [
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4 Q10 2 13 8" opacity="0.6" stroke-dasharray="2 2"/><circle cx="14" cy="14" r="6" fill="currentColor" fill-opacity="0.4"/><path d="M14 8 L15 5 L18 4" stroke-width="1.6"/><circle cx="19" cy="4" r="1.4" fill="currentColor" stroke="none"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 L12 3" stroke-width="2.6"/><path d="M6 21 L15 4" stroke-width="2"/><path d="M9 21 L18 5" stroke-width="1.6" opacity="0.7"/><path d="M12 21 L20 7" stroke-width="1.3" opacity="0.5"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8 Q3 11 6 14 Q4 18 8 19 Q12 22 16 19 Q20 18 18 14 Q21 11 18 8 Q14 5 12 7 Q10 5 6 8 Z" fill="currentColor" fill-opacity="0.28"/><circle cx="9" cy="13" r="1.6" opacity="0.7"/><circle cx="15" cy="11" r="1.2" opacity="0.5"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 4 L12 8 M12 16 L12 20 M4 12 L8 12 M16 12 L20 12 M6 6 L9 9 M15 15 L18 18 M18 6 L15 9 M9 15 L6 18" stroke-width="1.6"/><circle cx="12" cy="4" r="1.2" fill="currentColor" stroke="none"/><circle cx="20" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" opacity="0.35" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="5" opacity="0.6"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="3" r="1.6" fill="currentColor" stroke="none"/><circle cx="21" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="21" r="1.6" fill="currentColor" stroke="none"/><circle cx="3" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 L12 12" stroke-width="2.4"/><path d="M8 2 L16 2" stroke-width="1.8"/><path d="M12 12 Q5 15 4 22 L20 22 Q19 15 12 12 Z" fill="currentColor" fill-opacity="0.45"/><path d="M9 8 L9 5 M15 8 L15 5" opacity="0.6"/></svg>`
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><text x="12" y="12" fill="currentColor" font-size="9.2" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,SimHei,sans-serif">引爆</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><text x="12" y="12" fill="currentColor" font-size="9.2" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,SimHei,sans-serif">燃烧</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><text x="12" y="12" fill="currentColor" font-size="9.2" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,SimHei,sans-serif">霰弹</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><text x="12" y="12" fill="currentColor" font-size="9.2" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,SimHei,sans-serif">穿甲</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><text x="12" y="12" fill="currentColor" font-size="9.2" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,SimHei,sans-serif">集束</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5"/><text x="12" y="12" fill="currentColor" font-size="9.2" font-weight="bold" text-anchor="middle" dominant-baseline="central" font-family="Microsoft YaHei,SimHei,sans-serif">核弹</text></svg>`
   ],
   /* ★★ v87 御风客：风刃/气旋/龙卷/风阵/鹏翼/风眼 */
   wind: [
@@ -229,17 +230,19 @@ const skillIconCache = {};
 function getSkillIconImage(weaponId, idx){
   const key = weaponId+'_'+idx;
   if(skillIconCache[key]) return skillIconCache[key];
-  /* ★v92 炸弹专家：六技能图标一律用中文简写（引爆/燃烧/霰弹/穿甲/集束/核弹），不再用 SVG 图形 */
+  /* ★v101 炸弹专家：透明底【圆圈内写中文简写】，方槽圆槽都显示"字在圈内" */
   if(weaponId === 'bomber'){
     const labels = ['引爆','燃烧','霰弹','穿甲','集束','核弹'];
     const colors = ['#ff5a3c','#ff6a2a','#ffb04a','#d0d8e8','#b48cff','#ff3c1a'];
+    const col = colors[idx] || '#ff9a4a';
     const cv = document.createElement('canvas'); cv.width = cv.height = 64;
     const cx = cv.getContext('2d');
-    cx.fillStyle = 'rgba(8,10,15,0.96)'; cx.fillRect(2,2,60,60);
-    cx.strokeStyle = colors[idx] || '#ff9a4a'; cx.lineWidth = 3;
-    cx.strokeRect(3.5,3.5,57,57);
-    cx.fillStyle = colors[idx] || '#ff9a4a';
-    cx.font = 'bold 23px "Microsoft YaHei", sans-serif';
+    cx.clearRect(0,0,64,64);
+    cx.beginPath(); cx.arc(32,32,30,0,Math.PI*2);
+    cx.fillStyle = 'rgba(8,10,15,0.92)'; cx.fill();
+    cx.strokeStyle = col; cx.lineWidth = 3; cx.stroke();
+    cx.fillStyle = col;
+    cx.font = 'bold 22px "Microsoft YaHei", sans-serif';
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     cx.fillText(labels[idx] || '?', 32, 34);
     const entry = { img:new Image(), ready:false, failed:false };

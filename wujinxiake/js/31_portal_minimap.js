@@ -701,25 +701,34 @@ function drawPvpSideUI(pl, w, side, panelY, panelH){
   ctx.fillText(w.name, wepX, panelY+16);
   const skillR = 18, skillGap = 46, skillCY = panelY+panelH/2;
   const entry = (i)=>getSkillIconImage(w.id, i);
+  /* ★v101 炸弹专家：圈内直接写中文简写，不再把带黑底的方块图标贴进圆槽 */
+  const bombLabels = ['引爆','燃烧','霰弹','穿甲','集束','核弹'];
+  const bombColors = ['#ff5a3c','#ff6a2a','#ffb04a','#d0d8e8','#b48cff','#ff3c1a'];
   for(let i=0;i<3;i++){
     const cx = isLeft ? barX+barW+120+i*skillGap : barX-120-i*skillGap;
     const cd = pl.cds[i], sk = w.skills[i], ic = entry(i);
-    /* ★v92 炸弹专家：无炸弹印记时「引爆」图标置灰 */
-    const noBomb = (w.id === 'bomber' && i === 0 && !hasAnyBomb(pl));
+    const isBomb = (w.id === 'bomber');
+    const noBomb = (isBomb && i === 0 && !hasAnyBomb(pl));
     if(cd > 0){
       ctx.fillStyle = 'rgba(18,20,26,0.92)';
       ctx.beginPath(); ctx.arc(cx, skillCY, skillR, 0, TAU); ctx.fill();
       ctx.fillStyle = 'rgba(230,230,240,0.85)';
       ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(cd.toFixed(1), cx, skillCY);
-    } else {
-      ctx.fillStyle = noBomb ? 'rgba(62,66,74,0.88)' : hexToRgba(w.color, 0.7);
+    } else if(isBomb){
+      const col = bombColors[i] || '#ff9a4a';
+      ctx.fillStyle = noBomb ? 'rgba(62,66,74,0.88)' : hexToRgba(col, 0.3);
       ctx.beginPath(); ctx.arc(cx, skillCY, skillR, 0, TAU); ctx.fill();
-      if(noBomb){
-        ctx.fillStyle = '#8b929c'; ctx.font = 'bold 10px "Microsoft YaHei"';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('引爆', cx, skillCY);
-      } else if(skillIconReady(ic)) ctx.drawImage(ic.img, cx-skillR*0.72, skillCY-skillR*0.72, skillR*1.44, skillR*1.44);
+      ctx.strokeStyle = noBomb ? '#5c646f' : col; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(cx, skillCY, skillR, 0, TAU); ctx.stroke();
+      ctx.fillStyle = noBomb ? '#8b929c' : col;
+      ctx.font = 'bold 13px "Microsoft YaHei"';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(bombLabels[i] || '?', cx, skillCY);
+    } else {
+      ctx.fillStyle = hexToRgba(w.color, 0.7);
+      ctx.beginPath(); ctx.arc(cx, skillCY, skillR, 0, TAU); ctx.fill();
+      if(skillIconReady(ic)) ctx.drawImage(ic.img, cx-skillR*0.72, skillCY-skillR*0.72, skillR*1.44, skillR*1.44);
     }
   }
 }
