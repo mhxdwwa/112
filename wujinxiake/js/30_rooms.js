@@ -1460,6 +1460,47 @@ function drawCharGhost(atKey, anim, frameT, x, y, facing, bodyWorld, tint, alpha
   return true;
 }
 
+/* ★★ v93 PK击败：把角色真实精灵帧切成随机碎片散落地面，取代「模型直接消失」。
+   碎片用同一张图集切片，因此每个人物碎裂后仍看得出是自己，而不是一堆无色方块。 */
+function spawnDeathShatter(ent){
+  if(!ent || ent.weaponIdx == null || !WEAPONS) return;
+  const KEYS = ['sword','blade','spear','fist','herb','axe','talisman','cauldron','zither','shadow','beast','frost','archer','monkey','strategist','painter','poet','serpent','bomber','wind','earth','jiangshi','ghost','demon'];
+  const key = KEYS[ent.weaponIdx];
+  const at = CHAR_ATLASES[key];
+  const draw = at && charAtlasDrawable(at);
+  if(!draw || !draw.img || !draw.img.naturalWidth) return;
+  const anims = draw.anims || {};
+  const frames = (anims.hurt && anims.hurt.frames) || (anims.idle && anims.idle.frames) || [0];
+  const fi = frames[0] || 0;
+  const cw = draw.cellW, ch = draw.cellH;
+  const bx = (fi % draw.cols) * cw, by = Math.floor(fi / draw.cols) * ch;
+  const colsN = 4, rowsN = 3;
+  const pieces = [];
+  for(let r=0;r<rowsN;r++) for(let c=0;c<colsN;c++){
+    pieces.push({
+      sx: bx + c*cw/colsN, sy: by + r*ch/rowsN, sw: cw/colsN, sh: ch/rowsN,
+      ox: (c-(colsN-1)/2) * cw/colsN, oy: (r-rowsN/2) * ch/rowsN,
+      vx: rand(-300,300) + (c-(colsN-1)/2)*44,
+      jump: rand(70,230), fall: rand(58,92),
+      rot: rand(-0.5,0.5), vr: rand(-7,7),
+      delay: rand(0,0.14)
+    });
+  }
+  for(let i=pieces.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    const tmp = pieces[i]; pieces[i] = pieces[j]; pieces[j] = tmp;
+  }
+  const sc = (draw.bodyWorld || 200) / (draw.bodyH || 200);
+  const bodyWorld = draw.bodyWorld || 200;
+  addEffect('deathShatter', ent.x, ent.y, 2.8, {
+    img: draw.img, pieces, facing: ent.facing || 1,
+    dw: cw/colsN*sc, dh: ch/rowsN*sc,
+    floorY: ent.y + 4,
+    bodyMidY: ent.y - bodyWorld*0.58,
+    color: (WEAPONS[ent.weaponIdx] && WEAPONS[ent.weaponIdx].color) || '#ff8a3d'
+  });
+}
+
 /* ★ 阴影模糊按画质缩放：均衡档压到 50%，流畅档直接归零
    （shadowBlur=0 时浏览器完全不跑高斯模糊，这是弱机最大的单项开销） */
 function _fxBlur(v){
@@ -3702,6 +3743,33 @@ function drawEffects(dt){
       }
       ctx.shadowBlur = 0;
       ctx.restore();
+    }
+    else if(ef.type === 'deathShatter'){
+      /* ★v93 击败碎片：真实精灵切片被炸飞、翻滚、落地，最后停在地面 */
+      const img = ef.img;
+      if(img && img.complete && img.naturalWidth){
+        for(const pc of ef.pieces){
+          const lt = Math.max(0, ef.t - pc.delay);
+          const p = Math.min(1, lt/1.05);
+          const ease = 1 - Math.pow(1-p, 2);
+          const px = ef.x + pc.ox*ef.facing*sc + pc.vx*ease*sc;
+          let py = ef.bodyMidY + pc.oy*sc - pc.jump*sc*Math.sin(Math.PI*p) + pc.fall*sc*ease*ease;
+          const maxY = ef.floorY - ef.dh*0.32;
+          if(py > maxY) py = maxY;
+          ctx.save();
+          ctx.globalAlpha = p < 0.82 ? 1 : Math.max(0, (1-p)/0.18);
+          ctx.translate(px, py);
+          ctx.rotate(pc.rot + pc.vr*ease);
+          if(ef.facing < 0) ctx.scale(-1, 1);
+          ctx.drawImage(img, pc.sx, pc.sy, pc.sw, pc.sh, -ef.dw/2, -ef.dh/2, ef.dw, ef.dh);
+          ctx.restore();
+        }
+      }
+      if(ef.t > 0.85){
+        ctx.globalAlpha = Math.max(0, 1-(ef.t-0.85)/1.9)*0.42;
+        ctx.fillStyle = ef.color || '#fff';
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.floorY-2, 64*sc, 9*sc, 0,0,TAU); ctx.fill();
+      }
     }
     else if(ef.type === 'afterImage'){
       /* 残影：用同一套精灵表绘制半透明残像，形成瞬身拖影 */

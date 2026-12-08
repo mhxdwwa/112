@@ -254,7 +254,7 @@ const WEAPONS = [
   { id:'bomber', name:'爆破弹匣', color:'#ff8a3d', atkMul:1.12, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.9,reach:240,windup:0.05,strike:0.05,recover:0.10,kb:140,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:250,windup:0.06,strike:0.06,recover:0.12,kb:170,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:260,windup:0.08,strike:0.06,recover:0.14,kb:200,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:270,windup:0.10,strike:0.08,recover:0.18,kb:260,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:280,windup:0.15,strike:0.10,recover:0.30,kb:430,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'引爆',key:'1',cost:24,cd:3.2,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'墨家机关·火器',desc:'引爆敌人身上全部炸弹；层数与种类越多伤害成倍暴涨，无炸弹时无法使用'},
+      {name:'引爆',key:'1',cost:24,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'墨家机关·火器',desc:'引爆敌人身上全部炸弹；层数与种类越多伤害越高，无炸弹时无法使用；CD较长，需抓准时机'},
       {name:'燃烧弹',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'火铳·燃烧弹',desc:'抛物线投出2颗燃烧弹，本招不直接伤害，等引爆结算'},
       {name:'霰弹',key:'3',cost:26,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:3.2,src:'火铳·霰弹',desc:'扇形散射安装2颗霰弹，覆盖一片区域，靠引爆叠加'},
       {name:'穿甲弹',key:'4',cost:32,cd:9.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:4.4,src:'玄铁穿甲弹',desc:'高速贯穿安装2颗穿甲弹，单颗威力极高'},

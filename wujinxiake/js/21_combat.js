@@ -1674,9 +1674,18 @@ function update(dt){
     if(!(window.REVIVE && REVIVE.ask())) gameState = 'gameover';
   }
   if(G.isPvp){
-    if(p.hp <= 0 && !p.dead) p.dead = true;
-    if(G.player2 && G.player2.hp <= 0 && !G.player2.dead) G.player2.dead = true;
-    if(gameState === 'playing'){
+    /* ★v93 击败时先播碎片散落，再延迟结算，让最后一击的演出看得见 */
+    const shattered = [];
+    if(p.hp <= 0 && !p.dead){ p.dead = true; shattered.push(p); }
+    if(G.player2 && G.player2.hp <= 0 && !G.player2.dead){ G.player2.dead = true; shattered.push(G.player2); }
+    for(const ent of shattered){
+      if(ent.shatterDone) continue;
+      ent.shatterDone = true;
+      if(typeof spawnDeathShatter === 'function') spawnDeathShatter(ent);
+      G.deathShatterDelay = 2.2;
+    }
+    if(G.deathShatterDelay > 0) G.deathShatterDelay -= dt;
+    if(gameState === 'playing' && (G.deathShatterDelay || 0) <= 0){
       if(p.dead && G.player2 && G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 0; }
       else if(p.dead && G.player2 && !G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 2; }
       else if(!p.dead && G.player2 && G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 1; }

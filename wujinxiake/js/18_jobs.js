@@ -822,7 +822,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
   /* ★★ v64 状态连携增伤（PK 同步）：目标处于连携状态时后续技能额外增伤 */
   let linkedName = '';
-  if(src && src.isPlayer && target.statusMark && (G.t||0) >= (target.statusMark.armAt||0) && (G.t||0) < target.statusMark.until){
+  /* ★v93 炸弹引爆伤害完全由叠层公式决定，不再吃连携加成，保证 5普攻/全技能/补弹三档阈值精确 */
+  if(!opt.bombBlast && src && src.isPlayer && target.statusMark && (G.t||0) >= (target.statusMark.armAt||0) && (G.t||0) < target.statusMark.until){
     dmg *= (1 + (target.statusMark.bonus || 0));
     linkedName = target.statusMark.name || '连携';
   }
@@ -844,6 +845,8 @@ function damagePvpPlayer(target,dmg,src,opt){
     budgeted = true;
   }
   if(final <= 0) return;
+  /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
+  if(opt.bombBlast && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);

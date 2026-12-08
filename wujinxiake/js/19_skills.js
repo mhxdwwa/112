@@ -4871,19 +4871,24 @@ function castSerpentBridge(){
    每颗炸弹最多存在 20 秒；头顶标记按剩余寿命绿→黄→红，最后 5 秒显示倒计时。 */
 const BOMB_LIFE = 20;
 /* pct/mul 是单颗基础威力（PK 按目标最大血量百分比，闯关按攻击力倍数）。
-   ★ 技能炸弹基础威力远高于普攻雷管，普攻只做「起手铺垫」，真正的爽感来自技能连锁。 */
+   ★★ v93 伤害重新标定（以 PK 5900 血为基准，目标：不能靠几下普攻秒杀）：
+   - 普攻雷管 2%/颗：5 下 = 10% 基础，引爆后约 11%（637 伤害），只是铺垫，绝不致死。
+   - 技能弹单颗 3.5%~8%，是普攻的 2~4 倍；2-6 技能全投（12 颗）= 57.5% 基础，引爆约 73%，仍留一线。
+   - 只有「2-6 全投 + 5 下普攻」（17 颗、6 种）= 67.5% 基础 ×1.45 ≈ 97.9%，
+     差最后一口血；再补任意 2 颗技能弹才稳定过线 → 这就是设计好的秒杀门槛。 */
 const BOMB_TYPES = {
-  normal:  { name:'普通雷管', short:'普', pct:2.5, mul:3,  color:'#ffd166' },
-  fire:    { name:'燃烧弹',   short:'燃', pct:10,  mul:12, color:'#ff6a2a' },
-  scatter: { name:'霰弹',     short:'霰', pct:10,  mul:12, color:'#ffb04a' },
-  pierce:  { name:'穿甲弹',   short:'穿', pct:13,  mul:15, color:'#d0d8e8' },
-  cluster: { name:'集束弹',   short:'集', pct:12,  mul:14, color:'#b48cff' },
-  nuke:    { name:'核弹',     short:'核', pct:22,  mul:26, color:'#ff4a1a' }
+  normal:  { name:'普通雷管', short:'普', pct:2,   mul:2.5, color:'#ffd166' },
+  fire:    { name:'燃烧弹',   short:'燃', pct:3.5, mul:4.5, color:'#ff6a2a' },
+  scatter: { name:'霰弹',     short:'霰', pct:3.5, mul:4.5, color:'#ffb04a' },
+  pierce:  { name:'穿甲弹',   short:'穿', pct:4.5, mul:6,   color:'#d0d8e8' },
+  cluster: { name:'集束弹',   short:'集', pct:3.5, mul:5,   color:'#b48cff' },
+  nuke:    { name:'核弹',     short:'核', pct:8,   mul:10,  color:'#ff4a1a' }
 };
-/* ★ 叠加倍率：二次曲线 + 全属性额外加成。层数越多增长越猛，越叠越想引爆。 */
+/* ★ 叠加倍率改为温和线性：每多一颗 +2%，凑齐4种 +5%、6种再 +8%。
+   不再用二次曲线——原曲线让 4 颗雷管就爆表，失去「攒炸弹」的过程感。 */
 function bombStackMul(n, kinds){
   const k = Math.max(0, n-1);
-  return 1 + 0.30*k + 0.085*k*k + (kinds>=4 ? 0.6 : 0) + (kinds>=6 ? 0.8 : 0);
+  return 1 + 0.02*k + (kinds>=4 ? 0.05 : 0) + (kinds>=6 ? 0.08 : 0);
 }
 const BOMB_ORDER = ['normal','fire','scatter','pierce','cluster','nuke'];
 function bombHostiles(src){
@@ -4952,8 +4957,8 @@ function detonateBombs(src){
     const kinds = new Set(live.map(b=>b.type)).size;
     const mul = bombStackMul(live.length, kinds);
     const rawDmg = Math.round(live.reduce((s,b)=>s+b.dmg,0) * mul);
-    /* 超杀截断：保留秒杀爽感，但血条不出现几十万的离谱数字 */
-    const dmg = (t.isPlayer && rawDmg > (t.hp||0)*1.8) ? Math.round((t.hp||0)*1.8) : rawDmg;
+    /* 超杀截断：只溢出 25% 血量，避免 explosion 数字离谱、也避免一炸把整局节奏打没 */
+    const dmg = (t.isPlayer && rawDmg > (t.hp||0)*1.25) ? Math.round((t.hp||0)*1.25) : rawDmg;
     const lethal = rawDmg >= (t.hp || 0);
     addEffect('lightBloom', t.x, t.y-40, lethal ? 0.7 : 0.42,
       {r:120+kinds*16+(lethal?80:0), rays:14+kinds*2, color:lethal?'#fff3a8':'#ffd08a', rot:0});
