@@ -444,14 +444,14 @@ const FX_SKILL_MAP = {
     4:{img:"poet4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,200,200"},
     5:{img:"poet5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"190,235,170"},
   },
-  /* ★★ v87 炸弹专家：橙金火系——抛物弹/散弹/烟雾/子母弹/同心链爆/核爆火柱，tint按明暗错开 */
+  /* ★★ v94 炸弹专家图片特效轮换：1引爆=原核爆图，2-6依次=原1-5技能图（参数不随之交换） */
   bomber: {
-    0:{img:"bomber0",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"255,150,70"},
-    1:{img:"bomber1",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"255,205,110"},
-    2:{img:"bomber2",r:165,sizeMul:3.3,anchorY:0.5,flashR:110,tint:"205,215,225"},
-    3:{img:"bomber3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,120,70"},
-    4:{img:"bomber4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,175,85"},
-    5:{img:"bomber5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"255,190,100"},
+    0:{img:"bomber5",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"255,150,70"},
+    1:{img:"bomber0",r:165,sizeMul:3.3,anchorY:0.5,flashR:120,tint:"255,205,110"},
+    2:{img:"bomber1",r:165,sizeMul:3.3,anchorY:0.5,flashR:110,tint:"205,215,225"},
+    3:{img:"bomber2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,120,70"},
+    4:{img:"bomber3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,175,85"},
+    5:{img:"bomber4",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"255,190,100"},
   },
   /* ★v87 御风客：青白风系，tint按风刃/气旋/龙卷/风阵/鹏翼/风眼错开 */
   wind: {
