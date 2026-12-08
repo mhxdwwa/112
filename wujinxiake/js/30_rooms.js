@@ -1247,6 +1247,28 @@ function drawProjectile(pr){
       ctx.strokeStyle = core || '#eaf6ff'; ctx.lineWidth = Math.max(1, iw*0.12);
       ctx.beginPath(); ctx.moveTo(-iw*1.1,0); ctx.lineTo(iw*1.25,0); ctx.stroke();
       ctx.restore();
+    } else if(sub === 'bomber'){
+      /* ★v92 炸弹专家：实物小炸弹图片（普攻与所有技能光球共用），按弹种染色光晕 */
+      ctx.globalCompositeOperation = 'source-over';
+      const bimg = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.bombProj : null;
+      const bsz = pr.w * 2.55 * sc;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      if(pr.bombColor){
+        ctx.globalCompositeOperation = 'lighter';
+        const bg2 = ctx.createRadialGradient(0,0,2,0,0,bsz*0.62);
+        bg2.addColorStop(0, hexA(pr.bombColor, 0.5)); bg2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bg2; ctx.beginPath(); ctx.arc(0,0,bsz*0.62,0,TAU); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      if(bimg && bimg.complete && bimg.naturalWidth){
+        ctx.drawImage(bimg, -bsz/2, -bsz/2, bsz, bsz);
+      } else {
+        /* 图片未加载时的几何降级 */
+        ctx.fillStyle = '#2a2d34'; ctx.beginPath(); ctx.arc(0,0,bsz*0.34,0,TAU); ctx.fill();
+        ctx.strokeStyle = '#ffb04a'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,-bsz*0.34); ctx.lineTo(3,-bsz*0.5); ctx.stroke();
+      }
+      ctx.restore();
     } else if(sub === 'strategist'){
       /* ★ 卧龙：火箭 + 阵纹尾焰 */
       ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
@@ -4568,6 +4590,69 @@ function drawEffects(dt){
   }
 }
 
+/* ★v92 炸弹专家：头顶一排炸弹安装标记
+   按弹种分列（普/燃/霰/穿/集/核），每种独立图标 + 数量；
+   刚装绿色 → 7秒后黄色 → 15秒后红色，最后5秒在标记上方显示倒计时。 */
+function drawBombMarksOn(ent){
+  const bs = ent && ent.bombs;
+  if(!bs || !bs.length || typeof BOMB_TYPES === 'undefined') return;
+  const now = (G && G.t) || 0;
+  const groups = {};
+  for(const b of bs){ if(!groups[b.type]) groups[b.type] = []; groups[b.type].push(b); }
+  const types = BOMB_ORDER.filter(t => groups[t]);
+  if(!types.length) return;
+  const iw = 26, ih = 26, gap = 4;
+  const totalW = types.length*iw + (types.length-1)*gap;
+  const x0 = -totalW/2, y = -58;
+  for(let i=0;i<types.length;i++){
+    const type = types[i], arr = groups[type];
+    const cfg = BOMB_TYPES[type] || BOMB_TYPES.normal;
+    /* 该弹种最早到期的一颗决定警戒色与倒计时 */
+    let soonest = arr[0];
+    for(const b of arr) if(b.until < soonest.until) soonest = b;
+    const age = now - soonest.at, left = Math.max(0, soonest.until - now);
+    const col = age < 7 ? '#49e07d' : (age < 15 ? '#ffd23f' : '#ff4a4a');
+    const x = x0 + i*(iw+gap);
+    ctx.fillStyle = 'rgba(4,7,11,0.84)';
+    ctx.beginPath(); ctx.roundRect(x, y, iw, ih, 4); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.5; ctx.stroke();
+    /* 每种炸弹专门图标：不同几何外框 + 简写字，一眼可分 */
+    ctx.save(); ctx.translate(x+iw/2, y+ih/2 - 3); ctx.scale(iw/19, ih/19);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.3;
+    if(type === 'normal'){
+      ctx.beginPath(); ctx.arc(0,0,6,0,TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,-6); ctx.lineTo(2,-9); ctx.stroke();
+    } else if(type === 'fire'){
+      ctx.beginPath(); ctx.moveTo(0,-8); ctx.quadraticCurveTo(6,-3,5,4);
+      ctx.quadraticCurveTo(0,8,-5,4); ctx.quadraticCurveTo(-6,-3,0,-8); ctx.stroke();
+    } else if(type === 'scatter'){
+      for(let k=-1;k<=1;k++){ ctx.beginPath(); ctx.moveTo(k*3,-6); ctx.lineTo(k*5,6); ctx.stroke(); }
+    } else if(type === 'pierce'){
+      ctx.beginPath(); ctx.moveTo(0,-9); ctx.lineTo(5,0); ctx.lineTo(0,9); ctx.lineTo(-5,0); ctx.closePath(); ctx.stroke();
+    } else if(type === 'cluster'){
+      for(let k=0;k<3;k++){ ctx.beginPath(); ctx.arc((k-1)*4.5, k%2?3:-3, 2.8, 0, TAU); ctx.stroke(); }
+    } else if(type === 'nuke'){
+      ctx.beginPath();
+      for(let k=0;k<10;k++){ const a=k/10*TAU, r=k%2?4:8.5; k ? ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r) : ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r); }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = col; ctx.font = 'bold 11px "Microsoft YaHei"'; ctx.textAlign = 'center';
+    ctx.fillText(cfg.short, x+iw/2, y+ih-3);
+    /* 数量角标 */
+    if(arr.length > 1){
+      ctx.fillStyle = 'rgba(0,0,0,0.9)'; ctx.beginPath(); ctx.arc(x+iw-1, y+2, 8, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px "Microsoft YaHei"';
+      ctx.fillText(String(arr.length), x+iw-1, y+6);
+    }
+    /* 最后 5 秒：在该弹种标记上方显示倒计时 */
+    if(left <= 5){
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 13px "Microsoft YaHei"';
+      ctx.fillText(String(Math.ceil(left)), x+iw/2, y-6);
+    }
+  }
+}
+
 function drawEntityHealthBars(){
   const drawBar = (ent, isPlayer)=>{
     if(ent.dead || (!ent.isPlayer && !ent.alive)) return;
@@ -4608,6 +4693,7 @@ function drawEntityHealthBars(){
     ctx.fillStyle = hpGrd; ctx.fillRect(-35,0,hpW,6);
     const mpW = 70*clamp(ent.mp/ent.maxMp,0,1);
     ctx.fillStyle = '#c96bff'; ctx.fillRect(-35,8,mpW,4);
+    drawBombMarksOn(ent);   /* ★v92 炸弹安装标记（含颜色警戒与倒计时） */
     ctx.restore();
   };
   if(G.player) drawBar(G.player, true);

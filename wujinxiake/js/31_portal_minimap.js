@@ -704,6 +704,8 @@ function drawPvpSideUI(pl, w, side, panelY, panelH){
   for(let i=0;i<3;i++){
     const cx = isLeft ? barX+barW+120+i*skillGap : barX-120-i*skillGap;
     const cd = pl.cds[i], sk = w.skills[i], ic = entry(i);
+    /* ★v92 炸弹专家：无炸弹印记时「引爆」图标置灰 */
+    const noBomb = (w.id === 'bomber' && i === 0 && !hasAnyBomb(pl));
     if(cd > 0){
       ctx.fillStyle = 'rgba(18,20,26,0.92)';
       ctx.beginPath(); ctx.arc(cx, skillCY, skillR, 0, TAU); ctx.fill();
@@ -711,9 +713,13 @@ function drawPvpSideUI(pl, w, side, panelY, panelH){
       ctx.font = 'bold 12px "Microsoft YaHei"'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(cd.toFixed(1), cx, skillCY);
     } else {
-      ctx.fillStyle = hexToRgba(w.color, 0.7);
+      ctx.fillStyle = noBomb ? 'rgba(62,66,74,0.88)' : hexToRgba(w.color, 0.7);
       ctx.beginPath(); ctx.arc(cx, skillCY, skillR, 0, TAU); ctx.fill();
-      if(skillIconReady(ic)) ctx.drawImage(ic.img, cx-skillR*0.72, skillCY-skillR*0.72, skillR*1.44, skillR*1.44);
+      if(noBomb){
+        ctx.fillStyle = '#8b929c'; ctx.font = 'bold 10px "Microsoft YaHei"';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('引爆', cx, skillCY);
+      } else if(skillIconReady(ic)) ctx.drawImage(ic.img, cx-skillR*0.72, skillCY-skillR*0.72, skillR*1.44, skillR*1.44);
     }
   }
 }

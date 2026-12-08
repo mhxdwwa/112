@@ -229,6 +229,26 @@ const skillIconCache = {};
 function getSkillIconImage(weaponId, idx){
   const key = weaponId+'_'+idx;
   if(skillIconCache[key]) return skillIconCache[key];
+  /* ★v92 炸弹专家：六技能图标一律用中文简写（引爆/燃烧/霰弹/穿甲/集束/核弹），不再用 SVG 图形 */
+  if(weaponId === 'bomber'){
+    const labels = ['引爆','燃烧','霰弹','穿甲','集束','核弹'];
+    const colors = ['#ff5a3c','#ff6a2a','#ffb04a','#d0d8e8','#b48cff','#ff3c1a'];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = 'rgba(8,10,15,0.96)'; cx.fillRect(2,2,60,60);
+    cx.strokeStyle = colors[idx] || '#ff9a4a'; cx.lineWidth = 3;
+    cx.strokeRect(3.5,3.5,57,57);
+    cx.fillStyle = colors[idx] || '#ff9a4a';
+    cx.font = 'bold 23px "Microsoft YaHei", sans-serif';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    cx.fillText(labels[idx] || '?', 32, 34);
+    const entry = { img:new Image(), ready:false, failed:false };
+    entry.img.onload = ()=>{ entry.ready = true; };
+    entry.img.onerror = ()=>{ entry.failed = true; };
+    skillIconCache[key] = entry;
+    entry.img.src = cv.toDataURL('image/png');
+    return entry;
+  }
   const arr = SKILL_ICONS[weaponId] || SKILL_ICONS.sword;
   const raw = arr[idx % arr.length];
   /* currentColor 换成白色（canvas 不解析 CSS 变量）

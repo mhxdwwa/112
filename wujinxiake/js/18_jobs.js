@@ -665,6 +665,9 @@ function fxWeaponVolley(owner, x, y, tx, ty, kind, count, opt){
    以前没有上限，连放两个技能能堆出上百个带 shadowBlur 的大特效 → 每帧几十次高斯模糊，必卡。 */
 const FX_DECOR = { hitRing:1, slashArc:1, emberBurst:1, shockWave:1, groundCrack:1, skyCrack:1, skyGlow:1, afterImage:1, talisman:1, groundFire:1 };
 function addEffect(type,x,y,dur,extra){
+  /* ★v91：所有图片技能(fxSprite)出现时间统一 +0.5 秒，其它特效与其它参数不变。
+     统一在入口拦截，覆盖全部职业(含玄冰使手动注入)与今后新增图片技能。 */
+  if(type === 'fxSprite') dur += 0.5;
   const PFX = window.PFX || (window.PFX = { cap:560, scale:1, slow:0, shadow:1 });
   const maxFx = (PFX.fxMax !== undefined) ? PFX.fxMax : (PFX.slow ? 36 : 78);
   /* ★ v56：所有「角色分身/残影/法相」自动绑定当前施法职业的精灵。
@@ -797,21 +800,24 @@ function damagePvpPlayer(target,dmg,src,opt){
      && (G.t||0) >= (src.statusMark.armAt||0) && (G.t||0) < src.statusMark.until){
     dmg *= (src.statusMark.atkMul || 1);
   }
-  dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
-  /* ★ 藏形匿影：隐身中的角色无法被攻击到 */
-  if(target.stealthT > 0){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
+  /* ★★ v92 炸弹引爆：伤害已由叠层倍率公式算好，不吃 3.2 倍技能放大，
+     也不吃 8 秒技能预算池 — 这是炸弹专家唯一的秒杀通道。 */
+  if(!opt.bombBlast) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
+  /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中） */
+  if(target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击 */
   const forcedP = !!(src && src.forceCrit);
   if(forcedP) src.forceCrit = false;
   let budgeted = false;
   /* ★v66 回避率：被攻击方按 dodgeRate 概率闪避（隐身/被连携控住时不可闪） */
-  if(!forcedP && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
+  if(!forcedP && !opt.bombBlast && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
     spawnText(target.x, target.y - 60, 130, '闪避', '#9fe8ff', 18);
     addEffect('afterImage', target.x, target.y, 0.22, {color:'#9fe8ff', facing:target.facing||1});
     return;
   }
   const critChance = 0.10 + (src && src.critBonus ? src.critBonus : 0);
-  const isCrit = forcedP || (!budgeted && Math.random() < critChance);
+  /* ★v92 炸弹引爆走固定叠层伤害，不吃暴击随机，数字稳定可预期 */
+  const isCrit = !opt.bombBlast && (forcedP || (!budgeted && Math.random() < critChance));
   /* ★ v57：影刃破隐后的强化暴击窗口 */
   const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
   /* ★★ v64 状态连携增伤（PK 同步）：目标处于连携状态时后续技能额外增伤 */
@@ -824,7 +830,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ v66/v83 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
      v83：六招额度在8秒窗口内累加，常规总额封顶66%，2技能接6技能最高80%。 */
-  if(!opt.basic && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+  if(!opt.basic && !opt.bombBlast && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
        （-spear 曾出现单段2586把池子清空、后续招式无伤害）。大招爆发额另外允许。 */

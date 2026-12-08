@@ -1668,6 +1668,10 @@ function tryUseSkill(p, idx){
       return;
     }
   }
+  /* ★★ v92 炸弹专家：1 技能「引爆」必须先有炸弹印记才可用（界面同步置灰） */
+  if(w.id === 'bomber' && idx === 0 && !hasAnyBomb(p)){
+    spawnText(p.x, p.y - 92, 150, '无炸弹可引爆', '#9aa4ad', 18); return;
+  }
   if(p.cds[idx] > 0) return;
   if(p.mp < sk.cost){ spawnText(p.x, p.y, 140, '内力不足', '#7fd4ff', 20); return; }
   p.mp -= sk.cost;
@@ -1855,7 +1859,9 @@ function fireBasicProjectile(p, c){
        敌人走位/跳跃都能躲开普攻；技能弹不受影响（技能弹没有 noHoming）。 */
     noHoming:true,
     /* ★★ v80：远程普攻只沿发射者当前轨道水平飞行，锁定同一轨道目标 */
-    basic:true, lane:shotLane
+    basic:true, lane:shotLane,
+    /* ★★ v92 炸弹专家：普攻命中改为安装普通雷管，不造成直接伤害 */
+    bombType: w.id === 'bomber' ? 'normal' : null
   };
   G.projectiles.push(pr);
   /* ★ 贴脸补伤：只允许命中同一身位轨道的近身敌人；纵向只看 lane，不看视觉 y */
@@ -1863,7 +1869,8 @@ function fireBasicProjectile(p, c){
     if(!e.alive || entLane(e) !== shotLane) continue;
     const dx = e.x - p.x;
     if(Math.abs(dx) < pr.w*0.5 + e.radius + 16){
-      damageEnemy(e, atkVal, p, {kb:200});
+      if(pr.bombType) installBombOn(e, pr.bombType, p, 1);
+      else damageEnemy(e, atkVal, p, {kb:200});
       markBasicHit(e);
       pr.hitSet.add(e);
       if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) break; }

@@ -390,6 +390,7 @@ function update(dt){
   if(G.hitstop > 0.08) G.hitstop = 0.08;
   if(G.hitstop > 0){ G.hitstop -= dt; dt *= 0.1; }
   G.t += dt; G.shake *= Math.pow(0.0015, dt); G.flash *= Math.pow(0.001, dt);
+  if(typeof updateBombMarks === 'function') updateBombMarks();   /* ★v92 炸弹 20 秒到期自动消失 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
 
@@ -1566,7 +1567,8 @@ function update(dt){
             ? entLane(e) === pr.lane && Math.abs(e.x-pr.x) < pr.w*0.5+e.radius
             : Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < pr.hh*0.5+e.radius*0.6;
           if(hitOk){
-            damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
+            if(pr.bombType) installBombOn(e, pr.bombType, projSrc, 1);
+            else damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
             if(pr.basic) markBasicHit(e);
             if(pr.hitSet) pr.hitSet.add(e);
             if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
@@ -1581,7 +1583,8 @@ function update(dt){
               ? entLane(t) === pr.lane && Math.abs(t.x-pr.x) < pr.w*0.5+30
               : Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25;
             if(ok){
-              damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic}); /* ★ v82：远程普攻不吃技能预算 */
+              if(pr.bombType) installBombOn(t, pr.bombType, projSrc, 1);
+              else damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic}); /* ★ v82：远程普攻不吃技能预算 */
               if(pr.basic) markBasicHit(t);
               if(pr.hitSet) pr.hitSet.add(t);
               if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;

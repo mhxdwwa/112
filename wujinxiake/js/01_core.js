@@ -299,7 +299,7 @@ regFxImg('wind0', 'assets/fx/wind0.webp?v=1');
 regFxImg('wind1', 'assets/fx/wind1.webp?v=1');
 regFxImg('wind2', 'assets/fx/wind2.webp?v=1');
 regFxImg('wind3', 'assets/fx/wind3.webp?v=1');
-regFxImg('wind4', 'assets/fx/wind4.webp?v=1');
+regFxImg('wind4', 'assets/fx/wind4.webp?v=2');
 regFxImg('wind5', 'assets/fx/wind5.webp?v=1');
 regFxImg('earth0', 'assets/fx/earth0.webp?v=1');
 regFxImg('earth1', 'assets/fx/earth1.webp?v=1');
@@ -325,6 +325,8 @@ regFxImg('demon2', 'assets/fx/demon2.webp?v=1');
 regFxImg('demon3', 'assets/fx/demon3.webp?v=1');
 regFxImg('demon4', 'assets/fx/demon4.webp?v=1');
 regFxImg('demon5', 'assets/fx/demon5.webp?v=1');
+/* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
+regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 
 const FX_SKILL_MAP = {
   sword: {

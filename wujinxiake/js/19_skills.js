@@ -3883,8 +3883,11 @@ function heroShot(p, x, y, tx, ty, dmg, subKind, colors, opt){
   const sp = opt.speed || 900;
   const vx = dx / dd * sp, vy0 = dy / dd * sp;
   const flight = opt.flight || null;   /* ★ v64 弧线/形状飞行：{type:'arc'|'wobble'|'spiral', amp, freq} */
+  /* ★v92 炸弹专家：所有技能光球换成实物炸弹图片，命中判定交给技能落点统一装弹，
+     投射物本身只做视觉飞行（noHit），避免同一个炸弹重复安装。 */
+  const isBomb = !!(p && WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].id === 'bomber');
   G.projectiles.push({
-    kind:'spellShot', subKind:subKind,
+    kind:'spellShot', subKind: isBomb ? 'bomber' : subKind,
     x, y, baseX:x, baseY:y, travel:0, flight:flight,
     h: opt.h || 44, vx, vy: vy0,
     life: opt.life || 1.25, w: opt.w || 24, hh: opt.hh || 26, dmg,
@@ -3892,7 +3895,9 @@ function heroShot(p, x, y, tx, ty, dmg, subKind, colors, opt){
     hitSet:new Set(), color:colors[0], glow:colors[1], core:colors[2],
     rot: Math.atan2(vy0, vx), owner:p, trail:true, scale:opt.scale || 1.25,
     homingStr: flight ? 0 : 9,   /* ★ 弧线飞行关闭强追踪，走自己的轨迹 */
-    noHoming: flight ? true : false
+    noHoming: flight ? true : false,
+    noHit: isBomb,
+    bombColor: isBomb ? ((BOMB_TYPES[(typeof G._bombType !== 'undefined' && G._bombType) || 'normal'] || {}).color || '#ffb04a') : null
   });
 }
 /* ---- 从施法者射向活目标的一串追踪弹（斜射） ---- */
@@ -4860,132 +4865,235 @@ function castSerpentBridge(){
     G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#c8f4ff';
   });
 }
-/* ================= ★★ v87 炸弹专家（远程物理·机关爆破，抛物线轰炸） ================= */
-/* 定位：橙金火系。普攻跳弹抛物线；技能靠弹道/爆炸/烟雾区分，全部统一图片特效由 FX_SKILL_MAP.bomber 注入。 */
-/* 1 投掷炸弹：手雷划抛物线飞出，落地轰然炸开 */
-function castBomberThrow(){
+/* ================= ★★ v92 炸弹专家：安装 → 引爆玩法 ================= */
+/* 五种炸弹：燃烧弹/霰弹/穿甲弹/集束弹/核弹；普攻挂普通雷管。
+   装弹技能本身 0 伤害，全部伤害由 1 技能「引爆」按挂载种类与数量一次性结算。
+   每颗炸弹最多存在 20 秒；头顶标记按剩余寿命绿→黄→红，最后 5 秒显示倒计时。 */
+const BOMB_LIFE = 20;
+/* pct/mul 是单颗基础威力（PK 按目标最大血量百分比，闯关按攻击力倍数）。
+   ★ 技能炸弹基础威力远高于普攻雷管，普攻只做「起手铺垫」，真正的爽感来自技能连锁。 */
+const BOMB_TYPES = {
+  normal:  { name:'普通雷管', short:'普', pct:2.5, mul:3,  color:'#ffd166' },
+  fire:    { name:'燃烧弹',   short:'燃', pct:10,  mul:12, color:'#ff6a2a' },
+  scatter: { name:'霰弹',     short:'霰', pct:10,  mul:12, color:'#ffb04a' },
+  pierce:  { name:'穿甲弹',   short:'穿', pct:13,  mul:15, color:'#d0d8e8' },
+  cluster: { name:'集束弹',   short:'集', pct:12,  mul:14, color:'#b48cff' },
+  nuke:    { name:'核弹',     short:'核', pct:22,  mul:26, color:'#ff4a1a' }
+};
+/* ★ 叠加倍率：二次曲线 + 全属性额外加成。层数越多增长越猛，越叠越想引爆。 */
+function bombStackMul(n, kinds){
+  const k = Math.max(0, n-1);
+  return 1 + 0.30*k + 0.085*k*k + (kinds>=4 ? 0.6 : 0) + (kinds>=6 ? 0.8 : 0);
+}
+const BOMB_ORDER = ['normal','fire','scatter','pierce','cluster','nuke'];
+function bombHostiles(src){
+  const out = [];
+  if(G && G.isPvp){ const t = (src === G.player2) ? G.player : G.player2; if(t && !t.dead) out.push(t); }
+  if(G && G.enemies) for(const e of G.enemies) if(e.alive) out.push(e);
+  return out;
+}
+function hasAnyBomb(src){
+  const now = G.t || 0;
+  return bombHostiles(src).some(t => (t.bombs||[]).some(b => b.until > now));
+}
+function installBombOn(t, type, owner, n){
+  if(!t || t.dead || t.alive === false) return 0;
+  const cfg = BOMB_TYPES[type] || BOMB_TYPES.normal;
+  if(!t.bombs) t.bombs = [];
+  const now = G.t || 0;
+  let added = 0;
+  for(let i=0;i<n;i++){
+    if(t.bombs.length >= 18) t.bombs.shift();
+    t.bombs.push({
+      type, until: now + BOMB_LIFE, at: now,
+      dmg: (G.isPvp && t.isPlayer) ? Math.max(1, Math.round((t.maxHp||5000)*cfg.pct/100))
+                                   : Math.max(1, Math.round((owner ? skillAtkVal(owner) : 100)*cfg.mul)),
+      color: cfg.color, short: cfg.short
+    });
+    added++;
+  }
+  if(added) spawnText(t.x, t.y - 95, 140, '安装·' + cfg.name + (n>1 ? '×'+n : ''), cfg.color, 17);
+  return added;
+}
+function installBombAt(src, cx, cy, R, type, n){
+  let total = 0;
+  for(const e of (G.enemies||[])){
+    if(!e.alive) continue;
+    const dx = e.x-cx, dy = (e.y-cy)*2.2;
+    if(dx*dx+dy*dy < (R+e.radius)*(R+e.radius)) total += installBombOn(e,type,src,n);
+  }
+  if(G && G.isPvp){
+    const t = src===G.player ? G.player2 : G.player;
+    if(t && !t.dead && t.invuln<=0){
+      const dx=t.x-cx, dy=(t.y-cy)*2.2;
+      if(dx*dx+dy*dy < (R+55)*(R+55)) total += installBombOn(t,type,src,n);
+    }
+  }
+  return total;
+}
+function updateBombMarks(){
+  if(!G) return;
+  const now = G.t || 0;
+  const hosts = [];
+  if(G.player) hosts.push(G.player);
+  if(G.player2) hosts.push(G.player2);
+  if(G.enemies) for(const e of G.enemies) hosts.push(e);
+  for(const t of hosts) if(t.bombs && t.bombs.length) t.bombs = t.bombs.filter(b => b.until > now);
+}
+function detonateBombs(src){
+  const now = G.t || 0;
+  let any = false, totalCount = 0;
+  for(const t of bombHostiles(src)){
+    if(!t.bombs || !t.bombs.length) continue;
+    const live = t.bombs.filter(b => b.until > now);
+    t.bombs.length = 0;   /* 引爆后所有标记消失 */
+    if(!live.length) continue;
+    any = true; totalCount += live.length;
+    const kinds = new Set(live.map(b=>b.type)).size;
+    const mul = bombStackMul(live.length, kinds);
+    const rawDmg = Math.round(live.reduce((s,b)=>s+b.dmg,0) * mul);
+    /* 超杀截断：保留秒杀爽感，但血条不出现几十万的离谱数字 */
+    const dmg = (t.isPlayer && rawDmg > (t.hp||0)*1.8) ? Math.round((t.hp||0)*1.8) : rawDmg;
+    const lethal = rawDmg >= (t.hp || 0);
+    addEffect('lightBloom', t.x, t.y-40, lethal ? 0.7 : 0.42,
+      {r:120+kinds*16+(lethal?80:0), rays:14+kinds*2, color:lethal?'#fff3a8':'#ffd08a', rot:0});
+    addEffect('hitRing', t.x, t.y, 0.45, {color:'#ff8a3d', r:150+kinds*20});
+    if(t.isPlayer){
+      t.invuln = 0;   /* 引爆无视普通 0.3s 命中无敌 */
+      damagePvpPlayer(t, dmg, src, {bombBlast:true, kb:360, launch:true});
+    } else {
+      damageEnemy(t, dmg, src, {ignoreDef:true, kb:360, launch:true});
+    }
+    spawnText(t.x, t.y-120, 170, '引爆 ×'+live.length+'  ×'+mul.toFixed(1)+'  '+dmg, '#ffd08a', 26);
+    if(lethal){
+      /* ★ 秒杀时刻：层数越多演出越夸张，让叠炸弹有「终于等到这一刻」的爽感 */
+      spawnText(t.x, t.y-168, 220, '★ 终 结 引 爆 ★', '#fff3a8', 34);
+      fxHitstop(0.17);
+      G.flash = 0.34; G.hitFlashColor = '#fff6c8';
+      G.shake = Math.max(G.shake, 26);
+    }
+  }
+  if(!any) spawnText(src.x, src.y-110, 150, '无炸弹可引爆', '#9aa4ad', 18);
+  G.shake = Math.max(G.shake, any ? 18 : 6);
+  G.flash = Math.max(G.flash||0, any ? 0.16 : 0); G.hitFlashColor = '#ffb04a';
+  playSound('explosion');
+  return totalCount;
+}
+/* 1 引爆：无炸弹时技能置灰不可用；引爆一次性结算目标身上所有炸弹 */
+function castBomberDetonate(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 320);
-  skCastPose(p, 0.44, '投 掷 炸 弹', '#ff8a3d', 34);
-  skCastAura(p, 0.44, '#ff8a3d', 3);
+  skCastPose(p, 0.7, '引 爆', '#ff6a2a', 46);
+  skCastAura(p, 0.7, '#ff8a3d', 4);
+  for(let w=0; w<2; w++) skAt(w*130, ()=>{
+    addEffect('lightBloom', p.x+p.facing*42, p.y-62, 0.28, {r:34+w*20, rays:8, color:'#ffd08a', rot:0});
+  });
+  skAt(200, ()=>detonateBombs(p));
+}
+/* 2 燃烧弹：抛物线抛出燃烧雷管，命中处安装 2 颗燃烧弹（本招无直接伤害） */
+function castBomberFire(){
+  const p = currentSkillCaster || G.player; playSound('skillCast');
+  const tg = skAim(p, 340);
+  G._bombType = 'fire';
+  skCastPose(p, 0.46, '燃 烧 弹', '#ff6a2a', 36);
+  skCastAura(p, 0.46, '#ff6a2a', 3);
   skAt(180, ()=>{
     const s = skSpot(p, tg, 110, 700);
-    heroShot(p, p.x+p.facing*36, p.y-58, s.x, s.y, A*30, 'fire',
-      ['#ff8a3d','#ffc078','#fff0d8'], {speed:900, w:26, hh:26, scale:1.5,
+    heroShot(p, p.x+p.facing*36, p.y-58, s.x, s.y, 0, 'bomber',
+      ['#ff6a2a','#ffb04a','#fff0d8'], {speed:900, w:26, hh:26, scale:1.5,
         flight:{type:'arc', amp:110, freq:5}});
   });
-  skAt(660, ()=>{
+  skAt(580, ()=>{
     const s = skSpot(p, tg, 110, 720);
-    heroBurst(s.x, s.y, '#ff8a3d', '#ffc078', 150);
-    meleeAoe(p, s.x, s.y, 150, A*18, {kb:180});
-    skShake(8, 0.05, '#ff8a3d');
+    installBombAt(p, s.x, s.y, 190, 'fire', 2);
+    addEffect('lightBloom', s.x, s.y, 0.32, {r:82, rays:9, color:'#ff6a2a', rot:0});
+    skShake(6, 0.04, '#ff6a2a');
   });
 }
-/* 2 散弹喷射：弹匣喷射扇形弹丸，近距覆盖（连招触发技，附灼印由 STATUS_COMBO 施加） */
+/* 3 霰弹：扇形散射 3 枚霰弹雷管，覆盖前方一片区域（本招无直接伤害） */
 function castBomberScatter(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 260);
-  skCastPose(p, 0.5, '散 弹 喷 射', '#ffb04a', 36);
+  const tg = skAim(p, 300);
+  G._bombType = 'scatter';
+  skCastPose(p, 0.5, '霰 弹', '#ffb04a', 36);
   skCastAura(p, 0.5, '#ffb04a', 3);
-  skAt(200, ()=>{
-    const s = skSpot(p, tg, 100, 560);
-    for(let i=-3;i<=3;i++){
-      heroShot(p, p.x+p.facing*38, p.y-56, s.x + i*46, s.y - 10 + Math.abs(i)*6, A*11, 'fire',
-        ['#ffb04a','#ffcf6a','#fff0c0'], {speed:1120, w:18, hh:18, scale:1.15, life:0.7});
-    }
-    addEffect('lightBloom', p.x+p.facing*38, p.y-56, 0.28, {r:46, rays:9, color:'#ffcf6a', rot:0});
+  for(let i=-2;i<=2;i++) skAt(160+(i+2)*45, ()=>{
+    const s = skSpot(p, tg, 110, 620);
+    heroShot(p, p.x+p.facing*38, p.y-56, s.x+i*70, s.y-10+Math.abs(i)*8, 0, 'bomber',
+      ['#ffb04a','#ffd08a','#fff0c0'], {speed:1100, w:20, hh:20, scale:1.15, life:0.8,
+        flight:{type:'arc', amp:70, freq:5}});
   });
-  skAt(520, ()=>{
-    const s = skSpot(p, tg, 100, 560);
-    meleeAoe(p, s.x, s.y, 170, A*20, {kb:120});
-    stunFoes(p, s.x, s.y, 160, 0.4, '灼印', '#ffb04a');
+  skAt(560, ()=>{
+    const s = skSpot(p, tg, 110, 640);
+    installBombAt(p, s.x, s.y, 220, 'scatter', 2);
+    addEffect('lightBloom', s.x, s.y, 0.3, {r:96, rays:10, color:'#ffb04a', rot:0});
     skShake(7, 0.04, '#ffb04a');
   });
 }
-/* 3 烟雾弹：灰白浓烟弥漫，遮蔽视野并震退四周敌人 */
-function castBomberSmoke(){
+/* 4 穿甲弹：高速直线贯穿，落点安装 2 颗穿甲弹（本招无直接伤害） */
+function castBomberPierce(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 320);
-  skCastPose(p, 0.56, '烟 雾 弹', '#c9d2da', 38);
-  skCastAura(p, 0.56, '#c9d2da', 3);
-  for(let i=0;i<3;i++) skAt(i*100, ()=>{
-    const s = skSpot(p, tg, 110, 660);
-    heroShot(p, p.x+p.facing*36, p.y-58, s.x+rand(-50,50), s.y, A*10, 'fire',
-      ['#c9d2da','#e8edf2','#ffffff'], {speed:860, w:22, hh:22, scale:1.2,
-        flight:{type:'arc', amp:80, freq:5}});
+  const tg = skAim(p, 430);
+  G._bombType = 'pierce';
+  skCastPose(p, 0.58, '穿 甲 弹', '#d0d8e8', 40);
+  skCastAura(p, 0.58, '#d0d8e8', 3);
+  skAt(190, ()=>{
+    const s = skSpot(p, tg, 130, 780);
+    for(let k=0;k<3;k++) heroShot(p, p.x+p.facing*40, p.y-58+k*4, s.x+k*24, s.y, 0, 'bomber',
+      ['#d0d8e8','#f2f7ff','#ffffff'], {speed:1400, w:20, hh:20, scale:1.25, life:0.9});
   });
   skAt(620, ()=>{
-    const s = skSpot(p, tg, 110, 680);
-    addEffect('poisonCloud', s.x, s.y, 1.8, {color:'#c9d2da', r:150});
-    addEffect('poisonCloud', s.x+rand(-70,70), s.y, 1.2, {color:'#e8edf2', r:96});
-    meleeAoe(p, s.x, s.y, 200, A*34, {kb:260});
-    stunFoes(p, s.x, s.y, 190, 0.8, '烟幕', '#e8edf2');
-    skShake(9, 0.05, '#c9d2da');
+    const s = skSpot(p, tg, 130, 800);
+    installBombAt(p, s.x, s.y, 175, 'pierce', 2);
+    addEffect('hitRing', s.x, s.y-20, 0.34, {color:'#d0d8e8', r:110});
+    skShake(7, 0.04, '#d0d8e8');
   });
 }
-/* 4 集束炸弹：母弹空中裂开，数十子母弹放射覆盖 */
+/* 5 集束弹：母弹裂开撒出子母雷，分三波各安装 1 颗集束弹（本招无直接伤害） */
 function castBomberCluster(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 360);
-  skCastPose(p, 0.62, '集 束 炸 弹', '#ff7a3a', 40);
-  skCastAura(p, 0.62, '#ff7a3a', 3);
-  skAt(220, ()=>{
-    const s = skSpot(p, tg, 120, 720);
-    heroShot(p, p.x+p.facing*36, p.y-58, s.x, s.y-90, A*16, 'fire',
-      ['#ff7a3a','#ffb04a','#fff0c0'], {speed:980, w:26, hh:26, scale:1.4,
+  const tg = skAim(p, 380);
+  G._bombType = 'cluster';
+  skCastPose(p, 0.68, '集 束 弹', '#b48cff', 42);
+  skCastAura(p, 0.68, '#b48cff', 4);
+  skAt(210, ()=>{
+    const s = skSpot(p, tg, 120, 740);
+    heroShot(p, p.x+p.facing*36, p.y-58, s.x, s.y-80, 0, 'bomber',
+      ['#b48cff','#d8c4ff','#f4ecff'], {speed:980, w:28, hh:28, scale:1.45,
         flight:{type:'arc', amp:130, freq:5}});
   });
-  skAt(700, ()=>{
-    const s = skSpot(p, tg, 120, 740);
-    for(let k=0;k<12;k++){
-      const ang = k/12*TAU;
-      heroShot(p, s.x, s.y-60, s.x+Math.cos(ang)*150, s.y+Math.sin(ang)*36, A*9, 'fire',
-        ['#ff7a3a','#ffcf6a','#fff0c0'], {speed:820, w:16, hh:16, scale:1.0, life:0.75});
+  for(let w=0; w<3; w++) skAt(620+w*300, ()=>{
+    const s = skSpot(p, tg, 120, 760);
+    for(let k=0;k<6;k++){
+      const ang = k/6*TAU + w*0.5;
+      heroShot(p, s.x, s.y-70, s.x+Math.cos(ang)*140, s.y+Math.sin(ang)*34, 0, 'bomber',
+        ['#b48cff','#d8c4ff','#f4ecff'], {speed:840, w:16, hh:16, scale:1.0, life:0.75});
     }
-    heroBurst(s.x, s.y, '#ff7a3a', '#ffcf6a', 190);
-    meleeAoe(p, s.x, s.y, 215, A*40, {kb:220});
-    skShake(11, 0.06, '#ff7a3a');
+    installBombAt(p, s.x, s.y, 210, 'cluster', 1);
+    addEffect('lightBloom', s.x, s.y, 0.28, {r:88, rays:8, color:'#b48cff', rot:0});
+    skShake(8, 0.04, '#b48cff');
   });
 }
-/* 5 回旋链爆：一圈雷火首尾相连回旋引爆，连环不息 */
-function castBomberChain(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  skCastPose(p, 0.74, '回 旋 链 爆', '#ff9a4a', 44);
-  skCastAura(p, 0.74, '#ff9a4a', 4);
-  for(let w=0; w<3; w++) skAt(460+w*440, ()=>{
-    const s = skSpot(p, tg, 120, 780);
-    for(let k=0;k<8;k++){
-      const ang = k/8*TAU + w*0.4;
-      heroShot(p, s.x+Math.cos(ang)*90, s.y-50, s.x+Math.cos(ang)*170, s.y+Math.sin(ang)*40, A*11, 'fire',
-        ['#ff9a4a','#ffd08a','#fff0d0'], {speed:900, w:18, hh:18, scale:1.1, life:0.7});
-    }
-    heroBurst(s.x, s.y, '#ff9a4a', '#ffd08a', 170);
-    meleeAoe(p, s.x, s.y, 225, A*44, {kb:200});
-    skShake(10, 0.05, '#ff9a4a');
-  });
-}
-/* 6 天火焚城：引爆全场雷火，蘑菇火柱冲天（2+6 连锁大爆，图片特效降权由统一注入控制） */
+/* 6 核弹：重型核弹缓慢抛出，落点安装 3 颗核弹（本招无直接伤害，2+6 后引爆可秒杀） */
 function castBomberNuke(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 420);
-  skCastPose(p, 1.0, '天 火 焚 城', '#ff6a2a', 56);
-  skCastAura(p, 1.0, '#ff6a2a', 5);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:180, h:52,
+  const tg = skAim(p, 420);
+  G._bombType = 'nuke';
+  skCastPose(p, 0.95, '核 弹', '#ff4a1a', 54);
+  skCastAura(p, 0.95, '#ff4a1a', 5);
+  addEffect('skillSigil', p.x, p.y, 0.9, {kind:'sun', r:180, h:52,
     color:'#ff8a3d', color2:'#ff4a1a', color3:'#fff0c0', spin:1.4});
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
+  skAt(260, ()=>{
+    const s = skSpot(p, tg, 130, 840);
+    heroShot(p, p.x+p.facing*40, p.y-60, s.x, s.y, 0, 'bomber',
+      ['#ff4a1a','#ff8a3d','#fff0c0'], {speed:760, w:34, hh:34, scale:1.8,
+        flight:{type:'arc', amp:150, freq:5}});
+  });
+  skAt(900, ()=>{
     const s = skSpot(p, tg, 130, 860);
-    for(let k=0;k<6;k++){
-      heroShot(p, p.x+p.facing*40, p.y-60, s.x+rand(-120,120), s.y, A*26, 'fire',
-        ['#ff4a1a','#ff8a3d','#fff0c0'], {speed:1180, w:26, hh:26, scale:1.6,
-          flight:{type:'arc', amp:100, freq:5}});
-    }
-    heroBurst(s.x, s.y, '#ff4a1a', '#ffb04a', 280);
-    meleeAoe(p, s.x, s.y, 290, A*58, {kb:380, launch:w===2});
-    stunFoes(p, s.x, s.y, 270, 0.6, '天火', '#ff6a2a');
-    skShake(17, 0.1, '#ff6a2a');
-    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#ffb04a';
+    installBombAt(p, s.x, s.y, 270, 'nuke', 3);
+    addEffect('lightBloom', s.x, s.y, 0.5, {r:170, rays:14, color:'#ff4a1a', rot:0});
+    skShake(12, 0.07, '#ff4a1a');
+    G.flash = Math.max(G.flash||0, 0.1); G.hitFlashColor = '#ffb04a';
   });
 }
 
@@ -5565,7 +5673,7 @@ const SKILL_FUNCS = {
   poet:[castPoetWine, castPoetMoon, castPoetLotus, castPoetTenSteps, castPoetSwordQi, castPoetImmortal],
   serpent:[castSerpentFlood, castSerpentSnow, castSerpentBridge, castSerpentRain, castSerpentCoil, castSerpentFang],
   /* ★★ v87 新增6职业 */
-  bomber:[castBomberThrow, castBomberScatter, castBomberSmoke, castBomberCluster, castBomberChain, castBomberNuke],
+  bomber:[castBomberDetonate, castBomberFire, castBomberScatter, castBomberPierce, castBomberCluster, castBomberNuke],
   wind:[castWindBlade, castWindArt, castWindTornado, castWindArray, castWindPeng, castWindApocalypse],
   earth:[castEarthSpike, castEarthArmor, castEarthQuake, castEarthBurrow, castEarthCage, castEarthSeal],
   jiangshi:[castJiangshiClaw, castJiangshiAura, castJiangshiRush, castJiangshiHorde, castJiangshiBloodMoon, castJiangshiUndead],

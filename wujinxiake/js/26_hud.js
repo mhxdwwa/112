@@ -532,7 +532,9 @@ function drawTownHud(){
       const unl = !!(p.skillsUnlocked && p.skillsUnlocked[i]);
       if(!unl) continue;   /* ★ 只显示已领悟的技能槽 */
       const lvOk = (p.level || 1) >= (sk.unlock || 1);
-      const lit = unl && lvOk;
+      /* ★v92 炸弹专家：没挂炸弹时「引爆」槽置灰不可用 */
+      const needBomb = (w.id === 'bomber' && i === 0);
+      const lit = unl && lvOk && (!needBomb || hasAnyBomb(p));
       ctx.fillStyle = 'rgba(6,10,16,0.88)';
       ctx.beginPath(); ctx.roundRect(x, sy, SS, SS, 5); ctx.fill();
       const entry = getSkillIconImage(w.id, i);
