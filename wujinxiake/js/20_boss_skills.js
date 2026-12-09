@@ -1900,7 +1900,11 @@ function fireBasicProjectile(p, c){
     if(!e.alive || entLane(e) !== shotLane) continue;
     const dx = e.x - p.x;
     if(Math.abs(dx) < pr.w*0.5 + e.radius + 16){
-      if(pr.bombType) installBombOn(e, pr.bombType, p, 1);
+      /* ★v112 普攻雷管：刷图进全局雷场、PK 仍挂单体 */
+      if(pr.bombType){
+        if(!G.isPvp && typeof installBombField==='function') installBombField(p, pr.bombType, 1);
+        else installBombOn(e, pr.bombType, p, 1);
+      }
       else damageEnemy(e, atkVal, p, {kb:200});
       markBasicHit(e);
       pr.hitSet.add(e);

@@ -4905,6 +4905,9 @@ function bombHostiles(src){
 }
 function hasAnyBomb(src){
   const now = G.t || 0;
+  /* ★★v112 刷图：炸弹铺在全局雷场 G.bombField，引爆可用性必须看雷场，
+     否则怪物头顶无标记时 1 技能会一直灰着、明明铺满弹却按不了。PK 仍看对手头顶挂弹。 */
+  if(G && !G.isPvp && G.bombField) return G.bombField.some(b => b.until > now);
   return bombHostiles(src).some(t => (t.bombs||[]).some(b => b.until > now));
 }
 /* ★v100 普攻雷管可无限叠加（受20秒寿命自然淘汰）；技能弹每种最多4颗。
@@ -4940,8 +4943,45 @@ function installBombOn(t, type, owner, n){
   if(added) spawnText(t.x, t.y - 95, 140, '安装·' + cfg.name + ' ' + cfg.pct + '%' + (n>1 ? '×'+n : ''), cfg.color, 17);
   return added;
 }
+/* ★★v112 全局雷场（仅刷图）：炸弹不再挂在单个怪身上，而是铺进「整张地图」的雷场 G.bombField。
+   技能与普攻都往这里叠加；引爆时汇总全部雷弹按 PK 同款叠层公式算一次总伤害，全屏统一承受。
+   普攻雷管无上限（受20秒寿命淘汰），技能弹各限4颗，总上限120。 */
+function installBombField(src, type, n){
+  if(!G || G.isPvp) return 0;                    /* PK 绝不使用雷场 */
+  if(!G.bombField) G.bombField = [];
+  const cfg = BOMB_TYPES[type] || BOMB_TYPES.normal;
+  const now = G.t || 0;
+  let added = 0;
+  for(let i=0;i<n;i++){
+    const same = G.bombField.filter(b=>b.type===type);
+    const cap = BOMB_CAP[type] || 4;
+    if(same.length >= cap){
+      const idx = G.bombField.indexOf(same[0]);
+      if(idx>=0) G.bombField.splice(idx,1);
+    }
+    if(G.bombField.length >= 120){
+      const oldNormal = G.bombField.findIndex(b=>b.type==='normal');
+      G.bombField.splice(oldNormal>=0?oldNormal:0, 1);
+    }
+    G.bombField.push({
+      type, until: now + BOMB_LIFE, at: now,
+      dmg: Math.max(1, Math.round(((src && src._bombAtkSnapshot) || (src ? skillAtkVal(src) : 100))*cfg.mul)),
+      color: cfg.color, short: cfg.short
+    });
+    added++;
+  }
+  return added;
+}
 function installBombAt(src, cx, cy, R, type, n){
   let total = 0;
+  /* ★★v112 全图雷场（仅刷图）：炸弹不再丢向怪物头顶/落点，5 个装弹技能一放，
+     直接把对应炸弹铺进全局雷场 G.bombField——「把炸弹铺满整张地图」。
+     ★ PK 严格不走此分支：练习模式仍按落点判定（原逻辑在下方）。 */
+  if(G && !G.isPvp){
+    total = installBombField(src, type, n);
+    if(total>0) spawnText(src.x, src.y-128, 180, '全域布雷·'+(BOMB_TYPES[type]||{}).name, (BOMB_TYPES[type]||{}).color||'#ff8a3d', 18);
+    return total;
+  }
   for(const e of (G.enemies||[])){
     if(!e.alive) continue;
     const dx = e.x-cx, dy = (e.y-cy)*2.2;
@@ -4959,6 +4999,8 @@ function installBombAt(src, cx, cy, R, type, n){
 function updateBombMarks(){
   if(!G) return;
   const now = G.t || 0;
+  /* ★v112 全局雷场：刷图时雷场炸弹 20 秒到期自动淘汰 */
+  if(G.bombField && G.bombField.length) G.bombField = G.bombField.filter(b => b.until > now);
   const hosts = [];
   if(G.player) hosts.push(G.player);
   if(G.player2) hosts.push(G.player2);
@@ -4968,13 +5010,47 @@ function updateBombMarks(){
 function detonateBombs(src){
   const now = G.t || 0;
   const isPvp = !!(G && G.isPvp);
+
+  /* ★★v112 刷图（PVE）：炸弹铺满全图雷场 → 引爆后【全屏所有活怪受到同一份伤害】。
+     汇总雷场全部炸弹，按 PK 同款叠层公式 bombStackMul(总数,种类数) 算一次总威力：
+     炸弹总数越多、种类越齐，倍率越高——「叠得越多越爆炸」，与 PK 计算方式一致。
+     ★ PK 严格不走此分支，下方原逻辑一字不改，练习平衡完全不受影响。 */
+  if(!isPvp && G.enemies){
+    const allBombs = (G.bombField||[]).filter(b => b.until > now);
+    G.bombField = [];                              /* 引爆后雷场清空 */
+    const totalCount = allBombs.length;
+    if(!totalCount){
+      spawnText(src.x, src.y-110, 150, '无炸弹可引爆', '#9aa4ad', 18);
+      return 0;
+    }
+    const kinds = new Set(allBombs.map(b=>b.type)).size;
+    const mul = bombStackMul(totalCount, kinds);
+    const boom = Math.max(1, Math.round(allBombs.reduce((s,b)=>s+b.dmg,0) * mul));
+    let anyLethal = false;
+    for(const e of G.enemies){
+      if(!e.alive) continue;
+      if(boom >= (e.hp||0)) anyLethal = true;
+      addEffect('lightBloom', e.x, e.y-40, 0.32, {r:70+kinds*10, rays:8, color:'#ffd08a', rot:0});
+      addEffect('hitRing', e.x, e.y, 0.36, {color:'#ff8a3d', r:96});
+      damageEnemy(e, boom, src, {ignoreDef:true, noCrit:true, kb:220, launch:true});
+      spawnText(e.x, e.y-96, 150, ''+boom, '#ffd08a', 18);
+    }
+    spawnText(src.x, src.y-138, 200, '★ 全域引爆 ×'+totalCount+' ×'+mul.toFixed(1)+' ★', '#fff3a8', 24);
+    if(anyLethal){ spawnText(src.x, src.y-176, 220, '终 结 引 爆', '#fff3a8', 32); fxHitstop(0.15); }
+    G.flash = Math.max(G.flash||0, 0.18); G.hitFlashColor = '#ffd08a';
+    G.shake = Math.max(G.shake||0, 20);
+    playSound('explosion');
+    return totalCount;
+  }
+
+  /* ===== 以下为 PK 原逻辑，一字不改 ===== */
   let any = false, totalCount = 0;
-  let maxRawDmg = 0;               /* ★★v111 全场挂弹怪中最高的主爆伤害，作为连锁基数 */
-  const bombed = new Set();        /* ★★v111 已吃全额引爆的怪，连锁时跳过避免双伤 */
+  let maxRawDmg = 0;
+  const bombed = new Set();
   for(const t of bombHostiles(src)){
     if(!t.bombs || !t.bombs.length) continue;
     const live = t.bombs.filter(b => b.until > now);
-    t.bombs.length = 0;   /* 引爆后所有标记消失 */
+    t.bombs.length = 0;
     if(!live.length) continue;
     any = true; totalCount += live.length;
     bombed.add(t);
@@ -4982,42 +5058,24 @@ function detonateBombs(src){
     const mul = bombStackMul(live.length, kinds);
     const rawDmg = Math.round(live.reduce((s,b)=>s+b.dmg,0) * mul);
     if(rawDmg > maxRawDmg) maxRawDmg = rawDmg;
-    /* 超杀截断：只溢出 25% 血量，避免 explosion 数字离谱、也避免一炸把整局节奏打没 */
     const dmg = (t.isPlayer && rawDmg > (t.hp||0)*1.25) ? Math.round((t.hp||0)*1.25) : rawDmg;
     const lethal = rawDmg >= (t.hp || 0);
     addEffect('lightBloom', t.x, t.y-40, lethal ? 0.7 : 0.42,
       {r:120+kinds*16+(lethal?80:0), rays:14+kinds*2, color:lethal?'#fff3a8':'#ffd08a', rot:0});
     addEffect('hitRing', t.x, t.y, 0.45, {color:'#ff8a3d', r:150+kinds*20});
     if(t.isPlayer){
-      t.invuln = 0;   /* 引爆无视普通 0.3s 命中无敌 */
+      t.invuln = 0;
       damagePvpPlayer(t, dmg, src, {bombBlast:true, kb:360, launch:true});
     } else {
       damageEnemy(t, dmg, src, {ignoreDef:true, kb:360, launch:true});
     }
     spawnText(t.x, t.y-120, 170, '引爆 ×'+live.length+'  ×'+mul.toFixed(1)+'  '+dmg, '#ffd08a', 26);
     if(lethal){
-      /* ★ 秒杀时刻：层数越多演出越夸张，让叠炸弹有「终于等到这一刻」的爽感 */
       spawnText(t.x, t.y-168, 220, '★ 终 结 引 爆 ★', '#fff3a8', 34);
       fxHitstop(0.17);
       G.flash = 0.34; G.hitFlashColor = '#fff6c8';
       G.shake = Math.max(G.shake, 26);
     }
-  }
-  /* ★★v111 PVE 全屏连锁：刷图时引爆不只炸挂弹怪，冲击波波及全场其余活怪，
-     每只吃「主爆伤害 ×40%」的连锁伤害——解决炸弹专家刷图只能一只只炸的顽疾。
-     ★ PK 严格不触发（isPvp 隔离），练习平衡完全不变。 */
-  if(any && !isPvp && maxRawDmg > 0 && G.enemies){
-    const chain = Math.max(1, Math.round(maxRawDmg * 0.40));
-    let chained = 0;
-    for(const e of G.enemies){
-      if(!e.alive || bombed.has(e)) continue;
-      chained++;
-      addEffect('hitRing', e.x, e.y, 0.32, {color:'#ff9a4d', r:56});
-      addEffect('lightBloom', e.x, e.y-34, 0.24, {r:44, rays:7, color:'#ffb04a', rot:0});
-      damageEnemy(e, chain, src, {ignoreDef:true, kb:180, launch:true});
-      spawnText(e.x, e.y-96, 150, '连锁 '+chain, '#ffb04a', 16);
-    }
-    if(chained > 0) spawnText(src.x, src.y-140, 200, '★ 全屏连锁 ×'+chained+' ★', '#fff3a8', 22);
   }
   if(!any) spawnText(src.x, src.y-110, 150, '无炸弹可引爆', '#9aa4ad', 18);
   G.shake = Math.max(G.shake, any ? 18 : 6);

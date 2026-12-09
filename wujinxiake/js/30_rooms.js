@@ -5410,8 +5410,10 @@ function drawEffects(dt){
 /* ★v92 炸弹专家：头顶一排炸弹安装标记
    按弹种分列（普/燃/霰/穿/集/核），每种独立图标 + 数量；
    刚装绿色 → 7秒后黄色 → 15秒后红色，最后5秒在标记上方显示倒计时。 */
-function drawBombMarksOn(ent){
-  const bs = ent && ent.bombs;
+function drawBombMarksOn(ent, sourceBombs){
+  /* ★v112 支持传入全局雷场炸弹数组（刷图时在玩家头顶画一次汇总），
+     不传则用实体自身的 bombs（PK 单体挂弹，画在对手头顶）。 */
+  const bs = sourceBombs || (ent && ent.bombs);
   if(!bs || !bs.length || typeof BOMB_TYPES === 'undefined') return;
   const now = (G && G.t) || 0;
   const groups = {};
@@ -5550,10 +5552,15 @@ function drawEntityHealthBars(){
     ctx.fillStyle = hpGrd; ctx.fillRect(-35,0,hpW,6);
     const mpW = 70*clamp(ent.mp/ent.maxMp,0,1);
     ctx.fillStyle = '#c96bff'; ctx.fillRect(-35,8,mpW,4);
-    drawBombMarksOn(ent);   /* ★v92 炸弹安装标记（含颜色警戒与倒计时） */
+    /* ★★v112 炸弹指示器：刷图用「全局雷场」——炸弹铺满全图，只在玩家头顶画一次汇总，
+       怪物头顶不再重复画一排(否则满屏标记杂乱)；PK 仍是单体挂弹，画在对手头顶。 */
+    if(isPvpMode || !isBomber) drawBombMarksOn(ent);
+    else if(isPlayer && G.bombField && G.bombField.length) drawBombMarksOn(ent, G.bombField);
     drawComboStatusBadges(ent, isPlayer);   /* ★v106 连击负面状态文字牌 */
     ctx.restore();
   };
+  const isPvpMode = !!(G && G.isPvp);
+  const isBomber = !!(G && G.player && G.player.weaponIdx!=null && WEAPONS[G.player.weaponIdx] && WEAPONS[G.player.weaponIdx].id==='bomber');
   if(G.player) drawBar(G.player, true);
   if(G.player2) drawBar(G.player2, true);
   for(const e of G.enemies) drawBar(e, false);

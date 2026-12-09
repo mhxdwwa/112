@@ -932,7 +932,9 @@ function damageEnemy(e,dmg,src,opt){
   const forced = !!(src && src.forceCrit);
   if(forced) src.forceCrit = false;
   const critChance = 0.15 + (src && src.critBonus ? src.critBonus : 0);
-  const isCrit = forced || (!blocked && Math.random() < critChance);
+  /* ★★v112 炸弹全域引爆：伤害已由叠层公式算定，全屏怪要吃【一样】的数值，
+     这里禁止 damageEnemy 再逐只掷随机暴击，否则同一份伤害会有的暴击有的不暴击。 */
+  const isCrit = opt.noCrit ? false : (forced || (!blocked && Math.random() < critChance));
   /* ★ DNF 词条：暴击伤害 */
   let critMul = 1.8 + ((src && src.critDmgPct) || 0) / 100;
   /* ★ v57：影刃破隐后的强化暴击窗口，所有命中都吃到 ×3.0 */

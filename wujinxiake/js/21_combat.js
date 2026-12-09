@@ -1607,7 +1607,11 @@ function update(dt){
             ? entLane(e) === pr.lane && Math.abs(e.x-pr.x) < pr.w*0.5+e.radius
             : Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < pr.hh*0.5+e.radius*0.6;
           if(hitOk){
-            if(pr.bombType) installBombOn(e, pr.bombType, projSrc, 1);
+            /* ★v112 普攻雷管：刷图进全局雷场、PK 仍挂单体 */
+            if(pr.bombType){
+              if(!G.isPvp && typeof installBombField==='function') installBombField(projSrc, pr.bombType, 1);
+              else installBombOn(e, pr.bombType, projSrc, 1);
+            }
             else damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
             if(pr.basic) markBasicHit(e);
             if(pr.hitSet) pr.hitSet.add(e);
