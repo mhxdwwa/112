@@ -473,8 +473,10 @@ function applyPvpAttributes(pl, bal){
 }
 
 function makePvpPlayer(num, weaponIdx, bal){
+  /* ★v120 练习模式统一加血：只改创建出的对战实例，PVP_BALANCE 原表保持不变 */
+  const pvpMaxHp = Math.round((bal.hp || 0) + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0));
   const pl = { isPlayer:true, playerNum:num, x:VW*0.35, y:laneY(3), h:0, vy:0, kx:0, facing:num===1?1:-1,
-    hp:bal.hp, maxHp:bal.hp, mp:bal.mp, maxMp:bal.mp, level:60, exp:0, expNext:80,
+    hp:pvpMaxHp, maxHp:pvpMaxHp, mp:bal.mp, maxMp:bal.mp, level:60, exp:0, expNext:80,
     atk:bal.atk, weaponIdx, state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
     invuln:0, hitFlash:0, hurtT:0, dead:false, cds:[0,0,0,0,0,0], moveSpeed:bal.spd, launchT:0, jumpT:0, landingT:0, landingStartH:0,
     upperArmAng:1.05, foreArmAng:-1.1, weaponAng:0, bodyLean:0.05, kneeBend:3,
@@ -586,8 +588,10 @@ function calcDnfDamage(baseDmg, src, target){
   return Math.round(baseDmg * defReduction * lvCorrection);
 }
 function makePvpPlayerWithChar(num, char, bal){
+  /* ★v120 练习模式统一加血：与 makePvpPlayer 保持同一口径 */
+  const pvpMaxHp = Math.round((bal.hp || 0) + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0));
   const pl = { isPlayer:true, playerNum:num, x:VW*0.35, y:laneY(3), h:0, vy:0, kx:0, facing:num===1?1:-1,
-    hp:bal.hp, maxHp:bal.hp, mp:bal.mp, maxMp:bal.mp, level:60, exp:0, expNext:80,
+    hp:pvpMaxHp, maxHp:pvpMaxHp, mp:bal.mp, maxMp:bal.mp, level:60, exp:0, expNext:80,
     atk:bal.atk, weaponIdx:char.weaponIdx, state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
     invuln:0, hitFlash:0, hurtT:0, dead:false, cds:[0,0,0,0,0,0], moveSpeed:bal.spd, launchT:0, jumpT:0, landingT:0, landingStartH:0,
     upperArmAng:1.05, foreArmAng:-1.1, weaponAng:0, bodyLean:0.05, kneeBend:3,

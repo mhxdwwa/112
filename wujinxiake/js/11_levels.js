@@ -531,6 +531,10 @@ const PVP_BALANCE = {
   ghost:{hp:10330,mp:255,atk:32,spd:320,atkMul:1.02,crit:9,dodge:6,int:65,mpRegen:1.7,desc:'森罗控场·高智'},
   demon:{hp:10820,mp:230,atk:36,spd:320,atkMul:1.20,crit:16,dodge:7,int:15,mpRegen:1.15,desc:'妖相爆发·高暴'},
 };
+/* ★★ v120 练习模式额外血量：在 PVP_BALANCE 基础上统一 +3000。
+   只改变 makePvpPlayer / makePvpPlayerWithChar 创建出的对战实例，不改 PVP_BALANCE 表本身，
+   也不改单人冒险、秘境、Boss 血量；技能伤害预算仍沿用 v119 的 66%/80% 不变。 */
+const PVP_EXTRA_HP = 3000;
 /* ★★ PK 技能伤害预算（v83）
    每招伤害 = 目标最大生命 × 对应比例；按用户要求，伤害顺序严格 1<2<3<4<5<6：
    6+8+10+12+14+16 = 66%，不接2技能连携时打掉66%，敌人剩34%。
