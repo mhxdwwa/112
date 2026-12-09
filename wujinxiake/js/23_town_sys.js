@@ -58,7 +58,10 @@ function spawnWaveEnemies(){
       const bScaleMul = G.currentBossScaleMul || 2.0;
       /* ★ 体型上限 3.2：魔尊这类基础 scale 1.7 的再乘 3.2 会到 5.4 倍，直接撑出屏幕 */
       scale = Math.min(3.2, baseDef.scale * bScaleMul);
-      hp = Math.round(baseDef.hp * bHpMul * hpMul);
+      /* ★★v117 主线Boss血量按关卡目标值(平滑递增)，不再被基础怪血差10倍带偏；
+         秘境(currentBossTargetHp=0)仍走原 base.hp×bossHpMul×hpMul 公式。 */
+      const targetHp = G.currentBossTargetHp || 0;
+      hp = targetHp > 0 ? Math.round(targetHp) : Math.round(baseDef.hp * bHpMul * hpMul);
       atk = baseDef.atk * bAtkMul * atkMul;
       def = Object.assign({}, baseDef, { boss:true, name:G.currentBossName||baseDef.name, scale:scale });
     } else {

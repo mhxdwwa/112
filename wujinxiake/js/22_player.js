@@ -848,6 +848,8 @@ function startWave(){
   G.waveState = 'intro'; G.waveTimer = 1.8;
   G.roomIdx = waveIdx;
   G.portal = null;
+  /* ★v117 先清零上波Boss目标血，避免普通波/秘境波误用残留值 */
+  G.currentBossTargetHp = 0;
   /* ★★v114 炸弹专家：全局雷场只在本房间有效——进入每个新房间必须从0层重新叠起，
      上个房间未引爆的炸弹不带入下一房间。startWave 开头已 return 掉 PK，故仅影响刷图。 */
   if(G.bombField) G.bombField.length = 0;
@@ -889,6 +891,7 @@ function startWave(){
     G.currentIsBoss = true;
     G.currentBossName = lvl.bossName;
     G.currentBossHpMul = lvl.bossHpMul;
+    G.currentBossTargetHp = lvl.bossTargetHp || 0;   /* ★v117 主线Boss目标血量；秘境为0走原倍率公式 */
     G.currentBossAtkMul = lvl.bossAtkMul;
     G.currentBossScaleMul = lvl.bossScaleMul;
     G.bannerText = `${lvl.name} — BOSS: ${lvl.bossName}`;
