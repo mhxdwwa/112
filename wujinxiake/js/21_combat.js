@@ -1607,9 +1607,10 @@ function update(dt){
             ? entLane(e) === pr.lane && Math.abs(e.x-pr.x) < pr.w*0.5+e.radius
             : Math.abs(e.x-pr.x) < pr.w*0.5+e.radius && Math.abs((e.y-pr.y)*2.2) < pr.hh*0.5+e.radius*0.6;
           if(hitOk){
-            /* ★v112 普攻雷管：刷图进全局雷场、PK 仍挂单体 */
+            /* ★★v113 刷图普攻雷管改为「释放即挂弹」（已在 22_player.js 普攻动作里挂），
+               这里命中不再重复叠；PK 仍按命中挂单体，行为不变。 */
             if(pr.bombType){
-              if(!G.isPvp && typeof installBombField==='function') installBombField(projSrc, pr.bombType, 1);
+              if(!G.isPvp){ /* 刷图：命中不叠弹，避免一次普攻叠两颗 */ }
               else installBombOn(e, pr.bombType, projSrc, 1);
             }
             else damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});

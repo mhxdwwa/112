@@ -402,6 +402,11 @@ function updatePlayer(p, dt){
       if(!p.action.hitDone && t >= c.windup && t < c.windup+c.strike){
         p.action.hitDone = true;
         const w = WEAPONS[p.weaponIdx];
+        /* ★★v113 炸弹专家刷图：普攻「一旦释放」就往房间雷场挂一颗普通雷管，
+           不再要求投射物命中怪物；PK 完全不走上这一行，仍按命中判定挂单体。 */
+        if(w.id === 'bomber' && !G.isPvp && typeof installBombField === 'function'){
+          installBombField(p, 'normal', 1);
+        }
         if(RANGED_BASIC_WEAPONS[w.id]){
           /* 远程普攻：发射投射物，取代近身矩形判定 */
           fireBasicProjectile(p, c);

@@ -4945,7 +4945,8 @@ function installBombOn(t, type, owner, n){
 }
 /* ★★v112 全局雷场（仅刷图）：炸弹不再挂在单个怪身上，而是铺进「整张地图」的雷场 G.bombField。
    技能与普攻都往这里叠加；引爆时汇总全部雷弹按 PK 同款叠层公式算一次总伤害，全屏统一承受。
-   普攻雷管无上限（受20秒寿命淘汰），技能弹各限4颗，总上限120。 */
+   普攻雷管无上限，技能弹各限4颗，总上限120。
+   ★v113：取消20秒寿命——炸弹一直留在雷场，直到引爆后 G.bombField 清零。 */
 function installBombField(src, type, n){
   if(!G || G.isPvp) return 0;                    /* PK 绝不使用雷场 */
   if(!G.bombField) G.bombField = [];
@@ -4964,7 +4965,8 @@ function installBombField(src, type, n){
       G.bombField.splice(oldNormal>=0?oldNormal:0, 1);
     }
     G.bombField.push({
-      type, until: now + BOMB_LIFE, at: now,
+      /* ★v113 刷图：炸弹不再20秒过期，until 设为永久；只有引爆(或换房间)才清空雷场。 */
+      type, until: Infinity, at: now,
       dmg: Math.max(1, Math.round(((src && src._bombAtkSnapshot) || (src ? skillAtkVal(src) : 100))*cfg.mul)),
       color: cfg.color, short: cfg.short
     });
