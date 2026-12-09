@@ -5494,6 +5494,10 @@ function drawComboStatusBadges(ent, isPlayer){
   if(ent.cbSelf && now < ent.cbSelf.until){
     list.push({n:(ent.cbSelf.kind==='bell'?'金钟反震':'剑心通明'), c:'#ffcf5a', t:ent.cbSelf.until-now, self:true});
   }
+  /* ★★v119 元素被动状态牌：寒霜侵体/丹火灼烧等常驻显示，放大元素特色存在感 */
+  if(ent.elemFx && now < ent.elemFx.until){
+    list.push({n:ent.elemFx.name||'元素', c:ent.elemFx.color||'#8fd6ff', t:ent.elemFx.until-now, self:false});
+  }
   if(!list.length) return;
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';

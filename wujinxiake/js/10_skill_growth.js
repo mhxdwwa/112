@@ -87,32 +87,32 @@ const STATUS_COMBO = {
      若下一招就是6技能，则改为大招爆发 +14%（理论最大伤害）。
      下面 kind/name 只决定该职业的“属性表现”（定身/降攻/易伤/隐身），不再改变触发位置。 */
   /* —— 近战物理 —— */
-  sword:     { idx:1, name:'剑势·缚',   color:'#9fe6ff', dur:2.2, bonus:0.45, radius:180, shape:'sword',    kind:'root',   desc:'剑意锁身，下一技能伤害提升' },
-  blade:     { idx:1, name:'修罗血印',  color:'#ff2244', dur:2.6, bonus:0.50, radius:160, shape:'blade',    kind:'weaken', atkMul:0.60, desc:'血印缠身，下一技能伤害提升' },
-  spear:     { idx:1, name:'枪芒·钉',   color:'#ffd96a', dur:2.0, bonus:0.50, radius:190, shape:'spear',    kind:'root',   desc:'一枪钉地，下一技能伤害提升' },
-  fist:      { idx:1, name:'封穴·哑',   color:'#ffcc33', dur:2.4, bonus:0.55, radius:170, shape:'fist',     kind:'weaken', atkMul:0.55, desc:'点穴封脉，下一技能伤害提升' },
-  axe:       { idx:1, name:'崩山·慑',   color:'#ffb04a', dur:2.2, bonus:0.60, radius:200, shape:'axe',      kind:'root',   desc:'泰山压顶，下一技能伤害提升' },
-  shadow:    { idx:1, name:'藏形匿影',  color:'#ff5fa2', dur:4.0, bonus:0.80, radius:0,   shape:'shadow',   kind:'self',   desc:'隐身蓄势，下一技能伤害提升' },
-  beast:     { idx:1, name:'虎威震慑',  color:'#ffb04a', dur:2.0, bonus:0.50, radius:180, shape:'paw',      kind:'root',   desc:'虎威慑敌，下一技能伤害提升' },
-  monkey:    { idx:1, name:'狮子吼·定', color:'#ffcf5a', dur:2.0, bonus:0.55, radius:190, shape:'bell',     kind:'weaken', atkMul:0.58, desc:'佛吼震耳，下一技能伤害提升' },
-  poet:      { idx:1, name:'诗咒缚',    color:'#7fffd4', dur:1.8, bonus:0.62, radius:170, shape:'fan',      kind:'shock',  desc:'诗咒附体，下一技能伤害提升' },
+  sword:     { idx:1, name:'剑势·缚',   color:'#9fe6ff', dur:5.0, bonus:0.45, radius:180, shape:'sword',    kind:'root',   desc:'剑意锁身，下一技能伤害提升' },
+  blade:     { idx:1, name:'修罗血印',  color:'#ff2244', dur:5.0, bonus:0.50, radius:160, shape:'blade',    kind:'weaken', atkMul:0.60, desc:'血印缠身，下一技能伤害提升' },
+  spear:     { idx:1, name:'枪芒·钉',   color:'#ffd96a', dur:5.0, bonus:0.50, radius:190, shape:'spear',    kind:'root',   desc:'一枪钉地，下一技能伤害提升' },
+  fist:      { idx:1, name:'封穴·哑',   color:'#ffcc33', dur:5.0, bonus:0.55, radius:170, shape:'fist',     kind:'weaken', atkMul:0.55, desc:'点穴封脉，下一技能伤害提升' },
+  axe:       { idx:1, name:'崩山·慑',   color:'#ffb04a', dur:5.0, bonus:0.60, radius:200, shape:'axe',      kind:'root',   desc:'泰山压顶，下一技能伤害提升' },
+  shadow:    { idx:1, name:'藏形匿影',  color:'#ff5fa2', dur:5.0, bonus:0.80, radius:0,   shape:'shadow',   kind:'self',   desc:'隐身蓄势，下一技能伤害提升' },
+  beast:     { idx:1, name:'虎威震慑',  color:'#ffb04a', dur:5.0, bonus:0.50, radius:180, shape:'paw',      kind:'root',   desc:'虎威慑敌，下一技能伤害提升' },
+  monkey:    { idx:1, name:'狮子吼·定', color:'#ffcf5a', dur:5.0, bonus:0.55, radius:190, shape:'bell',     kind:'weaken', atkMul:0.58, desc:'佛吼震耳，下一技能伤害提升' },
+  poet:      { idx:1, name:'诗咒缚',    color:'#7fffd4', dur:5.0, bonus:0.62, radius:170, shape:'fan',      kind:'shock',  desc:'诗咒附体，下一技能伤害提升' },
   /* —— 法系 —— */
-  herb:      { idx:1, name:'藤缠·蚀',   color:'#7ed957', dur:2.8, bonus:0.45, radius:180, shape:'vine',     kind:'weaken', atkMul:0.60, desc:'毒藤缠身，下一技能伤害提升' },
-  talisman:  { idx:1, name:'定身符',    color:'#ffe066', dur:2.4, bonus:0.55, radius:160, shape:'talisman', kind:'root',   desc:'符咒定身，下一技能伤害提升' },
-  cauldron:  { idx:1, name:'鼎镇·封',   color:'#ff7a4a', dur:2.2, bonus:0.55, radius:190, shape:'cauldron', kind:'root',   desc:'鼎压山河，下一技能伤害提升' },
-  zither:    { idx:1, name:'十面埋伏',  color:'#b388ff', dur:2.2, bonus:0.55, radius:200, shape:'strings', kind:'shock',  desc:'音波感电，下一技能伤害提升' },
-  frost:     { idx:1, name:'冰封千里',  color:'#8fd6ff', dur:2.6, bonus:0.65, radius:220, shape:'ice',      kind:'root',   desc:'寒冰封身，下一技能伤害提升' },
-  archer:    { idx:1, name:'辕门钉地',  color:'#ffd166', dur:1.8, bonus:0.60, radius:150, shape:'arrow',    kind:'weaken', atkMul:0.62, desc:'一箭钉地，下一技能伤害提升' },
-  strategist:{ idx:1, name:'八阵困龙',  color:'#c9a6ff', dur:2.4, bonus:0.60, radius:230, shape:'array',    kind:'root',   desc:'八门金锁，下一技能伤害提升' },
-  painter:   { idx:1, name:'画地为牢',  color:'#7fe0b0', dur:2.3, bonus:0.55, radius:200, shape:'ink',      kind:'root',   desc:'一笔圈牢，下一技能伤害提升' },
-  serpent:   { idx:1, name:'青蛇缠身',  color:'#5fe0a8', dur:2.2, bonus:0.55, radius:190, shape:'coil',     kind:'weaken', atkMul:0.58, desc:'青蛇绞杀，下一技能伤害提升' },
+  herb:      { idx:1, name:'藤缠·蚀',   color:'#7ed957', dur:5.0, bonus:0.45, radius:180, shape:'vine',     kind:'weaken', atkMul:0.60, desc:'毒藤缠身，下一技能伤害提升' },
+  talisman:  { idx:1, name:'定身符',    color:'#ffe066', dur:5.0, bonus:0.55, radius:160, shape:'talisman', kind:'root',   desc:'符咒定身，下一技能伤害提升' },
+  cauldron:  { idx:1, name:'鼎镇·封',   color:'#ff7a4a', dur:5.0, bonus:0.55, radius:190, shape:'cauldron', kind:'root',   desc:'鼎压山河，下一技能伤害提升' },
+  zither:    { idx:1, name:'十面埋伏',  color:'#b388ff', dur:5.0, bonus:0.55, radius:200, shape:'strings', kind:'shock',  desc:'音波感电，下一技能伤害提升' },
+  frost:     { idx:1, name:'冰封千里',  color:'#8fd6ff', dur:5.0, bonus:0.65, radius:220, shape:'ice',      kind:'root',   desc:'寒冰封身，下一技能伤害提升' },
+  archer:    { idx:1, name:'辕门钉地',  color:'#ffd166', dur:5.0, bonus:0.60, radius:150, shape:'arrow',    kind:'weaken', atkMul:0.62, desc:'一箭钉地，下一技能伤害提升' },
+  strategist:{ idx:1, name:'八阵困龙',  color:'#c9a6ff', dur:5.0, bonus:0.60, radius:230, shape:'array',    kind:'root',   desc:'八门金锁，下一技能伤害提升' },
+  painter:   { idx:1, name:'画地为牢',  color:'#7fe0b0', dur:5.0, bonus:0.55, radius:200, shape:'ink',      kind:'root',   desc:'一笔圈牢，下一技能伤害提升' },
+  serpent:   { idx:1, name:'青蛇缠身',  color:'#5fe0a8', dur:5.0, bonus:0.55, radius:190, shape:'coil',     kind:'weaken', atkMul:0.58, desc:'青蛇绞杀，下一技能伤害提升' },
   /* ★★ v87 新增6职业：2技能统一触发连携，kind/name/shape 各不重复 */
-  bomber:    { idx:1, name:'灼印灼烧',  color:'#ff8a3d', dur:2.4, bonus:0.55, radius:180, shape:'fuse',     kind:'weaken', atkMul:0.60, desc:'弹片灼印，下一技能伤害提升' },
-  wind:      { idx:1, name:'风缚·旋',   color:'#a8f0ff', dur:2.2, bonus:0.55, radius:200, shape:'vortex',   kind:'root',   desc:'罡风缠身，下一技能伤害提升' },
-  earth:     { idx:1, name:'岩甲·镇',   color:'#c9a227', dur:2.6, bonus:0.60, radius:210, shape:'rock',     kind:'root',   desc:'岩甲镇压，下一技能伤害提升' },
-  jiangshi:  { idx:1, name:'尸气·蚀',   color:'#c8324a', dur:2.6, bonus:0.55, radius:190, shape:'blood',    kind:'weaken', atkMul:0.58, desc:'尸气侵蚀，下一技能伤害提升' },
-  ghost:     { idx:1, name:'勾魂索命',  color:'#39d9a0', dur:2.5, bonus:0.60, radius:200, shape:'soul',     kind:'root',   desc:'锁魂定身，下一技能伤害提升' },
-  demon:     { idx:1, name:'妖相威压',  color:'#c04aff', dur:2.2, bonus:0.58, radius:195, shape:'demon',    kind:'shock',  desc:'妖威震慑，下一技能伤害提升' }
+  bomber:    { idx:1, name:'灼印灼烧',  color:'#ff8a3d', dur:5.0, bonus:0.55, radius:180, shape:'fuse',     kind:'weaken', atkMul:0.60, desc:'弹片灼印，下一技能伤害提升' },
+  wind:      { idx:1, name:'风缚·旋',   color:'#a8f0ff', dur:5.0, bonus:0.55, radius:200, shape:'vortex',   kind:'root',   desc:'罡风缠身，下一技能伤害提升' },
+  earth:     { idx:1, name:'岩甲·镇',   color:'#c9a227', dur:5.0, bonus:0.60, radius:210, shape:'rock',     kind:'root',   desc:'岩甲镇压，下一技能伤害提升' },
+  jiangshi:  { idx:1, name:'尸气·蚀',   color:'#c8324a', dur:5.0, bonus:0.55, radius:190, shape:'blood',    kind:'weaken', atkMul:0.58, desc:'尸气侵蚀，下一技能伤害提升' },
+  ghost:     { idx:1, name:'勾魂索命',  color:'#39d9a0', dur:5.0, bonus:0.60, radius:200, shape:'soul',     kind:'root',   desc:'锁魂定身，下一技能伤害提升' },
+  demon:     { idx:1, name:'妖相威压',  color:'#c04aff', dur:5.0, bonus:0.58, radius:195, shape:'demon',    kind:'shock',  desc:'妖威震慑，下一技能伤害提升' }
 };
 /* 目标身上的连携状态：statusMark = { until, armAt, bonus, name, color, shape, by, kind, atkMul } */
 

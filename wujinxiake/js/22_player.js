@@ -30,6 +30,15 @@ function updatePlayer(p, dt){
     }
   }
   if(p.cbSelf && (G.t||0) >= p.cbSelf.until) p.cbSelf = null;
+  /* ★★v119 元素被动：灼烧/腐蚀持续掉血 + 到期清理（减速在下方 moveSpeed 处并入） */
+  if(p.elemFx){
+    const fx = p.elemFx, nowT = G.t || 0;
+    if(fx.dot > 0 && nowT >= (fx.nextTick||0)){
+      fx.nextTick = nowT + 0.5;
+      p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * fx.dot));
+    }
+    if(nowT >= fx.until) p.elemFx = null;
+  }
   if(p.cbT > 0) p.cbT = Math.max(0, p.cbT - dt);
   if(p.kx && Math.abs(p.kx) > 1){
     p.x += p.kx*dt; p.kx *= Math.pow(0.001, dt);
@@ -61,8 +70,9 @@ function updatePlayer(p, dt){
 
   /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间完全无法移动 */
   if((p.rootT || 0) > 0) canMove = false;
-  /* ★★v104 水灵仙连击「水龙绞杀」缓速：按 cbSlow 系数降低移动速度 */
-  const moveSpeed = (p.moveSpeed || 350) * (p.cbSlow || 1);
+  /* ★★v104 水灵仙连击「水龙绞杀」缓速 + ★★v119 元素被动减速（叠乘，取更慢者由乘法自然体现） */
+  const _elemSlow = (p.elemFx && G && (G.t||0) < p.elemFx.until) ? (p.elemFx.slow||1) : 1;
+  const moveSpeed = (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow;
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){

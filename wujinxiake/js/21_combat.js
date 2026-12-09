@@ -881,6 +881,15 @@ function update(dt){
       }
       if(nowT >= cs.until){ e.cbState = null; e.cbSlow = 1; }
     }
+    /* ★★v119 元素被动：灼烧/腐蚀持续掉血 + 到期清理（减速在 moveSpeed 处并入） */
+    if(e.elemFx){
+      const fx = e.elemFx, nowT = G.t || 0;
+      if(fx.dot > 0 && nowT >= (fx.nextTick||0)){
+        fx.nextTick = nowT + 0.5;
+        e.hp -= Math.max(1, Math.round((e.maxHp||e.hp||0) * fx.dot));
+      }
+      if(nowT >= fx.until) e.elemFx = null;
+    }
     /* ★ 定身 / 缠绕：不能移动与出手，但冷却仍缓慢推进 */
     if(e.rootT > 0){
       e.rootT -= dt;
@@ -904,8 +913,9 @@ function update(dt){
     if(e.affix === 'regen' && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.012 * dt);
 
     const maxDist = VW*0.4;
-    let moveSpeed = e.def.spd * (e.cbSlow || 1);   /* ★v104 水龙绞杀缓速 */
-    if(adx > maxDist){ const mul = 1+Math.min((adx-maxDist)/maxDist, 0.8); moveSpeed = e.def.spd*mul*(e.cbSlow||1); }
+    const _eSlow = (e.elemFx && (G.t||0) < e.elemFx.until) ? (e.elemFx.slow||1) : 1;  /* ★v119 元素减速 */
+    let moveSpeed = e.def.spd * (e.cbSlow || 1) * _eSlow;   /* ★v104 水龙绞杀缓速 + v119 元素减速 */
+    if(adx > maxDist){ const mul = 1+Math.min((adx-maxDist)/maxDist, 0.8); moveSpeed = e.def.spd*mul*(e.cbSlow||1)*_eSlow; }
     
     /* ★ Boss AI增强：更聪明的行为模式 */
     const isBoss = e.def.boss;

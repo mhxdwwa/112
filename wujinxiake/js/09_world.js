@@ -322,20 +322,50 @@ const WEAPONS = [
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
 const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1 };
 
-/* ★★ v104 职业普攻最小间隔（秒）：不是谁按得快谁就厉害，而是角色武器/身法决定节奏。
+/* ★★ v119 职业普攻最小间隔（秒）：整体放慢约 40%，让每一击更有分量、连击状态有存在感。
    闸门在 tryPlayerAttack 入口生效，狂点只会排队不会加快动作；连击计数只认真实打出的一击。
-   重武器慢而狠（斧0.52 / 刀0.44 / 鼎0.46），轻武器快而轻（匕0.24 / 拳0.26 / 剑0.30），
-   远程居中（弓0.40 / 法系0.34~0.38），风系最快(0.28)。 */
+   保留职业快慢梯度：重武器慢而狠（斧0.72 / 刀0.62 / 鼎0.64），轻武器快而轻（匕0.34 / 拳0.36 / 剑0.42），
+   远程居中（弓0.56 / 法系0.48~0.50），风系最快(0.38)。
+   设计意图：攻速快的职业「单次伤害低但连击攒得快」，慢职业「攒得久但连击倍率高」，谁都不能纯靠手速。 */
 const BASIC_ATK_GAP = {
-  sword:0.30, blade:0.44, spear:0.36, fist:0.26, herb:0.36, axe:0.52,
-  talisman:0.34, cauldron:0.46, zither:0.36, shadow:0.24, beast:0.38,
-  frost:0.34, archer:0.40, monkey:0.44, strategist:0.34, painter:0.36,
-  poet:0.30, serpent:0.36, bomber:0.42, wind:0.28, earth:0.46,
-  jiangshi:0.40, ghost:0.36, demon:0.34
+  sword:0.42, blade:0.62, spear:0.50, fist:0.36, herb:0.50, axe:0.72,
+  talisman:0.48, cauldron:0.64, zither:0.50, shadow:0.34, beast:0.53,
+  frost:0.48, archer:0.56, monkey:0.62, strategist:0.48, painter:0.50,
+  poet:0.42, serpent:0.50, bomber:0.58, wind:0.38, earth:0.64,
+  jiangshi:0.56, ghost:0.50, demon:0.48
 };
 function basicAtkGap(p){
   const w = p && WEAPONS[p.weaponIdx];
   return (w && BASIC_ATK_GAP[w.id]) ? BASIC_ATK_GAP[w.id] : 0.36;
+}
+
+/* ★★v119 元素被动：放大各职业属性特色，让「冰系减速/火系灼烧/毒系腐蚀」有存在感。
+   仅技能命中(opt.basic 为假)时触发，普攻不触发，避免连击减速被普攻反复刷新。
+   slow=移动速度系数(越小越慢)；dot=每秒按目标最大血比例掉血；dur=持续秒数。 */
+const ELEM_PASSIVE = {
+  frost:     { name:'寒霜侵体', slow:0.62, color:'#8fd6ff', dur:5 },   /* 冰：技能减速5秒 */
+  serpent:   { name:'水系缠绵', slow:0.72, color:'#5fe0a8', dur:4 },   /* 水：轻减速 */
+  cauldron:  { name:'丹火灼烧', dot:0.006, color:'#ff7a4a', dur:5 },   /* 火：灼烧5秒 */
+  herb:      { name:'百草蚀骨', dot:0.005, slow:0.80, color:'#7ed957', dur:5 }, /* 毒：腐蚀+轻缓 */
+  jiangshi:  { name:'尸毒侵体', dot:0.005, color:'#c8324a', dur:5 },   /* 血尸：持续腐蚀 */
+  ghost:     { name:'幽冥蚀魂', dot:0.005, color:'#39d9a0', dur:5 },   /* 冥：持续蚀魂 */
+  wind:      { name:'罡风缠身', slow:0.75, color:'#a8f0ff', dur:4 },   /* 风：轻缓 */
+  earth:     { name:'岩重压身', slow:0.78, color:'#c9a227', dur:4 }    /* 土：沉重迟缓 */
+};
+/* 技能命中时挂元素被动；返回是否触发（供飘字用） */
+function applyElemPassive(target, src, opt){
+  if(!target || target.dead || !src || src.isPlayer === false) return false;
+  if(opt && (opt.basic || opt.bombBlast || opt.noCrit)) return false;   /* 普攻/引爆/全屏统一伤害不触发 */
+  const w = WEAPONS[src.weaponIdx];
+  const cfg = w && ELEM_PASSIVE[w.id];
+  if(!cfg) return false;
+  const now = G ? (G.t||0) : 0;
+  target.elemFx = Object.assign({}, target.elemFx||{}, {
+    kind:w.id, name:cfg.name, color:cfg.color,
+    slow:cfg.slow || 1, dot:cfg.dot || 0, until:now + cfg.dur, nextTick:now + 0.5
+  });
+  spawnText(target.x, target.y-96, 120, cfg.name, cfg.color, 16);
+  return true;
 }
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */
 const BASIC_SHOT = {
