@@ -1169,6 +1169,11 @@ function drawCharSelect(){
   charSelScroll = clamp(charSelScroll, 0, charSelScrollMax);
   charSelRegion = { x:startX, y:viewTop, w:totalW, h:viewH };
 
+  /* ★★v110 确认按钮命中区【先于卡片注册】：即使将来按钮与卡片区域有交集，也优先命中确认，
+     从根上杜绝「点确认却选了后面卡片」。几何与下方绘制完全一致（左下角 x24/y VH-66）。 */
+  const _btnW = 124, _btnH = 42, _btnX = 16, _btnY = VH - _btnH - 24;
+  charSelectClickRegions.push({id:'confirm', x:_btnX, y:_btnY, w:_btnW, h:_btnH});
+
   ctx.save();
   ctx.beginPath(); ctx.rect(startX-2, viewTop, totalW+4, viewH); ctx.clip();
   for(let i=0;i<CHARACTERS.length;i++){
@@ -1264,18 +1269,19 @@ function drawCharSelect(){
   /* 滚动条（右侧）+ 拖拽区 */
   charSelBarRegion = drawSelScrollBar(startX+totalW+10, viewTop, viewH, contentH, charSelScroll, charSelScrollMax);
   
-  /* 确认按钮 */
+  /* ★★v110 确认按钮移到【左下角空白栏】并缩小：卡片从 x≈146 起、y≤636，
+     左下角 x<146 无卡片，点确认绝不会穿透误选后面卡片。
+     命中区已在卡片循环前注册（见 _btnX/_btnY），这里只绘制，不再重复 push。 */
+  const btnW = _btnW, btnH = _btnH, btnX = _btnX, btnY = _btnY;
   ctx.textAlign = 'center';
-  const btnY = 652, btnW = 240, btnH = 46, btnX = VW/2-btnW/2;
   const pulse = 0.8+Math.sin(performance.now()*0.004)*0.2;
   ctx.fillStyle = `rgba(60,180,120,${0.5*pulse})`;
-  ctx.beginPath(); ctx.roundRect(btnX, btnY, btnW, btnH, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(btnX, btnY, btnW, btnH, 9); ctx.fill();
   ctx.strokeStyle = `rgba(100,255,150,${0.6*pulse})`; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(btnX, btnY, btnW, btnH, 10); ctx.stroke();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 23px "Microsoft YaHei"';
-  const btnText = isPvp ? (step===0 ? '确认，玩家2选择' : '开始对战！') : '开始闯关！';
-  ctx.fillText(btnText, VW/2, btnY+32);
-  charSelectClickRegions.push({id:'confirm', x:btnX, y:btnY, w:btnW, h:btnH});
+  ctx.beginPath(); ctx.roundRect(btnX, btnY, btnW, btnH, 9); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 17px "Microsoft YaHei"';
+  const btnText = isPvp ? (step===0 ? '确认·玩家2' : '开始对战！') : '开始闯关！';
+  ctx.fillText(btnText, btnX+btnW/2, btnY+27);
   
   /* 返回按钮 */
   const backBtnX = 24, backBtnY = 16, backBtnW = 92, backBtnH = 34;
