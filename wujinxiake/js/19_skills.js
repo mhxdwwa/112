@@ -4946,9 +4946,9 @@ function installBombOn(t, type, owner, n){
 /* ★★v112 全局雷场（仅刷图）：炸弹不再挂在单个怪身上，而是铺进「整张地图」的雷场 G.bombField。
    技能与普攻都往这里叠加；引爆时汇总全部雷弹按 PK 同款叠层公式算一次总伤害，全屏统一承受。
    ★v113：取消20秒寿命——炸弹一直留在雷场，直到引爆后 G.bombField 清零。
-   ★v115：取消每种弹4颗上限——刷图可无限叠(10/100颗都行)，只留1000总上限防极端性能问题。
-   ★v115：普攻雷管也吃装备加成 gearSkillMul（与技能弹一致），补齐装备→炸弹伤害的计算。 */
-const BOMB_FIELD_HARD_CAP = 1000;   /* 仅防极端，正常玩法远达不到 */
+   ★v115：普攻雷管也吃装备加成 gearSkillMul（与技能弹一致），补齐装备→炸弹伤害的计算。
+   ★v116：所有炸弹彻底无上限——普攻雷管、5种技能弹，任何一种都不设上限(包括总数)，
+           想叠10颗/100颗/1000颗都行，只受"引爆清空/换房清空"约束。 */
 function installBombField(src, type, n){
   if(!G || G.isPvp) return 0;                    /* PK 绝不使用雷场 */
   if(!G.bombField) G.bombField = [];
@@ -4959,10 +4959,7 @@ function installBombField(src, type, n){
   const gearMul = (typeof gearSkillMul === 'function' && src) ? gearSkillMul(src) : 1;
   let added = 0;
   for(let i=0;i<n;i++){
-    /* ★v115 刷图不设弹种上限：任意弹种都能一直叠，只有总硬上限兜底 */
-    if(G.bombField.length >= BOMB_FIELD_HARD_CAP){
-      G.bombField.shift();
-    }
+    /* ★v116 无任何上限：不淘汰、不覆盖，所有弹种与总数都只增不减，直到引爆/换房清空 */
     const rawBase = (src && src._bombAtkSnapshot) || (src ? skillAtkVal(src) : 100);
     /* 普攻雷管(无快照)补乘装备层；有快照的技能弹不再重复乘(快照已含) */
     const dmgBase = (src && src._bombAtkSnapshot) ? rawBase : rawBase * gearMul;
