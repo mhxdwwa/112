@@ -390,6 +390,33 @@ function update(dt){
   if(G.hitstop > 0.08) G.hitstop = 0.08;
   if(G.hitstop > 0){ G.hitstop -= dt; dt *= 0.1; }
   G.t += dt; G.shake *= Math.pow(0.0015, dt); G.flash *= Math.pow(0.001, dt);
+  /* ★★v109 击杀封印：给投射物数组打补丁，seal 后任何延迟 setTimeout 的 push 一律拒绝。
+     这是从源头拦截，比每帧清空更彻底（避免帧间竞态残留 1~2 个）。 */
+  if(G.isPvp && G.projectiles && !G.projectiles.__sealPatched){
+    G.projectiles.__sealPatched = true;
+    const _origPush = Array.prototype.push;
+    G.projectiles.push = function(){
+      if(G && G.skillSeal) return this.length;
+      return _origPush.apply(this, arguments);
+    };
+  }
+  /* ★★v109 击杀封印持续压制：一方倒下后，延迟 setTimeout 仍可能继续 push 投射物、
+     重设 G.flash（妖圣3技能曾飙到 0.535）。这里每帧兜底清理，保证结算期只剩碎片演出。 */
+  if(G.isPvp && G.skillSeal){
+    if(G.flash > 0.10) G.flash = 0.10;
+    if(G.projectiles && G.projectiles.length) G.projectiles.length = 0;
+    if(G.particles && G.particles.length) G.particles.length = 0;
+    if(G.effects && G.effects.length){
+      /* 只保留击败碎片；命中环/残影最多各留1个做点缀，避免连击残留把 eff 数堆高 */
+      let rings=0, shadows=0;
+      G.effects = G.effects.filter(ef=>{
+        if(ef.type==='deathShatter') return true;
+        if(ef.type==='hitRing') return rings++ < 1;
+        if(ef.type==='afterImage') return shadows++ < 1;
+        return false;
+      });
+    }
+  }
   if(typeof updateBombMarks === 'function') updateBombMarks();   /* ★v92 炸弹 20 秒到期自动消失 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
@@ -1694,6 +1721,15 @@ function update(dt){
     for(const ent of shattered){
       if(ent.shatterDone) continue;
       ent.shatterDone = true;
+      /* ★★v109 击杀瞬间冻结技能演出：先封住后续 setTimeout 回调再生成碎片，
+         并清掉仍在播放的大特效/粒子，避免一堆 lighter 光效叠成满屏爆亮。 */
+      G.skillSeal = true;
+      G.flash = Math.min(G.flash||0, 0.10);
+      G.hitFlashColor = '#d8e2ea';
+      if(G.effects) G.effects = G.effects.filter(ef =>
+        ef.type==='deathShatter' || ef.type==='hitRing' || ef.type==='afterImage');
+      if(G.projectiles) G.projectiles.length = 0;   /* 剑雨/飞剑等投射物也要停，不能继续划满屏 */
+      if(G.particles) G.particles.length = 0;
       if(typeof spawnDeathShatter === 'function') spawnDeathShatter(ent);
       G.deathShatterDelay = 2.2;
     }

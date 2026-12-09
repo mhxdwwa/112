@@ -27,7 +27,46 @@ function roomPaletteIdx(){
   const r = G.roomIdx || 0;
   return (base * 3 + r) % ROOM_PALETTES.length;
 }
-function roomPal(){ return ROOM_PALETTES[roomPaletteIdx()]; }
+function roomPal(){
+  /* ★★v109 练习模式随机环境：对战时用专属配色覆盖房间调色板，天空/地面逻辑无需改动。
+     懒加载：任何 PVP 入口创建的 G 首次绘制时都会固定一套随机环境（整局不再变）。 */
+  if(typeof G !== 'undefined' && G && G.isPvp){
+    if(G.pvpEnv==null && typeof pickPvpEnv === 'function') G.pvpEnv = pickPvpEnv();
+    if(G.pvpEnv!=null){
+      const e = PVP_ENVIRONMENTS[G.pvpEnv];
+      if(e) return e.pal;
+    }
+  }
+  return ROOM_PALETTES[roomPaletteIdx()];
+}
+
+/* ★★v109 练习模式随机环境地图：风/雨/雷/雪/山巅/河流，取材我国名川大山与著名地点。
+   每次开战随机一套，整局固定（选中后存 G.pvpEnv），营造不同地理+天气氛围。 */
+const PVP_ENVIRONMENTS = [
+  { id:'kunlun', name:'昆仑风墟', weather:'wind', tag:'万山之祖·罡风',
+    pal:{ sky:['#0b1622','#1c3442','#3a5a5e'], far:'#20363f', mid:'#29444a', near:'#15282c',
+          ground:['#3a5050','#162224'], accent:'#bfe8e0', prop:'mountain', fog:'rgba(190,225,215,0.10)' } },
+  { id:'xihu', name:'西湖烟雨', weather:'rain', tag:'江南烟雨·断桥',
+    pal:{ sky:['#0d1620','#223540','#45606a'], far:'#20323a', mid:'#2a4149', near:'#17262c',
+          ground:['#395055','#152326'], accent:'#a8d8e6', prop:'bamboo', fog:'rgba(180,215,230,0.14)' } },
+  { id:'leifeng', name:'雷峰夜雷', weather:'thunder', tag:'西湖雷峰·惊雷',
+    pal:{ sky:['#080a1c','#1a1b3c','#35305e'], far:'#181838', mid:'#22224a', near:'#11112a',
+          ground:['#2e2c4e','#11101f'], accent:'#cbb8ff', prop:'pagoda', fog:'rgba(190,180,255,0.12)' } },
+  { id:'tianshan', name:'天山雪岭', weather:'snow', tag:'西域天山·雪线',
+    pal:{ sky:['#0e1a2a','#28405c','#5f7d98'], far:'#33455c', mid:'#42586f', near:'#223449',
+          ground:['#5a6e82','#26343f'], accent:'#e6f4ff', prop:'mountain', fog:'rgba(225,240,255,0.16)' } },
+  { id:'taishan', name:'泰山云海', weather:'cloud', tag:'五岳独尊·日出',
+    pal:{ sky:['#1a1730','#5a3a52','#c07a68'], far:'#4a3550', mid:'#5e4258', near:'#2e2238',
+          ground:['#6a4a55','#2c2028'], accent:'#ffd9a8', prop:'mountain', fog:'rgba(255,220,190,0.16)' } },
+  { id:'sanxia', name:'三峡江流', weather:'water', tag:'长江三峡·激流',
+    pal:{ sky:['#0a1a24','#1c3c4a','#3a6a72'], far:'#1e3a44', mid:'#28505a', near:'#142c33',
+          ground:['#33585e','#13282d'], accent:'#9fe8e0', prop:'cliff', fog:'rgba(160,230,225,0.13)' } }
+];
+function pickPvpEnv(){
+  const n = (typeof PVP_ENVIRONMENTS !== 'undefined') ? PVP_ENVIRONMENTS.length : 0;
+  if(!n) return null;
+  return Math.floor(Math.random()*n);
+}
 
 /* 确定性伪随机：同一房间每次绘制一致，不会闪 */
 function rndAt(i, salt){
@@ -539,10 +578,154 @@ function drawSky(){
   ctx.restore();
 }
 
+/* ★★v109 环境专属远景地标：不同地点画不同剪影，突出地貌差异 */
+function drawPvpEnvScenery(env, camX){
+  const w = env.weather, id = env.id;
+  const t = (G ? G.t : 0);
+  ctx.save();
+  /* 远景山脉基底（统一）：层叠三角山脊 */
+  const ridge=(baseY,amp,col,seed,par)=>{
+    ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(0,GY_TOP+30);
+    for(let x=-40;x<=VW+40;x+=18){
+      const wx=x+camX*par;
+      const y=baseY - Math.abs(Math.sin(wx*0.004+seed))*amp - Math.abs(Math.sin(wx*0.009+seed*2))*amp*0.4;
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(VW,GY_TOP+30); ctx.closePath(); ctx.fill();
+  };
+  ridge(GY_TOP+26, 118, env.pal.far, 1.2, 0.06);
+  ridge(GY_TOP+40, 74, env.pal.mid, 3.7, 0.12);
+
+  if(id==='leifeng'){
+    /* 雷峰塔：远山间一座层叠塔剪影 */
+    const tx=VW*0.72-camX*0.14, ty=GY_TOP+30;
+    ctx.fillStyle=env.pal.near;
+    for(let lv=0;lv<5;lv++){
+      const bw=74-lv*10, by=ty-90-lv*30;
+      ctx.fillRect(tx-bw/2, by, bw, 26);
+      ctx.beginPath(); ctx.moveTo(tx-bw/2-8,by); ctx.lineTo(tx,by-14); ctx.lineTo(tx+bw/2+8,by); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillRect(tx-3, ty-250, 6, 22);
+  } else if(id==='sanxia'){
+    /* 三峡：两岸陡崖 + 江面水痕 */
+    ctx.fillStyle=env.pal.near;
+    ctx.beginPath(); ctx.moveTo(0,GY_TOP+30); ctx.lineTo(0,GY_TOP-70);
+    ctx.lineTo(150,GY_TOP-30); ctx.lineTo(230,GY_TOP+30); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(VW,GY_TOP+30); ctx.lineTo(VW,GY_TOP-90);
+    ctx.lineTo(VW-180,GY_TOP-40); ctx.lineTo(VW-260,GY_TOP+30); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle=hexA(env.pal.accent,0.28); ctx.lineWidth=2;
+    for(let i=0;i<4;i++){
+      const yy=GY_TOP+14+i*13, off=(t*40+i*37)%160;
+      ctx.beginPath(); ctx.moveTo(-160+off, yy); ctx.lineTo(VW, yy+3); ctx.stroke();
+    }
+  } else if(id==='tianshan' || id==='kunlun' || id==='taishan'){
+    /* 雪山/山巅：山峰加白色雪冠 */
+    const snow=(id==='tianshan');
+    ctx.fillStyle=env.pal.near;
+    for(let i=-1;i<5;i++){
+      const px=i*300 - (camX*0.18)%300, py=GY_TOP+34, ph=120+((i*37)%3)*26;
+      ctx.beginPath(); ctx.moveTo(px-140,py); ctx.lineTo(px,py-ph); ctx.lineTo(px+140,py); ctx.closePath(); ctx.fill();
+      if(snow){ ctx.fillStyle=hexA('#ffffff',0.55); ctx.beginPath();
+        ctx.moveTo(px,py-ph); ctx.lineTo(px-34,py-ph+46); ctx.lineTo(px,py-ph+30); ctx.lineTo(px+34,py-ph+46); ctx.closePath(); ctx.fill();
+        ctx.fillStyle=env.pal.near; }
+    }
+    if(id==='taishan'){
+      /* 云海：山腰横向云带 */
+      ctx.fillStyle=hexA('#ffe6cc',0.16);
+      for(let i=0;i<3;i++){ const yy=GY_TOP+8+i*22; ctx.fillRect(0,yy,VW,14); }
+    }
+  } else {
+    /* 江南竹林：江岸竹影 */
+    ctx.globalAlpha=0.5;
+    for(let i=0;i<16;i++){
+      const bx=((i*97 - camX*0.2)+VW*2)%(VW+80)-40, bh=70+rndAt(i,31)*60;
+      ctx.strokeStyle=env.pal.mid; ctx.lineWidth=3+rndAt(i,7)*2;
+      ctx.beginPath(); ctx.moveTo(bx,GY_TOP+30); ctx.lineTo(bx+4,GY_TOP+30-bh); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 function drawFarScenery(){
   const pal = roomPal();
   const camX = (G && G.camera) ? G.camera.x : 0;
+  if(typeof G !== 'undefined' && G && G.isPvp && G.pvpEnv!=null){
+    const env = PVP_ENVIRONMENTS[G.pvpEnv];
+    if(env){ drawPvpEnvScenery(env, camX); return; }
+  }
   drawRoomScenery(pal, camX);
+}
+
+/* ★★v109 环境天气层：每帧动态粒子，覆盖天空+地面，营造风/雨/雷/雪/云/水氛围。
+   只在练习模式绘制，确定性伪随机避免闪烁，低透明不遮挡角色。 */
+function drawPvpWeather(){
+  if(typeof G === 'undefined' || !G || !G.isPvp || G.pvpEnv==null) return;
+  const env = PVP_ENVIRONMENTS[G.pvpEnv]; if(!env) return;
+  const w = env.weather, t = (G.t||0);
+  ctx.save();
+  if(w==='rain' || w==='thunder'){
+    /* 雨丝：斜向快速下落 */
+    ctx.strokeStyle = hexA(env.pal.accent, w==='thunder'?0.30:0.34);
+    ctx.lineWidth = 1.4;
+    for(let i=0;i<110;i++){
+      const sx=rndAt(i,41)*VW, sp=520+rndAt(i,17)*260;
+      const sy=((t*sp + rndAt(i,53)*VH)%(VH+120))-60;
+      const len=16+rndAt(i,23)*14;
+      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx-5,sy+len); ctx.stroke();
+    }
+    if(w==='thunder'){
+      /* 间歇闪电：整屏短促泛白 + 折线电光 */
+      const cyc=t%7.5;
+      if(cyc<0.22){
+        const a=0.30*(1-cyc/0.22);
+        ctx.fillStyle='rgba(210,205,255,'+a+')'; ctx.fillRect(0,0,VW,VH);
+        ctx.strokeStyle='rgba(235,230,255,'+(a*2.4)+')'; ctx.lineWidth=2.4;
+        const lx=rndAt(Math.floor(t*10),3)*VW;
+        ctx.beginPath(); ctx.moveTo(lx,0);
+        let yy=0,xx=lx; while(yy<GY_TOP){ yy+=26; xx+=(rndAt(Math.floor(t*10)+yy,7)-0.5)*70; ctx.lineTo(xx,yy); }
+        ctx.stroke();
+      }
+    }
+  } else if(w==='snow'){
+    /* 雪花：缓慢飘落 + 左右摇摆 */
+    ctx.fillStyle=hexA('#ffffff',0.75);
+    for(let i=0;i<90;i++){
+      const sx=rndAt(i,11)*VW + Math.sin(t*0.8+i)*22;
+      const sp=38+rndAt(i,29)*46;
+      const sy=((t*sp + rndAt(i,37)*VH)%(VH+40))-20;
+      const r=1.2+rndAt(i,19)*2.2;
+      ctx.beginPath(); ctx.arc(sx,sy,r,0,TAU); ctx.fill();
+    }
+  } else if(w==='wind'){
+    /* 风线：横向高速掠过的流线 */
+    ctx.strokeStyle=hexA(env.pal.accent,0.26); ctx.lineWidth=1.6;
+    for(let i=0;i<46;i++){
+      const speed=280+rndAt(i,13)*360;
+      const sy=rndAt(i,43)*(VH-30)+10;
+      const sx=((t*speed + rndAt(i,59)*VW)%(VW+260))-130;
+      const len=40+rndAt(i,67)*90;
+      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+len,sy-3); ctx.stroke();
+    }
+  } else if(w==='cloud'){
+    /* 云海：低透明横向雾团缓缓流动 */
+    ctx.globalAlpha=0.18;
+    for(let i=0;i<7;i++){
+      const off=(t*(10+i*3)+i*260)%(VW+520)-260;
+      const cy=GY_TOP-30+i*8;
+      const rg=ctx.createRadialGradient(off,cy,4,off,cy,150);
+      rg.addColorStop(0,hexA('#ffe6cc',0.9)); rg.addColorStop(1,hexA('#ffe6cc',0));
+      ctx.fillStyle=rg; ctx.beginPath(); ctx.arc(off,cy,150,0,TAU); ctx.fill();
+    }
+  } else if(w==='water'){
+    /* 江面波光：地面上部横向粼光 */
+    ctx.strokeStyle=hexA(env.pal.accent,0.30); ctx.lineWidth=2;
+    for(let i=0;i<26;i++){
+      const sy=GY_TOP+18+rndAt(i,71)*(GY_BOTTOM-GY_TOP-20);
+      const off=(t*(30+rndAt(i,33)*50)+rndAt(i,47)*VW)%VW;
+      ctx.beginPath(); ctx.moveTo(off,sy); ctx.lineTo(off+18+rndAt(i,57)*30,sy); ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function drawGround(){
@@ -2703,7 +2886,8 @@ function drawEffects(dt){
       ctx.save();
       /* ★v104 不用 lighter：主色弧在深蓝背景上要保持本色（紫色不能被加成青白） */
       const fade = (1-k)*(1-k);
-      const S = (ef.size||1)*sc, R = Math.min(105, (ef.reach||120)*0.5)*S;
+      /* ★★v109 弧刃收敛：固定贴身小弧，不再按 reach*size 双重放大到横跨全屏 */
+      const S = Math.min(1.15, (ef.size||1))*sc, R = 52*S;
       ctx.translate(ef.x + ef.facing*R*0.6, ef.y - 60*sc);
       ctx.scale(ef.facing*S, S);
       ctx.rotate(-0.9 + k*1.5);

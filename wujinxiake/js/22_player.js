@@ -430,12 +430,12 @@ function updatePlayer(p, dt){
                    : (c.type === 'cloudHands') ? 1.3 : (c.type === 'push' || c.type === 'press') ? 1.2 : 1.15;
         const ext = extF * c.reach + 36;   /* ★ v79：特效长度同步加长，判定到哪就看到哪 */
         if(w.id === 'sword'){
-          const size = Math.max(0.6, (ext - 60) / 75);    /* slashArc 尖端恰好落在命中前缘 */
+          const size = Math.min(1.15, Math.max(0.6, (ext - 60) / 140));    /* ★v109 弧刃收敛：不再随攻击距离无限放大 */
           if(c.type === 'thrust') addEffect('slashArc', p.x, p.y, 0.15, {facing:p.facing, color:'#9fe6ff', size, typeStr:'stab'});
           else if(c.type === 'upcut') addEffect('slashArc', p.x, p.y, 0.2, {facing:p.facing, color:'#9fe6ff', size, typeStr:'up'});
           else addEffect('slashArc', p.x, p.y, 0.2, {facing:p.facing, color:'#9fe6ff', size});
         } else if(w.id === 'blade'){
-          const size = Math.max(0.7, (ext - 60) / 75);
+          const size = Math.min(1.15, Math.max(0.7, (ext - 60) / 140));
           addEffect('slashArc', p.x, p.y, 0.3, {facing:p.facing, color:'#ff8a4a', size, typeStr:'blade'});
           if(c.type === 'slam') G.shake = Math.max(G.shake, 18);
         } else if(w.id === 'spear'){
@@ -480,8 +480,8 @@ function updatePlayer(p, dt){
               spMin:60, spMax:210, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:6, grav:220});
           }
         } else if(w.id === 'axe'){
-          /* ★ 撼山者：斧气弧贴齐命中距离，碎石精简 */
-          const size = Math.max(0.7, (ext - 60) / 75);
+          /* ★ 撼山者：斧气弧贴齐命中距离，碎石精简 ★v109 弧刃收敛上限 */
+          const size = Math.min(1.15, Math.max(0.7, (ext - 60) / 140));
           addEffect('slashArc', p.x, p.y, 0.3, {facing:p.facing, color:'#ffb04a', size, typeStr:'blade'});
           const hx = p.x + p.facing * (c.reach * 0.55), hy = p.y - 54;
           addEffect('emberBurst', hx, hy, 0.36, {color:'#ffb04a', r:64, n:8, rot:rand(0, TAU)});
@@ -528,14 +528,16 @@ function updatePlayer(p, dt){
               spMin:90, spMax:180, lifeMin:0.18, lifeMax:0.34, sizeMin:2, sizeMax:4, grav:140});
           }
         } else {
-          /* ★★v104 通用兜底：其余职业（zither/shadow/beast/frost/archer/monkey/strategist/
-             painter/serpent/wind/earth/jiangshi/ghost/demon）普攻特效统一用各自 WEAPONS.color 主色调，
-             不再走默认白光，保证一眼能认出是谁在攻击。 */
-          const main = (w.color || '#ffffff');
-          const size = Math.max(0.7, (ext - 60) / 75);
-          const hx = p.x + p.facing * (c.reach * 0.5), hy = p.y - 54;
-          /* ★v104 美学：一道贴齐命中前缘的月牙弧刃 + 柔光环，不撒刺眼粒子 */
-          addEffect('themeArc', p.x, p.y, 0.30, {facing:p.facing, color:main, size, reach:ext});
+          /* ★★v109 普攻弧刃修正：
+             ① 远程职业（zither/frost/archer/strategist/painter/serpent/wind/ghost）已有
+                fireBasicProjectile 投射物作为攻击视觉，再画一道大圆弧纯属多余，
+                且攻击距离越远弧被放得越大（曾横跨整屏），因此远程职业不再画 themeArc；
+             ② 近战职业弧刃固定为贴身小弧，不再随攻击距离线性放大。 */
+          if(!RANGED_BASIC_WEAPONS[w.id]){
+            const main = (w.color || '#ffffff');
+            const size = Math.min(1.0, Math.max(0.7, (ext - 60) / 180));
+            addEffect('themeArc', p.x, p.y, 0.26, {facing:p.facing, color:main, size, reach:ext});
+          }
         }
         G.shake = Math.max(G.shake, c.dmg>1.5?10:5);
         G.hitstop = Math.max(G.hitstop, c.dmg>1.5?0.06:0.03);

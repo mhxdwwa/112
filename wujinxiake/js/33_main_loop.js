@@ -1,4 +1,22 @@
 
+/* ★★v109 练习模式期间隐藏「游客 / 联机」常驻按钮，避免遮挡选角双屏与对战 HUD。
+   仅在状态切换时改 DOM；把 display 记在变量里，不反复读写样式。 */
+let _pvpAuthHidden = null;
+function syncAuthButtonsForPvp(){
+  const practice = (typeof gameState !== 'undefined') && (
+    gameState === 'pvpSelect' || gameState === 'pvpEnd' ||
+    ((gameState === 'playing' || gameState === 'stageClear') && (typeof G !== 'undefined') && G && G.isPvp)
+  );
+  if(practice === _pvpAuthHidden) return;
+  _pvpAuthHidden = practice;
+  const display = practice ? 'none' : '';
+  const ids = ['btnOnline','btnAccount'];
+  for(const id of ids){
+    const el = document.getElementById && document.getElementById(id);
+    if(el) el.style.display = display;
+  }
+}
+
 let lastTime = performance.now();
 function loop(now){
   /* ★ 单帧异常不能掐断整条动画链，否则游戏会彻底卡死 */
@@ -12,6 +30,9 @@ function loop(now){
 }
 function loopBody(now){
   if(window.__dbgFreeze){ requestAnimationFrame(loop); return; }
+  /* ★★v109 练习模式隐藏常驻账号按钮：游客/联机两个 HTML overlay 会遮挡左右双屏选角与对战 HUD。
+     只在状态变化时写 DOM（带缓存），不影响正常登录/主菜单入口。 */
+  syncAuthButtonsForPvp();
   const dt = Math.min((now-lastTime)/1000, 0.05);
   lastTime = now;
   /* ★ 自适应画质治理器（auto 模式专用）：持续掉帧就降档，恢复后再升回去。
@@ -65,7 +86,7 @@ function loopBody(now){
   if(gameState === 'stageClear'){
     // 先绘制游戏世界（角色和地图可见）
     ctx.save();
-    drawSky(); drawFarScenery(); drawGround();
+    drawSky(); drawFarScenery(); drawGround(); drawPvpWeather();
     if(G){
       const camX = G.camera ? G.camera.x : 0;
       ctx.save(); ctx.translate(-camX, 0);
@@ -107,7 +128,7 @@ function loopBody(now){
   if(gameState === 'paused'){
     // 绘制游戏画面（冻结）
     ctx.save();
-    drawSky(); drawFarScenery(); drawGround();
+    drawSky(); drawFarScenery(); drawGround(); drawPvpWeather();
     if(G){
       if(G.player && !G.player.dead){
         const sw = Math.max(5, 35-G.player.h*0.1);
@@ -133,9 +154,14 @@ function loopBody(now){
     handleInput(); requestAnimationFrame(loop); return;
   }
   if(gameState === 'pvpEnd'){
-    drawSky(); drawFarScenery(); drawGround();
+    drawSky(); drawFarScenery(); drawGround(); drawPvpWeather();
     if(G){
-      /* ★v95 结算场景保留战场：推进特效时间让击败碎片继续散落，不冻结在半空 */
+      /* ★v95 结算场景保留战场：推进特效时间让击败碎片继续散落，不冻结在半空
+         ★v109 结算期只留碎片/命中环，残余大技能特效一律清掉，防止 lighter 叠加爆亮 */
+      if(G.skillSeal && G.effects){
+        G.effects = G.effects.filter(ef => ef.type==='deathShatter' || ef.type==='hitRing');
+        G.flash = Math.min(G.flash||0, 0.08);
+      }
       if(G.effects) for(const ef of G.effects) ef.t += dt;
       const actors = [];
       if(G.player && !G.player.dead) actors.push(G.player);
@@ -164,7 +190,7 @@ function loopBody(now){
 
   ctx.save();
   if(G && G.shake > 0.2) ctx.translate((Math.random()-0.5)*G.shake, (Math.random()-0.5)*G.shake);
-  drawSky(); drawFarScenery(); drawGround();
+  drawSky(); drawFarScenery(); drawGround(); drawPvpWeather();
   const camX = (G && G.camera) ? G.camera.x : 0;
   ctx.save(); ctx.translate(-camX, 0);
 

@@ -315,6 +315,8 @@ function startPvpWithChar(char1Idx, char2Idx){
   G = { t:0, player:null, player2:null, enemies:[], projectiles:[], particles:[], effects:[], texts:[],
     levelIdx:0, waveIdx:0, waveState:'fight', waveTimer:0,
     combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0, bannerText:'', bannerTimer:0, isPvp:true };
+  /* ★★v109 每次开战随机一套环境地图 */
+  if(typeof pickPvpEnv === 'function') G.pvpEnv = pickPvpEnv();
   G.player = makePvpPlayerWithChar(1, char1, bal1);
   G.player2 = makePvpPlayerWithChar(2, char2, bal2);
   G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
@@ -444,6 +446,8 @@ function startPvpFight(){
     levelIdx:0, waveIdx:0, waveState:'fight', waveTimer:0,
     combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0,
     bannerText:'', bannerTimer:0, isPvp:true };
+  /* ★★v109 每次对战随机环境：沿用选角时已选好的环境，避免背景突变；没有则现场随机 */
+  if(typeof pickPvpEnv === 'function' && G.pvpEnv==null) G.pvpEnv = pickPvpEnv();
   const w1 = WEAPONS[pvpSelect[0]], w2 = WEAPONS[pvpSelect[1]];
   G.player = makePvpPlayer(1, pvpSelect[0], PVP_BALANCE[w1.id]);
   G.player2 = makePvpPlayer(2, pvpSelect[1], PVP_BALANCE[w2.id]);
@@ -624,6 +628,8 @@ function fxHitstop(v){
   G._hsUntil = now + 220;
 }
 function spawnParticles(x,y,n,o){
+  /* ★★v109 击杀后不再喷新粒子，击败碎片才是结算期唯一主视觉 */
+  if(G && G.isPvp && G.skillSeal && !(o && o.essential)) return;
   const PFX = window.PFX;
   const cur = G.particles.length;
   /* ★ 硬预算：到量就不再生成（旧上限 3000 会让一次连招直接把整台机器压垮） */
@@ -674,6 +680,12 @@ function fxWeaponVolley(owner, x, y, tx, ty, kind, count, opt){
    以前没有上限，连放两个技能能堆出上百个带 shadowBlur 的大特效 → 每帧几十次高斯模糊，必卡。 */
 const FX_DECOR = { hitRing:1, slashArc:1, emberBurst:1, shockWave:1, groundCrack:1, skyCrack:1, skyGlow:1, afterImage:1, talisman:1, groundFire:1 };
 function addEffect(type,x,y,dur,extra){
+  /* ★★v109 练习模式击杀保护：一方倒下后停止所有技能特效继续堆叠，
+     只保留击败碎片/命中环/残影，避免延迟回调把几十个大特效叠成满屏白光。 */
+  if(G && G.isPvp && G.skillSeal){
+    const keep = (type==='deathShatter' || type==='hitRing' || type==='afterImage' || type==='bloodStain');
+    if(!keep) return;
+  }
   /* ★v91：所有图片技能(fxSprite)出现时间统一 +0.5 秒，其它特效与其它参数不变。
      统一在入口拦截，覆盖全部职业(含玄冰使手动注入)与今后新增图片技能。 */
   if(type === 'fxSprite') dur += 0.5;
@@ -882,6 +894,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   addEffect('hitRing', target.x, target.y, 0.25, {color:isCrit?'#ffb066':'#fff', r:40});
   G.shake = Math.max(G.shake, isCrit?10:5); fxHitstop(isCrit?0.06:0.03);
   G.flash = Math.max(G.flash, isCrit?0.15:0.06); G.hitFlashColor = '#fff';
+  /* ★★v109 击杀封印：致命一击后立即压闪，避免妖圣等高闪技能把屏幕叠白 */
+  if(G.isPvp && G.skillSeal && G.flash > 0.10){ G.flash = 0.10; G.hitFlashColor = '#d8e2ea'; }
 }
 function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
