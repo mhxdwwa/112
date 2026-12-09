@@ -1,5 +1,5 @@
 {
- "v": "117",
- "t": "2026-12-09 16:12",
- "note": "v117 主线Boss血量重排（秘境/PK不变）：修复8处血量倒挂(根因=基础怪血×bossHpMul，寨主基础4万/苍狼4千差10倍抹不平，导致第2关37.8万>第3关3.5万)。主线24关Boss血量改为按关卡序号曲线：第1关2万起每关×1.26到终章407万，严格递增。实现：11_levels主线分支算bossTargetHp；22_player.startWave传给G.currentBossTargetHp(每波先清零防残留)；23_town_sys boss波优先用目标血，秘境(currentBossTargetHp=0)仍走原base.hp×bossHpMul×hpMul。验证v117血量7项+v116/115/114/113/112/92/109/110/111全部回归共113项PASS。"
+ "v": "118",
+ "t": "2026-12-09 17:28",
+ "note": "v118 主线Boss血量整体压低（秘境/PK不变）：v117曲线末关407万反馈图太难刷，主线Boss目标血由每关×1.26改为每关×1.233588，第1关仍2万起、严格递增、第24关精确250万(原407万)。公式仍在11_levels主线分支算bossTargetHp，秘境(currentBossTargetHp=0)仍走原base.hp×bossHpMul不受影响。验证24关递增+末关250万+秘境不变。"
 }

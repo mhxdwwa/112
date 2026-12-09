@@ -440,11 +440,12 @@ function getLevelConfig(levelIdx){
   const hpMul = Math.pow(1.05, levelIdx);
   const atkMul = Math.pow(1.04, levelIdx);
   const spdMul = Math.min(Math.pow(1.015, levelIdx), 1.3);
-  /* ★★v117 主线Boss血量按「关卡序号」平滑递增，不再被基础怪血主导。
+  /* ★★v118 主线Boss血量按「关卡序号」平滑递增，不再被基础怪血主导。
      旧公式 base.hp×bossHpMul 因寨主(4万)/苍狼(4千)基础血差10倍而倒挂(第2关37万>第3关3.5万)。
-     新曲线：第1关2万起，每关×1.26，到终章约400万；轮回再按章节叠一点成长。
-     秘境(isAbyss)走独立配置，不用这条曲线。 */
-  const bossTargetHp = Math.round(20000 * Math.pow(1.26, levelIdx) * (1 + chapter * 0.15) / 1000) * 1000;
+     v117 曲线：第1关2万起，每关×1.26，到终章407万——反馈「图太难刷」，整条压低。
+     v118 曲线：第1关2万起，每关×1.233588，到终章第24关精确250万；轮回再按章节叠一点成长。
+     秘境(isAbyss)走独立配置，不用这条曲线，本次调整不涉及秘境。 */
+  const bossTargetHp = Math.round(20000 * Math.pow(1.233588, levelIdx) * (1 + chapter * 0.15) / 1000) * 1000;
 
   // 章节名称前缀（注意：chapter=0 时前缀就是空串，不能用 || 兜底，否则第 1 关会显示"轮回·"）
   const chapterNames = ['', '轮回·', '秘境·', '炼狱·', '混沌·', '无尽·'];
