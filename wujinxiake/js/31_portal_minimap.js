@@ -1033,7 +1033,7 @@ function drawPvpSelect(){
     ctx.fillStyle = cur.color; ctx.font = 'bold 16px "Microsoft YaHei"';
     ctx.fillText('当前：'+cur.name+' · '+cw.name, cx, 115);
     ctx.fillStyle = '#9fb4c6'; ctx.font = '11px "Microsoft YaHei"';
-    ctx.fillText('生命 '+cb.hp+'　攻击 '+cb.atk+'　速度 '+cb.spd, cx, 132);
+    ctx.fillText('生命 '+(cb.hp + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0))+'　攻击 '+cb.atk+'　速度 '+cb.spd, cx, 132);
 
     /* ★确认按钮【先注册命中区】：与卡片区域相隔 56px，绝不互相覆盖 */
     const bx = x0 + (sideW-btnW)/2;
@@ -1091,7 +1091,7 @@ function drawPvpSelect(){
       ctx.fillStyle = '#b8c6d4'; ctx.font = '10px "Microsoft YaHei"';
       ctx.fillText(w.name+' · '+(b?b.desc:'均衡'), sx+100, sy+49);
       ctx.fillStyle = '#8fa6b8'; ctx.font = '9px "Microsoft YaHei"';
-      ctx.fillText('生命 '+(b?b.hp:'-')+'　攻击 '+(b?b.atk:'-')+'　速度 '+(b?b.spd:'-'), sx+100, sy+66);
+      ctx.fillText('生命 '+(b?(b.hp + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0)):'-')+'　攻击 '+(b?b.atk:'-')+'　速度 '+(b?b.spd:'-'), sx+100, sy+66);
       for(let k=0;k<6;k++){
         ctx.fillStyle = k<2 ? ch.color : hexA(ch.color,0.35);
         ctx.beginPath(); ctx.arc(sx+104+k*14, sy+84, 3.2, 0, TAU); ctx.fill();
@@ -1237,7 +1237,7 @@ function drawCharSelect(){
     /* 四维条 2×2：★v108 练习模式显示 PVP_BALANCE 实战数值，避免卡片还是旧血量 */
     const pv = (isPvp && PVP_BALANCE[weapon.id]) ? PVP_BALANCE[weapon.id] : null;
     const stats = pv ? [
-      ['生命', pv.hp/10000, '#2ee6a8'],
+      ['生命', (pv.hp + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0))/10000, '#2ee6a8'],
       ['内力', pv.mp/300, '#c96bff'],
       ['攻击', pv.atk/50, '#ff6a4a'],
       ['速度', pv.spd/400, '#ffd96a']
