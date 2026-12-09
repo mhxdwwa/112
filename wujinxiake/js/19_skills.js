@@ -4929,8 +4929,10 @@ function installBombOn(t, type, owner, n){
     }
     t.bombs.push({
       type, until: now + BOMB_LIFE, at: now,
+      /* ★★v111 PVE伤害：优先用释放技能同步阶段存下的攻击快照(含技能成长倍率)，
+         避免延迟回调里 currentSkillIdx=-1 导致伤害凭空少43%；PK 仍走血量百分比不变。 */
       dmg: (G.isPvp && t.isPlayer) ? Math.max(1, Math.round((t.maxHp||5000)*cfg.pct/100))
-                                   : Math.max(1, Math.round((owner ? skillAtkVal(owner) : 100)*cfg.mul)),
+                                   : Math.max(1, Math.round(((owner && owner._bombAtkSnapshot) || (owner ? skillAtkVal(owner) : 100))*cfg.mul)),
       color: cfg.color, short: cfg.short
     });
     added++;
@@ -4965,16 +4967,21 @@ function updateBombMarks(){
 }
 function detonateBombs(src){
   const now = G.t || 0;
+  const isPvp = !!(G && G.isPvp);
   let any = false, totalCount = 0;
+  let maxRawDmg = 0;               /* ★★v111 全场挂弹怪中最高的主爆伤害，作为连锁基数 */
+  const bombed = new Set();        /* ★★v111 已吃全额引爆的怪，连锁时跳过避免双伤 */
   for(const t of bombHostiles(src)){
     if(!t.bombs || !t.bombs.length) continue;
     const live = t.bombs.filter(b => b.until > now);
     t.bombs.length = 0;   /* 引爆后所有标记消失 */
     if(!live.length) continue;
     any = true; totalCount += live.length;
+    bombed.add(t);
     const kinds = new Set(live.map(b=>b.type)).size;
     const mul = bombStackMul(live.length, kinds);
     const rawDmg = Math.round(live.reduce((s,b)=>s+b.dmg,0) * mul);
+    if(rawDmg > maxRawDmg) maxRawDmg = rawDmg;
     /* 超杀截断：只溢出 25% 血量，避免 explosion 数字离谱、也避免一炸把整局节奏打没 */
     const dmg = (t.isPlayer && rawDmg > (t.hp||0)*1.25) ? Math.round((t.hp||0)*1.25) : rawDmg;
     const lethal = rawDmg >= (t.hp || 0);
@@ -4995,6 +5002,22 @@ function detonateBombs(src){
       G.flash = 0.34; G.hitFlashColor = '#fff6c8';
       G.shake = Math.max(G.shake, 26);
     }
+  }
+  /* ★★v111 PVE 全屏连锁：刷图时引爆不只炸挂弹怪，冲击波波及全场其余活怪，
+     每只吃「主爆伤害 ×40%」的连锁伤害——解决炸弹专家刷图只能一只只炸的顽疾。
+     ★ PK 严格不触发（isPvp 隔离），练习平衡完全不变。 */
+  if(any && !isPvp && maxRawDmg > 0 && G.enemies){
+    const chain = Math.max(1, Math.round(maxRawDmg * 0.40));
+    let chained = 0;
+    for(const e of G.enemies){
+      if(!e.alive || bombed.has(e)) continue;
+      chained++;
+      addEffect('hitRing', e.x, e.y, 0.32, {color:'#ff9a4d', r:56});
+      addEffect('lightBloom', e.x, e.y-34, 0.24, {r:44, rays:7, color:'#ffb04a', rot:0});
+      damageEnemy(e, chain, src, {ignoreDef:true, kb:180, launch:true});
+      spawnText(e.x, e.y-96, 150, '连锁 '+chain, '#ffb04a', 16);
+    }
+    if(chained > 0) spawnText(src.x, src.y-140, 200, '★ 全屏连锁 ×'+chained+' ★', '#fff3a8', 22);
   }
   if(!any) spawnText(src.x, src.y-110, 150, '无炸弹可引爆', '#9aa4ad', 18);
   G.shake = Math.max(G.shake, any ? 18 : 6);

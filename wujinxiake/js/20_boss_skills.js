@@ -1773,6 +1773,12 @@ function tryUseSkill(p, idx){
   }
   currentSkillCaster = p;
   currentSkillIdx = idx;
+  /* ★★v111 炸弹专家：装弹在延迟回调里执行，那时 currentSkillIdx 已被重置为 -1，
+     导致 skillAtkVal 丢失技能成长倍率(×1.75)。这里在同步阶段带 idx 算好攻击快照，
+     供 installBombOn 使用，补回 PVE 炸弹伤害；PK 走血量百分比不读此值，完全不受影响。 */
+  if(w.id === 'bomber' && typeof skillAtkValFor === 'function'){
+    try{ p._bombAtkSnapshot = skillAtkValFor(p, idx); }catch(e){}
+  }
   /* ★v76 引子批次号：技能释放窗口内 addEffect 给引子型特效打此标记，
      fxSprite 显化时清掉同批次引子。窗口在 skillFn 同步+其 setTimeout 内保持，
      用超时在 1.4s 后自动失效，避免误伤下一招/对手。 */
