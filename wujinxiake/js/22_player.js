@@ -848,6 +848,9 @@ function startWave(){
   G.waveState = 'intro'; G.waveTimer = 1.8;
   G.roomIdx = waveIdx;
   G.portal = null;
+  /* ★★v114 炸弹专家：全局雷场只在本房间有效——进入每个新房间必须从0层重新叠起，
+     上个房间未引爆的炸弹不带入下一房间。startWave 开头已 return 掉 PK，故仅影响刷图。 */
+  if(G.bombField) G.bombField.length = 0;
   /* 进入新房间：回到房间左侧入口 */
   if(waveIdx > 0 && G.player){
     G.player.x = WORLD_L + 140;
