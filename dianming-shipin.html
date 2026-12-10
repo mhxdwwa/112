@@ -309,15 +309,25 @@ async function initHand(){
   try{
     const vision=visionTasks||await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
     visionTasks=vision;
-    // 模型随本站一起部署，不依赖 Google 域名，国内网络可稳定加载
-    const modelUrl=new URL('./hand_landmarker.task',location.href).href;
-    const opts=function(delegate){ return {
-      baseOptions:{ modelAssetPath:modelUrl, delegate:delegate },
+    // 优先用本站部署的模型（不依赖 Google 域名）；本地文件异常时再退回官方 CDN
+    const modelUrls=[
+      new URL('./hand_landmarker.task',location.href).href,
+      'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'
+    ];
+    const opts=function(delegate,url){ return {
+      baseOptions:{ modelAssetPath:url, delegate:delegate },
       runningMode:'VIDEO', numHands:2,
       minHandDetectionConfidence:0.5, minHandPresenceConfidence:0.5, minTrackingConfidence:0.5
     }; };
-    try{ handLandmarker=await HandLandmarker.createFromOptions(vision,opts('GPU')); }
-    catch(gpuErr){ handLandmarker=await HandLandmarker.createFromOptions(vision,opts('CPU')); }
+    let lastErr=null;
+    for(const u of modelUrls){
+      for(const d of ['GPU','CPU']){
+        try{ handLandmarker=await HandLandmarker.createFromOptions(vision,opts(d,u)); break; }
+        catch(e){ lastErr=e; }
+      }
+      if(handLandmarker) break;
+    }
+    if(!handLandmarker) throw lastErr||new Error('hand model load failed');
     gestureBtn.disabled=false; gestureBtn.textContent='✋ 手势：开'; gestureBtn.classList.add('on');
     gestureBadge.textContent='✋ 手势监听中';
     return true;
