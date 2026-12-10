@@ -357,6 +357,27 @@ function regionOfLevel(levelIdx){
   }
   return MAP_REGIONS[MAP_REGIONS.length - 1];
 }
+/* ★★v126 房间空间方向：天雷峰逐层向上攀爬，幽冥殿逐层向下坠落，其余水平推进。
+   dir 表示「从这个房间出去到下一间」的方向；最后一间领主殿无出口(dir='end')。 */
+const REGION_ROOM_DIR = {
+  thunder:'up',     /* 天雷峰：山脚 → 半山 → 雷云 → 峰顶 */
+  darkhall:'down',  /* 幽冥殿：前殿 → 暗宫 → 魔将殿/密库 */
+  abyss:'down'      /* 秘境八境：逐层深入地渊 */
+};
+function roomDirection(levelIdx, roomIdx, roomCount){
+  let dir = 'right';
+  try{
+    const rid = regionOfLevel(levelIdx).id;
+    dir = REGION_ROOM_DIR[rid] || 'right';
+  }catch(e){ dir = 'right'; }
+  if(roomIdx >= roomCount - 1) return 'end';   /* 领主殿不再有出口 */
+  return dir;
+}
+/* 楼层名：用于攀爬/坠落演出的层数文字 */
+const ROOM_FLOOR_NAMES = {
+  up:['山脚','半山平台','雷云天阶','峰顶云海','天巅'],
+  down:['殿前','地宫一层','地宫二层','幽冥深处','万劫渊底']
+};
 
 /* 房间类型：每种房间有独立目标与奖励节奏，避免「一路清怪到 BOSS」的单调 */
 const ROOM_KINDS = {
@@ -392,12 +413,15 @@ function buildRoomPlan(tpl, levelIdx, chapter, isAbyss){
       enemies: src.slice(),
       mini: kind === 'midboss',
       timeLimit: kind === 'timed' ? (48 + Math.min(60, levelIdx * 2)) : 0,
-      roomIdx: k
+      roomIdx: k,
+      dir: roomDirection(levelIdx, k, roomCount),   /* ★v126 出口方向 */
+      floor: k                                       /* ★v126 楼层序号 */
     });
   }
   rooms.push({
     kind:'boss', name:'领主殿', enemies:[tpl.boss],
-    timeLimit:0, roomIdx: roomCount - 1, boss:true
+    timeLimit:0, roomIdx: roomCount - 1, boss:true,
+    dir:'end', floor: roomCount - 1                  /* ★v126 终点领主殿 */
   });
   return rooms;
 }

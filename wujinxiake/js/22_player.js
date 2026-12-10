@@ -870,6 +870,21 @@ function startWave(){
     G.player.y = laneY(entLane(G.player)); /* ★ v80：换房保留当前身位轨道 */
     if(G.camera) G.camera.x = 0;
   }
+  /* ★★v126 房间垂直转场：进入新房间时按出口方向播放攀爬/坠落演出。
+     演出只影响视觉(camera.y + 层数文字)，战斗身位与判定完全不变。 */
+  const _dir = G.roomExitDir || 'right';
+  if(_dir === 'up' || _dir === 'down'){
+    const names = ROOM_FLOOR_NAMES[_dir] || [];
+    const fromN = names[Math.min(G.roomExitFloor || 0, names.length-1)] || '';
+    const toN = names[Math.min(waveIdx, names.length-1)] || '';
+    G.roomTransition = { dir:_dir, t:0, dur:1.6, from:fromN, to:toN,
+                         floor:waveIdx, fromFloor:G.roomExitFloor || 0 };
+    if(G.camera) G.camera.y = (_dir === 'up' ? 1 : -1) * 620;   /* 从上一层/下一层的镜头位置切入 */
+  } else {
+    G.roomTransition = null;
+    if(G.camera) G.camera.y = 0;
+  }
+  G.roomExitDir = null;
   if(waveIdx < bossWaveIdx){
     /* ★ v78：按房间计划取怪，而不是整关模板循环 */
     const src = (room && room.enemies && room.enemies.length) ? room.enemies : (lvl.waves[waveIdx % lvl.waves.length] || lvl.waves[0]);
@@ -878,8 +893,10 @@ function startWave(){
     const rk = (room && room.kind) || 'normal';
     if(rk === 'midboss') G.currentBossName = lvl.bossName;
     const rkDef = (typeof ROOM_KINDS !== 'undefined' && ROOM_KINDS[rk]) || { icon:'·', name:'巡守' };
+    const _exitDir = (room && room.dir) || 'right';
+    const _dirHint = _exitDir === 'up' ? '上方天梯' : (_exitDir === 'down' ? '下方暗道' : '右侧传送门');
     G.bannerText = `第 ${waveIdx+1}/${bossWaveIdx} 房间 · ${rkDef.icon} ${rkDef.name}间` +
-      (rk === 'timed' ? ` · ${room.timeLimit}秒内清场有奖` : '') + ' · 清空后前往右侧传送门';
+      (rk === 'timed' ? ` · ${room.timeLimit}秒内清场有奖` : '') + ' · 清空后前往' + _dirHint;
     G.bannerTimer = 2.6;
     /* ★ 探索类任务：密室 / 宝库首次进入计数（同一关同一房间只记一次） */
     if(rk === 'hidden' || rk === 'treasure'){

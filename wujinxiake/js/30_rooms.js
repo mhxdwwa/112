@@ -25,6 +25,13 @@ function roomPaletteIdx(){
   let base = 0;
   try{ const lvl = getLevelConfig(G.levelIdx || 0); base = lvl ? (lvl.theme || 0) : 0; }catch(e){ base = 0; }
   const r = G.roomIdx || 0;
+  /* ★★v126 领主专属场景配色：天雷峰逐层攀爬用雪岭/天穹冷色，
+     幽冥殿逐层下坠用冥河/幽光幽色，不再按 theme*3 轮换到不相干的暖色 */
+  try{
+    const rid = regionOfLevel(G.levelIdx || 0).id;
+    if(rid === 'thunder') return (r % 2 === 0) ? 2 : 7;   /* 雪岭云海 / 天穹裂隙 */
+    if(rid === 'darkhall') return (r % 2 === 0) ? 6 : 4;  /* 冥河渡口 / 幽光洞窟 */
+  }catch(e){}
   return (base * 3 + r) % ROOM_PALETTES.length;
 }
 function roomPal(){

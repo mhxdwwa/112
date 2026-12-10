@@ -206,6 +206,8 @@ function loopBody(now){
     for(const e of G.enemies) if(e.alive || e.deathT<0.5) drawShadow(e.x, e.y, 30*e.scale, 0.3);
     /* ★ 房间传送门 */
     drawRoomPortal();
+    /* ★v126 房间垂直转场演出（攀爬/坠落）：屏幕坐标绘制，不影响战斗判定 */
+    if(typeof drawRoomTransition === 'function') drawRoomTransition();
 
     drawGroundDrops();
 

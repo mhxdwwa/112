@@ -414,6 +414,73 @@ function drawRoomPortal(){
 }
 
 /* ============================================================
+   ★★v126 房间垂直转场演出：攀爬(up)/坠落(down)
+   —— 屏幕坐标绘制，配合 camera.y 数值与层数文字，表现"爬到上层/掉到下层"。
+      战斗身位、判定、坐标全部不动，纯视觉层。
+   ============================================================ */
+function drawRoomTransition(){
+  if(!G || G.isPvp) return;
+  const tr = G.roomTransition;
+  if(!tr) return;
+  const k = Math.min(1, (tr.t || 0) / (tr.dur || 1.6));
+  const isUp = tr.dir === 'up';
+  const col = isUp ? '#ffe066' : '#8b9dff';
+  const W = VW, H = VH;
+
+  ctx.save();
+  /* ① 垂直流动的云层/气流条带：向上或向下卷动，制造楼层穿越感 */
+  const bandN = 9;
+  for(let i=0;i<bandN;i++){
+    const base = (i/bandN)*H;
+    const shift = (k*H*1.2);
+    const y = isUp ? ((base + shift) % (H+120)) - 60 : ((base - shift) % (H+120) + (H+120)) % (H+120) - 60;
+    const alpha = 0.10 + 0.05*Math.sin((tr.t||0)*3 + i);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = col;
+    ctx.fillRect(0, y, W, 2 + (i%3));
+    /* 稀疏的横向短划，像掠过的云丝 */
+    ctx.globalAlpha = alpha*0.8;
+    for(let j=0;j<5;j++){
+      const sx = ((j*173 + i*57) % W);
+      ctx.fillRect(sx, y + 6 + (j%2)*4, 40 + (j%3)*30, 1.5);
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  /* ② 中央方向箭头列：攀爬=向上箭头，坠落=向下箭头 */
+  const cx = W*0.5;
+  ctx.strokeStyle = col;
+  ctx.globalAlpha = 0.25 + 0.35*Math.sin(k*Math.PI);
+  ctx.lineWidth = 3;
+  for(let a=0;a<3;a++){
+    const ay = H*0.5 + (a-1)*90 + (isUp?-1:1)*(k*H*0.25);
+    for(let s=-1;s<=1;s+=2){
+      ctx.beginPath();
+      ctx.moveTo(cx + s*26, ay + (isUp?1:-1)*18);
+      ctx.lineTo(cx, ay);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  /* ③ 楼层进度文字：从 from → to，随演出推进切换 */
+  const fadeIn = Math.min(1, k*3), fadeOut = Math.min(1, (1-k)*4);
+  ctx.globalAlpha = Math.min(fadeIn, fadeOut);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = col;
+  ctx.font = 'bold 15px "Microsoft YaHei"';
+  ctx.fillText(isUp ? '向上攀爬' : '向下坠落', cx, H*0.34);
+  ctx.font = 'bold 30px "Microsoft YaHei"';
+  const label = k < 0.55 ? (tr.from || '') : (tr.to || '');
+  ctx.fillText(label + '  ·  第 ' + ((tr.floor||0)+1) + ' 层', cx, H*0.44);
+  ctx.font = '13px "Microsoft YaHei"';
+  ctx.fillStyle = '#ffffff';
+  ctx.globalAlpha = Math.min(fadeIn, fadeOut)*0.85;
+  ctx.fillText(isUp ? '穿过层层云海，抵达更高处' : '深入幽暗地宫，谜题渐次揭开', cx, H*0.52);
+  ctx.restore();
+}
+
+/* ============================================================
    ★ DNF 式房间小地图（右上角）
    ============================================================ */
 function drawRoomMinimap(){

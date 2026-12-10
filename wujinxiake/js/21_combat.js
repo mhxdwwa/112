@@ -526,6 +526,9 @@ function update(dt){
       else { G.portal.hold = 0; }
       /* ★ 必须自己走到门口并停留片刻，绝不自动推进 */
       if(G.portal.hold > 0.45){
+        /* ★v126 记录本房间出口方向，startWave 据此播放攀爬/坠落/水平演出 */
+        G.roomExitDir = (G.currentRoom && G.currentRoom.dir) ? G.currentRoom.dir : 'right';
+        G.roomExitFloor = (G.currentRoom && G.currentRoom.floor) || 0;
         G.portal = null;
         const _bossIdx = (G.currentLvlCfg && G.currentLvlCfg.bossWaveIdx != null)
           ? G.currentLvlCfg.bossWaveIdx : 3;
@@ -539,6 +542,12 @@ function update(dt){
     }
   }
   if(G.roomFade > 0) G.roomFade = Math.max(0, G.roomFade - dt * 2.2);
+  /* ★★v126 垂直转场推进：camera.y 从偏移位置平滑回到0，演出计时到点自动清除 */
+  if(G.roomTransition){
+    G.roomTransition.t += dt;
+    if(G.camera && G.camera.y) G.camera.y -= G.camera.y * Math.min(1, dt * 3.4);
+    if(G.roomTransition.t >= G.roomTransition.dur){ G.roomTransition = null; if(G.camera) G.camera.y = 0; }
+  }
 
   /* ★ 结算界面下暂停波次状态机，避免重复触发结算；只保留玩家移动 */
   if(!G.isPvp && gameState === 'playing'){
@@ -600,7 +609,9 @@ function update(dt){
         if(isBossWave){
           G.bannerText = `${getLevelConfig(G.levelIdx||0).name} 通关！`; G.bannerTimer = 2.0;
         } else {
-          G.bannerText = `第 ${(G.waveIdx||0)+1} 房间已清空${roomBonusTxt ? ' · ' + roomBonusTxt : ''} — 前往右侧传送门`;
+          const _ed = (G.currentRoom && G.currentRoom.dir) || 'right';
+          const _dh = _ed === 'up' ? '上方天梯' : (_ed === 'down' ? '下方暗道' : '右侧传送门');
+          G.bannerText = `第 ${(G.waveIdx||0)+1} 房间已清空${roomBonusTxt ? ' · ' + roomBonusTxt : ''} — 前往` + _dh;
           G.bannerTimer = roomBonusTxt ? 3.2 : 2.2;
           /* ★ DNF 式：开启传送门，玩家需走到门口才能推进 */
           G.portal = { x: ROOM_WIDTH - 130, t: 0 };
