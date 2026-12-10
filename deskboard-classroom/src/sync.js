@@ -176,6 +176,34 @@ function createSync(h) {
           publishPopupList();
           return;
         }
+        /* ---- 控制电脑：一键开软件 / 关机重启（延迟可取消） ---- */
+        case 'appList':
+          reply(id, true, { list: h.appList ? h.appList() : [] });
+          return;
+        case 'appOpen': {
+          if (typeof h.appOpen !== 'function') throw new Error('本机版本不支持一键开软件，请升级桌面程序');
+          const r = await h.appOpen(msg.key);
+          reply(id, r && r.ok !== false, r || {});
+          return;
+        }
+        case 'appClose': {
+          if (typeof h.appClose !== 'function') throw new Error('本机版本不支持关闭软件');
+          const r = await h.appClose(msg.pid);
+          reply(id, true, r || {});
+          return;
+        }
+        case 'power': {
+          if (typeof h.power !== 'function') throw new Error('本机版本不支持远程关机，请升级桌面程序');
+          const r = await h.power(msg.action, msg.delay);
+          reply(id, r && r.ok !== false, r || {});
+          return;
+        }
+        case 'powerCancel': {
+          if (typeof h.powerCancel !== 'function') throw new Error('本机版本不支持取消关机');
+          const r = await h.powerCancel();
+          reply(id, r && r.ok !== false, r || {});
+          return;
+        }
         case 'scan':
           reply(id, true, await h.scanIcons());
           return;

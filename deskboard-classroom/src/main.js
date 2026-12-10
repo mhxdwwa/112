@@ -1619,6 +1619,137 @@ function closeAllPopupsOnQuit() {
   popups.clear();
 }
 
+/* ==========================================================================
+  ★控制电脑：远程关机 / 重启 + 一键打开教学软件
+    · 关机/重启一律带延迟倒计时（默认 60 秒，可取消），避免误操作把上课中的电脑关掉；
+      执行前在教室大屏上弹一条醒目提示，老师能当场看到并取消。
+    · 一键开软件走「白名单 + 本机存在检测」：只允许下面登记的 exe，
+      绝不执行控制端传来的任意命令，防止连接码被人拿来乱装东西。
+  ========================================================================== */
+
+/* 常用 Windows 工具（系统 PATH 里有，直接按名字启动即可） */
+const SYSTEM_APPS = [
+  { key: 'notepad',  name: '记事本',     exe: 'notepad.exe' },
+  { key: 'calc',     name: '计算器',     exe: 'calc.exe' },
+  { key: 'mspaint',  name: '画图',       exe: 'mspaint.exe' },
+  { key: 'osk',      name: '屏幕键盘',   exe: 'osk.exe' },
+  { key: 'explorer', name: '文件资源管理器', exe: 'explorer.exe' }
+];
+
+/* 常见教学软件：命中即出现在手机端列表里；没装的不显示 */
+const TEACH_APPS = [
+  { key: 'seewo',    name: '希沃白板',   paths: [
+      'C:\\Program Files (x86)\\Seewo\\EasiNote\\EasiNote.exe',
+      'C:\\Program Files\\Seewo\\EasiNote\\EasiNote.exe' ] },
+  { key: 'hitevision', name: '鸿合白板', paths: [
+      'C:\\Program Files (x86)\\HiteVision\\WebViewboard\\WebViewboard.exe',
+      'C:\\Program Files\\HiteVision\\WebViewboard\\WebViewboard.exe' ] },
+  { key: 'geogebra', name: 'GeoGebra',   paths: [
+      'C:\\Program Files\\GeoGebra\\GeoGebra\\GeoGebra.exe',
+      '${LOCALAPPDATA}\\Programs\\GeoGebra\\GeoGebra\\GeoGebra.exe' ] },
+  { key: 'sketchpad', name: '几何画板',  paths: [
+      'C:\\Program Files (x86)\\几何画板\\Sketchpad.exe',
+      'C:\\Program Files\\几何画板\\Sketchpad.exe' ] },
+  { key: 'wps',      name: 'WPS Office', paths: [
+      'C:\\Program Files (x86)\\Kingsoft\\WPS Office\\ksolaunch.exe',
+      'C:\\Program Files\\Kingsoft\\WPS Office\\ksolaunch.exe' ] },
+  { key: 'office',   name: 'Office',     paths: [
+      'C:\\Program Files (x86)\\Microsoft Office\\root\\Office16\\POWERPNT.EXE',
+      'C:\\Program Files\\Microsoft Office\\root\\Office16\\POWERPNT.EXE' ] }
+];
+
+function appExePath(app) {
+  if (app.exe) return app.exe;   // 系统工具：按名字在 PATH 里找
+  for (const raw of app.paths) {
+    const p = expandPath(raw);
+    if (exeExists(p)) return p;
+  }
+  return '';
+}
+
+/* 列出本机可一键打开的软件（给手机端显示，未安装的不出现） */
+function listApps() {
+  const out = [];
+  for (const a of SYSTEM_APPS) out.push({ key: a.key, name: a.name, available: true });
+  for (const a of TEACH_APPS) {
+    if (appExePath(a)) out.push({ key: a.key, name: a.name, available: true });
+  }
+  return out;
+}
+
+function findApp(key) {
+  const k = String(key || '');
+  return SYSTEM_APPS.concat(TEACH_APPS).find((a) => a.key === k) || null;
+}
+
+/* 一键打开：只允许白名单 key；返回是否也已纳入受控窗口（能远程关） */
+function openApp(key) {
+  const app = findApp(key);
+  if (!app) return { ok: false, err: '未知的软件，请升级教室端或改用传输网址' };
+  const exe = appExePath(app);
+  if (!exe) return { ok: false, err: '这台电脑没有安装「' + app.name + '」' };
+  let proc;
+  try {
+    proc = spawn(exe, [], { windowsHide: false, detached: false, shell: false });
+  } catch (e) {
+    return { ok: false, err: (e && e.message) || '启动失败' };
+  }
+  log('open app', app.name, exe, 'pid=' + proc.pid);
+  return { ok: true, name: app.name, pid: proc.pid || 0 };
+}
+
+/* 关闭用一键开软件打开的进程（按 pid，带子进程） */
+function closeAppByPid(pid) {
+  if (!pid) return false;
+  try { spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, timeout: 8000 }); }
+  catch (e) { /* ignore */ }
+  return true;
+}
+
+/* 关机 / 重启：delaySec 后执行，期间可用 shutdown /a 取消 */
+function powerAction(action, delaySec) {
+  const act = String(action || '');
+  if (act !== 'shutdown' && act !== 'restart') return { ok: false, err: '不支持的操作' };
+  let delay = parseInt(delaySec, 10);
+  if (!isFinite(delay) || delay < 0) delay = 60;
+  if (delay > 3600) delay = 3600;
+  const flag = act === 'shutdown' ? '/s' : '/r';
+  const note = act === 'shutdown' ? '关机' : '重启';
+  try {
+    // /t 延迟秒数 → 留时间取消；/c 是显示在倒计时对话框上的说明
+    const r = spawnSync('shutdown.exe', [flag, '/t', String(delay), '/c', '班级桌面管理：' + note + '（可用手机取消）'],
+      { windowsHide: true, timeout: 8000, encoding: 'utf8' });
+    const out = ((r && r.stdout) || '') + ((r && r.stderr) || '');
+    // shutdown 返回码 1190 表示系统已有倒计时在进行中，先取消再重设也没意义，如实报出去
+    if (r && r.status !== 0 && /1190|1192/i.test(out)) {
+      return { ok: false, err: '系统已有倒计时任务，请先取消' };
+    }
+    log('power action', note, delay + 's');
+    if (typeof announce === 'object' && announce.show) {
+      try { announce.show('电脑将在 ' + delay + ' 秒后' + note + '，可在手机上取消', 8000, (cfg && cfg.appearance && cfg.appearance.accent) || '#2f6d8f'); }
+      catch (e) { /* ignore */ }
+    }
+    return { ok: true, action: act, delay: delay, at: Date.now() + delay * 1000 };
+  } catch (e) {
+    return { ok: false, err: (e && e.message) || '执行失败' };
+  }
+}
+
+/* 取消系统关机/重启倒计时 */
+function powerCancel() {
+  try {
+    const r = spawnSync('shutdown.exe', ['/a'], { windowsHide: true, timeout: 8000, encoding: 'utf8' });
+    const out = ((r && r.stdout) || '') + ((r && r.stderr) || '');
+    if (r && r.status !== 0 && /1191|无法取消|not.*cancel/i.test(out)) {
+      return { ok: false, err: '当前没有正在倒计时的关机任务' };
+    }
+    log('power cancelled');
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, err: (e && e.message) || '取消失败' };
+  }
+}
+
 async function applyIncoming(incoming) {
   const d = defaultConfig();
   const src = isPlainObject(incoming) ? incoming : {};
@@ -1690,6 +1821,12 @@ function startSync() {
     popupList: () => popupListData(),
     popupClose: (id) => closePopup(id),
     popupCloseAll: () => closeAllPopups(),
+    /* ---- 控制电脑：一键开软件 / 关机重启（延迟可取消） ---- */
+    appList: () => listApps(),
+    appOpen: (key) => openApp(key),
+    appClose: (pid) => ({ ok: closeAppByPid(pid) }),
+    power: (action, delay) => powerAction(action, delay),
+    powerCancel: () => powerCancel(),
     shout: (text, ms, opts) => announce.show(text, ms, cfg.appearance.accent, Object.assign({ voice: cfg.sync.voice !== false, rate: cfg.sync.voiceRate }, opts || {})),
     shoutVoice: (audio, dur) => announce.showVoice(audio, dur, cfg.appearance.accent),
     shoutHide: () => announce.hide(),
