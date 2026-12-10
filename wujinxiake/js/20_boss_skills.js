@@ -1645,6 +1645,13 @@ function applyStatusCombo(p, wid, idx){
 
 function tryUseSkill(p, idx){
   if(p.dead) return;
+  /* ★★ v123b 技能演出锁：特效未播完不允许接下一招，避免粒子叠加满天飞。
+     自动化伤害验证脚本可设 window.__testNoSkillLock=true 绕过（不影响真实游玩）。 */
+  if(!(typeof window !== 'undefined' && window.__testNoSkillLock)
+     && (p.skillLockUntil || 0) > (G.t || 0)){
+    spawnText(p.x, p.y - 100, 130, '技能演出中', '#9fb4c7', 16);
+    return;
+  }
   /* ★★ v82 练习模式连招修复：旧版只要 p.action 存在就拒绝放招，
      而 storm/cast 类技能动作持续很久 → 连招时后续5招全部放不出来，
      实测 axe/shadow/frost/serpent 一套只掉8%。PK 下允许后招打断前招动作。
@@ -1734,6 +1741,12 @@ function tryUseSkill(p, idx){
   let linkedNext = false;
   if(G && G.isPvp && idx !== 1 && p.skill2Link && p.skill2Link.by === w.id && nowT <= p.skill2Link.until){
     linkedNext = true;
+    /* ★★v123b 连携视觉持续到本招演出结束：伤害加成在释放瞬间已计入预算池，
+       这里把增伤状态牌保留到本招特效结束，避免"给一下就没了"的突兀感。
+       仍只增益下一招（skill2Link 清空），不会让2技能一次触发全轮爆发。 */
+    const _linkDur = (typeof skillCastLockMs === 'function') ? skillCastLockMs(w.id, idx)/1000 : 1.0;
+    p.linkActiveVisual = { name:p.skill2Link.name, color:comboCfg ? comboCfg.color : '#ffd166',
+                           until:nowT + _linkDur };
     p.skill2Link = null;   /* 只增益下一招，避免2技能一次触发全轮爆发 */
   }
   /* ★★ v82/v83 PK 伤害预算：累加池，修复连招时后招覆盖前招预算的严重失衡。
@@ -1792,6 +1805,10 @@ function tryUseSkill(p, idx){
   G.lastSkillCaster = p;   /* ★ v56：延迟回调里的分身/残影仍要知道本体职业 */
   const skillFn = SKILL_FUNCS[w.id][idx];
   skillFn();
+  /* ★★ v123b 演出结束后才解锁下一招；时长由职业/招式特效表决定 */
+  if(typeof skillCastLockMs === 'function'){
+    p.skillLockUntil = (G.t || 0) + skillCastLockMs(w.id, idx)/1000;
+  }
   /* ★★ v74 其余15职业技能美术素材：按技能落点从手部飞出攻击(85招) */
   try{
     if(typeof FX_SKILL_MAP !== 'undefined'){

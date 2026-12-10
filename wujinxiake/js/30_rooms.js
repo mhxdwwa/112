@@ -5494,6 +5494,11 @@ function drawComboStatusBadges(ent, isPlayer){
   if(ent.cbSelf && now < ent.cbSelf.until){
     list.push({n:(ent.cbSelf.kind==='bell'?'金钟反震':'剑心通明'), c:'#ffcf5a', t:ent.cbSelf.until-now, self:true});
   }
+  /* ★★v123b 连携增伤状态牌：2技能增益持续到触发招演出结束，金色自身牌 */
+  if(ent.linkActiveVisual && now < ent.linkActiveVisual.until){
+    list.push({n:((ent.linkActiveVisual.name||'连携')+'·增伤'), c:ent.linkActiveVisual.color||'#ffcf5a',
+               t:ent.linkActiveVisual.until-now, self:true});
+  }
   /* ★★v119 元素被动状态牌：寒霜侵体/丹火灼烧等常驻显示，放大元素特色存在感 */
   if(ent.elemFx && now < ent.elemFx.until){
     list.push({n:ent.elemFx.name||'元素', c:ent.elemFx.color||'#8fd6ff', t:ent.elemFx.until-now, self:false});
