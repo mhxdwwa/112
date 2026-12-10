@@ -705,16 +705,6 @@ function stopWallpaperTick() {
 
 let examWin = null;
 let examWinKey = '';
-// 考试窗口只由「发布」动作触发：用签名(含 publishedAt)做边沿检测。
-// 否则外观与行为里取消任意一个勾 → save() 下发 cfg → syncExamWindow 就会
-// 把已经关掉的考试计时器重新弹出来。
-let lastExamSig = null;
-function examSig() {
-  const ex = cfg && cfg.exam;
-  if (!ex || !ex.enabled) return '';
-  return examTimerUrl() + '|' + (ex.publishedAt || 0);
-}
-
 function examTimerUrl() {
   const ex = (cfg && cfg.exam) || {};
   const q = [];
@@ -786,23 +776,6 @@ function openExamWindow(reason) {
   win.on('closed', () => { if (examWin === win) { examWin = null; examWinKey = ''; } });
   log('exam window opened', reason, url);
   return true;
-}
-
-// 配置应用后同步考试窗口：只在「发布状态真正发生变化」时才弹/关。
-// 关键修复：外观与行为里取消任意一个勾都会 save() 下发 cfg，
-// 旧逻辑每次 cfg.exam.enabled 为真就 openExamWindow，导致误弹考试窗口。
-// 现在用 publishedAt 作为「这场考试的唯一标识」，只有换了新的一场才弹。
-function syncExamWindow(reason) {
-  const ex = cfg && cfg.exam;
-  if (!ex || !ex.enabled) {
-    lastExamSig = '';
-    closeExamWindow();
-    return;
-  }
-  const sig = examSig();
-  if (lastExamSig === sig) return;  // 同一场考试：外观/倒计时等别处改配置一律不重弹
-  lastExamSig = sig;                // 首次加载或发布了新一场 → 弹窗（openExamWindow 内部已去重）
-  openExamWindow(reason);
 }
 
 // 图标位置变化后，只有在「贴左侧」时会影响窗口位置，需要重新贴合一次
@@ -2381,8 +2354,6 @@ async function applyConfig() {
   pushWallpaper();
   buildTray();
   iconReembedBudget = 2;
-  // 考试模式：发布了就在电脑上弹出计时器网页，结束了就关掉
-  syncExamWindow('config');
 
   const wantWall = wallpaperMode();
   lastRenderMode = wantWall ? 'wallpaper' : 'window';
@@ -2565,13 +2536,6 @@ if (!gotLock) {
     startWeb().catch((e) => log('startWeb failed', e && e.message));
     ensureAutoStart();
     startSync();
-
-    // 重启恢复：24 小时内发布过考试（且没点结束）→ 把计时器窗口重新摆出来。
-    // 更早就发布的大概率已经考完了，不弹出来打扰人。
-    const ex0 = cfg && cfg.exam;
-    if (ex0 && ex0.enabled && ex0.publishedAt && Date.now() - ex0.publishedAt < 24 * 3600 * 1000) {
-      setTimeout(() => { if (!quitting) openExamWindow('restore'); }, 1500);
-    }
 
     const onDisplay = () => {
       if (wallpaperMode()) {
