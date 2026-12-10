@@ -15,6 +15,9 @@ body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;backgroun
 .marker{position:absolute;z-index:3;border:2px dashed rgba(78,205,196,.75);border-radius:12px;pointer-events:none;transition:none}
 .marker span{position:absolute;top:-22px;left:0;font-size:12px;color:#4ECDC4;background:rgba(10,10,42,.7);padding:2px 8px;border-radius:8px;white-space:nowrap}
 #focus{position:absolute;z-index:4;border:4px solid #FFE66D;border-radius:14px;box-shadow:0 0 28px #FFE66D,inset 0 0 20px rgba(255,230,109,.25);pointer-events:none;display:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+#roiLayer{position:absolute;inset:0;z-index:4;touch-action:none}
+#roiBox{position:absolute;z-index:5;border:2px dashed #FFE66D;background:rgba(255,230,109,.12);border-radius:6px;pointer-events:none;display:none}
+.roi-tip{position:absolute;z-index:7;left:50%;bottom:88px;transform:translateX(-50%);font-size:12px;color:#FFE66D;background:rgba(0,0,0,.55);padding:5px 14px;border-radius:20px;display:none;white-space:nowrap}
 
 .topbar{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 26px;background:linear-gradient(180deg,rgba(10,10,42,.82),transparent)}
 .topbar b{font-size:18px;color:#4ECDC4;letter-spacing:.06em}
@@ -43,6 +46,9 @@ body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;backgroun
 <div id="veil"></div>
 <div id="markers"></div>
 <div id="focus"></div>
+<div id="roiLayer"></div>
+<div id="roiBox"></div>
+<div class="roi-tip" id="roiTip">已限定抽取范围</div>
 <div id="freezeVeil"></div>
 <div id="freezeCard">
   <canvas id="snap"></canvas>
@@ -60,7 +66,7 @@ body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;backgroun
   </div>
 </div>
 
-<div class="hint" id="hint">点「开启摄像头」<br>让镜头对准全班同学<br><b>系统会自动识别画面中的人头</b></div>
+<div class="hint" id="hint">点「开启摄像头」<br>让镜头对准全班同学<br><b>系统会自动识别画面中的人头</b><br><span style="font-size:13px;opacity:.8">画面上拖拽可框选抽取范围</span></div>
 
 <div id="loading" style="display:none">正在加载人脸检测模型…<br><span style="font-size:13px;color:rgba(255,255,255,.6)">首次加载需要几秒</span></div>
 
@@ -69,6 +75,7 @@ body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;backgroun
   <button class="btn primary" id="rollBtn" disabled>开始点名</button>
   <button class="btn ghost" id="backBtn" style="display:none">返回画面</button>
   <button class="btn ghost" id="reBtn" style="display:none">再点一次</button>
+  <button class="btn ghost" id="clearRoiBtn" style="display:none">清除框选</button>
 </div>
 
 <script type="module">
@@ -85,6 +92,9 @@ const backBtn=document.getElementById('backBtn'), reBtn=document.getElementById(
 
 let stream=null, detector=null, isRolling=false, rollTimer=null, detectTimer=null, audioCtx=null;
 let faces=[], targetIdx=-1, lastVideoTime=-1;
+let roi=null, roiDrag=null, detTs=0, frameNo=0, scanCanvas=null, srcCanvas=null;
+const roiLayer=document.getElementById('roiLayer'), roiBox=document.getElementById('roiBox');
+const roiTip=document.getElementById('roiTip'), clearRoiBtn=document.getElementById('clearRoiBtn');
 
 function ensureAudio(){ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); }
 function tick(){ ensureAudio(); const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(60,t+.05);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.01,t+.07);o.start(t);o.stop(t+.08); }
@@ -99,13 +109,13 @@ async function initDetector(){
     try{
       detector=await FaceDetector.createFromOptions(vision,{
         baseOptions:{ modelAssetPath:MODEL_DATA_URL, delegate:"GPU" },
-        runningMode:"VIDEO", minDetectionConfidence:0.5
+        runningMode:"VIDEO", minDetectionConfidence:0.3
       });
     }catch(gpuErr){
       console.warn('GPU delegate failed, fallback to CPU', gpuErr);
       detector=await FaceDetector.createFromOptions(vision,{
         baseOptions:{ modelAssetPath:MODEL_DATA_URL, delegate:"CPU" },
-        runningMode:"VIDEO", minDetectionConfidence:0.5
+        runningMode:"VIDEO", minDetectionConfidence:0.3
       });
     }
     loading.style.display='none';
@@ -131,37 +141,76 @@ function dispToSrc(r){
   return {x:(r.x-offX)/scale, y:(r.y-offY)/scale, w:r.w/scale, h:r.h/scale};
 }
 
+function nextTs(){ return ++detTs; }
+function collectDetections(res, cw, ch, out, ox, oy, zoom){
+  const dets=(res&&res.detections)||[];
+  for(const d of dets){
+    const b=d.boundingBox||{};
+    let bx = (typeof b.originX==='number') ? b.originX : (typeof b.x==='number') ? b.x : (typeof b.left==='number') ? b.left : 0;
+    let by = (typeof b.originY==='number') ? b.originY : (typeof b.y==='number') ? b.y : (typeof b.top==='number') ? b.top : 0;
+    let bw = (typeof b.width==='number') ? b.width : 0;
+    let bh = (typeof b.height==='number') ? b.height : 0;
+    if(bw>0 && bw<=1 && bh>0 && bh<=1 && bx>=0 && bx<=1 && by>=0 && by<=1){ bx*=cw; by*=ch; bw*=cw; bh*=ch; }
+    if(bw<=0 || bh<=0) continue;
+    const sx=ox+bx/zoom, sy=oy+by/zoom, sw=bw/zoom, sh=bh/zoom;
+    if(sw<cw*0.004 || sh<ch*0.004) continue;
+    out.push({sx,sy,sw,sh});
+  }
+}
+function dedupeFaces(arr){
+  const out=[];
+  arr.sort((a,b)=>(b.sw*b.sh)-(a.sw*a.sh));
+  for(const r of arr){
+    const cx=r.sx+r.sw/2, cy=r.sy+r.sh/2;
+    let dup=false;
+    for(const o of out){
+      const ocx=o.sx+o.sw/2, ocy=o.sy+o.sh/2;
+      if(Math.abs(cx-ocx)<Math.min(r.sw,o.sw)*0.55 && Math.abs(cy-ocy)<Math.min(r.sh,o.sh)*0.55){ dup=true; break; }
+    }
+    if(!dup) out.push(r);
+  }
+  return out;
+}
+function inRoi(f){
+  if(!roi) return true;
+  const cx=f.x+f.w/2, cy=f.y+f.h/2;
+  return cx>=roi.x && cx<=roi.x+roi.w && cy>=roi.y && cy<=roi.y+roi.h;
+}
 function detectLoop(){
   if(!stream || !detector){ return; }
   if(video.readyState>=2 && video.currentTime!==lastVideoTime){
     lastVideoTime=video.currentTime;
-    let res=null;
-    try{ res=detector.detectForVideo(video,performance.now()); }catch(e){}
-    const dets=(res&&res.detections)||[];
+    frameNo++;
+    const vw=video.videoWidth||1, vh=video.videoHeight||1;
+    const all=[];
+    // 1) 全画面检测：近排大脸
+    try{ collectDetections(detector.detectForVideo(video,nextTs()),vw,vh,all,0,0,1); }catch(e){}
+    // 2) 分区放大检测：远排小脸，每3帧补检一次，避免后排学生永远抽不到
+    if(frameNo%3===0 && all.length<12){
+      try{
+        if(!srcCanvas){ srcCanvas=document.createElement('canvas'); }
+        srcCanvas.width=vw; srcCanvas.height=vh;
+        srcCanvas.getContext('2d').drawImage(video,0,0);
+        if(!scanCanvas){ scanCanvas=document.createElement('canvas'); }
+        const Z=2;
+        const regions=[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]];
+        for(const [rx,ry,rw,rh] of regions){
+          scanCanvas.width=Math.max(1,Math.round(vw*rw*Z));
+          scanCanvas.height=Math.max(1,Math.round(vh*rh*Z));
+          scanCanvas.getContext('2d').drawImage(srcCanvas,rx*vw,ry*vh,rw*vw,rh*vh,0,0,scanCanvas.width,scanCanvas.height);
+          collectDetections(detector.detectForVideo(scanCanvas,nextTs()),scanCanvas.width,scanCanvas.height,all,rx*vw,ry*vh,Z);
+        }
+      }catch(e){}
+    }
+    const uniq=dedupeFaces(all);
     faces=[];
-    for(const d of dets){
-      const b=d.boundingBox||{};
-      // MediaPipe Tasks API 的人脸框字段是 originX/originY(像素坐标),
-      // 个别版本会用 x/y 或 left/top,这里全部兼容,避免读到 undefined 变 0 而卡在左上角
-      let bx = (typeof b.originX==='number') ? b.originX
-             : (typeof b.x==='number') ? b.x
-             : (typeof b.left==='number') ? b.left : 0;
-      let by = (typeof b.originY==='number') ? b.originY
-             : (typeof b.y==='number') ? b.y
-             : (typeof b.top==='number') ? b.top : 0;
-      let bw = (typeof b.width==='number') ? b.width : 0;
-      let bh = (typeof b.height==='number') ? b.height : 0;
-      // 若返回的是归一化坐标(0~1),换算成像素再定位
-      const vw=video.videoWidth||1, vh=video.videoHeight||1;
-      if(bw>0 && bw<=1 && bh>0 && bh<=1 && bx>=0 && bx<=1 && by>=0 && by<=1){
-        bx*=vw; by*=vh; bw*=vw; bh*=vh;
-      }
-      if(bw<=0 || bh<=0) continue; // 无效框直接丢弃
-      const raw=srcToDisp(bx,by,bw,bh);
+    for(const r of uniq){
+      const raw=srcToDisp(r.sx,r.sy,r.sw,r.sh);
       const padX=raw.w*0.25, padY=raw.h*0.35;
       faces.push({x:Math.max(0,raw.x-padX), y:Math.max(0,raw.y-padY), w:raw.w+padX*2, h:raw.h+padY*2});
     }
-    faceBadge.textContent='检测到 '+faces.length+' 人';
+    if(roi) faces=faces.filter(inRoi);
+    faceBadge.textContent='检测到 '+faces.length+' 人'+(roi?'（范围内）':'');
     drawMarkers();
   }
   detectTimer=setTimeout(detectLoop,180);
@@ -175,7 +224,7 @@ camBtn.onclick=async()=>{
   if(stream){
     stream.getTracks().forEach(t=>t.stop()); stream=null; video.srcObject=null;
     clearTimeout(detectTimer); camBtn.textContent='开启摄像头'; camBadge.textContent='摄像头未开启';
-    faceBadge.textContent='检测到 0 人'; faces=[]; markers.innerHTML=''; rollBtn.disabled=true;
+    faceBadge.textContent='检测到 0 人'; faces=[]; markers.innerHTML=''; rollBtn.disabled=true; clearRoi();
     hint.style.display='block'; hint.innerHTML='点「开启摄像头」<br>让镜头对准全班同学';
     return;
   }
@@ -186,7 +235,7 @@ camBtn.onclick=async()=>{
     video.srcObject=stream; await video.play();
     camBtn.textContent='关闭摄像头'; camBadge.textContent='摄像头已就绪';
     rollBtn.disabled=false; hint.style.display='block';
-    hint.innerHTML='镜头对准全班后点「开始点名」<br>系统会在识别到的人头之间随机选取';
+    hint.innerHTML='镜头对准全班后点「开始点名」<br>系统会在识别到的人头之间随机选取<br><span style="font-size:13px;opacity:.8">画面上拖拽可框选抽取范围</span>';
     detectLoop();
   }catch(e){ camBadge.textContent='摄像头不可用：'+e.name; }
 };
@@ -244,6 +293,41 @@ function closeFreeze(){ freezeVeil.style.display='none'; freezeCard.style.displa
 
 reBtn.onclick=()=>{ closeFreeze(); reBtn.style.display='none'; backBtn.style.display='none'; camBadge.textContent='摄像头已就绪'; rollBtn.onclick(); };
 backBtn.onclick=()=>{ closeFreeze(); focus.style.display='none'; reBtn.style.display='none'; backBtn.style.display='none'; camBadge.textContent='摄像头已就绪'; hint.style.display='block'; hint.innerHTML='镜头对准全班后点「开始点名」'; };
+function paintRoiBox(r){
+  roiBox.style.display='block';
+  roiBox.style.left=r.x+'px'; roiBox.style.top=r.y+'px';
+  roiBox.style.width=r.w+'px'; roiBox.style.height=r.h+'px';
+}
+function clearRoi(){
+  roi=null; roiDrag=null;
+  roiBox.style.display='none'; roiTip.style.display='none'; clearRoiBtn.style.display='none';
+  faceBadge.textContent='检测到 '+faces.length+' 人';
+}
+roiLayer.addEventListener('pointerdown',e=>{
+  if(!stream || isRolling) return;
+  e.preventDefault();
+  try{ roiLayer.setPointerCapture(e.pointerId); }catch(err){}
+  roiDrag={x:e.clientX,y:e.clientY};
+  paintRoiBox({x:e.clientX,y:e.clientY,w:0,h:0});
+});
+roiLayer.addEventListener('pointermove',e=>{
+  if(!roiDrag) return;
+  e.preventDefault();
+  paintRoiBox({x:Math.min(roiDrag.x,e.clientX),y:Math.min(roiDrag.y,e.clientY),w:Math.abs(e.clientX-roiDrag.x),h:Math.abs(e.clientY-roiDrag.y)});
+});
+roiLayer.addEventListener('pointerup',e=>{
+  if(!roiDrag) return;
+  e.preventDefault();
+  const x=Math.min(roiDrag.x,e.clientX), y=Math.min(roiDrag.y,e.clientY);
+  const w=Math.abs(e.clientX-roiDrag.x), h=Math.abs(e.clientY-roiDrag.y);
+  roiDrag=null;
+  if(w<30||h<30){ clearRoi(); return; }
+  roi={x,y,w,h};
+  paintRoiBox(roi);
+  roiTip.style.display='block'; roiTip.textContent='已限定抽取范围 · 只抽框内同学';
+  clearRoiBtn.style.display='inline-block';
+});
+clearRoiBtn.onclick=()=>{ clearRoi(); };
 </script>
 </body>
 </html>
