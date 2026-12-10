@@ -1434,7 +1434,8 @@ function drawProjectile(pr){
       /* ★v92 炸弹专家：实物小炸弹图片（普攻与所有技能光球共用），按弹种染色光晕 */
       ctx.globalCompositeOperation = 'source-over';
       const bimg = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.bombProj : null;
-      const bsz = pr.w * 2.55 * sc;
+      /* ★v125 炸弹投射物缩小：由2.55降到2.1，本体视觉高度≈1.79×pr.w，与普通光球(1.8×pr.w)相当 */
+      const bsz = pr.w * 2.1 * sc;
       ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
       if(pr.bombColor){
         ctx.globalCompositeOperation = 'lighter';
