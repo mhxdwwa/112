@@ -1721,13 +1721,13 @@ function tryUseSkill(p, idx){
   }
   p.lastSkillIdx = idx; p.lastSkillT = nowT;
   /* ★★ v83 全职业统一：只有【2技能】触发连携，玩家不用猜每职业状态技位置。
-     2技能后给施法者自己挂 skill2Link：下一招额外 +6% 伤害；
+     2技能后给施法者自己挂 skill2Link：下一招额外 +4% 伤害（v122 从6%下调）；
      若下一招就是6技能，则改为大招爆发 +14%，这是理论最大伤害。
      文字必须显示“获得了什么属性”，避免玩家看不见增益。 */
   const comboCfg = (typeof STATUS_COMBO !== 'undefined') ? STATUS_COMBO[w.id] : null;
   if(G && G.isPvp && idx === 1){
     p.skill2Link = { by:w.id, until:nowT + 8, name:comboCfg ? comboCfg.name : '2技能连携' };
-    spawnText(p.x, p.y - 200, 150, '2技能·' + (comboCfg ? comboCfg.name : '连携') + '：下一技能伤害+6%',
+    spawnText(p.x, p.y - 200, 150, '2技能·' + (comboCfg ? comboCfg.name : '连携') + '：下一技能伤害+4%',
       comboCfg ? comboCfg.color : '#ffd166', 22);
     addEffect('hitRing', p.x, p.y, 0.45, {color:comboCfg ? comboCfg.color : '#ffd166', r:100});
   }
@@ -1738,10 +1738,13 @@ function tryUseSkill(p, idx){
   }
   /* ★★ v82/v83 PK 伤害预算：累加池，修复连招时后招覆盖前招预算的严重失衡。
      新版：每次放招把该招额度【加进池】，窗口内持续累加、伤害从池统一扣；
-     常规六招总额封顶66%，2技能接6技能最高80%。 */
+     v122 常规六招约70%（含4%连携），2技能接6技能仍为80%。 */
   if(G && G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
     let frac = PVP_SKILL_FRAC[idx] || 0.08;
+    /* ★v122 持续伤害补偿按六招均摊，避免第一招吃不完时补偿失效，也避免每招全额扣导致伤害过低 */
+    const compFrac = (((typeof PVP_DOT_BUDGET_COMP !== 'undefined' && PVP_DOT_BUDGET_COMP[w.id]) || 0) / 6);
+    if(compFrac > 0) frac = Math.max(0, frac - compFrac);
     let burst = false;
     if(linkedNext){
       if(idx === 5){
@@ -1752,12 +1755,13 @@ function tryUseSkill(p, idx){
         G.flash = Math.max(G.flash||0, 0.25); G.hitFlashColor = '#ff5533';
         G.shake = Math.max(G.shake||0, 20); playSound('explosion');
       } else {
-        frac += (typeof PVP_LINK_BUFF !== 'undefined') ? PVP_LINK_BUFF : 0.06;
-        spawnText(p.x, p.y - 190, 140, '连携·下一技能伤害+6%', comboCfg ? comboCfg.color : '#ffd166', 20);
+        frac += (typeof PVP_LINK_BUFF !== 'undefined') ? PVP_LINK_BUFF : 0.04;
+        spawnText(p.x, p.y - 190, 140, '连携·下一技能伤害+4%', comboCfg ? comboCfg.color : '#ffd166', 20);
         addEffect('hitRing', p.x, p.y, 0.32, {color:comboCfg ? comboCfg.color : '#ffd166', r:80});
       }
     }
-    const add = (tgt && tgt.maxHp ? tgt.maxHp : 3000) * frac;
+    const budHp = (tgt && tgt.maxHp ? tgt.maxHp : 3000);
+    const add = budHp * frac;
     const now = G.t || 0;
     if(!p.pvpBudget || now >= (p.pvpBudget.until || 0)){
       /* 窗口过期：重建池，从这一招开始重新累计 */
