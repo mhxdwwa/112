@@ -231,16 +231,24 @@ camBtn.onclick=async()=>{
     hint.style.display='block'; hint.innerHTML='点「开启摄像头」<br>让镜头对准全班同学';
     return;
   }
-  const ok=await initDetector();
-  if(!ok) return;
+  // 先向浏览器申请摄像头权限——权限框要立刻弹出来，绝不能被模型下载卡住。
+  // 模型改为后台并行加载： permission 与模型下载同时进行，谁慢都不互相阻塞。
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
-    video.srcObject=stream; await video.play();
-    camBtn.textContent='关闭摄像头'; camBadge.textContent='摄像头已就绪';
-    rollBtn.disabled=false; hint.style.display='block';
+  }catch(e){ camBadge.textContent='摄像头不可用：'+e.name; return; }
+  video.srcObject=stream;
+  try{ await video.play(); }catch(e){}
+  camBtn.textContent='关闭摄像头'; camBadge.textContent='摄像头已就绪（识别模型加载中…）';
+  hint.style.display='block';
+  hint.innerHTML='摄像头已打开，正在加载识别模型…<br><span style="font-size:13px;opacity:.8">画面上拖拽可框选抽取范围</span>';
+  // 模型后台加载，不阻塞摄像头画面；加载完成后才允许点名、启动检测
+  initDetector().then(function(ok){
+    if(!stream || !ok){ if(ok===false) camBadge.textContent='识别模型加载失败，请刷新重试'; return; }
+    camBadge.textContent='摄像头已就绪';
+    rollBtn.disabled=false;
     hint.innerHTML='镜头对准全班后点「开始点名」<br>系统会在识别到的人头之间随机选取<br><span style="font-size:13px;opacity:.8">画面上拖拽可框选抽取范围</span>';
     detectLoop();
-  }catch(e){ camBadge.textContent='摄像头不可用：'+e.name; }
+  });
 };
 
 rollBtn.onclick=()=>{
