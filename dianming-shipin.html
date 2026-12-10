@@ -14,7 +14,7 @@ body{font-family:'Microsoft YaHei','PingFang SC','Segoe UI',sans-serif;backgroun
 #veil{position:absolute;inset:0;z-index:2;background:rgba(10,10,42,.18);pointer-events:none}
 .marker{position:absolute;z-index:3;border:2px dashed rgba(78,205,196,.75);border-radius:12px;pointer-events:none;transition:none}
 .marker span{position:absolute;top:-22px;left:0;font-size:12px;color:#4ECDC4;background:rgba(10,10,42,.7);padding:2px 8px;border-radius:8px;white-space:nowrap}
-#focus{position:absolute;z-index:4;border:4px solid #FFE66D;border-radius:14px;box-shadow:0 0 28px #FFE66D,inset 0 0 20px rgba(255,230,109,.25);pointer-events:none;display:none;transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+#focus{position:absolute;z-index:4;border:4px solid #FFE66D;border-radius:14px;box-shadow:0 0 28px #FFE66D,inset 0 0 20px rgba(255,230,109,.25);pointer-events:none;display:none;transition:left .08s linear,top .08s linear,width .08s linear,height .08s linear}
 #roiLayer{position:absolute;inset:0;z-index:4;touch-action:none}
 #roiBox{position:absolute;z-index:5;border:2px dashed #FFE66D;background:rgba(255,230,109,.12);border-radius:6px;pointer-events:none;display:none}
 .roi-tip{position:absolute;z-index:7;left:50%;bottom:88px;transform:translateX(-50%);font-size:12px;color:#FFE66D;background:rgba(0,0,0,.55);padding:5px 14px;border-radius:20px;display:none;white-space:nowrap}
@@ -109,13 +109,13 @@ async function initDetector(){
     try{
       detector=await FaceDetector.createFromOptions(vision,{
         baseOptions:{ modelAssetPath:MODEL_DATA_URL, delegate:"GPU" },
-        runningMode:"VIDEO", minDetectionConfidence:0.3
+        runningMode:"VIDEO", minDetectionConfidence:0.2
       });
     }catch(gpuErr){
       console.warn('GPU delegate failed, fallback to CPU', gpuErr);
       detector=await FaceDetector.createFromOptions(vision,{
         baseOptions:{ modelAssetPath:MODEL_DATA_URL, delegate:"CPU" },
-        runningMode:"VIDEO", minDetectionConfidence:0.3
+        runningMode:"VIDEO", minDetectionConfidence:0.2
       });
     }
     loading.style.display='none';
@@ -153,7 +153,7 @@ function collectDetections(res, cw, ch, out, ox, oy, zoom){
     if(bw>0 && bw<=1 && bh>0 && bh<=1 && bx>=0 && bx<=1 && by>=0 && by<=1){ bx*=cw; by*=ch; bw*=cw; bh*=ch; }
     if(bw<=0 || bh<=0) continue;
     const sx=ox+bx/zoom, sy=oy+by/zoom, sw=bw/zoom, sh=bh/zoom;
-    if(sw<cw*0.004 || sh<ch*0.004) continue;
+    if(sw<cw*0.0025 || sh<ch*0.0025) continue;
     out.push({sx,sy,sw,sh});
   }
 }
@@ -183,37 +183,40 @@ function detectLoop(){
     frameNo++;
     const vw=video.videoWidth||1, vh=video.videoHeight||1;
     const all=[];
-    // 1) 全画面检测：近排大脸
+    // 1) 全画面检测：近排大脸（最快，先拿确定的）
     try{ collectDetections(detector.detectForVideo(video,nextTs()),vw,vh,all,0,0,1); }catch(e){}
-    // 2) 分区放大检测：远排小脸，每3帧补检一次，避免后排学生永远抽不到
-    if(frameNo%3===0 && all.length<12){
-      try{
-        if(!srcCanvas){ srcCanvas=document.createElement('canvas'); }
-        srcCanvas.width=vw; srcCanvas.height=vh;
-        srcCanvas.getContext('2d').drawImage(video,0,0);
-        if(!scanCanvas){ scanCanvas=document.createElement('canvas'); }
-        const Z=2;
-        const regions=[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]];
-        for(const [rx,ry,rw,rh] of regions){
-          scanCanvas.width=Math.max(1,Math.round(vw*rw*Z));
-          scanCanvas.height=Math.max(1,Math.round(vh*rh*Z));
-          scanCanvas.getContext('2d').drawImage(srcCanvas,rx*vw,ry*vh,rw*vw,rh*vh,0,0,scanCanvas.width,scanCanvas.height);
-          collectDetections(detector.detectForVideo(scanCanvas,nextTs()),scanCanvas.width,scanCanvas.height,all,rx*vw,ry*vh,Z);
-        }
-      }catch(e){}
-    }
+    // 2) 多尺度重点分区：教室后排的头在画面上方且很小，单独放大检测。
+    //    上半整片放大3.5倍专抓远排，中前排左右放大2.4倍补漏，每帧都跑。
+    try{
+      if(!srcCanvas){ srcCanvas=document.createElement('canvas'); }
+      srcCanvas.width=vw; srcCanvas.height=vh;
+      srcCanvas.getContext('2d').drawImage(video,0,0);
+      if(!scanCanvas){ scanCanvas=document.createElement('canvas'); }
+      const passes=[
+        {rx:0,   ry:0,    rw:1,   rh:0.58, z:3.5},   // 远排：上半画面放大
+        {rx:0,   ry:0.42, rw:0.5, rh:0.58, z:2.4},   // 中前排左
+        {rx:0.5, ry:0.42, rw:0.5, rh:0.58, z:2.4}    // 中前排右
+      ];
+      for(const p of passes){
+        scanCanvas.width=Math.max(1,Math.round(vw*p.rw*p.z));
+        scanCanvas.height=Math.max(1,Math.round(vh*p.rh*p.z));
+        scanCanvas.getContext('2d').drawImage(srcCanvas,p.rx*vw,p.ry*vh,p.rw*vw,p.rh*vh,0,0,scanCanvas.width,scanCanvas.height);
+        collectDetections(detector.detectForVideo(scanCanvas,nextTs()),scanCanvas.width,scanCanvas.height,all,p.rx*vw,p.ry*vh,p.z);
+      }
+    }catch(e){}
     const uniq=dedupeFaces(all);
     faces=[];
     for(const r of uniq){
       const raw=srcToDisp(r.sx,r.sy,r.sw,r.sh);
-      const padX=raw.w*0.25, padY=raw.h*0.35;
+      // 小头（远排）多留一点边距，截图放大后才看得清
+      const padX=raw.w*(raw.w<70?0.4:0.25), padY=raw.h*(raw.h<70?0.5:0.35);
       faces.push({x:Math.max(0,raw.x-padX), y:Math.max(0,raw.y-padY), w:raw.w+padX*2, h:raw.h+padY*2});
     }
     if(roi) faces=faces.filter(inRoi);
     faceBadge.textContent='检测到 '+faces.length+' 人'+(roi?'（范围内）':'');
     drawMarkers();
   }
-  detectTimer=setTimeout(detectLoop,180);
+  detectTimer=setTimeout(detectLoop,90);
 }
 function drawMarkers(){
   if(isRolling){ markers.innerHTML=''; return; }
@@ -247,7 +250,7 @@ rollBtn.onclick=()=>{
     closeFreeze(); hint.style.display='none';
     backBtn.style.display='none'; reBtn.style.display='none';
     markers.innerHTML=''; focus.style.display='block';
-    let delay=90;
+    let delay=50;
     (function step(){
       if(!isRolling) return;
       if(faces.length){
@@ -259,7 +262,7 @@ rollBtn.onclick=()=>{
         focus.style.width=f.w+'px'; focus.style.height=f.h+'px';
       }
       tick();
-      delay=Math.min(340,delay*1.13);
+      delay=Math.min(190,delay*1.10);
       rollTimer=setTimeout(step,delay);
     })();
   }else{
