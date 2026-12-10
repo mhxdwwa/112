@@ -3579,13 +3579,37 @@ function startCodeRenew(){
   },10*60*1000); // 10 分钟
 }
 
+// ★运行时检测：极少数老旧/受限浏览器没有 WebSocket
+//   （IE6-9、Opera Mini、部分旧 WebView、隐私模式/企业策略环境）。
+//   此时必须静默降级到 HTTP 轮询，绝不能让异常冒泡到 generatePairCode 的 catch，
+//   否则后面的 startFallbackPolling() 不会执行，图片会彻底收不到。
+function websocketSupported(){
+  try{
+    return typeof WebSocket!=='undefined' && typeof WebSocket.prototype.send==='function';
+  }catch(e){ return false; }
+}
+
 // Connect WebSocket for real-time image notifications
 function connectWebSocket(code){
+  if(!websocketSupported()){
+    console.warn('[WebSocket] 当前浏览器不支持 WebSocket，自动使用轮询模式');
+    const statusEl=document.getElementById('pairCodeStatus');
+    if(statusEl) statusEl.textContent='已连接 (轮询模式)';
+    return;   // ★不抛异常，保证 startFallbackPolling() 照常启动
+  }
   if(IMG_STATE.ws){
     try{ IMG_STATE.ws.close(); }catch(e){}
   }
   
-  const ws=new WebSocket(IMG_STATE.wsBase+'/ws');
+  let ws;
+  try{
+    ws=new WebSocket(IMG_STATE.wsBase+'/ws');
+  }catch(e){
+    console.warn('[WebSocket] 初始化失败，降级到轮询模式:',e);
+    const statusEl=document.getElementById('pairCodeStatus');
+    if(statusEl) statusEl.textContent='已连接 (轮询模式)';
+    return;   // ★不抛异常，保证 startFallbackPolling() 照常启动
+  }
   IMG_STATE.ws=ws;
   
   ws.onopen=()=>{
