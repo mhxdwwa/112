@@ -705,6 +705,15 @@ function stopWallpaperTick() {
 
 let examWin = null;
 let examWinKey = '';
+// 考试窗口只由「发布」动作触发：用签名(含 publishedAt)做边沿检测。
+// 否则外观与行为里取消任意一个勾 → save() 下发 cfg → syncExamWindow 就会
+// 把已经关掉的考试计时器重新弹出来。
+let lastExamSig = null;
+function examSig() {
+  const ex = cfg && cfg.exam;
+  if (!ex || !ex.enabled) return '';
+  return examTimerUrl() + '|' + (ex.publishedAt || 0);
+}
 
 function examTimerUrl() {
   const ex = (cfg && cfg.exam) || {};
@@ -779,17 +788,21 @@ function openExamWindow(reason) {
   return true;
 }
 
-// 配置应用后同步考试窗口：发布了就弹出来，结束了就关掉
+// 配置应用后同步考试窗口：只在「发布状态真正发生变化」时才弹/关。
+// 关键修复：外观与行为里取消任意一个勾都会 save() 下发 cfg，
+// 旧逻辑每次 cfg.exam.enabled 为真就 openExamWindow，导致误弹考试窗口。
+// 现在用 publishedAt 作为「这场考试的唯一标识」，只有换了新的一场才弹。
 function syncExamWindow(reason) {
   const ex = cfg && cfg.exam;
-  if (ex && ex.enabled) {
-    const url = examTimerUrl();
-    // 已经是这一场考试且窗口还在 → 什么都不做（避免每次保存都抢焦点）
-    if (examWin && !examWin.isDestroyed() && examWinKey === url) return;
-    openExamWindow(reason);
-  } else {
+  if (!ex || !ex.enabled) {
+    lastExamSig = '';
     closeExamWindow();
+    return;
   }
+  const sig = examSig();
+  if (lastExamSig === sig) return;  // 同一场考试：外观/倒计时等别处改配置一律不重弹
+  lastExamSig = sig;                // 首次加载或发布了新一场 → 弹窗（openExamWindow 内部已去重）
+  openExamWindow(reason);
 }
 
 // 图标位置变化后，只有在「贴左侧」时会影响窗口位置，需要重新贴合一次
