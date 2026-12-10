@@ -22,19 +22,12 @@
 /xueqinguanjia
   Cache-Control: no-cache, no-store, must-revalidate
 
-# 星空点名 - three.js 走 unpkg，anime.js 走 cdnjs
-/dianming-xingkong.html
-  Cache-Control: no-cache, no-store, must-revalidate
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com https://cdnjs.cloudflare.com; connect-src 'self' blob: data: https://unpkg.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-ancestors *; base-uri 'self'
-
-# 视频点名 - MediaPipe 的 JS/wasm 走 jsdelivr，模型已内嵌 data:
-/dianming-shipin.html
-  Cache-Control: no-cache, no-store, must-revalidate
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net; connect-src 'self' blob: data: https://cdn.jsdelivr.net; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors *; base-uri 'self'
-
+# 通用 HTML 规则：点名工具用到 three.js(unpkg)、anime.js(cdnjs)、MediaPipe(jsdelivr wasm/data 模型)，
+# 一并放行这些 CDN。注意 Cloudflare Pages 的 _headers 是「合并」多条而非覆盖，
+# 单独给某个 html 写 CSP 会和这里的通配规则取交集，反而更严，所以统一放这里。
 /*.html
   Cache-Control: no-cache, no-store, must-revalidate
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://cdnjs.cloudflare.com; connect-src 'self' blob: https://xbygooadskfqllnhwmet.supabase.co wss://xbygooadskfqllnhwmet.supabase.co https://bjcw.444522621.workers.dev https://wscls.cn; img-src 'self' https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com https://xbygooadskfqllnhwmet.supabase.co data: blob:; media-src 'self' https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://static.cloudflareinsights.com https://cdnjs.cloudflare.com https://unpkg.com; connect-src 'self' blob: data: https://cdn.jsdelivr.net https://unpkg.com https://xbygooadskfqllnhwmet.supabase.co wss://xbygooadskfqllnhwmet.supabase.co https://bjcw.444522621.workers.dev https://wscls.cn; img-src 'self' https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com https://xbygooadskfqllnhwmet.supabase.co data: blob:; media-src 'self' https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; frame-ancestors 'none'; base-uri 'self'
 
 # PDF 文件 - 设置正确的 MIME 类型和缓存
 # v255: 使用具体文件名替代通配符，确保Cloudflare Pages正确匹配
