@@ -1,0 +1,19 @@
+name = "mathlab-image-relay"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+[[kv_namespaces]]
+binding = "IMAGE_KV"
+id = "a3ed20188b5a43ceb54a575bf036c9e1"
+
+[[durable_objects.bindings]]
+name = "IMAGE_ROOM"
+class_name = "ImageRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ImageRoom"]
+
+[[routes]]
+pattern = "wscls.cn/api/image-relay/*"
+zone_id = "1aa625e8f8aa1b490db3af2c8d71a10c"

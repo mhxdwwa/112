@@ -318,6 +318,7 @@ const IMG_STATE = {
   wsConnected: false,    // WebSocket connection status
   classCode: null,       // ★教室码直连：从 ?code= 读到的本机固定教室码
   renewTimer: null,      // 教室码配对注册续期定时器（KV 30 分钟过期）
+  wsImgBuf: null,        // ★v4：WS 分片直推的图片接收缓冲 {id, size, chunks, parts:[]}
 };
 
 /* ★★★ 教室码直连（v8.1）★★★
@@ -3604,8 +3605,38 @@ function connectWebSocket(code){
         if(statusEl) statusEl.textContent='已连接 (实时模式)';
       }
       
+      /* ★v4 快速通道：图片本体分片经 WS 直推，收到即显示，不经 KV 下载 */
+      if(msg.type==='image_start' && msg.code===IMG_STATE.pairCode){
+        IMG_STATE.wsImgBuf={id:msg.id,size:msg.size,type:msg.type||'image/jpeg',chunks:msg.chunks,parts:[]};
+        return;
+      }
+      if(msg.type==='image_chunk' && msg.code===IMG_STATE.pairCode){
+        const buf=IMG_STATE.wsImgBuf;
+        if(!buf||buf.id!==msg.id)return;   // 不是当前这批，忽略
+        buf.parts[msg.i]=msg.data;
+        return;
+      }
+      if(msg.type==='image_end' && msg.code===IMG_STATE.pairCode){
+        const buf=IMG_STATE.wsImgBuf;
+        IMG_STATE.wsImgBuf=null;
+        if(!buf||buf.id!==msg.id||buf.parts.length<buf.chunks)return;  // 分片不齐，走兜底
+        try{
+          // 拼 base64 → Uint8Array → Blob
+          let bin='';
+          for(let i=0;i<buf.chunks;i++)bin+=atob(buf.parts[i]||'');
+          const bytes=new Uint8Array(bin.length);
+          for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i)&0xff;
+          const blob=new Blob([bytes],{type:buf.type});
+          handleImageBlob(blob, buf.size);   // 直接显示，零 KV 下载
+          // 顺手清掉 KV 里的副本（那次写入只是为了兼容旧端）
+          try{fetch(IMG_STATE.apiBase+'/clear/'+IMG_STATE.pairCode,{method:'DELETE'});}catch(e){}
+        }catch(e){console.error('[WS] assemble image failed:',e); handleImageReady(buf.size);}
+        return;
+      }
       if(msg.type==='image_ready' && msg.code===IMG_STATE.pairCode){
-        // Instant notification! Download and display image
+        // 若 WS 直推已成功显示过这张，就别再重复下载了
+        if(IMG_STATE.wsFastDone){ IMG_STATE.wsFastDone=false; return; }
+        // Instant notification! Download and display image (fallback)
         console.log('[WebSocket] Image ready!',msg.size,'bytes');
         handleImageReady(msg.size);
       }
@@ -3647,37 +3678,17 @@ async function handleImageReady(sizeHint){
   }
   
   try{
-    // Download image from API
+    // Download image from API (兜底通道：WS 直推不可用时才走这里)
     const imgRes=await fetch(IMG_STATE.apiBase+'/download/'+IMG_STATE.pairCode);
     if(gen!==IMG_STATE.generation){IMG_STATE.loading=false;return;}
     
     if(imgRes.status===200){
       const blob=await imgRes.blob();
-      const blobUrl=URL.createObjectURL(blob);
-      
-      if(IMG_STATE.currentBlobUrl){
-        URL.revokeObjectURL(IMG_STATE.currentBlobUrl);
-      }
-      IMG_STATE.currentBlobUrl=blobUrl;
-      
-      // Only center if this is the first image
-      const shouldCenter=!IMG_STATE.image;
-      await loadImage(blobUrl,shouldCenter);
-      
       // Clear image from server
       try{
         await fetch(IMG_STATE.apiBase+'/clear/'+IMG_STATE.pairCode,{method:'DELETE'});
       }catch(e){}
-      
-      IMG_STATE.generation++;
-      IMG_STATE.loading=false;
-      
-      const sizeKB=sizeHint?Math.round(sizeHint/1024):Math.round(blob.size/1024);
-      showToast('图片已接收 ('+sizeKB+'KB)');
-      if(statusEl){
-        statusEl.textContent='等待下一张...';
-        statusEl.className='pair-code-status';
-      }
+      await displayReceivedBlob(blob, sizeHint, gen);
     }else{
       IMG_STATE.loading=false;
     }
@@ -3686,6 +3697,28 @@ async function handleImageReady(sizeHint){
     IMG_STATE.loading=false;
     if(statusEl) statusEl.textContent='下载失败，重试中...';
   }
+}
+
+/* 公共：把收到的图片 blob 显示到大屏（WS 直推 / KV 下载都走这里） */
+async function displayReceivedBlob(blob, sizeHint, gen){
+  const statusEl=document.getElementById('pairCodeStatus');
+  if(gen!==undefined && gen!==IMG_STATE.generation)return;
+  const blobUrl=URL.createObjectURL(blob);
+  if(IMG_STATE.currentBlobUrl)URL.revokeObjectURL(IMG_STATE.currentBlobUrl);
+  IMG_STATE.currentBlobUrl=blobUrl;
+  const shouldCenter=!IMG_STATE.image;
+  await loadImage(blobUrl,shouldCenter);
+  IMG_STATE.generation++;
+  IMG_STATE.loading=false;
+  const sizeKB=sizeHint?Math.round(sizeHint/1024):Math.round(blob.size/1024);
+  showToast('图片已接收 ('+sizeKB+'KB)');
+  if(statusEl){statusEl.textContent='等待下一张...';statusEl.className='pair-code-status';}
+}
+
+/* ★v4：WS 直推图片到达时的入口（不经 KV 下载） */
+function handleImageBlob(blob, size){
+  IMG_STATE.wsFastDone=true;   // 让随后的 image_ready 别再触发重复下载
+  displayReceivedBlob(blob, size);
 }
 
 // Polling for Pages Function mode (no WebSocket support)
