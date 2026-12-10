@@ -6,6 +6,7 @@ dist_v3/
 dist_v4/
 dist_v5/
 dist_v6/
+dist_v7/
 .DS_Store
 *.log
 console.tmp.html
