@@ -159,6 +159,11 @@ async function main() {
     } catch (e) { /* skip if not exists */ }
   }
   console.log('  ✓ HTML files: copied');
+  // 视频点名 OK 手势模型：随站点一起发布，避免依赖 Google 域名（国内网络更稳）
+  try {
+    copyFileSync(resolve(__dirname, 'hand_landmarker.task'), join(DIST, 'hand_landmarker.task'));
+    console.log('  ✓ hand_landmarker.task: copied');
+  } catch (e) { console.warn('  ! hand_landmarker.task 缺失，跳过: ' + e.message); }
   // 站点图标：HTML 引用的 favicon.ico / icon-32.png / icon-180.png 必须一起进 dist，否则线上 404
   for (const ic of ['favicon.ico', 'icon-32.png', 'icon-180.png']) {
     try {
