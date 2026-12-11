@@ -430,7 +430,23 @@ function applyElemPassive(target, src, opt, dealt){
   spawnText(target.x, target.y-96, 120, cfg.name, cfg.color, 16);
   return true;
 }
-/* ★★v130 状态粒子：持续产生“身上正在异常”的可见粒子，生成节奏由调用方的状态 until 控制。
+/* ★★v131 状态视觉分类：所有职业施加的异常都映射成一种可见的“附身”外观。 */
+function getRoleFxVisualKind(fx){
+  const nm = (fx && fx.name) || '';
+  const el = (fx && fx.element) || '';
+  if(nm.indexOf('火') >= 0 || nm.indexOf('焚') >= 0 || el === '火') return 'burn';
+  if(nm.indexOf('流血') >= 0 || nm.indexOf('血') >= 0 || el === '毒' || el === '血') return 'bleed';
+  if(nm.indexOf('霜') >= 0 || nm.indexOf('冰') >= 0 || nm.indexOf('寒') >= 0 || el === '冰') return 'frost';
+  if(nm.indexOf('雷') >= 0 || nm.indexOf('感电') >= 0 || el === '雷') return 'shock';
+  if(nm.indexOf('缚') >= 0 || nm.indexOf('缠') >= 0 || nm.indexOf('困') >= 0 || nm.indexOf('岩') >= 0 || el === '土') return 'bind';
+  if(nm.indexOf('禁') >= 0 || nm.indexOf('封') >= 0 || nm.indexOf('镇') >= 0 || nm.indexOf('禅') >= 0) return 'silence';
+  if(nm.indexOf('盲') >= 0 || nm.indexOf('墨') >= 0 || nm.indexOf('影') >= 0 || el === '影') return 'blind';
+  if(nm.indexOf('幽') >= 0 || nm.indexOf('魂') >= 0 || nm.indexOf('鬼') >= 0) return 'shadow';
+  if(nm.indexOf('风') >= 0 || el === '风') return 'wind';
+  if(nm.indexOf('破绽') >= 0 || nm.indexOf('易伤') >= 0 || nm.indexOf('标记') >= 0 || nm.indexOf('痕') >= 0) return 'vuln';
+  return 'generic';
+}
+/* ★★v130/v131 状态粒子：持续产生“身上正在异常”的可见粒子，生成节奏由调用方的状态 until 控制。
    状态过期后这里不会再被触发，新生成的粒子寿命很短，所以视觉会跟着状态自然结束。 */
 function emitRoleStatusParticles(ent, kind, color, now, heavy){
   if(!ent || typeof spawnParticles !== 'function' || !G || !G.particles) return;
@@ -441,6 +457,7 @@ function emitRoleStatusParticles(ent, kind, color, now, heavy){
   const camX = (G.camera && G.camera.x) ? G.camera.x : 0;
   if(ent.x < camX - 140 || ent.x > camX + VW + 140) return;
   const midY = ent.y - (ent.h||0)*0.55 - 12;
+  const headY = ent.y - (ent.h||0) - 128;
   if(kind === 'burn' || kind === 'blaze'){
     spawnParticles(ent.x + rand(-17,17), midY, heavy ? 6 : 3, {
       color:color||'#ff7a2a', angle:-Math.PI/2, spread:0.75,
@@ -465,6 +482,48 @@ function emitRoleStatusParticles(ent, kind, color, now, heavy){
       spMin:15, spMax:60, vh:rand(20,90), grav:-30,
       lifeMin:0.28, lifeMax:0.55, sizeMin:1.5, sizeMax:3.2, essential:true
     });
+  } else if(kind === 'bind'){
+    spawnParticles(ent.x + rand(-22,22), midY, 3, {
+      color:color||'#7ed957', angle:rand(0,TAU), spread:1.4,
+      spMin:18, spMax:70, vh:rand(20,120), grav:120,
+      lifeMin:0.32, lifeMax:0.65, sizeMin:2, sizeMax:4.2, essential:true
+    });
+  } else if(kind === 'silence'){
+    spawnParticles(ent.x + rand(-20,20), headY, 2, {
+      color:color||'#ffe066', angle:-Math.PI/2, spread:1.2,
+      spMin:12, spMax:55, vh:rand(20,80), grav:-20,
+      lifeMin:0.3, lifeMax:0.62, sizeMin:1.8, sizeMax:3.8, essential:true
+    });
+  } else if(kind === 'blind'){
+    spawnParticles(ent.x + rand(-22,22), headY, 3, {
+      color:color||'#ff5fa2', angle:rand(0,TAU), spread:1.5,
+      spMin:18, spMax:80, vh:rand(-20,90), grav:40,
+      lifeMin:0.24, lifeMax:0.5, sizeMin:1.6, sizeMax:3.4, essential:true
+    });
+  } else if(kind === 'shock'){
+    spawnParticles(ent.x + rand(-18,18), midY, 4, {
+      color:color||'#ffe066', angle:rand(0,TAU), spread:1.6,
+      spMin:40, spMax:130, vh:rand(-30,120), grav:80,
+      lifeMin:0.18, lifeMax:0.4, sizeMin:1.4, sizeMax:3, essential:true
+    });
+  } else if(kind === 'shadow' || kind === 'blind'){
+    spawnParticles(ent.x + rand(-20,20), midY, 3, {
+      color:color||'#a45cff', angle:rand(0,TAU), spread:1.4,
+      spMin:15, spMax:65, vh:rand(10,110), grav:-20,
+      lifeMin:0.35, lifeMax:0.75, sizeMin:2.5, sizeMax:5.5, essential:true
+    });
+  } else if(kind === 'wind' || kind === 'slow'){
+    spawnParticles(ent.x + rand(-24,24), midY, 3, {
+      color:color||'#a8f0ff', angle:rand(0,TAU), spread:1.2,
+      spMin:25, spMax:95, vh:rand(20,100), grav:-10,
+      lifeMin:0.28, lifeMax:0.58, sizeMin:1.6, sizeMax:3.6, essential:true
+    });
+  } else {
+    spawnParticles(ent.x + rand(-18,18), midY, 2, {
+      color:color||'#d8b4ff', angle:rand(0,TAU), spread:1.3,
+      spMin:12, spMax:60, vh:rand(10,80), grav:-10,
+      lifeMin:0.28, lifeMax:0.58, sizeMin:1.6, sizeMax:3.4, essential:true
+    });
   }
 }
 /* 每帧统一推进职业状态：PVP 玩家和 PVE 敌人都调用这一个函数。 */
@@ -475,15 +534,9 @@ function tickRoleStatuses(ent, dt){
     for(let i=ent.roleFxList.length-1;i>=0;i--){
       const fx = ent.roleFxList[i];
       if(!fx.permanent && now >= fx.until){ ent.roleFxList.splice(i,1); continue; }
-      /* ★★v130 只在这里按状态是否仍在来决定是否继续喷粒子。 */
-      const nm = fx.name || '';
-      if(nm.indexOf('火') >= 0 || nm.indexOf('焚') >= 0 || fx.element === '火'){
-        emitRoleStatusParticles(ent, 'burn', fx.color || '#ff7a2a', now, false);
-      } else if(nm.indexOf('流血') >= 0 || fx.element === '毒'){
-        emitRoleStatusParticles(ent, 'bleed', fx.color || '#b31b2c', now, false);
-      } else if(nm.indexOf('霜') >= 0 || nm.indexOf('冰') >= 0 || fx.element === '冰'){
-        emitRoleStatusParticles(ent, 'frost', fx.color || '#8fd6ff', now, false);
-      }
+      /* ★★v131 所有异常都按分类持续喷附身粒子，状态到期后 tick 不再调用这里。 */
+      const visualKind = getRoleFxVisualKind(fx);
+      emitRoleStatusParticles(ent, visualKind, fx.color || '#d8b4ff', now, false);
       if(now >= (fx.nextTick||0)){
         fx.nextTick = now + 0.5;
         let dmg = 0;

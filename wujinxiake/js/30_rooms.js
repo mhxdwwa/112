@@ -5499,13 +5499,7 @@ function collectStatusAuraItems(ent, now){
     for(const fx of ent.roleFxList){
       if(!fx.permanent && now >= fx.until) continue;
       const nm = fx.name || '异常';
-      let kind = 'generic';
-      if(nm.indexOf('冰') >= 0 || nm.indexOf('霜') >= 0 || fx.element === '冰') kind = 'frost';
-      else if(nm.indexOf('流血') >= 0 || nm.indexOf('血') >= 0 || fx.element === '毒') kind = 'bleed';
-      else if(nm.indexOf('火') >= 0 || fx.element === '火') kind = 'burn';
-      else if(nm.indexOf('缚') >= 0 || nm.indexOf('缠') >= 0) kind = 'bind';
-      else if(nm.indexOf('雷') >= 0 || fx.element === '雷') kind = 'shock';
-      else if(nm.indexOf('影') >= 0 || fx.element === '影') kind = 'shadow';
+      const kind = (typeof getRoleFxVisualKind === 'function') ? getRoleFxVisualKind(fx) : 'generic';
       push(kind, nm, fx.color, fx.until, 1);
     }
   }
@@ -5593,6 +5587,28 @@ function drawStatusAura(ent){
         const ox = (k-1.5)*18*sc;
         ctx.beginPath(); ctx.moveTo(cx+ox, midY-18*sc); ctx.lineTo(cx+ox-8*sc, midY+2*sc); ctx.lineTo(cx+ox+5*sc, midY+2*sc); ctx.lineTo(cx+ox-4*sc, midY+22*sc); ctx.stroke();
       }
+    } else if(it.kind === 'shadow'){
+      for(let k=0;k<5;k++){
+        const a = t*0.28 + k*TAU/5;
+        const ox = Math.cos(a)*(26+10*pulse)*sc;
+        const oy = midY + Math.sin(a)*(34+8*pulse)*sc;
+        ctx.beginPath(); ctx.arc(cx+ox, oy, (8+3*pulse)*sc, 0, TAU); ctx.stroke(); ctx.fill();
+      }
+    } else if(it.kind === 'wind' || it.kind === 'slow'){
+      for(let k=0;k<4;k++){
+        const oy = midY - 24*sc + k*18*sc;
+        ctx.beginPath();
+        ctx.moveTo(cx - (32+8*pulse)*sc, oy);
+        ctx.quadraticCurveTo(cx, oy + 8*sc, cx + (32+8*pulse)*sc, oy);
+        ctx.stroke();
+      }
+    } else if(it.kind === 'vuln'){
+      ctx.beginPath();
+      ctx.moveTo(cx, midY - (42+8*pulse)*sc);
+      ctx.lineTo(cx + (30+6*pulse)*sc, midY);
+      ctx.lineTo(cx, midY + (42+8*pulse)*sc);
+      ctx.lineTo(cx - (30+6*pulse)*sc, midY);
+      ctx.closePath(); ctx.stroke(); ctx.fill();
     } else {
       ctx.beginPath(); ctx.ellipse(cx, midY, (38+8*pulse)*sc, (50+10*pulse)*sc, 0, 0, TAU); ctx.stroke();
     }
