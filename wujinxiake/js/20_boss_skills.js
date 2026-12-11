@@ -1727,19 +1727,19 @@ function tryUseSkill(p, idx){
     p.comboMul = 1 + 0.12 * (p.comboChain - 1);
   }
   p.lastSkillIdx = idx; p.lastSkillT = nowT;
-  /* ★★ v83 全职业统一：只有【2技能】触发连携，玩家不用猜每职业状态技位置。
-     2技能后给施法者自己挂 skill2Link：下一招额外 +4% 伤害（v122 从6%下调）；
-     若下一招就是6技能，则改为大招爆发 +14%，这是理论最大伤害。
+  /* ★★ v127 全职业统一：只有【2技能】触发连携，炸弹专家走引爆玩法，不参与这条链路。
+     2技能后给施法者自己挂 skill2Link：下一招按该招基础额度追加 50% 伤害；
+     若下一招就是6技能，追加量就是6技能基础额度的50%，这是可控的理论最大伤害。
      文字必须显示“获得了什么属性”，避免玩家看不见增益。 */
   const comboCfg = (typeof STATUS_COMBO !== 'undefined') ? STATUS_COMBO[w.id] : null;
-  if(G && G.isPvp && idx === 1){
+  if(G && G.isPvp && w.id !== 'bomber' && idx === 1){
     p.skill2Link = { by:w.id, until:nowT + 8, name:comboCfg ? comboCfg.name : '2技能连携' };
-    spawnText(p.x, p.y - 200, 150, '2技能·' + (comboCfg ? comboCfg.name : '连携') + '：下一技能伤害+4%',
+    spawnText(p.x, p.y - 200, 150, '2技能·' + (comboCfg ? comboCfg.name : '连携') + '：下一技能伤害+50%',
       comboCfg ? comboCfg.color : '#ffd166', 22);
     addEffect('hitRing', p.x, p.y, 0.45, {color:comboCfg ? comboCfg.color : '#ffd166', r:100});
   }
   let linkedNext = false;
-  if(G && G.isPvp && idx !== 1 && p.skill2Link && p.skill2Link.by === w.id && nowT <= p.skill2Link.until){
+  if(G && G.isPvp && w.id !== 'bomber' && idx !== 1 && p.skill2Link && p.skill2Link.by === w.id && nowT <= p.skill2Link.until){
     linkedNext = true;
     /* ★★v123b 连携视觉持续到本招演出结束：伤害加成在释放瞬间已计入预算池，
        这里把增伤状态牌保留到本招特效结束，避免"给一下就没了"的突兀感。
@@ -1749,27 +1749,29 @@ function tryUseSkill(p, idx){
                            until:nowT + _linkDur };
     p.skill2Link = null;   /* 只增益下一招，避免2技能一次触发全轮爆发 */
   }
-  /* ★★ v82/v83 PK 伤害预算：累加池，修复连招时后招覆盖前招预算的严重失衡。
-     新版：每次放招把该招额度【加进池】，窗口内持续累加、伤害从池统一扣；
-     v122 常规六招约70%（含4%连携），2技能接6技能仍为80%。 */
+  /* ★★ v127 PK 伤害预算：累加池继续保留，但连携改成“下一招基础额度 × 50%”。
+     基础六招 54.5%，2技能后最高增幅的一招是6技能：54.5% + 21%×50% = 65%，
+     所以完整一轮技能后目标最少剩35%，普通连携剩血更高。 */
   if(G && G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
-    let frac = PVP_SKILL_FRAC[idx] || 0.08;
+    const rawFrac = PVP_SKILL_FRAC[idx] || 0.08;
+    let frac = rawFrac;
     /* ★v122 持续伤害补偿按六招均摊，避免第一招吃不完时补偿失效，也避免每招全额扣导致伤害过低 */
     const compFrac = (((typeof PVP_DOT_BUDGET_COMP !== 'undefined' && PVP_DOT_BUDGET_COMP[w.id]) || 0) / 6);
     if(compFrac > 0) frac = Math.max(0, frac - compFrac);
     let burst = false;
     if(linkedNext){
+      const boost = (typeof PVP_NEXT_SKILL_BOOST !== 'undefined') ? PVP_NEXT_SKILL_BOOST : 0.5;
+      const boostPct = Math.round(boost * 100);
+      frac += rawFrac * boost;
       if(idx === 5){
-        frac += (typeof PVP_ULTI_BURST !== 'undefined') ? PVP_ULTI_BURST : 0.14;
         burst = true;
         if(tgt && tgt.statusMark && tgt.statusMark.by === w.id) tgt.statusMark = null;
-        spawnText(p.x, p.y - 210, 170, '★ 2+6 爆发 ★ 大招伤害+14%', '#ff4444', 30);
+        spawnText(p.x, p.y - 210, 170, '★ 2+6 爆发 ★ 大招伤害+' + boostPct + '%', '#ff4444', 30);
         G.flash = Math.max(G.flash||0, 0.25); G.hitFlashColor = '#ff5533';
         G.shake = Math.max(G.shake||0, 20); playSound('explosion');
       } else {
-        frac += (typeof PVP_LINK_BUFF !== 'undefined') ? PVP_LINK_BUFF : 0.04;
-        spawnText(p.x, p.y - 190, 140, '连携·下一技能伤害+4%', comboCfg ? comboCfg.color : '#ffd166', 20);
+        spawnText(p.x, p.y - 190, 140, '连携·下一技能伤害+' + boostPct + '%', comboCfg ? comboCfg.color : '#ffd166', 20);
         addEffect('hitRing', p.x, p.y, 0.32, {color:comboCfg ? comboCfg.color : '#ffd166', r:80});
       }
     }

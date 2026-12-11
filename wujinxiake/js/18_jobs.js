@@ -814,8 +814,8 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
     } }
   }
 }
-/* ★v77/v83 PK伤害增强：血量再次上调后需同步放大实际伤害，才能打满预算。
-   放大后由 PVP_SKILL_FRAC 预算截断：v122 常规六招约70%，2技能接6技能最高80%。 */
+/* ★v77/v127 PK伤害增强：放大实际伤害后，再由 PVP_SKILL_FRAC 预算截断。
+   v127 基础六招54.5%，2技能后下一招追加该招基础额度的50%；2+6最高65%，至少剩35%。 */
 const PVP_DAMAGE_BOOST = 3.2;
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
@@ -859,9 +859,9 @@ function damagePvpPlayer(target,dmg,src,opt){
     linkedName = target.statusMark.name || '连携';
   }
   let final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
-  /* ★★ v66/v83 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
+  /* ★★ v66/v127 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
-     v83/v122：六招额度在8秒窗口内累加，常规总额约70%，2技能接6技能最高80%。 */
+     v127：六招额度在8秒窗口内累加，基础总额54.5%，2技能后下一招追加该招基础额度的50%，最高总额65%。 */
   if(!opt.basic && !opt.bombBlast && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
