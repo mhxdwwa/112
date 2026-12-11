@@ -204,6 +204,8 @@ function loopBody(now){
       drawShadow(G.player2.x, G.player2.y, sw, Math.max(0, 0.4-G.player2.h*0.001));
     }
     for(const e of G.enemies) if(e.alive || e.deathT<0.5) drawShadow(e.x, e.y, 30*e.scale, 0.3);
+    /* ★★v129 异常状态持续光环：按状态 until 绘制，不跟一次性技能动画一起消失 */
+    if(typeof drawAllStatusAuras === 'function') drawAllStatusAuras();
     /* ★ 房间传送门 */
     drawRoomPortal();
     /* ★v126 房间垂直转场演出（攀爬/坠落）：屏幕坐标绘制，不影响战斗判定 */

@@ -5486,6 +5486,127 @@ function drawBombMarksOn(ent, sourceBombs){
   }
 }
 
+/* ★★v129 异常状态持续光环：只读状态 until，不依赖 addEffect 的演示动画时长。
+   只要技能状态还没到期，冰霜/流血/丹火/束缚等外观就会一直挂在目标身上。 */
+function collectStatusAuraItems(ent, now){
+  const list = [];
+  const push = (kind, name, color, until, strength)=>{
+    if(!until || (isFinite(until) && now >= until)) return;
+    if(list.some(x => x.kind === kind)) return;
+    list.push({kind, name:name||kind, color:color||'#ffffff', until, strength:strength||1});
+  };
+  if(ent.roleFxList && ent.roleFxList.length){
+    for(const fx of ent.roleFxList){
+      if(!fx.permanent && now >= fx.until) continue;
+      const nm = fx.name || '异常';
+      let kind = 'generic';
+      if(nm.indexOf('冰') >= 0 || nm.indexOf('霜') >= 0 || fx.element === '冰') kind = 'frost';
+      else if(nm.indexOf('流血') >= 0 || nm.indexOf('血') >= 0 || fx.element === '毒') kind = 'bleed';
+      else if(nm.indexOf('火') >= 0 || fx.element === '火') kind = 'burn';
+      else if(nm.indexOf('缚') >= 0 || nm.indexOf('缠') >= 0) kind = 'bind';
+      else if(nm.indexOf('雷') >= 0 || fx.element === '雷') kind = 'shock';
+      else if(nm.indexOf('影') >= 0 || fx.element === '影') kind = 'shadow';
+      push(kind, nm, fx.color, fx.until, 1);
+    }
+  }
+  if(ent.roleBlaze && now < ent.roleBlaze.until){
+    push('blaze', ent.roleBlaze.name || '熊熊烈火', ent.roleBlaze.color || '#ff9a2e', ent.roleBlaze.until, 1.4);
+  }
+  const cs = ent.cbState;
+  if(cs && now < cs.until){
+    if(cs.kind === 'freeze' || cs.kind === 'root') push('frost', cs.name || '冰封', cs.color || '#8fd6ff', cs.until, 1.3);
+    else if(cs.kind === 'bind') push('bind', cs.name || '束缚', cs.color || '#7ed957', cs.until, 1.1);
+    else if(cs.kind === 'silence') push('silence', cs.name || '禁技', cs.color || '#ffe066', cs.until, 1);
+    else if(cs.kind === 'blind') push('blind', cs.name || '致盲', cs.color || '#ff5fa2', cs.until, 1);
+    else if(cs.kind === 'dot' || cs.kind === 'hurt') push('bleed', cs.name || '流血', cs.color || '#ff3355', cs.until, 0.9);
+  }
+  if((ent.rootT||0) > 0) push('frost', '禁锢', ent.rootColor || '#8fd6ff', now + ent.rootT, 1.2);
+  if((ent.bindUntil||0) > now) push('bind', '束缚', '#7ed957', ent.bindUntil, 1);
+  if((ent.atkSlowUntil||0) > now) push('slow', '攻速削弱', '#a8c7ff', ent.atkSlowUntil, 0.8);
+  if(!list.length && ent.elemFx && now < ent.elemFx.until){
+    push('generic', ent.elemFx.name || '异常', ent.elemFx.color || '#8fd6ff', ent.elemFx.until, 1);
+  }
+  return list;
+}
+function drawStatusAura(ent){
+  if(!ent || ent.dead || (!ent.isPlayer && ent.alive === false)) return;
+  const now = G ? (G.t||0) : 0;
+  const items = collectStatusAuraItems(ent, now);
+  if(!items.length) return;
+  const sc = depthScale(ent.y) * (ent.scale||1);
+  const cx = ent.x, gy = ent.y + 2;
+  const midY = ent.y - (ent.h||0) - 82*sc;
+  const headY = ent.y - (ent.h||0) - 142*sc;
+  const t = now * 3.2;
+  ctx.save();
+  for(let i=0;i<items.length;i++){
+    const it = items[i], col = it.color || '#ffffff', st = it.strength || 1;
+    const pulse = 0.5 + 0.5*Math.sin(t + i*1.7);
+    ctx.lineWidth = (1.8 + pulse*1.2) * st;
+    ctx.strokeStyle = hexA(col, 0.18 + pulse*0.16);
+    ctx.fillStyle = hexA(col, 0.10 + pulse*0.08);
+    /* 所有异常都有脚底持续环：这是判断“状态还在”的主视觉。 */
+    ctx.beginPath();
+    ctx.ellipse(cx, gy, (34 + i*7)*sc, (10 + i*2)*sc, 0, 0, TAU);
+    ctx.fill(); ctx.stroke();
+
+    if(it.kind === 'frost'){
+      for(let k=0;k<5;k++){
+        const a = t*0.35 + k*TAU/5;
+        const rx = cx + Math.cos(a)*(35+10*pulse)*sc;
+        const ry = midY + Math.sin(a)*(46+8*pulse)*sc;
+        ctx.beginPath(); ctx.moveTo(rx, ry-12*sc); ctx.lineTo(rx+8*sc, ry); ctx.lineTo(rx, ry+14*sc); ctx.lineTo(rx-8*sc, ry); ctx.closePath();
+        ctx.stroke(); ctx.fill();
+      }
+    } else if(it.kind === 'bleed'){
+      for(let k=0;k<6;k++){
+        const ox = ((k*23 + Math.floor(t*8)) % 90 - 45) * sc;
+        const oy = gy - ((k*13) % 18) * sc;
+        ctx.beginPath(); ctx.ellipse(cx+ox, oy, 3.2*sc, 5.2*sc, 0.25, 0, TAU); ctx.fill();
+      }
+    } else if(it.kind === 'burn' || it.kind === 'blaze'){
+      const n = it.kind === 'blaze' ? 9 : 6;
+      for(let k=0;k<n;k++){
+        const ox = (k - (n-1)/2) * 12 * sc;
+        const hgt = (38 + ((k*17)%26) + pulse*14) * sc;
+        ctx.beginPath();
+        ctx.moveTo(cx+ox, gy);
+        ctx.quadraticCurveTo(cx+ox-10*sc, gy-hgt*0.55, cx+ox+4*sc, gy-hgt);
+        ctx.quadraticCurveTo(cx+ox+12*sc, gy-hgt*0.52, cx+ox, gy);
+        ctx.stroke(); ctx.fill();
+      }
+    } else if(it.kind === 'bind'){
+      ctx.setLineDash([8*sc, 6*sc]);
+      for(let k=-1;k<=1;k+=2){
+        ctx.beginPath(); ctx.moveTo(cx + k*28*sc, gy - 4*sc); ctx.lineTo(cx + k*18*sc, midY + 12*sc); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    } else if(it.kind === 'silence'){
+      ctx.beginPath(); ctx.arc(cx, headY, (26+6*pulse)*sc, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx-18*sc, headY); ctx.lineTo(cx+18*sc, headY); ctx.stroke();
+    } else if(it.kind === 'blind'){
+      ctx.beginPath(); ctx.ellipse(cx, headY, 24*sc, 10*sc, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx-26*sc, headY+12*sc); ctx.lineTo(cx+26*sc, headY-12*sc); ctx.stroke();
+    } else if(it.kind === 'shock'){
+      for(let k=0;k<4;k++){
+        const ox = (k-1.5)*18*sc;
+        ctx.beginPath(); ctx.moveTo(cx+ox, midY-18*sc); ctx.lineTo(cx+ox-8*sc, midY+2*sc); ctx.lineTo(cx+ox+5*sc, midY+2*sc); ctx.lineTo(cx+ox-4*sc, midY+22*sc); ctx.stroke();
+      }
+    } else {
+      ctx.beginPath(); ctx.ellipse(cx, midY, (38+8*pulse)*sc, (50+10*pulse)*sc, 0, 0, TAU); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawAllStatusAuras(){
+  if(!G) return;
+  if(G.player && !G.player.dead) drawStatusAura(G.player);
+  if(G.player2 && !G.player2.dead) drawStatusAura(G.player2);
+  for(const e of G.enemies){
+    if(e && e.alive !== false && !e.dead) drawStatusAura(e);
+  }
+}
+
 /* ★★v106 连击负面状态：头顶常驻状态牌（文字提醒），状态到期自动消失。
    优先读 cbState（22职业连击状态），没有时回退读 statusMark（技能连携）。 */
 function drawComboStatusBadges(ent, isPlayer){
@@ -5511,7 +5632,7 @@ function drawComboStatusBadges(ent, isPlayer){
   if(ent.roleFxList && ent.roleFxList.length){
     for(let i=0;i<Math.min(2,ent.roleFxList.length);i++){
       const rfx = ent.roleFxList[i];
-      list.push({n:rfx.name||'异常', c:rfx.color||'#ff8a4a', t:rfx.permanent ? 999 : (rfx.until-now), self:false});
+      list.push({n:rfx.name||'异常', c:rfx.color||'#ff8a4a', t:rfx.permanent ? 999 : (rfx.until-now), self:false, perm:!!rfx.permanent});
     }
   }
   if(ent.roleBlaze && now < ent.roleBlaze.until){
@@ -5527,7 +5648,7 @@ function drawComboStatusBadges(ent, isPlayer){
   ctx.font = 'bold 11px "Microsoft YaHei"';
   let y = isPlayer ? -18 : ((ent.affix && ENEMY_AFFIX[ent.affix]) ? -50 : -32);
   for(let i=0;i<Math.min(5,list.length);i++){
-    const b = list[i], label = b.n+' '+Math.max(1,Math.ceil(b.t))+'s';
+    const b = list[i], label = b.perm ? (b.n+' 常驻') : (b.n+' '+Math.max(1,Math.ceil(b.t))+'s');
     const w = ctx.measureText(label).width + 14;
     ctx.fillStyle = 'rgba(8,12,24,0.82)';
     ctx.beginPath(); ctx.roundRect(-w/2, y, w, 17, 4); ctx.fill();
