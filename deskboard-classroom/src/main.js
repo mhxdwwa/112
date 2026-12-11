@@ -1873,7 +1873,12 @@ function startSync() {
       if (store) store.clear();
       notifyChat('clear');
     },
-    onChange: () => { push('sync', syncStatus()); }
+    /* 连接状态一变就立刻重建托盘菜单：菜单里的「远程通道已/未连接」是建菜单时算出来的，
+       只 push 给看板不会刷新它，所以以前连上了托盘还一直写「未连接」。 */
+    onChange: () => {
+      push('sync', syncStatus());
+      try { buildTray(); } catch (e) { log('tray refresh failed', e && e.message); }
+    }
   });
   sync.start();
 }
@@ -2530,12 +2535,13 @@ if (!gotLock) {
 
     initMachine();
 
+    /* 远程通道最先起：刚装好、刚开机、网络刚恢复时，不要等看板/网页服务渲染完才开始连 */
+    startSync();
     buildTray();
     registerHotkeys();
     createWidget();
     startWeb().catch((e) => log('startWeb failed', e && e.message));
     ensureAutoStart();
-    startSync();
 
     const onDisplay = () => {
       if (wallpaperMode()) {

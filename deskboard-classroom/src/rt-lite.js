@@ -62,7 +62,9 @@ function createRealtime(opts) {
         config: { broadcast: { self: false, ack: false }, presence: { key: '' } }
       }));
       /* 8 秒内没 join 成功就当失败，重连 */
-      joinTimer = setTimeout(() => { if (!joined) fail('join timeout'); }, 8000);
+      /* 首连失败要快 retry：刚开机/刚装软件时网络常晚几秒才就绪，
+         原来 8 秒才判超时 + 最长 5 秒退避，最坏要一分多钟才连上。 */
+      joinTimer = setTimeout(() => { if (!joined) fail('join timeout'); }, 3500);
     };
 
     const onMessage = (data) => {
@@ -125,7 +127,7 @@ function createRealtime(opts) {
     if (wasJoined) o.onClose && o.onClose(why);
     if (o.onError) o.onError(why);
     if (reconnectTimer) return;
-    const delay = Math.min(5000, 600 * Math.pow(1.6, retry));
+    const delay = Math.min(4000, 300 * Math.pow(1.7, retry));
     retry = Math.min(retry + 1, 6);
     reconnectTimer = setTimeout(() => { reconnectTimer = null; connect(); }, delay);
   }

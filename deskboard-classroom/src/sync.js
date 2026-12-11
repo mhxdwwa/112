@@ -238,6 +238,10 @@ function createSync(h) {
            同时马上应一声 hello，控制端刷新时也不会空等。 */
         publishState(true);
         publishConfig();
+        /* 教室端已经进房间、控制端可能晚几秒才进来：再补播两次，
+           否则控制端只能等下一次 hello（25 秒）才看到在线。 */
+        setTimeout(() => { if (connected) { publishState(true); publishConfig(); } }, 1200);
+        setTimeout(() => { if (connected) publishState(true); }, 4000);
         h.log('sync online', code);
         h.onChange && h.onChange(status());
       },
