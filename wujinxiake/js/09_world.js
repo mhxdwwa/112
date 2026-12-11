@@ -336,35 +336,143 @@ const BASIC_ATK_GAP = {
 };
 function basicAtkGap(p){
   const w = p && WEAPONS[p.weaponIdx];
-  return (w && BASIC_ATK_GAP[w.id]) ? BASIC_ATK_GAP[w.id] : 0.36;
+  let gap = (w && BASIC_ATK_GAP[w.id]) ? BASIC_ATK_GAP[w.id] : 0.36;
+  /* ★★v128 攻速削弱：atkSlowMul=0.5 表示攻速减半，所以实际普攻间隔翻倍。 */
+  const now = G ? (G.t||0) : 0;
+  if(p && (p.atkSlowUntil||0) > now) gap /= (p.atkSlowMul || 0.5);
+  return gap;
 }
 
-/* ★★v119 元素被动：放大各职业属性特色，让「冰系减速/火系灼烧/毒系腐蚀」有存在感。
-   仅技能命中(opt.basic 为假)时触发，普攻不触发，避免连击减速被普攻反复刷新。
-   slow=移动速度系数(越小越慢)；dot=每秒按目标最大血比例掉血；dur=持续秒数。 */
-const ELEM_PASSIVE = {
-  frost:     { name:'寒霜侵体', slow:0.62, color:'#8fd6ff', dur:5 },   /* 冰：技能减速5秒 */
-  serpent:   { name:'水系缠绵', slow:0.72, color:'#5fe0a8', dur:4 },   /* 水：轻减速 */
-  cauldron:  { name:'丹火灼烧', dot:0.006, color:'#ff7a4a', dur:5 },   /* 火：灼烧5秒 */
-  herb:      { name:'百草蚀骨', dot:0.005, slow:0.80, color:'#7ed957', dur:5 }, /* 毒：腐蚀+轻缓 */
-  jiangshi:  { name:'尸毒侵体', dot:0.005, color:'#c8324a', dur:5 },   /* 血尸：持续腐蚀 */
-  ghost:     { name:'幽冥蚀魂', dot:0.005, color:'#39d9a0', dur:5 },   /* 冥：持续蚀魂 */
-  wind:      { name:'罡风缠身', slow:0.75, color:'#a8f0ff', dur:4 },   /* 风：轻缓 */
-  earth:     { name:'岩重压身', slow:0.78, color:'#c9a227', dur:4 }    /* 土：沉重迟缓 */
+/* ★★v128 异常状态定位与分类：把「元素/控制/持续伤害/削弱/地面痕迹/自身增益」统一成配置。
+   炸弹专家(bomber)不参与这套技能状态系统，仍走安装→引爆的独立玩法。
+   control=控制；damage=持续伤害；debuff=削弱；zone=地面痕迹；self=自身增益。
+   slow=移动速度系数；atkSlow=攻击速度系数(0.5=攻速减半，实际间隔翻倍)；
+   skillDotFlatPct=每秒造成该次技能实际伤害的比例(0.05=5%/秒)；
+   dotMaxHpPctPerSec=每秒按目标最大生命扣除的比例；dur=基础持续时间。 */
+const STATUS_CLASS_LABELS = {
+  control:'控制', damage:'持续伤害', debuff:'削弱', zone:'地面痕迹', self:'自身增益'
 };
-/* 技能命中时挂元素被动；返回是否触发（供飘字用） */
-function applyElemPassive(target, src, opt){
+const ROLE_STATUS_PROFILE = {
+  sword:      { element:'剑', classes:['debuff'], name:'剑痕破绽', color:'#9fe6ff', dur:3, vuln:0.15 },
+  blade:      { element:'血', classes:['damage'], name:'血刃流血', color:'#ff3355', dur:3, skillDotFlatPct:0.05, trailColor:'#8b1a2b', trailR:46 },
+  spear:      { element:'枪', classes:['debuff'], name:'破甲枪势', color:'#ffd96a', dur:3, weaken:0.82 },
+  fist:       { element:'武', classes:['control'], name:'封穴', color:'#ffcc33', dur:2, silenceDur:2 },
+  herb:       { element:'毒', classes:['damage','zone'], name:'草木流血', color:'#7ed957', dur:3, skillDotFlatPct:0.05, trailColor:'#8b1a2b', trailR:54, bindComboDur:5, pvpHealMul:0.5 },
+  axe:        { element:'土', classes:['debuff'], name:'震地沉重', color:'#ffb04a', dur:3, slow:0.72 },
+  talisman:   { element:'雷', classes:['damage','debuff'], name:'符雷感电', color:'#ffe066', dur:3, dotMaxHpPctPerSec:0.001, atkSlow:0.75 },
+  cauldron:   { element:'火', classes:['damage','zone'], name:'丹火焚身', color:'#ff7a4a', permanent:true, dotMaxHpPctPerSec:0.005, trailColor:'#ff5a1f', trailR:58,
+                blaze:{ name:'熊熊烈火', dur:5, totalMaxHpPct:0.10 } },
+  zither:     { element:'音', classes:['debuff'], name:'乱心余音', color:'#b388ff', dur:3, slow:0.82, vuln:0.12 },
+  shadow:     { element:'影', classes:['control'], name:'影盲', color:'#ff5fa2', dur:3, blindDur:3 },
+  beast:      { element:'兽', classes:['damage','debuff'], name:'兽魂撕咬', color:'#ffb04a', dur:4, dotMaxHpPctPerSec:0.001, slow:0.85 },
+  frost:      { element:'冰', classes:['control','debuff'], name:'寒霜侵体', color:'#8fd6ff', dur:3, slow:0.70, atkSlow:0.50, freezeComboDur:3 },
+  archer:     { element:'弓', classes:['debuff'], name:'穿云标记', color:'#ffd166', dur:3, vuln:0.20 },
+  monkey:     { element:'禅', classes:['debuff'], name:'禅杖封脉', color:'#ffcf5a', dur:3, weaken:0.75 },
+  strategist: { element:'阵', classes:['debuff'], name:'八阵迟滞', color:'#c9a6ff', dur:3, slow:0.82, vuln:0.12 },
+  painter:    { element:'墨', classes:['control'], name:'墨障', color:'#7fe0b0', dur:3, blindDur:3 },
+  poet:       { element:'酒剑', classes:['debuff'], name:'醉意剑痕', color:'#7fffd4', dur:3, slow:0.85, vuln:0.12 },
+  serpent:    { element:'水', classes:['control','debuff'], name:'水缚缠身', color:'#5fe0a8', dur:3, slow:0.75, bindDur:2 },
+  wind:       { element:'风', classes:['debuff'], name:'罡风缠身', color:'#a8f0ff', dur:3, slow:0.82, atkSlow:0.75 },
+  earth:      { element:'岩', classes:['debuff'], name:'岩重压身', color:'#c9a227', dur:3, slow:0.70 },
+  jiangshi:   { element:'尸', classes:['damage','self'], name:'尸毒侵体', color:'#c8324a', dur:5, dotMaxHpPctPerSec:0.002, drain:0.02 },
+  ghost:      { element:'冥', classes:['damage','debuff'], name:'幽冥蚀魂', color:'#39d9a0', dur:5, dotMaxHpPctPerSec:0.002, weaken:0.80 },
+  demon:      { element:'妖', classes:['damage'], name:'妖气侵蚀', color:'#c04aff', dur:5, dotMaxHpPctPerSec:0.003 }
+};
+/* 兼容旧脚本与旧注释：旧 ELEM_PASSIVE 这个名字继续指向新配置。 */
+const ELEM_PASSIVE = ROLE_STATUS_PROFILE;
+
+function upsertRoleFx(target, fx){
+  target.roleFxList = target.roleFxList || [];
+  const i = target.roleFxList.findIndex(f => f.key === fx.key);
+  if(i >= 0) target.roleFxList[i] = fx;
+  else target.roleFxList.push(fx);
+}
+/* 技能命中时挂职业状态；dealt 是本次技能最终扣血，用于炼药师/剑客这类按技能伤害结算的流血。 */
+function applyElemPassive(target, src, opt, dealt){
   if(!target || target.dead || !src || src.isPlayer === false) return false;
-  if(opt && (opt.basic || opt.bombBlast || opt.noCrit)) return false;   /* 普攻/引爆/全屏统一伤害不触发 */
+  if(opt && (opt.basic || opt.bombBlast || opt.noCrit)) return false;
   const w = WEAPONS[src.weaponIdx];
-  const cfg = w && ELEM_PASSIVE[w.id];
-  if(!cfg) return false;
+  const cfg = w && ROLE_STATUS_PROFILE[w.id];
+  if(!cfg || w.id === 'bomber') return false;
   const now = G ? (G.t||0) : 0;
+  const dur = cfg.permanent ? 999999 : (cfg.dur || 3);
+  const until = now + dur;
+  const key = w.id + ':' + cfg.name;
+  const flatTick = cfg.skillDotFlatPct ? Math.max(1, Math.round((dealt||0) * cfg.skillDotFlatPct / 2)) : 0;
+  const maxTick = cfg.dotMaxHpPctPerSec ? (cfg.dotMaxHpPctPerSec / 2) : 0;
+  upsertRoleFx(target, {
+    key, name:cfg.name, color:cfg.color, element:cfg.element, classes:cfg.classes,
+    until, permanent:!!cfg.permanent, nextTick:now + 0.5,
+    perTickFlat:flatTick, perTickMaxHp:maxTick, by:src
+  });
   target.elemFx = Object.assign({}, target.elemFx||{}, {
     kind:w.id, name:cfg.name, color:cfg.color,
-    slow:cfg.slow || 1, dot:cfg.dot || 0, until:now + cfg.dur, nextTick:now + 0.5
+    slow:cfg.slow || 1, dot:0, until, nextTick:now + 0.5
   });
+  if(cfg.atkSlow){ target.atkSlowUntil = Math.max(target.atkSlowUntil||0, now + (cfg.permanent ? 999999 : (cfg.dur||3))); target.atkSlowMul = cfg.atkSlow; }
+  if(cfg.bindDur) target.bindUntil = Math.max(target.bindUntil||0, now + cfg.bindDur);
+  if(cfg.weaken){
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:cfg.weaken,
+      until, armAt:now, bonus:0, name:cfg.name, color:cfg.color});
+  } else if(cfg.vuln){
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:cfg.vuln,
+      until, armAt:now, name:cfg.name, color:cfg.color});
+  }
+  if(cfg.silenceDur){
+    target.cbState = Object.assign({}, target.cbState||{}, {kind:'silence', name:cfg.name,
+      color:cfg.color, until:now + cfg.silenceDur, by:src, nextTick:0});
+  } else if(cfg.blindDur){
+    target.cbState = Object.assign({}, target.cbState||{}, {kind:'blind', name:cfg.name,
+      color:cfg.color, until:now + cfg.blindDur, by:src, nextTick:0});
+  }
+  if(cfg.trailColor) addEffect('poisonCloud', target.x, target.y, cfg.permanent ? 6 : (cfg.dur||3), {color:cfg.trailColor, r:cfg.trailR || 48});
+  if(cfg.drain && dealt > 0 && src.hp !== undefined) src.hp = Math.min(src.maxHp||src.hp, src.hp + Math.max(1, Math.round(dealt * cfg.drain)));
   spawnText(target.x, target.y-96, 120, cfg.name, cfg.color, 16);
+  return true;
+}
+/* 每帧统一推进职业状态：PVP 玩家和 PVE 敌人都调用这一个函数。 */
+function tickRoleStatuses(ent, dt){
+  if(!ent || ent.dead === true || ent.alive === false) return;
+  const now = G ? (G.t||0) : 0;
+  if(ent.roleFxList && ent.roleFxList.length){
+    for(let i=ent.roleFxList.length-1;i>=0;i--){
+      const fx = ent.roleFxList[i];
+      if(!fx.permanent && now >= fx.until){ ent.roleFxList.splice(i,1); continue; }
+      if(now >= (fx.nextTick||0)){
+        fx.nextTick = now + 0.5;
+        let dmg = 0;
+        if(fx.perTickFlat) dmg += fx.perTickFlat;
+        if(fx.perTickMaxHp) dmg += Math.max(1, Math.round((ent.maxHp||ent.hp||0) * fx.perTickMaxHp));
+        if(dmg > 0) ent.hp -= dmg;
+      }
+    }
+    if(!ent.roleFxList.length) delete ent.roleFxList;
+  }
+  if(ent.roleBlaze){
+    const bl = ent.roleBlaze;
+    if(now >= bl.until){ delete ent.roleBlaze; }
+    else if(now >= (bl.nextTick||0)){
+      bl.nextTick = now + 0.5;
+      const dmg = Math.max(1, Math.round((ent.maxHp||ent.hp||0) * bl.perTickMaxHp));
+      ent.hp -= dmg;
+      addEffect('emberBurst', ent.x, ent.y - 20, 0.35, {color:bl.color||'#ff8a2e', r:34});
+    }
+  }
+}
+/* 丹道师普攻连击终结：熊熊烈火5秒，总计额外10%最大生命。 */
+function applyRoleComboBlaze(target, src){
+  if(!target || target.dead) return false;
+  const w = src && WEAPONS[src.weaponIdx];
+  const cfg = w && ROLE_STATUS_PROFILE[w.id];
+  if(!cfg || !cfg.blaze) return false;
+  const now = G ? (G.t||0) : 0, b = cfg.blaze;
+  target.roleBlaze = {
+    name:b.name, color:'#ff9a2e', until:now + b.dur, nextTick:now + 0.5,
+    perTickMaxHp:(b.totalMaxHpPct || 0.10) / (b.dur / 0.5)
+  };
+  target.elemFx = Object.assign({}, target.elemFx||{}, {name:b.name, color:'#ff9a2e', until:Math.max(target.elemFx&&target.elemFx.until||0, now+b.dur), slow:1, dot:0});
+  addEffect('groundFire', target.x, target.y, b.dur, {color:'#ff8a2e', r:84});
+  spawnText(target.x, target.y-118, 170, b.name+' '+b.dur+'秒', '#ff9a2e', 20);
   return true;
 }
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */

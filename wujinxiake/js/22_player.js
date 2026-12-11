@@ -30,7 +30,7 @@ function updatePlayer(p, dt){
     }
   }
   if(p.cbSelf && (G.t||0) >= p.cbSelf.until) p.cbSelf = null;
-  /* ★★v119 元素被动：灼烧/腐蚀持续掉血 + 到期清理（减速在下方 moveSpeed 处并入） */
+  /* ★★v119 元素被动：旧元素减速状态牌继续兼容 */
   if(p.elemFx){
     const fx = p.elemFx, nowT = G.t || 0;
     if(fx.dot > 0 && nowT >= (fx.nextTick||0)){
@@ -39,6 +39,8 @@ function updatePlayer(p, dt){
     }
     if(nowT >= fx.until) p.elemFx = null;
   }
+  /* ★★v128 统一推进职业异常状态：流血/灼烧/丹火/熊熊烈火在 PVP 玩家身上生效 */
+  if(typeof tickRoleStatuses === 'function') tickRoleStatuses(p, dt);
   if(p.cbT > 0) p.cbT = Math.max(0, p.cbT - dt);
   if(p.kx && Math.abs(p.kx) > 1){
     p.x += p.kx*dt; p.kx *= Math.pow(0.001, dt);
@@ -68,11 +70,13 @@ function updatePlayer(p, dt){
     canMove = true;
   }
 
-  /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间完全无法移动 */
+  /* ★★ v64/v128 连携状态：root/freeze 完全禁锢；bind 只禁移动，仍可放技能 */
   if((p.rootT || 0) > 0) canMove = false;
-  /* ★★v104 水灵仙连击「水龙绞杀」缓速 + ★★v119 元素被动减速（叠乘，取更慢者由乘法自然体现） */
+  const _bound = (p.bindUntil||0) > (G.t||0);
+  if(_bound) canMove = false;
+  /* ★★v104 水灵仙连击「水龙绞杀」缓速 + ★★v128 冰属性30%移动减速 */
   const _elemSlow = (p.elemFx && G && (G.t||0) < p.elemFx.until) ? (p.elemFx.slow||1) : 1;
-  const moveSpeed = (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow;
+  const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow;
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){

@@ -5507,8 +5507,18 @@ function drawComboStatusBadges(ent, isPlayer){
     list.push({n:((ent.linkActiveVisual.name||'连携')+'·增伤'), c:ent.linkActiveVisual.color||'#ffcf5a',
                t:ent.linkActiveVisual.until-now, self:true});
   }
-  /* ★★v119 元素被动状态牌：寒霜侵体/丹火灼烧等常驻显示，放大元素特色存在感 */
-  if(ent.elemFx && now < ent.elemFx.until){
+  /* ★★v128 职业异常状态牌：技能流血/冰霜/丹火/束缚/禁技等都在这里分类显示。 */
+  if(ent.roleFxList && ent.roleFxList.length){
+    for(let i=0;i<Math.min(2,ent.roleFxList.length);i++){
+      const rfx = ent.roleFxList[i];
+      list.push({n:rfx.name||'异常', c:rfx.color||'#ff8a4a', t:rfx.permanent ? 999 : (rfx.until-now), self:false});
+    }
+  }
+  if(ent.roleBlaze && now < ent.roleBlaze.until){
+    list.push({n:ent.roleBlaze.name||'熊熊烈火', c:ent.roleBlaze.color||'#ff9a2e', t:ent.roleBlaze.until-now, self:false});
+  }
+  /* ★★v119 元素被动状态牌：保留兼容旧存档/旧技能调用 */
+  if(ent.elemFx && now < ent.elemFx.until && (!ent.roleFxList || !ent.roleFxList.length)){
     list.push({n:ent.elemFx.name||'元素', c:ent.elemFx.color||'#8fd6ff', t:ent.elemFx.until-now, self:false});
   }
   if(!list.length) return;
@@ -5516,7 +5526,7 @@ function drawComboStatusBadges(ent, isPlayer){
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.font = 'bold 11px "Microsoft YaHei"';
   let y = isPlayer ? -18 : ((ent.affix && ENEMY_AFFIX[ent.affix]) ? -50 : -32);
-  for(let i=0;i<Math.min(3,list.length);i++){
+  for(let i=0;i<Math.min(5,list.length);i++){
     const b = list[i], label = b.n+' '+Math.max(1,Math.ceil(b.t))+'s';
     const w = ctx.measureText(label).width + 14;
     ctx.fillStyle = 'rgba(8,12,24,0.82)';

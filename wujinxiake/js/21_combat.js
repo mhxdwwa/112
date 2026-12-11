@@ -871,14 +871,18 @@ function update(dt){
   for(const e of G.enemies){
     if(gameState === 'stageClear') continue; // 通关结算时敌人冻结
     if(!e.alive){ e.deathT += dt; continue; }
+    /* ★★v128 统一异常状态 tick + 攻速削弱：atkSlowMul=0.5 时敌人冷却推进速度减半。 */
+    const nowT = G.t || 0;
+    const atkRate = (e.atkSlowUntil||0) > nowT ? (e.atkSlowMul || 0.5) : 1;
+    if(typeof tickRoleStatuses === 'function') tickRoleStatuses(e, dt);
     if(Math.abs(e.kx) > 1){ const _camL = (G.camera) ? G.camera.x : 0; e.x += e.kx*dt; e.kx *= Math.pow(0.0015,dt); e.x = clamp(e.x, Math.max(WORLD_L, _camL - 60), enemyMaxX); }
     if(e.launchT > 0){ e.launchT -= dt; e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<=0){ e.h=0; e.vy=0; e.launchT=0; } continue; }
     if(e.h > 0){ e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<0){ e.h=0; e.vy=0; } continue; }
     /* ★ 受击硬直只锁动作，不锁冷却——否则玩家连击可以无限控，怪永远不还手 */
-    if(e.hurtT > 0){ e.hurtT -= dt; e.atkCd -= dt*0.6; e.skillCd -= dt*0.6; continue; }
+    if(e.hurtT > 0){ e.hurtT -= dt; e.atkCd -= dt*0.6*atkRate; e.skillCd -= dt*0.6*atkRate; continue; }
     /* ★★v106 连击硬直：被拳/斧/箭命中后不能还手，冷却缓慢推进 */
     if(e.cbState && e.cbState.kind === 'hurt' && (G.t||0) < e.cbState.until){
-      e.action = null; e.atkCd -= dt*0.6; e.skillCd -= dt*0.6; continue;
+      e.action = null; e.atkCd -= dt*0.6*atkRate; e.skillCd -= dt*0.6*atkRate; continue;
     }
     if(e.blocking > 0){ e.blocking -= dt; }
     /* ★★ v82：weaken/shock 状态不设 rootT，按 until 到期清理 */
@@ -905,7 +909,7 @@ function update(dt){
     if(e.rootT > 0){
       e.rootT -= dt;
       if(e.rootT <= 0){ e.rootT = 0; e.statusMark = null; }  /* ★ v64 禁锢结束清连携标记 */
-      e.atkCd -= dt * 0.5; e.skillCd -= dt * 0.5;
+      e.atkCd -= dt * 0.5 * atkRate; e.skillCd -= dt * 0.5 * atkRate;
       e.action = null;
       if(e.mp < e.maxMp) e.mp = Math.min(e.maxMp, e.mp + 3 * dt);
       /* ★ 定身飘的碎屑按「被什么困住」上色：藤蔓=绿，剑阵=紫 */
@@ -915,7 +919,7 @@ function update(dt){
 
     const dx = p.x-e.x, dy = p.y-e.y, adx = Math.abs(dx), ady = Math.abs(dy);
     e.facing = dx>0?1:-1;
-    e.atkCd -= dt; e.skillCd -= dt;
+    e.atkCd -= dt * atkRate; e.skillCd -= dt;
     /* ★ 敌人内力回复：之前完全没有回蓝，怪放四五次技能后永久哑火 */
     if(e.mp < e.maxMp){
       e.mp = Math.min(e.maxMp, e.mp + (e.def.boss ? 9 : 5) * dt);
@@ -925,8 +929,10 @@ function update(dt){
 
     const maxDist = VW*0.4;
     const _eSlow = (e.elemFx && (G.t||0) < e.elemFx.until) ? (e.elemFx.slow||1) : 1;  /* ★v119 元素减速 */
-    let moveSpeed = e.def.spd * (e.cbSlow || 1) * _eSlow;   /* ★v104 水龙绞杀缓速 + v119 元素减速 */
+    let moveSpeed = e.def.spd * (e.cbSlow || 1) * _eSlow;   /* ★v104 水龙绞杀缓速 + v128 职业减速 */
     if(adx > maxDist){ const mul = 1+Math.min((adx-maxDist)/maxDist, 0.8); moveSpeed = e.def.spd*mul*(e.cbSlow||1)*_eSlow; }
+    /* ★★v128 束缚：不能移动，但仍可攻击/放技能；与 root/freeze 的全禁锢区分开。 */
+    if((e.bindUntil||0) > nowT) moveSpeed = 0;
     
     /* ★ Boss AI增强：更聪明的行为模式 */
     const isBoss = e.def.boss;

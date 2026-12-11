@@ -882,7 +882,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
   /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆不触发） */
-  if(typeof applyElemPassive === 'function') applyElemPassive(target, src, opt);
+  if(typeof applyElemPassive === 'function') applyElemPassive(target, src, opt, final);
   /* ★★v104 伏魔僧「金钟反震」：3秒内受击反弹n%给攻击者（不吃暴击/不再触发反震，避免递归） */
   if(target.cbSelf && target.cbSelf.kind === 'bell' && src && src !== target && !src.dead && !opt.bombBlast){
     const reflect = Math.max(1, Math.round(final * (target.cbSelf.val||0.3)));
@@ -962,7 +962,7 @@ function damageEnemy(e,dmg,src,opt){
   }
   e.hp -= final; e.hitFlash = 0.12; e.hurtT = blocked ? 0.05 : 0.15;
   /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆不触发） */
-  if(!blocked && typeof applyElemPassive === 'function') applyElemPassive(e, src, opt);
+  if(!blocked && typeof applyElemPassive === 'function') applyElemPassive(e, src, opt, final + addVal);
   /* ★ 组队刷图：把「打的是哪只、掉了多少血」同步给队友（队友那份战场同步掉血，
      打死算各自的 —— 掉落各掉各的、互不影响） */
   try{ if(src && src.isPlayer && window.ONLINE && ONLINE.teamHit) ONLINE.teamHit(e, final + addVal, isCrit); }catch(err){}

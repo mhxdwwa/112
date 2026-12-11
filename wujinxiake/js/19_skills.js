@@ -40,6 +40,12 @@ const PVP_HEAL_SCALE = 0.5;
 const PVP_HEAL_CAP_PCT = 0.10;
 function pvpHeal(p, amount){
   let a = (G && G.isPvp) ? Math.round((amount||0) * PVP_HEAL_SCALE) : (amount||0);
+  /* ★★v128 炼药师特色代价：练习模式中所有治疗再乘以0.5，即只有旧回血能力的一半。 */
+  if(G && G.isPvp && p){
+    const w = WEAPONS[p.weaponIdx];
+    const prof = w && ROLE_STATUS_PROFILE[w.id];
+    if(prof && prof.pvpHealMul) a = Math.round(a * prof.pvpHealMul);
+  }
   if(G && G.isPvp && p && p.maxHp) a = Math.min(a, Math.floor(p.maxHp * PVP_HEAL_CAP_PCT));
   if(a <= 0) return 0;
   p.hp = Math.min(p.maxHp, p.hp + a);
@@ -5871,11 +5877,11 @@ const BASIC_COMBO_CFG = {
   jiangshi:   {need:10, mul:3.5, name:'尸毒噬血', st:'weaken', stName:'尸毒蚀体', stDur:5,   stVal:0.75, heal:0.10, color:'#c8324a', shape:'blood'},
   demon:      {need:9,  mul:4.0, name:'妖相撕裂', st:'dot',    stName:'妖气侵蚀', stDur:5,   stVal:0.020, stack:true, elem:'blood', color:'#c04aff', shape:'demon'},
   /* —— 远程：低倍率 + 软控制 —— */
-  herb:       {need:14, mul:2.0, name:'百草缠藤', st:'dot',    stName:'百草中毒', stDur:5,   stVal:0.014, slow:0.70, elem:'poison', color:'#7ed957', shape:'vine'},
+  herb:       {need:14, mul:2.0, name:'百草缠藤', st:'bind',   stName:'草木束缚', stDur:5,   stVal:0.014, slow:0.85, elem:'poison', color:'#7ed957', shape:'vine'},
   talisman:   {need:13, mul:2.2, name:'镇魂符',   st:'silence',stName:'镇魂禁技', stDur:5,   color:'#ffe066', shape:'talisman'},
   cauldron:   {need:14, mul:2.3, name:'丹火焚身', st:'dot',    stName:'丹火灼烧', stDur:5,   stVal:0.016, elem:'fire', color:'#ff7a4a', shape:'cauldron'},
   zither:     {need:14, mul:1.8, name:'乱心音',   st:'chaos',  stName:'乱心',     stDur:5,   color:'#b388ff', shape:'strings'},
-  frost:      {need:13, mul:2.0, name:'冰封三尺', st:'root',   stName:'冰封',     stDur:5,   slow:0.55, rootDur:5, elem:'ice', color:'#8fd6ff', shape:'ice'},
+  frost:      {need:13, mul:2.0, name:'冰封三尺', st:'freeze', stName:'冰封',     stDur:3,   slow:0.70, rootDur:3, elem:'ice', color:'#8fd6ff', shape:'ice'},
   strategist: {need:15, mul:2.0, name:'八阵封脉', st:'vuln',   stName:'八阵破绽', stDur:5,   stVal:0.35, color:'#c9a6ff', shape:'array'},
   painter:    {need:13, mul:1.8, name:'画龙点睛', st:'blind',  stName:'墨盲',     stDur:5,   color:'#7fe0b0', shape:'ink'},
   serpent:    {need:14, mul:2.0, name:'水龙绞杀', st:'slow',   stName:'水龙缚',   stDur:5,   stVal:0.60, rootDur:2.0, elem:'ice', color:'#5fe0a8', shape:'coil'},
@@ -5905,7 +5911,8 @@ function applyBasicComboStatus(target, cfg, src){
     st = selfSide.kind;
   }
 
-  if(st === 'root'){ target.rootT = Math.max(target.rootT||0, dur); target.rootColor = cfg.color; }
+  if(st === 'root' || st === 'freeze'){ target.rootT = Math.max(target.rootT||0, dur); target.rootColor = cfg.color; }
+  else if(st === 'bind'){ target.bindUntil = Math.max(target.bindUntil||0, now + dur); target.rootColor = cfg.color; }
   else if(st === 'hurt'){ target.hurtT = Math.max(target.hurtT||0, dur); }
   else if(st === 'weaken'){
     target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:cfg.stVal||0.75,
@@ -5944,6 +5951,8 @@ function applyBasicComboStatus(target, cfg, src){
   addEffect('basicComboFinisher', target.x, target.y, 0.9,
     {shape:cfg.shape, color:cfg.color, name:cfg.name, r:150, srcX:src.x, srcY:src.y, facing:src.facing||1});
   spawnText(target.x, target.y-70, 150, cfg.name, cfg.color, 20);
+  /* ★★v128 丹道师专属：普攻连击后，常驻丹火升级为5秒熊熊烈火，总额外10%最大生命。 */
+  if(typeof applyRoleComboBlaze === 'function') applyRoleComboBlaze(target, src);
 }
 
 /* 通用触发：每次真实普攻调用一次（由 tryPlayerAttack 通过闸门后触发） */
