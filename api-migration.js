@@ -160,17 +160,32 @@
     var classId = getCurrentClassId();
     var opts = options || {};
 
+    // v340: 传成长“增量”给服务端做原子累加，彻底避免绝对值覆盖导致的回退。
+    // 所有成长类操作的 expDelta 恰好等于成长增量（喂食/玩耍/散步/逛街/旅游/复活/奖惩）。
+    // 仅当 petUpdates 中确实含 growth 字段时才传增量（避免误伤只改状态的调用）。
+    var growthDelta = opts.growthDelta;
+    if (growthDelta === undefined && typeof opts.expDelta === 'number' && isFinite(opts.expDelta)) {
+      var _hasGrowthField = (petUpdates || []).some(function(pu) {
+        return pu.updates && typeof pu.updates.growth === 'number';
+      });
+      if (_hasGrowthField) growthDelta = opts.expDelta;
+    }
+    var _logId = opts.logId || (Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+
     return apiRequest('/student/coins-and-pet', {
       studentId: student.id,
       coinDelta: coinDelta,
       petUpdates: petUpdates || [],
+      growthDelta: growthDelta,
       checkBalance: opts.checkBalance !== false && coinDelta < 0,
       actionType: opts.actionType || '',
       details: opts.details || '',
       classId: classId,
       studentName: student.name || '',
       expDelta: opts.expDelta || 0,
-      petId: opts.petId || null
+      petId: opts.petId || null,
+      logId: _logId,
+      timestamp: new Date().toISOString()
     }).then(function(result) {
       if (result.ok) {
         // 更新本地数据
@@ -179,20 +194,25 @@
         // v166: 更新 _myBaseCoins — 防止 smart refresh 误判本地变化导致金币/成长值回退
         if (typeof _myBaseCoins !== 'undefined') _myBaseCoins = result.coinsAfter;
         
-        // 更新宠物本地数据
+        // v340: 优先用服务端返回的权威成长值/等级校正本地（避免智能刷新回退）。
+        // 未返回时（旧后端/降级路径）才退回本地乐观值。
+        var authoritative = result.updatedData || {};
         if (petUpdates && student.pets) {
           petUpdates.forEach(function(pu) {
             var pet = student.pets.find(function(p) { return p.id === pu.petId; });
             if (pet && pu.updates) {
-              if (pu.updates.growth !== undefined) pet.growth = pu.updates.growth;
-              if (pu.updates.level !== undefined) pet.level = pu.updates.level;
+              var serverPet = authoritative[pu.petId];
+              if (serverPet && serverPet.growth !== undefined) pet.growth = serverPet.growth;
+              else if (pu.updates.growth !== undefined) pet.growth = pu.updates.growth;
+              if (serverPet && serverPet.level !== undefined) pet.level = serverPet.level;
+              else if (pu.updates.level !== undefined) pet.level = pu.updates.level;
               if (pu.updates.is_dead !== undefined) pet.isDead = pu.updates.is_dead;
               if (pu.updates.last_feed_date) pet.lastFeedDate = pu.updates.last_feed_date;
               if (pu.updates.last_play_date) pet.lastPlayDate = pu.updates.last_play_date;
-              if (pu.updates.nickname) pet.nickname = pu.updates.nickname;
+              if (pu.updates && pu.updates.nickname) pet.nickname = pu.updates.nickname;
               // v163: 回声保护 — 标记刚写入的宠物行
               if (typeof _markRowWritten === 'function') _markRowWritten('pets', pet.id);
-              // v166: 更新 _myBasePets — 防止 smart refresh 误判宠物成长值变化
+              // v166/v340: 用权威值更新 _myBasePets — 防止 smart refresh 误判回退
               if (typeof _myBasePets !== 'undefined' && _myBasePets) {
                 _myBasePets[pet.id] = pet.growth || 0;
               }
@@ -890,34 +910,61 @@
       return Promise.resolve({ error: 'No class selected' });
     }
 
+    // v340: 为每个 item 生成幂等 logId / timestamp（重试不产生重复日志）
+    var payloadItems = items.map(function(it) {
+      if (it.logId) return it;
+      var o = Object.assign({}, it);
+      o.logId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      o.timestamp = new Date().toISOString();
+      return o;
+    });
+
     return apiRequest('/student/batch-coins', {
       classId: classId,
-      items: items
+      items: payloadItems
     }).then(function(result) {
       if (result.ok) {
-        // 更新本地数据 + 回声保护
+        // v340: 用服务端返回的权威值校正本地金币 / 成长 / 等级
         var results = result.results || [];
+        var authoritativePets = {};
         results.forEach(function(r) {
-          if (r.ok) {
-            // 更新 _myBaseCoins（如果是当前学生）
-            if (typeof _myBaseCoins !== 'undefined') _myBaseCoins = r.coinsAfter;
-            // 回声保护
-            if (typeof _markRowWritten === 'function') _markRowWritten('students', r.studentId);
-          }
+          if (!r.ok) return;
+          if (typeof _myBaseCoins !== 'undefined') _myBaseCoins = r.coinsAfter;
+          if (typeof _markRowWritten === 'function') _markRowWritten('students', r.studentId);
+          (r.petResults || []).forEach(function(pr) {
+            if (pr.petId === undefined) return;
+            authoritativePets[pr.petId] = pr;
+            if (typeof _markRowWritten === 'function') _markRowWritten('pets', pr.petId);
+          });
         });
         if (typeof _lastOwnWriteTime !== 'undefined') _lastOwnWriteTime = Date.now();
-        // 宠物回声保护
-        items.forEach(function(item) {
-          if (item.petUpdates) {
-            item.petUpdates.forEach(function(pu) {
-              if (pu.petId && typeof _markRowWritten === 'function') _markRowWritten('pets', pu.petId);
-              if (pu.updates && pu.updates.growth !== undefined && typeof _myBasePets !== 'undefined' && _myBasePets) {
-                _myBasePets[pu.petId] = pu.updates.growth;
-              }
+
+        // 校正 classesData 中对应宠物的成长值与等级（服务端权威）
+        if (typeof classesData !== 'undefined' && classesData) {
+          classesData.forEach(function(cls) {
+            (cls.students || []).forEach(function(stu) {
+              (stu.pets || []).forEach(function(pet) {
+                var pr = authoritativePets[pet.id];
+                if (pr && pr.ok !== false) {
+                  if (pr.growthAfter !== undefined) pet.growth = pr.growthAfter;
+                  if (pr.level !== undefined) pet.level = pr.level;
+                } else if (pet.id !== undefined && authoritativePets[pet.id] === undefined) {
+                  // 未在权威结果里出现的宠物保持本地值；仅做回声标记
+                  if (typeof _markRowWritten === 'function') _markRowWritten('pets', pet.id);
+                }
+              });
             });
-          }
-        });
-        console.log('[API] batch-coins ok:', results.length, 'students,', result.logCount, 'logs');
+          });
+        }
+        // v340: 同步 _myBasePets 为权威值，杜绝智能刷新回退
+        if (typeof _myBasePets !== 'undefined' && _myBasePets) {
+          Object.keys(authoritativePets).forEach(function(pid) {
+            var pr = authoritativePets[pid];
+            if (pr && pr.ok !== false && pr.growthAfter !== undefined) _myBasePets[pid] = pr.growthAfter;
+          });
+        }
+        console.log('[API] batch-coins ok:', results.length, 'students,', result.logCount,
+          'logs, engine:', result.engine || 'unknown');
       } else {
         console.error('[API] batch-coins error:', result.error);
       }

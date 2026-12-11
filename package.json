@@ -9,7 +9,7 @@
     "build": "node build.js",
     "build:vite": "vite build",
     "preview": "vite preview",
-    "test": "node --test tests/core.test.mjs"
+    "test": "node --test tests/core.test.mjs tests/concurrency.test.mjs"
   },
   "keywords": [
     "education",
