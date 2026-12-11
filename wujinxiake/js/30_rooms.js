@@ -5543,8 +5543,9 @@ function drawStatusAura(ent){
     const it = items[i], col = it.color || '#ffffff', st = it.strength || 1;
     const pulse = 0.5 + 0.5*Math.sin(t + i*1.7);
     ctx.lineWidth = (1.8 + pulse*1.2) * st;
-    ctx.strokeStyle = hexA(col, 0.18 + pulse*0.16);
-    ctx.fillStyle = hexA(col, 0.10 + pulse*0.08);
+    const isFire = (it.kind === 'burn' || it.kind === 'blaze');
+    ctx.strokeStyle = hexA(col, isFire ? (0.38 + pulse*0.26) : (0.18 + pulse*0.16));
+    ctx.fillStyle = hexA(col, isFire ? (0.20 + pulse*0.16) : (0.10 + pulse*0.08));
     /* 所有异常都有脚底持续环：这是判断“状态还在”的主视觉。 */
     ctx.beginPath();
     ctx.ellipse(cx, gy, (34 + i*7)*sc, (10 + i*2)*sc, 0, 0, TAU);

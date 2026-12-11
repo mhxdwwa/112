@@ -1,5 +1,5 @@
 {
- "v": "129",
- "t": "2026-12-11 12:36",
- "note": "v129 异常状态持续视觉：新增 drawAllStatusAura/drawStatusAura/collectStatusAuraItems，异常外观直接读取 roleFxList、roleBlaze、cbState、rootT、bindUntil、atkSlowUntil 的到期时间，不再随 addEffect 的一次性演示动画提前消失。冰霜晶体、流血血滴、丹火焰苗、熊熊烈火、束缚绳索、禁技环、致盲斜线、感电折线都会持续到状态真正结束；常驻丹火状态牌显示常驻而不是999秒。"
+ "v": "130",
+ "t": "2026-12-11 12:38",
+ "note": "v130 燃烧粒子实装：新增 emitRoleStatusParticles，并在 tickRoleStatuses 中按 roleFxList/roleBlaze 是否仍有效持续生成火焰、余烬、血滴与冰晶粒子。丹道师常驻丹火会持续在目标身上冒火，熊熊烈火期间额外加密火焰与金色余烬；持续视觉只受状态 until 控制，状态结束后停止生成。持续火焰光环透明度同步提高，解决只有头顶文字没有身上燃烧粒子的问题。"
 }

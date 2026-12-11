@@ -430,6 +430,43 @@ function applyElemPassive(target, src, opt, dealt){
   spawnText(target.x, target.y-96, 120, cfg.name, cfg.color, 16);
   return true;
 }
+/* ★★v130 状态粒子：持续产生“身上正在异常”的可见粒子，生成节奏由调用方的状态 until 控制。
+   状态过期后这里不会再被触发，新生成的粒子寿命很短，所以视觉会跟着状态自然结束。 */
+function emitRoleStatusParticles(ent, kind, color, now, heavy){
+  if(!ent || typeof spawnParticles !== 'function' || !G || !G.particles) return;
+  const state = ent._statusParticleAt || (ent._statusParticleAt = {});
+  const gap = heavy ? 0.07 : 0.12;
+  if(now < (state[kind]||0)) return;
+  state[kind] = now + gap;
+  const camX = (G.camera && G.camera.x) ? G.camera.x : 0;
+  if(ent.x < camX - 140 || ent.x > camX + VW + 140) return;
+  const midY = ent.y - (ent.h||0)*0.55 - 12;
+  if(kind === 'burn' || kind === 'blaze'){
+    spawnParticles(ent.x + rand(-17,17), midY, heavy ? 6 : 3, {
+      color:color||'#ff7a2a', angle:-Math.PI/2, spread:0.75,
+      spMin:35, spMax:heavy?150:105, vh:heavy?rand(150,300):rand(90,210),
+      grav:-150, lifeMin:0.24, lifeMax:heavy?0.72:0.48,
+      sizeMin:2, sizeMax:heavy?6:4.5, essential:true
+    });
+    spawnParticles(ent.x + rand(-20,20), ent.y - 2, heavy ? 3 : 1, {
+      color:'#ffd46a', angle:-Math.PI/2, spread:1.0,
+      spMin:10, spMax:60, vh:rand(30,100), grav:-40,
+      lifeMin:0.22, lifeMax:0.46, sizeMin:1.5, sizeMax:3.6, essential:true
+    });
+  } else if(kind === 'bleed'){
+    spawnParticles(ent.x + rand(-16,16), midY, 2, {
+      color:color||'#b31b2c', angle:Math.PI/2, spread:0.8,
+      spMin:20, spMax:75, vh:rand(-40,40), grav:520,
+      lifeMin:0.22, lifeMax:0.42, sizeMin:2, sizeMax:4, essential:true
+    });
+  } else if(kind === 'frost'){
+    spawnParticles(ent.x + rand(-18,18), midY, 2, {
+      color:color||'#8fd6ff', angle:-Math.PI/2, spread:1.1,
+      spMin:15, spMax:60, vh:rand(20,90), grav:-30,
+      lifeMin:0.28, lifeMax:0.55, sizeMin:1.5, sizeMax:3.2, essential:true
+    });
+  }
+}
 /* 每帧统一推进职业状态：PVP 玩家和 PVE 敌人都调用这一个函数。 */
 function tickRoleStatuses(ent, dt){
   if(!ent || ent.dead === true || ent.alive === false) return;
@@ -438,6 +475,15 @@ function tickRoleStatuses(ent, dt){
     for(let i=ent.roleFxList.length-1;i>=0;i--){
       const fx = ent.roleFxList[i];
       if(!fx.permanent && now >= fx.until){ ent.roleFxList.splice(i,1); continue; }
+      /* ★★v130 只在这里按状态是否仍在来决定是否继续喷粒子。 */
+      const nm = fx.name || '';
+      if(nm.indexOf('火') >= 0 || nm.indexOf('焚') >= 0 || fx.element === '火'){
+        emitRoleStatusParticles(ent, 'burn', fx.color || '#ff7a2a', now, false);
+      } else if(nm.indexOf('流血') >= 0 || fx.element === '毒'){
+        emitRoleStatusParticles(ent, 'bleed', fx.color || '#b31b2c', now, false);
+      } else if(nm.indexOf('霜') >= 0 || nm.indexOf('冰') >= 0 || fx.element === '冰'){
+        emitRoleStatusParticles(ent, 'frost', fx.color || '#8fd6ff', now, false);
+      }
       if(now >= (fx.nextTick||0)){
         fx.nextTick = now + 0.5;
         let dmg = 0;
@@ -457,6 +503,8 @@ function tickRoleStatuses(ent, dt){
       ent.hp -= dmg;
       addEffect('emberBurst', ent.x, ent.y - 20, 0.35, {color:bl.color||'#ff8a2e', r:34});
     }
+    /* 熊熊烈火期间持续喷更密集的火焰与金色余烬。 */
+    emitRoleStatusParticles(ent, 'blaze', bl.color||'#ff9a2e', now, true);
   }
 }
 /* 丹道师普攻连击终结：熊熊烈火5秒，总计额外10%最大生命。 */
