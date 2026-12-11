@@ -5877,22 +5877,23 @@ const BASIC_COMBO_CFG = {
   jiangshi:   {need:10, mul:3.5, name:'尸毒噬血', st:'weaken', stName:'尸毒蚀体', stDur:5,   stVal:0.75, heal:0.10, color:'#c8324a', shape:'blood'},
   demon:      {need:9,  mul:4.0, name:'妖相撕裂', st:'dot',    stName:'妖气侵蚀', stDur:5,   stVal:0.020, stack:true, elem:'blood', color:'#c04aff', shape:'demon'},
   /* —— 远程：低倍率 + 软控制 —— */
-  herb:       {need:14, mul:2.0, name:'百草缠藤', st:'bind',   stName:'草木束缚', stDur:5,   stVal:0.014, slow:0.85, elem:'poison', color:'#7ed957', shape:'vine'},
-  talisman:   {need:13, mul:2.2, name:'镇魂符',   st:'silence',stName:'镇魂禁技', stDur:5,   color:'#ffe066', shape:'talisman'},
+  herb:       {need:14, mul:2.0, name:'百草缠藤', st:'bind',   stName:'草木束缚', stDur:5,   stVal:0.014, slow:0.85, slowDur:6, elem:'poison', color:'#7ed957', shape:'vine'},
+  talisman:   {need:13, mul:2.2, name:'镇魂符',   st:'silence',stName:'镇魂禁技', stDur:3,   color:'#ffe066', shape:'talisman'},
   cauldron:   {need:14, mul:2.3, name:'丹火焚身', st:'dot',    stName:'丹火灼烧', stDur:5,   stVal:0.016, elem:'fire', color:'#ff7a4a', shape:'cauldron'},
-  zither:     {need:14, mul:1.8, name:'乱心音',   st:'chaos',  stName:'乱心',     stDur:5,   color:'#b388ff', shape:'strings'},
-  frost:      {need:13, mul:2.0, name:'冰封三尺', st:'freeze', stName:'冰封',     stDur:3,   slow:0.70, rootDur:3, elem:'ice', color:'#8fd6ff', shape:'ice'},
+  zither:     {need:14, mul:1.8, name:'乱心音',   st:'chaos',  stName:'乱心',     stDur:8,   color:'#b388ff', shape:'strings'},
+  frost:      {need:13, mul:2.0, name:'冰封三尺', st:'freeze', stName:'冰封',     stDur:3,   slow:0.70, slowDur:6, rootDur:3, elem:'ice', color:'#8fd6ff', shape:'ice'},
   strategist: {need:15, mul:2.0, name:'八阵封脉', st:'vuln',   stName:'八阵破绽', stDur:5,   stVal:0.35, color:'#c9a6ff', shape:'array'},
   painter:    {need:13, mul:1.8, name:'画龙点睛', st:'blind',  stName:'墨盲',     stDur:5,   color:'#7fe0b0', shape:'ink'},
-  serpent:    {need:14, mul:2.0, name:'水龙绞杀', st:'slow',   stName:'水龙缚',   stDur:5,   stVal:0.60, rootDur:2.0, elem:'ice', color:'#5fe0a8', shape:'coil'},
+  serpent:    {need:14, mul:2.0, name:'水龙绞杀', st:'slow',   stName:'水龙缚',   stDur:6,   stVal:0.60, slowDur:6, rootDur:2.0, elem:'ice', color:'#5fe0a8', shape:'coil'},
   archer:     {need:12, mul:2.5, name:'穿云箭',   st:'hurt',   stName:'穿云钉地', stDur:1.2, pierce:true, color:'#ffd166', shape:'arrow'},
-  wind:       {need:13, mul:2.0, name:'风缚换轨', st:'lane',   stName:'风缚换轨', stDur:2.0, slow:0.65, elem:'wind', color:'#a8f0ff', shape:'vortex'},
+  wind:       {need:13, mul:2.0, name:'风缚换轨', st:'lane',   stName:'风缚换轨', stDur:2.0, slow:0.65, slowDur:6, elem:'wind', color:'#a8f0ff', shape:'vortex'},
   ghost:      {need:15, mul:2.2, name:'勾魂夺魄', st:'weaken', stName:'勾魂夺魄', stDur:5,   stVal:0.70, mana:0.12, color:'#39d9a0', shape:'soul'}
 };
 
 /* 统一施加连击特色状态：复用现有 rootT/statusMark，新增轻量的 cb* 字段 */
 function applyBasicComboStatus(target, cfg, src){
   if(!target || target.dead || !cfg.st) return;
+  if(typeof isAbnormalImmune === 'function' && isAbnormalImmune(target)) return;  /* ★v133 炸弹专家异常免疫 */
   const now = G.t || 0, dur = cfg.stDur || 2;
   let st = cfg.st;
   /* ★★v106 颜色统一取职业主色 WEAPONS[].color，不再用配置里手写的近似色 */
@@ -5925,6 +5926,8 @@ function applyBasicComboStatus(target, cfg, src){
      减速写入 target.cbSlow，持续到 cbState.until（已含 dur=5秒），到期统一清理。 */
   if(st === 'slow') target.cbSlow = cfg.stVal || 0.7;
   else if(cfg.slow) target.cbSlow = cfg.slow;
+  /* ★★v133 减速独立计时：移动/攻速削弱统一持续6秒，不被禁技/换轨等短状态提前清掉。 */
+  if(st === 'slow' || cfg.slow) target.cbSlowUntil = now + (cfg.slowDur || 6);
   /* ★★v119 rootDur 独立于 stDur：冰封5秒定身、水缚2秒、风缚瞬时换轨不额外定身 */
   if(cfg.rootDur) target.rootT = Math.max(target.rootT||0, cfg.rootDur);
   if(st === 'lane'){

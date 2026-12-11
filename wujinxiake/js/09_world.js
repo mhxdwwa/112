@@ -352,28 +352,35 @@ function basicAtkGap(p){
 const STATUS_CLASS_LABELS = {
   control:'控制', damage:'持续伤害', debuff:'削弱', zone:'地面痕迹', self:'自身增益'
 };
+/* ★★v133 炸弹专家异常免疫：只免疫异常状态，不免疫伤害、炸弹引爆与正常普攻结算。 */
+function isAbnormalImmune(ent){
+  if(!ent) return false;
+  if(ent.charId === 'bomber' || ent.weaponType === 'bomber') return true;
+  const w = (ent.weaponIdx !== undefined && ent.weaponIdx !== null && typeof WEAPONS !== 'undefined') ? WEAPONS[ent.weaponIdx] : null;
+  return !!(w && w.id === 'bomber');
+}
 const ROLE_STATUS_PROFILE = {
   sword:      { element:'剑', classes:['debuff'], name:'剑痕破绽', color:'#9fe6ff', dur:3, vuln:0.15 },
   blade:      { element:'血', classes:['damage'], name:'血刃流血', color:'#ff3355', dur:3, skillDotFlatPct:0.05, trailColor:'#8b1a2b', trailR:46 },
   spear:      { element:'枪', classes:['debuff'], name:'破甲枪势', color:'#ffd96a', dur:3, weaken:0.82 },
-  fist:       { element:'武', classes:['control'], name:'封穴', color:'#ffcc33', dur:2, silenceDur:2 },
+  fist:       { element:'武', classes:['control'], name:'封穴', color:'#ffcc33', dur:3, silenceDur:3 },
   herb:       { element:'毒', classes:['damage','zone'], name:'草木流血', color:'#7ed957', dur:3, skillDotFlatPct:0.05, trailColor:'#8b1a2b', trailR:54, bindComboDur:5, pvpHealMul:0.5 },
-  axe:        { element:'土', classes:['debuff'], name:'震地沉重', color:'#ffb04a', dur:3, slow:0.72 },
-  talisman:   { element:'雷', classes:['damage','debuff'], name:'符雷感电', color:'#ffe066', dur:3, dotMaxHpPctPerSec:0.001, atkSlow:0.75 },
+  axe:        { element:'土', classes:['debuff'], name:'震地沉重', color:'#ffb04a', dur:6, slow:0.72 },
+  talisman:   { element:'雷', classes:['damage','debuff'], name:'符雷感电', color:'#ffe066', dur:6, dotMaxHpPctPerSec:0.001, atkSlow:0.75 },
   cauldron:   { element:'火', classes:['damage','zone'], name:'丹火焚身', color:'#ff7a4a', permanent:true, dotMaxHpPctPerSec:0.005, trailColor:'#ff5a1f', trailR:58,
                 blaze:{ name:'熊熊烈火', dur:5, totalMaxHpPct:0.10 } },
-  zither:     { element:'音', classes:['debuff'], name:'乱心余音', color:'#b388ff', dur:3, slow:0.82, vuln:0.12 },
+  zither:     { element:'音', classes:['control','debuff'], name:'乱心余音', color:'#b388ff', dur:8, slow:0.82, vuln:0.12, chaosDur:8 },
   shadow:     { element:'影', classes:['control'], name:'影盲', color:'#ff5fa2', dur:3, blindDur:3 },
-  beast:      { element:'兽', classes:['damage','debuff'], name:'兽魂撕咬', color:'#ffb04a', dur:4, dotMaxHpPctPerSec:0.001, slow:0.85 },
-  frost:      { element:'冰', classes:['control','debuff'], name:'寒霜侵体', color:'#8fd6ff', dur:3, slow:0.70, atkSlow:0.50, freezeComboDur:3 },
+  beast:      { element:'兽', classes:['damage','debuff'], name:'兽魂撕咬', color:'#ffb04a', dur:6, dotMaxHpPctPerSec:0.001, slow:0.85 },
+  frost:      { element:'冰', classes:['control','debuff'], name:'寒霜侵体', color:'#8fd6ff', dur:6, slow:0.70, atkSlow:0.50, freezeComboDur:3 },
   archer:     { element:'弓', classes:['debuff'], name:'穿云标记', color:'#ffd166', dur:3, vuln:0.20 },
   monkey:     { element:'禅', classes:['debuff'], name:'禅杖封脉', color:'#ffcf5a', dur:3, weaken:0.75 },
-  strategist: { element:'阵', classes:['debuff'], name:'八阵迟滞', color:'#c9a6ff', dur:3, slow:0.82, vuln:0.12 },
+  strategist: { element:'阵', classes:['debuff'], name:'八阵迟滞', color:'#c9a6ff', dur:6, slow:0.82, vuln:0.12 },
   painter:    { element:'墨', classes:['control'], name:'墨障', color:'#7fe0b0', dur:3, blindDur:3 },
-  poet:       { element:'酒剑', classes:['debuff'], name:'醉意剑痕', color:'#7fffd4', dur:3, slow:0.85, vuln:0.12 },
-  serpent:    { element:'水', classes:['control','debuff'], name:'水缚缠身', color:'#5fe0a8', dur:3, slow:0.75, bindDur:2 },
-  wind:       { element:'风', classes:['debuff'], name:'罡风缠身', color:'#a8f0ff', dur:3, slow:0.82, atkSlow:0.75 },
-  earth:      { element:'岩', classes:['debuff'], name:'岩重压身', color:'#c9a227', dur:3, slow:0.70 },
+  poet:       { element:'酒剑', classes:['debuff'], name:'醉意剑痕', color:'#7fffd4', dur:6, slow:0.85, vuln:0.12 },
+  serpent:    { element:'水', classes:['control','debuff'], name:'水缚缠身', color:'#5fe0a8', dur:6, slow:0.75, bindDur:2 },
+  wind:       { element:'风', classes:['debuff'], name:'罡风缠身', color:'#a8f0ff', dur:6, slow:0.82, atkSlow:0.75 },
+  earth:      { element:'岩', classes:['debuff'], name:'岩重压身', color:'#c9a227', dur:6, slow:0.70 },
   jiangshi:   { element:'尸', classes:['damage','self'], name:'尸毒侵体', color:'#c8324a', dur:5, dotMaxHpPctPerSec:0.002, drain:0.02 },
   ghost:      { element:'冥', classes:['damage','debuff'], name:'幽冥蚀魂', color:'#39d9a0', dur:5, dotMaxHpPctPerSec:0.002, weaken:0.80 },
   demon:      { element:'妖', classes:['damage'], name:'妖气侵蚀', color:'#c04aff', dur:5, dotMaxHpPctPerSec:0.003 }
@@ -390,6 +397,7 @@ function upsertRoleFx(target, fx){
 /* 技能命中时挂职业状态；dealt 是本次技能最终扣血，用于炼药师/剑客这类按技能伤害结算的流血。 */
 function applyElemPassive(target, src, opt, dealt){
   if(!target || target.dead || !src || src.isPlayer === false) return false;
+  if(typeof isAbnormalImmune === 'function' && isAbnormalImmune(target)) return false;
   if(opt && (opt.basic || opt.bombBlast || opt.noCrit)) return false;
   const w = WEAPONS[src.weaponIdx];
   const cfg = w && ROLE_STATUS_PROFILE[w.id];
@@ -421,6 +429,9 @@ function applyElemPassive(target, src, opt, dealt){
   if(cfg.silenceDur){
     target.cbState = Object.assign({}, target.cbState||{}, {kind:'silence', name:cfg.name,
       color:cfg.color, until:now + cfg.silenceDur, by:src, nextTick:0});
+  } else if(cfg.chaosDur){
+    target.cbState = Object.assign({}, target.cbState||{}, {kind:'chaos', name:cfg.name,
+      color:cfg.color, until:now + cfg.chaosDur, by:src, nextTick:0});
   } else if(cfg.blindDur){
     target.cbState = Object.assign({}, target.cbState||{}, {kind:'blind', name:cfg.name,
       color:cfg.color, until:now + cfg.blindDur, by:src, nextTick:0});
@@ -438,6 +449,7 @@ function getRoleFxVisualKind(fx){
   if(nm.indexOf('流血') >= 0 || nm.indexOf('血') >= 0 || el === '毒' || el === '血') return 'bleed';
   if(nm.indexOf('霜') >= 0 || nm.indexOf('冰') >= 0 || nm.indexOf('寒') >= 0 || el === '冰') return 'frost';
   if(nm.indexOf('雷') >= 0 || nm.indexOf('感电') >= 0 || el === '雷') return 'shock';
+  if(nm.indexOf('乱心') >= 0 || nm.indexOf('混乱') >= 0) return 'chaos';
   if(nm.indexOf('缚') >= 0 || nm.indexOf('缠') >= 0 || nm.indexOf('困') >= 0 || nm.indexOf('岩') >= 0 || el === '土') return 'bind';
   if(nm.indexOf('禁') >= 0 || nm.indexOf('封') >= 0 || nm.indexOf('镇') >= 0 || nm.indexOf('禅') >= 0) return 'silence';
   if(nm.indexOf('盲') >= 0 || nm.indexOf('墨') >= 0 || nm.indexOf('影') >= 0 || el === '影') return 'blind';
@@ -505,6 +517,12 @@ function emitRoleStatusParticles(ent, kind, color, now, heavy){
       color:color||'#ffe066', angle:rand(0,TAU), spread:1.6,
       spMin:40, spMax:130, vh:rand(-30,120), grav:80,
       lifeMin:0.18, lifeMax:0.4, sizeMin:1.4, sizeMax:3, essential:true
+    });
+  } else if(kind === 'chaos'){
+    spawnParticles(ent.x + rand(-22,22), midY, 4, {
+      color:color||'#b388ff', angle:rand(0,TAU), spread:1.7,
+      spMin:25, spMax:105, vh:rand(-30,120), grav:20,
+      lifeMin:0.26, lifeMax:0.6, sizeMin:1.8, sizeMax:4, essential:true
     });
   } else if(kind === 'shadow' || kind === 'blind'){
     spawnParticles(ent.x + rand(-20,20), midY, 3, {

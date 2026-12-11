@@ -5511,6 +5511,7 @@ function collectStatusAuraItems(ent, now){
     if(cs.kind === 'freeze' || cs.kind === 'root') push('frost', cs.name || '冰封', cs.color || '#8fd6ff', cs.until, 1.3);
     else if(cs.kind === 'bind') push('bind', cs.name || '束缚', cs.color || '#7ed957', cs.until, 1.1);
     else if(cs.kind === 'silence') push('silence', cs.name || '禁技', cs.color || '#ffe066', cs.until, 1);
+    else if(cs.kind === 'chaos') push('chaos', cs.name || '乱心', cs.color || '#b388ff', cs.until, 1);
     else if(cs.kind === 'blind') push('blind', cs.name || '致盲', cs.color || '#ff5fa2', cs.until, 1);
     else if(cs.kind === 'dot' || cs.kind === 'hurt') push('bleed', cs.name || '流血', cs.color || '#ff3355', cs.until, 0.9);
   }
@@ -5586,6 +5587,11 @@ function drawStatusAura(ent){
       for(let k=0;k<4;k++){
         const ox = (k-1.5)*18*sc;
         ctx.beginPath(); ctx.moveTo(cx+ox, midY-18*sc); ctx.lineTo(cx+ox-8*sc, midY+2*sc); ctx.lineTo(cx+ox+5*sc, midY+2*sc); ctx.lineTo(cx+ox-4*sc, midY+22*sc); ctx.stroke();
+      }
+    } else if(it.kind === 'chaos'){
+      for(let k=0;k<3;k++){
+        const rr = (18 + k*12 + 5*pulse)*sc;
+        ctx.beginPath(); ctx.arc(cx, midY, rr, t*0.8 + k*2.0, t*0.8 + k*2.0 + Math.PI*1.25); ctx.stroke();
       }
     } else if(it.kind === 'shadow'){
       for(let k=0;k<5;k++){

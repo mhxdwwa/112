@@ -894,8 +894,10 @@ function update(dt){
         cs.nextTick = nowT + 0.5;
         e.hp -= Math.max(1, Math.round((e.maxHp||e.hp||0) * cs.val));
       }
-      if(nowT >= cs.until){ e.cbState = null; e.cbSlow = 1; }
+      if(nowT >= cs.until){ e.cbState = null; }
     }
+    /* ★★v133 减速独立到期：怪物的移动/攻速削弱同样按6秒结算。 */
+    if((e.cbSlowUntil||0) > 0 && nowT >= e.cbSlowUntil){ e.cbSlow = 1; e.cbSlowUntil = 0; }
     /* ★★v119 元素被动：灼烧/腐蚀持续掉血 + 到期清理（减速在 moveSpeed 处并入） */
     if(e.elemFx){
       const fx = e.elemFx, nowT = G.t || 0;
@@ -917,7 +919,10 @@ function update(dt){
       continue;
     }
 
-    const dx = p.x-e.x, dy = p.y-e.y, adx = Math.abs(dx), ady = Math.abs(dy);
+    const rawDx = p.x-e.x, dy = p.y-e.y;
+    /* ★★v133 乱心：PVE 敌人左右AI反转，持续8秒；距离判定仍用真实距离。 */
+    const _chaosMul = (e.cbState && e.cbState.kind === 'chaos' && nowT < e.cbState.until) ? -1 : 1;
+    const dx = rawDx * _chaosMul, adx = Math.abs(rawDx), ady = Math.abs(dy);
     e.facing = dx>0?1:-1;
     e.atkCd -= dt * atkRate; e.skillCd -= dt;
     /* ★ 敌人内力回复：之前完全没有回蓝，怪放四五次技能后永久哑火 */

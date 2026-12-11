@@ -1614,6 +1614,7 @@ function applyStatusCombo(p, wid, idx){
   let applied = false;
   const pushMark = (t) => {
     if(!t || t.dead || (t.alive === false)) return;
+    if(typeof isAbnormalImmune === 'function' && isAbnormalImmune(t)) return;  /* ★v133 炸弹专家异常免疫 */
     if(t.stealthT > 0) return;                         /* 隐身目标不受控 */
     /* root 类才定身；weaken/shock 保留行动能力，靠降攻/增伤体现差异 */
     if(mark.kind === 'root'){
@@ -1666,7 +1667,7 @@ function tryUseSkill(p, idx){
   if(p.cbState && p.cbState.kind === 'hurt' && (G.t||0) < p.cbState.until){
     spawnText(p.x, p.y - 90, 120, (p.cbState.name||'硬直')+'·无法出手', p.cbState.color||'#ffcc33', 16); return;
   }
-  /* ★★v104 符师「镇魂符」：禁技2秒，期间不能放技能（普攻仍可） */
+  /* ★★v133 符师「镇魂符」：禁技统一3秒，期间不能放技能（普攻仍可） */
   if(p.cbState && p.cbState.kind === 'silence' && (G.t||0) < p.cbState.until){
     spawnText(p.x, p.y - 90, 120, '镇魂·禁技', p.cbState.color || '#ffe066', 16); return;
   }

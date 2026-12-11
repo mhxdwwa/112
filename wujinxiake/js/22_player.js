@@ -26,9 +26,11 @@ function updatePlayer(p, dt){
       p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * cs.val));
     }
     if(nowT >= cs.until){
-      p.cbState = null; p.cbSlow = 1; p.cbBlindUntil = 0; p.cbSilenceUntil = 0; p.cbChaosUntil = 0;
+      p.cbState = null; p.cbBlindUntil = 0; p.cbSilenceUntil = 0; p.cbChaosUntil = 0;
     }
   }
+  /* ★★v133 减速独立到期：移动速度/攻击速度削弱统一6秒，不受其他短状态提前清除。 */
+  if((p.cbSlowUntil||0) > 0 && nowT >= p.cbSlowUntil){ p.cbSlow = 1; p.cbSlowUntil = 0; }
   if(p.cbSelf && (G.t||0) >= p.cbSelf.until) p.cbSelf = null;
   /* ★★v119 元素被动：旧元素减速状态牌继续兼容 */
   if(p.elemFx){
