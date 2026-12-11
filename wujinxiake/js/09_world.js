@@ -518,6 +518,12 @@ function emitRoleStatusParticles(ent, kind, color, now, heavy){
       spMin:25, spMax:95, vh:rand(20,100), grav:-10,
       lifeMin:0.28, lifeMax:0.58, sizeMin:1.6, sizeMax:3.6, essential:true
     });
+  } else if(kind === 'vuln'){
+    spawnParticles(ent.x + rand(-20,20), midY, 3, {
+      color:color||'#ffd166', angle:rand(0,TAU), spread:1.2,
+      spMin:18, spMax:75, vh:rand(10,90), grav:-15,
+      lifeMin:0.28, lifeMax:0.6, sizeMin:1.6, sizeMax:3.6, essential:true
+    });
   } else {
     spawnParticles(ent.x + rand(-18,18), midY, 2, {
       color:color||'#d8b4ff', angle:rand(0,TAU), spread:1.3,
