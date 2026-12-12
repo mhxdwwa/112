@@ -1057,6 +1057,85 @@ function drawWeaponWithHands(type, wx, wy, ang, skinColor, bWx, bWy, frontArmAng
   }
   ctx.restore();
 }
+/* ★v137 新9职业物象投射物绘制：按职业标志物画 2D 几何物象（飞出去的就是标志物本身） */
+function drawShapeParticle(ctx, x, y, o){
+  const shape = o.shape || 'orb';
+  const s = (o.size || 16);
+  const c = o.color || '#ffffff';
+  ctx.save(); ctx.translate(x, y);
+  ctx.strokeStyle = c; ctx.fillStyle = c;
+  ctx.lineWidth = Math.max(1.4, s * 0.16);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  switch(shape){
+    case 'page':
+      ctx.globalAlpha = 0.92;
+      ctx.strokeRect(-s*0.6, -s*0.75, s*1.2, s*1.5);
+      ctx.beginPath(); ctx.moveTo(s*0.6, -s*0.35); ctx.lineTo(s*0.2, -s*0.75); ctx.closePath(); ctx.fill();
+      break;
+    case 'chain':
+      ctx.beginPath(); ctx.ellipse(-s*0.35, 0, s*0.42, s*0.26, 0, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse( s*0.35, 0, s*0.42, s*0.26, 0, 0, TAU); ctx.stroke();
+      break;
+    case 'book':
+      ctx.globalAlpha = 0.92;
+      ctx.strokeRect(-s*0.6, -s*0.5, s*1.2, s);
+      ctx.beginPath(); ctx.moveTo(0, -s*0.5); ctx.lineTo(0, s*0.5); ctx.stroke();
+      break;
+    case 'chess':
+      ctx.beginPath(); ctx.arc(0, -s*0.15, s*0.42, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-s*0.5, s*0.5); ctx.lineTo(s*0.5, s*0.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-s*0.28, s*0.2); ctx.lineTo(s*0.28, s*0.2); ctx.stroke();
+      break;
+    case 'board':
+      ctx.globalAlpha = 0.85;
+      ctx.strokeRect(-s*0.6, -s*0.6, s*1.2, s*1.2);
+      ctx.beginPath();
+      ctx.moveTo(0, -s*0.6); ctx.lineTo(0, s*0.6);
+      ctx.moveTo(-s*0.6, 0); ctx.lineTo(s*0.6, 0);
+      ctx.stroke();
+      break;
+    case 'mirror':
+      ctx.beginPath(); ctx.arc(0, 0, s*0.55, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-s*0.3, -s*0.3); ctx.lineTo(s*0.15, -s*0.3); ctx.lineTo(-s*0.05, s*0.15); ctx.closePath(); ctx.fill();
+      break;
+    case 'hammer':
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.fillRect(-s*0.55, -s*0.4, s*1.1, s*0.5);
+      ctx.strokeStyle = c; ctx.strokeRect(-s*0.55, -s*0.4, s*1.1, s*0.5);
+      ctx.beginPath(); ctx.moveTo(0, s*0.1); ctx.lineTo(0, s*0.85); ctx.stroke();
+      break;
+    case 'ball':
+      ctx.beginPath(); ctx.arc(0, 0, s*0.5, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, s*0.5, 0.6, Math.PI - 0.6); ctx.stroke();
+      break;
+    case 'bill':
+      ctx.globalAlpha = 0.92;
+      ctx.strokeRect(-s*0.65, -s*0.4, s*1.3, s*0.8);
+      ctx.beginPath(); ctx.moveTo(-s*0.3, 0); ctx.lineTo(s*0.3, 0); ctx.stroke();
+      break;
+    case 'beam':
+      ctx.beginPath(); ctx.moveTo(-s*0.25, -s*0.8); ctx.lineTo(s*0.25, s*0.8); ctx.stroke();
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.moveTo(-s*0.5, -s*0.6); ctx.lineTo(s*0.5, s*0.6); ctx.stroke();
+      break;
+    case 'top':
+      ctx.beginPath(); ctx.moveTo(-s*0.45, -s*0.3); ctx.lineTo(s*0.45, -s*0.3); ctx.lineTo(0, s*0.7); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -s*0.3); ctx.lineTo(0, -s*0.6); ctx.stroke();
+      break;
+    case 'rock':
+      ctx.beginPath();
+      ctx.moveTo(-s*0.45, -s*0.2); ctx.lineTo(-s*0.1, -s*0.5); ctx.lineTo(s*0.4, -s*0.3);
+      ctx.lineTo(s*0.45, s*0.25); ctx.lineTo(0, s*0.5); ctx.lineTo(-s*0.4, s*0.3);
+      ctx.closePath(); ctx.stroke();
+      break;
+    default: {
+      const gg = ctx.createRadialGradient(0, 0, 1, 0, 0, s*0.6);
+      gg.addColorStop(0, 'rgba(255,255,255,0.85)'); gg.addColorStop(0.5, c); gg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, s*0.6, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
 /* 纯武器绘制（不含手），用于投射物和特效 */
 function drawWeapon(type, wx, wy, ang){
   if(!type) return;
