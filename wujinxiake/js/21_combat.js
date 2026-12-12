@@ -1751,15 +1751,15 @@ function update(dt){
     if(!(window.REVIVE && REVIVE.ask())) gameState = 'gameover';
   }
   if(G.isPvp){
-    /* ★v93 击败时先播碎片散落，再延迟结算，让最后一击的演出看得见 */
+    /* ★ 击败后延迟再结算，让倒地画面停留一会儿 */
     const shattered = [];
     if(p.hp <= 0 && !p.dead){ p.dead = true; shattered.push(p); }
     if(G.player2 && G.player2.hp <= 0 && !G.player2.dead){ G.player2.dead = true; shattered.push(G.player2); }
     for(const ent of shattered){
       if(ent.shatterDone) continue;
       ent.shatterDone = true;
-      /* ★★v109 击杀瞬间冻结技能演出：先封住后续 setTimeout 回调再生成碎片，
-         并清掉仍在播放的大特效/粒子，避免一堆 lighter 光效叠成满屏爆亮。 */
+      /* ★★ 击杀瞬间冻结技能演出：封住后续 setTimeout 回调，并清掉仍在播放的大特效/粒子，
+         避免一堆 lighter 光效叠成满屏爆亮（不再生成碎裂碎片）。 */
       G.skillSeal = true;
       G.flash = Math.min(G.flash||0, 0.10);
       G.hitFlashColor = '#d8e2ea';
@@ -1767,7 +1767,7 @@ function update(dt){
         ef.type==='deathShatter' || ef.type==='hitRing' || ef.type==='afterImage');
       if(G.projectiles) G.projectiles.length = 0;   /* 剑雨/飞剑等投射物也要停，不能继续划满屏 */
       if(G.particles) G.particles.length = 0;
-      if(typeof spawnDeathShatter === 'function') spawnDeathShatter(ent);
+      /* ★ 取消分裂成碎片：死亡角色直接保留倒地帧，躺地上不再碎散 */
       G.deathShatterDelay = 2.2;
     }
     if(G.deathShatterDelay > 0) G.deathShatterDelay -= dt;
