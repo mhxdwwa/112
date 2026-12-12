@@ -601,40 +601,60 @@ function moleCast(c){
   fx137Burst(c.p.x, c.p.y - 6, 'rock', '#b58a55', 6 + c.idx,
     { spMin:80, spMax:260, grav:820, sizeMin:4, sizeMax:9, spin:5 });
 }
+/* ★ 地鼠锤近战钻地突进：原地消失钻地 → 破土而出贴到敌人身边砸击 */
+function molePounce(c){
+  const p = c.p;
+  if(!p) return;
+  /* 原地钻地：碎石尘效卷起 */
+  fx137Burst(p.x, p.y - 6, 'rock', '#b58a55', 8 + c.idx,
+    { spMin:90, spMax:300, grav:860, sizeMin:4, sizeMax:10, spin:5 });
+  skAt(180, function(){
+    if(!p || p.dead) return;
+    const tg = skAim(p, 220);
+    if(tg){
+      p.facing = tg.x > p.x ? 1 : -1;
+      p.x = clamp(tg.x - p.facing * 46, WORLD_L + 30, WORLD_R - 30);
+    }
+    /* 破土而出：碎石土光 + 出土残影 */
+    fx137Burst(p.x, p.y - 8, 'rock', '#c89a5a', 10 + c.idx,
+      { spMin:120, spMax:340, grav:880, sizeMin:5, sizeMax:11, spin:6 });
+    addEffect('afterImage', p.x, p.y, 0.44, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.62, color:'#c89a5a'});
+  });
+}
 
 function castMoleHammer(){
   return v137Cast(v137Begin(0, '锤 击', '#c89a5a', true), {
-    shape:'hammer', shots:2, delay:280, impact:moleImpact, onCast:moleCast,
+    shape:'hammer', shots:2, delay:280, impact:moleImpact, onCast:molePounce,
     color:'#c89a5a', hit:{ radius:146 }
   });
 }
 function castMoleDig(){
   return v137Cast(v137Begin(1, '钻 地 蓄 势', '#c89a5a', true), {
-    shape:'hammer', shots:3, delay:300, impact:moleImpact, onCast:moleCast,
+    shape:'hammer', shots:3, delay:300, impact:moleImpact, onCast:molePounce,
     color:'#e8c890', hit:{ radius:156, stun:0.9, stunColor:'#c89a5a' }
   });
 }
 function castMoleSpike(){
-  return v137Cast(v137Begin(2, '土 刺 破 地', '#c89a5a', false), {
-    shape:'rock', shots:4, delay:310, waves:2, gap:380, impact:moleImpact, onCast:moleCast,
+  return v137Cast(v137Begin(2, '土 刺 破 地', '#c89a5a', true), {
+    shape:'rock', shots:4, delay:310, waves:2, gap:380, impact:moleImpact, onCast:molePounce,
     color:'#e8c890', hit:{ radius:168 }
   });
 }
 function castMoleRush(){
   return v137Cast(v137Begin(3, '穿 山 突', '#be9050', true), {
-    shape:'hammer', shots:4, delay:300, waves:2, gap:360, impact:moleImpact, onCast:moleCast,
+    shape:'hammer', shots:4, delay:300, waves:2, gap:360, impact:moleImpact, onCast:molePounce,
     color:'#e8c890', hit:{ radius:180, shake:true }
   });
 }
 function castMoleQuake(){
   return v137Cast(v137Begin(4, '震 荡 锤', '#c89a5a', true), {
-    shape:'hammer', shots:5, delay:300, waves:3, gap:350, impact:moleImpact, onCast:moleCast,
+    shape:'hammer', shots:5, delay:300, waves:3, gap:350, impact:moleImpact, onCast:molePounce,
     color:'#f0d0a0', hit:{ radius:192, shake:true }
   });
 }
 function castMoleShake(){
   return v137Cast(v137Begin(5, '地 动 山 摇', '#d8a868', true), {
-    shape:'hammer', shots:6, delay:340, waves:3, gap:360, impact:moleImpact, onCast:moleCast,
+    shape:'hammer', shots:6, delay:340, waves:3, gap:360, impact:moleImpact, onCast:molePounce,
     color:'#ffe0b0', hit:{ radius:206, stun:1.0, stunColor:'#ffe0b0', launch:true, flash:true }
   });
 }
