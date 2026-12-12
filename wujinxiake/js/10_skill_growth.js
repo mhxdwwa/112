@@ -112,7 +112,17 @@ const STATUS_COMBO = {
   earth:     { idx:1, name:'岩甲·镇',   color:'#c9a227', dur:5.0, bonus:0.60, radius:210, shape:'rock',     kind:'root',   desc:'岩甲镇压，下一技能伤害提升' },
   jiangshi:  { idx:1, name:'尸气·蚀',   color:'#c8324a', dur:5.0, bonus:0.55, radius:190, shape:'blood',    kind:'weaken', atkMul:0.58, desc:'尸气侵蚀，下一技能伤害提升' },
   ghost:     { idx:1, name:'勾魂索命',  color:'#39d9a0', dur:5.0, bonus:0.60, radius:200, shape:'soul',     kind:'root',   desc:'锁魂定身，下一技能伤害提升' },
-  demon:     { idx:1, name:'妖相威压',  color:'#c04aff', dur:5.0, bonus:0.58, radius:195, shape:'demon',    kind:'shock',  desc:'妖威震慑，下一技能伤害提升' }
+  demon:     { idx:1, name:'妖相威压',  color:'#c04aff', dur:5.0, bonus:0.58, radius:195, shape:'demon',    kind:'shock',  desc:'妖威震慑，下一技能伤害提升' },
+  /* ★★ v135 新增9职业：2技能统一触发连携，kind/name/shape 各不相同 */
+  judge:     { idx:1, name:'生死契印',  color:'#9b6dff', dur:5.0, bonus:0.56, radius:185, shape:'talisman', kind:'root',   desc:'生死契锁魂，下一技能伤害提升' },
+  chess:     { idx:1, name:'棋盘困局',  color:'#d8c8a0', dur:5.0, bonus:0.55, radius:200, shape:'array',    kind:'root',   desc:'棋盘困敌，下一技能伤害提升' },
+  mirror:    { idx:1, name:'镜界反照',  color:'#7fe8ff', dur:5.0, bonus:0.58, radius:190, shape:'ice',      kind:'shock',  desc:'镜界反照，下一技能伤害提升' },
+  forge:     { idx:1, name:'淬火锻锋',  color:'#ff7a3d', dur:5.0, bonus:0.60, radius:180, shape:'axe',      kind:'weaken', atkMul:0.60, desc:'淬火锋芒，下一技能伤害提升' },
+  ball:      { idx:1, name:'蓄力弹幕',  color:'#ff6fae', dur:5.0, bonus:0.55, radius:175, shape:'ball',     kind:'root',   desc:'蓄力弹幕，下一技能伤害提升' },
+  wealth:    { idx:1, name:'招财进宝',  color:'#ffd23f', dur:5.0, bonus:0.56, radius:190, shape:'coin',     kind:'weaken', atkMul:0.62, desc:'财运缠身，下一技能伤害提升' },
+  devour:    { idx:1, name:'饥饿吞噬',  color:'#a34aff', dur:5.0, bonus:0.58, radius:185, shape:'maw',      kind:'shock',  desc:'饥饿噬体，下一技能伤害提升' },
+  spin:      { idx:1, name:'旋力加速',  color:'#3fe0c0', dur:5.0, bonus:0.56, radius:195, shape:'vortex',   kind:'root',   desc:'旋力缠身，下一技能伤害提升' },
+  mole:      { idx:1, name:'钻地蓄势',  color:'#c89a5a', dur:5.0, bonus:0.60, radius:185, shape:'axe',      kind:'weaken', atkMul:0.60, desc:'钻地蓄势，下一技能伤害提升' }
 };
 /* 目标身上的连携状态：statusMark = { until, armAt, bonus, name, color, shape, by, kind, atkMul } */
 

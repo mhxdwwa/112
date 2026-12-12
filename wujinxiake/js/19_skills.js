@@ -5887,7 +5887,17 @@ const BASIC_COMBO_CFG = {
   serpent:    {need:14, mul:2.0, name:'水龙绞杀', st:'slow',   stName:'水龙缚',   stDur:6,   stVal:0.60, slowDur:6, rootDur:2.0, elem:'ice', color:'#5fe0a8', shape:'coil'},
   archer:     {need:12, mul:2.5, name:'穿云箭',   st:'hurt',   stName:'穿云钉地', stDur:1.2, pierce:true, color:'#ffd166', shape:'arrow'},
   wind:       {need:13, mul:2.0, name:'风缚换轨', st:'lane',   stName:'风缚换轨', stDur:2.0, slow:0.65, slowDur:6, elem:'wind', color:'#a8f0ff', shape:'vortex'},
-  ghost:      {need:15, mul:2.2, name:'勾魂夺魄', st:'weaken', stName:'勾魂夺魄', stDur:5,   stVal:0.70, mana:0.12, color:'#39d9a0', shape:'soul'}
+  ghost:      {need:15, mul:2.2, name:'勾魂夺魄', st:'weaken', stName:'勾魂夺魄', stDur:5,   stVal:0.70, mana:0.12, color:'#39d9a0', shape:'soul'},
+  /* ★★ v135 新增9职业普攻连击（近战高倍率强状态 / 远程低倍率软控制） */
+  judge:      {need:11, mul:2.2, name:'判笔勾名', st:'vuln',   stName:'生死契印', stDur:5,   stVal:0.18, color:'#9b6dff', shape:'talisman'},
+  chess:      {need:12, mul:2.0, name:'棋盘落子', st:'root',   stName:'棋盘困局', stDur:5,   color:'#d8c8a0', shape:'array'},
+  mirror:     {need:13, mul:2.0, name:'镜光反照', st:'vuln',   stName:'镜痕破绽', stDur:5,   stVal:0.16, color:'#7fe8ff', shape:'ice'},
+  forge:      {need:10, mul:3.4, name:'千锤烈焰', st:'dot',    stName:'锻火灼烧', stDur:5,   stVal:0.016, elem:'fire', color:'#ff7a3d', shape:'axe'},
+  ball:       {need:11, mul:3.2, name:'晕弹连击', st:'silence',stName:'晕弹禁技', stDur:3,   color:'#ff6fae', shape:'ball'},
+  wealth:     {need:13, mul:2.2, name:'金钱压制', st:'weaken', stName:'财气压身', stDur:5,   stVal:0.78, color:'#ffd23f', shape:'coin'},
+  devour:     {need:10, mul:3.5, name:'吞噬裂伤', st:'dot',    stName:'吞噬裂伤', stDur:5,   stVal:0.018, stack:true, elem:'blood', color:'#a34aff', shape:'maw'},
+  spin:       {need:11, mul:3.0, name:'旋力绞杀', st:'slow',   stName:'旋眩晕风', stDur:6,   stVal:0.66, slowDur:6, color:'#3fe0c0', shape:'vortex'},
+  mole:       {need:9,  mul:5.0, name:'震地重锤', st:'hurt',   stName:'震地硬直', stDur:1.2, color:'#c89a5a', shape:'axe'}
 };
 
 /* 统一施加连击特色状态：复用现有 rootT/statusMark，新增轻量的 cb* 字段 */
@@ -6010,6 +6020,16 @@ const SKILL_FUNCS = {
   earth:[castEarthSpike, castEarthArmor, castEarthQuake, castEarthBurrow, castEarthCage, castEarthSeal],
   jiangshi:[castJiangshiClaw, castJiangshiAura, castJiangshiRush, castJiangshiHorde, castJiangshiBloodMoon, castJiangshiUndead],
   ghost:[castGhostFire, castGhostHook, castGhostDevour, castGhostGeneral, castGhostArmy, castGhostKing],
-  demon:[castDemonClaw, castDemonForm, castDemonBull, castDemonNineTail, castDemonPeng, castDemonSaint]
+  demon:[castDemonClaw, castDemonForm, castDemonBull, castDemonNineTail, castDemonPeng, castDemonSaint],
+  /* ★★ v135 新增9职业（函数在 19b_new_skills.js，于本文件之后加载；调用时已定义） */
+  judge:[castJudgeBrush, castJudgeContract, castJudgeHook, castJudgeImpartial, castJudgeGhostTrial, castJudgeFinal],
+  chess:[castChessPlace, castChessOpen, castChessRook, castChessKnight, castChessCannon, castChessDecide],
+  mirror:[castMirrorBlade, castMirrorReverse, castMirrorShards, castMirrorClone, castMirrorThousand, castMirrorMoon],
+  forge:[castForgeHammer, castForgeQuench, castForgeSparks, castForgeAnvil, castForgeThousand, castForgeDivine],
+  ball:[castBallShoot, castBallCharge, castBallCombo, castBallSlam, castBallRain, castBallLimit],
+  wealth:[castWealthCoin, castWealthLucky, castWealthIngot, castWealthString, castWealthScatter, castWealthRich],
+  devour:[castDevourBite, castDevourHunger, castDevourRend, castDevourSuck, castDevourHorde, castDevourSky],
+  spin:[castSpinTop, castSpinAccel, castSpinSlash, castSpinRush, castSpinEye, castSpinHeaven],
+  mole:[castMoleHammer, castMoleDig, castMoleSpike, castMoleRush, castMoleQuake, castMoleShake]
 };
 

@@ -1581,7 +1581,17 @@ const SKILL_HOMING_THEME = {
   strategist:{ sub:'strategist', c:['#8fd0ff','#cfe8ff','#eaf6ff'] },
   painter:   { sub:'painter',    c:['#ff7a8a','#ffc0c8','#ffe8ea'] },
   poet:      { sub:'fanWind',    c:['#8ff0c8','#d0ffe8','#ffffff'] },
-  serpent:   { sub:'serpent',    c:['#8fe8ff','#c8f4ff','#eafaff'] }
+  serpent:   { sub:'serpent',    c:['#8fe8ff','#c8f4ff','#eafaff'] },
+  /* ★★ v135 新增9职业追踪主题 */
+  judge:     { sub:'sword',      c:['#9b6dff','#d0b0ff','#f0dcff'] },
+  chess:     { sub:'strategist', c:['#d8c8a0','#f0e0b0','#fff8dc'] },
+  mirror:    { sub:'frost',      c:['#7fe8ff','#d0f8ff','#ffffff'] },
+  forge:     { sub:'axe',        c:['#ff7a3d','#ffc26a','#fff0c0'] },
+  ball:      { sub:'fist',       c:['#ff6fae','#ffc0dc','#ffe4f0'] },
+  wealth:    { sub:'archer',     c:['#ffd23f','#fff2a0','#fffbd0'] },
+  devour:    { sub:'beast',      c:['#a34aff','#d89aff','#f0dcff'] },
+  spin:      { sub:'fanWind',    c:['#3fe0c0','#a0fff0','#ffffff'] },
+  mole:      { sub:'rock',       c:['#c89a5a','#f0d0a0','#fff0d0'] }
 };
 function ensureSkillHoming(p, idx, w, fn){
   if(!G || gameState !== 'playing' || !p || !p.isPlayer) return;

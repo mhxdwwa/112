@@ -193,6 +193,79 @@ const CHARACTERS = [
     hp:5200, mp:85, atk:14, spd:255, crit:8,
     color:'#c04aff',
     skillDesc:['妖气爪', '妖相毕露', '牛魔撞山', '九尾妖火', '大鹏镇世', '齐天·妖圣临世']
+  },
+  /* ★★ v135 新增9职业（可玩基础版：占位模型图，待用户替换正式帧动画图） */
+  {
+    id:'judge', name:'判官', title:'生死断狱', weaponIdx:24, weaponType:'judge',
+    desc:'执掌生死簿，契约锁魂，反制型法术',
+    pal:{skin:'#e8d0b0', cloth:'#3a2456', cloth2:'#1f1338', belt:'#9b6dff', hat:'#1f1338', pants:'#1f1338'},
+    hp:4700, mp:118, atk:10, spd:250, crit:5,
+    color:'#9b6dff',
+    skillDesc:['判官笔', '生死契', '勾魂索', '铁面无私', '万鬼听判', '生死·终审判决']
+  },
+  {
+    id:'chess', name:'棋圣', title:'弈道宗师', weaponIdx:25, weaponType:'chess',
+    desc:'五身位化为棋盘，落子成阵，运筹控场',
+    pal:{skin:'#e8d0b0', cloth:'#2b3a34', cloth2:'#16221d', belt:'#d8c8a0', hat:'#16221d', pants:'#16221d'},
+    hp:4750, mp:120, atk:10, spd:250, crit:4,
+    color:'#d8c8a0',
+    skillDesc:['落子', '开局·布阵', '车·横冲', '马·踏营', '炮·隔山', '一子定乾坤']
+  },
+  {
+    id:'mirror', name:'镜师', title:'照影法师', weaponIdx:26, weaponType:'mirror',
+    desc:'以镜反制，借力打力，反制型法师',
+    pal:{skin:'#e8d0b0', cloth:'#274a5e', cloth2:'#152e3c', belt:'#7fe8ff', hat:'#152e3c', pants:'#152e3c'},
+    hp:4600, mp:115, atk:10, spd:256, crit:5,
+    color:'#7fe8ff',
+    skillDesc:['镜光刃', '镜界·反照', '碎镜', '镜影分身', '万镜归一', '镜花水月']
+  },
+  {
+    id:'forge', name:'锻造师', title:'天工炉主', weaponIdx:27, weaponType:'forge',
+    desc:'淬炼神兵，重锤熔火，近战锻造爆发',
+    pal:{skin:'#d8b48a', cloth:'#5a2a1a', cloth2:'#38160c', belt:'#ff7a3d', hat:'#38160c', pants:'#38160c'},
+    hp:5300, mp:90, atk:13, spd:225, crit:4,
+    color:'#ff7a3d',
+    skillDesc:['锤击', '淬火·锻锋', '火星四溅', '铁砧震地', '千锤百炼', '天工·神兵问世']
+  },
+  {
+    id:'ball', name:'皮球妖', title:'弹跳妖灵', weaponIdx:28, weaponType:'ball',
+    desc:'弹跳撞击，越弹越猛，灵动物理型',
+    pal:{skin:'#e8d0b0', cloth:'#5e2444', cloth2:'#3a1429', belt:'#ff6fae', hat:'#3a1429', pants:'#3a1429'},
+    hp:4900, mp:95, atk:11, spd:272, crit:6,
+    color:'#ff6fae',
+    skillDesc:['弹射', '蓄力·弹幕', '连珠弹', '重磅砸落', '漫天球雨', '极限弹跳']
+  },
+  {
+    id:'wealth', name:'铜钱财神', title:'四海财主', weaponIdx:29, weaponType:'wealth',
+    desc:'撒钱散财，财运加身，远程法术型',
+    pal:{skin:'#e8d0b0', cloth:'#5a4a1a', cloth2:'#382e0c', belt:'#ffd23f', hat:'#382e0c', pants:'#382e0c'},
+    hp:5050, mp:100, atk:11, spd:242, crit:5,
+    color:'#ffd23f',
+    skillDesc:['铜钱镖', '招财·进宝', '金锭砸落', '钱串横扫', '散财童子', '富甲天下']
+  },
+  {
+    id:'devour', name:'吞吞兽', title:'饕餮凶兽', weaponIdx:30, weaponType:'devour',
+    desc:'吞噬增益，越吞越强，近战成长型',
+    pal:{skin:'#cbb8a0', cloth:'#3a1e4a', cloth2:'#21102e', belt:'#a34aff', hat:'#21102e', pants:'#21102e'},
+    hp:5400, mp:85, atk:12, spd:235, crit:4,
+    color:'#a34aff',
+    skillDesc:['吞咬', '饥饿·吞噬', '猛咬', '吞风吸月', '兽群袭', '吞天噬地']
+  },
+  {
+    id:'spin', name:'陀螺侠', title:'旋风暴客', weaponIdx:31, weaponType:'spin',
+    desc:'旋身化刃，越转越快，近战旋风型',
+    pal:{skin:'#d8c0a0', cloth:'#1e4a44', cloth2:'#102c28', belt:'#3fe0c0', hat:'#102c28', pants:'#102c28'},
+    hp:4850, mp:98, atk:11, spd:266, crit:6,
+    color:'#3fe0c0',
+    skillDesc:['陀螺击', '旋力·加速', '旋风斩', '陀螺突进', '风眼', '天旋地转']
+  },
+  {
+    id:'mole', name:'地鼠锤', title:'穿山力士', weaponIdx:32, weaponType:'mole',
+    desc:'钻地突袭，重锤撼地，近战爆发型',
+    pal:{skin:'#d8b48a', cloth:'#4a3a22', cloth2:'#2e2413', belt:'#c89a5a', hat:'#2e2413', pants:'#2e2413'},
+    hp:5500, mp:82, atk:13, spd:218, crit:4,
+    color:'#c89a5a',
+    skillDesc:['锤击', '钻地·蓄势', '土刺', '穿山突', '震荡锤', '地动山摇']
   }
 ];
 

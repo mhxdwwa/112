@@ -315,12 +315,103 @@ const WEAPONS = [
       {name:'九尾妖火',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'九尾狐',desc:'九条狐火尾横扫，妖焰焚身'},
       {name:'大鹏镇世',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'大鹏金翅雕',desc:'大鹏振翅镇世，金翅妖刃倾泻'},
       {name:'齐天·妖圣临世',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'齐天大圣',desc:'七大圣虚影齐现，妖圣临世横扫六合'}
+    ] },
+  /* ★★ v135 新增9职业武器（可玩基础版） */
+  { id:'judge', name:'判官笔', color:'#9b6dff', atkMul:1.05, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:210,windup:0.06,strike:0.05,recover:0.11,kb:150,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:220,windup:0.07,strike:0.06,recover:0.13,kb:180,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:230,windup:0.09,strike:0.07,recover:0.15,kb:210,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:240,windup:0.11,strike:0.09,recover:0.19,kb:270,sound:'swordSwing'},{type:'slam',dmg:2.7,reach:250,windup:0.16,strike:0.11,recover:0.31,kb:440,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'判官笔',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'阴司判官笔',desc:'朱笔化紫霄笔锋，追踪敌人落下勾划'},
+      {name:'生死契',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'阴司生死簿',desc:'立下生死契约，锁魂并强化下一招'},
+      {name:'勾魂索',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'黑白无常·勾魂索',desc:'紫练破空钩住敌人，拖曳锁魂'},
+      {name:'铁面无私',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'判官铁面',desc:'判官威压镇落，铁面震慑四方'},
+      {name:'万鬼听判',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'阴司万鬼',desc:'万鬼自地府涌出，听候判官号令吞噬敌人'},
+      {name:'生死·终审判决',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'十殿阎罗·终审',desc:'生死簿翻至终页，天判落下定人生死'}
+    ] },
+  { id:'chess', name:'纹枰棋盘', color:'#d8c8a0', atkMul:1.03, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:205,windup:0.06,strike:0.05,recover:0.11,kb:145,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:215,windup:0.07,strike:0.06,recover:0.13,kb:175,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:225,windup:0.09,strike:0.07,recover:0.15,kb:205,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:235,windup:0.11,strike:0.09,recover:0.19,kb:265,sound:'swordSwing'},{type:'slam',dmg:2.7,reach:245,windup:0.16,strike:0.11,recover:0.31,kb:435,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'落子',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'弈道·落子',desc:'一枚奕子破空落下，精准命中敌人'},
+      {name:'开局·布阵',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'棋经·布阵',desc:'五身位化为棋盘，落子成阵强化下一招'},
+      {name:'车·横冲',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'象棋·车',desc:'车棋横冲直撞，沿轨道碾压敌人'},
+      {name:'马·踏营',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'象棋·马',desc:'马走日字踏营，跳跃突袭敌阵'},
+      {name:'炮·隔山',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'象棋·炮',desc:'炮棋隔山打牛，越阵轰击'},
+      {name:'一子定乾坤',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'棋圣·定乾坤',desc:'天外一子落下，整盘棋子齐鸣定乾坤'}
+    ] },
+  { id:'mirror', name:'照影水镜', color:'#7fe8ff', atkMul:1.04, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:225,windup:0.05,strike:0.05,recover:0.10,kb:135,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:235,windup:0.06,strike:0.06,recover:0.12,kb:165,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:245,windup:0.08,strike:0.06,recover:0.14,kb:195,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:255,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:265,windup:0.15,strike:0.10,recover:0.30,kb:400,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'镜光刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'水镜·镜光',desc:'镜面折射出冰蓝镜光刃，追踪敌人'},
+      {name:'镜界·反照',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'镜界·反照',desc:'张开镜界反弹伤害，并强化下一招'},
+      {name:'碎镜',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'镜裂·碎片',desc:'镜面炸裂成无数锋利碎片散射'},
+      {name:'镜影分身',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'镜花·分身',desc:'镜中映出分身，与本体齐攻敌人'},
+      {name:'万镜归一',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万镜归一',desc:'万千镜面同时折射，光刃归一轰击'},
+      {name:'镜花水月',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'镜花水月',desc:'镜界铺展成虚实难辨的水月之境，一击定胜负'}
+    ] },
+  { id:'forge', name:'天工锻锤', color:'#ff7a3d', atkMul:1.14, dmgType:'phys',
+    combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.08,strike:0.07,recover:0.14,kb:185,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.11,strike:0.08,recover:0.18,kb:250,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.13,strike:0.09,recover:0.22,kb:310,sound:'bladeSwing'},{type:'slam',dmg:2.9,reach:245,windup:0.18,strike:0.11,recover:0.34,kb:500,launch:true,sound:'bladeSwing'} ],
+    skills:[
+      {name:'锤击',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'锻造·锤击',desc:'赤红锻锤追踪砸下，火星四溅'},
+      {name:'淬火·锻锋',key:'2',cost:21,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'锻造·淬火',desc:'武器入火淬火，锋芒大盛强化下一招'},
+      {name:'火星四溅',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'炉火·星溅',desc:'锤落溅起漫天火星，灼烧敌人'},
+      {name:'铁砧震地',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'玄铁砧',desc:'重砧砸地震出裂纹，冲击四方'},
+      {name:'千锤百炼',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'千锤百炼',desc:'连续百锤叠力，最后一锤惊天'},
+      {name:'天工·神兵问世',key:'6',cost:70,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'天工开物',desc:'炉火冲天，神兵横空问世斩敌'}
+    ] },
+  { id:'ball', name:'玄灵皮球', color:'#ff6fae', atkMul:1.08, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:155,sound:'fistPunch'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:190,sound:'fistPunch'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:225,sound:'fistPunch'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:280,sound:'fistPunch'},{type:'slam',dmg:2.7,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'fistPunch'} ],
+    skills:[
+      {name:'弹射',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'妖灵·弹射',desc:'皮球弹射而出，追踪撞击敌人'},
+      {name:'蓄力·弹幕',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'妖灵·蓄力',desc:'蓄力鼓胀，弹幕将至强化下一招'},
+      {name:'连珠弹',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'连珠弹',desc:'皮球连环弹跳，接连撞击敌人'},
+      {name:'重磅砸落',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'重磅砸落',desc:'巨球自天砸落，重量压垮敌人'},
+      {name:'漫天球雨',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'漫天球雨',desc:'漫天皮球如雨落下，弹跳轰击'},
+      {name:'极限弹跳',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'妖灵·极限弹跳',desc:'蓄尽全身妖力全力一弹，巨球贯穿战场'}
+    ] },
+  { id:'wealth', name:'聚宝金钱', color:'#ffd23f', atkMul:1.05, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.9,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:245,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:390,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'铜钱镖',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'财神·铜钱镖',desc:'金色铜钱旋转飞出，追踪切割敌人'},
+      {name:'招财·进宝',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'招财进宝',desc:'财运加身回复内力，强化下一招'},
+      {name:'金锭砸落',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'金元宝',desc:'硕大金锭自天砸落，砸扁敌人'},
+      {name:'钱串横扫',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'钱串',desc:'长串铜钱横扫千军，密不透风'},
+      {name:'散财童子',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'散财童子',desc:'无数金银撒向战场，砸得敌人无处可躲'},
+      {name:'富甲天下',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'富甲天下',desc:'金山银海倾泻而下，富甲天下压敌'}
+    ] },
+  { id:'devour', name:'饕餮巨口', color:'#a34aff', atkMul:1.13, dmgType:'phys',
+    combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.07,strike:0.06,recover:0.13,kb:175,sound:'fistPunch'},{type:'upcut',dmg:1.1,reach:215,windup:0.08,strike:0.06,recover:0.15,kb:205,sound:'fistPunch'},{type:'sweep',dmg:1.2,reach:225,windup:0.10,strike:0.07,recover:0.17,kb:235,sound:'fistPunch'},{type:'chop',dmg:1.4,reach:235,windup:0.12,strike:0.09,recover:0.21,kb:295,sound:'fistPunch'},{type:'slam',dmg:2.9,reach:245,windup:0.17,strike:0.11,recover:0.33,kb:480,launch:true,sound:'fistPunch'} ],
+    skills:[
+      {name:'吞咬',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'饕餮·吞咬',desc:'巨口追踪咬下，吞噬敌人精元'},
+      {name:'饥饿·吞噬',key:'2',cost:21,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'饕餮·饥饿',desc:'饥饿感爆发，吞噬叠层强化下一招'},
+      {name:'猛咬',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'饕餮·猛咬',desc:'连续猛咬撕扯敌人'},
+      {name:'吞风吸月',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'吞风吸月',desc:'张口吞吸风月，将敌人扯向巨口'},
+      {name:'兽群袭',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'饕餮兽群',desc:'唤来凶兽群，与本体一同吞噬敌人'},
+      {name:'吞天噬地',key:'6',cost:70,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'饕餮·吞天',desc:'巨口涨大吞天噬地，一口吞尽敌人'}
+    ] },
+  { id:'spin', name:'旋灵陀螺', color:'#3fe0c0', atkMul:1.09, dmgType:'phys',
+    combo:[ {type:'sweep',dmg:1.0,reach:205,windup:0.05,strike:0.06,recover:0.11,kb:165,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.06,strike:0.06,recover:0.13,kb:195,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.08,strike:0.07,recover:0.15,kb:225,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.10,strike:0.09,recover:0.19,kb:285,sound:'bladeSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.15,strike:0.11,recover:0.31,kb:465,launch:true,sound:'bladeSwing'} ],
+    skills:[
+      {name:'陀螺击',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'旋灵·陀螺击',desc:'陀螺旋飞而出，追踪切割敌人'},
+      {name:'旋力·加速',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'旋力·加速',desc:'旋力加速蓄势，强化下一招'},
+      {name:'旋风斩',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'旋风斩',desc:'旋身成风刃，横扫周身敌人'},
+      {name:'陀螺突进',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'陀螺突进',desc:'化作巨型陀螺突进，撞飞敌人'},
+      {name:'风眼',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'台风风眼',desc:'掀起台风风眼，卷扯绞杀敌人'},
+      {name:'天旋地转',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'天旋地转',desc:'天地为之旋转，巨型陀螺风暴吞噬一切'}
+    ] },
+  { id:'mole', name:'穿山地鼠锤', color:'#c89a5a', atkMul:1.15, dmgType:'phys',
+    combo:[ {type:'chop',dmg:1.0,reach:200,windup:0.08,strike:0.07,recover:0.14,kb:190,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.09,strike:0.07,recover:0.16,kb:225,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.11,strike:0.08,recover:0.18,kb:255,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.13,strike:0.09,recover:0.22,kb:315,sound:'bladeSwing'},{type:'slam',dmg:2.9,reach:240,windup:0.18,strike:0.11,recover:0.34,kb:510,launch:true,sound:'bladeSwing'} ],
+    skills:[
+      {name:'锤击',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'地鼠·锤击',desc:'巨锤追踪砸落，力量沉猛'},
+      {name:'钻地·蓄势',key:'2',cost:21,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'地鼠·钻地',desc:'钻入地下蓄势，破土强化下一招'},
+      {name:'土刺',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'地底·土刺',desc:'地面窜出土刺，戳穿敌人'},
+      {name:'穿山突',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'穿山突',desc:'穿山而行自敌脚下破土突袭'},
+      {name:'震荡锤',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'震荡锤',desc:'重锤连砸，震得地动山摇'},
+      {name:'地动山摇',key:'6',cost:70,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'穿山力士',desc:'巨锤擎天砸落，大地崩裂山摇地动'}
     ] }
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1 };
 
 /* ★★ v119 职业普攻最小间隔（秒）：整体放慢约 40%，让每一击更有分量、连击状态有存在感。
    闸门在 tryPlayerAttack 入口生效，狂点只会排队不会加快动作；连击计数只认真实打出的一击。
@@ -332,7 +423,9 @@ const BASIC_ATK_GAP = {
   talisman:0.48, cauldron:0.64, zither:0.50, shadow:0.34, beast:0.53,
   frost:0.48, archer:0.56, monkey:0.62, strategist:0.48, painter:0.50,
   poet:0.42, serpent:0.50, bomber:0.58, wind:0.38, earth:0.64,
-  jiangshi:0.56, ghost:0.50, demon:0.48
+  jiangshi:0.56, ghost:0.50, demon:0.48,
+  /* ★v135 新增9职业攻速梯度 */
+  judge:0.50, chess:0.52, mirror:0.48, wealth:0.52, forge:0.62, ball:0.42, devour:0.58, spin:0.40, mole:0.66
 };
 function basicAtkGap(p){
   const w = p && WEAPONS[p.weaponIdx];
@@ -383,7 +476,17 @@ const ROLE_STATUS_PROFILE = {
   earth:      { element:'岩', classes:['debuff'], name:'岩重压身', color:'#c9a227', dur:6, slow:0.70 },
   jiangshi:   { element:'尸', classes:['damage','self'], name:'尸毒侵体', color:'#c8324a', dur:5, dotMaxHpPctPerSec:0.002, drain:0.02 },
   ghost:      { element:'冥', classes:['damage','debuff'], name:'幽冥蚀魂', color:'#39d9a0', dur:5, dotMaxHpPctPerSec:0.002, weaken:0.80 },
-  demon:      { element:'妖', classes:['damage'], name:'妖气侵蚀', color:'#c04aff', dur:5, dotMaxHpPctPerSec:0.003 }
+  demon:      { element:'妖', classes:['damage'], name:'妖气侵蚀', color:'#c04aff', dur:5, dotMaxHpPctPerSec:0.003 },
+  /* ★v135 新增9职业异常状态（可玩基础版） */
+  judge:      { element:'契', classes:['debuff'], name:'生死契印', color:'#9b6dff', dur:5, vuln:0.15 },
+  chess:      { element:'阵', classes:['debuff'], name:'棋盘困局', color:'#d8c8a0', dur:6, slow:0.80 },
+  mirror:     { element:'镜', classes:['debuff'], name:'镜痕反照', color:'#7fe8ff', dur:5, vuln:0.12 },
+  forge:      { element:'火', classes:['damage'], name:'锻火灼烧', color:'#ff7a3d', dur:5, skillDotFlatPct:0.05, trailColor:'#8b3a1f', trailR:50 },
+  ball:       { element:'弹', classes:['control'], name:'晕弹', color:'#ff6fae', dur:3, silenceDur:3 },
+  wealth:     { element:'金', classes:['debuff'], name:'财气压身', color:'#ffd23f', dur:5, weaken:0.82 },
+  devour:     { element:'噬', classes:['damage'], name:'吞噬裂伤', color:'#a34aff', dur:5, dotMaxHpPctPerSec:0.002 },
+  spin:       { element:'风', classes:['debuff'], name:'旋眩晕风', color:'#3fe0c0', dur:6, slow:0.78, atkSlow:0.75 },
+  mole:       { element:'土', classes:['control'], name:'震地失衡', color:'#c89a5a', dur:3, silenceDur:3 }
 };
 /* 兼容旧脚本与旧注释：旧 ELEM_PASSIVE 这个名字继续指向新配置。 */
 const ELEM_PASSIVE = ROLE_STATUS_PROFILE;

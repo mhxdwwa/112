@@ -554,6 +554,16 @@ const PVP_BALANCE = {
   jiangshi:{hp:11480,mp:210,atk:35,spd:280,atkMul:1.15,crit:8,dodge:3,int:10,mpRegen:1.0,desc:'尸王吸血·持久血坦'},
   ghost:{hp:10330,mp:255,atk:32,spd:320,atkMul:1.02,crit:9,dodge:6,int:65,mpRegen:1.7,desc:'森罗控场·高智'},
   demon:{hp:10820,mp:230,atk:36,spd:320,atkMul:1.20,crit:16,dodge:7,int:15,mpRegen:1.15,desc:'妖相爆发·高暴'},
+  /* ★★ v135 新增9职业 PK 平衡（沿用统一血量量级，按定位分配攻速/智力/暴击） */
+  judge:{hp:10450,mp:250,atk:32,spd:330,atkMul:1.05,crit:9,dodge:5,int:58,mpRegen:1.6,desc:'生死契约·高智控场'},
+  chess:{hp:10550,mp:252,atk:31,spd:325,atkMul:1.03,crit:7,dodge:5,int:60,mpRegen:1.7,desc:'棋盘布阵·高智控场'},
+  mirror:{hp:10280,mp:248,atk:31,spd:335,atkMul:1.04,crit:9,dodge:6,int:62,mpRegen:1.7,desc:'镜界反制·高智'},
+  forge:{hp:11350,mp:225,atk:37,spd:290,atkMul:1.14,crit:8,dodge:3,int:0,mpRegen:1.0,desc:'熔火锻造·高攻高血'},
+  ball:{hp:10700,mp:235,atk:34,spd:360,atkMul:1.08,crit:14,dodge:12,int:0,mpRegen:1.1,desc:'弹跳连击·高机动'},
+  wealth:{hp:10850,mp:240,atk:33,spd:315,atkMul:1.05,crit:11,dodge:5,int:50,mpRegen:1.5,desc:'招财散财·高智回蓝'},
+  devour:{hp:11280,mp:220,atk:36,spd:305,atkMul:1.13,crit:8,dodge:4,int:10,mpRegen:1.0,desc:'吞噬成长·高攻高血'},
+  spin:{hp:10620,mp:238,atk:34,spd:350,atkMul:1.09,crit:13,dodge:11,int:0,mpRegen:1.1,desc:'旋力风暴·高机动'},
+  mole:{hp:11500,mp:218,atk:38,spd:285,atkMul:1.15,crit:7,dodge:2,int:0,mpRegen:0.95,desc:'钻地重锤·高攻高血低回避'},
 };
 /* ★★ v127 练习模式额外血量：在 PVP_BALANCE 基础上统一 +6000。
    只改变 makePvpPlayer / makePvpPlayerWithChar 创建出的对战实例，不改 PVP_BALANCE 表本身，
@@ -584,7 +594,13 @@ const SKILL_CAST_DUR = {
   poet:[200,0,0,650,0,0], serpent:[340,0,0,0,0,0],
   bomber:[200,580,560,620,210,900], wind:[520,0,0,0,0,0],
   earth:[300,260,0,320,0,0], jiangshi:[240,0,300,0,0,0],
-  ghost:[560,0,0,0,0,0], demon:[240,280,320,0,0,0]
+  ghost:[560,0,0,0,0,0], demon:[240,280,320,0,0,0],
+  /* ★★ v135 新增9职业演出锁 */
+  judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
+  mirror:[340,340,430,430,820,1140], forge:[340,340,430,430,820,1140],
+  ball:[340,340,430,430,820,1140], wealth:[340,340,430,430,820,1140],
+  devour:[340,340,430,430,820,1140], spin:[340,340,430,430,820,1140],
+  mole:[340,340,430,430,820,1140]
 };
 function skillCastLockMs(wid, idx){
   const base = (typeof SKILL_CAST_DUR !== 'undefined' && SKILL_CAST_DUR[wid] && SKILL_CAST_DUR[wid][idx]) || 0;
