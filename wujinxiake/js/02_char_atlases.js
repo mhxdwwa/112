@@ -22,7 +22,7 @@ const CHAR_ATLASES = {
 
 
 
-  sword: { url:'assets/swordsman/swordsman_atlas.webp?v=6', ready:false, img:new Image(),  /* 剑士（32帧动作版：待机4/跑步8/劈斩8/御剑技能8/跳跃4） */
+  sword: { url:'assets/swordsman/swordsman_atlas.webp?v=7', ready:false, img:new Image(),  /* 剑士（32帧动作版：待机4/跑步8/劈斩8/御剑技能8/跳跃4） */
 
 
 
@@ -38,7 +38,7 @@ const CHAR_ATLASES = {
 
 
 
-  blade: { url:'assets/blade/blade_atlas.webp?v=5', ready:false, img:new Image(),  /* 剑客 */
+  blade: { url:'assets/blade/blade_atlas.webp?v=6', ready:false, img:new Image(),  /* 剑客 */
 
 
 
@@ -70,7 +70,7 @@ const CHAR_ATLASES = {
 
 
 
-  fist: { url:'assets/fist/fist_atlas.webp?v=5', ready:false, img:new Image(),  /* 格斗家 */
+  fist: { url:'assets/fist/fist_atlas.webp?v=6', ready:false, img:new Image(),  /* 格斗家 */
 
 
 
@@ -86,7 +86,7 @@ const CHAR_ATLASES = {
 
 
 
-  herb: { url:'assets/chars/herb_atlas.webp?v=5', ready:false, img:new Image(),  /* 炼药师（32帧动作版：待机4/走路8/攻击8/技能8/跳跃4） */
+  herb: { url:'assets/chars/herb_atlas.webp?v=6', ready:false, img:new Image(),  /* 炼药师（32帧动作版：待机4/走路8/攻击8/技能8/跳跃4） */
 
 
 
@@ -150,7 +150,7 @@ const CHAR_ATLASES = {
 
 
 
-  zither: { url:'assets/chars/zither_atlas.webp?v=6', ready:false, img:new Image(),  /* 琴师（32帧动作版：待机4/跑步8/拨弦8/施法8/跳跃4，朝右） */
+  zither: { url:'assets/chars/zither_atlas.webp?v=7', ready:false, img:new Image(),  /* 琴师（32帧动作版：待机4/跑步8/拨弦8/施法8/跳跃4，朝右） */
 
 
 
@@ -182,7 +182,7 @@ const CHAR_ATLASES = {
 
 
 
-  beast: { url:'assets/chars/beast_atlas.webp?v=5', ready:false, img:new Image(),  /* 驭兽师（32帧动作版：待机4/跑步8/挥铃8/唤兽8/跳跃4，朝右） */
+  beast: { url:'assets/chars/beast_atlas.webp?v=6', ready:false, img:new Image(),  /* 驭兽师（32帧动作版：待机4/跑步8/挥铃8/唤兽8/跳跃4，朝右） */
 
 
 
@@ -198,7 +198,7 @@ const CHAR_ATLASES = {
 
 
 
-  frost: { url:'assets/chars/frost_atlas.webp?v=6', ready:false, img:new Image(),  /* 玄冰使（32帧动作版：待机4/跑步8/掷冰锥8/施法8/跳跃4，朝右） */
+  frost: { url:'assets/chars/frost_atlas.webp?v=7', ready:false, img:new Image(),  /* 玄冰使（32帧动作版：待机4/跑步8/掷冰锥8/施法8/跳跃4，朝右） */
 
 
 
@@ -218,7 +218,7 @@ const CHAR_ATLASES = {
 
 
 
-  archer: { url:'assets/chars/archer_atlas.webp?v=5', ready:false, img:new Image(),  /* 神弓手（32帧动作版，朝右） */
+  archer: { url:'assets/chars/archer_atlas.webp?v=6', ready:false, img:new Image(),  /* 神弓手（32帧动作版，朝右） */
 
 
 
@@ -282,7 +282,7 @@ const CHAR_ATLASES = {
 
 
 
-  poet: { url:'assets/chars/poet_atlas.webp?v=6', ready:false, img:new Image(),  /* ★v65 诗剑仙模型完全重做：全部姿势在生图时即为【严格朝右侧身】，图集原生朝右，与剑士基准一致；去掉 faceLeft，facing=1 直接朝右，无需任何翻转。彻底解决反复的方向问题。 */
+  poet: { url:'assets/chars/poet_atlas.webp?v=7', ready:false, img:new Image(),  /* ★v65 诗剑仙模型完全重做：全部姿势在生图时即为【严格朝右侧身】，图集原生朝右，与剑士基准一致；去掉 faceLeft，facing=1 直接朝右，无需任何翻转。彻底解决反复的方向问题。 */
 
 
 
@@ -330,7 +330,7 @@ const CHAR_ATLASES = {
 
 
 
-  wind: { url:'assets/chars/wind_atlas.webp?v=6', ready:false, img:new Image(),  /* 御风客（32帧动作版：待机4/跑步用idle填充/挥扇8/旋涡8/技能8/跳跃4，青白羽扇，严格朝右） */
+  wind: { url:'assets/chars/wind_atlas.webp?v=7', ready:false, img:new Image(),  /* 御风客（32帧动作版：待机4/跑步用idle填充/挥扇8/旋涡8/技能8/跳跃4，青白羽扇，严格朝右） */
 
 
 
@@ -378,7 +378,7 @@ const CHAR_ATLASES = {
 
 
 
-  ghost: { url:'assets/chars/ghost_atlas.webp?v=5', ready:false, img:new Image(),  /* 鬼王（32帧动作版：待机4/跑步用idle填充/鬼杖8/魂击8/技能8/跳跃4，幽绿冥系，严格朝右） */
+  ghost: { url:'assets/chars/ghost_atlas.webp?v=6', ready:false, img:new Image(),  /* 鬼王（32帧动作版：待机4/跑步用idle填充/鬼杖8/魂击8/技能8/跳跃4，幽绿冥系，严格朝右） */
 
 
 
