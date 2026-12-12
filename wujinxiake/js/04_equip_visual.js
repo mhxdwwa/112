@@ -265,10 +265,11 @@ function drawFighterSprite(p, scaleMul){
   const a = fighterAnimFor(p);
   const sc = depthScale(p.y) * (scaleMul || 1);
   const bodyPx = at.bodyWorld * sc;
-  const showAura = !!(p.isPlayer && p.equipment && p.equipment.weapon);
+  const dead = !!p.dead;
+  const showAura = !dead && !!(p.isPlayer && p.equipment && p.equipment.weapon);
   const auraScale = bodyPx / 150;
   const py = p.y - (p.h || 0);
-  const mount = (p.equipment && p.equipment.mount) ? p.equipment.mount : null;
+  const mount = !dead && p.equipment && p.equipment.mount ? p.equipment.mount : null;
   const moving = (p.state === 'walk' || p.state === 'run');
   const facing = p.facing || 1;
   /* ★ 踩着飞行道具：移动时整体前倾 + 轻微浮动，代替跑动动画 */
@@ -277,7 +278,7 @@ function drawFighterSprite(p, scaleMul){
 
   ctx.save();
   /* ★ 藏形匿影：隐身时角色半透明 */
-  if(p.stealthT > 0) ctx.globalAlpha = 0.30;
+  if(!dead && p.stealthT > 0) ctx.globalAlpha = 0.30;
   if(ang || bob){
     ctx.translate(p.x, py);
     ctx.rotate(ang);
@@ -303,7 +304,7 @@ function drawFighterSprite(p, scaleMul){
   }
 
   /* ★ 套装光环（脚下法阵，先于角色绘制） */
-  if(p.isPlayer) drawSetAura(p, p.x, p.y, sc);
+  if(p.isPlayer && !dead) drawSetAura(p, p.x, p.y, sc);
   if(showAura) drawPlayerWeaponAura(p, p.x, py, auraScale, {strong:false});
   if(showAura){
     const gi = getEquipGlowInfo(p.equipment.weapon);
@@ -313,7 +314,7 @@ function drawFighterSprite(p, scaleMul){
     }
   }
   /* ★ 受击闪白：均衡/高画质用滤镜，流畅档跳过（ctx.filter 需中间画布，弱机很贵） */
-  if(p.hitFlash > 0 && (!window.PFX || PFX.filter !== false)) ctx.filter = 'brightness(1.75) saturate(0.7)';
+  if(!dead && p.hitFlash > 0 && (!window.PFX || PFX.filter !== false)) ctx.filter = 'brightness(1.75) saturate(0.7)';
   /* ★ 装备外观（身后层：短披 / 胸口甲光） */
   drawEquipAppearanceBack(p, p.x, py, bodyPx, {facing:facing});
   /* ★ 护甲体形辉光：沿角色轮廓染色，比贴色块更贴身形 */

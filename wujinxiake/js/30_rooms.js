@@ -1306,16 +1306,31 @@ function drawProjectile(pr){
     const sub = pr.subKind;
     const col = pr.color || '#ffffff', glow = pr.glow || '#ffffff', core = pr.core || '#ffffff';
     const dir = (pr.vx >= 0 ? 1 : -1);
-    /* 拖尾光带（缩短、变细，贴合缩小后的粒子） */
-    ctx.globalCompositeOperation = 'lighter';
-    const spd = Math.hypot(pr.vx, pr.vy) || 1;
-    const tl = pr.w * 1.7;
-    const tx2 = px - pr.vx/spd * tl, ty2 = py - pr.vy/spd * tl;
-    const tg = ctx.createLinearGradient(px, py, tx2, ty2);
-    tg.addColorStop(0, glow); tg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 0.42; ctx.strokeStyle = tg; ctx.lineWidth = Math.max(2.5, pr.w*0.22); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx2, ty2); ctx.stroke();
-    ctx.globalAlpha = 1;
+    /* 拖尾光带（物象投射物不需要，避免钞票/皮球变成一道光） */
+    if(pr.trail !== false){
+      ctx.globalCompositeOperation = 'lighter';
+      const spd = Math.hypot(pr.vx, pr.vy) || 1;
+      const tl = pr.w * 1.7;
+      const tx2 = px - pr.vx/spd * tl, ty2 = py - pr.vy/spd * tl;
+      const tg = ctx.createLinearGradient(px, py, tx2, ty2);
+      tg.addColorStop(0, glow); tg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.42; ctx.strokeStyle = tg; ctx.lineWidth = Math.max(2.5, pr.w*0.22); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx2, ty2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    /* ★v137 新9职业专属物象投射物：飞出去的就是职业标志物本身 */
+    if(sub === 'shape'){
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      drawShapeParticle(ctx, 0, 0, {
+        shape: pr.shape || 'orb', size: pr.w * 0.86,
+        color: pr.color || '#ffffff', life: 1, maxLife: 1,
+        rot: 0, spin: 0
+      });
+      ctx.restore();
+      ctx.globalCompositeOperation = 'source-over'; return;
+    }
 
     if(sub === 'herb'){
       /* 炼药师：一株带灵气的小草（光球缩小，草是主视觉） */

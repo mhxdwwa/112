@@ -140,7 +140,26 @@ function drawShapeParticle(ctx, x, y, pt){
       ctx.beginPath(); ctx.arc(0,0,s*0.6,-1.1,1.1); ctx.stroke();
       break;
     }
-    case 'orb': { /* 皮球妖：灵球 */
+    case 'ball': { /* 皮球妖：手中红色皮球（不是灵球） */
+      const g = ctx.createRadialGradient(-s*0.22,-s*0.26,1,0,0,s*0.68);
+      g.addColorStop(0,'#ffd7d2'); g.addColorStop(0.35,c); g.addColorStop(1,'#9b1b18');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,s*0.68,0,TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.62)'; ctx.lineWidth = Math.max(1,s*0.07);
+      ctx.beginPath(); ctx.arc(0,0,s*0.48,-1.1,0.8); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,0,s*0.48,2.0,3.9); ctx.stroke();
+      break;
+    }
+    case 'top': { /* 陀螺侠：旋转陀螺 */
+      ctx.fillStyle = '#b96a2e';
+      ctx.beginPath(); ctx.moveTo(-s*0.58,-s*0.36); ctx.lineTo(s*0.58,-s*0.36);
+      ctx.lineTo(0,s*0.78); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.ellipse(0,-s*0.36,s*0.58,s*0.2,0,0,TAU); ctx.fill();
+      ctx.strokeStyle = '#fff4c0'; ctx.lineWidth = Math.max(1,s*0.08);
+      ctx.beginPath(); ctx.ellipse(0,-s*0.4,s*0.38,s*0.11,0,0,TAU); ctx.stroke();
+      break;
+    }
+    case 'orb': { /* 保留给旧职业灵球；新9职业不再使用 */
       const g = ctx.createRadialGradient(-s*0.15,-s*0.15,1,0,0,s*0.7);
       g.addColorStop(0,'rgba(255,255,255,0.85)'); g.addColorStop(0.4,c); g.addColorStop(1,'rgba(120,20,20,0.1)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,s*0.7,0,TAU); ctx.fill();
@@ -300,8 +319,9 @@ function loopBody(now){
       }
       if(G.effects) for(const ef of G.effects) ef.t += dt;
       const actors = [];
-      if(G.player && !G.player.dead) actors.push(G.player);
-      if(G.isPvp && G.player2 && !G.player2.dead) actors.push(G.player2);
+      /* ★v137 死亡角色也要留在画面里躺地，结算截图才不会只剩胜者 */
+      if(G.player) actors.push(G.player);
+      if(G.isPvp && G.player2) actors.push(G.player2);
       for(const a of actors){
         const sw = Math.max(5, 35-a.h*0.1);
         drawShadow(a.x, a.y, sw, 0.3);
@@ -331,11 +351,12 @@ function loopBody(now){
   ctx.save(); ctx.translate(-camX, 0);
 
   if(G){
-    if(G.player && !G.player.dead && !(G.player.swordQiT > 0)){
+    /* ★v137 倒地角色保留影子，视觉上明确"躺在地上" */
+    if(G.player && !(G.player.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player.h*0.1);
       drawShadow(G.player.x, G.player.y, sw, Math.max(0, 0.4-G.player.h*0.001));
     }
-    if(G.isPvp && G.player2 && !G.player2.dead && !(G.player2.swordQiT > 0)){
+    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player2.h*0.1);
       drawShadow(G.player2.x, G.player2.y, sw, Math.max(0, 0.4-G.player2.h*0.001));
     }
@@ -351,12 +372,12 @@ function loopBody(now){
 
     const drawables = [];
     /* ★v102 剑士十连剑气：化剑期间角色消失（连影子一起隐藏，见下方影子绘制处） */
-    if(G.player && !G.player.dead && !(G.player.swordQiT > 0)){
+    if(G.player && !(G.player.swordQiT > 0)){
       const playerPal = getPlayerPalette(G.player);
       const p1UseSprite = !!atlasOf(G.player.weaponIdx);
       drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1, pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
     }
-    if(G.isPvp && G.player2 && !G.player2.dead && !(G.player2.swordQiT > 0)){
+    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0)){
       const player2Pal = getPlayerPalette(G.player2);
       const p2UseSprite = !!atlasOf(G.player2.weaponIdx);
       drawables.push({ y:G.player2.y, fn: p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1, pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal })});
