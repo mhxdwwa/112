@@ -241,7 +241,7 @@ const CHARACTERS = [
     pal:{skin:'#e8d0b0', cloth:'#5a4a1a', cloth2:'#382e0c', belt:'#ffd23f', hat:'#382e0c', pants:'#382e0c'},
     hp:5050, mp:100, atk:11, spd:242, crit:5,
     color:'#ffd23f',
-    skillDesc:['铜钱镖', '招财·进宝', '金锭砸落', '钱串横扫', '散财童子', '富甲天下']
+    skillDesc:['纸币飞镖', '招财·进宝', '厚钞砸落', '钞卷横扫', '散财满地', '富甲天下']
   },
   {
     id:'devour', name:'吞吞兽', title:'饕餮凶兽', weaponIdx:30, weaponType:'devour',
@@ -724,7 +724,7 @@ function spawnParticles(x,y,n,o){
     const a = o.angle!==undefined ? o.angle + rand(-(o.spread||0.9),(o.spread||0.9)) : rand(0,TAU);
     const sp = rand(o.spMin||80, o.spMax||450);
     const life = rand(o.lifeMin||0.2, o.lifeMax||0.6);
-    G.particles.push({ x, y, h:o.h||0, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, vh:o.vh!==undefined?o.vh:rand(-100,300), life, maxLife:life, size:rand(o.sizeMin||2,o.sizeMax||6), color:o.color||'#fff', grav:o.grav!==undefined?o.grav:800, isBlood:o.isBlood||false });
+    G.particles.push({ x, y, h:o.h||0, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, vh:o.vh!==undefined?o.vh:rand(-100,300), life, maxLife:life, size:rand(o.sizeMin||2,o.sizeMax||6), color:o.color||'#fff', grav:o.grav!==undefined?o.grav:800, isBlood:o.isBlood||false, shape:o.shape||null, spin:o.spin||0, rot:o.rot!==undefined?o.rot:rand(0,TAU) });
   }
 }
 /* 纯视觉武器齐射：让武器模型真的飞出去（像万剑齐发那样），不参与命中判定。

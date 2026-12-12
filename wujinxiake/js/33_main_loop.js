@@ -17,6 +17,142 @@ function syncAuthButtonsForPvp(){
   }
 }
 
+/* ★★v136 物象粒子绘制：把参考图里的核心视觉（钞票/铜钱/锁链/镜片/棋子/碎石/火焰/能量束/风刃/灵球）
+   画成独立小物象，而不是统一的光球圆点。每个 shape 对应一个角色的技能主题。 */
+function drawShapeParticle(ctx, x, y, pt){
+  const s = pt.size * 1.7;
+  const a = Math.max(0, Math.min(1, pt.life/pt.maxLife));
+  const rot = (pt.rot||0) + (pt.spin||0) * (pt.maxLife - pt.life);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.globalAlpha = a * 0.92;
+  const c = pt.color || '#fff';
+  switch(pt.shape){
+    case 'bill': { /* 财神：红色钞票 */
+      ctx.fillStyle = '#f6e2c8'; ctx.fillRect(-s*0.9, -s*0.55, s*1.8, s*1.1);
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, s*0.12); ctx.strokeRect(-s*0.9,-s*0.55,s*1.8,s*1.1);
+      ctx.fillStyle = '#c8443a'; ctx.beginPath(); ctx.arc(0,0,s*0.34,0,TAU); ctx.fill();
+      ctx.fillStyle = '#c8443a'; ctx.fillRect(-s*0.6, s*0.28, s*1.2, s*0.1);
+      break;
+    }
+    case 'book': { /* 判官：摊开的生死簿 */
+      ctx.fillStyle = '#d8b45f';
+      ctx.beginPath(); ctx.moveTo(0,-s*0.18); ctx.lineTo(-s*0.82,-s*0.52);
+      ctx.lineTo(-s*0.86,s*0.48); ctx.lineTo(0,s*0.16); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0,-s*0.18); ctx.lineTo(s*0.82,-s*0.52);
+      ctx.lineTo(s*0.86,s*0.48); ctx.lineTo(0,s*0.16); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, s*0.08);
+      ctx.beginPath(); ctx.moveTo(0,-s*0.2); ctx.lineTo(0,s*0.18); ctx.stroke();
+      break;
+    }
+    case 'board': { /* 棋圣：半透明棋盘 */
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, s*0.06);
+      ctx.strokeRect(-s*0.78,-s*0.5,s*1.56,s*1.0);
+      ctx.globalAlpha *= 0.55; ctx.lineWidth = Math.max(0.6, s*0.025);
+      for(let k=-2;k<=2;k++){
+        ctx.beginPath(); ctx.moveTo(k*s*0.3,-s*0.5); ctx.lineTo(k*s*0.3,s*0.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-s*0.78,k*s*0.2); ctx.lineTo(s*0.78,k*s*0.2); ctx.stroke();
+      }
+      break;
+    }
+    case 'silk': { /* 财神：金红绸带 */
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.6, s*0.18); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-s*0.9,s*0.28);
+      ctx.bezierCurveTo(-s*0.3,-s*0.75,s*0.25,s*0.75,s*0.9,-s*0.32); ctx.stroke();
+      break;
+    }
+    case 'hammer': { /* 锻造师/地鼠锤：巨锤 */
+      ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = Math.max(1.5, s*0.12);
+      ctx.beginPath(); ctx.moveTo(0,-s*0.8); ctx.lineTo(0,s*0.55); ctx.stroke();
+      ctx.fillStyle = c; ctx.fillRect(-s*0.55,-s*0.92,s*1.1,s*0.62);
+      ctx.strokeStyle = '#3a2a1e'; ctx.lineWidth = Math.max(1, s*0.06);
+      ctx.strokeRect(-s*0.55,-s*0.92,s*1.1,s*0.62);
+      break;
+    }
+    case 'beam': { /* 吞吞兽：紫绿能量束 */
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.moveTo(-s*1.05,-s*0.18); ctx.lineTo(s*0.95,-s*0.48);
+      ctx.lineTo(s*1.1,s*0.1); ctx.lineTo(-s*0.9,s*0.32); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#a8ff66'; ctx.fillRect(-s*0.85,-s*0.04,s*1.8,s*0.08);
+      break;
+    }
+    case 'maw': { /* 吞吞兽：张开的兽口 */
+      ctx.fillStyle = '#35183f'; ctx.beginPath(); ctx.ellipse(0,0,s*0.6,s*0.78,0,0,TAU); ctx.fill();
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.5, s*0.14);
+      ctx.beginPath(); ctx.ellipse(0,0,s*0.6,s*0.78,0,0,TAU); ctx.stroke();
+      ctx.fillStyle = '#fff4d0';
+      for(let k=-2;k<=2;k++){
+        ctx.beginPath(); ctx.moveTo(k*s*0.2,-s*0.62); ctx.lineTo(k*s*0.2+s*0.08,-s*0.38);
+        ctx.lineTo(k*s*0.2+s*0.16,-s*0.62); ctx.closePath(); ctx.fill();
+      }
+      break;
+    }
+    case 'coin': { /* 铜钱：金色圆环带方孔 */
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0,0,s*0.62,0,TAU); ctx.fill();
+      ctx.fillStyle = '#8a6a22'; ctx.fillRect(-s*0.19,-s*0.19,s*0.38,s*0.38);
+      break;
+    }
+    case 'chain': { /* 判官：锁链环 */
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.4, s*0.22);
+      ctx.beginPath(); ctx.ellipse(0,0,s*0.66,s*0.38,0,0,TAU); ctx.stroke();
+      break;
+    }
+    case 'page': { /* 判官：簿页/朱砂符 */
+      ctx.fillStyle = '#f2e8d0'; ctx.fillRect(-s*0.42,-s*0.6,s*0.84,s*1.2);
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1,s*0.1);
+      ctx.beginPath(); ctx.moveTo(-s*0.22,-s*0.35); ctx.lineTo(s*0.22,-s*0.35);
+      ctx.moveTo(-s*0.22,0); ctx.lineTo(s*0.22,0);
+      ctx.moveTo(-s*0.22,s*0.35); ctx.lineTo(s*0.22,s*0.35); ctx.stroke();
+      break;
+    }
+    case 'chess': { /* 棋圣：棋子 */
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0,0,s*0.55,0,TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc(-s*0.16,-s*0.16,s*0.14,0,TAU); ctx.fill();
+      break;
+    }
+    case 'mirror': { /* 镜师：碎镜片 */
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.moveTo(0,-s*0.7); ctx.lineTo(s*0.5,s*0.3); ctx.lineTo(-s*0.42,s*0.45); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = Math.max(0.8,s*0.07); ctx.stroke();
+      break;
+    }
+    case 'rock': { /* 地鼠锤：碎石 */
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.moveTo(-s*0.6,s*0.35); ctx.lineTo(-s*0.3,-s*0.55); ctx.lineTo(s*0.4,-s*0.35);
+      ctx.lineTo(s*0.62,s*0.4); ctx.closePath(); ctx.fill();
+      break;
+    }
+    case 'ember': { /* 锻造师：火星 */
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.moveTo(0,-s*0.85); ctx.quadraticCurveTo(s*0.5,0,0,s*0.85);
+      ctx.quadraticCurveTo(-s*0.5,0,0,-s*0.85); ctx.fill();
+      break;
+    }
+    case 'leaf': { /* 吞吞兽：叶片能量 */
+      ctx.fillStyle = c; ctx.beginPath();
+      ctx.moveTo(0,-s*0.7); ctx.quadraticCurveTo(s*0.55,0,0,s*0.7);
+      ctx.quadraticCurveTo(-s*0.55,0,0,-s*0.7); ctx.fill();
+      break;
+    }
+    case 'wind': { /* 陀螺侠：风刃弧 */
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.6, s*0.24); ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(0,0,s*0.6,-1.1,1.1); ctx.stroke();
+      break;
+    }
+    case 'orb': { /* 皮球妖：灵球 */
+      const g = ctx.createRadialGradient(-s*0.15,-s*0.15,1,0,0,s*0.7);
+      g.addColorStop(0,'rgba(255,255,255,0.85)'); g.addColorStop(0.4,c); g.addColorStop(1,'rgba(120,20,20,0.1)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,s*0.7,0,TAU); ctx.fill();
+      break;
+    }
+    default: {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0,0,s*0.5,0,TAU); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 let lastTime = performance.now();
 function loop(now){
   /* ★ 单帧异常不能掐断整条动画链，否则游戏会彻底卡死 */
@@ -164,8 +300,8 @@ function loopBody(now){
       }
       if(G.effects) for(const ef of G.effects) ef.t += dt;
       const actors = [];
-      if(G.player) actors.push(G.player);
-      if(G.isPvp && G.player2) actors.push(G.player2);
+      if(G.player && !G.player.dead) actors.push(G.player);
+      if(G.isPvp && G.player2 && !G.player2.dead) actors.push(G.player2);
       for(const a of actors){
         const sw = Math.max(5, 35-a.h*0.1);
         drawShadow(a.x, a.y, sw, 0.3);
@@ -195,11 +331,11 @@ function loopBody(now){
   ctx.save(); ctx.translate(-camX, 0);
 
   if(G){
-    if(G.player && !(G.player.swordQiT > 0)){
+    if(G.player && !G.player.dead && !(G.player.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player.h*0.1);
       drawShadow(G.player.x, G.player.y, sw, Math.max(0, 0.4-G.player.h*0.001));
     }
-    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0)){
+    if(G.isPvp && G.player2 && !G.player2.dead && !(G.player2.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player2.h*0.1);
       drawShadow(G.player2.x, G.player2.y, sw, Math.max(0, 0.4-G.player2.h*0.001));
     }
@@ -215,12 +351,12 @@ function loopBody(now){
 
     const drawables = [];
     /* ★v102 剑士十连剑气：化剑期间角色消失（连影子一起隐藏，见下方影子绘制处） */
-    if(G.player && !(G.player.swordQiT > 0)){
+    if(G.player && !G.player.dead && !(G.player.swordQiT > 0)){
       const playerPal = getPlayerPalette(G.player);
       const p1UseSprite = !!atlasOf(G.player.weaponIdx);
       drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1, pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
     }
-    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0)){
+    if(G.isPvp && G.player2 && !G.player2.dead && !(G.player2.swordQiT > 0)){
       const player2Pal = getPlayerPalette(G.player2);
       const p2UseSprite = !!atlasOf(G.player2.weaponIdx);
       drawables.push({ y:G.player2.y, fn: p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1, pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal })});
@@ -276,12 +412,15 @@ function loopBody(now){
        同时剔除屏幕外与快要消散的碎屑。 */
     const _pL = camX - 60, _pR = camX + VW + 60;
     const _byColor = {};
+    const _shaped = [];
     for(let pi = 0; pi < G.particles.length; pi++){
       const pt = G.particles[pi];
       const ppx = pt.x, ppy = pt.y - pt.h;
       if(ppx < _pL || ppx > _pR) continue;
       const lifeK = pt.life / pt.maxLife;
       if(lifeK < 0.12) continue;
+      /* ★v136 物象粒子：带 shape 的粒子单独画成钞票/铜钱/锁链/镜片等，不走圆点批处理 */
+      if(pt.shape){ _shaped.push([ppx, ppy, pt]); continue; }
       const rr = pt.size * (lifeK + 0.5);
       let bucket = _byColor[pt.color];
       if(!bucket){ bucket = _byColor[pt.color] = []; }
@@ -298,6 +437,11 @@ function loopBody(now){
         ctx.arc(arr[i], arr[i+1], arr[i+2], 0, TAU);
       }
       ctx.fill();
+    }
+    /* ★v136 物象粒子绘制：每个角色技能的核心视觉（贴合用户提供的技能参考图） */
+    for(let i=0;i<_shaped.length;i++){
+      const ppx=_shaped[i][0], ppy=_shaped[i][1], pt=_shaped[i][2];
+      drawShapeParticle(ctx, ppx, ppy, pt);
     }
     ctx.globalAlpha = 1;
 

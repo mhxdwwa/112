@@ -283,7 +283,7 @@ const SIMPLE_WEAPON_NAMES = {
   bomber:'爆弹匣', wind:'风羽扇', earth:'法印', jiangshi:'血爪', ghost:'鬼杖', demon:'骨刃',
   /* ★ v135：新增9职业武器基础名 */
   judge:'判官笔', chess:'棋盘', mirror:'水镜', forge:'锻锤', ball:'皮球',
-  wealth:'金钱', devour:'巨口', spin:'陀螺', mole:'地鼠锤'
+  wealth:'纸币', devour:'巨口', spin:'陀螺', mole:'地鼠锤'
 };
 
 /* ★ 装备等级阶梯：全部装备只出这 7 档 */
@@ -397,7 +397,7 @@ const ELITE_WEAPON_NAMES = {
   mirror:     { rare:['紫晶水镜','泣血镜刃','幻影照影镜'], epic:['苍穹水镜','星陨照影镜','冥王反照镜','天罚镜花镜'], legend:['不灭水镜','弑神照影镜','永恒水月镜'], mythic:['创世水镜','归墟镜花镜','万古照影镜'] },
   forge:      { rare:['紫焰锻锤','泣血炉锤','幻影天工锤'], epic:['苍穹锻锤','星陨淬火锤','冥王神匠锤','天罚百炼锤'], legend:['不灭锻锤','弑神天工锤','永恒神兵锤'], mythic:['创世锻锤','归墟造化锤','万古天工锤'] },
   ball:       { rare:['紫霞皮球','泣血弹球','幻影灵球'], epic:['苍穹皮球','星陨弹球','冥王妖球','天罚元气球'], legend:['不灭皮球','弑神弹跳球','永恒妖灵球'], mythic:['创世灵球','归墟弹珠','万古极限球'] },
-  wealth:     { rare:['紫金钱串','泣血元宝','幻影金锭'], epic:['苍穹聚宝钱','星陨招财宝','冥王聚宝盆','天罚富贵钱'], legend:['不灭金钱','弑神元宝','永恒聚宝盆'], mythic:['创世金山','归墟银海','万古富甲天下'] },
+  wealth:     { rare:['紫纹5元','泣血20元','幻影50元'], epic:['苍穹100元','星陨金钞','冥王红钞','天罚厚钞'], legend:['不灭百元','弑神金钞','永恒富甲钞'], mythic:['创世钞王','归墟金库','万古财神钞'] },
   devour:     { rare:['紫噬巨口','泣血兽口','幻影饕餮口'], epic:['苍穹吞天口','星陨噬地口','冥王饕餮口','天罚吞天口'], legend:['不灭巨口','弑神饕餮口','永恒吞天口'], mythic:['创世饕餮','归墟吞天口','万古噬地口'] },
   spin:       { rare:['紫旋陀螺','泣血风螺','幻影旋灵陀'], epic:['苍穹旋灵陀','星陨风眼陀螺','冥王旋涡陀','天罚天旋陀'], legend:['不灭旋灵','弑神风眼陀','永恒天旋陀'], mythic:['创世旋灵','归墟风眼','万古天旋陀螺'] },
   mole:       { rare:['紫岩鼠锤','泣血穿山锤','幻影土锤'], epic:['苍穹穿山锤','星陨震地锤','冥王地鼠锤','天罚撼岳锤'], legend:['不灭穿山锤','弑神震地锤','永恒撼岳锤'], mythic:['创世穿山锤','归墟地动锤','万古撼山锤'] }
@@ -440,7 +440,7 @@ const WEAPON_NAME_BY_TYPE = {
   mirror:     ['铜镜', '水磨镜', '照影水镜', '寒潭镜', '琉璃镜', '太虚明镜', '泰拉石水镜', '镜花水月'],
   forge:      ['铁锤', '锻铁锤', '天工锻锤', '赤炎锤', '玄铁锤', '祝融神锤', '泰拉石锻锤', '天工开物锤'],
   ball:       ['皮球', '彩绘球', '玄灵皮球', '弹性魔球', '符文球', '妖灵弹球', '泰拉石灵球', '极限弹跳球'],
-  wealth:     ['铜钱', '金钱串', '聚宝金钱', '金元宝', '聚宝盆', '富贵金钱', '泰拉石金钱', '富甲天下钱'],
+  wealth:     ['1角', '5角', '1元', '5元', '10元', '20元', '50元', '100元'],
   devour:     ['兽牙', '凶兽口', '饕餮巨口', '噬魂口', '吞天口', '饕餮血口', '泰拉石巨口', '吞天噬地口'],
   spin:       ['木陀螺', '铁陀螺', '旋灵陀螺', '风旋陀', '疾风陀螺', '天旋陀螺', '泰拉石旋陀', '天旋地转陀螺'],
   mole:       ['石锤', '铁锤', '地鼠锤', '穿山锤', '震地锤', '撼岳锤', '泰拉石穿山锤', '地动山摇锤']
@@ -710,7 +710,13 @@ function generateEquipment(slot, levelIdx, diffBonus, minTier, minGrade){
   let name;
   if(slot === 'weapon'){
     const wt = (G && G.player && WEAPONS[G.player.weaponIdx]) ? WEAPONS[G.player.weaponIdx].id : 'sword';
-    if(tierIdx >= 3){
+    if(wt === 'wealth'){
+      /* ★v136 财神装备按纸币面额升序：1角→5角→1元→5元→10元→20元→50元→100元。
+         等级为主、史诗再抬高一级，保证 60 级史诗能拿到最高档 100 元。 */
+      const _wealthLv = clamp(Math.round(levelIdx || 0), 0, EQUIP_LV_LADDER.length - 1);
+      const _wealthStep = clamp(_wealthLv + (tierIdx >= 5 ? 1 : 0), 0, WEAPON_NAME_BY_TYPE.wealth.length - 1);
+      name = WEAPON_NAME_BY_TYPE.wealth[_wealthStep];
+    } else if(tierIdx >= 3){
       const elite = ELITE_WEAPON_NAMES[wt] || ELITE_WEAPON_NAMES.sword;
       name = (elite[tier.id] && elite[tier.id].length)
         ? elite[tier.id][Math.floor(Math.random() * elite[tier.id].length)]

@@ -367,15 +367,15 @@ const WEAPONS = [
       {name:'漫天球雨',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'漫天球雨',desc:'漫天皮球如雨落下，弹跳轰击'},
       {name:'极限弹跳',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'妖灵·极限弹跳',desc:'蓄尽全身妖力全力一弹，巨球贯穿战场'}
     ] },
-  { id:'wealth', name:'聚宝金钱', color:'#ffd23f', atkMul:1.05, dmgType:'magic',
+  { id:'wealth', name:'聚宝纸币', color:'#ffd23f', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:245,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:390,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'铜钱镖',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'财神·铜钱镖',desc:'金色铜钱旋转飞出，追踪切割敌人'},
+      {name:'纸币飞镖',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'财神·纸币飞镖',desc:'红色纸币旋转飞出，追踪切割敌人'},
       {name:'招财·进宝',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'招财进宝',desc:'财运加身回复内力，强化下一招'},
-      {name:'金锭砸落',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'金元宝',desc:'硕大金锭自天砸落，砸扁敌人'},
-      {name:'钱串横扫',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'钱串',desc:'长串铜钱横扫千军，密不透风'},
-      {name:'散财童子',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'散财童子',desc:'无数金银撒向战场，砸得敌人无处可躲'},
-      {name:'富甲天下',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'富甲天下',desc:'金山银海倾泻而下，富甲天下压敌'}
+      {name:'厚钞砸落',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'成叠纸币',desc:'厚叠纸币自天砸落，砸扁敌人'},
+      {name:'钞卷横扫',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'金红绸带',desc:'金红绸带卷着纸币横扫千军，密不透风'},
+      {name:'散财满地',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'散财童子',desc:'漫天红色纸币撒向战场，砸得敌人无处可躲'},
+      {name:'富甲天下',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'富甲天下',desc:'金红绸带旋涡卷起海量纸币，富甲天下压敌'}
     ] },
   { id:'devour', name:'饕餮巨口', color:'#a34aff', atkMul:1.13, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.07,strike:0.06,recover:0.13,kb:175,sound:'fistPunch'},{type:'upcut',dmg:1.1,reach:215,windup:0.08,strike:0.06,recover:0.15,kb:205,sound:'fistPunch'},{type:'sweep',dmg:1.2,reach:225,windup:0.10,strike:0.07,recover:0.17,kb:235,sound:'fistPunch'},{type:'chop',dmg:1.4,reach:235,windup:0.12,strike:0.09,recover:0.21,kb:295,sound:'fistPunch'},{type:'slam',dmg:2.9,reach:245,windup:0.17,strike:0.11,recover:0.33,kb:480,launch:true,sound:'fistPunch'} ],

@@ -5894,7 +5894,7 @@ const BASIC_COMBO_CFG = {
   mirror:     {need:13, mul:2.0, name:'镜光反照', st:'vuln',   stName:'镜痕破绽', stDur:5,   stVal:0.16, color:'#7fe8ff', shape:'ice'},
   forge:      {need:10, mul:3.4, name:'千锤烈焰', st:'dot',    stName:'锻火灼烧', stDur:5,   stVal:0.016, elem:'fire', color:'#ff7a3d', shape:'axe'},
   ball:       {need:11, mul:3.2, name:'晕弹连击', st:'silence',stName:'晕弹禁技', stDur:3,   color:'#ff6fae', shape:'ball'},
-  wealth:     {need:13, mul:2.2, name:'金钱压制', st:'weaken', stName:'财气压身', stDur:5,   stVal:0.78, color:'#ffd23f', shape:'coin'},
+  wealth:     {need:13, mul:2.2, name:'纸币压制', st:'weaken', stName:'财气压身', stDur:5,   stVal:0.78, color:'#ffd23f', shape:'coin'},
   devour:     {need:10, mul:3.5, name:'吞噬裂伤', st:'dot',    stName:'吞噬裂伤', stDur:5,   stVal:0.018, stack:true, elem:'blood', color:'#a34aff', shape:'maw'},
   spin:       {need:11, mul:3.0, name:'旋力绞杀', st:'slow',   stName:'旋眩晕风', stDur:6,   stVal:0.66, slowDur:6, color:'#3fe0c0', shape:'vortex'},
   mole:       {need:9,  mul:5.0, name:'震地重锤', st:'hurt',   stName:'震地硬直', stDur:1.2, color:'#c89a5a', shape:'axe'}
