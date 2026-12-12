@@ -470,7 +470,7 @@ for(const key in CHAR_ATLASES){
 
 
 
-  at.prevImg.src = 'assets/previews/' + key + '.webp' + (key === 'earth' ? '?v=3' : '?v=3');
+  at.prevImg.src = 'assets/previews/' + key + '.webp' + (key === 'earth' ? '?v=4' : '?v=4');
 
 
 
