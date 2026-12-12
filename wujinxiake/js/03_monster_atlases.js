@@ -161,6 +161,8 @@ function atlasOf(weaponIdx){
 
 /* 战斗状态 -> 动作名 + 进度(0~1) */
 function fighterAnimFor(p){
+  /* ★ 死亡：定格倒地帧（不播碎裂碎片），角色保持躺地上 */
+  if(p.dead) return { name:'death', t:0 };
   const a = p.action;
   if(a){
     if(a.type === 'attack'){
