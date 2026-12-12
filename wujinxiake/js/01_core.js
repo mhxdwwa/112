@@ -325,6 +325,61 @@ regFxImg('demon2', 'assets/fx/demon2.webp?v=1');
 regFxImg('demon3', 'assets/fx/demon3.webp?v=1');
 regFxImg('demon4', 'assets/fx/demon4.webp?v=1');
 regFxImg('demon5', 'assets/fx/demon5.webp?v=1');
+/* ★v93 九位新职业：技能美术素材（判官/棋圣/镜师/锻造师/皮球妖/财神/吞吞兽/陀螺侠/地鼠锤） */
+regFxImg('judge0', 'assets/fx/judge0.webp?v=1');
+regFxImg('judge1', 'assets/fx/judge1.webp?v=1');
+regFxImg('judge2', 'assets/fx/judge2.webp?v=1');
+regFxImg('judge3', 'assets/fx/judge3.webp?v=1');
+regFxImg('judge4', 'assets/fx/judge4.webp?v=1');
+regFxImg('judge5', 'assets/fx/judge5.webp?v=1');
+regFxImg('chess0', 'assets/fx/chess0.webp?v=1');
+regFxImg('chess1', 'assets/fx/chess1.webp?v=1');
+regFxImg('chess2', 'assets/fx/chess2.webp?v=1');
+regFxImg('chess3', 'assets/fx/chess3.webp?v=1');
+regFxImg('chess4', 'assets/fx/chess4.webp?v=1');
+regFxImg('chess5', 'assets/fx/chess5.webp?v=1');
+regFxImg('mirror0', 'assets/fx/mirror0.webp?v=1');
+regFxImg('mirror1', 'assets/fx/mirror1.webp?v=1');
+regFxImg('mirror2', 'assets/fx/mirror2.webp?v=1');
+regFxImg('mirror3', 'assets/fx/mirror3.webp?v=1');
+regFxImg('mirror4', 'assets/fx/mirror4.webp?v=1');
+regFxImg('mirror5', 'assets/fx/mirror5.webp?v=1');
+regFxImg('forge0', 'assets/fx/forge0.webp?v=1');
+regFxImg('forge1', 'assets/fx/forge1.webp?v=1');
+regFxImg('forge2', 'assets/fx/forge2.webp?v=1');
+regFxImg('forge3', 'assets/fx/forge3.webp?v=1');
+regFxImg('forge4', 'assets/fx/forge4.webp?v=1');
+regFxImg('forge5', 'assets/fx/forge5.webp?v=1');
+regFxImg('ball0', 'assets/fx/ball0.webp?v=1');
+regFxImg('ball1', 'assets/fx/ball1.webp?v=1');
+regFxImg('ball2', 'assets/fx/ball2.webp?v=1');
+regFxImg('ball3', 'assets/fx/ball3.webp?v=1');
+regFxImg('ball4', 'assets/fx/ball4.webp?v=1');
+regFxImg('ball5', 'assets/fx/ball5.webp?v=1');
+regFxImg('wealth0', 'assets/fx/wealth0.webp?v=1');
+regFxImg('wealth1', 'assets/fx/wealth1.webp?v=1');
+regFxImg('wealth2', 'assets/fx/wealth2.webp?v=1');
+regFxImg('wealth3', 'assets/fx/wealth3.webp?v=1');
+regFxImg('wealth4', 'assets/fx/wealth4.webp?v=1');
+regFxImg('wealth5', 'assets/fx/wealth5.webp?v=1');
+regFxImg('devour0', 'assets/fx/devour0.webp?v=1');
+regFxImg('devour1', 'assets/fx/devour1.webp?v=1');
+regFxImg('devour2', 'assets/fx/devour2.webp?v=1');
+regFxImg('devour3', 'assets/fx/devour3.webp?v=1');
+regFxImg('devour4', 'assets/fx/devour4.webp?v=1');
+regFxImg('devour5', 'assets/fx/devour5.webp?v=1');
+regFxImg('spin0', 'assets/fx/spin0.webp?v=1');
+regFxImg('spin1', 'assets/fx/spin1.webp?v=1');
+regFxImg('spin2', 'assets/fx/spin2.webp?v=1');
+regFxImg('spin3', 'assets/fx/spin3.webp?v=1');
+regFxImg('spin4', 'assets/fx/spin4.webp?v=1');
+regFxImg('spin5', 'assets/fx/spin5.webp?v=1');
+regFxImg('mole0', 'assets/fx/mole0.webp?v=1');
+regFxImg('mole1', 'assets/fx/mole1.webp?v=1');
+regFxImg('mole2', 'assets/fx/mole2.webp?v=1');
+regFxImg('mole3', 'assets/fx/mole3.webp?v=1');
+regFxImg('mole4', 'assets/fx/mole4.webp?v=1');
+regFxImg('mole5', 'assets/fx/mole5.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 
@@ -497,5 +552,86 @@ const FX_SKILL_MAP = {
     3:{img:"demon3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"195,115,250"},
     4:{img:"demon4",r:165,sizeMul:3.5,anchorY:0.5,flashR:130,tint:"220,140,255"},
     5:{img:"demon5",r:250,sizeMul:4.5,anchorY:0.5,flashR:190,tint:"205,125,255"},
+  },
+  /* ★v93 判官：紫金黑红 */
+  judge: {
+    0:{img:"judge0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"155,109,255"},
+    1:{img:"judge1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,120,235"},
+    2:{img:"judge2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"155,90,120"},
+    3:{img:"judge3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"210,80,70"},
+    4:{img:"judge4",r:165,sizeMul:3.4,anchorY:0.5,flashR:125,tint:"170,120,255"},
+    5:{img:"judge5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"216,180,95"},
+  },
+  /* ★v93 棋圣：蓝白金 */
+  chess: {
+    0:{img:"chess0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"80,120,180"},
+    1:{img:"chess1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"90,130,190"},
+    2:{img:"chess2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"100,150,210"},
+    3:{img:"chess3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"232,217,140"},
+    4:{img:"chess4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"220,210,160"},
+    5:{img:"chess5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"232,225,200"},
+  },
+  /* ★v93 镜师：银蓝紫 */
+  mirror: {
+    0:{img:"mirror0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"127,232,255"},
+    1:{img:"mirror1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,190,255"},
+    2:{img:"mirror2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"180,170,255"},
+    3:{img:"mirror3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"140,220,250"},
+    4:{img:"mirror4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,180,255"},
+    5:{img:"mirror5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"200,180,255"},
+  },
+  /* ★v93 锻造师：红橙金 */
+  forge: {
+    0:{img:"forge0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,122,61"},
+    1:{img:"forge1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,110,50"},
+    2:{img:"forge2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,180,80"},
+    3:{img:"forge3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"235,100,55"},
+    4:{img:"forge4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,140,70"},
+    5:{img:"forge5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,208,106"},
+  },
+  /* ★v93 皮球妖：红金青 */
+  ball: {
+    0:{img:"ball0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,111,174"},
+    1:{img:"ball1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,100,160"},
+    2:{img:"ball2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,120,180"},
+    3:{img:"ball3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,90,150"},
+    4:{img:"ball4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,130,180"},
+    5:{img:"ball5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,180,200"},
+  },
+  /* ★v93 铜钱财神：红金纸币 */
+  wealth: {
+    0:{img:"wealth0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,209,102"},
+    1:{img:"wealth1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,190,90"},
+    2:{img:"wealth2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,200,110"},
+    3:{img:"wealth3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"235,120,80"},
+    4:{img:"wealth4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,180,95"},
+    5:{img:"wealth5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,150,90"},
+  },
+  /* ★v93 吞吞兽：紫绿金 */
+  devour: {
+    0:{img:"devour0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"163,74,255"},
+    1:{img:"devour1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"140,90,235"},
+    2:{img:"devour2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"155,255,102"},
+    3:{img:"devour3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"120,210,120"},
+    4:{img:"devour4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,110,235"},
+    5:{img:"devour5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"155,255,102"},
+  },
+  /* ★v93 陀螺侠：青橙白 */
+  spin: {
+    0:{img:"spin0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"63,224,192"},
+    1:{img:"spin1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"70,210,190"},
+    2:{img:"spin2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"90,230,210"},
+    3:{img:"spin3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"60,200,180"},
+    4:{img:"spin4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"100,225,205"},
+    5:{img:"spin5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"160,240,220"},
+  },
+  /* ★v93 地鼠锤：土黄棕 */
+  mole: {
+    0:{img:"mole0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,154,90"},
+    1:{img:"mole1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"185,140,80"},
+    2:{img:"mole2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"210,165,95"},
+    3:{img:"mole3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,145,85"},
+    4:{img:"mole4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,150,90"},
+    5:{img:"mole5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"180,140,90"},
   },
 };
