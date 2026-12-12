@@ -116,7 +116,7 @@ for(const key in CHAR_ATLASES){
   at.prevReady = false;
   at.prevImg.onload = ()=>{ at.prevReady = true; };
   at.prevImg.onerror = ()=>{ at.prevReady = false; };
-  at.prevImg.src = 'assets/previews/' + key + '.webp?v=2';
+  at.prevImg.src = 'assets/previews/' + key + '.webp' + (key === 'earth' ? '?v=3' : '?v=2');
   at.prevK = 256 / at.cellH;
   at.prevAt = {
     ready:true, img:at.prevImg, cols:1, rows:1,
