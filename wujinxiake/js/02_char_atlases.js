@@ -85,7 +85,7 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8,
     feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  earth: { url:'assets/chars/earth_atlas.webp?v=1', ready:false, img:new Image(),  /* 息壤（32帧动作版：待机4/跑步用idle填充/岩拳8/推印8/技能8/跳跃4，赭黄石甲法坦，严格朝右） */
+  earth: { url:'assets/chars/earth_atlas.webp?v=2', ready:false, img:new Image(),  /* 息壤（32帧动作版：待机4/跑步用idle填充/岩拳8/推印8/技能8/跳跃4，赭黄石甲法坦，严格朝右） */
     cellW:256, cellH:256, cols:8, rows:8,
     feetX:128, groundY:244, bodyH:200.0, bodyWorld:124,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
