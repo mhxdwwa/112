@@ -217,7 +217,7 @@ const CHARACTERS = [
     pal:{skin:'#e8d0b0', cloth:'#274a5e', cloth2:'#152e3c', belt:'#7fe8ff', hat:'#152e3c', pants:'#152e3c'},
     hp:4600, mp:115, atk:10, spd:256, crit:5,
     color:'#7fe8ff',
-    skillDesc:['镜光刃', '镜界·反照', '碎镜', '镜影分身', '万镜归一', '镜花水月']
+    skillDesc:['镜光刃', '镜界·反照', '碎镜千影', '镜影分身', '万镜归一', '镜花水月']
   },
   {
     id:'forge', name:'锻造师', title:'天工炉主', weaponIdx:27, weaponType:'forge',
@@ -974,12 +974,13 @@ function damagePvpPlayer(target,dmg,src,opt){
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
   /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆不触发） */
   if(typeof applyElemPassive === 'function') applyElemPassive(target, src, opt, final);
-  /* ★★v104 伏魔僧「金钟反震」：3秒内受击反弹n%给攻击者（不吃暴击/不再触发反震，避免递归） */
-  if(target.cbSelf && target.cbSelf.kind === 'bell' && src && src !== target && !src.dead && !opt.bombBlast){
+  /* ★★v104 伏魔僧「金钟反震」/ v140 镜师「镜界反照」：3秒内受击反弹n%给攻击者（不吃暴击/不再触发反震，避免递归） */
+  if(target.cbSelf && (target.cbSelf.kind === 'bell' || target.cbSelf.kind === 'mirror') && src && src !== target && !src.dead && !opt.bombBlast){
     const reflect = Math.max(1, Math.round(final * (target.cbSelf.val||0.3)));
+    const isMirror = target.cbSelf.kind === 'mirror';
     src.hp -= reflect; src.hitFlash = 0.1;
-    spawnText(src.x, src.y-40, 130, '金钟反震 '+reflect, '#ffcf5a', 18);
-    addEffect('hitRing', src.x, src.y, 0.25, {color:'#ffcf5a', r:50});
+    spawnText(src.x, src.y-40, 130, (isMirror ? '镜界反照 ' : '金钟反震 ') + reflect, isMirror ? '#7fe8ff' : '#ffcf5a', 18);
+    addEffect('hitRing', src.x, src.y, 0.25, {color:isMirror ? '#7fe8ff' : '#ffcf5a', r:50});
   }
   playSound('impact');
   if(opt.kb){
