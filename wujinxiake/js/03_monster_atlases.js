@@ -101,6 +101,8 @@ regMonsterAtlas('zrooster', 'assets/monsters/zrooster_atlas.webp', 104.2, 191.6,
 /* 敌人当前该播哪个动作 */
 function monsterAnimFor(e){
   if(!e.alive) return { name:'death', t: clamp((e.deathT||0) / 0.62, 0, 0.999) };
+  /* ★ 天降横财：敌人拾满财神纸币后大笑躺地3秒（仍存活，不淡出），播放图集末帧躺地动作 */
+  if((e.wealthRichUntil||0) > (G ? G.t : 0)) return { name:'death', t:1 };
   if(e.hurtT > 0) return { name:'hurt', t: 0.35 };
   const act = e.action;
   if(act && act.type && act.type !== 'enemySkill'){
@@ -163,6 +165,8 @@ function atlasOf(weaponIdx){
 function fighterAnimFor(p){
   /* ★v137 死亡姿态：角色倒下后保留在地面，播放图集末帧的躺地动作，不再消失 */
   if(p && p.dead) return { name:'death', t:1 };
+  /* ★ 天降横财：PVP 对手拾满财神纸币后大笑躺地3秒（仍存活），播放图集末帧躺地动作 */
+  if(p && (p.wealthRichUntil||0) > (G ? G.t : 0)) return { name:'death', t:1 };
   const a = p.action;
   if(a){
     if(a.type === 'attack'){
