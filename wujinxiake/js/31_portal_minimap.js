@@ -1172,7 +1172,7 @@ function drawPvpSelect(){
       ctx.fillText('生命 '+(b?(b.hp + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0)):'-')+'　攻击 '+(b?b.atk:'-')+'　速度 '+(b?b.spd:'-'), _txtX, sy+66);
       for(let k=0;k<6;k++){
         ctx.fillStyle = k<2 ? ch.color : hexA(ch.color,0.35);
-        ctx.beginPath(); ctx.arc((_narrow?sx+70:sx+104)+k*14, sy+84, 3.2, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc((_narrow?sx+62:sx+104)+k*(_narrow?9:14), sy+84, 3.2, 0, TAU); ctx.fill();
       }
       /* 卡片命中区严格裁剪在列表可视区内 */
       const cy0 = Math.max(sy,viewTop), cy1 = Math.min(sy+cardH,viewBottom);
@@ -1246,7 +1246,7 @@ function drawCharSelect(){
     COLS = (VW < 560) ? 2 : 4;
     cardW = Math.max(120, Math.floor((VW - 24 - gapX*(COLS-1)) / COLS));
     cardW = Math.min(cardW, 236);
-    cardH = cardW > 150 ? 178 : 150;
+    cardH = cardW > 150 ? 178 : 168;
   } else {
     COLS = 4; cardW = 236; cardH = 178;
   }
