@@ -95,6 +95,119 @@ function updateDevourPracticeSpawn(dt){
     spawnDevourOrb(x, p.y, lane, 'practice');
   }
 }
+
+/* ===== ★★ 财神「气运纸币」被动：普攻/技能后掉纸币，财神拾取得气运，敌人拾取降攻、每10张触发天降横财 ===== */
+const WEALTH_BILL_LIFE = 15;        /* 纸币在场寿命(秒) */
+const WEALTH_BUFF_DUR  = 5;         /* 气运增益持续(秒) */
+const WEALTH_BILL_MP   = 0.02;      /* 每张回蓝 2% 最大内力 */
+const WEALTH_BILL_HP   = 0.015;     /* 每张回血 1.5% 最大生命 */
+const WEALTH_BILL_ATK  = 0.002;     /* 每张技能攻击力 +0.2% */
+function wealthFighterId(f){
+  if(!f || f.weaponIdx === undefined) return null;
+  const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
+}
+function getWealthFighter(){
+  if(wealthFighterId(G.player) === 'wealth') return G.player;
+  if(G.player2 && wealthFighterId(G.player2) === 'wealth') return G.player2;
+  return null;
+}
+function wealthBillList(){
+  if(!G) return null;
+  if(!G.wealthBills) G.wealthBills = [];
+  return G.wealthBills;
+}
+/* 非财神一方（刷图怪物 / PVP 对手），纸币被他们拾取 */
+function wealthFoes(){
+  const out = [];
+  if(G.isPvp){
+    const t = (G.player && wealthFighterId(G.player) === 'wealth') ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  } else {
+    for(const e of G.enemies){ if(e.alive) out.push(e); }
+  }
+  return out;
+}
+function spawnWealthBill(x, y, lane){
+  if(!getWealthFighter()) return;
+  const list = wealthBillList(); if(!list) return;
+  if(list.length >= 40) list.shift();
+  list.push({ x:x + rand(-14,14), y:(y||0) - rand(24,44), lane:lane,
+    phase:rand(0,TAU), life:WEALTH_BILL_LIFE, maxLife:WEALTH_BILL_LIFE, vx:rand(-10,10) });
+}
+/* 气运增伤系数：仅财神自身、buff 期内，按捡到张数每张 +0.2% */
+function wealthBuffMul(p){
+  if(!p || wealthFighterId(p) !== 'wealth') return 1;
+  if(!(p.wealthBuffUntil && (G.t||0) < p.wealthBuffUntil)) return 1;
+  return 1 + (p.wealthBills||0) * WEALTH_BILL_ATK;
+}
+function updateWealthBills(dt){
+  const list = wealthBillList(); if(!list) return;
+  const p = getWealthFighter();
+  const now = G.t || 0;
+  for(let i = list.length-1; i >= 0; i--){
+    const b = list[i];
+    b.life -= dt; b.phase += dt*2.2; b.x += b.vx*dt;
+    if(b.life <= 0){ list.splice(i,1); continue; }
+    /* 财神拾取：回蓝/回血/叠气运攻 */
+    if(p && !p.dead && entLane(p) === b.lane){
+      const dx = Math.abs(p.x - b.x), dy = Math.abs((p.y||0) - b.y);
+      if(dx < 70 && dy < 80){
+        p.wealthBills = (p.wealthBills||0) + 1;
+        p.wealthBuffUntil = now + WEALTH_BUFF_DUR;
+        const maxMp = p.maxMp || p.mp || 100, maxHp = p.maxHp || p.hp || 1;
+        p.mp = Math.min(maxMp, p.mp + Math.round(maxMp * WEALTH_BILL_MP));
+        p.hp = Math.min(maxHp, p.hp + Math.round(maxHp * WEALTH_BILL_HP));
+        spawnParticles(b.x, b.y - 30, 6, { color:'#ffd23f', shape:'bill',
+          spMin:60, spMax:160, lifeMin:0.2, lifeMax:0.4, sizeMin:4, sizeMax:8, grav:-30, essential:true });
+        list.splice(i,1); continue;
+      }
+    }
+    /* 敌人拾取：手软降攻；每累计 10 张整数倍触发天降横财 */
+    const foes = wealthFoes();
+    for(const e of foes){
+      if(!e || e.dead || (e.alive === false)) continue;
+      if(entLane(e) !== b.lane) continue;
+      const dx = Math.abs(e.x - b.x), dy = Math.abs((e.y||0) - b.y);
+      if(dx < 70 && dy < 80){
+        e.wealthTaken = (e.wealthTaken||0) + 1;
+        e.statusMark = Object.assign({}, e.statusMark||{}, { kind:'weaken', atkMul:0.85,
+          name:'手软·攻削', color:'#ffd23f', until:now + 5, armAt:now, bonus:0 });
+        if(e.wealthTaken % 10 === 0){
+          /* 天降横财：大笑躺地滑稽 3 秒，定身 + 金色狂笑粒子 + 笑声音效 */
+          e.wealthRichUntil = now + 3;
+          e.rootT = Math.max(e.rootT||0, 3);
+          e.rootColor = '#ffd23f';
+          e.statusMark = Object.assign({}, e.statusMark||{}, { kind:'root',
+            name:'天降横财', color:'#ffd23f', until:now + 3, armAt:now, bonus:0 });
+          playSound('laugh');
+          spawnText(e.x, e.y - 130, 150, '天降横财 · 哈哈哈哈', '#ffd23f', 22);
+          spawnParticles(e.x, e.y - 60, 16, { color:'#ffd23f', shape:'bill',
+            spMin:80, spMax:240, lifeMin:0.3, lifeMax:0.6, sizeMin:5, sizeMax:11, grav:60, essential:true });
+        } else {
+          spawnText(e.x, e.y - 110, 120, '拿人好处手软', '#ffd23f', 17);
+        }
+        list.splice(i,1); break;
+      }
+    }
+  }
+}
+/* 纸币绘制：红票面 + 金边 + 中央圆纹，临消散淡出 */
+function drawWealthBills(){
+  const list = wealthBillList(); if(!list || !list.length || typeof ctx === 'undefined') return;
+  for(const b of list){
+    const lifeK = Math.max(0, b.life / b.maxLife);
+    const bob = Math.sin(b.phase) * 5;
+    const x = b.x, y = b.y + bob;
+    ctx.globalAlpha = Math.min(1, lifeK * 1.6);
+    ctx.fillStyle = '#e8443a';
+    ctx.fillRect(x - 11, y - 7, 22, 14);
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.6;
+    ctx.strokeRect(x - 11, y - 7, 22, 14);
+    ctx.fillStyle = '#fff2a0';
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
 /* 黑洞精灵绘制：紫黑小涡旋，普攻掉落的偏绿、技能掉落的偏紫；临消散淡出 */
 function drawDevourOrbs(){
   const list = devourOrbList(); if(!list || !list.length || typeof ctx === 'undefined') return;
@@ -721,6 +834,10 @@ function wealthImpact(c, s, w){
 function wealthCast(c){
   fx137Orbit(c.p.x, c.p.y - 82, 56 + c.idx * 8, 'bill', '#e8443a', 6 + c.idx * 2,
     { spMin:40, spMax:140, grav:120, spin:4.2, sizeMin:5, sizeMax:10 });
+  /* ★ 财神被动：放技能后在身侧随机掉一张气运纸币 */
+  if(typeof spawnWealthBill === 'function'){
+    spawnWealthBill(c.p.x + rand(-100, 100), c.p.y, entLane(c.p));
+  }
 }
 
 function castWealthCoin(){
