@@ -535,53 +535,82 @@ function castDevourSky(){
   });
 }
 
-/* ---------------- 陀螺侠：旋转陀螺 + 青色风刃 ---------------- */
+/* ---------------- 陀螺侠：本体化身陀螺旋转冲撞（参照捶地鼠突进） ---------------- */
 function spinImpact(c, s, w){
   const j = c.idx;
-  fx137Orbit(s.x, s.y - 52, 54 + j * 12, 'top', c.color, 4 + j,
-    { spMin:80, spMax:220, grav:200, spin:9, sizeMin:7, sizeMax:12 });
-  fx137Vortex(s.x, s.y - 56, 56 + j * 14, 'wind', j % 2 ? '#a0fff0' : '#3fe0c0', 8 + j * 2,
-    { spin:8.6, grav:-40, sizeMin:5, sizeMax:11 });
-  addEffect('samsaraVortex', s.x, s.y - 45, 0.42, { color:c.color, r:80 + j * 20 });
+  const R = 64 + j * 20;
+  fx137Orbit(s.x, s.y - 50, R*0.6, 'top', c.color, 4 + j,
+    { spMin:90, spMax:230, grav:160, spin:10, sizeMin:7, sizeMax:12 });
+  fx137Vortex(s.x, s.y - 54, R, j % 2 ? '#b8fff6' : '#3fe0c0', 8 + j * 2,
+    { spin:9, grav:-30, sizeMin:5, sizeMax:11 });
+  addEffect('samsaraVortex', s.x, s.y - 44, 0.42, { color:c.color, r:78 + j * 18 });
 }
-function spinCast(c){
-  fx137Orbit(c.p.x, c.p.y - 50, 46 + c.idx * 8, 'top', c.color, 3 + Math.floor(c.idx / 2),
-    { spMin:40, spMax:130, grav:140, spin:9, sizeMin:8, sizeMax:13 });
+/* ★ 本体陀螺：起手绕体风环 → 旋身位移/原地蓄力，按技能分级旋转半径与冲撞方式 */
+function spinPounce(c){
+  const p = c.p;
+  if(!p) return;
+  const j = c.idx;
+  /* 起手旋身：青色风环绕体 */
+  fx137Orbit(p.x, p.y - 40, 30 + j * 8, 'top', c.color, 3 + j,
+    { spMin:50, spMax:140, grav:120, spin:9, sizeMin:7, sizeMax:12 });
+  const dash = j === 3;   /* 直线突进冲撞 */
+  const hold = j === 1;   /* 旋力蓄力，原地不位移 */
+  skAt(140 + j * 18, function(){
+    if(!p || p.dead) return;
+    const tg = skAim(p, hold ? 70 : 240);
+    if(tg){
+      p.facing = tg.x > p.x ? 1 : -1;
+      const off = dash ? 40 : (hold ? 0 : 64);
+      p.x = clamp(tg.x - p.facing * off, WORLD_L + 30, WORLD_R - 30);
+    }
+    const R = 70 + j * 26;   /* 旋转半径随技能逐级放大 */
+    fx137Orbit(p.x, p.y - 44, R*0.6, 'top', j % 2 ? '#a0fff0' : '#3fe0c0', 4 + j,
+      { spMin:90, spMax:230, grav:160, spin:10, sizeMin:7, sizeMax:12 });
+    fx137Vortex(p.x, p.y - 48, R, j % 2 ? '#b8fff6' : '#3fe0c0', 8 + j * 2,
+      { spin:9, grav:-30, sizeMin:5, sizeMax:11 });
+    addEffect('afterImage', p.x, p.y, 0.42, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#3fe0c0'});
+  });
 }
 
 function castSpinTop(){
+  /* 陀螺击：贴近敌人旋身小半径斩击 */
   return v137Cast(v137Begin(0, '陀 螺 击', '#3fe0c0', true), {
-    shape:'top', shots:2, delay:280, impact:spinImpact, onCast:spinCast,
-    color:'#3fe0c0', hit:{ radius:144 }
+    shape:'top', shots:2, delay:280, impact:spinImpact, onCast:spinPounce,
+    color:'#3fe0c0', hit:{ radius:140 }
   });
 }
 function castSpinAccel(){
+  /* 旋力加速：原地旋身蓄力，甩出陀螺碎片，强化下一招 */
   return v137Cast(v137Begin(1, '旋 力 加 速', '#3fe0c0', true), {
-    shape:'top', shots:3, delay:300, impact:spinImpact, onCast:spinCast,
-    color:'#a0fff0', hit:{ radius:154, stun:0.9, stunColor:'#3fe0c0' }
+    shape:'top', shots:0, delay:300, impact:spinImpact, onCast:spinPounce,
+    color:'#a0fff0', hit:{ radius:152, stun:0.9, stunColor:'#3fe0c0' }
   });
 }
 function castSpinSlash(){
+  /* 旋风斩：化身陀螺原地中圈旋斩，风刃扫周身 */
   return v137Cast(v137Begin(2, '旋 风 斩', '#45e8c4', true), {
-    shape:'top', shots:4, delay:310, waves:2, gap:380, impact:spinImpact, onCast:spinCast,
+    shape:'top', shots:3, delay:310, waves:2, gap:380, impact:spinImpact, onCast:spinPounce,
     color:'#b8fff6', hit:{ radius:166 }
   });
 }
 function castSpinRush(){
+  /* 陀螺突进：化身陀螺直线冲撞，撞飞沿途敌人 */
   return v137Cast(v137Begin(3, '陀 螺 突 进', '#35d8b8', true), {
-    shape:'top', shots:4, delay:300, waves:2, gap:360, impact:spinImpact, onCast:spinCast,
+    shape:'top', shots:4, delay:300, waves:2, gap:360, impact:spinImpact, onCast:spinPounce,
     color:'#a8fff0', hit:{ radius:178, shake:true }
   });
 }
 function castSpinEye(){
+  /* 风眼：卷起原地大风眼，大范围旋转绞杀 */
   return v137Cast(v137Begin(4, '风 眼', '#3fe0c0', true), {
-    shape:'top', shots:5, delay:300, waves:2, gap:350, impact:spinImpact, onCast:spinCast,
+    shape:'top', shots:4, delay:300, waves:2, gap:350, impact:spinImpact, onCast:spinPounce,
     color:'#c0fff8', hit:{ radius:190, shake:true }
   });
 }
 function castSpinHeaven(){
+  /* 天旋地转：化身巨型陀螺掀动旋转风暴，最大半径多段绞杀 */
   return v137Cast(v137Begin(5, '天 旋 地 转', '#5ff0d0', true), {
-    shape:'top', shots:6, delay:340, waves:3, gap:360, impact:spinImpact, onCast:spinCast,
+    shape:'top', shots:6, delay:340, waves:3, gap:360, impact:spinImpact, onCast:spinPounce,
     color:'#e0fffa', hit:{ radius:204, stun:1.0, stunColor:'#5ff0d0', launch:true, flash:true }
   });
 }
