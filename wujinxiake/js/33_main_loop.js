@@ -377,20 +377,25 @@ function loopBody(now){
       /* ★v137 死亡角色也要留在画面里躺地，结算截图才不会只剩胜者 */
       if(G.player) actors.push(G.player);
       if(G.isPvp && G.player2) actors.push(G.player2);
+      /* ★ 胜者在结算阶段保持升空悬浮、放大 2 倍站立在空中，不缩回 */
+      const winActor = pvpWinner === 1 ? G.player : (pvpWinner === 2 ? G.player2 : null);
       for(const a of actors){
+        const isWin = a === winActor;
         const sw = Math.max(5, 35-a.h*0.1);
-        drawShadow(a.x, a.y, sw, 0.3);
+        drawShadow(a.x, a.y, sw, isWin ? 0.12 : 0.3);
       }
       actors.sort((a,b)=>a.y-b.y);
       for(const a of actors){
-        const pal = getPlayerPalette(a);
-        const useSprite = !!atlasOf(a.weaponIdx);
-        if(useSprite) drawFighterSprite(a, 1.1);
-        else drawFighter({ x:a.x, y:a.y, h:a.h, facing:a.facing, scale:1.1, pose:a.state,
-          upperArmAng:a.upperArmAng, foreArmAng:a.foreArmAng, backUpperArmAng:a.backUpperArmAng,
-          backForeArmAng:a.backForeArmAng, weaponAng:a.weaponAng, bodyLean:a.bodyLean,
-          kneeBend:a.kneeBend, legPose:a.legPose, weapon:WEAPONS[a.weaponIdx].id,
-          walkPhase:a.walkPhase, pal:pal });
+        const isWin = a === winActor;
+        const ad = Object.assign({}, a, { y: a.y - (isWin ? 150 : 0) });
+        const pal = getPlayerPalette(ad);
+        const useSprite = !!atlasOf(ad.weaponIdx);
+        if(useSprite) drawFighterSprite(ad, isWin ? 2.0 : 1.1);
+        else drawFighter({ x:ad.x, y:ad.y, h:ad.h, facing:ad.facing, scale:isWin ? 2.0 : 1.1, pose:ad.state,
+          upperArmAng:ad.upperArmAng, foreArmAng:ad.foreArmAng, backUpperArmAng:ad.backUpperArmAng,
+          backForeArmAng:ad.backForeArmAng, weaponAng:ad.weaponAng, bodyLean:ad.bodyLean,
+          kneeBend:ad.kneeBend, legPose:ad.legPose, weapon:WEAPONS[ad.weaponIdx].id,
+          walkPhase:ad.walkPhase, pal:pal });
       }
       drawEffects(dt);       /* 碎片 + 余烬 */
       drawTexts();
