@@ -1699,14 +1699,20 @@ function tryUseSkill(p, idx){
     spawnText(p.x, p.y - 92, 150, '无炸弹可引爆', '#9aa4ad', 18); return;
   }
   if(p.cds[idx] > 0) return;
-  if(p.mp < sk.cost){ spawnText(p.x, p.y, 140, '内力不足', '#7fd4ff', 20); return; }
-  p.mp -= sk.cost;
+  /* ★ 吞吞兽大招「万噬齐发」：无需内力，只要吞噬过黑暗精灵即可释放；CD 固定 30 秒 */
+  const isDevourUlt = (w.id === 'devour' && idx === 5);
+  if(isDevourUlt){
+    if(!(p.devourCount || 0)){ spawnText(p.x, p.y - 92, 150, '无黑暗精灵可释放', '#b55cff', 18); return; }
+  } else {
+    if(p.mp < sk.cost){ spawnText(p.x, p.y, 140, '内力不足', '#7fd4ff', 20); return; }
+    p.mp -= sk.cost;
+  }
   /* ★ 冷却缩减：Roguelike 倍率 × 装备词条百分比（上限 50%） */
   const cdr = Math.min(0.5, (p.cdReducePct || 0) / 100);
   const cdMul = (p.cdReduction || 1) * (1 - cdr);
-  p.cds[idx] = sk.cd * cdMul;
-  /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。 */
-  if(G && G.isPvp && idx === 5 && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
+  p.cds[idx] = isDevourUlt ? 30 : (sk.cd * cdMul);
+  /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。（吞吞兽大招除外，固定30秒） */
+  if(G && G.isPvp && idx === 5 && w.id !== 'devour' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
@@ -1818,9 +1824,9 @@ function tryUseSkill(p, idx){
   G.lastSkillCaster = p;   /* ★ v56：延迟回调里的分身/残影仍要知道本体职业 */
   const skillFn = SKILL_FUNCS[w.id][idx];
   skillFn();
-  /* ★ 吞吞兽玩法：非吞吞兽一方释放技能后，在其身侧掉落一颗黑洞精灵（场上有吞吞兽才掉） */
-  if(typeof devourFighterId === 'function' && devourFighterId(p) !== 'devour' && typeof spawnDevourOrb === 'function'){
-    if(Math.random() < 0.65) spawnDevourOrb(p.x, p.y, entLane(p), 'skill');
+  /* ★ 吞吞兽玩法：非吞吞兽一方释放技能后，在其身侧掉落 2 颗黑洞精灵（场上有吞吞兽才掉） */
+  if(typeof devourFighterId === 'function' && devourFighterId(p) !== 'devour' && typeof spawnDevourOrbBurst === 'function'){
+    spawnDevourOrbBurst(p.x, p.y, entLane(p), 2, 40);
   }
   /* ★★ v123b 演出结束后才解锁下一招；时长由职业/招式特效表决定 */
   if(typeof skillCastLockMs === 'function'){
