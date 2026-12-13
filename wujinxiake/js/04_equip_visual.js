@@ -319,7 +319,7 @@ function drawFighterSprite(p, scaleMul){
   if((G.t||0) < (p.spinUntil||0) && (p.spinAngle||0)){
     const cy = py - bodyPx*0.5;
     const yaw = Math.cos(p.spinAngle);
-    const sway = Math.sin(p.spinAngle) * 8 * sc;
+    const sway = Math.sin(p.spinAngle) * 12 * sc;
     ctx.translate(p.x + sway, cy);
     ctx.scale(yaw, 1);
     ctx.translate(-p.x - sway, -cy);
