@@ -1615,6 +1615,7 @@ function ensureSkillHoming(p, idx, w, fn){
    statusMark 结构：{until, armAt, bonus, name, color, shape, by, kind, atkMul}。 */
 function applyStatusCombo(p, wid, idx){
   if(typeof STATUS_COMBO === 'undefined') return;
+  if(wid === 'devour') return;   /* 吞吞兽2技能纯吞精灵，不给敌人挂易伤/控制 */
   const cfg = STATUS_COMBO[wid];
   if(!cfg || idx !== cfg.idx) return;                  /* 只有专属状态技才施加 */
   if(cfg.kind === 'self') return;                      /* 影刃隐身由技能自身实现 */
