@@ -1714,8 +1714,9 @@ function tryUseSkill(p, idx){
   /* ★ 冷却缩减：Roguelike 倍率 × 装备词条百分比（上限 50%）；吞吞兽大招 CD 同样可被装备缩减 */
   const cdr = Math.min(0.5, (p.cdReducePct || 0) / 100);
   const cdMul = (p.cdReduction || 1) * (1 - cdr);
-  /* 吞吞兽大招：练习模式基础 20 秒，刷图走注册 CD；再乘 cdMul 受装备冷却增益降低 */
-  const baseCd = isDevourUlt ? ((G && G.isPvp) ? 20 : sk.cd) : sk.cd;
+  /* 吞吞兽大招：练习模式基础 20 秒，刷图走注册 CD；再乘 cdMul 受装备冷却增益降低。
+     骰灵童：练习模式六招固定 30 秒 CD，刷图走注册 CD（恢复较快）。 */
+  const baseCd = isDevourUlt ? ((G && G.isPvp) ? 20 : sk.cd) : ((w.id === 'dice' && G && G.isPvp) ? 30 : sk.cd);
   p.cds[idx] = baseCd * cdMul;
   /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。（吞吞兽大招除外，走自身20秒） */
   if(G && G.isPvp && idx === 5 && w.id !== 'devour' && w.id !== 'dice' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
