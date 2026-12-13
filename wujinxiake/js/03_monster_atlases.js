@@ -101,8 +101,6 @@ regMonsterAtlas('zrooster', 'assets/monsters/zrooster_atlas.webp', 104.2, 191.6,
 /* 敌人当前该播哪个动作 */
 function monsterAnimFor(e){
   if(!e.alive) return { name:'death', t: clamp((e.deathT||0) / 0.62, 0, 0.999) };
-  /* ★ 天降横财：敌人拾满财神纸币后大笑躺地3秒（仍存活，不淡出），播放图集末帧躺地动作 */
-  if((e.wealthRichUntil||0) > (G ? G.t : 0)) return { name:'death', t:1 };
   if(e.hurtT > 0) return { name:'hurt', t: 0.35 };
   const act = e.action;
   if(act && act.type && act.type !== 'enemySkill'){
@@ -124,6 +122,23 @@ function monsterAnimFor(e){
 function drawMonsterSprite(e){
   const at = ensureMonsterAtlas(e.typeKey);
   if(!at || !at.ready) return false;
+  /* ★ 篮球终结者：敌人被变成篮球后画成弹跳篮球，仅露出球体 */
+  if(e.alive && e.ballUntil && (G.t || 0) < e.ballUntil){
+    const sc = depthScale(e.y) * (e.scale || 1);
+    const R = Math.max(24, at.bodyWorld * sc * 0.44);
+    const cx = e.x, cy = e.y - R - Math.abs(Math.sin((G.t || 0) * 6)) * 8;
+    ctx.save();
+    const g = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.2, cx, cy, R);
+    g.addColorStop(0, '#ffb066'); g.addColorStop(1, '#c8622a');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, -R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
   const a = monsterAnimFor(e);
   const sc = depthScale(e.y) * (e.scale || 1);
   const bodyPx = at.bodyWorld * sc;
@@ -163,10 +178,8 @@ function atlasOf(weaponIdx){
 
 /* 战斗状态 -> 动作名 + 进度(0~1) */
 function fighterAnimFor(p){
-  /* ★v137 死亡姿态：角色倒下后保留在地面，播放图集末帧的躺地动作，不再消失 */
-  if(p && p.dead) return { name:'death', t:1 };
-  /* ★ 天降横财：PVP 对手拾满财神纸币后大笑躺地3秒（仍存活），播放图集末帧躺地动作 */
-  if(p && (p.wealthRichUntil||0) > (G ? G.t : 0)) return { name:'death', t:1 };
+  /* ★ 死亡：定格倒地帧（不播碎裂碎片），角色保持躺地上 */
+  if(p.dead) return { name:'death', t:0 };
   const a = p.action;
   if(a){
     if(a.type === 'attack'){
