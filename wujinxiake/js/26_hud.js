@@ -530,11 +530,15 @@ function drawTownHud(){
       const sk = w.skills[i] || {};
       const x = sx + i * (SS + SG);
       const unl = !!(p.skillsUnlocked && p.skillsUnlocked[i]);
-      if(!unl) continue;   /* ★ 只显示已领悟的技能槽 */
+      const hoopsLocked = (w.id === 'hoops' && !unl);   /* 篮球终结者：未解锁槽灰显，不隐藏 */
+      if(!unl && !hoopsLocked) continue;   /* ★ 只显示已领悟的技能槽 */
       const lvOk = (p.level || 1) >= (sk.unlock || 1);
       /* ★v92 炸弹专家：没挂炸弹时「引爆」槽置灰不可用 */
       const needBomb = (w.id === 'bomber' && i === 0);
-      const lit = unl && lvOk && (!needBomb || hasAnyBomb(p));
+      /* ★ 篮球终结者：两分/三分投篮需有处于变球窗口内的敌人 */
+      const needBall = (w.id === 'hoops' && (i === 4 || i === 5));
+      const ballReady = typeof hoopsHasBallTarget === 'function' ? hoopsHasBallTarget() : false;
+      const lit = unl && lvOk && (!needBomb || hasAnyBomb(p)) && (!needBall || ballReady);
       ctx.fillStyle = 'rgba(6,10,16,0.88)';
       ctx.beginPath(); ctx.roundRect(x, sy, SS, SS, 5); ctx.fill();
       const entry = getSkillIconImage(w.id, i);
