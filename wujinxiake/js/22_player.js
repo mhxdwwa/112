@@ -21,7 +21,7 @@ function updatePlayer(p, dt){
   /* ★★v104 普攻连击特色状态递减：dot持续伤害 / slow缓速 / blind致盲 / silence禁技 / chaos混乱 */
   if(p.cbState){
     const cs = p.cbState, nowT = G.t || 0;
-    if(cs.kind === 'dot' && nowT >= (cs.nextTick||0)){
+    if((cs.kind === 'dot' || cs.kind === 'echo' || cs.kind === 'mark') && nowT >= (cs.nextTick||0)){
       cs.nextTick = nowT + 0.5;
       p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * cs.val));
     }
