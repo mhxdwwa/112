@@ -130,9 +130,23 @@ function wealthFoes(){
 function spawnWealthBill(x, y, lane){
   if(!getWealthFighter()) return;
   const list = wealthBillList(); if(!list) return;
-  if(list.length >= 40) list.shift();
+  if(list.length >= 60) list.shift();
   list.push({ x:x + rand(-14,14), y:(y||0) - rand(24,44), lane:lane,
     phase:rand(0,TAU), life:WEALTH_BILL_LIFE, maxLife:WEALTH_BILL_LIFE, vx:rand(-10,10) });
+}
+/* ★ 把一批纸币随机撒满整张地图：x 在全图横向随机，轨道在自身上下各一条内随机，
+   不再聚在财神身边；财神需要走到对应位置/轨道才能拾取。 */
+function scatterWealthBills(p, count){
+  if(!p) return;
+  const lane = entLane(p);
+  const xMin = (typeof WORLD_L === 'number' ? WORLD_L : 60) + 60;
+  const xMax = (typeof WORLD_R === 'number' ? WORLD_R : 900) - 60;
+  for(let i = 0; i < count; i++){
+    const dl = Math.floor(rand(-1, 2));
+    const l = clamp(lane + dl, 0, LANE_COUNT - 1);
+    const x = rand(xMin, xMax);
+    spawnWealthBill(x, laneY(l), l);
+  }
 }
 /* 气运增伤系数：仅财神自身、buff 期内，按捡到张数每张 +0.2% */
 function wealthBuffMul(p){
@@ -834,9 +848,9 @@ function wealthImpact(c, s, w){
 function wealthCast(c){
   fx137Orbit(c.p.x, c.p.y - 82, 56 + c.idx * 8, 'bill', '#e8443a', 6 + c.idx * 2,
     { spMin:40, spMax:140, grav:120, spin:4.2, sizeMin:5, sizeMax:10 });
-  /* ★ 财神被动：放技能后在身侧随机掉一张气运纸币 */
-  if(typeof spawnWealthBill === 'function'){
-    spawnWealthBill(c.p.x + rand(-100, 100), c.p.y, entLane(c.p));
+  /* ★ 财神被动：放技能后把一批气运纸币随机撒满地图 */
+  if(typeof scatterWealthBills === 'function'){
+    scatterWealthBills(c.p, 5);
   }
 }
 
