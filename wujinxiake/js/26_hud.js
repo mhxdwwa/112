@@ -537,8 +537,8 @@ function drawTownHud(){
       const lvOk = (p.level || 1) >= (sk.unlock || 1);
       /* ★v92 炸弹专家：没挂炸弹时「引爆」槽置灰不可用 */
       const needBomb = (w.id === 'bomber' && i === 0);
-      /* ★ 篮球终结者：两分/三分投篮需有处于变球窗口内的敌人 */
-      const needBall = (w.id === 'hoops' && (i === 4 || i === 5));
+      /* ★ 篮球终结者：2/3/5/6 需敌人处于变球窗口内才点亮（1/4 常亮） */
+      const needBall = (w.id === 'hoops' && (i === 1 || i === 2 || i === 4 || i === 5));
       const ballReady = typeof hoopsHasBallTarget === 'function' ? hoopsHasBallTarget() : false;
       const lit = unl && lvOk && (!needBomb || hasAnyBomb(p)) && (!needBall || ballReady);
       ctx.fillStyle = 'rgba(6,10,16,0.88)';
