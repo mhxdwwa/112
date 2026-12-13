@@ -13,8 +13,8 @@ const V137_DMG = [16, 24, 30, 36, 42, 52];
 /* ===== ★★ 吞吞兽「吞噬成长」玩法核心：黑洞精灵掉落 / 拾取 / 计数（仅普攻与6技能有伤害） ===== */
 const DEVOUR_ORB_LIFE  = 20;         /* 精灵在场寿命(秒)，到期自行消散；留足拾取时间 */
 const DEVOUR_ORB_BASE  = 360;        /* 6技能保底爆发伤害（0精灵也有基础伤害） */
-const DEVOUR_ORB_DMG0  = 116;        /* 每颗精灵起始伤害基数（幂次底数） */
-const DEVOUR_ORB_POW   = 1.35;       /* 幂次指数：精灵越多按乘方(非乘法)增长，后期高血Boss也能打动 */
+const DEVOUR_ORB_DMG0  = 62;         /* 每颗精灵起始伤害基数（幂次底数） */
+const DEVOUR_ORB_POW   = 1.35;       /* 幂次指数：精灵越多按乘方(非乘法)增长；约60层以上才秒满血，后期高血Boss也能打动 */
 function devourFighterId(f){
   if(!f || f.weaponIdx === undefined) return null;
   const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
@@ -677,7 +677,7 @@ function castDevourRend(){
   spawnText(p.x, p.y - 150, 170, '蛊惑：敌人内力充沛，频频出招', '#7fd4ff', 19);
 }
 
-/* 4技能：噬魂·傀儡 —— 强迫敌人自放技能直至蓝尽；被迫释放的技能伤害 -20% */
+/* 4技能：噬魂·傀儡 —— 4秒内敌人无法自控，被迫把已冷却技能全部放出攻击吞吞兽；一轮放完或4秒到才恢复自控 */
 function castDevourSuck(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
@@ -686,19 +686,19 @@ function castDevourSuck(){
   const now = G.t || 0;
   const foes = devourEnemies();
   for(const e of foes){
-    e.puppetUntil = now + 5;
-    e.puppetNextCast = now + 0.4;
-    spawnText(e.x, e.y - 130, 140, '噬魂傀儡·被迫出招', '#b55cff', 19);
+    /* 傀儡状态：4秒，技能位指针从0开始，到下次强制出招时间 */
+    e.puppetUntil = now + 4;
+    e.puppetIdx = 0;
+    e.puppetNextCast = now + 0.35;
+    /* 头顶傀儡标记：交由状态牌统一显示「被迫使用所有技能」 */
+    e.statusMark = Object.assign({}, e.statusMark||{}, {
+      kind:'puppet', name:'被迫使用所有技能', color:'#b55cff',
+      until:now + 4, armAt:now, bonus:0 });
+    spawnText(e.x, e.y - 130, 150, '噬魂傀儡·被迫使用所有技能', '#b55cff', 19);
     addEffect('afterImage', e.x, e.y, 0.5, { color:'#b55cff', facing:e.facing || 1 });
   }
-  /* 练习模式对手是玩家实体，无法被强迫 AI 出招；等价表现为被迫招式伤害 -20%（减攻） */
-  if(G.isPvp){
-    for(const e of foes){
-      e.statusMark = Object.assign({}, e.statusMark||{}, { kind:'weaken', atkMul:0.8,
-        until:now + 5, armAt:now, bonus:0, name:'傀儡·减势', color:'#b55cff' });
-    }
-  }
-  spawnText(p.x, p.y - 170, 160, '噬魂傀儡：敌人被迫放技，招式伤害 -20%', '#b55cff', 18);
+  /* 被迫释放的招式伤害 -20%（PVE 与 PVP 同一 puppetUntil 通道结算） */
+  spawnText(p.x, p.y - 170, 160, '噬魂傀儡：敌人失控被迫全放技能，招式伤害 -20%', '#b55cff', 18);
 }
 
 /* 5技能：饕餮回春 —— 按已损失血量比例回血，越残血回复越多 */
@@ -726,8 +726,10 @@ function castDevourSky(){
   skCastPose(p, 1.1, '万噬齐发', '#b55cff', 38);
   const n = p.devourCount || 0;
   /* 仅普攻与本技能有伤害；本技能按精灵颗数做乘方(幂次)结算，而非线性乘法：
-     伤害 = 保底 + 每颗基数 × 颗数^幂次，精灵越多成长越快，后期高血Boss也打得动 */
-  const base = DEVOUR_ORB_BASE + DEVOUR_ORB_DMG0 * Math.pow(n, DEVOUR_ORB_POW);
+     伤害 = (保底 + 每颗基数 × 颗数^幂次) × 装备强化/增幅倍率；
+     刷图吃装备增益，PVP 不乘装备倍率以稳定秒杀门槛；词条增伤/暴击由伤害结算层统一计算 */
+  const gearMul = (!G.isPvp && typeof gearSkillMul === 'function' && p) ? gearSkillMul(p) : 1;
+  const base = (DEVOUR_ORB_BASE + DEVOUR_ORB_DMG0 * Math.pow(n, DEVOUR_ORB_POW)) * gearMul;
   const foes = devourEnemies();
   for(const e of foes){
     meleeAoe(p, e.x, e.y, 170, base, { kb:300, launch:true, devourBurst:true });
