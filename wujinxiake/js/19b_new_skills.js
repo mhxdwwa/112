@@ -398,54 +398,178 @@ function castChessDecide(){
   });
 }
 
-/* ---------------- 镜师：只有碎镜，不用冰晶代替 ---------------- */
-function mirrorImpact(c, s, w){
-  const j = c.idx;
-  fx137Orbit(s.x, s.y - 50, 58 + j * 12, 'mirror', c.color, 7 + j * 2,
-    { spMin:70, spMax:200, grav:-10, spin:5, sizeMin:4, sizeMax:10 });
-  fx137Burst(s.x, s.y - 52, 'mirror', '#ffffff', 7 + j * 2,
-    { spMin:160, spMax:420, grav:280, sizeMin:3, sizeMax:8, spin:7 });
-  addEffect('hitRing', s.x, s.y - 30, 0.42, { color:c.color, r:80 + j * 18 });
-}
-function mirrorCast(c){
-  fx137Orbit(c.p.x, c.p.y - 78, 46 + c.idx * 8, 'mirror', c.color, 7 + c.idx * 2,
-    { spMin:60, spMax:180, grav:-10, spin:4.5, sizeMin:4, sizeMax:10 });
+/* ---------------- 镜师：镜相反制型 —— 反射 / 镜像 / 折射 / 幻境 ---------------- */
+const MIRROR_COLOR = '#7fe8ff';
+
+/* 取当前目标落点（远程智能追踪） */
+function mirrorSpot(p){
+  const tg = skAim(p, 240);
+  return skSpot(p, tg, 112, 780);
 }
 
+/* 折光标记：命中挂易伤（受击伤害提高 12%，5 秒），复用连携易伤通道 */
+function applyMirrorMark(src, spot){
+  const now = G.t || 0;
+  const mark = { kind:'shock', name:'折光标记', color:MIRROR_COLOR, until:now + 5, armAt:now, bonus:0.12 };
+  for(const e of G.enemies){
+    if(!e.alive) continue;
+    const dx = e.x - spot.x, dy = (e.y - spot.y) * 2.2;
+    if(dx*dx + dy*dy < 140*140) e.statusMark = Object.assign({}, e.statusMark, mark);
+  }
+  if(G.isPvp){
+    const t = src === G.player ? G.player2 : G.player;
+    if(t && !t.dead){
+      const dx = t.x - spot.x, dy = (t.y - spot.y) * 2.2;
+      if(dx*dx + dy*dy < 140*140) t.statusMark = Object.assign({}, t.statusMark, mark);
+    }
+  }
+}
+
+/* 镜缚·折影：挂替身迷惑，被锁目标攻击有概率落空 */
+function applyMirrorDecoy(src, spot, dur){
+  const until = (G.t || 0) + dur;
+  for(const e of G.enemies){
+    if(!e.alive) continue;
+    const dx = e.x - spot.x, dy = (e.y - spot.y) * 2.2;
+    if(dx*dx + dy*dy < 170*170) e.decoyUntil = until;
+  }
+  if(G.isPvp){
+    const t = src === G.player ? G.player2 : G.player;
+    if(t && !t.dead) t.decoyUntil = until;
+  }
+}
+
+/* 1 镜光刃：镜面折射两段斩击，第二段折返命中并挂折光易伤 */
 function castMirrorBlade(){
-  return v137Cast(v137Begin(0, '镜 光 刃', '#7fe8ff', false), {
-    shape:'mirror', shots:3, delay:280, impact:mirrorImpact, onCast:mirrorCast,
-    hit:{ radius:142 }
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[0] || 16);
+  skCastPose(p, 0.5, '镜 光 刃', MIRROR_COLOR, 34);
+  const s = mirrorSpot(p);
+  /* 第一段：贴身折射斩 */
+  meleeAoe(p, p.x + p.facing * 40, p.y, 120, Math.round(dmg * 0.6), { kb:150 });
+  fx137Burst(p.x + p.facing * 46, p.y - 50, 'mirror', '#d0f8ff', 6, { spMin:120, spMax:300 });
+  /* 第二段：光刃折返命中目标 */
+  skAt(180, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const s2 = mirrorSpot(p);
+    meleeAoe(p, s2.x, s2.y, 130, Math.round(dmg * 0.4), { kb:180 });
+    applyMirrorMark(p, s2);
+    fx137Burst(s2.x, s2.y - 52, 'mirror', '#ffffff', 7, { spMin:160, spMax:380 });
+    addEffect('hitRing', s2.x, s2.y - 30, 0.4, { color:MIRROR_COLOR, r:80 });
   });
 }
+
+/* 2 镜界反照：身前镜面格挡，3.5 秒内反弹 35% 受击伤害给攻击者（反制核心） */
 function castMirrorReverse(){
-  return v137Cast(v137Begin(1, '镜 界 反 照', '#7fe8ff', false), {
-    shape:'mirror', shots:4, delay:300, impact:mirrorImpact, onCast:mirrorCast,
-    hit:{ radius:152, stun:1.0, stunColor:'#7fe8ff' }
-  });
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const now = G.t || 0;
+  skCastPose(p, 0.6, '镜 界 反 照', MIRROR_COLOR, 34);
+  p.cbSelf = { kind:'mirror', until:now + 3.5, val:0.35 };
+  addEffect('samsaraVortex', p.x, p.y - 28, 0.8, { color:MIRROR_COLOR, r:110 });
+  fx137Orbit(p.x, p.y - 50, 44, 'mirror', MIRROR_COLOR, 8,
+    { spMin:20, spMax:70, grav:-20, spin:2.4, sizeMin:8, sizeMax:13 });
+  spawnText(p.x, p.y - 150, 160, '镜界反照 3.5秒 · 反弹35%受击伤害', MIRROR_COLOR, 19);
 }
+
+/* 3 碎镜千影：两面镜壁间碎镜折返，三段折射切割并挂镜缚折影 */
 function castMirrorShards(){
-  return v137Cast(v137Begin(2, '碎 镜 千 影', '#8feaff', false), {
-    shape:'mirror', shots:5, delay:310, impact:mirrorImpact, onCast:mirrorCast,
-    hit:{ radius:164 }
-  });
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[2] || 30);
+  skCastPose(p, 0.6, '碎 镜 千 影', '#8feaff', 34);
+  fx137Orbit(p.x, p.y - 50, 60, 'mirror', '#8feaff', 6,
+    { spMin:30, spMax:90, grav:-10, spin:3, sizeMin:9, sizeMax:13 });
+  for(let w = 0; w < 3; w++){
+    skAt(120 + w * 160, ()=>{
+      if(!G || gameState !== 'playing') return;
+      const s2 = mirrorSpot(p);
+      meleeAoe(p, s2.x, s2.y, 160, Math.round(dmg / 3), { kb:140 });
+      applyMirrorDecoy(p, s2, 2.5);
+      fx137Burst(s2.x, s2.y - 52, 'mirror', '#ffffff', 6 + w, { spMin:140, spMax:360 });
+    });
+  }
 }
+
+/* 4 镜影分身：两个实心镜像分列两侧，协同夹击；本体挂替身迷惑承影 */
 function castMirrorClone(){
-  return v137Cast(v137Begin(3, '镜 影 分 身', '#7fe8ff', false), {
-    shape:'mirror', shots:5, delay:300, waves:2, gap:370, impact:mirrorImpact, onCast:mirrorCast,
-    hit:{ radius:174, shake:true }
-  });
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[3] || 36);
+  skCastPose(p, 0.7, '镜 影 分 身', MIRROR_COLOR, 34);
+  const cloneSpots = [
+    { x:p.x - 92, y:p.y },
+    { x:p.x + 92, y:p.y }
+  ];
+  for(const c of cloneSpots){
+    addEffect('charClone', c.x, c.y, 2.8, {
+      facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.8, color:'#9fe8ff'
+    });
+    addEffect('hitRing', c.x, c.y, 0.3, { color:MIRROR_COLOR, r:26 });
+  }
+  /* 替身迷惑：镜像优先承接锁定攻击（虚影迷惑，35% 打空） */
+  p.decoyUntil = (G.t || 0) + 2.5;
+  /* 分身协同夹击：两段从镜像位置挥镜斩向目标 */
+  for(let w = 0; w < 2; w++){
+    skAt(260 + w * 300, ()=>{
+      if(!G || gameState !== 'playing') return;
+      const c = cloneSpots[w];
+      const s2 = mirrorSpot(p);
+      meleeAoe(p, s2.x, s2.y, 150, Math.round(dmg / 2), { kb:160 });
+      fx137Burst(c.x, c.y - 50, 'mirror', '#bfeeff', 6, { spMin:120, spMax:300 });
+      addEffect('afterImage', c.x, c.y, 0.3, {
+        facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.55, color:MIRROR_COLOR
+      });
+    });
+  }
+  spawnText(p.x, p.y - 170, 160, '镜影分身 · 双镜像夹击', MIRROR_COLOR, 19);
 }
+
+/* 5 万镜归一：众镜环列折射，光线收拢成一束镜光轰击目标 */
 function castMirrorThousand(){
-  return v137Cast(v137Begin(4, '万 镜 归 一', '#9bf0ff', false), {
-    shape:'mirror', shots:6, delay:300, waves:2, gap:350, impact:mirrorImpact, onCast:mirrorCast,
-    hit:{ radius:184, shake:true }
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[4] || 42);
+  skCastPose(p, 0.8, '万 镜 归 一', '#9bf0ff', 36);
+  fx137Orbit(p.x, p.y - 50, 90, 'mirror', '#9bf0ff', 10,
+    { spMin:30, spMax:80, grav:-20, spin:2, sizeMin:9, sizeMax:13 });
+  skAt(300, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const s2 = mirrorSpot(p);
+    meleeAoe(p, s2.x, s2.y, 184, dmg, { kb:260 });
+    fx137Vortex(s2.x, s2.y - 48, 70, 'mirror', '#9bf0ff', 10, { spin:9, grav:-30 });
+    addEffect('hitRing', s2.x, s2.y - 30, 0.5, { color:'#9bf0ff', r:120 });
+    skShake(8, 0.05, '#9bf0ff');
   });
 }
+
+/* 6 镜花水月：水月镜界铺开，领域内倒影迷惑 + 折光灼烧，收拢时一击定胜负 */
 function castMirrorMoon(){
-  return v137Cast(v137Begin(5, '镜 花 水 月', '#b0f4ff', false), {
-    shape:'mirror', shots:7, delay:340, waves:3, gap:360, impact:mirrorImpact, onCast:mirrorCast,
-    hit:{ radius:198, stun:1.0, stunColor:'#b0f4ff', launch:true, flash:true }
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[5] || 52);
+  skCastPose(p, 1.0, '镜 花 水 月', '#b0f4ff', 38);
+  const s = mirrorSpot(p);
+  addEffect('samsaraVortex', s.x, s.y - 28, 3.2, { color:'#b0f4ff', r:170 });
+  fx137Vortex(s.x, s.y - 48, 120, 'mirror', '#b0f4ff', 12, { spin:6, grav:-20 });
+  /* 领域内倒影迷惑 + 折光灼烧三段 */
+  for(let w = 0; w < 3; w++){
+    skAt(300 + w * 700, ()=>{
+      if(!G || gameState !== 'playing') return;
+      const s2 = mirrorSpot(p);
+      applyMirrorDecoy(p, s2, 2.2);
+      meleeAoe(p, s2.x, s2.y, 198, Math.round(dmg / 3), { kb:160 });
+      fx137Rain(s2.x, s2.y - 180, 60, 'mirror', '#b0f4ff', 6, { grav:500 });
+    });
+  }
+  /* 终结一击：水月收拢轰击 + 硬直 */
+  skAt(2400, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const s2 = mirrorSpot(p);
+    meleeAoe(p, s2.x, s2.y, 198, Math.round(dmg * 0.6), { kb:320, launch:true });
+    stunFoes(p, s2.x, s2.y, 198, 1.0, '镜花水月', '#b0f4ff');
+    addEffect('hitRing', s2.x, s2.y - 30, 0.6, { color:'#b0f4ff', r:150 });
+    skShake(12, 0.08, '#b0f4ff');
   });
 }
 
