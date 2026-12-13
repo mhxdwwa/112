@@ -315,12 +315,14 @@ function drawFighterSprite(p, scaleMul){
   }
   /* ★ 受击闪白：均衡/高画质用滤镜，流畅档跳过（ctx.filter 需中间画布，弱机很贵） */
   if(!dead && p.hitFlash > 0 && (!window.PFX || PFX.filter !== false)) ctx.filter = 'brightness(1.75) saturate(0.7)';
-  /* ★ 陀螺侠：本体进入自转冲撞状态，绕身体中心整圈旋转（配风环/残影弱化 2D 翻倒感） */
+  /* ★ 陀螺侠：龙卷风式左右回旋——绕竖轴 yaw 摇摆 + 左右轻摆，头始终朝上，不做平面翻滚 */
   if((G.t||0) < (p.spinUntil||0) && (p.spinAngle||0)){
     const cy = py - bodyPx*0.5;
-    ctx.translate(p.x, cy);
-    ctx.rotate(p.spinAngle);
-    ctx.translate(-p.x, -cy);
+    const yaw = Math.cos(p.spinAngle);
+    const sway = Math.sin(p.spinAngle) * 8 * sc;
+    ctx.translate(p.x + sway, cy);
+    ctx.scale(yaw, 1);
+    ctx.translate(-p.x - sway, -cy);
   }
   /* ★ 装备外观（身后层：短披 / 胸口甲光） */
   drawEquipAppearanceBack(p, p.x, py, bodyPx, {facing:facing});
