@@ -464,6 +464,7 @@ function update(dt){
   }
   if(typeof updateBombMarks === 'function') updateBombMarks();   /* ★v92 炸弹 20 秒到期自动消失 */
   if(typeof updateDevourOrbs === 'function') updateDevourOrbs(dt);  /* ★ 吞吞兽黑洞精灵拾取/寿命 */
+  if(typeof updateDevourPracticeSpawn === 'function') updateDevourPracticeSpawn(dt);  /* ★ 练习模式定时随机刷精灵（仅练习模式） */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
 
