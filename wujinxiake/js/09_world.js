@@ -397,7 +397,7 @@ const WEAPONS = [
       {name:'风眼',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'台风风眼',desc:'掀起台风风眼，卷扯绞杀敌人'},
       {name:'天旋地转',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'天旋地转',desc:'天地为之旋转，巨型陀螺风暴吞噬一切'}
     ] },
-  { id:'mole', name:'穿山地鼠锤', color:'#c89a5a', atkMul:1.15, dmgType:'phys',
+  { id:'mole', name:'捶地鼠', color:'#c89a5a', atkMul:1.15, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:200,windup:0.08,strike:0.07,recover:0.14,kb:190,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.09,strike:0.07,recover:0.16,kb:225,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.11,strike:0.08,recover:0.18,kb:255,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.13,strike:0.09,recover:0.22,kb:315,sound:'bladeSwing'},{type:'slam',dmg:2.9,reach:240,windup:0.18,strike:0.11,recover:0.34,kb:510,launch:true,sound:'bladeSwing'} ],
     skills:[
       {name:'锤击',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'地鼠·锤击',desc:'巨锤追踪砸落，力量沉猛'},
@@ -411,7 +411,7 @@ const WEAPONS = [
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1, devour:1 };
 
 /* ★★ v119 职业普攻最小间隔（秒）：整体放慢约 40%，让每一击更有分量、连击状态有存在感。
    闸门在 tryPlayerAttack 入口生效，狂点只会排队不会加快动作；连击计数只认真实打出的一击。
@@ -728,6 +728,16 @@ const BASIC_SHOT = {
   /* 御风客：发射一道青白风刃 */
   wind:     { color:'#a8f0ff', glow:'#dcfaff', core:'#ffffff', w:24, hh:22, speed:900, pierce:0 },
   /* 鬼王：发射一团幽绿鬼火 */
-  ghost:    { color:'#39d9a0', glow:'#8affe0', core:'#e0fff4', w:22, hh:24, speed:820, pierce:0 }
+  ghost:    { color:'#39d9a0', glow:'#8affe0', core:'#e0fff4', w:22, hh:24, speed:820, pierce:0 },
+  /* 判官笔：旋飞的紫色簿页 */
+  judge:    { color:'#9b6dff', glow:'#d0b0ff', core:'#f0dcff', w:22, hh:26, speed:840, pierce:0 },
+  /* 棋圣：破空落下的玉棋子 */
+  chess:    { color:'#d8c8a0', glow:'#f0e0b0', core:'#fff8dc', w:20, hh:22, speed:860, pierce:0 },
+  /* 镜师：折射的青蓝碎镜片 */
+  mirror:   { color:'#7fe8ff', glow:'#d0f8ff', core:'#ffffff', w:22, hh:24, speed:880, pierce:0 },
+  /* 财神：旋飞的红色百元纸币 */
+  wealth:   { color:'#e8443a', glow:'#ffd23f', core:'#fff2a0', w:24, hh:18, speed:860, pierce:0 },
+  /* 吞吞兽：紫绿吞噬能量弹 */
+  devour:   { color:'#a34aff', glow:'#d89aff', core:'#f0dcff', w:24, hh:26, speed:780, pierce:0 }
 };
 
