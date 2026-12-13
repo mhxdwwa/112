@@ -81,12 +81,12 @@ function updateDevourPracticeSpawn(dt){
   G._devourSpawnTimer -= dt;
   if(G._devourSpawnTimer > 0) return;
   G._devourSpawnTimer = DEVOUR_PRACTICE_SPAWN_INTERVAL;
-  /* 随机批次：55% 小团(1~3) / 30% 中团(4~7) / 15% 大团(8~14) */
+  /* 随机批次：55% 小团(1颗) / 30% 中团(3颗) / 15% 大团(5颗) */
   const roll = Math.random();
   let n;
-  if(roll < 0.55) n = 1 + Math.floor(Math.random()*3);
-  else if(roll < 0.85) n = 4 + Math.floor(Math.random()*4);
-  else n = 8 + Math.floor(Math.random()*7);
+  if(roll < 0.55) n = 1;
+  else if(roll < 0.85) n = 3;
+  else n = 5;
   const lane = entLane(p);
   const xMin = (typeof WORLD_L === 'number' ? WORLD_L : 60) + 60;
   const xMax = (typeof WORLD_R === 'number' ? WORLD_R : 900) - 60;
