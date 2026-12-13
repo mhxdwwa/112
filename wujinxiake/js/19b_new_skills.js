@@ -1360,7 +1360,8 @@ function hoopsOpenCourt(p, foe){
   const c = hoopsCourt();
   c.active = true;
   c.until = (G.t||0) + HOOPS_BALL_WINDOW + 2;
-  c.hoopX = VW - 150; c.hoopY = GY_TOP + 64;
+  /* 篮筐摆在战场远端右上：贴边偏上，避开右下浮动技能盘，篮板不压住操作按钮 */
+  c.hoopX = VW - 92; c.hoopY = GY_TOP + 42;
   const src = foe || hoopsBallFoes()[0];
   if(src){
     c.ball = { sx:src.x, sy:src.y-40, t:0, dur:0.55, state:'fly' };
@@ -1386,7 +1387,11 @@ function updateHoopsCourt(dt){
       if(c.flight.t >= c.flight.dur){ c.flight.state='in'; c.flight.t=0; }
     } else if(c.flight.state==='in'){
       c.flight.t += dt;
-      if(c.flight.t >= 0.4) c.flight = null;
+      if(c.flight.t >= 0.4){
+        /* 入筐落地后才恢复敌方人形：投篮飞行与入网期间敌人仍保持球形态、无法动弹 */
+        for(const e of hoopsFoes()){ if(e.ballUntil) e.ballUntil=0; }
+        c.flight = null;
+      }
     }
   }
   if(c.active && (G.t||0) >= c.until){
@@ -1565,10 +1570,9 @@ function castHoopsRest(){
   if(!p) return;
   playSound('skillCast');
   skCastPose(p, 1.5, '中场休息', '#7af0c8', 30);
-  /* ★ 自己吃鸡腿：鸡腿图贴在角色嘴前，原地显化上下咀嚼，不飞向敌人 */
-  addEffect('fxSprite', p.x, p.y - 72, 1.5, {
-    img:'hoops3', r:80, sizeMul:1.25, anchorY:0.5, flashR:70,
-    facing:(p.facing||1), fromX:p.x, fromY:p.y - 72, tint:'122,240,200'
+  /* ★ 自己吃鸡腿：干净抠图鸡腿贴在角色面前、手中篮球上方一点，不遮身体，原地咀嚼浮动，不飞向敌人 */
+  addEffect('hoopsSnack', p.x + (p.facing||1)*14, p.y - 98, 1.5, {
+    owner:p, facing:(p.facing||1), size:24
   });
   const now = G.t || 0;
   const foes = hoopsFoes();
@@ -1616,7 +1620,7 @@ function hoopsReleaseShot(p, kind){
     const dmg=Math.max(1, Math.round(maxHp*frac));
     skAt(360, ()=>{
       meleeAoe(p,e.x,e.y,9999,dmg,{kb:260,ignoreDef:true,noCrit:true,hoopsBurst:true});
-      e.ballUntil=0;  /* 篮球被投出，恢复人形 */
+      /* 人形恢复由 updateHoopsCourt 在球入筐落地后统一处理，此处不提前清 ballUntil */
       addEffect('explosion', e.x, e.y-30, 0.5, { color:hit?'#ffd24a':'#c86a3a', r:80 });
       spawnParticles(e.x,e.y-40, hit?12:7, { color:hit?'#ffd24a':'#c86a3a', shape:'hoopball',
         spMin:70, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, grav:80, essential:true });
