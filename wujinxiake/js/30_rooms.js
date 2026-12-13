@@ -3578,13 +3578,13 @@ function drawEffects(dt){
       ctx.restore();
     }
     else if(ef.type === 'diceRoll'){
-      /* ★ 骰子：头顶白瓷骰子高速自旋 1 秒，落定后再结算伤害 */
+      /* ★ 骰子：头顶放大的白瓷骰子高速自旋 2 秒，落定后再结算伤害 */
       const owner = ef.owner;
       const cx = owner ? owner.x : ef.x;
-      const cy = (owner ? owner.y : ef.y) - 84;
+      const cy = (owner ? owner.y : ef.y) - 92;
       const fade = Math.min(1, Math.min(k, (1 - k) * 3 + 0.2));
       const grow = Math.min(1, k * 3 + 0.3);
-      const s = 34 * grow;
+      const s = 54 * grow;
       const rot = k * TAU * 2.5;
       ctx.save();
       ctx.globalAlpha = fade;
@@ -3595,12 +3595,12 @@ function drawEffects(dt){
       ctx.beginPath(); ctx.arc(cx, cy, s * 1.5, 0, TAU); ctx.fill();
       ctx.translate(cx, cy); ctx.rotate(rot);
       ctx.fillStyle = '#f8f6fc';
-      ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.roundRect(-s/2, -s/2, s, s, 8); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(-s/2, -s/2, s, s, 10); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#5a3f8a';
       const pd = s / 4.5;
       const pts = [[-pd,-pd],[pd,-pd],[0,0],[-pd,pd],[pd,pd]];
-      for(const q of pts){ ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, TAU); ctx.fill(); }
+      for(const q of pts){ ctx.beginPath(); ctx.arc(q[0], q[1], 4.4, 0, TAU); ctx.fill(); }
       ctx.restore();
     }
     else if(ef.type === 'vine'){
