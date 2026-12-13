@@ -385,7 +385,7 @@ const WEAPONS = [
       {name:'蛊惑·丰蓝',key:'3',cost:36,cd:10.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'蛊惑丰蓝',desc:'给敌人灌满内力，诱使其频频出招'},
       {name:'噬魂傀儡',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'噬魂傀儡',desc:'强迫敌人自放技能直至蓝尽，被迫招式伤害-20%'},
       {name:'饕餮回春',key:'5',cost:46,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'饕餮回春',desc:'按已损失血量比例回血，越残血回复越多'},
-      {name:'万噬齐发',key:'6',cost:0,cd:30.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'万噬齐发',desc:'无需内力，只要吞噬过黑暗精灵即可爆发；精灵越多伤害越高，练习模式可秒杀'}
+      {name:'万噬齐发',key:'6',cost:0,cd:20.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'万噬齐发',desc:'无需内力，有精灵即可爆发；精灵按乘方成长、不设上限，练习模式可秒杀，CD受装备冷却缩减'}
     ] },
   { id:'spin', name:'旋灵陀螺', color:'#3fe0c0', atkMul:1.09, dmgType:'phys',
     combo:[ {type:'sweep',dmg:1.0,reach:205,windup:0.05,strike:0.06,recover:0.11,kb:165,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.06,strike:0.06,recover:0.13,kb:195,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.08,strike:0.07,recover:0.15,kb:225,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.10,strike:0.09,recover:0.19,kb:285,sound:'bladeSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.15,strike:0.11,recover:0.31,kb:465,launch:true,sound:'bladeSwing'} ],
