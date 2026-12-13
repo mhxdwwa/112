@@ -1078,7 +1078,7 @@ function update(dt){
         try { skFunc(); } catch(err){}
         currentSkillCaster = null;
         /* ★ Boss 技能喷吐巨量黑暗精灵，环绕散开，保证刷图碎片充足 */
-        spawnDevourOrbBurst(e.x, e.y, entLane(e), 8, 90);
+        spawnDevourOrbBurst(e.x, e.y, entLane(e), 14, 90);
         /* Boss低血量连招 */
         if(e.hp / e.maxHp < 0.4 && Math.random() < 0.5){
           setTimeout(()=>{
@@ -1092,7 +1092,7 @@ function update(dt){
             currentSkillCaster = e;
             try { skFunc2(); } catch(err){}
             currentSkillCaster = null;
-            spawnDevourOrbBurst(e.x, e.y, entLane(e), 6, 80);
+            spawnDevourOrbBurst(e.x, e.y, entLane(e), 10, 80);
           }, 900);
         }
       } else {
@@ -1110,7 +1110,7 @@ function update(dt){
             const _enemySkillNames = {sword:'三连斩', blade:'冲锋斩', spear:'远程刺', fist:'气功波'};
             spawnText(e.x, e.y, 160, _enemySkillNames[_wid]||'技能', WEAPONS[_widx].color, 22);
             addEffect('enemyCastRing', e.x, e.y, 1.0, {color:WEAPONS[_widx].color});
-            if(Math.random() < 0.65) spawnDevourOrb(e.x, e.y, entLane(e), 'skill');
+            spawnDevourOrbBurst(e.x, e.y, entLane(e), 2, 40);
           } else { e.skillCd = rand(2, 4); }
         } else {
           e.skillCd = rand(4, 7); e.mp -= 20;
@@ -1118,7 +1118,7 @@ function update(dt){
           playSound('enemySkill');
           spawnText(e.x, e.y, 150, '释放技能!', '#ffaa00', 20);
           addEffect('enemyCastRing', e.x, e.y, 1.2, {color:'#ff3300'});
-          if(Math.random() < 0.65) spawnDevourOrb(e.x, e.y, entLane(e), 'skill');
+          spawnDevourOrbBurst(e.x, e.y, entLane(e), 2, 40);
         }
       }
     }
