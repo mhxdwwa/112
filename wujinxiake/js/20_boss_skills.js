@@ -1919,7 +1919,9 @@ const RANGED_BASIC_DMG_MUL = 0.68;
 function fireBasicProjectile(p, c){
   const w = WEAPONS[p.weaponIdx];
   const cfg = BASIC_SHOT[w.id] || BASIC_SHOT.herb;
-  const atkVal = playerAtk() * (c.dmg || 1.0) * RANGED_BASIC_DMG_MUL;
+  /* ★ 吞吞兽：普攻只对黑暗精灵感兴趣，不对敌人造成伤害（投射物伤害归零，仍保留命中掉精灵） */
+  const isDevour = w.id === 'devour';
+  const atkVal = isDevour ? 0 : playerAtk() * (c.dmg || 1.0) * RANGED_BASIC_DMG_MUL;
   const dir = p.facing || 1;
   /* ★ v81：枪口高度用轨道 y 而非视觉 y——平滑过渡中投射物也不会飘出轨道 */
   const shotLane = entLane(p);
@@ -1952,7 +1954,7 @@ function fireBasicProjectile(p, c){
         if(!G.isPvp){ /* 刷图：命中不叠弹，避免一次普攻叠两颗 */ }
         else installBombOn(e, pr.bombType, p, 1);
       }
-      else damageEnemy(e, atkVal, p, {kb:200});
+      else if(!isDevour) damageEnemy(e, atkVal, p, {kb:200});
       markBasicHit(e);
       pr.hitSet.add(e);
       if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) break; }
