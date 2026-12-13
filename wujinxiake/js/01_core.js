@@ -5,18 +5,35 @@ const cvs = document.getElementById('c');
 const ctx = cvs.getContext('2d');
 /* ★ 动态计算画布尺寸：铺满整个窗口，高度固定720，宽度按实际屏幕比例扩展 */
 let VW = 1280, VH = 720;
+/* 游戏状态提前声明（函数内首次调用 updateCanvasSize 时即可安全读取） */
+let gameState = 'menu';
+/* 选人/结算等纯面板界面：内部宽度跟随真实视口比例，避免竖屏被钳到 1280 后横向压扁卡片；
+   主菜单(menu)两侧立绘依赖宽屏分列，进入战斗/城镇等世界场景仍保持最小 1280 宽。 */
+const PANEL_STATES = ['charSelect','pvpSelect','nameInput','pvpEnd','pvpVictory','gameover','levelSelect','dungeonSelect'];
 function updateCanvasSize(){
   const winW = window.innerWidth;
   const winH = window.innerHeight;
   /* 高度始终为720，宽度按屏幕实际比例计算 */
   VH = 720;
   VW = Math.round(720 * (winW / winH));
-  /* 确保最小宽度 */
-  if(VW < 1280) VW = 1280;
+  /* 面板界面不钳位；世界场景确保最小宽度 */
+  const _isPanel = PANEL_STATES.indexOf(gameState) !== -1;
+  if(VW < 1280 && !_isPanel) VW = 1280;
   cvs.width = Math.round(VW * DPR);
   cvs.height = Math.round(VH * DPR);
   cvs.style.width = '100vw';
   cvs.style.height = '100vh';
+}
+/* 面板界面每帧调用：仅在内部宽度目标变化时重设画布分辨率，避免进入选人状态后仍沿用菜单的钳位宽度 */
+function refreshPanelViewport(){
+  const target = Math.round(720 * (window.innerWidth / window.innerHeight));
+  const _isPanel = PANEL_STATES.indexOf(gameState) !== -1;
+  const targetVW = _isPanel ? target : Math.max(1280, target);
+  if(targetVW !== VW){
+    VW = targetVW; VH = 720;
+    cvs.width = Math.round(VW * DPR);
+    cvs.height = Math.round(VH * DPR);
+  }
 }
 /* ============================================================
    ★ 画质治理系统（为教室大屏弱机设计，2026-11-05 重构）
@@ -134,8 +151,7 @@ updateCanvasSize();
 window.addEventListener('resize', updateCanvasSize);
 
 /* ★ 游戏状态提前声明：菜单/音频等脚本里的监听器可能在后续文件加载完成前就被触发，
-   若声明写在 18_jobs.js 里会报 "gameState is not defined" */
-let gameState = 'menu';
+   若声明写在 18_jobs.js 里会报 "gameState is not defined"（声明已上移至文件顶部） */
 
 /* NPC图片加载 */
 const npcImages = {
