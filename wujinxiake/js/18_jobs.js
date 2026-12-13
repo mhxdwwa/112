@@ -290,6 +290,12 @@ const STAT_CAPS = {
 let G = null, gameMode = '', menuSelection = 0;
 /* ★v107 双屏选角：pvpReady[0/1] 分别记录左右玩家是否确认；两边都 true 才开战 */
 let pvpState = 'both', pvpSelect = [0,1], pvpReady = [false,false], pvpWinner = -1;
+/* ★ 练习模式胜利演出：非平局先进入 pvpVictory，胜者升空放大后再进结算；平局直接结算 */
+function enterPvpVictory(w){
+  pvpWinner = w;
+  gameState = 'pvpVictory';
+  if(G) G._victoryT = 0;
+}
 let pvpFromMenu = true; // true=主菜单双人PK(1级平衡)，false=守门人PK(用当前角色属性)
 let savedSingleG = null; // 守门人PK前保存的单人冒险G状态
 
