@@ -176,6 +176,15 @@ function drawShapeParticle(ctx, x, y, pt){
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,s*0.7,0,TAU); ctx.fill();
       break;
     }
+    case 'hoopball': { /* 篮球：橙球 + 筋线 */
+      const g = ctx.createRadialGradient(-s*0.2,-s*0.2,1,0,0,s*0.7);
+      g.addColorStop(0,'#ffb066'); g.addColorStop(1,'#c8622a');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0,0,s*0.7,0,TAU); ctx.fill();
+      ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = Math.max(1, s*0.08);
+      ctx.beginPath(); ctx.moveTo(-s*0.7,0); ctx.lineTo(s*0.7,0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,-s*0.7); ctx.lineTo(0,s*0.7); ctx.stroke();
+      break;
+    }
     default: {
       ctx.fillStyle = c; ctx.beginPath(); ctx.arc(0,0,s*0.5,0,TAU); ctx.fill();
     }
