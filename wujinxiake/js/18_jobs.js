@@ -274,6 +274,14 @@ const CHARACTERS = [
     hp:4800, mp:90, atk:10, spd:242, crit:5,
     color:'#c9a8ff',
     skillDesc:['摇骰·一', '摇骰·二', '摇骰·三', '摇骰·四', '摇骰·五', '摇骰·六']
+  },
+  { id:'hoops', name:'篮球终结者', title:'球场裁决者', weaponIdx:34, weaponType:'hoops',
+    desc:'运球变球，投篮裁决，控制爆发型',
+    pal:{skin:'#f0d8c0', cloth:'#e8542a', cloth2:'#2a3a6a', belt:'#ffd24a', hat:'#2a3a6a', pants:'#2a3a6a'},
+    hp:4900, mp:0, atk:10, spd:240, crit:5,
+    color:'#ff8a3d',
+    skillsUnlocked:[true,false,false,true,false,false],
+    skillDesc:['变篮球', '能量饮料', '传球分身', '中场休息', '两分投篮', '三分投篮']
   }
 ];
 
@@ -568,7 +576,8 @@ function makePvpPlayer(num, weaponIdx, bal){
     invuln:0, hitFlash:0, hurtT:0, dead:false, cds:[0,0,0,0,0,0], moveSpeed:bal.spd, launchT:0, jumpT:0, landingT:0, landingStartH:0,
     upperArmAng:1.05, foreArmAng:-1.1, weaponAng:0, bodyLean:0.05, kneeBend:3,
     backUpperArmAng:1.5, backForeArmAng:-1.5, legPose:0,
-    skillLevels:[1,1,1,1,1,1], skillsUnlocked:[true,true,true,true,true,true], pvpAllSkills:true,
+    /* ★ 保留职业画像的初始技能解锁表（篮球终结者：开局仅1/4常亮）；PVP 仍标记全开以跳过等级校验 */
+    skillLevels:[1,1,1,1,1,1], skillsUnlocked:(function(){ const _w=WEAPONS[weaponIdx]; const _c=_w?CHARACTERS.find(c=>c.id===_w.id):null; return _c&&_c.skillsUnlocked?_c.skillsUnlocked.slice():[true,true,true,true,true,true]; })(), pvpAllSkills:true,
     dodgeT:0, dodgeCd:0, dodgeDir:0, stamina:100, maxStamina:100 };
   /* ★ PK / 练习模式也穿戴飞行道具：默认给「翅膀」，更炫也好区分对手 */
   pl.equipment = {};
@@ -597,7 +606,7 @@ function makePlayerWithChar(char){
     level:1, exp:0, expNext: getExpNeed(1), 
     skillPoints: SP_START,
     skillLevels: [1, 1, 0, 0, 0, 0],
-    skillsUnlocked: [true, true, false, false, false, false],
+    skillsUnlocked: char.skillsUnlocked || [true, true, false, false, false, false],
     atk:char.atk, weaponIdx:char.weaponIdx,
     baseStat: { atk:char.atk, maxHp:char.hp, maxMp:char.mp, moveSpeed:char.spd, critBonus:0, def:0 },
     state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
@@ -921,7 +930,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ 吞吞兽硬兜底：仅6技能(带 devourBurst 标记)可造成伤害；1~5辅助招与普攻一律归零 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
   /* ★ v138 折影替身：残影迷惑，35% 概率打空（骰子真实伤害必中，豁免） */
-  if(!opt.diceBurst && target.decoyUntil && (G.t||0) < target.decoyUntil && Math.random() < 0.35){
+  if(!(opt.diceBurst||opt.hoopsBurst) && target.decoyUntil && (G.t||0) < target.decoyUntil && Math.random() < 0.35){
     spawnText(target.x, target.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
   }
   /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20%（普攻不减免） */
@@ -938,15 +947,15 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★★ v92 炸弹引爆：伤害已由叠层倍率公式算好，不吃 3.2 倍技能放大，
      也不吃 8 秒技能预算池 — 这是炸弹专家唯一的秒杀通道。 */
-  if(!opt.bombBlast && !opt.devourBurst && !opt.diceBurst) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
+  if(!opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中；骰子真实伤害必中，豁免） */
-  if(!opt.diceBurst && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
+  if(!(opt.diceBurst||opt.hoopsBurst) && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击 */
   const forcedP = !!(src && src.forceCrit);
   if(forcedP) src.forceCrit = false;
   let budgeted = false;
   /* ★v66 回避率：被攻击方按 dodgeRate 概率闪避（隐身/被连携控住时不可闪） */
-  if(!forcedP && !opt.bombBlast && !opt.diceBurst && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
+  if(!forcedP && !opt.bombBlast && !(opt.diceBurst||opt.hoopsBurst) && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
     spawnText(target.x, target.y - 60, 130, '闪避', '#9fe8ff', 18);
     addEffect('afterImage', target.x, target.y, 0.22, {color:'#9fe8ff', facing:target.facing||1});
     return;
@@ -969,7 +978,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ v66/v127 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
      v127：六招额度在8秒窗口内累加，基础总额54.5%，2技能后下一招追加该招基础额度的50%，最高总额65%。 */
-  if(!opt.basic && !opt.bombBlast && !opt.devourBurst && !opt.diceBurst && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+  if(!opt.basic && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst) && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
        （-spear 曾出现单段2586把池子清空、后续招式无伤害）。大招爆发额另外允许。 */
@@ -984,7 +993,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   if(final <= 0) return;
   /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
-  if((opt.bombBlast || opt.devourBurst || opt.diceBurst) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
+  if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
