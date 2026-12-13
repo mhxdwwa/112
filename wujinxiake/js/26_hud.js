@@ -481,14 +481,16 @@ function drawTownHud(){
   const mpR  = clamp(p.mp / Math.max(1, p.maxMp), 0, 1);
   const expNeed = getExpNeed(p.level || 1);
   const expR = clamp((p.exp || 0) / Math.max(1, expNeed), 0, 1);
+  const hasMp = (p.maxMp || 0) > 0;
   hudBar(tx, Y + 50, bw, 14, hpR, '#ff5f4d', '#9c1710', Math.ceil(p.hp) + ' / ' + p.maxHp);
-  hudBar(tx, Y + 67, bw, 10, mpR, '#59a8ff', '#16408c', '');
-  hudBar(tx, Y + 80, bw, 7, expR, '#ffd166', '#b8860b', '');
+  if(hasMp) hudBar(tx, Y + 67, bw, 10, mpR, '#59a8ff', '#16408c', '');
+  const expY = hasMp ? 80 : 67;
+  hudBar(tx, Y + expY, bw, 7, expR, '#ffd166', '#b8860b', '');
   /* EXP 百分比小字 */
   ctx.textAlign = 'right';
   ctx.font = '9px "Microsoft YaHei"';
   ctx.fillStyle = 'rgba(255,209,102,0.85)';
-  ctx.fillText('EXP ' + (expR * 100).toFixed(1) + '%', X + W - 10, Y + 78);
+  ctx.fillText('EXP ' + (expR * 100).toFixed(1) + '%', X + W - 10, Y + expY - 2);
 
   /* ---------------- 金币（角色卡下方） ---------------- */
   const p2 = questOf(p);
