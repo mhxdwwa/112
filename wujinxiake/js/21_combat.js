@@ -1025,13 +1025,14 @@ function update(dt){
     const dx = rawDx * _chaosMul, adx = Math.abs(rawDx), ady = Math.abs(dy);
     e.facing = dx>0?1:-1;
     e.atkCd -= dt * atkRate; e.skillCd -= dt;
-    /* ★ 敌人内力回复：之前完全没有回蓝，怪放四五次技能后永久哑火；中场休息期间禁止回蓝 */
+    /* ★ 敌人内力回复：之前完全没有回蓝，怪放四五次技能后永久哑火；中场休息/被变球期间禁止回蓝 */
     const hoopsRest = !!(e.restUntil && nowT < e.restUntil);
-    if(!hoopsRest && e.mp < e.maxMp){
+    const ballLocked = hoopsRest || (!!e.ballUntil && nowT < e.ballUntil);
+    if(!ballLocked && e.mp < e.maxMp){
       e.mp = Math.min(e.maxMp, e.mp + (e.def.boss ? 9 : 5) * dt);
     }
-    /* ★ 词条：再生；中场休息期间禁止回血 */
-    if(!hoopsRest && e.affix === 'regen' && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.012 * dt);
+    /* ★ 词条：再生；中场休息/被变球期间禁止回血 */
+    if(!ballLocked && e.affix === 'regen' && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.012 * dt);
 
     const maxDist = VW*0.4;
     const _eSlow = (e.elemFx && (G.t||0) < e.elemFx.until) ? (e.elemFx.slow||1) : 1;  /* ★v119 元素减速 */
@@ -1876,7 +1877,9 @@ function update(dt){
   if(G.isPvp && G.player2 && !G.player2.dead){
     const p2 = G.player2;
     for(let i=0;i<6;i++) p2.cds[i] = Math.max(0, (p2.cds[i]||0)-dt);
-    p2.mp = Math.min(p2.maxMp, p2.mp+1.5*dt);
+    /* 被变成篮球期间：禁止回蓝（定身/禁技能由 rootT 闸门拦截） */
+    const p2Ball = !!(p2.ballUntil && (G.t||0) < p2.ballUntil);
+    if(!p2Ball) p2.mp = Math.min(p2.maxMp, p2.mp+1.5*dt);
     if(p2.invuln > 0) p2.invuln -= dt;
     if(p2.hitFlash > 0) p2.hitFlash -= dt;
     if(p2.hurtT > 0) p2.hurtT -= dt;
