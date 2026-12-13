@@ -245,11 +245,11 @@ const CHARACTERS = [
   },
   {
     id:'devour', name:'吞吞兽', title:'饕餮凶兽', weaponIdx:30, weaponType:'devour',
-    desc:'吞噬增益，越吞越强，近战成长型',
+    desc:'吞噬精灵成长，越吞越强，远程玩法型',
     pal:{skin:'#cbb8a0', cloth:'#3a1e4a', cloth2:'#21102e', belt:'#a34aff', hat:'#21102e', pants:'#21102e'},
     hp:5400, mp:85, atk:12, spd:235, crit:4,
     color:'#a34aff',
-    skillDesc:['吞咬', '饥饿·吞噬', '猛咬', '吞风吸月', '兽群袭', '吞天噬地']
+    skillDesc:['厚甲·反噬', '吞纳虚空', '蛊惑·丰蓝', '噬魂傀儡', '饕餮回春', '万噬齐发']
   },
   {
     id:'spin', name:'陀螺侠', title:'旋风暴客', weaponIdx:31, weaponType:'spin',
@@ -834,6 +834,14 @@ const BASIC_ATTACK_V_TOL = BODY_SLOT_PX * BASIC_ATTACK_V_SLOTS;
 function markBasicHit(e){
   if(!e) return;
   addEffect('hitRing', e.x, e.y, 0.22, { color:'#ffffff', r:46 });
+  /* ★ 吞吞兽玩法：普攻命中敌人掉一颗黑洞精灵，1.1秒内部冷却防止连击狂掉 */
+  if(typeof devourHasFighter === 'function' && devourHasFighter()){
+    const now = G.t || 0;
+    if(!G._basicOrbCd || now >= G._basicOrbCd){
+      G._basicOrbCd = now + 1.1;
+      spawnDevourOrb(e.x, e.y, entLane(e), 'basic');
+    }
+  }
 }
 
 function meleeHitRect(src,cx,cy,w,h,dmg,opt){
@@ -881,8 +889,11 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
     }
   } else {
     const t = G.player;
+    /* ★ 吞吞兽4技能：被噬魂傀儡操控的敌人，被迫释放的招式伤害 -20% */
+    const _puppet = src.puppetUntil && (G.t||0) < src.puppetUntil;
+    const _pDmg = _puppet ? dmg * 0.8 : dmg;
     if(t && !t.dead && t.invuln<=0){ const dx=t.x-cx, dy=(t.y-cy)*2.2; if(dx*dx+dy*dy < (R+30)*(R+30)){
-      damagePlayer(dmg);
+      damagePlayer(_pDmg);
       if(opt.launch){ t.launchT=0.4; t.vy=-400; t.h=Math.max(t.h,1);}
     } }
   }
@@ -893,6 +904,14 @@ const PVP_DAMAGE_BOOST = 3.2;
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || target.invuln>0) return;
+  /* ★ v138 折影替身：残影迷惑，35% 概率打空 */
+  if(target.decoyUntil && (G.t||0) < target.decoyUntil && Math.random() < 0.35){
+    spawnText(target.x, target.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
+  }
+  /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20%（普攻不减免） */
+  if(target.devourShieldUntil && (G.t||0) < target.devourShieldUntil && !opt.basic) dmg *= 0.8;
+  /* ★ 吞吞兽吞噬成长：吞噬叠层越高，自身所有伤害越高 */
+  if(src && src.devourMul) dmg *= src.devourMul;
   /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
   if(!opt.bombBlast && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
     spawnText(target.x, target.y-50, 130, '致盲·落空', src.cbState.color||'#ff5fa2', 16); return;
@@ -904,7 +923,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★★ v92 炸弹引爆：伤害已由叠层倍率公式算好，不吃 3.2 倍技能放大，
      也不吃 8 秒技能预算池 — 这是炸弹专家唯一的秒杀通道。 */
-  if(!opt.bombBlast) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
+  if(!opt.bombBlast && !opt.devourBurst) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中） */
   if(target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击 */
@@ -935,7 +954,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ v66/v127 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
      v127：六招额度在8秒窗口内累加，基础总额54.5%，2技能后下一招追加该招基础额度的50%，最高总额65%。 */
-  if(!opt.basic && !opt.bombBlast && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+  if(!opt.basic && !opt.bombBlast && !opt.devourBurst && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
        （-spear 曾出现单段2586把池子清空、后续招式无伤害）。大招爆发额另外允许。 */
@@ -950,7 +969,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   if(final <= 0) return;
   /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
-  if(opt.bombBlast && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
+  if((opt.bombBlast || opt.devourBurst) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
@@ -979,6 +998,12 @@ function damagePvpPlayer(target,dmg,src,opt){
 function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
   if(!e.alive) return;
+  /* ★ v138 折影替身：目标身侧残影迷惑，35% 概率打空 */
+  if(e.decoyUntil && (G.t||0) < e.decoyUntil && Math.random() < 0.35){
+    spawnText(e.x, e.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
+  }
+  /* ★ 吞吞兽吞噬成长：吞噬叠层越高，自身所有伤害越高 */
+  if(src && src.devourMul) dmg *= src.devourMul;
   /* ★ Boss伤害统计：追踪每个技能对Boss的伤害 */
   if(e.def && e.def.boss && src && src.isPlayer && G && G.skillDamageStats){
     const skillIdx = (typeof currentSkillIdx !== 'undefined') ? currentSkillIdx : -1;
@@ -1188,7 +1213,9 @@ function damagePlayer(dmg){
      堆到 5000 防御也只减 60%，和「一身 +15」的投入完全不成比例。 */
   const pdef = Math.max(0, p.def || 0);
   const defRed = Math.min(0.75, pdef / (pdef + 400 + 24 * (p.level || 1)));
-  let finalDmg = Math.max(1, Math.round(dmg * (1 - dmgReduction) * (1 - defRed)));
+  /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20% */
+  const shieldMul = (p.devourShieldUntil && (G.t||0) < p.devourShieldUntil) ? 0.8 : 1;
+  let finalDmg = Math.max(1, Math.round(dmg * shieldMul * (1 - dmgReduction) * (1 - defRed)));
   /* ★ v47 防秒杀护栏 —— 单次受击最多打掉 50% 生命上限
      为什么必须加：秘境 Boss 的攻击基数是普通关的十余倍
      （如鲲鹏 445 × bossAtkMul 21.5 × 难度倍率），再乘技能倍率（最高 ×4.5）
