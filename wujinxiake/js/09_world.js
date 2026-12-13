@@ -380,12 +380,12 @@ const WEAPONS = [
   { id:'devour', name:'饕餮巨口', color:'#a34aff', atkMul:1.13, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.07,strike:0.06,recover:0.13,kb:175,sound:'fistPunch'},{type:'upcut',dmg:1.1,reach:215,windup:0.08,strike:0.06,recover:0.15,kb:205,sound:'fistPunch'},{type:'sweep',dmg:1.2,reach:225,windup:0.10,strike:0.07,recover:0.17,kb:235,sound:'fistPunch'},{type:'chop',dmg:1.4,reach:235,windup:0.12,strike:0.09,recover:0.21,kb:295,sound:'fistPunch'},{type:'slam',dmg:2.9,reach:245,windup:0.17,strike:0.11,recover:0.33,kb:480,launch:true,sound:'fistPunch'} ],
     skills:[
-      {name:'吞咬',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'饕餮·吞咬',desc:'巨口追踪咬下，吞噬敌人精元'},
-      {name:'饥饿·吞噬',key:'2',cost:21,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'饕餮·饥饿',desc:'饥饿感爆发，吞噬叠层强化下一招'},
-      {name:'猛咬',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'饕餮·猛咬',desc:'连续猛咬撕扯敌人'},
-      {name:'吞风吸月',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'吞风吸月',desc:'张口吞吸风月，将敌人扯向巨口'},
-      {name:'兽群袭',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'饕餮兽群',desc:'唤来凶兽群，与本体一同吞噬敌人'},
-      {name:'吞天噬地',key:'6',cost:70,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'饕餮·吞天',desc:'巨口涨大吞天噬地，一口吞尽敌人'}
+      {name:'厚甲·反噬',key:'1',cost:11,cd:4.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'饕餮·反噬',desc:'反噬护甲6秒，抵御所有技能20%伤害'},
+      {name:'吞纳虚空',key:'2',cost:21,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'饕餮·纳虚',desc:'吸尽场上精灵，再自域外虚空吞下50枚碎片叠层'},
+      {name:'蛊惑·丰蓝',key:'3',cost:36,cd:10.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'蛊惑丰蓝',desc:'给敌人灌满内力，诱使其频频出招'},
+      {name:'噬魂傀儡',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'噬魂傀儡',desc:'强迫敌人自放技能直至蓝尽，被迫招式伤害-20%'},
+      {name:'饕餮回春',key:'5',cost:46,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'饕餮回春',desc:'按已损失血量比例回血，越残血回复越多'},
+      {name:'万噬齐发',key:'6',cost:70,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'万噬齐发',desc:'释放全部吞噬精灵爆发，精灵越多伤害越高，练习模式可秒杀'}
     ] },
   { id:'spin', name:'旋灵陀螺', color:'#3fe0c0', atkMul:1.09, dmgType:'phys',
     combo:[ {type:'sweep',dmg:1.0,reach:205,windup:0.05,strike:0.06,recover:0.11,kb:165,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.06,strike:0.06,recover:0.13,kb:195,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.08,strike:0.07,recover:0.15,kb:225,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.10,strike:0.09,recover:0.19,kb:285,sound:'bladeSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.15,strike:0.11,recover:0.31,kb:465,launch:true,sound:'bladeSwing'} ],
@@ -477,16 +477,16 @@ const ROLE_STATUS_PROFILE = {
   jiangshi:   { element:'尸', classes:['damage','self'], name:'尸毒侵体', color:'#c8324a', dur:5, dotMaxHpPctPerSec:0.002, drain:0.02 },
   ghost:      { element:'冥', classes:['damage','debuff'], name:'幽冥蚀魂', color:'#39d9a0', dur:5, dotMaxHpPctPerSec:0.002, weaken:0.80 },
   demon:      { element:'妖', classes:['damage'], name:'妖气侵蚀', color:'#c04aff', dur:5, dotMaxHpPctPerSec:0.003 },
-  /* ★v135 新增9职业异常状态（可玩基础版） */
-  judge:      { element:'契', classes:['debuff'], name:'生死契印', color:'#9b6dff', dur:5, vuln:0.15 },
-  chess:      { element:'阵', classes:['debuff'], name:'棋盘困局', color:'#d8c8a0', dur:6, slow:0.80 },
-  mirror:     { element:'镜', classes:['debuff'], name:'镜痕反照', color:'#7fe8ff', dur:5, vuln:0.12 },
-  forge:      { element:'火', classes:['damage'], name:'锻火灼烧', color:'#ff7a3d', dur:5, skillDotFlatPct:0.05, trailColor:'#8b3a1f', trailR:50 },
-  ball:       { element:'弹', classes:['control'], name:'晕弹', color:'#ff6fae', dur:3, silenceDur:3 },
-  wealth:     { element:'金', classes:['debuff'], name:'财气压身', color:'#ffd23f', dur:5, weaken:0.82 },
-  devour:     { element:'噬', classes:['damage'], name:'吞噬裂伤', color:'#a34aff', dur:5, dotMaxHpPctPerSec:0.002 },
-  spin:       { element:'风', classes:['debuff'], name:'旋眩晕风', color:'#3fe0c0', dur:6, slow:0.78, atkSlow:0.75 },
-  mole:       { element:'土', classes:['control'], name:'震地失衡', color:'#c89a5a', dur:3, silenceDur:3 }
+  /* ★v135 新增9职业异常状态；v138 差异化重命名（牵引/回响/替身/碎甲/弹跳/蚀本/噬印/拖拽/踉跄） */
+  judge:      { element:'拘', classes:['debuff'], name:'拘魂牵引', color:'#9b6dff', dur:5, vuln:0.15 },
+  chess:      { element:'响', classes:['debuff'], name:'落子回响', color:'#d8c8a0', dur:6, slow:0.80 },
+  mirror:     { element:'影', classes:['debuff'], name:'折影替身', color:'#7fe8ff', dur:5, vuln:0.12 },
+  forge:      { element:'甲', classes:['damage'], name:'淬火碎甲', color:'#ff7a3d', dur:5, skillDotFlatPct:0.05, trailColor:'#8b3a1f', trailR:50 },
+  ball:       { element:'弹', classes:['control'], name:'弹簧失衡', color:'#ff6fae', dur:3, silenceDur:3 },
+  wealth:     { element:'蚀', classes:['debuff'], name:'铜臭蚀本', color:'#ffd23f', dur:5, weaken:0.82 },
+  devour:     { element:'噬', classes:['damage'], name:'噬印', color:'#a34aff', dur:5, dotMaxHpPctPerSec:0.002 },
+  spin:       { element:'缠', classes:['debuff'], name:'缠旋拖拽', color:'#3fe0c0', dur:6, slow:0.78, atkSlow:0.75 },
+  mole:       { element:'跄', classes:['control'], name:'震耳踉跄', color:'#c89a5a', dur:3, silenceDur:3 }
 };
 /* 兼容旧脚本与旧注释：旧 ELEM_PASSIVE 这个名字继续指向新配置。 */
 const ELEM_PASSIVE = ROLE_STATUS_PROFILE;
