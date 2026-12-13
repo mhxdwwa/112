@@ -1351,6 +1351,50 @@ const HOOPS_BONUS_DUR = 15;          /* 命中率加成持续秒数 */
 const HOOPS_REST_DUR = 5;            /* 中场休息定身秒数 */
 const HOOPS_REST_HEAL = 0.20;         /* 回复20%已损失生命 */
 
+/* ===== 篮球场演出状态：场地切换 / 球飞回手 / 跑位投篮 ===== */
+function hoopsCourt(){
+  if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, ball:null, target:null };
+  return G._hoopsCourt;
+}
+function hoopsOpenCourt(p, foe){
+  const c = hoopsCourt();
+  c.active = true;
+  c.until = (G.t||0) + HOOPS_BALL_WINDOW + 2;
+  c.hoopX = VW - 150; c.hoopY = GY_TOP + 64;
+  const src = foe || hoopsBallFoes()[0];
+  if(src){
+    c.ball = { sx:src.x, sy:src.y-40, t:0, dur:0.55, state:'fly' };
+    c.target = src;
+  }
+  if(p) p.hoopsBallInHand = true;
+}
+function hoopsCloseCourt(){
+  const c = hoopsCourt();
+  c.active=false; c.ball=null; c.target=null;
+  if(G.player) G.player.hoopsBallInHand=false;
+}
+function updateHoopsCourt(dt){
+  if(!G) return;
+  const c = hoopsCourt();
+  if(c.ball && c.ball.state==='fly'){
+    c.ball.t += dt;
+    if(c.ball.t >= c.ball.dur){ c.ball.state='held'; c.ball.t=0; }
+  }
+  if(c.active && (G.t||0) >= c.until){
+    for(const e of hoopsFoes()){ if(e.ballUntil) e.ballUntil=0; }
+    hoopsCloseCourt();
+  }
+}
+/* 飞回手上的篮球当前位置（飞途中走抛物线，到位后贴在手上） */
+function hoopsBallHandPos(p){
+  const c = hoopsCourt();
+  if(!c.ball) return null;
+  if(c.ball.state==='held') return { x:p.x, y:p.y-78 };
+  const t = Math.min(1, c.ball.t/c.ball.dur);
+  const tx=p.x, ty=p.y-78;
+  return { x:c.ball.sx+(tx-c.ball.sx)*t, y:c.ball.sy+(ty-c.ball.sy)*t - Math.sin(t*Math.PI)*70 };
+}
+
 function hoopsFighterId(f){
   if(!f || f.weaponIdx === undefined) return null;
   const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
@@ -1411,9 +1455,9 @@ function castHoopsBall(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
   playSound('skillCast');
-  /* 站桩10秒 + 绝对霸体（禁锢自身但不被控） */
+  /* 站桩10秒 + 霸体：不被敌方控制/击飞/击退打断，但不无敌，仍会受到伤害 */
   p.rootT = Math.max(p.rootT || 0, 10);
-  p.invuln = Math.max(p.invuln || 0, 10);
+  p.armorT = Math.max(p.armorT || 0, 10);
   skCastPose(p, 10.0, '蓄 力 变 球', '#ff8a3d', 34);
   /* 地面篮球场光圈 + 橙色蓄力光柱 */
   addEffect('groundFire', p.x, p.y, 10.0, { color:'#ff8a3d', r:150 });
@@ -1438,6 +1482,7 @@ function castHoopsBall(){
         e.rootT = Math.max(e.rootT || 0, HOOPS_BALL_WINDOW);
       }
       hoopsUnlockFollowups(p);
+      hoopsOpenCourt(p, foes[0]);
       addEffect('explosion', p.x, p.y - 30, 0.6, { color:'#ff8a3d', r:110 });
       spawnText(p.x, p.y - 200, 150, '全场变球！10秒内投篮', '#ffd24a', 24);
       for(const e of foes){
@@ -1526,36 +1571,48 @@ function castHoopsRest(){
   });
 }
 
-/* 投篮结算：ball 敌人；命中率=基础+加成；命中/未中按百分比最大生命真实伤害，Boss折1/3 */
-function hoopsShoot(p, baseRate, hitFrac, missFrac, label){
+/* 跑位到投篮线：两分线近筐（右中），三分线远筐（左中） */
+function hoopsSetupRun(p, kind){
+  const lineX = kind==='two' ? VW*0.62 : VW*0.36;
+  p.hoopsRunTo = { x:lineX, arrived:false };
+  skAt(520, ()=>{ if(p && !p.dead) hoopsReleaseShot(p, kind); });
+}
+
+/* 出手投篮：球离手弧飞向篮筐，再裁决命中/未中百分比真实伤害（Boss 折1/3） */
+function hoopsReleaseShot(p, kind){
+  const c = hoopsCourt();
   const targets = hoopsBallFoes();
+  const cfg = kind==='two'
+    ? { base:0.50, hit:0.50, miss:0.25, label:'两分球', color:'#ff8a3d' }
+    : { base:1/3,  hit:2/3, miss:1/3, label:'三分球', color:'#ffd24a' };
+  if(!targets.length){ p.hoopsBallInHand=false; return; }
   const bonus = hoopsCurBonus(p) + hoopsEquipBonus(p);
-  const rate = Math.min(0.85, Math.max(0, baseRate + bonus));
+  const rate = Math.min(0.85, Math.max(0, cfg.base + bonus));
+  p.facing = 1;
+  /* 球离手 → 弧飞向篮筐 */
+  const hx=c.hoopX, hy=c.hoopY, sx=p.x, sy=p.y-78;
+  for(let i=1;i<=5;i++){
+    const t=i/5;
+    const bx=sx+(hx-sx)*t, by=sy+(hy-sy)*t - Math.sin(t*Math.PI)*90;
+    skAt(i*55, ()=> addEffect('hitRing', bx, by, 0.16, { color:cfg.color, r:12 }));
+  }
   for(const e of targets){
-    const maxHp = e.maxHp || e.hp || 1;
-    const isBoss = (e.def && e.def.boss) || e.isBoss || e.boss;
-    const hit = Math.random() < rate;
-    let frac = hit ? hitFrac : missFrac;
-    if(isBoss) frac = frac / 3;
-    const dmg = Math.max(1, Math.round(maxHp * frac));
-    /* 篮球抛物线飞向目标 */
-    const sx = p.x, sy = p.y - 80;
-    for(let i = 1; i <= 5; i++){
-      const t = i / 5;
-      const bx = sx + (e.x - sx) * t;
-      const by = sy + (e.y - 40 - sy) * t - Math.sin(t * Math.PI) * 80;
-      skAt(i * 60, ()=> addEffect('hitRing', bx, by, 0.16, { color:'#ff8a3d', r:12 }));
-    }
-    skAt(320, ()=>{
-      meleeAoe(p, e.x, e.y, 9999, dmg, { kb:260, ignoreDef:true, noCrit:true, hoopsBurst:true });
-      e.ballUntil = 0;  /* 篮球被投出，恢复人形 */
-      addEffect('explosion', e.x, e.y - 30, 0.5, { color: hit ? '#ffd24a' : '#c86a3a', r:80 });
-      spawnParticles(e.x, e.y - 40, hit ? 12 : 7, { color: hit ? '#ffd24a' : '#c86a3a', shape:'hoopball',
+    const maxHp=e.maxHp||e.hp||1;
+    const isBoss=(e.def&&e.def.boss)||e.isBoss||e.boss;
+    const hit=Math.random()<rate;
+    let frac=hit?cfg.hit:cfg.miss; if(isBoss) frac=frac/3;
+    const dmg=Math.max(1, Math.round(maxHp*frac));
+    skAt(360, ()=>{
+      meleeAoe(p,e.x,e.y,9999,dmg,{kb:260,ignoreDef:true,noCrit:true,hoopsBurst:true});
+      e.ballUntil=0;  /* 篮球被投出，恢复人形 */
+      addEffect('explosion', e.x, e.y-30, 0.5, { color:hit?'#ffd24a':'#c86a3a', r:80 });
+      spawnParticles(e.x,e.y-40, hit?12:7, { color:hit?'#ffd24a':'#c86a3a', shape:'hoopball',
         spMin:70, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, grav:80, essential:true });
-      spawnText(e.x, e.y - 110, 120, (hit ? '空心入网!' : '打铁不中!') + ' ' + dmg, hit ? '#ffd24a' : '#ff8a7a', 20);
+      spawnText(e.x,e.y-110,120,(hit?'空心入网!':'打铁不中!')+' '+dmg, hit?'#ffd24a':'#ff8a7a',20);
     });
   }
-  spawnText(p.x, p.y - 200, 110, label + ' 命中' + Math.round(rate*100) + '%', '#ff8a3d', 20);
+  skAt(360, ()=>{ p.hoopsBallInHand=false; });
+  spawnText(p.x, p.y-200, 110, cfg.label+' 命中'+Math.round(rate*100)+'%', cfg.color, 20);
 }
 
 /* 5招：两分投篮（命中1/2，未中1/4；基础命中率1/2） */
@@ -1564,7 +1621,7 @@ function castHoopsTwo(){
   if(!p) return;
   playSound('skillCast');
   skCastPose(p, 1.2, '两分投篮', '#ff8a3d', 30);
-  hoopsShoot(p, 0.50, 0.50, 0.25, '两分球');
+  hoopsSetupRun(p, 'two');
 }
 
 /* 6招：三分投篮（命中2/3，未中1/3；基础命中率1/3） */
@@ -1573,5 +1630,5 @@ function castHoopsThree(){
   if(!p) return;
   playSound('skillCast');
   skCastPose(p, 1.2, '三分投篮', '#ffd24a', 30);
-  hoopsShoot(p, 1/3, 2/3, 1/3, '三分球');
+  hoopsSetupRun(p, 'three');
 }
