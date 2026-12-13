@@ -15,7 +15,7 @@ const DEVOUR_ORB_LIFE  = 20;         /* 精灵在场寿命(秒)，到期自行�
 const DEVOUR_ORB_BASE  = 360;        /* 6技能保底爆发伤害（0精灵也有基础伤害） */
 const DEVOUR_ORB_DMG0  = 71;         /* 每颗精灵起始伤害基数（幂次底数）；约58~60层击穿练习模式满血，55层以下秒不掉 */
 const DEVOUR_ORB_POW   = 1.35;       /* 幂次指数：精灵越多按乘方(非乘法)增长；后期高血Boss也能打动 */
-const DEVOUR_PRACTICE_SPAWN_INTERVAL = 4;  /* 练习模式每隔几秒在决斗场随机位置刷一批精灵（仅练习模式，刷图不套用） */
+const DEVOUR_PRACTICE_SPAWN_INTERVAL = 20;  /* 练习模式每隔20秒在决斗场随机位置刷一批精灵（仅练习模式，刷图不套用） */
 function devourFighterId(f){
   if(!f || f.weaponIdx === undefined) return null;
   const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
@@ -1213,21 +1213,22 @@ function diceRollPoint(p){
   for(; idx < w.length; idx++){ r -= w[idx]; if(r <= 0) break; }
   return Math.min(5, idx);
 }
-/* 每次按技能都摇一次：摇完落定再全屏结算；技能串行由 tryUseSkill 演出锁保证（前一招结束才接下一招） */
+/* 每次按技能都摇一次：头顶骰子先高速自旋 1 秒，落定数字后再全屏结算；技能串行由 tryUseSkill 演出锁保证（前一招结束才接下一招） */
 function castDiceRoll(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
   const idx = diceRollPoint(p);
   const pct = DICE_PCT[idx];
   playSound('skillCast');
-  skCastPose(p, 0.9, '摇骰·' + (idx + 1), '#c9a8ff', 36);
-  /* 骰盅摇晃粒子 */
+  skCastPose(p, 1.0, '摇骰·' + (idx + 1), '#c9a8ff', 36);
+  /* 头顶白瓷骰子高速自旋 1 秒，环绕 die 粒子造势 */
+  addEffect('diceRoll', p.x, p.y - 84, 1.0, { owner: p, color:'#c9a8ff' });
   fx137Orbit(p.x, p.y - 82, 52, 'die', '#c9a8ff', 6,
     { spMin:50, spMax:150, grav:120, spin:5, sizeMin:5, sizeMax:10 });
-  spawnText(p.x, p.y - 170, 150, '摇出 ' + (idx + 1) + ' 点', '#c9a8ff', 26);
-  /* 落定演出后全屏结算：全屏怪生效，Boss 仅 1/3 效果 */
+  /* 落定演出后才飘点数并全屏结算：全屏怪生效，Boss 仅 1/3 效果 */
   setTimeout(()=>{
     if(!p || p.dead) return;
+    spawnText(p.x, p.y - 170, 150, '摇出 ' + (idx + 1) + ' 点', '#c9a8ff', 26);
     const foes = diceEnemies();
     for(const e of foes){
       const maxHp = e.maxHp || e.hp || 1;
@@ -1241,5 +1242,5 @@ function castDiceRoll(){
     }
     addEffect('samsaraVortex', p.x, p.y - 28, 0.7, { color:'#c9a8ff', r:160 });
     G.flash = Math.max(G.flash || 0, idx >= 4 ? 0.12 : 0.06);
-  }, 320);
+  }, 1000);
 }
