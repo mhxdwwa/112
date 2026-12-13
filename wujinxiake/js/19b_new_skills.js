@@ -1259,3 +1259,86 @@ function castDiceRoll(){
     G.flash = Math.max(G.flash || 0, idx >= 4 ? 0.12 : 0.06);
   }, 2000);
 }
+
+/* ===== ★★ 驭兽师「常驻灵兽协同」：召唤兽跟随主人环绕，自动扑击最近敌人后折返 ===== */
+function beastFighterId(f){
+  if(!f || f.weaponIdx === undefined) return null;
+  const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
+}
+function getBeastOwner(){
+  if(beastFighterId(G.player) === 'beast') return G.player;
+  if(G.player2 && beastFighterId(G.player2) === 'beast') return G.player2;
+  return null;
+}
+function petFoes(){
+  const out = [];
+  if(G.isPvp){
+    const t = (G.player && beastFighterId(G.player) === 'beast') ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  } else {
+    for(const e of G.enemies){ if(e.alive) out.push(e); }
+  }
+  return out;
+}
+let _petSeq = 1;
+/* 召唤一只常驻灵兽：同 mkey 旧宠刷新，总数上限 4；o={mkey,color,scale,atkMul,effect,cd,life} */
+function summonPet(owner, o){
+  if(!owner) return;
+  if(!G.pets) G.pets = [];
+  const idx = G.pets.findIndex(pt => pt.mkey === o.mkey);
+  if(idx >= 0) G.pets.splice(idx, 1);
+  if(G.pets.length >= 4) G.pets.shift();
+  G.pets.push({
+    id:_petSeq++, mkey:o.mkey, color:o.color||'#7fe8d4', scale:o.scale||1,
+    x:owner.x, y:owner.y-40, facing:owner.facing,
+    state:'follow', tx:0, ty:0, cd:o.cd||1.2, life:o.life||999,
+    slot:G.pets.length, owner:owner, atkMul:o.atkMul||14, effect:o.effect||'bite', t:0
+  });
+}
+function updatePets(dt){
+  if(!G.pets) return;
+  const owner = getBeastOwner();
+  if(!owner){ G.pets.length = 0; return; }
+  for(let i=G.pets.length-1;i>=0;i--){
+    const pt = G.pets[i];
+    pt.life -= dt;
+    if(pt.life <= 0 || !owner || owner.dead){ G.pets.splice(i,1); continue; }
+    pt.t += dt;
+    const ox = owner.x, oy = owner.y - 40;
+    if(pt.state === 'follow'){
+      const n = G.pets.length;
+      const ang = pt.slot*(TAU/Math.max(1,n)) + pt.t*1.1;
+      const gx = ox + Math.cos(ang)*64, gy = oy + Math.sin(ang)*16;
+      pt.x += (gx-pt.x)*Math.min(1, dt*6);
+      pt.y += (gy-pt.y)*Math.min(1, dt*6);
+      pt.facing = owner.facing;
+      pt.cd -= dt;
+      if(pt.cd <= 0){
+        const foes = petFoes();
+        if(foes.length){
+          let best = foes[0], bd = 1e9;
+          for(const f of foes){ const d=(f.x-pt.x)*(f.x-pt.x)+(f.y-pt.y)*(f.y-pt.y); if(d<bd){bd=d;best=f;} }
+          pt.tx = best.x; pt.ty = best.y; pt.state='leap';
+        }
+      }
+    } else if(pt.state === 'leap'){
+      const dx = pt.tx-pt.x, dy = pt.ty-pt.y, d = Math.hypot(dx,dy)||1;
+      const sp = 540;
+      pt.x += dx/d*sp*dt; pt.y += dy/d*sp*dt;
+      pt.facing = dx>=0?1:-1;
+      if(d < 28){
+        const A = skillAtkVal(owner);
+        meleeAoe(owner, pt.tx, pt.ty, 120, A*pt.atkMul, {kb: pt.effect==='knock'?300:120});
+        if(pt.effect==='stun') stunFoes(owner, pt.tx, pt.ty, 130, 0.9, '慑服', pt.color);
+        if(pt.effect==='heal'){ pvpHeal(owner, owner.maxHp*0.12); spawnText(owner.x,owner.y-150,90,'+'+Math.round(owner.maxHp*0.12),'#7af0c8',20); }
+        spawnParticles(pt.tx, pt.ty-30, 8, {color:pt.color, spMin:60, spMax:180, lifeMin:0.25,lifeMax:0.5,sizeMin:3,sizeMax:7,grav:120});
+        pt.state='return'; pt.cd = 1.4;
+      }
+    } else { /* return：折返主人身边 */
+      const dx=ox-pt.x, dy=oy-pt.y, d=Math.hypot(dx,dy)||1;
+      pt.x += dx/d*460*dt; pt.y += dy/d*460*dt;
+      pt.facing = owner.facing;
+      if(d < 30) pt.state='follow';
+    }
+  }
+}
