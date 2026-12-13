@@ -4,7 +4,7 @@
 let _pvpAuthHidden = null;
 function syncAuthButtonsForPvp(){
   const practice = (typeof gameState !== 'undefined') && (
-    gameState === 'pvpSelect' || gameState === 'pvpEnd' ||
+    gameState === 'pvpSelect' || gameState === 'pvpEnd' || gameState === 'pvpVictory' ||
     ((gameState === 'playing' || gameState === 'stageClear') && (typeof G !== 'undefined') && G && G.isPvp)
   );
   if(practice === _pvpAuthHidden) return;
@@ -220,6 +220,11 @@ function loopBody(now){
     }
   }
   if((gameState === 'playing' || gameState === 'stageClear') && !(typeof G !== 'undefined' && G && G.awaitRevive)) update(dt);
+  /* ★ 练习模式胜利演出：胜者升空放大 1.6 秒后进入结算画面 */
+  if(gameState === 'pvpVictory' && G){
+    G._victoryT = (G._victoryT || 0) + dt;
+    if(G._victoryT >= 1.6) gameState = 'pvpEnd';
+  }
   if(gameState === 'town') updateTown(dt);
   /* ★ 剧情对话与任务进度推进（任何状态下都保持生命） */
   updateDialogue(dt);
@@ -317,6 +322,45 @@ function loopBody(now){
     drawPauseMenu();
     /* ★ v42：暂停时也要能看到「刷图途中不能强化」这类提示横幅 */
     drawQuestToast();
+    handleInput(); requestAnimationFrame(loop); return;
+  }
+  if(gameState === 'pvpVictory'){
+    drawSky(); drawFarScenery(); drawGround(); drawPvpWeather();
+    if(G){
+      if(G.effects) for(const ef of G.effects) ef.t += dt;
+      /* 升空放大进度：缓动 ease，胜者缓缓飘到半空并放大到约 2 倍 */
+      const k = Math.min(1, Math.max(0, (G._victoryT || 0) / 1.6));
+      const ease = 1 - Math.pow(1 - k, 2);
+      const winActor = pvpWinner === 1 ? G.player : (pvpWinner === 2 ? G.player2 : null);
+      const loseActor = pvpWinner === 1 ? G.player2 : (pvpWinner === 2 ? G.player : null);
+      const drawActor = (actor, scaleMul)=>{
+        if(!actor) return;
+        const pal = getPlayerPalette(actor);
+        const useSprite = !!atlasOf(actor.weaponIdx);
+        if(useSprite) drawFighterSprite(actor, scaleMul);
+        else drawFighter({ x:actor.x, y:actor.y, h:actor.h, facing:actor.facing, scale:scaleMul, pose:actor.state,
+          upperArmAng:actor.upperArmAng, foreArmAng:actor.foreArmAng, backUpperArmAng:actor.backUpperArmAng,
+          backForeArmAng:actor.backForeArmAng, weaponAng:actor.weaponAng, bodyLean:actor.bodyLean,
+          kneeBend:actor.kneeBend, legPose:actor.legPose, weapon:WEAPONS[actor.weaponIdx].id,
+          walkPhase:actor.walkPhase, pal:pal });
+      };
+      if(loseActor){
+        const sw = Math.max(5, 35-loseActor.h*0.1);
+        drawShadow(loseActor.x, loseActor.y, sw, 0.3);
+        drawActor(loseActor, 1.1);
+      }
+      if(winActor){
+        const oy = ease * 150;
+        const sc = 1.1 + ease * 0.9;
+        const sw = Math.max(5, 35-winActor.h*0.1);
+        drawShadow(winActor.x, winActor.y, sw, 0.3 * (1 - ease * 0.6));
+        const winDraw = Object.assign({}, winActor, { y: winActor.y - oy });
+        drawActor(winDraw, sc);
+      }
+      drawEffects(dt);
+      drawTexts();
+      drawVictoryFireworks();
+    }
     handleInput(); requestAnimationFrame(loop); return;
   }
   if(gameState === 'pvpEnd'){
