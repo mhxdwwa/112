@@ -47,6 +47,8 @@ function pvpHeal(p, amount){
     if(prof && prof.pvpHealMul) a = Math.round(a * prof.pvpHealMul);
   }
   if(G && G.isPvp && p && p.maxHp) a = Math.min(a, Math.floor(p.maxHp * PVP_HEAL_CAP_PCT));
+  /* ★ v138 铜臭蚀本：半禁疗，目标受治疗量降低 */
+  if(p && p.healCutUntil && (G.t||0) < p.healCutUntil) a = Math.round(a * (1 - (p.healCut||0.6)));
   if(a <= 0) return 0;
   p.hp = Math.min(p.maxHp, p.hp + a);
   return a;
@@ -5888,16 +5890,16 @@ const BASIC_COMBO_CFG = {
   archer:     {need:12, mul:2.5, name:'穿云箭',   st:'hurt',   stName:'穿云钉地', stDur:1.2, pierce:true, color:'#ffd166', shape:'arrow'},
   wind:       {need:13, mul:2.0, name:'风缚换轨', st:'lane',   stName:'风缚换轨', stDur:2.0, slow:0.65, slowDur:6, elem:'wind', color:'#a8f0ff', shape:'vortex'},
   ghost:      {need:15, mul:2.2, name:'勾魂夺魄', st:'weaken', stName:'勾魂夺魄', stDur:5,   stVal:0.70, mana:0.12, color:'#39d9a0', shape:'soul'},
-  /* ★★ v135 新增9职业普攻连击（近战高倍率强状态 / 远程低倍率软控制） */
-  judge:      {need:11, mul:2.2, name:'判笔勾名', st:'vuln',   stName:'生死契印', stDur:5,   stVal:0.18, color:'#9b6dff', shape:'talisman'},
-  chess:      {need:12, mul:2.0, name:'棋盘落子', st:'root',   stName:'棋盘困局', stDur:5,   color:'#d8c8a0', shape:'array'},
-  mirror:     {need:13, mul:2.0, name:'镜光反照', st:'vuln',   stName:'镜痕破绽', stDur:5,   stVal:0.16, color:'#7fe8ff', shape:'ice'},
-  forge:      {need:10, mul:3.4, name:'千锤烈焰', st:'dot',    stName:'锻火灼烧', stDur:5,   stVal:0.016, elem:'fire', color:'#ff7a3d', shape:'axe'},
-  ball:       {need:11, mul:3.2, name:'晕弹连击', st:'silence',stName:'晕弹禁技', stDur:3,   color:'#ff6fae', shape:'ball'},
-  wealth:     {need:13, mul:2.2, name:'纸币压制', st:'weaken', stName:'财气压身', stDur:5,   stVal:0.78, color:'#ffd23f', shape:'coin'},
-  devour:     {need:10, mul:3.5, name:'吞噬裂伤', st:'dot',    stName:'吞噬裂伤', stDur:5,   stVal:0.018, stack:true, elem:'blood', color:'#a34aff', shape:'maw'},
-  spin:       {need:11, mul:3.0, name:'旋力绞杀', st:'slow',   stName:'旋眩晕风', stDur:6,   stVal:0.66, slowDur:6, color:'#3fe0c0', shape:'vortex'},
-  mole:       {need:9,  mul:5.0, name:'震地重锤', st:'hurt',   stName:'震地硬直', stDur:1.2, color:'#c89a5a', shape:'axe'}
+  /* ★★ v135 新增9职业普攻连击；v138 被动异常全面差异化（不再套用硬直/定身/破绽换名） */
+  judge:      {need:11, mul:2.2, name:'拘魂牵引', st:'pull',     stName:'拘魂牵引', stDur:1.6, color:'#9b6dff', shape:'talisman'},
+  chess:      {need:12, mul:2.0, name:'落子回响', st:'echo',     stName:'落子回响', stDur:3.0, stVal:0.012, color:'#d8c8a0', shape:'array'},
+  mirror:     {need:13, mul:2.0, name:'折影替身', st:'decoy',    stName:'折影替身', stDur:2.5, color:'#7fe8ff', shape:'ice'},
+  forge:      {need:10, mul:3.4, name:'淬火碎甲', st:'armorBreak', stName:'淬火碎甲', stDur:5, stVal:0.20, color:'#ff7a3d', shape:'axe'},
+  ball:       {need:11, mul:3.2, name:'弹簧失衡', st:'bounce',   stName:'弹簧失衡', stDur:1.2, color:'#ff6fae', shape:'ball'},
+  wealth:     {need:13, mul:2.2, name:'铜臭蚀本', st:'healCut',  stName:'铜臭蚀本', stDur:5, stVal:0.60, slow:0.82, slowDur:5, color:'#ffd23f', shape:'coin'},
+  devour:     {need:10, mul:3.5, name:'噬印',     st:'mark',     stName:'噬印',     stDur:5, stVal:0.016, stack:true, elem:'blood', color:'#a34aff', shape:'maw'},
+  spin:       {need:11, mul:3.0, name:'缠旋拖拽', st:'drag',     stName:'缠旋拖拽', stDur:3.0, color:'#3fe0c0', shape:'vortex'},
+  mole:       {need:9,  mul:5.0, name:'震耳踉跄', st:'stagger',  stName:'震耳踉跄', stDur:0.9, color:'#c89a5a', shape:'axe'}
 };
 
 /* 统一施加连击特色状态：复用现有 rootT/statusMark，新增轻量的 cb* 字段 */
@@ -5932,6 +5934,18 @@ function applyBasicComboStatus(target, cfg, src){
     target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:cfg.stVal||0.2,
       until:now+dur, armAt:now, name:stName, color:cfg.color});
   }
+  else if(st === 'armorBreak'){
+    /* 淬火碎甲：击碎护甲，穿甲增伤（区别于通用连携破绽） */
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:cfg.stVal||0.20,
+      until:now+dur, armAt:now, name:stName, color:cfg.color});
+  }
+  /* ★ v138 差异化异常：拘魂牵引 / 缠旋拖拽 / 弹簧失衡 / 铜臭蚀本 / 折影替身 / 震耳踉跄 */
+  if(st === 'pull'){ target.pullFrom = {x:src.x, until:now+dur}; }
+  else if(st === 'drag'){ target.dragFrom = {x:src.x, until:now+dur}; }
+  else if(st === 'bounce'){ target.launchT = 0.55; target.vy = -360; target.bounceUntil = now+dur; }
+  else if(st === 'healCut'){ target.healCutUntil = now+dur; target.healCut = cfg.stVal||0.6; }
+  else if(st === 'decoy'){ target.decoyUntil = now+dur; }
+  else if(st === 'stagger'){ target.staggerUntil = now+dur; target.action = null; }
   /* ★★v119 slow 字段统一生效：st==='slow' 用 stVal，其余职业（冰/风/毒）用 slow 字段。
      减速写入 target.cbSlow，持续到 cbState.until（已含 dur=5秒），到期统一清理。 */
   if(st === 'slow') target.cbSlow = cfg.stVal || 0.7;
@@ -5951,7 +5965,7 @@ function applyBasicComboStatus(target, cfg, src){
   target.cbState = Object.assign({}, target.cbState||{}, {
     kind:st, until:now+dur, val:(selfSide ? selfSide.val : (cfg.stVal||1)),
     color:cfg.color, name:stName, by:src,
-    nextTick:(st === 'dot') ? now+0.5 : 0
+    nextTick:(st === 'dot' || st === 'echo' || st === 'mark') ? now+0.5 : 0
   });
 
   /* ★★v106：受击瞬间明确文字提醒「状态名 + 持续秒数」，颜色用职业主色 */
