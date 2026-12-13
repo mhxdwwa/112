@@ -821,8 +821,8 @@ function spawnText(x,y,h,text,color,size){
   if(G.texts.length > 36) G.texts.shift();
   G.texts.push({x:x+rand(-20,20),y,h,text,color:color||'#fff',size:size||22,t:0,dur:0.8,vx:rand(-40,40),vy:-80});
 }
-function playerAtk(){ const p = currentSkillCaster || G.player; return p.atk * WEAPONS[p.weaponIdx].atkMul; }
-function getAtk(src){ const p = src || currentSkillCaster || G.player; const w = WEAPONS[p.weaponIdx]; return p.atk * (w ? w.atkMul : 1.0); }
+function playerAtk(){ const p = currentSkillCaster || G.player; return p.atk * WEAPONS[p.weaponIdx].atkMul * (typeof wealthBuffMul==='function' ? wealthBuffMul(p) : 1); }
+function getAtk(src){ const p = src || currentSkillCaster || G.player; const w = WEAPONS[p.weaponIdx]; return p.atk * (w ? w.atkMul : 1.0) * (typeof wealthBuffMul==='function' ? wealthBuffMul(p) : 1); }
 
 /* ★★ v80 普攻竖向判定：改为 5 身位「轨道制」——玩家与怪物都吸附到固定轨道，
    普攻只命中同一条轨道的目标。视觉站位 == 命中判定，彻底消除「看到打到却没伤害」。
