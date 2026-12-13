@@ -3578,16 +3578,21 @@ function drawEffects(dt){
       ctx.restore();
     }
     else if(ef.type === 'diceRoll'){
-      /* ★ 骰子：头顶放大的白瓷骰子高速自旋 2 秒，落定后再结算伤害 */
+      /* ★ 骰子：头顶上方高处的白瓷骰子高速自旋；转动中只快速翻面、半透明看不清点数，
+         最后落定（k≥0.85）才锁定并点亮最终点数，保留悬念。 */
       const owner = ef.owner;
       const cx = owner ? owner.x : ef.x;
-      const cy = (owner ? owner.y : ef.y) - 150;
+      const cy = (owner ? owner.y : ef.y) - 188;
       const fade = Math.min(1, Math.min(k, (1 - k) * 3 + 0.2));
       const grow = Math.min(1, k * 3 + 0.3);
       const s = 66 * grow;
-      const rot = k * TAU * 2.5;
+      const settled = k >= 0.85;
+      /* 转动中按时间快速翻到随机面，落定后回正不再旋转 */
+      const rollFace = 1 + (Math.floor((ef.t || 0) / 0.09) % 6);
+      const pt = settled ? (ef.point || 5) : rollFace;
+      const rot = settled ? 0 : k * TAU * 2.5;
       ctx.save();
-      ctx.globalAlpha = fade;
+      ctx.globalAlpha = Math.min(1, fade * 1.1);
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 1.5);
       g.addColorStop(0, 'rgba(201,168,255,0.35)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3597,8 +3602,7 @@ function drawEffects(dt){
       ctx.fillStyle = '#f8f6fc';
       ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(-s/2, -s/2, s, s, 10); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#5a3f8a';
-      const pt = ef.point || 5, o = s * 0.22;
+      const o = s * 0.22;
       let dots;
       if(pt === 1) dots = [[0,0]];
       else if(pt === 2) dots = [[-o,-o],[o,o]];
@@ -3606,6 +3610,9 @@ function drawEffects(dt){
       else if(pt === 4) dots = [[-o,-o],[o,-o],[-o,o],[o,o]];
       else if(pt === 5) dots = [[-o,-o],[o,-o],[0,0],[-o,o],[o,o]];
       else dots = [[-o,-o],[-o,0],[-o,o],[o,-o],[o,0],[o,o]];
+      /* 转动中点数半透明，落定后全亮 */
+      if(!settled) ctx.globalAlpha = Math.min(1, fade * 1.1 * 0.45);
+      ctx.fillStyle = '#5a3f8a';
       for(const q of dots){ ctx.beginPath(); ctx.arc(q[0], q[1], s*0.085, 0, TAU); ctx.fill(); }
       ctx.restore();
     }
