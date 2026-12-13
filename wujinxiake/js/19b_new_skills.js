@@ -11,10 +11,10 @@
 const V137_DMG = [16, 24, 30, 36, 42, 52];
 
 /* ===== ★★ 吞吞兽「吞噬成长」玩法核心：黑洞精灵掉落 / 拾取 / 计数（仅普攻与6技能有伤害） ===== */
-const DEVOUR_MAX_STACK = 60;          /* 吞噬精灵数量上限（仅作6技能伤害计数与头顶显示，不再叠加增伤） */
 const DEVOUR_ORB_LIFE  = 20;         /* 精灵在场寿命(秒)，到期自行消散；留足拾取时间 */
 const DEVOUR_ORB_BASE  = 360;        /* 6技能保底爆发伤害（0精灵也有基础伤害） */
-const DEVOUR_ORB_DMG   = 420;        /* 每颗黑暗精灵计入6技能的固定伤害；攒够38~42颗可击穿满血对手(视对手血量) */
+const DEVOUR_ORB_DMG0  = 116;        /* 每颗精灵起始伤害基数（幂次底数） */
+const DEVOUR_ORB_POW   = 1.35;       /* 幂次指数：精灵越多按乘方(非乘法)增长，后期高血Boss也能打动 */
 function devourFighterId(f){
   if(!f || f.weaponIdx === undefined) return null;
   const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
@@ -47,9 +47,9 @@ function spawnDevourOrbBurst(x, y, lane, n, spread){
     spawnDevourOrb(x + rand(-(spread||70), spread||70), y, lane, 'skill');
   }
 }
-/* 吞噬一枚精灵：计数 +1（上限60），紫雾被本体吸回；不再提供任何增伤倍率 */
+/* 吞噬一枚精灵：计数 +1（不设上限，越攒越多），紫雾被本体吸回；不再提供任何增伤倍率 */
 function devourAbsorb(p, orb){
-  p.devourCount = Math.min(DEVOUR_MAX_STACK, (p.devourCount||0) + 1);
+  p.devourCount = (p.devourCount||0) + 1;
   spawnParticles(orb.x, orb.y, 8, { color:'#a34aff', shape:'maw',
     spMin:60, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:4, sizeMax:9, grav:-60, essential:true });
   spawnParticles(p.x, p.y - 60, 5, { color:'#9bff66', shape:'leaf',
@@ -646,7 +646,7 @@ function castDevourHunger(){
   for(const o of list) devourAbsorb(p, o);
   list.length = 0;
   const before = p.devourCount || 0;
-  p.devourCount = Math.min(DEVOUR_MAX_STACK, before + 20);   /* 域外虚空 20 碎片，受叠层上限截断 */
+  p.devourCount = before + 20;   /* 域外虚空 20 碎片，不设上限 */
   const fromVoid = p.devourCount - before;
   /* 虚空碎片自四周螺旋卷入本体 */
   const nFx = Math.min(46, absorbed + fromVoid);
@@ -724,8 +724,9 @@ function castDevourSky(){
   playSound('explosion');
   skCastPose(p, 1.1, '万噬齐发', '#b55cff', 38);
   const n = p.devourCount || 0;
-  /* 仅普攻与本技能有伤害；本技能伤害不再吃攻击面板/增伤叠加，按精灵颗数固定结算 */
-  const base = DEVOUR_ORB_BASE + n * DEVOUR_ORB_DMG;
+  /* 仅普攻与本技能有伤害；本技能按精灵颗数做乘方(幂次)结算，而非线性乘法：
+     伤害 = 保底 + 每颗基数 × 颗数^幂次，精灵越多成长越快，后期高血Boss也打得动 */
+  const base = DEVOUR_ORB_BASE + DEVOUR_ORB_DMG0 * Math.pow(n, DEVOUR_ORB_POW);
   const foes = devourEnemies();
   for(const e of foes){
     meleeAoe(p, e.x, e.y, 170, base, { kb:300, launch:true, devourBurst:true });
@@ -740,7 +741,7 @@ function castDevourSky(){
   }
   addEffect('samsaraVortex', p.x, p.y - 28, 0.9, { color:'#b55cff', r:180 });
   spawnText(p.x, p.y - 180, 160, '万噬齐发 ×' + n + '  伤害 ' + base, '#b55cff', 24);
-  /* ★ 刷图叠层保留：爆发后不清空吞噬精灵计数，持续累积直到 Boss 结束（受 60 颗上限约束） */
+  /* ★ 刷图计数保留：爆发后不清空吞噬精灵数量，持续累积直到 Boss 结束（不设上限） */
 }
 
 /* ---------------- 陀螺侠：本体化身陀螺旋转冲撞（参照捶地鼠突进） ---------------- */
