@@ -1715,7 +1715,7 @@ function tryUseSkill(p, idx){
   const baseCd = isDevourUlt ? ((G && G.isPvp) ? 20 : sk.cd) : sk.cd;
   p.cds[idx] = baseCd * cdMul;
   /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。（吞吞兽大招除外，走自身20秒） */
-  if(G && G.isPvp && idx === 5 && w.id !== 'devour' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
+  if(G && G.isPvp && idx === 5 && w.id !== 'devour' && w.id !== 'dice' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
@@ -1784,7 +1784,7 @@ function tryUseSkill(p, idx){
       const boost = (typeof PVP_NEXT_SKILL_BOOST !== 'undefined') ? PVP_NEXT_SKILL_BOOST : 0.5;
       const boostPct = Math.round(boost * 100);
       frac += rawFrac * boost;
-      if(idx === 5){
+      if(idx === 5 && w.id !== 'dice'){
         burst = true;
         if(tgt && tgt.statusMark && tgt.statusMark.by === w.id) tgt.statusMark = null;
         spawnText(p.x, p.y - 210, 170, '★ 2+6 爆发 ★ 大招伤害+' + boostPct + '%', '#ff4444', 30);
@@ -1844,7 +1844,7 @@ function tryUseSkill(p, idx){
         /* ★v75 大招(idx5)程序特效本身已很华丽(白柱/爆炸/圣兽)，图片降权：
            缩小尺寸、缩短存活、减弱闪白，只做"从手打出的引子"，避免同帧叠加糊成一团。
            普通技能图片保持醒目，仍是主视觉。 */
-        const _ult = (idx === 5);
+        const _ult = (idx === 5 && w.id !== 'dice');
         addEffect('fxSprite', _aim.x, _aim.y-20, _ult ? 0.85 : 1.2, {
           img:_fc.img, r:_fc.r,
           sizeMul:_ult ? (_fc.sizeMul*0.68) : _fc.sizeMul,
@@ -1866,7 +1866,7 @@ function tryUseSkill(p, idx){
   currentSkillIdx = -1;
   /* ★ v60：后 10 职业第 6 技能各自展开【独立设计】的收尾演出（纯视觉）。
      castFinisher 内部按武器分支，10 套形态完全不同，不套统一骨架、不改伤害。 */
-  if(idx === 5 && typeof castFinisher === 'function'){
+  if(idx === 5 && w.id !== 'dice' && typeof castFinisher === 'function'){
     try{ castFinisher(p, w.id); }catch(e){}
   }
   /* ★ v55：保证每一招都有可见的智能追踪分量 */
@@ -1957,7 +1957,14 @@ function fireBasicProjectile(p, c){
         if(!G.isPvp){ /* 刷图：命中不叠弹，避免一次普攻叠两颗 */ }
         else installBombOn(e, pr.bombType, p, 1);
       }
-      else if(isDice){ e.hurtT = Math.max(e.hurtT || 0, 1.0); spawnText(e.x, e.y - 60, 120, '眩晕·1秒', '#ffd700', 18); }
+      else if(isDice){
+        const _nowT = G.t || 0;
+        if((e.diceStunT || 0) <= _nowT){
+          e.diceStunT = _nowT + 15;
+          e.hurtT = Math.max(e.hurtT || 0, 2.0);
+          spawnText(e.x, e.y - 60, 120, '眩晕·2秒', '#ffd700', 18);
+        }
+      }
       else if(!isDevour) damageEnemy(e, atkVal, p, {kb:200});
       markBasicHit(e);
       pr.hitSet.add(e);
