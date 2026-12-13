@@ -1818,6 +1818,10 @@ function tryUseSkill(p, idx){
   G.lastSkillCaster = p;   /* ★ v56：延迟回调里的分身/残影仍要知道本体职业 */
   const skillFn = SKILL_FUNCS[w.id][idx];
   skillFn();
+  /* ★ 吞吞兽玩法：非吞吞兽一方释放技能后，在其身侧掉落一颗黑洞精灵（场上有吞吞兽才掉） */
+  if(typeof devourFighterId === 'function' && devourFighterId(p) !== 'devour' && typeof spawnDevourOrb === 'function'){
+    if(Math.random() < 0.65) spawnDevourOrb(p.x, p.y, entLane(p), 'skill');
+  }
   /* ★★ v123b 演出结束后才解锁下一招；时长由职业/招式特效表决定 */
   if(typeof skillCastLockMs === 'function'){
     p.skillLockUntil = (G.t || 0) + skillCastLockMs(w.id, idx)/1000;
