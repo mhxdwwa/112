@@ -1,8 +1,8 @@
 /* ===== 玩家更新 ===== */
 function updatePlayer(p, dt){
+  const nowT = G.t || 0;
   /* ★★ v104 职业攻速闸门：狂点排队的普攻，到点后自动打出（不加快动作，只保留输入） */
   if(p.attackBuffer > 0 && !p.action && !(p.rootT>0) && !p.dead){
-    const nowT = G.t || 0;
     if(!p.atkReadyAt || nowT >= p.atkReadyAt){
       p.attackBuffer = 0; p.atkReadyAt = 0;   /* 清零让攻击函数自己写入「本次起手+职业间隔」 */
       if(typeof tryPlayerAttack === 'function') tryPlayerAttack(p);
