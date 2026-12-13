@@ -5823,7 +5823,10 @@ function drawComboStatusBadges(ent, isPlayer){
     list.push({n:sm.name||fallback, c:sm.color||'#ffd166', t:sm.until-now, self:false});
   }
   if(ent.cbSelf && now < ent.cbSelf.until){
-    list.push({n:(ent.cbSelf.kind==='bell'?'金钟反震':'剑心通明'), c:'#ffcf5a', t:ent.cbSelf.until-now, self:true});
+    const _cs = ent.cbSelf;
+    const _csName = _cs.kind === 'bell' ? '金钟反震' : (_cs.kind === 'mirror' ? '镜界反照' : '剑心通明');
+    const _csColor = _cs.kind === 'mirror' ? '#7fe8ff' : '#ffcf5a';
+    list.push({n:_csName, c:_csColor, t:_cs.until-now, self:true});
   }
   /* ★★v123b 连携增伤状态牌：2技能增益持续到触发招演出结束，金色自身牌 */
   if(ent.linkActiveVisual && now < ent.linkActiveVisual.until){
