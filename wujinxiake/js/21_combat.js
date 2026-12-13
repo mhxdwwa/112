@@ -1794,6 +1794,11 @@ function update(dt){
                   t.rootColor = '#c9a8ff';
                   t.hurtT = Math.max(t.hurtT || 0, 2.0);
                   spawnText(t.x, t.y - 60, 120, '眩晕·定身2秒', '#ffd700', 18);
+                  /* ★ 练习模式：骰子普攻击晕敌人时恢复30点内力 */
+                  if(G.isPvp && projSrc && projSrc.maxMp){
+                    projSrc.mp = Math.min(projSrc.maxMp, (projSrc.mp || 0) + 30);
+                    spawnText(projSrc.x, projSrc.y - 90, 110, '+30 内力', '#7fd4ff', 16);
+                  }
                 }
               }
               else if(pr.subKind !== 'devour') damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic}); /* ★ v82：远程普攻不吃技能预算 */
