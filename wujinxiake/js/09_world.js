@@ -416,12 +416,22 @@ const WEAPONS = [
       {name:'摇骰·四',key:'4',cost:40,cd:8.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·四',desc:'摇出点数4，按敌人最大生命11%结算（Boss折算1/3）'},
       {name:'摇骰·五',key:'5',cost:40,cd:8.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·五',desc:'摇出点数5，按敌人最大生命15%结算（Boss折算1/3）'},
       {name:'摇骰·六',key:'6',cost:40,cd:8.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·六',desc:'摇出点数6，按敌人最大生命50%结算（Boss折算1/3）'}
+    ] },
+  { id:'hoops', name:'终结者篮球', color:'#ff8a3d', atkMul:1.05, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.4,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:0.45,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:0.5,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:0.55,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:220,sound:'swordSwing'},{type:'slam',dmg:0.8,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:320,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'变篮球',key:'1',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·一',desc:'蓄力10秒霸体施法，80%概率将全场敌人变为篮球（10秒内可投篮）；失败则全体损失10%最大生命。成功后解锁2/3/5/6'},
+      {name:'能量饮料',key:'2',cost:0,cd:12.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·二',desc:'饮用能量饮料，投篮命中率+5%（持续15秒）；需1技能成功后解锁'},
+      {name:'传球分身',key:'3',cost:0,cd:12.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·三',desc:'传球给分身再传回，投篮命中率+8%（持续15秒）；需1技能成功后解锁'},
+      {name:'中场休息',key:'4',cost:0,cd:18.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·四',desc:'中场休息5秒：进食回复20%已损失生命，敌人定身且无法回血回蓝'},
+      {name:'两分投篮',key:'5',cost:0,cd:30.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·五',desc:'两分线外投篮：命中率1/2，命中丢1/2生命，未中丢1/4（Boss折算1/3）；需1技能成功且敌人在变球窗口内'},
+      {name:'三分投篮',key:'6',cost:0,cd:30.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·六',desc:'三分线外投篮：命中率1/3，命中丢2/3生命，未中丢1/3（Boss折算1/3）；需1技能成功且敌人在变球窗口内'}
     ] }
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1, devour:1, dice:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1, devour:1, dice:1, hoops:1 };
 
 /* ★★ v119 职业普攻最小间隔（秒）：整体放慢约 40%，让每一击更有分量、连击状态有存在感。
    闸门在 tryPlayerAttack 入口生效，狂点只会排队不会加快动作；连击计数只认真实打出的一击。
@@ -750,6 +760,8 @@ const BASIC_SHOT = {
   /* 吞吞兽：紫绿吞噬能量弹 */
   devour:   { color:'#a34aff', glow:'#d89aff', core:'#f0dcff', w:24, hh:26, speed:780, pierce:0 },
   /* 骰子：白瓷骰子（黑点骰面） */
-  dice:     { color:'#f2ecff', glow:'#c9a8ff', core:'#5a3f8a', w:20, hh:22, speed:860, pierce:0 }
+  dice:     { color:'#f2ecff', glow:'#c9a8ff', core:'#5a3f8a', w:20, hh:22, speed:860, pierce:0 },
+  /* 篮球终结者：橙色篮球（黑色筋沟） */
+  hoops:    { color:'#ff8a3d', glow:'#ffc078', core:'#5a2c10', w:22, hh:22, speed:840, pierce:0 }
 };
 
