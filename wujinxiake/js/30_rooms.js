@@ -1108,11 +1108,26 @@ function drawShapeParticle(ctx, x, y, o){
       ctx.beginPath(); ctx.arc(0, 0, s*0.5, 0, TAU); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, s*0.5, 0.6, Math.PI - 0.6); ctx.stroke();
       break;
-    case 'bill':
-      ctx.globalAlpha = 0.92;
-      ctx.strokeRect(-s*0.65, -s*0.4, s*1.3, s*0.8);
-      ctx.beginPath(); ctx.moveTo(-s*0.3, 0); ctx.lineTo(s*0.3, 0); ctx.stroke();
+    case 'bill': {
+      /* 红色百元纸币：票面矩形 + 金边 + 内框 + 中央圆纹，轮廓清晰 */
+      const bw = s * 1.3, bh = bw * 0.62;
+      ctx.globalAlpha = 0.96;
+      ctx.fillStyle = '#e8443a';
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.4, s*0.07);
+      ctx.beginPath(); ctx.rect(-bw/2, -bh/2, bw, bh); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,242,160,0.95)'; ctx.lineWidth = Math.max(1, s*0.035);
+      ctx.strokeRect(-bw*0.4, -bh*0.36, bw*0.8, bh*0.72);
+      ctx.fillStyle = c;
+      ctx.beginPath(); ctx.arc(0, 0, bh*0.24, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,242,160,0.9)'; ctx.lineWidth = Math.max(1, s*0.03);
+      ctx.beginPath();
+      ctx.moveTo(-bw*0.32, -bh*0.14); ctx.lineTo(-bw*0.12, -bh*0.14);
+      ctx.moveTo(-bw*0.32, bh*0.12); ctx.lineTo(-bw*0.12, bh*0.12);
+      ctx.moveTo(bw*0.12, -bh*0.14); ctx.lineTo(bw*0.32, -bh*0.14);
+      ctx.moveTo(bw*0.12, bh*0.12); ctx.lineTo(bw*0.32, bh*0.12);
+      ctx.stroke();
       break;
+    }
     case 'beam':
       ctx.beginPath(); ctx.moveTo(-s*0.25, -s*0.8); ctx.lineTo(s*0.25, s*0.8); ctx.stroke();
       ctx.globalAlpha = 0.5;
@@ -1583,6 +1598,67 @@ function drawProjectile(pr){
       ctx.fillStyle = wg; ctx.beginPath(); ctx.arc(0, 0, wr, 0, TAU); ctx.fill();
       ctx.strokeStyle = col || '#8fe8ff'; ctx.lineWidth = Math.max(1, wr*0.12);
       ctx.beginPath(); ctx.ellipse(0, wr*0.35, wr*0.85, wr*0.3, 0, 0, TAU); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'judge'){
+      /* ★ 判官笔：旋飞的紫色簿页 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const jw = pr.w * sc;
+      ctx.globalAlpha = 0.95;
+      ctx.fillStyle = core || '#f0dcff';
+      ctx.strokeStyle = col || '#9b6dff'; ctx.lineWidth = Math.max(1.4, jw*0.12);
+      ctx.beginPath(); ctx.rect(-jw*0.55, -jw*0.7, jw*1.1, jw*1.4); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(jw*0.55, -jw*0.7); ctx.lineTo(jw*0.2, -jw*0.7); ctx.lineTo(jw*0.55, -jw*0.35); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = glow || '#d0b0ff'; ctx.lineWidth = Math.max(1, jw*0.07);
+      ctx.beginPath(); ctx.moveTo(-jw*0.3, -jw*0.2); ctx.lineTo(jw*0.3, -jw*0.2); ctx.moveTo(-jw*0.3, jw*0.15); ctx.lineTo(jw*0.3, jw*0.15); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'chess'){
+      /* ★ 棋圣：玉棋子（半球+底座） */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const cw = pr.w * 0.85 * sc;
+      ctx.fillStyle = col || '#d8c8a0';
+      ctx.strokeStyle = core || '#fff8dc'; ctx.lineWidth = Math.max(1.2, cw*0.1);
+      ctx.beginPath(); ctx.arc(0, -cw*0.12, cw*0.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillRect(-cw*0.55, cw*0.28, cw*1.1, cw*0.22);
+      ctx.restore();
+    } else if(sub === 'mirror'){
+      /* ★ 镜师：青蓝碎镜片 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const mw = pr.w * 0.85 * sc;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = glow || '#d0f8ff';
+      ctx.beginPath(); ctx.moveTo(mw*0.9,0); ctx.lineTo(0,-mw*0.62); ctx.lineTo(-mw*0.8,0); ctx.lineTo(0,mw*0.62); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = col || '#7fe8ff'; ctx.lineWidth = Math.max(1.2, mw*0.1);
+      ctx.stroke();
+      ctx.fillStyle = core || '#ffffff'; ctx.beginPath(); ctx.moveTo(0,-mw*0.62); ctx.lineTo(-mw*0.2,0); ctx.lineTo(0,mw*0.2); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if(sub === 'wealth'){
+      /* ★ 财神：旋飞的红色百元纸币（票面轮廓清晰可辨） */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const bw = pr.w * 1.35 * sc, bh = bw * 0.62;
+      ctx.fillStyle = col || '#e8443a';
+      ctx.strokeStyle = glow || '#ffd23f'; ctx.lineWidth = Math.max(1.4, bw*0.07);
+      ctx.beginPath(); ctx.rect(-bw/2, -bh/2, bw, bh); ctx.fill(); ctx.stroke();
+      /* 内框 */
+      ctx.strokeStyle = core || '#fff2a0'; ctx.lineWidth = Math.max(1, bw*0.035);
+      ctx.strokeRect(-bw*0.4, -bh*0.36, bw*0.8, bh*0.72);
+      /* 中央圆纹 */
+      ctx.fillStyle = glow || '#ffd23f';
+      ctx.beginPath(); ctx.arc(0, 0, bh*0.24, 0, TAU); ctx.fill();
+      /* 票面横线 */
+      ctx.strokeStyle = core || '#fff2a0'; ctx.lineWidth = Math.max(1, bw*0.03);
+      ctx.beginPath(); ctx.moveTo(-bw*0.32, -bh*0.14); ctx.lineTo(-bw*0.12, -bh*0.14); ctx.moveTo(-bw*0.32, bh*0.12); ctx.lineTo(-bw*0.12, bh*0.12); ctx.moveTo(bw*0.12, -bh*0.14); ctx.lineTo(bw*0.32, -bh*0.14); ctx.moveTo(bw*0.12, bh*0.12); ctx.lineTo(bw*0.32, bh*0.12); ctx.stroke();
+      ctx.restore();
+    } else if(sub === 'devour'){
+      /* ★ 吞吞兽：紫绿吞噬旋涡弹 */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const dw = pr.w * 0.9 * sc;
+      const dg = ctx.createRadialGradient(0,0,1,0,0,dw*0.7);
+      dg.addColorStop(0, core || '#f0dcff'); dg.addColorStop(0.45, col || '#a34aff'); dg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(0,0,dw*0.7,0,TAU); ctx.fill();
+      ctx.strokeStyle = glow || '#9bff66'; ctx.lineWidth = Math.max(1.4, dw*0.12); ctx.lineCap='round';
+      ctx.beginPath(); ctx.arc(0,0,dw*0.4, 0.4, 2.6); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,0,dw*0.26, 3.4, 5.6); ctx.stroke();
+      ctx.fillStyle = 'rgba(20,8,30,0.85)'; ctx.beginPath(); ctx.arc(0,0,dw*0.2,0,TAU); ctx.fill();
       ctx.restore();
     } else if(sub === 'sword' || sub === 'blade' || sub === 'spear' || sub === 'fist' || sub === 'axe'){
       /* ★ 近战职业的追踪气劲：直接画职业武器轮廓，一眼能认出是谁的招 */
