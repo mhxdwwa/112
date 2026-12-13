@@ -789,6 +789,9 @@ function handleInput(){
     if(pressed['Escape']) gameState = 'menu';
     for(const k in pressed) delete pressed[k]; return;
   }
+  if(gameState === 'pvpVictory'){
+    for(const k in pressed) delete pressed[k]; return;
+  }
   if(gameState === 'pvpEnd'){
     if(pressed['Space'] || pressed['Enter']){
       if(!pvpFromMenu){
