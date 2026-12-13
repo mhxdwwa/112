@@ -1702,6 +1702,15 @@ function tryUseSkill(p, idx){
   if(w.id === 'bomber' && idx === 0 && !hasAnyBomb(p)){
     spawnText(p.x, p.y - 92, 150, '无炸弹可引爆', '#9aa4ad', 18); return;
   }
+  /* ★ 篮球终结者：2/3/5/6 需1技能成功解锁；5/6 还需敌人处于变球窗口内 */
+  if(w.id === 'hoops'){
+    if([1,2,4,5].includes(idx) && !(p.skillsUnlocked && p.skillsUnlocked[idx])){
+      spawnText(p.x, p.y - 92, 150, '需「变篮球」成功后解锁', '#ff8a7a', 18); return;
+    }
+    if((idx === 4 || idx === 5) && typeof hoopsHasBallTarget === 'function' && !hoopsHasBallTarget()){
+      spawnText(p.x, p.y - 92, 150, '尚无变球敌人', '#9aa4ad', 18); return;
+    }
+  }
   if(p.cds[idx] > 0) return;
   /* ★ 吞吞兽大招「万噬齐发」：无需内力，只要吞噬过黑暗精灵即可释放；CD 固定 30 秒 */
   const isDevourUlt = (w.id === 'devour' && idx === 5);
