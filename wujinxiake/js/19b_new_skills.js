@@ -91,6 +91,51 @@ function drawDevourOrbs(){
   ctx.globalAlpha = 1;
 }
 
+/* ===== ★★ 陀螺侠：本体自转冲撞状态（模型旋转 + 移动触碰伤害） ===== */
+function spinId(f){
+  if(!f || f.weaponIdx === undefined) return null;
+  const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
+}
+/* 进入陀螺状态：dur 自转总时长，speed 角速度(rad/s)，dashDur 冲刺时长，dashVx 冲刺速度 */
+function spinStart(p, dur, speed, dashDur, dashVx, dmg, opt){
+  if(!p) return;
+  const now = G.t || 0;
+  p.spinUntil = now + dur;
+  p.spinSpeed = speed || 14;
+  p.spinDashUntil = now + dashDur;
+  p.spinDashVx = dashVx || 520;
+  p.spinHitSet = new Set();
+  p._spinDmg = dmg || 30;
+  p._spinOpt = opt || { kb:170 };
+}
+/* 每帧推进陀螺：累加自转角 → 冲刺位移 → 沿途触碰敌人造成接触伤害（同一段冲刺不重复扣血） */
+function spinUpdate(p, dt){
+  if(!p) return;
+  const now = G.t || 0;
+  if(now < (p.spinUntil || 0)){
+    p.spinAngle = (p.spinAngle || 0) + (p.spinSpeed || 14) * dt;
+    if(now < (p.spinDashUntil || 0)){
+      p.x = clamp(p.x + (p.facing || 1) * (p.spinDashVx || 520) * dt, WORLD_L + 30, WORLD_R - 30);
+      const foes = devourEnemies();
+      for(const e of foes){
+        if(p.spinHitSet.has(e)) continue;
+        const dx = Math.abs(e.x - p.x), dy = Math.abs((e.y || 0) - (p.y || 0));
+        if(dx < 72 && dy < 92){
+          p.spinHitSet.add(e);
+          const opt = p._spinOpt || {};
+          meleeAoe(p, e.x, e.y, 80, p._spinDmg || 30, opt);
+          if(opt.stun && typeof stunFoes === 'function'){
+            stunFoes(p, e.x, e.y, 80, opt.stun, '陀螺·眩晕', '#3fe0c0');
+          }
+          spinImpactFx(p, '#3fe0c0');
+        }
+      }
+    }
+  } else if(p.spinHitSet){
+    p.spinAngle = 0; p.spinHitSet = null;
+  }
+}
+
 function v137Begin(idx, label, color, melee){
   const p = currentSkillCaster || G.player;
   if(!p) return null;
@@ -700,83 +745,57 @@ function castDevourSky(){
 }
 
 /* ---------------- 陀螺侠：本体化身陀螺旋转冲撞（参照捶地鼠突进） ---------------- */
-function spinImpact(c, s, w){
-  const j = c.idx;
-  const R = 64 + j * 20;
-  fx137Orbit(s.x, s.y - 50, R*0.6, 'top', c.color, 4 + j,
-    { spMin:90, spMax:230, grav:160, spin:10, sizeMin:7, sizeMax:12 });
-  fx137Vortex(s.x, s.y - 54, R, j % 2 ? '#b8fff6' : '#3fe0c0', 8 + j * 2,
-    { spin:9, grav:-30, sizeMin:5, sizeMax:11 });
-  addEffect('samsaraVortex', s.x, s.y - 44, 0.42, { color:c.color, r:78 + j * 18 });
-}
-/* ★ 本体陀螺：起手绕体风环 → 旋身位移/原地蓄力，按技能分级旋转半径与冲撞方式 */
-function spinPounce(c){
-  const p = c.p;
+/* 陀螺侠参数：dur 自转时长 / speed 角速度(rad/s) / dashDur 冲刺时长 / dashVx 冲刺速度 */
+const SPIN_PARAMS = [
+  { dur:0.55, speed:13, dashDur:0.30, dashVx:470 },  /* 0 陀螺击：贴身小旋斩 */
+  { dur:0.75, speed:11, dashDur:0.08, dashVx:300 },  /* 1 旋力加速：原地蓄力 */
+  { dur:0.70, speed:15, dashDur:0.38, dashVx:560 },  /* 2 旋风斩：中距旋斩 */
+  { dur:0.80, speed:16, dashDur:0.60, dashVx:720 },  /* 3 陀螺突进：直线长冲撞 */
+  { dur:0.90, speed:15, dashDur:0.15, dashVx:360 },  /* 4 风眼：原地大风眼 */
+  { dur:1.10, speed:17, dashDur:0.70, dashVx:640 },  /* 5 天旋地转：旋转风暴 */
+];
+/* 触碰命中风环余韵（不站桩放大图） */
+function spinImpactFx(p, color){
   if(!p) return;
+  fx137Orbit(p.x, p.y-44, 34, 'top', color, 4,
+    { spMin:90, spMax:230, grav:160, spin:10, sizeMin:7, sizeMax:12 });
+  fx137Vortex(p.x, p.y-48, 56, '#3fe0c0', 8,
+    { spin:9, grav:-30, sizeMin:5, sizeMax:11 });
+}
+/* 起手：模型进入陀螺自转 + 冲撞状态，触碰敌人造成接触伤害（不再站桩丢投射物/大图） */
+function spinPounce(c){
+  const p = c && c.p; if(!p) return;
   const j = c.idx;
-  /* 起手旋身：青色风环绕体 */
-  fx137Orbit(p.x, p.y - 40, 30 + j * 8, 'top', c.color, 3 + j,
+  const tg = skAim(p, 240);
+  if(tg) p.facing = tg.x > p.x ? 1 : -1;
+  const P = SPIN_PARAMS[j] || SPIN_PARAMS[0];
+  const dmg = c.A * c.dmg;
+  const opt = { kb:170 };
+  if(j === 1) opt.stun = 0.9;
+  if(j === 5){ opt.launch = true; opt.stun = 1.0; }
+  spinStart(p, P.dur, P.speed, P.dashDur, P.dashVx, dmg, opt);
+  fx137Orbit(p.x, p.y-40, 30+j*8, 'top', c.color, 3+j,
     { spMin:50, spMax:140, grav:120, spin:9, sizeMin:7, sizeMax:12 });
-  const dash = j === 3;   /* 直线突进冲撞 */
-  const hold = j === 1;   /* 旋力蓄力，原地不位移 */
-  skAt(140 + j * 18, function(){
-    if(!p || p.dead) return;
-    const tg = skAim(p, hold ? 70 : 240);
-    if(tg){
-      p.facing = tg.x > p.x ? 1 : -1;
-      const off = dash ? 40 : (hold ? 0 : 64);
-      p.x = clamp(tg.x - p.facing * off, WORLD_L + 30, WORLD_R - 30);
-    }
-    const R = 70 + j * 26;   /* 旋转半径随技能逐级放大 */
-    fx137Orbit(p.x, p.y - 44, R*0.6, 'top', j % 2 ? '#a0fff0' : '#3fe0c0', 4 + j,
-      { spMin:90, spMax:230, grav:160, spin:10, sizeMin:7, sizeMax:12 });
-    fx137Vortex(p.x, p.y - 48, R, j % 2 ? '#b8fff6' : '#3fe0c0', 8 + j * 2,
-      { spin:9, grav:-30, sizeMin:5, sizeMax:11 });
-    addEffect('afterImage', p.x, p.y, 0.42, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#3fe0c0'});
-  });
+  addEffect('afterImage', p.x, p.y, 0.42, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#3fe0c0'});
 }
 
 function castSpinTop(){
-  /* 陀螺击：贴近敌人旋身小半径斩击 */
-  return v137Cast(v137Begin(0, '陀 螺 击', '#3fe0c0', true), {
-    shape:'top', shots:2, delay:280, impact:spinImpact, onCast:spinPounce,
-    color:'#3fe0c0', hit:{ radius:140 }
-  });
+  const c = v137Begin(0, '陀 螺 击', '#3fe0c0', true); spinPounce(c);
 }
 function castSpinAccel(){
-  /* 旋力加速：原地旋身蓄力，甩出陀螺碎片，强化下一招 */
-  return v137Cast(v137Begin(1, '旋 力 加 速', '#3fe0c0', true), {
-    shape:'top', shots:0, delay:300, impact:spinImpact, onCast:spinPounce,
-    color:'#a0fff0', hit:{ radius:152, stun:0.9, stunColor:'#3fe0c0' }
-  });
+  const c = v137Begin(1, '旋 力 加 速', '#3fe0c0', true); spinPounce(c);
 }
 function castSpinSlash(){
-  /* 旋风斩：化身陀螺原地中圈旋斩，风刃扫周身 */
-  return v137Cast(v137Begin(2, '旋 风 斩', '#45e8c4', true), {
-    shape:'top', shots:3, delay:310, waves:2, gap:380, impact:spinImpact, onCast:spinPounce,
-    color:'#b8fff6', hit:{ radius:166 }
-  });
+  const c = v137Begin(2, '旋 风 斩', '#45e8c4', true); spinPounce(c);
 }
 function castSpinRush(){
-  /* 陀螺突进：化身陀螺直线冲撞，撞飞沿途敌人 */
-  return v137Cast(v137Begin(3, '陀 螺 突 进', '#35d8b8', true), {
-    shape:'top', shots:4, delay:300, waves:2, gap:360, impact:spinImpact, onCast:spinPounce,
-    color:'#a8fff0', hit:{ radius:178, shake:true }
-  });
+  const c = v137Begin(3, '陀 螺 突 进', '#35d8b8', true); spinPounce(c);
 }
 function castSpinEye(){
-  /* 风眼：卷起原地大风眼，大范围旋转绞杀 */
-  return v137Cast(v137Begin(4, '风 眼', '#3fe0c0', true), {
-    shape:'top', shots:4, delay:300, waves:2, gap:350, impact:spinImpact, onCast:spinPounce,
-    color:'#c0fff8', hit:{ radius:190, shake:true }
-  });
+  const c = v137Begin(4, '风  眼', '#3fe0c0', true); spinPounce(c);
 }
 function castSpinHeaven(){
-  /* 天旋地转：化身巨型陀螺掀动旋转风暴，最大半径多段绞杀 */
-  return v137Cast(v137Begin(5, '天 旋 地 转', '#5ff0d0', true), {
-    shape:'top', shots:6, delay:340, waves:3, gap:360, impact:spinImpact, onCast:spinPounce,
-    color:'#e0fffa', hit:{ radius:204, stun:1.0, stunColor:'#5ff0d0', launch:true, flash:true }
-  });
+  const c = v137Begin(5, '天 旋 地 转', '#5ff0d0', true); spinPounce(c);
 }
 
 /* ---------------- 地鼠锤：石锤砸地 + 碎石冲击 ---------------- */
