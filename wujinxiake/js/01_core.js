@@ -663,7 +663,7 @@ const FX_SKILL_MAP = {
     0:{img:"hoops0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,138,61"},
     1:{img:"hoops1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"122,214,255"},
     2:{img:"hoops2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,210,120"},
-    3:{img:"hoops3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"122,240,200"},
+    /* 3(中场休息)：自吃鸡腿，不生成飞向敌人的引子，鸡腿图在技能函数内贴身前绘制 */
     4:{img:"hoops4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,150,70"},
     5:{img:"hoops5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,210,120"},
   },
