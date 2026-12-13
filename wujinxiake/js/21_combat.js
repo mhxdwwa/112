@@ -946,8 +946,8 @@ function update(dt){
 
   if(G.isPvp && G.player2 && !G.player2.dead){
     updatePlayer(G.player2, dt);
-    if(p.dead && !G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 2; }
-    else if(G.player2.dead && !p.dead){ gameState = 'pvpEnd'; pvpWinner = 1; }
+    if(p.dead && !G.player2.dead) enterPvpVictory(2);
+    else if(G.player2.dead && !p.dead) enterPvpVictory(1);
     else if(p.dead && G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 0; }
   }
 
@@ -1906,8 +1906,8 @@ function update(dt){
     if(G.deathShatterDelay > 0) G.deathShatterDelay -= dt;
     if(gameState === 'playing' && (G.deathShatterDelay || 0) <= 0){
       if(p.dead && G.player2 && G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 0; }
-      else if(p.dead && G.player2 && !G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 2; }
-      else if(!p.dead && G.player2 && G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 1; }
+      else if(p.dead && G.player2 && !G.player2.dead) enterPvpVictory(2);
+      else if(!p.dead && G.player2 && G.player2.dead) enterPvpVictory(1);
     }
   }
 
