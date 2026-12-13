@@ -1024,12 +1024,13 @@ function update(dt){
     const dx = rawDx * _chaosMul, adx = Math.abs(rawDx), ady = Math.abs(dy);
     e.facing = dx>0?1:-1;
     e.atkCd -= dt * atkRate; e.skillCd -= dt;
-    /* ★ 敌人内力回复：之前完全没有回蓝，怪放四五次技能后永久哑火 */
-    if(e.mp < e.maxMp){
+    /* ★ 敌人内力回复：之前完全没有回蓝，怪放四五次技能后永久哑火；中场休息期间禁止回蓝 */
+    const hoopsRest = !!(e.restUntil && nowT < e.restUntil);
+    if(!hoopsRest && e.mp < e.maxMp){
       e.mp = Math.min(e.maxMp, e.mp + (e.def.boss ? 9 : 5) * dt);
     }
-    /* ★ 词条：再生 */
-    if(e.affix === 'regen' && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.012 * dt);
+    /* ★ 词条：再生；中场休息期间禁止回血 */
+    if(!hoopsRest && e.affix === 'regen' && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.012 * dt);
 
     const maxDist = VW*0.4;
     const _eSlow = (e.elemFx && (G.t||0) < e.elemFx.until) ? (e.elemFx.slow||1) : 1;  /* ★v119 元素减速 */
