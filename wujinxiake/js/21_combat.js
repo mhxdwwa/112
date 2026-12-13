@@ -1757,6 +1757,7 @@ function update(dt){
               if(!G.isPvp){ /* 刷图：命中不叠弹，避免一次普攻叠两颗 */ }
               else installBombOn(e, pr.bombType, projSrc, 1);
             }
+            else if(pr.subKind === 'dice'){ e.hurtT = Math.max(e.hurtT || 0, 1.0); spawnText(e.x, e.y - 60, 120, '眩晕·1秒', '#ffd700', 18); }
             else if(pr.subKind !== 'devour') damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
             if(pr.basic) markBasicHit(e);
             if(pr.hitSet) pr.hitSet.add(e);
@@ -1773,6 +1774,7 @@ function update(dt){
               : Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25;
             if(ok){
               if(pr.bombType) installBombOn(t, pr.bombType, projSrc, 1);
+              else if(pr.subKind === 'dice'){ t.hurtT = Math.max(t.hurtT || 0, 1.0); spawnText(t.x, t.y - 60, 120, '眩晕·1秒', '#ffd700', 18); }
               else if(pr.subKind !== 'devour') damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic}); /* ★ v82：远程普攻不吃技能预算 */
               if(pr.basic) markBasicHit(t);
               if(pr.hitSet) pr.hitSet.add(t);
