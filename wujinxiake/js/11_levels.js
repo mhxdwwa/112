@@ -602,12 +602,12 @@ const SKILL_CAST_DUR = {
   ball:[340,340,430,430,820,1140], wealth:[340,340,430,430,820,1140],
   devour:[340,340,430,430,820,1140], spin:[340,340,430,430,820,1140],
   mole:[340,340,430,430,820,1140],
-  dice:[1000,1000,1000,1000,1000,1000]
+  dice:[2000,2000,2000,2000,2000,2000]
 };
 function skillCastLockMs(wid, idx){
   const base = (typeof SKILL_CAST_DUR !== 'undefined' && SKILL_CAST_DUR[wid] && SKILL_CAST_DUR[wid][idx]) || 0;
   const raw = base + 200;                       /* 特效尾部缓冲 */
-  const hi = (idx === 5) ? 3200 : 2000;         /* 大招上限3.2s，普通招上限2s */
+  const hi = (idx === 5 || wid === 'dice') ? 3200 : 2000;  /* 大招上限3.2s，普通招上限2s；骰子六招均需覆盖2秒摇骰演出 */
   return Math.max(450, Math.min(hi, raw));
 }
 /* ★★ v128 持续伤害补偿：流血/灼烧/蚀魂等状态会在技能预算外继续扣血。
