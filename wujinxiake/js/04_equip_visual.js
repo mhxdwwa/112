@@ -262,6 +262,23 @@ function drawEquipBodyGlow(at, anim, prog, x, y, facing, bodyPx, part){
 function drawFighterSprite(p, scaleMul){
   const at = atlasOf(p.weaponIdx);
   if(!at) return false;
+  /* ★ 篮球终结者：对手被变成篮球后画成弹跳篮球，仅露出球体 */
+  if(p.alive !== false && p.ballUntil && (G.t || 0) < p.ballUntil){
+    const sc2 = depthScale(p.y) * (scaleMul || 1);
+    const R = Math.max(24, at.bodyWorld * sc2 * 0.44);
+    const cx = p.x, cy = p.y - R - Math.abs(Math.sin((G.t || 0) * 6)) * 8;
+    ctx.save();
+    const g = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.2, cx, cy, R);
+    g.addColorStop(0, '#ffb066'); g.addColorStop(1, '#c8622a');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, -R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.restore();
+    return true;
+  }
   const a = fighterAnimFor(p);
   const sc = depthScale(p.y) * (scaleMul || 1);
   const bodyPx = at.bodyWorld * sc;
