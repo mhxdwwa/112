@@ -502,6 +502,7 @@ function update(dt){
   if(typeof updateDevourOrbs === 'function') updateDevourOrbs(dt);  /* ★ 吞吞兽黑洞精灵拾取/寿命 */
   if(typeof updateDevourPracticeSpawn === 'function') updateDevourPracticeSpawn(dt);  /* ★ 练习模式定时随机刷精灵（仅练习模式） */
   if(typeof updateWealthBills === 'function') updateWealthBills(dt);  /* ★ 财神气运纸币拾取/寿命 */
+  if(typeof updatePets === 'function') updatePets(dt);  /* ★ 驭兽师常驻灵兽跟随/扑击 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
 
