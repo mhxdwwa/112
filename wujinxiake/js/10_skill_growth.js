@@ -153,7 +153,7 @@ function gearSkillMul(p){
 function skillAtkValFor(p, idx){
   if(!p) return 0;
   const w = WEAPONS[p.weaponIdx];
-  let v = p.atk * (w ? w.atkMul : 1.0);
+  let v = p.atk * (w ? w.atkMul : 1.0) * (typeof wealthBuffMul==='function' ? wealthBuffMul(p) : 1);
   if(idx >= 0){
     v *= skillDmgMul(p, idx);
     v *= (SKILL_DMG_TUNE[idx] || 1);
