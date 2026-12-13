@@ -431,6 +431,15 @@ function loopBody(now){
         drawables.push({ y:e.y, fn:()=>drawFighter({ x:e.x, y:e.y - breatheBob, h:e.h, facing:e.facing, scale:e.def.scale, pose:ePose, upperArmAng:eUpperArm, foreArmAng:eForeArm, backUpperArmAng:eUpperArm - 0.15, backForeArmAng:eForeArm - 0.1, weaponAng:eWeaponAng, bodyLean:eBodyLean, kneeBend:eKneeBend, legPose:0, weapon:e.def.weapon, walkPhase:e.walkPhase, pal:e.def.pal })});
       }
     }
+    /* ★ 驭兽师常驻灵兽：与角色/怪物按 y 互相遮挡 */
+    if(G.pets) for(const pt of G.pets){
+      drawables.push({ y:pt.y, fn:()=>{
+        ctx.save();
+        ctx.globalAlpha = clamp(pt.life<2?pt.life/2:1, 0, 1);
+        drawBeastSpirit(ctx, pt.x, pt.y, pt);
+        ctx.restore();
+      }});
+    }
     /* ★ 组队刷图：副本里同样把队友画出来（按 y 排序，和怪互相遮挡） */
     if(window.ONLINE && window.ONLINE.collectDrawables) window.ONLINE.collectDrawables(drawables);
     drawables.sort((a,b)=>a.y-b.y);
