@@ -115,8 +115,12 @@ function spinUpdate(p, dt){
   if(now < (p.spinUntil || 0)){
     p.spinAngle = (p.spinAngle || 0) + (p.spinSpeed || 14) * dt;
     if(now < (p.spinDashUntil || 0)){
-      p.x = clamp(p.x + (p.facing || 1) * (p.spinDashVx || 520) * dt, WORLD_L + 30, WORLD_R - 30);
+      /* 贴身碾击：冲刺期间始终朝最近敌人修正朝向，咬住目标旋转，不一头冲离 */
       const foes = devourEnemies();
+      let near = null, nd = Infinity;
+      for(const e of foes){ const d = Math.abs(e.x - p.x); if(d < nd){ nd = d; near = e; } }
+      if(near) p.facing = near.x >= p.x ? 1 : -1;
+      p.x = clamp(p.x + (p.facing || 1) * (p.spinDashVx || 520) * dt, WORLD_L + 30, WORLD_R - 30);
       for(const e of foes){
         if(p.spinHitSet.has(e)) continue;
         const dx = Math.abs(e.x - p.x), dy = Math.abs((e.y || 0) - (p.y || 0));
@@ -710,9 +714,11 @@ function castDevourHorde(){
   const max = p.maxHp || p.hp || 1;
   const lost = Math.max(0, max - p.hp);
   const lostPct = lost / max;
-  const heal = Math.round(max * (0.22 + lostPct * 0.60));
+  let heal = Math.round(max * (0.22 + lostPct * 0.60));
+  /* ★ 练习模式/PVP 回血封顶 30% 最大生命，避免把对手打到绝望；刷图保持原比例 */
+  if(G && G.isPvp){ heal = Math.min(heal, Math.round(max * 0.30)); }
   p.hp = Math.min(max, p.hp + heal);
-  spawnText(p.x, p.y - 150, 170, '饕餮回春 +' + heal + '（越残血回复越多）', '#9bff66', 21);
+  spawnText(p.x, p.y - 150, 170, '饕餮回春 +' + heal + (G && G.isPvp ? '（练习上限30%）' : '（越残血回复越多）'), '#9bff66', 21);
   addEffect('bloodStain', p.x, p.y - 28, 0.6, { color:'#9bff66', r:90 });
   fx137Orbit(p.x, p.y - 50, 40, 'leaf', '#9bff66', 8,
     { spMin:20, spMax:80, grav:-20, spin:3, sizeMin:5, sizeMax:9 });
@@ -748,14 +754,15 @@ function castDevourSky(){
 }
 
 /* ---------------- 陀螺侠：本体化身陀螺旋转冲撞（参照捶地鼠突进） ---------------- */
-/* 陀螺侠参数：dur 自转时长 / speed 角速度(rad/s) / dashDur 冲刺时长 / dashVx 冲刺速度 */
+/* 陀螺侠参数：dur 自转时长 / speed 角速度(rad/s) / dashDur 冲刺时长 / dashVx 冲刺速度
+   ★ 龙卷风档：角速度拉到 24~32 rad/s（每秒翻面 4~5 次），自转时长整体拉长到 0.85~1.5s */
 const SPIN_PARAMS = [
-  { dur:0.55, speed:13, dashDur:0.30, dashVx:470 },  /* 0 陀螺击：贴身小旋斩 */
-  { dur:0.75, speed:11, dashDur:0.08, dashVx:300 },  /* 1 旋力加速：原地蓄力 */
-  { dur:0.70, speed:15, dashDur:0.38, dashVx:560 },  /* 2 旋风斩：中距旋斩 */
-  { dur:0.80, speed:16, dashDur:0.60, dashVx:720 },  /* 3 陀螺突进：直线长冲撞 */
-  { dur:0.90, speed:15, dashDur:0.15, dashVx:360 },  /* 4 风眼：原地大风眼 */
-  { dur:1.10, speed:17, dashDur:0.70, dashVx:640 },  /* 5 天旋地转：旋转风暴 */
+  { dur:0.85, speed:26, dashDur:0.40, dashVx:470 },  /* 0 陀螺击：贴身小旋斩 */
+  { dur:1.05, speed:24, dashDur:0.12, dashVx:300 },  /* 1 旋力加速：原地蓄力 */
+  { dur:1.00, speed:28, dashDur:0.48, dashVx:560 },  /* 2 旋风斩：中距旋斩 */
+  { dur:1.15, speed:30, dashDur:0.72, dashVx:720 },  /* 3 陀螺突进：直线长冲撞 */
+  { dur:1.30, speed:28, dashDur:0.20, dashVx:360 },  /* 4 风眼：原地大风眼 */
+  { dur:1.50, speed:32, dashDur:0.80, dashVx:640 },  /* 5 天旋地转：旋转风暴 */
 ];
 /* 触碰命中风环余韵（不站桩放大图） */
 function spinImpactFx(p, color){
@@ -765,7 +772,7 @@ function spinImpactFx(p, color){
   fx137Vortex(p.x, p.y-48, 56, '#3fe0c0', 8,
     { spin:9, grav:-30, sizeMin:5, sizeMax:11 });
 }
-/* 起手：模型进入陀螺自转 + 冲撞状态，触碰敌人造成接触伤害（不再站桩丢投射物/大图） */
+/* 起手：模型先像陀螺一样快速弹射跃到敌人身边，再贴身自转碾击，触碰敌人造成接触伤害（不再站桩丢投射物/大图） */
 function spinPounce(c){
   const p = c && c.p; if(!p) return;
   const j = c.idx;
@@ -776,6 +783,13 @@ function spinPounce(c){
   const opt = { kb:170 };
   if(j === 1) opt.stun = 0.9;
   if(j === 5){ opt.launch = true; opt.stun = 1.0; }
+  /* ★ 陀螺式弹射：除「旋力加速(1)」「风眼(4)」原地技能外，本体先快速跃到敌人身边（残影留位），再贴身旋转碾击 */
+  const leap = !!(tg && j !== 1 && j !== 4);
+  if(leap){
+    addEffect('afterImage', p.x, p.y, 0.35, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.5, color:'#3fe0c0'});
+    p.x = clamp(tg.x - p.facing * 46, WORLD_L + 30, WORLD_R - 30);
+    addEffect('afterImage', p.x, p.y, 0.35, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#3fe0c0'});
+  }
   spinStart(p, P.dur, P.speed, P.dashDur, P.dashVx, dmg, opt);
   fx137Orbit(p.x, p.y-40, 30+j*8, 'top', c.color, 3+j,
     { spMin:50, spMax:140, grav:120, spin:9, sizeMin:7, sizeMax:12 });
