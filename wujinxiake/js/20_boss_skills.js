@@ -1591,11 +1591,14 @@ const SKILL_HOMING_THEME = {
   wealth:    { sub:'archer',     c:['#ffd23f','#fff2a0','#fffbd0'] },
   devour:    { sub:'beast',      c:['#a34aff','#d89aff','#f0dcff'] },
   spin:      { sub:'fanWind',    c:['#3fe0c0','#a0fff0','#ffffff'] },
-  mole:      { sub:'rock',       c:['#c89a5a','#f0d0a0','#fff0d0'] }
+  mole:      { sub:'rock',       c:['#c89a5a','#f0d0a0','#fff0d0'] },
+  dice:      { sub:'dice',       c:['#c9a8ff','#e6d6ff','#f8f2ff'] }
 };
 function ensureSkillHoming(p, idx, w, fn){
   if(!G || gameState !== 'playing' || !p || !p.isPlayer) return;
   if(w.id === 'shadow' && idx === 1) return;   /* 隐身是自身状态，不追人 */
+  /* ★ 吞吞兽仅6技能有伤害：1~5辅助招不补发任何追踪伤害气劲，避免额外掉血 */
+  if(w.id === 'devour') return;
   /* ★ 不再按函数体跳过：老技能里的实体剑/虚影武器未必带 homingStr，
      统一补一组「职业主题追踪气劲」，保证 36 招每一招都有看得见的追踪。 */
   const th = SKILL_HOMING_THEME[w.id] || SKILL_HOMING_THEME.sword;
@@ -1752,14 +1755,14 @@ function tryUseSkill(p, idx){
      若下一招就是6技能，追加量就是6技能基础额度的50%，这是可控的理论最大伤害。
      文字必须显示“获得了什么属性”，避免玩家看不见增益。 */
   const comboCfg = (typeof STATUS_COMBO !== 'undefined') ? STATUS_COMBO[w.id] : null;
-  if(G && G.isPvp && w.id !== 'bomber' && idx === 1){
+  if(G && G.isPvp && w.id !== 'bomber' && w.id !== 'dice' && idx === 1){
     p.skill2Link = { by:w.id, until:nowT + 8, name:comboCfg ? comboCfg.name : '2技能连携' };
     spawnText(p.x, p.y - 200, 150, '2技能·' + (comboCfg ? comboCfg.name : '连携') + '：下一技能伤害+50%',
       comboCfg ? comboCfg.color : '#ffd166', 22);
     addEffect('hitRing', p.x, p.y, 0.45, {color:comboCfg ? comboCfg.color : '#ffd166', r:100});
   }
   let linkedNext = false;
-  if(G && G.isPvp && w.id !== 'bomber' && idx !== 1 && p.skill2Link && p.skill2Link.by === w.id && nowT <= p.skill2Link.until){
+  if(G && G.isPvp && w.id !== 'bomber' && w.id !== 'dice' && idx !== 1 && p.skill2Link && p.skill2Link.by === w.id && nowT <= p.skill2Link.until){
     linkedNext = true;
     /* ★★v123b 连携视觉持续到本招演出结束：伤害加成在释放瞬间已计入预算池，
        这里把增伤状态牌保留到本招特效结束，避免"给一下就没了"的突兀感。
