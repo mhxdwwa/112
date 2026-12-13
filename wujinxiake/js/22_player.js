@@ -14,6 +14,8 @@ function updatePlayer(p, dt){
     for(let i = 0; i < 6; i++) p.cds[i] = Math.max(0, (p.cds[i]||0) - dt * 0.5);
     if(p.rootT === 0) p.statusMark = null;
   }
+  /* ★ 霸体计时递减：霸体期间不被击飞/击退/控制打断，但照常受伤 */
+  if((p.armorT || 0) > 0) p.armorT = Math.max(0, p.armorT - dt);
   /* ★★ v82：weaken/shock 类状态不设 rootT，按 until 到期清理，避免永久降攻/易伤 */
   if(p.statusMark && (p.rootT||0) <= 0 && (G.t||0) >= p.statusMark.until){
     p.statusMark = null;
@@ -174,6 +176,19 @@ function updatePlayer(p, dt){
       const len = Math.hypot(mx,my)||1;
       p.x += (mx/len)*moveSpeed*sp*dt;
       if(mx !== 0) p.facing = mx>0?1:-1;
+    }
+    /* ★ 篮球终结者：脚本跑位到投篮线，到位后清除并由出手回调接管 */
+    if(p.hoopsRunTo){
+      const rt = p.hoopsRunTo;
+      const dx = rt.x - p.x;
+      const step = moveSpeed*1.15*dt;
+      if(Math.abs(dx) <= Math.max(step, 4)){
+        p.x = rt.x; rt.arrived = true; p.hoopsRunTo = null;
+      } else {
+        p.x += Math.sign(dx)*step;
+        p.facing = rt.x >= p.x ? 1 : -1;
+        p.state = 'run'; p.walkPhase += dt*14;
+      }
     }
     /* 横向与纵向共用步频，但只累加一次；纵向按住时逐帧推进，动画不再跳帧 */
     if(hMoving) p.walkPhase += dt*(sp>1?16:11);
