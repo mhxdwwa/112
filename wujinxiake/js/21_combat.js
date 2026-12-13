@@ -5,6 +5,51 @@ function enhanceMsg(text, color, ms){
   G.enhanceMsg = { text: text, color: color || '#ffd700', until: performance.now() + (ms || 3200) };
 }
 
+/* ★ 吞吞兽4技能：傀儡强制出招 —— 敌人失控，按技能位依次放出已冷却技能；一轮放完(或4秒到)才恢复自控 */
+function puppetForceCast(e){
+  const isB = e.def && e.def.boss;
+  let total = 3;
+  if(isB && BOSS_SKILLS[e.typeKey]){
+    const list = BOSS_SKILLS[e.typeKey];
+    total = list.length;
+    const fn = list[e.puppetIdx % list.length];
+    e.mp -= 25;
+    e.action = {type:'enemySkill', t:0, dur:1.4, hitAt:0.5, hitDone:false, isBossSkill:true};
+    playSound('enemySkill');
+    currentSkillCaster = e;
+    try{ fn(); }catch(err){}
+    currentSkillCaster = null;
+    spawnDevourOrbBurst(e.x, e.y, entLane(e), 14, 90);
+  } else {
+    const _wid = (e.def && (e.def.weapon==='blade'||e.def.weapon==='sword'||e.def.weapon==='spear'||e.def.weapon==='fist')) ? e.def.weapon : null;
+    if(_wid){
+      const _widx = {sword:0,blade:1,spear:2,fist:3}[_wid];
+      const skills = WEAPONS[_widx].skills;
+      total = skills.length;
+      const _sk = skills[e.puppetIdx % skills.length];
+      if(e.mp >= _sk.cost){
+        e.mp -= _sk.cost;
+        e.action = {type:'enemySkill', t:0, dur:1.3, hitAt:0.4, hitDone:false, isWeaponSkill:true, weaponId:_wid, skillIdx:(e.puppetIdx%skills.length)};
+        playSound('enemySkill');
+        const names = {sword:'三连斩',blade:'冲锋斩',spear:'远程刺',fist:'气功波'};
+        spawnText(e.x, e.y, 160, names[_wid]||'技能', WEAPONS[_widx].color, 22);
+        addEffect('enemyCastRing', e.x, e.y, 1.0, {color:WEAPONS[_widx].color});
+      }
+      spawnDevourOrbBurst(e.x, e.y, entLane(e), 2, 40);
+    } else {
+      e.mp -= 20;
+      e.action = {type:'enemySkill', t:0, dur:1.0, hitAt:0.5, hitDone:false};
+      playSound('enemySkill');
+      spawnText(e.x, e.y, 150, '被迫出招!', '#b55cff', 20);
+      addEffect('enemyCastRing', e.x, e.y, 1.0, {color:'#b55cff'});
+      spawnDevourOrbBurst(e.x, e.y, entLane(e), 2, 40);
+    }
+  }
+  e.puppetIdx = (e.puppetIdx||0) + 1;
+  /* 一轮所有技能位放完 → 解除傀儡恢复自控；蓝不够没放出也推进到下一位 */
+  if(e.puppetIdx >= total){ e.puppetUntil = 0; e.puppetIdx = 0; }
+}
+
 /* ★ 强化装备 */
 function doEnhance(){
   const p = G.player;
@@ -1063,8 +1108,13 @@ function update(dt){
 
     /* ★ Boss技能释放：使用Boss专属技能 */
     const _puppet = !!(e.puppetUntil && (G.t||0) < e.puppetUntil);  /* ★ 吞吞兽4技能：噬魂傀儡 */
-    if((e.skillCd <= 0 || _puppet) && !e.action && e.mp >= 20 && adx < 500 && ady < 120){
-      if(_puppet) e.skillCd = 0.9;  /* 傀儡期间约每0.9秒被迫出招一次，直到内力放尽 */
+    if(_puppet){
+      /* 傀儡失控：无法自控，按指针连续被迫放出已冷却技能；4秒到或一轮放完后恢复 */
+      if(!e.action && (G.t||0) >= (e.puppetNextCast||0)){
+        puppetForceCast(e);
+        e.puppetNextCast = (G.t||0) + 0.55;
+      }
+    } else if(e.skillCd <= 0 && !e.action && e.mp >= 20 && adx < 500 && ady < 120){
       /* ★ Boss专属技能系统 */
       if(isBoss && BOSS_SKILLS[e.typeKey]){
         const bossSkillList = BOSS_SKILLS[e.typeKey];
