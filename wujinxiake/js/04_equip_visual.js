@@ -281,6 +281,14 @@ function drawFighterSprite(p, scaleMul){
       ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy, R*0.55, Math.PI/2, Math.PI*1.5); ctx.stroke();
     }
+    /* ★ 变球倒计时：球头顶显示剩余秒数，提示何时恢复人形 */
+    const remain = Math.max(0, Math.ceil(p.ballUntil - (G.t || 0)));
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 15px "Microsoft YaHei"';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,20,0,0.85)';
+    ctx.strokeText(remain + 's', cx, cy - R - 14);
+    ctx.fillStyle = '#ffe9b0';
+    ctx.fillText(remain + 's', cx, cy - R - 14);
     ctx.restore();
     return true;
   }
