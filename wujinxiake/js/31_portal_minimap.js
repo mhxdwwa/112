@@ -1052,12 +1052,12 @@ function drawPvpSelect(){
   ctx.fillStyle = 'rgba(0,0,0,0.88)'; ctx.fillRect(0,0,VW,VH);
   pvpSelectClickRegions = [];
   /* 返回按钮先注册，位于左上角标题带内，不与任何卡片/确认键重叠 */
-  const backBtn = {id:'back', x:16, y:18, w:96, h:30};
+  const backBtn = {id:'back', x:16, y:18, w:(typeof window!=='undefined' && window.innerWidth<600)?64:96, h:30};
   pvpSelectClickRegions.push(backBtn);
 
   const sideW = VW/2;
   /* ★移动端适配：窄屏竖屏每栏单列、卡片按栏宽自适应，按钮宽度不超过栏宽并留出底部安全距；桌面端保持原双列不动 */
-  const _isMP = (typeof window !== 'undefined' && !!window.IS_MOBILE_BROWSER);
+  const _isMP = (typeof window !== 'undefined' && (!!window.IS_MOBILE_BROWSER || window.innerWidth < 600));
   const COLS = (_isMP && VW < 560) ? 1 : 2;
   const _narrow = (COLS === 1);
   const cardW = Math.min(284, Math.floor((sideW-56)/COLS));
@@ -1239,7 +1239,7 @@ function drawCharSelect(){
 
   /* ★v88 每行4角色 + 上下滑动：可视区外裁剪，滚动查看 */
   /* ★移动端适配：窄屏竖屏改为 2 列并按视口宽自适应卡片尺寸，桌面端保持原 4 列原尺寸不动 */
-  const _isMobile = (typeof window !== 'undefined' && !!window.IS_MOBILE_BROWSER);
+  const _isMobile = (typeof window !== 'undefined' && (!!window.IS_MOBILE_BROWSER || window.innerWidth < 600));
   let COLS, cardW, cardH;
   const gapX = 16, gapY = 10;
   if(_isMobile){
@@ -1376,11 +1376,12 @@ function drawCharSelect(){
   ctx.fillText(btnText, btnX+btnW/2, btnY+btnH/2+6);
   
   /* 返回按钮 */
-  const backBtnX = 24, backBtnY = 16, backBtnW = 92, backBtnH = 34;
+  const backBtnX = _isMobile ? 16 : 24, backBtnY = 16;
+  const backBtnW = _isMobile ? 64 : 92, backBtnH = _isMobile ? 30 : 34;
   ctx.fillStyle = 'rgba(100,100,120,0.5)';
   ctx.beginPath(); ctx.roundRect(backBtnX, backBtnY, backBtnW, backBtnH, 7); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 16px "Microsoft YaHei"';
-  ctx.fillText('返回', backBtnX+backBtnW/2, backBtnY+23);
+  ctx.fillStyle = '#fff'; ctx.font = (_isMobile ? 'bold 13px' : 'bold 16px') + ' "Microsoft YaHei"';
+  ctx.fillText('返回', backBtnX+backBtnW/2, backBtnY+backBtnH/2+5);
   charSelectClickRegions.push({id:'back', x:backBtnX, y:backBtnY, w:backBtnW, h:backBtnH});
 }
 
