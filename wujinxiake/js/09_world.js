@@ -484,7 +484,7 @@ const ROLE_STATUS_PROFILE = {
   forge:      { element:'甲', classes:['damage'], name:'淬火碎甲', color:'#ff7a3d', dur:5, skillDotFlatPct:0.05, trailColor:'#8b3a1f', trailR:50 },
   ball:       { element:'弹', classes:['control'], name:'弹簧失衡', color:'#ff6fae', dur:3, silenceDur:3 },
   wealth:     { element:'蚀', classes:['debuff'], name:'铜臭蚀本', color:'#ffd23f', dur:5, weaken:0.82 },
-  devour:     { element:'噬', classes:['damage'], name:'噬印', color:'#a34aff', dur:5, dotMaxHpPctPerSec:0.002 },
+  devour:     { element:'噬', classes:['support'], name:'噬印', color:'#a34aff', dur:5 },
   spin:       { element:'缠', classes:['debuff'], name:'缠旋拖拽', color:'#3fe0c0', dur:6, slow:0.78, atkSlow:0.75 },
   mole:       { element:'跄', classes:['control'], name:'震耳踉跄', color:'#c89a5a', dur:3, silenceDur:3 }
 };
