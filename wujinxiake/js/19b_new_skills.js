@@ -1459,27 +1459,29 @@ function hoopsUnlockFollowups(p){
   p.skillsUnlocked[4] = true; p.skillsUnlocked[5] = true;
 }
 
-/* 1招：蓄力变篮球（10秒霸体站桩） */
+/* 1招：蓄力变篮球（5秒霸体站桩，期间10%伤害减免，动作锁定不可被打断） */
 function castHoopsBall(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
   playSound('skillCast');
-  /* 站桩10秒 + 霸体：不被敌方控制/击飞/击退打断，但不无敌，仍会受到伤害 */
-  p.rootT = Math.max(p.rootT || 0, 10);
-  p.armorT = Math.max(p.armorT || 0, 10);
-  skCastPose(p, 10.0, '蓄 力 变 球', '#ff8a3d', 34);
+  const CAST_DUR = 5.0;
+  /* 站桩5秒 + 霸体：不被敌方控制/击飞/击退打断，但不无敌，仍会受到伤害（含10%减伤） */
+  p.rootT = Math.max(p.rootT || 0, CAST_DUR);
+  p.armorT = Math.max(p.armorT || 0, CAST_DUR);
+  p.castReduceUntil = (G.t || 0) + CAST_DUR;   /* 施法期间伤害减免10% */
+  skCastPose(p, CAST_DUR, '蓄 力 变 球', '#ff8a3d', 34);
   /* 地面篮球场光圈 + 橙色蓄力光柱 */
-  addEffect('groundFire', p.x, p.y, 10.0, { color:'#ff8a3d', r:150 });
-  addEffect('skyPillar', p.x, p.y, 10.0, { color:'#ffc078', r:90 });
+  addEffect('groundFire', p.x, p.y, CAST_DUR, { color:'#ff8a3d', r:150 });
+  addEffect('skyPillar', p.x, p.y, CAST_DUR, { color:'#ffc078', r:90 });
   /* 蓄力进度粒子 */
-  for(let i = 0; i < 10; i++){
+  for(let i = 0; i < 5; i++){
     skAt(i * 900, ()=>{
       if(!p || p.dead) return;
       spawnParticles(p.x + rand(-60,60), p.y - rand(40,120), 3,
         { color:'#ffc078', spMin:30, spMax:120, grav:120, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7 });
     });
   }
-  skAt(10000, ()=>{
+  skAt(CAST_DUR * 1000, ()=>{
     if(!p || p.dead) return;
     const now = G.t || 0;
     const foes = hoopsFoes();   /* 蓄力结束时重新取敌，避免旧快照漏掉刷新/存活敌人 */
@@ -1557,12 +1559,17 @@ function castHoopsPass(){
   });
 }
 
-/* 4招：中场休息（定身敌人 + 回复20%已损失生命） */
+/* 4招：中场休息（角色自己吃鸡腿回血；定身敌人 + 回复20%已损失生命） */
 function castHoopsRest(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
   playSound('skillCast');
   skCastPose(p, 1.5, '中场休息', '#7af0c8', 30);
+  /* ★ 自己吃鸡腿：鸡腿图贴在角色嘴前，原地显化上下咀嚼，不飞向敌人 */
+  addEffect('fxSprite', p.x, p.y - 72, 1.5, {
+    img:'hoops3', r:80, sizeMul:1.25, anchorY:0.5, flashR:70,
+    facing:(p.facing||1), fromX:p.x, fromY:p.y - 72, tint:'122,240,200'
+  });
   const now = G.t || 0;
   const foes = hoopsFoes();
   for(const e of foes){
