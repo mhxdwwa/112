@@ -3581,7 +3581,7 @@ function drawEffects(dt){
       /* ★ 骰子：头顶放大的白瓷骰子高速自旋 2 秒，落定后再结算伤害 */
       const owner = ef.owner;
       const cx = owner ? owner.x : ef.x;
-      const cy = (owner ? owner.y : ef.y) - 96;
+      const cy = (owner ? owner.y : ef.y) - 150;
       const fade = Math.min(1, Math.min(k, (1 - k) * 3 + 0.2));
       const grow = Math.min(1, k * 3 + 0.3);
       const s = 66 * grow;
