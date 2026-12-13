@@ -381,7 +381,7 @@ const WEAPONS = [
     combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.07,strike:0.06,recover:0.13,kb:175,sound:'fistPunch'},{type:'upcut',dmg:1.1,reach:215,windup:0.08,strike:0.06,recover:0.15,kb:205,sound:'fistPunch'},{type:'sweep',dmg:1.2,reach:225,windup:0.10,strike:0.07,recover:0.17,kb:235,sound:'fistPunch'},{type:'chop',dmg:1.4,reach:235,windup:0.12,strike:0.09,recover:0.21,kb:295,sound:'fistPunch'},{type:'slam',dmg:2.9,reach:245,windup:0.17,strike:0.11,recover:0.33,kb:480,launch:true,sound:'fistPunch'} ],
     skills:[
       {name:'厚甲·反噬',key:'1',cost:11,cd:4.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'饕餮·反噬',desc:'反噬护甲6秒，抵御所有技能20%伤害'},
-      {name:'吞纳虚空',key:'2',cost:21,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'饕餮·纳虚',desc:'吸尽场上精灵，再自域外虚空吞下20枚碎片（仅计数，不增伤）'},
+      {name:'吞纳虚空',key:'2',cost:21,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'饕餮·纳虚',desc:'吸尽场上精灵，练习模式域外+10、刷图+20碎片（仅计数，不增伤）'},
       {name:'蛊惑·丰蓝',key:'3',cost:36,cd:10.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'蛊惑丰蓝',desc:'给敌人灌满内力，诱使其频频出招'},
       {name:'噬魂傀儡',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'噬魂傀儡',desc:'强迫敌人自放技能直至蓝尽，被迫招式伤害-20%'},
       {name:'饕餮回春',key:'5',cost:46,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'饕餮回春',desc:'按已损失血量比例回血，越残血回复越多'},
