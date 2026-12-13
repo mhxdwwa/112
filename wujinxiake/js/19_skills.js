@@ -6136,6 +6136,7 @@ const SKILL_FUNCS = {
   devour:[castDevourBite, castDevourHunger, castDevourRend, castDevourSuck, castDevourHorde, castDevourSky],
   spin:[castSpinTop, castSpinAccel, castSpinSlash, castSpinRush, castSpinEye, castSpinHeaven],
   mole:[castMoleHammer, castMoleDig, castMoleSpike, castMoleRush, castMoleQuake, castMoleShake],
-  dice:[castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll]
+  dice:[castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll],
+  hoops:[castHoopsBall, castHoopsDrink, castHoopsPass, castHoopsRest, castHoopsTwo, castHoopsThree]
 };
 
