@@ -406,12 +406,22 @@ const WEAPONS = [
       {name:'穿山突',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'穿山突',desc:'穿山而行自敌脚下破土突袭'},
       {name:'震荡锤',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'震荡锤',desc:'重锤连砸，震得地动山摇'},
       {name:'地动山摇',key:'6',cost:70,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'穿山力士',desc:'巨锤擎天砸落，大地崩裂山摇地动'}
+    ] },
+  { id:'dice', name:'骰盅', color:'#c9a8ff', atkMul:1.0, dmgType:'magic',
+    combo:[ {type:'thrust',dmg:0.4,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:0.45,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:0.5,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:0.55,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:220,sound:'swordSwing'},{type:'slam',dmg:0.8,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:320,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'摇骰·一',key:'1',cost:10,cd:2.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·一',desc:'摇出点数1，按敌人最大生命5%结算（Boss折算1/3）'},
+      {name:'摇骰·二',key:'2',cost:16,cd:2.8,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'骰盅·二',desc:'摇出点数2，按敌人最大生命7%结算（Boss折算1/3）'},
+      {name:'摇骰·三',key:'3',cost:22,cd:4.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'骰盅·三',desc:'摇出点数3，按敌人最大生命9%结算（Boss折算1/3）'},
+      {name:'摇骰·四',key:'4',cost:22,cd:4.6,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'骰盅·四',desc:'摇出点数4，按敌人最大生命11%结算（Boss折算1/3）'},
+      {name:'摇骰·五',key:'5',cost:32,cd:6.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'骰盅·五',desc:'摇出点数5，按敌人最大生命15%结算（Boss折算1/3）'},
+      {name:'摇骰·六',key:'6',cost:46,cd:9.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'骰盅·六',desc:'摇出点数6，按敌人最大生命50%结算（Boss折算1/3）'}
     ] }
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1, devour:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1, devour:1, dice:1 };
 
 /* ★★ v119 职业普攻最小间隔（秒）：整体放慢约 40%，让每一击更有分量、连击状态有存在感。
    闸门在 tryPlayerAttack 入口生效，狂点只会排队不会加快动作；连击计数只认真实打出的一击。
@@ -425,7 +435,7 @@ const BASIC_ATK_GAP = {
   poet:0.42, serpent:0.50, bomber:0.58, wind:0.38, earth:0.64,
   jiangshi:0.56, ghost:0.50, demon:0.48,
   /* ★v135 新增9职业攻速梯度 */
-  judge:0.50, chess:0.52, mirror:0.48, wealth:0.52, forge:0.62, ball:0.42, devour:0.58, spin:0.40, mole:0.66
+  judge:0.50, chess:0.52, mirror:0.48, wealth:0.52, forge:0.62, ball:0.42, devour:0.58, spin:0.40, mole:0.66, dice:0.50
 };
 function basicAtkGap(p){
   const w = p && WEAPONS[p.weaponIdx];
@@ -738,6 +748,8 @@ const BASIC_SHOT = {
   /* 财神：旋飞的红色百元纸币 */
   wealth:   { color:'#e8443a', glow:'#ffd23f', core:'#fff2a0', w:24, hh:18, speed:860, pierce:0 },
   /* 吞吞兽：紫绿吞噬能量弹 */
-  devour:   { color:'#a34aff', glow:'#d89aff', core:'#f0dcff', w:24, hh:26, speed:780, pierce:0 }
+  devour:   { color:'#a34aff', glow:'#d89aff', core:'#f0dcff', w:24, hh:26, speed:780, pierce:0 },
+  /* 骰子：白瓷骰子（黑点骰面） */
+  dice:     { color:'#f2ecff', glow:'#c9a8ff', core:'#5a3f8a', w:20, hh:22, speed:860, pierce:0 }
 };
 
