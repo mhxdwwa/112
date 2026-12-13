@@ -1921,8 +1921,10 @@ function fireBasicProjectile(p, c){
   const w = WEAPONS[p.weaponIdx];
   const cfg = BASIC_SHOT[w.id] || BASIC_SHOT.herb;
   /* ★ 吞吞兽：普攻只对黑暗精灵感兴趣，不对敌人造成伤害（投射物伤害归零，仍保留命中掉精灵） */
+  /* ★ 骰子：普攻只掷骰子，0 直接伤害，命中仅眩晕 1 秒 */
   const isDevour = w.id === 'devour';
-  const atkVal = isDevour ? 0 : playerAtk() * (c.dmg || 1.0) * RANGED_BASIC_DMG_MUL;
+  const isDice = w.id === 'dice';
+  const atkVal = (isDevour || isDice) ? 0 : playerAtk() * (c.dmg || 1.0) * RANGED_BASIC_DMG_MUL;
   const dir = p.facing || 1;
   /* ★ v81：枪口高度用轨道 y 而非视觉 y——平滑过渡中投射物也不会飘出轨道 */
   const shotLane = entLane(p);
@@ -1955,6 +1957,7 @@ function fireBasicProjectile(p, c){
         if(!G.isPvp){ /* 刷图：命中不叠弹，避免一次普攻叠两颗 */ }
         else installBombOn(e, pr.bombType, p, 1);
       }
+      else if(isDice){ e.hurtT = Math.max(e.hurtT || 0, 1.0); spawnText(e.x, e.y - 60, 120, '眩晕·1秒', '#ffd700', 18); }
       else if(!isDevour) damageEnemy(e, atkVal, p, {kb:200});
       markBasicHit(e);
       pr.hitSet.add(e);
