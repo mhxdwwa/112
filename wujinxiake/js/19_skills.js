@@ -5986,6 +5986,8 @@ function applyBasicComboStatus(target, cfg, src){
 function triggerBasicCombo(p, basicDmg){
   if(!p || p.dead || p.isPlayer === false) return;
   const w = WEAPONS[p.weaponIdx]; if(!w) return;
+  /* ★ 吞吞兽：普攻不打伤害、不触发连击终结与噬印状态，只对黑暗精灵感兴趣 */
+  if(w.id === 'devour') return;
   const cfg = BASIC_COMBO_CFG[w.id]; if(!cfg) return;       /* 剑士/炸弹专家走专属 */
   if(p.cbT > 0) return;
   p.cbHits = (p.cbHits||0) + 1;
