@@ -880,6 +880,8 @@ function update(dt){
     if(Math.abs(e.kx) > 1){ const _camL = (G.camera) ? G.camera.x : 0; e.x += e.kx*dt; e.kx *= Math.pow(0.0015,dt); e.x = clamp(e.x, Math.max(WORLD_L, _camL - 60), enemyMaxX); }
     if(e.launchT > 0){ e.launchT -= dt; e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<=0){ e.h=0; e.vy=0; e.launchT=0; } continue; }
     if(e.h > 0){ e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<0){ e.h=0; e.vy=0; } continue; }
+    /* ★ 陀螺侠本体自转冲撞：推进自转角与冲刺位移，沿途触碰敌对实体 */
+    if(typeof spinUpdate === 'function') spinUpdate(e, dt);
     /* ★ 受击硬直只锁动作，不锁冷却——否则玩家连击可以无限控，怪永远不还手 */
     if(e.hurtT > 0){ e.hurtT -= dt; e.atkCd -= dt*0.6*atkRate; e.skillCd -= dt*0.6*atkRate; continue; }
     /* ★★v106 连击硬直：被拳/斧/箭命中后不能还手，冷却缓慢推进 */
