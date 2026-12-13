@@ -1169,3 +1169,77 @@ function castMoleShake(){
     color:'#ffe0b0', hit:{ radius:206, stun:1.0, stunColor:'#ffe0b0', launch:true, flash:true }
   });
 }
+
+/* ---------------- 骰子：摇骰定命，点数裁决（全屏按最大生命百分比结算） ---------------- */
+/* 点数→最大生命百分比：点1=5% 点2=7% 点3=9% 点4=11% 点5=15% 点6=50% */
+const DICE_PCT = [0.05, 0.07, 0.09, 0.11, 0.15, 0.50];
+function diceFighterId(f){
+  if(!f || f.weaponIdx === undefined) return null;
+  const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
+}
+/* 取对战实体：刷图取全屏敌人，练习/PVP 取对手 */
+function diceEnemies(){
+  const out = [];
+  if(G.isPvp){
+    const t = (G.player && diceFighterId(G.player) === 'dice') ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  } else {
+    for(const e of G.enemies){ if(e.alive) out.push(e); }
+  }
+  return out;
+}
+/* 装备偏置：品质倍率/强化/增幅越高，高点数(5、6)权重越大；无装备时均匀 1/6 */
+function diceRollWeight(p){
+  const w = [10, 10, 10, 10, 10, 10];
+  let gradeMul = 1, enh = 0, amp = 0;
+  const eq = p && p.equipment;
+  if(eq){
+    const slots = (typeof EQUIP_SLOTS !== 'undefined') ? EQUIP_SLOTS : Object.keys(eq);
+    for(let i = 0; i < slots.length; i++){
+      const it = eq[slots[i]]; if(!it) continue;
+      gradeMul = Math.max(gradeMul, it.gradeMul || 1);
+      enh += Math.min(20, it.enhance || 0);
+      amp += Math.min(15, it.amplify || 0);
+    }
+  }
+  const bonus = (gradeMul - 1) * 14 + enh * 0.5 + amp * 0.7;
+  w[4] += bonus; w[5] += bonus;
+  return w;
+}
+function diceRollPoint(p){
+  const w = diceRollWeight(p);
+  let total = 0; for(const x of w) total += x;
+  let r = Math.random() * total, idx = 0;
+  for(; idx < w.length; idx++){ r -= w[idx]; if(r <= 0) break; }
+  return Math.min(5, idx);
+}
+/* 每次按技能都摇一次：摇完落定再全屏结算；技能串行由 tryUseSkill 演出锁保证（前一招结束才接下一招） */
+function castDiceRoll(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  const idx = diceRollPoint(p);
+  const pct = DICE_PCT[idx];
+  playSound('skillCast');
+  skCastPose(p, 0.9, '摇骰·' + (idx + 1), '#c9a8ff', 36);
+  /* 骰盅摇晃粒子 */
+  fx137Orbit(p.x, p.y - 82, 52, 'die', '#c9a8ff', 6,
+    { spMin:50, spMax:150, grav:120, spin:5, sizeMin:5, sizeMax:10 });
+  spawnText(p.x, p.y - 170, 150, '摇出 ' + (idx + 1) + ' 点', '#c9a8ff', 26);
+  /* 落定演出后全屏结算：全屏怪生效，Boss 仅 1/3 效果 */
+  setTimeout(()=>{
+    if(!p || p.dead) return;
+    const foes = diceEnemies();
+    for(const e of foes){
+      const maxHp = e.maxHp || e.hp || 1;
+      let dmg = maxHp * pct;
+      const isBoss = (e.def && e.def.boss) || e.isBoss || e.boss;
+      if(isBoss) dmg = dmg / 3;
+      dmg = Math.max(1, Math.round(dmg));
+      meleeAoe(p, e.x, e.y, 9999, dmg, { kb:260 });
+      spawnParticles(e.x, e.y - 40, 8, { color: idx >= 4 ? '#ffd24a' : '#c9a8ff', shape:'die',
+        spMin:80, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, grav:80, essential:true });
+    }
+    addEffect('samsaraVortex', p.x, p.y - 28, 0.7, { color:'#c9a8ff', r:160 });
+    G.flash = Math.max(G.flash || 0, idx >= 4 ? 0.12 : 0.06);
+  }, 320);
+}
