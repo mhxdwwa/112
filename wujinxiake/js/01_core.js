@@ -386,6 +386,12 @@ regFxImg('dice2', 'assets/fx/dice2.webp?v=1');
 regFxImg('dice3', 'assets/fx/dice3.webp?v=1');
 regFxImg('dice4', 'assets/fx/dice4.webp?v=1');
 regFxImg('dice5', 'assets/fx/dice5.webp?v=1');
+regFxImg('hoops0', 'assets/fx/hoops0.webp?v=1');
+regFxImg('hoops1', 'assets/fx/hoops1.webp?v=1');
+regFxImg('hoops2', 'assets/fx/hoops2.webp?v=1');
+regFxImg('hoops3', 'assets/fx/hoops3.webp?v=1');
+regFxImg('hoops4', 'assets/fx/hoops4.webp?v=1');
+regFxImg('hoops5', 'assets/fx/hoops5.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 
@@ -648,5 +654,14 @@ const FX_SKILL_MAP = {
     3:{img:"dice3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"160,120,240"},
     4:{img:"dice4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"210,180,255"},
     5:{img:"dice5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,210,120"},
+  },
+  /* ★ 篮球终结者：橙金，三分球为金色大招 */
+  hoops: {
+    0:{img:"hoops0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,138,61"},
+    1:{img:"hoops1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"122,214,255"},
+    2:{img:"hoops2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,210,120"},
+    3:{img:"hoops3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"122,240,200"},
+    4:{img:"hoops4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,150,70"},
+    5:{img:"hoops5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,210,120"},
   },
 };
