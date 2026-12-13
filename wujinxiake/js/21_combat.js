@@ -418,6 +418,7 @@ function update(dt){
     }
   }
   if(typeof updateBombMarks === 'function') updateBombMarks();   /* ★v92 炸弹 20 秒到期自动消失 */
+  if(typeof updateDevourOrbs === 'function') updateDevourOrbs(dt);  /* ★ 吞吞兽黑洞精灵拾取/寿命 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
 
@@ -873,7 +874,8 @@ function update(dt){
     if(!e.alive){ e.deathT += dt; continue; }
     /* ★★v128 统一异常状态 tick + 攻速削弱：atkSlowMul=0.5 时敌人冷却推进速度减半。 */
     const nowT = G.t || 0;
-    const atkRate = (e.atkSlowUntil||0) > nowT ? (e.atkSlowMul || 0.5) : 1;
+    const atkRate = ((e.atkSlowUntil||0) > nowT ? (e.atkSlowMul || 0.5) : 1)
+                 * ((e.staggerUntil && nowT < e.staggerUntil) ? 0.55 : 1);
     if(typeof tickRoleStatuses === 'function') tickRoleStatuses(e, dt);
     if(Math.abs(e.kx) > 1){ const _camL = (G.camera) ? G.camera.x : 0; e.x += e.kx*dt; e.kx *= Math.pow(0.0015,dt); e.x = clamp(e.x, Math.max(WORLD_L, _camL - 60), enemyMaxX); }
     if(e.launchT > 0){ e.launchT -= dt; e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<=0){ e.h=0; e.vy=0; e.launchT=0; } continue; }
@@ -887,15 +889,26 @@ function update(dt){
     if(e.blocking > 0){ e.blocking -= dt; }
     /* ★★ v82：weaken/shock 状态不设 rootT，按 until 到期清理 */
     if(e.statusMark && (e.rootT||0) <= 0 && (G.t||0) >= e.statusMark.until) e.statusMark = null;
-    /* ★★v104 敌人身上的普攻连击状态：dot持续伤害 + slow缓速 + 到期清理 */
+    /* ★★v104 敌人身上的普攻连击状态：dot/echo/mark持续伤害 + slow缓速 + 到期清理 */
     if(e.cbState){
       const cs = e.cbState, nowT = G.t || 0;
-      if(cs.kind === 'dot' && nowT >= (cs.nextTick||0)){
+      if((cs.kind === 'dot' || cs.kind === 'echo' || cs.kind === 'mark') && nowT >= (cs.nextTick||0)){
         cs.nextTick = nowT + 0.5;
         e.hp -= Math.max(1, Math.round((e.maxHp||e.hp||0) * cs.val));
       }
       if(nowT >= cs.until){ e.cbState = null; }
     }
+    /* ★ v138 差异化异常：拘魂牵引 / 缠旋拖拽 —— 被向施法者方向缓慢拉扯 */
+    const _pull = e.pullFrom && nowT < e.pullFrom.until ? e.pullFrom : null;
+    const _drag = e.dragFrom && nowT < e.dragFrom.until ? e.dragFrom : null;
+    if(_pull || _drag){
+      const srcX = (_pull || _drag).x;
+      const dir = Math.sign(srcX - e.x) || 1;
+      e.x += dir * ((_pull ? 46 : 30) * dt);
+    }
+    /* ★ v138 震耳踉跄：被打断出招，踉跄期间不能抬手 */
+    if(e.staggerUntil && nowT < e.staggerUntil){ e.action = null; }
+    else if(e.staggerUntil){ e.staggerUntil = 0; }
     /* ★★v133 减速独立到期：怪物的移动/攻速削弱同样按6秒结算。 */
     if((e.cbSlowUntil||0) > 0 && nowT >= e.cbSlowUntil){ e.cbSlow = 1; e.cbSlowUntil = 0; }
     /* ★★v119 元素被动：灼烧/腐蚀持续掉血 + 到期清理（减速在 moveSpeed 处并入） */
@@ -1047,7 +1060,9 @@ function update(dt){
     e.x = clamp(e.x, enemyLeftBound, enemyMaxX); approachLaneY(e, dt, 22); e.walkPhase += dt*9;
 
     /* ★ Boss技能释放：使用Boss专属技能 */
-    if(e.skillCd <= 0 && !e.action && e.mp >= 20 && adx < 500 && ady < 120){
+    const _puppet = !!(e.puppetUntil && (G.t||0) < e.puppetUntil);  /* ★ 吞吞兽4技能：噬魂傀儡 */
+    if((e.skillCd <= 0 || _puppet) && !e.action && e.mp >= 20 && adx < 500 && ady < 120){
+      if(_puppet) e.skillCd = 0.9;  /* 傀儡期间约每0.9秒被迫出招一次，直到内力放尽 */
       /* ★ Boss专属技能系统 */
       if(isBoss && BOSS_SKILLS[e.typeKey]){
         const bossSkillList = BOSS_SKILLS[e.typeKey];
@@ -1060,6 +1075,8 @@ function update(dt){
         currentSkillCaster = e;
         try { skFunc(); } catch(err){}
         currentSkillCaster = null;
+        /* ★ Boss 技能喷吐巨量黑暗精灵，环绕散开，保证刷图碎片充足 */
+        spawnDevourOrbBurst(e.x, e.y, entLane(e), 8, 90);
         /* Boss低血量连招 */
         if(e.hp / e.maxHp < 0.4 && Math.random() < 0.5){
           setTimeout(()=>{
@@ -1073,6 +1090,7 @@ function update(dt){
             currentSkillCaster = e;
             try { skFunc2(); } catch(err){}
             currentSkillCaster = null;
+            spawnDevourOrbBurst(e.x, e.y, entLane(e), 6, 80);
           }, 900);
         }
       } else {
@@ -1090,6 +1108,7 @@ function update(dt){
             const _enemySkillNames = {sword:'三连斩', blade:'冲锋斩', spear:'远程刺', fist:'气功波'};
             spawnText(e.x, e.y, 160, _enemySkillNames[_wid]||'技能', WEAPONS[_widx].color, 22);
             addEffect('enemyCastRing', e.x, e.y, 1.0, {color:WEAPONS[_widx].color});
+            if(Math.random() < 0.65) spawnDevourOrb(e.x, e.y, entLane(e), 'skill');
           } else { e.skillCd = rand(2, 4); }
         } else {
           e.skillCd = rand(4, 7); e.mp -= 20;
@@ -1097,6 +1116,7 @@ function update(dt){
           playSound('enemySkill');
           spawnText(e.x, e.y, 150, '释放技能!', '#ffaa00', 20);
           addEffect('enemyCastRing', e.x, e.y, 1.2, {color:'#ff3300'});
+          if(Math.random() < 0.65) spawnDevourOrb(e.x, e.y, entLane(e), 'skill');
         }
       }
     }
