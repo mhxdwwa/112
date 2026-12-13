@@ -362,12 +362,12 @@ regFxImg('wealth2', 'assets/fx/wealth2.webp?v=2');
 regFxImg('wealth3', 'assets/fx/wealth3.webp?v=2');
 regFxImg('wealth4', 'assets/fx/wealth4.webp?v=2');
 regFxImg('wealth5', 'assets/fx/wealth5.webp?v=2');
-regFxImg('devour0', 'assets/fx/devour0.webp?v=2');
-regFxImg('devour1', 'assets/fx/devour1.webp?v=2');
-regFxImg('devour2', 'assets/fx/devour2.webp?v=2');
-regFxImg('devour3', 'assets/fx/devour3.webp?v=2');
-regFxImg('devour4', 'assets/fx/devour4.webp?v=2');
-regFxImg('devour5', 'assets/fx/devour5.webp?v=2');
+regFxImg('devour0', 'assets/fx/devour0.webp?v=3');
+regFxImg('devour1', 'assets/fx/devour1.webp?v=3');
+regFxImg('devour2', 'assets/fx/devour2.webp?v=3');
+regFxImg('devour3', 'assets/fx/devour3.webp?v=3');
+regFxImg('devour4', 'assets/fx/devour4.webp?v=3');
+regFxImg('devour5', 'assets/fx/devour5.webp?v=3');
 regFxImg('spin0', 'assets/fx/spin0.webp?v=2');
 regFxImg('spin1', 'assets/fx/spin1.webp?v=2');
 regFxImg('spin2', 'assets/fx/spin2.webp?v=2');
@@ -611,9 +611,9 @@ const FX_SKILL_MAP = {
   devour: {
     0:{img:"devour0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"163,74,255"},
     1:{img:"devour1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"140,90,235"},
-    2:{img:"devour2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"155,255,102"},
-    3:{img:"devour3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"120,210,120"},
-    4:{img:"devour4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,110,235"},
+    2:{img:"devour2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"127,212,255"},
+    3:{img:"devour3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"181,92,255"},
+    4:{img:"devour4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"155,255,102"},
     5:{img:"devour5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"155,255,102"},
   },
   /* ★v93 陀螺侠：青橙白 */
