@@ -564,7 +564,8 @@ const PVP_BALANCE = {
   devour:{hp:11280,mp:220,atk:36,spd:305,atkMul:1.13,crit:8,dodge:4,int:10,mpRegen:1.0,desc:'吞噬成长·高攻高血'},
   spin:{hp:10620,mp:238,atk:34,spd:350,atkMul:1.09,crit:13,dodge:11,int:0,mpRegen:1.1,desc:'旋力风暴·高机动'},
   mole:{hp:11500,mp:218,atk:38,spd:285,atkMul:1.15,crit:7,dodge:2,int:0,mpRegen:0.95,desc:'钻地重锤·高攻高血低回避'},
-  dice:{hp:10600,mp:248,atk:32,spd:325,atkMul:1.00,crit:8,dodge:5,int:50,mpRegen:0.8,desc:'摇骰定命·概率裁决·远程'}
+  dice:{hp:10600,mp:248,atk:32,spd:325,atkMul:1.00,crit:8,dodge:5,int:50,mpRegen:0.8,desc:'摇骰定命·概率裁决·远程'},
+  hoops:{hp:10800,mp:0,atk:33,spd:320,atkMul:1.05,crit:8,dodge:5,int:40,mpRegen:0,desc:'球场裁决·投篮爆发·控制'}
 };
 /* ★★ v127 练习模式额外血量：在 PVP_BALANCE 基础上统一 +6000。
    只改变 makePvpPlayer / makePvpPlayerWithChar 创建出的对战实例，不改 PVP_BALANCE 表本身，
@@ -602,7 +603,8 @@ const SKILL_CAST_DUR = {
   ball:[340,340,430,430,820,1140], wealth:[340,340,430,430,820,1140],
   devour:[340,340,430,430,820,1140], spin:[340,340,430,430,820,1140],
   mole:[340,340,430,430,820,1140],
-  dice:[2000,2000,2000,2000,2000,2000]
+  dice:[2000,2000,2000,2000,2000,2000],
+  hoops:[800,800,1000,1500,1200,1200]
 };
 function skillCastLockMs(wid, idx){
   const base = (typeof SKILL_CAST_DUR !== 'undefined' && SKILL_CAST_DUR[wid] && SKILL_CAST_DUR[wid][idx]) || 0;
