@@ -392,6 +392,9 @@ regFxImg('hoops2', 'assets/fx/hoops2.webp?v=1');
 regFxImg('hoops3', 'assets/fx/hoops3.webp?v=1');
 regFxImg('hoops4', 'assets/fx/hoops4.webp?v=1');
 regFxImg('hoops5', 'assets/fx/hoops5.webp?v=1');
+/* ★ 篮球终结者：篮球架篮筐素材 + 飞行篮球素材（飞回手/出手投篮轨迹用） */
+regFxImg('hoopsRim', 'assets/fx/hoops_rim.webp?v=1');
+regFxImg('hoopsBall', 'assets/fx/hoops_ball.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 
