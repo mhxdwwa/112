@@ -834,11 +834,11 @@ const BASIC_ATTACK_V_TOL = BODY_SLOT_PX * BASIC_ATTACK_V_SLOTS;
 function markBasicHit(e){
   if(!e) return;
   addEffect('hitRing', e.x, e.y, 0.22, { color:'#ffffff', r:46 });
-  /* ★ 吞吞兽玩法：普攻命中敌人掉一颗黑洞精灵，1.1秒内部冷却防止连击狂掉 */
+  /* ★ 吞吞兽玩法：普攻命中敌人掉一颗黑洞精灵，0.85秒内部冷却防止连击狂掉 */
   if(typeof devourHasFighter === 'function' && devourHasFighter()){
     const now = G.t || 0;
     if(!G._basicOrbCd || now >= G._basicOrbCd){
-      G._basicOrbCd = now + 1.1;
+      G._basicOrbCd = now + 0.85;
       spawnDevourOrb(e.x, e.y, entLane(e), 'basic');
     }
   }
@@ -910,8 +910,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20%（普攻不减免） */
   if(target.devourShieldUntil && (G.t||0) < target.devourShieldUntil && !opt.basic) dmg *= 0.8;
-  /* ★ 吞吞兽吞噬成长：吞噬叠层越高，自身所有伤害越高 */
-  if(src && src.devourMul) dmg *= src.devourMul;
+  /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
   if(!opt.bombBlast && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
     spawnText(target.x, target.y-50, 130, '致盲·落空', src.cbState.color||'#ff5fa2', 16); return;
@@ -1002,8 +1001,7 @@ function damageEnemy(e,dmg,src,opt){
   if(e.decoyUntil && (G.t||0) < e.decoyUntil && Math.random() < 0.35){
     spawnText(e.x, e.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
   }
-  /* ★ 吞吞兽吞噬成长：吞噬叠层越高，自身所有伤害越高 */
-  if(src && src.devourMul) dmg *= src.devourMul;
+  /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★ Boss伤害统计：追踪每个技能对Boss的伤害 */
   if(e.def && e.def.boss && src && src.isPlayer && G && G.skillDamageStats){
     const skillIdx = (typeof currentSkillIdx !== 'undefined') ? currentSkillIdx : -1;
