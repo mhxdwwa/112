@@ -410,12 +410,12 @@ const WEAPONS = [
   { id:'dice', name:'骰盅', color:'#c9a8ff', atkMul:1.0, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.4,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:0.45,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:0.5,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:0.55,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:220,sound:'swordSwing'},{type:'slam',dmg:0.8,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:320,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'摇骰·一',key:'1',cost:10,cd:2.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·一',desc:'摇出点数1，按敌人最大生命5%结算（Boss折算1/3）'},
-      {name:'摇骰·二',key:'2',cost:16,cd:2.8,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'骰盅·二',desc:'摇出点数2，按敌人最大生命7%结算（Boss折算1/3）'},
-      {name:'摇骰·三',key:'3',cost:22,cd:4.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'骰盅·三',desc:'摇出点数3，按敌人最大生命9%结算（Boss折算1/3）'},
-      {name:'摇骰·四',key:'4',cost:22,cd:4.6,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'骰盅·四',desc:'摇出点数4，按敌人最大生命11%结算（Boss折算1/3）'},
-      {name:'摇骰·五',key:'5',cost:32,cd:6.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'骰盅·五',desc:'摇出点数5，按敌人最大生命15%结算（Boss折算1/3）'},
-      {name:'摇骰·六',key:'6',cost:46,cd:9.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'骰盅·六',desc:'摇出点数6，按敌人最大生命50%结算（Boss折算1/3）'}
+      {name:'摇骰·一',key:'1',cost:20,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·一',desc:'摇出点数1，按敌人最大生命5%结算（Boss折算1/3）'},
+      {name:'摇骰·二',key:'2',cost:20,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·二',desc:'摇出点数2，按敌人最大生命7%结算（Boss折算1/3）'},
+      {name:'摇骰·三',key:'3',cost:20,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·三',desc:'摇出点数3，按敌人最大生命9%结算（Boss折算1/3）'},
+      {name:'摇骰·四',key:'4',cost:20,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·四',desc:'摇出点数4，按敌人最大生命11%结算（Boss折算1/3）'},
+      {name:'摇骰·五',key:'5',cost:20,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·五',desc:'摇出点数5，按敌人最大生命15%结算（Boss折算1/3）'},
+      {name:'摇骰·六',key:'6',cost:20,cd:6.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'骰盅·六',desc:'摇出点数6，按敌人最大生命50%结算（Boss折算1/3）'}
     ] }
 ];
 
