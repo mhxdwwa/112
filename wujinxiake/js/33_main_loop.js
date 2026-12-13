@@ -427,6 +427,8 @@ function loopBody(now){
 
     for(const pr of G.projectiles) drawProjectile(pr);
 
+    if(typeof drawDevourOrbs === 'function') drawDevourOrbs();  /* ★ 吞吞兽黑洞精灵 */
+
     /* ★ 粒子批量绘制（性能关键）：
        旧写法每颗粒子一次 beginPath+arc+fill，几百颗就是几百次绘制调用，放两个技能直接卡死。
        现在按颜色分组、同色合并成一条路径一次 fill，绘制调用从「粒子数」降到「颜色数」；
