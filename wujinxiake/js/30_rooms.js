@@ -820,9 +820,11 @@ function drawFighter(o){
   ctx.save();
   ctx.translate(px, py); ctx.scale(facing*bodyMul, bodyMul); ctx.scale(sc,sc);
   ctx.rotate(lean); ctx.translate(0, lean*30 + knee*0.5);
-  /* ★ 陀螺侠：后备简笔画层同样绕身体中心自转 */
+  /* ★ 陀螺侠：后备简笔画层同样做龙卷风式左右回旋（头朝上，不翻滚） */
   if((G.t||0) < (o.spinUntil||0) && (o.spinAngle||0)){
-    ctx.translate(0, -35); ctx.rotate(o.spinAngle); ctx.translate(0, 35);
+    const yaw = Math.cos(o.spinAngle);
+    const sway = Math.sin(o.spinAngle) * 8;
+    ctx.translate(sway, -35); ctx.scale(yaw, 1); ctx.translate(-sway, 35);
   }
   const isRunning = o.pose === 'run';
   const legSwing = isRunning ? Math.sin(o.walkPhase) : 0;
