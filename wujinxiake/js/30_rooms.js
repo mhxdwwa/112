@@ -5906,24 +5906,26 @@ function drawEntityHealthBars(){
        怪物头顶不再重复画一排(否则满屏标记杂乱)；PK 仍是单体挂弹，画在对手头顶。 */
     if(isPvpMode || !isBomber) drawBombMarksOn(ent);
     else if(isPlayer && G.bombField && G.bombField.length) drawBombMarksOn(ent, G.bombField);
-    /* ★ 吞吞兽：头顶黑暗精灵数量标记（未放 6 技能前叠层一直保留，满层 60） */
+    /* ★ 吞吞兽：黑暗精灵数量标记（放在血条左侧外、与血条齐平；避开头顶正上方的异常状态牌列，不被遮挡） */
     if(ent.weaponIdx!=null && WEAPONS[ent.weaponIdx] && WEAPONS[ent.weaponIdx].id==='devour' && (ent.devourCount||0)>0){
       const n = ent.devourCount;
       const label = '×' + n;
       ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
       ctx.font = 'bold 12px "Microsoft YaHei"';
       const tw = ctx.measureText(label).width;
-      const w = tw + 26;
-      ctx.fillStyle = 'rgba(20,8,34,0.85)';
-      ctx.beginPath(); ctx.roundRect(-w/2, -18, w, 17, 4); ctx.fill();
-      ctx.strokeStyle = 'rgba(163,74,255,0.92)'; ctx.lineWidth = 1.2; ctx.stroke();
+      const w = tw + 26, h = 16;
+      const bx = -35 - 6 - w/2;          /* 血条左缘再往外 6px */
+      const by = 3 - h/2;                /* 与血条垂直居中 */
+      ctx.fillStyle = 'rgba(20,8,34,0.9)';
+      ctx.beginPath(); ctx.roundRect(bx, by, w, h, 4); ctx.fill();
+      ctx.strokeStyle = 'rgba(163,74,255,0.95)'; ctx.lineWidth = 1.2; ctx.stroke();
       /* 紫黑精灵珠 */
       ctx.fillStyle = '#a34aff';
-      ctx.beginPath(); ctx.arc(-w/2+9, -9.5, 4.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx+9, by+h/2, 4.5, 0, TAU); ctx.fill();
       ctx.fillStyle = '#160a22';
-      ctx.beginPath(); ctx.arc(-w/2+9, -9.5, 2.6, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(bx+9, by+h/2, 2.6, 0, TAU); ctx.fill();
       ctx.fillStyle = '#e6ccff';
-      ctx.fillText(label, 2, -6);
+      ctx.fillText(label, bx + w/2 + 2, by + h - 4);
     }
     drawComboStatusBadges(ent, isPlayer);   /* ★v106 连击负面状态文字牌 */
     ctx.restore();
