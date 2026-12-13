@@ -411,6 +411,8 @@ regFxImg('hoops5', 'assets/fx/hoops5.webp?v=1');
 /* ★ 篮球终结者：篮球架篮筐素材 + 飞行篮球素材（飞回手/出手投篮轨迹用） */
 regFxImg('hoopsRim', 'assets/fx/hoops_rim.webp?v=1');
 regFxImg('hoopsBall', 'assets/fx/hoops_ball.webp?v=1');
+/* ★ 篮球终结者4技能：自吃鸡腿道具特写（干净抠图，置于角色面前篮球上方） */
+regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 
