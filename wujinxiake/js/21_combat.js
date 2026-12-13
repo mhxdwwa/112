@@ -428,6 +428,42 @@ const FX_CONTACT = {
   lotusBurst:  { r: 56, k: 1.5 },
   rockSpike:   { r: 46, k: 1.5 }
 };
+/* 镜师「镜界反照」：处于反照状态的镜师实体（玩家方 / PVP 对手玩家实体） */
+function findMirrorReflector(){
+  const now = G.t || 0;
+  const ok = x => x && x.cbSelf && x.cbSelf.kind === 'mirror' && now < (x.cbSelf.until || 0);
+  if(ok(G.player)) return G.player;
+  if(G.player2 && ok(G.player2)) return G.player2;
+  return null;
+}
+/* 敌方/对手技能弹命中反照镜师前，镜像反弹回原攻击者：换 owner、调转方向、按反照比例折算伤害；
+   反弹弹下帧由智能追踪锁回原攻击者，直观看到敌方技能特效反过来飞回敌人。 */
+function tryMirrorReflect(pr){
+  const mir = findMirrorReflector();
+  if(!mir || pr.owner === mir || pr.reflected) return false;
+  if(pr.isFireOrb || pr.landed) return false;
+  const hw = (pr.w||24)*0.5, hh = (pr.hh||26)*0.5;
+  const hitM = Math.abs(mir.x - pr.x) < hw + 30 && Math.abs(((mir.y||0)-pr.y)*2.2) < hh + 25;
+  if(!hitM) return false;
+  const from = pr.owner;
+  const val = (mir.cbSelf && mir.cbSelf.val) || 0.35;
+  const tgt = from || mir;
+  const dirX = (tgt.x >= mir.x) ? 1 : -1;
+  const spd = Math.max(420, Math.hypot(pr.vx||0, pr.vy||0));
+  pr.reflectFrom = from;
+  pr.owner = mir;
+  pr.reflected = true;
+  pr.vx = dirX * spd;
+  pr.vy = -(pr.vy||0) * 0.5;
+  pr.dmg = Math.max(0, Math.round((pr.dmg||0) * val));
+  if(pr.hitSet) pr.hitSet.clear();
+  pr.color = '#7fe8ff'; pr.glow = '#bff3ff'; pr.core = '#ffffff';
+  addEffect('hitRing', mir.x, mir.y - 30, 0.35, { color:'#7fe8ff', r:70 });
+  spawnParticles(mir.x, mir.y - 50, 12, { color:'#7fe8ff', shape:'mirror',
+    spMin:120, spMax:300, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:11, grav:-40, essential:true });
+  spawnText(mir.x, mir.y - 130, 130, '镜界反照 · 反弹', '#7fe8ff', 18);
+  return true;
+}
 function update(dt){
   if(!G || (gameState !== 'playing' && gameState !== 'stageClear')) return;
   const rawDt = dt;                              // ★ 修复B：保存原始 dt，投射物不受 hitstop 减速
@@ -465,6 +501,7 @@ function update(dt){
   if(typeof updateBombMarks === 'function') updateBombMarks();   /* ★v92 炸弹 20 秒到期自动消失 */
   if(typeof updateDevourOrbs === 'function') updateDevourOrbs(dt);  /* ★ 吞吞兽黑洞精灵拾取/寿命 */
   if(typeof updateDevourPracticeSpawn === 'function') updateDevourPracticeSpawn(dt);  /* ★ 练习模式定时随机刷精灵（仅练习模式） */
+  if(typeof updateWealthBills === 'function') updateWealthBills(dt);  /* ★ 财神气运纸币拾取/寿命 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
 
@@ -1700,6 +1737,8 @@ function update(dt){
        || pr.y < GY_TOP-400 || pr.y > GY_BOTTOM+400){
       G.projectiles.splice(i,1); continue;
     }
+    /* ★ 镜师镜界反照：敌方/对手技能弹命中前镜像反弹回攻击者，本帧不再对镜师结算（覆盖玩家弹与敌方弹两类） */
+    if(tryMirrorReflect(pr)){ continue; }
     if(!pr.enemy && !pr.landed && !pr.isFireOrb){
       /* 纯视觉飞行体（fxWeaponVolley 生成）：只负责好看，不判定命中、不结算伤害 */
       if(pr.noHit) continue;
