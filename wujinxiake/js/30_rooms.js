@@ -3581,10 +3581,10 @@ function drawEffects(dt){
       /* ★ 骰子：头顶放大的白瓷骰子高速自旋 2 秒，落定后再结算伤害 */
       const owner = ef.owner;
       const cx = owner ? owner.x : ef.x;
-      const cy = (owner ? owner.y : ef.y) - 92;
+      const cy = (owner ? owner.y : ef.y) - 96;
       const fade = Math.min(1, Math.min(k, (1 - k) * 3 + 0.2));
       const grow = Math.min(1, k * 3 + 0.3);
-      const s = 54 * grow;
+      const s = 66 * grow;
       const rot = k * TAU * 2.5;
       ctx.save();
       ctx.globalAlpha = fade;
@@ -3598,9 +3598,15 @@ function drawEffects(dt){
       ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.roundRect(-s/2, -s/2, s, s, 10); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#5a3f8a';
-      const pd = s / 4.5;
-      const pts = [[-pd,-pd],[pd,-pd],[0,0],[-pd,pd],[pd,pd]];
-      for(const q of pts){ ctx.beginPath(); ctx.arc(q[0], q[1], 4.4, 0, TAU); ctx.fill(); }
+      const pt = ef.point || 5, o = s * 0.22;
+      let dots;
+      if(pt === 1) dots = [[0,0]];
+      else if(pt === 2) dots = [[-o,-o],[o,o]];
+      else if(pt === 3) dots = [[-o,-o],[0,0],[o,o]];
+      else if(pt === 4) dots = [[-o,-o],[o,-o],[-o,o],[o,o]];
+      else if(pt === 5) dots = [[-o,-o],[o,-o],[0,0],[-o,o],[o,o]];
+      else dots = [[-o,-o],[-o,0],[-o,o],[o,-o],[o,0],[o,o]];
+      for(const q of dots){ ctx.beginPath(); ctx.arc(q[0], q[1], s*0.085, 0, TAU); ctx.fill(); }
       ctx.restore();
     }
     else if(ef.type === 'vine'){
