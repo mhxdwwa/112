@@ -820,6 +820,10 @@ function drawFighter(o){
   ctx.save();
   ctx.translate(px, py); ctx.scale(facing*bodyMul, bodyMul); ctx.scale(sc,sc);
   ctx.rotate(lean); ctx.translate(0, lean*30 + knee*0.5);
+  /* ★ 陀螺侠：后备简笔画层同样绕身体中心自转 */
+  if((G.t||0) < (o.spinUntil||0) && (o.spinAngle||0)){
+    ctx.translate(0, -35); ctx.rotate(o.spinAngle); ctx.translate(0, 35);
+  }
   const isRunning = o.pose === 'run';
   const legSwing = isRunning ? Math.sin(o.walkPhase) : 0;
   const bodyBob = isRunning ? Math.abs(Math.sin(o.walkPhase))*3 : 0;
@@ -2140,6 +2144,8 @@ function drawFxSprite(ef, k){
       const iw=Rf*sizeMul*scl, ih=iw/aspect;
       const cx=tx, cy=ty-(ay-0.5)*ih+(ef.revealY||0);
       let alpha = Math.min(1, ge*1.5);
+      /* ★ 后加 9 角色特效图透明度偏高、会盖住本体，图片层整体降一档（光球/光晕不受影响） */
+      if(/^(judge|chess|mirror|forge|ball|wealth|devour|spin|mole)/.test(key||'')) alpha *= 0.72;
       if(rp>0.82) alpha *= Math.max(0,1-(rp-0.82)/0.18);
       ctx.globalAlpha=alpha;
       if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
