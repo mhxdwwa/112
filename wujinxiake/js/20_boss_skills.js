@@ -79,7 +79,7 @@ function enemyBladeCharge(){
     
     if(Math.abs(p.x-e.x)<120 && Math.abs((p.y-e.y)*2.2)<60 && p.invuln<=0){
       damagePlayer(atkVal*1.5);
-      p.launchT = 0.3; p.vy = -300; p.h = Math.max(p.h, 1);
+      if((p.armorT||0) <= 0){ p.launchT = 0.3; p.vy = -300; p.h = Math.max(p.h, 1); }
     }
     
     bspawn(e.x+e.facing*80, e.y-30, 5, {color:'#ff6600', angle:e.facing>0?0:Math.PI, spread:0.8, spMin:150, spMax:350, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7, grav:400});
@@ -169,8 +169,10 @@ function _bDmgAoe(cx,cy,r,dmg,opt){
   if(p && !p.dead && p.invuln<=0){
     if(Math.abs(p.x-cx)<r && Math.abs((p.y-cy)*2.2)<r*0.6){
       damagePlayer(dmg * _bossSkillDamp());
-      if(opt&&opt.kb) p.kx = (Math.sign(p.x-cx)||1)*opt.kb;
-      if(opt&&opt.launch){ p.launchT=0.4; p.vy=-400; p.h=Math.max(p.h,1); }
+      if((p.armorT||0) <= 0){
+        if(opt&&opt.kb) p.kx = (Math.sign(p.x-cx)||1)*opt.kb;
+        if(opt&&opt.launch){ p.launchT=0.4; p.vy=-400; p.h=Math.max(p.h,1); }
+      }
     }
   }
 }
