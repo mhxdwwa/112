@@ -275,7 +275,7 @@ function drawFighterSprite(p, scaleMul){
     ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
     ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, -R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, R*0.55, Math.PI/2, Math.PI*1.5); ctx.stroke();
     ctx.restore();
     return true;
   }
