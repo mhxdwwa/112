@@ -12,7 +12,7 @@ const V137_DMG = [16, 24, 30, 36, 42, 52];
 
 /* ===== ★★ 吞吞兽「吞噬成长」玩法核心：黑洞精灵掉落 / 拾取 / 增伤 ===== */
 const DEVOUR_MAX_STACK = 60;          /* 吞噬叠层上限：满层 +120% 伤害 */
-const DEVOUR_ORB_LIFE  = 14;         /* 精灵在场寿命(秒)，到期自行消散 */
+const DEVOUR_ORB_LIFE  = 20;         /* 精灵在场寿命(秒)，到期自行消散；留足拾取时间 */
 function devourFighterId(f){
   if(!f || f.weaponIdx === undefined) return null;
   const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
