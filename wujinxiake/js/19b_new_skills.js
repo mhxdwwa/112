@@ -1342,3 +1342,229 @@ function updatePets(dt){
     }
   }
 }
+
+/* ================= 篮球终结者：变球控制 + 投篮裁决 ================= */
+const HOOPS_BALL_CHANCE = 0.80;      /* 1招变篮球成功率 */
+const HOOPS_BALL_WINDOW = 10;        /* 变球后可投篮窗口（秒） */
+const HOOPS_FAIL_PCT = 0.10;         /* 失败掉10%最大生命 */
+const HOOPS_BONUS_DUR = 15;          /* 命中率加成持续秒数 */
+const HOOPS_REST_DUR = 5;            /* 中场休息定身秒数 */
+const HOOPS_REST_HEAL = 0.20;         /* 回复20%已损失生命 */
+
+function hoopsFighterId(f){
+  if(!f || f.weaponIdx === undefined) return null;
+  const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
+}
+function hoopsFoes(){
+  const out = [];
+  if(G.isPvp){
+    const t = (G.player && hoopsFighterId(G.player) === 'hoops') ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  } else {
+    for(const e of G.enemies){ if(e.alive) out.push(e); }
+  }
+  return out;
+}
+function hoopsBallFoes(){
+  const now = G.t || 0;
+  return hoopsFoes().filter(e => e.alive && e.ballUntil && now < e.ballUntil);
+}
+function hoopsHasBallTarget(){ return hoopsBallFoes().length > 0; }
+function hoopsAddBonus(p, v){
+  p.hoopsShotBonus = Math.min(0.30, (p.hoopsShotBonus || 0) + v);
+  p.hoopsBonusUntil = (G.t || 0) + HOOPS_BONUS_DUR;
+}
+function hoopsCurBonus(p){
+  if(!p.hoopsBonusUntil || (G.t || 0) >= p.hoopsBonusUntil) return 0;
+  return p.hoopsShotBonus || 0;
+}
+/* 装备品质/强化/增幅折算投篮命中率加成（封顶+15%），越珍贵装备越容易命中 */
+function hoopsEquipBonus(p){
+  const eq = p && p.equipment; if(!eq) return 0;
+  let gradeMul = 1, enh = 0, amp = 0;
+  const slots = (typeof EQUIP_SLOTS !== 'undefined') ? EQUIP_SLOTS : Object.keys(eq);
+  for(let i = 0; i < slots.length; i++){
+    const it = eq[slots[i]]; if(!it) continue;
+    gradeMul = Math.max(gradeMul, it.gradeMul || 1);
+    enh += Math.min(20, it.enhance || 0);
+    amp += Math.min(15, it.amplify || 0);
+  }
+  const raw = (gradeMul - 1) * 14 + enh * 0.5 + amp * 0.7;
+  return Math.min(0.15, raw * 0.0012);
+}
+/* 1技能成功后解锁 2/3/5/6 */
+function hoopsUnlockFollowups(p){
+  if(!p.skillsUnlocked) p.skillsUnlocked = [true,false,false,true,false,false];
+  p.skillsUnlocked[1] = true; p.skillsUnlocked[2] = true;
+  p.skillsUnlocked[4] = true; p.skillsUnlocked[5] = true;
+}
+
+/* 1招：蓄力变篮球（10秒霸体站桩） */
+function castHoopsBall(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  /* 站桩10秒 + 绝对霸体（禁锢自身但不被控） */
+  p.rootT = Math.max(p.rootT || 0, 10);
+  p.invuln = Math.max(p.invuln || 0, 10);
+  skCastPose(p, 10.0, '蓄 力 变 球', '#ff8a3d', 34);
+  /* 地面篮球场光圈 + 橙色蓄力光柱 */
+  addEffect('groundFire', p.x, p.y, 10.0, { color:'#ff8a3d', r:150 });
+  addEffect('skyPillar', p.x, p.y, 10.0, { color:'#ffc078', r:90 });
+  const foes = hoopsFoes();
+  /* 蓄力进度粒子 */
+  for(let i = 0; i < 10; i++){
+    skAt(i * 900, ()=>{
+      if(!p || p.dead) return;
+      spawnParticles(p.x + rand(-60,60), p.y - rand(40,120), 3,
+        { color:'#ffc078', spMin:30, spMax:120, grav:120, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7 });
+    });
+  }
+  skAt(10000, ()=>{
+    if(!p || p.dead) return;
+    const now = G.t || 0;
+    const success = Math.random() < HOOPS_BALL_CHANCE;
+    if(success){
+      for(const e of foes){
+        if(!e.alive) continue;
+        e.ballUntil = now + HOOPS_BALL_WINDOW;
+        e.rootT = Math.max(e.rootT || 0, HOOPS_BALL_WINDOW);
+      }
+      hoopsUnlockFollowups(p);
+      addEffect('explosion', p.x, p.y - 30, 0.6, { color:'#ff8a3d', r:110 });
+      spawnText(p.x, p.y - 200, 150, '全场变球！10秒内投篮', '#ffd24a', 24);
+      for(const e of foes){
+        if(!e.alive) continue;
+        spawnParticles(e.x, e.y - 40, 8, { color:'#ff8a3d', shape:'hoopball',
+          spMin:60, spMax:180, lifeMin:0.3, lifeMax:0.6, sizeMin:6, sizeMax:11, grav:80, essential:true });
+      }
+    } else {
+      /* 失败：全体掉10%最大生命（真实伤害） */
+      for(const e of foes){
+        if(!e.alive) continue;
+        const maxHp = e.maxHp || e.hp || 1;
+        const dmg = Math.max(1, Math.round(maxHp * HOOPS_FAIL_PCT));
+        meleeAoe(p, e.x, e.y, 9999, dmg, { kb:200, ignoreDef:true, noCrit:true, hoopsBurst:true });
+        spawnParticles(e.x, e.y - 40, 6, { color:'#c86a3a', spMin:60, spMax:160, lifeMin:0.25, lifeMax:0.5, sizeMin:4, sizeMax:8 });
+      }
+      spawnText(p.x, p.y - 200, 150, '施法失败！敌人受损', '#ff8a7a', 22);
+    }
+  });
+}
+
+/* 2招：能量饮料（命中率+5%） */
+function castHoopsDrink(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 0.8, '能量饮料', '#7ad6ff', 30);
+  hoopsAddBonus(p, 0.05);
+  skAt(200, ()=>{
+    spawnParticles(p.x, p.y - 80, 10, { color:'#7ad6ff', spMin:30, spMax:110, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7 });
+    spawnText(p.x, p.y - 170, 120, '命中率 +5%', '#7ad6ff', 22);
+  });
+}
+
+/* 3招：传球分身（命中率+8%） */
+function castHoopsPass(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 1.0, '传球配合', '#ffd24a', 30);
+  hoopsAddBonus(p, 0.08);
+  /* 身侧虚影分身 */
+  const fx = p.x - p.facing * 90, fy = p.y;
+  addEffect('afterImage', fx, fy, 1.0, { color:'#ffd24a', facing:-p.facing });
+  /* 篮球弧线往返：本体→分身→本体 */
+  const ox = p.x, oy = p.y - 70;
+  skAt(150, ()=>{
+    for(let i = 1; i <= 5; i++){
+      const t = i / 5;
+      const bx = ox + (fx - ox) * t;
+      const by = oy + (fy - oy) * t - Math.sin(t * Math.PI) * 60;
+      skAt(i * 70, ()=> addEffect('hitRing', bx, by, 0.18, { color:'#ff8a3d', r:14 }));
+    }
+  });
+  skAt(650, ()=>{
+    for(let i = 1; i <= 5; i++){
+      const t = i / 5;
+      const bx = fx + (ox - fx) * t;
+      const by = fy + (oy - fy) * t - Math.sin(t * Math.PI) * 60;
+      skAt(i * 70, ()=> addEffect('hitRing', bx, by, 0.18, { color:'#ff8a3d', r:14 }));
+    }
+    spawnText(p.x, p.y - 170, 120, '命中率 +8%', '#ffd24a', 22);
+  });
+}
+
+/* 4招：中场休息（定身敌人 + 回复20%已损失生命） */
+function castHoopsRest(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 1.5, '中场休息', '#7af0c8', 30);
+  const now = G.t || 0;
+  const foes = hoopsFoes();
+  for(const e of foes){
+    if(!e.alive) continue;
+    e.restUntil = now + HOOPS_REST_DUR;
+    e.rootT = Math.max(e.rootT || 0, HOOPS_REST_DUR);
+  }
+  /* 自身回复20%已损失生命 */
+  const lost = p.maxHp - p.hp;
+  const heal = Math.max(1, Math.round(lost * HOOPS_REST_HEAL));
+  pvpHeal(p, heal);
+  skAt(200, ()=>{
+    spawnText(p.x, p.y - 170, 130, '+' + heal + ' 休整', '#7af0c8', 22);
+    spawnParticles(p.x, p.y - 60, 10, { color:'#7af0c8', spMin:20, spMax:90, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7 });
+  });
+}
+
+/* 投篮结算：ball 敌人；命中率=基础+加成；命中/未中按百分比最大生命真实伤害，Boss折1/3 */
+function hoopsShoot(p, baseRate, hitFrac, missFrac, label){
+  const targets = hoopsBallFoes();
+  const bonus = hoopsCurBonus(p) + hoopsEquipBonus(p);
+  const rate = Math.min(0.85, Math.max(0, baseRate + bonus));
+  for(const e of targets){
+    const maxHp = e.maxHp || e.hp || 1;
+    const isBoss = (e.def && e.def.boss) || e.isBoss || e.boss;
+    const hit = Math.random() < rate;
+    let frac = hit ? hitFrac : missFrac;
+    if(isBoss) frac = frac / 3;
+    const dmg = Math.max(1, Math.round(maxHp * frac));
+    /* 篮球抛物线飞向目标 */
+    const sx = p.x, sy = p.y - 80;
+    for(let i = 1; i <= 5; i++){
+      const t = i / 5;
+      const bx = sx + (e.x - sx) * t;
+      const by = sy + (e.y - 40 - sy) * t - Math.sin(t * Math.PI) * 80;
+      skAt(i * 60, ()=> addEffect('hitRing', bx, by, 0.16, { color:'#ff8a3d', r:12 }));
+    }
+    skAt(320, ()=>{
+      meleeAoe(p, e.x, e.y, 9999, dmg, { kb:260, ignoreDef:true, noCrit:true, hoopsBurst:true });
+      e.ballUntil = 0;  /* 篮球被投出，恢复人形 */
+      addEffect('explosion', e.x, e.y - 30, 0.5, { color: hit ? '#ffd24a' : '#c86a3a', r:80 });
+      spawnParticles(e.x, e.y - 40, hit ? 12 : 7, { color: hit ? '#ffd24a' : '#c86a3a', shape:'hoopball',
+        spMin:70, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, grav:80, essential:true });
+      spawnText(e.x, e.y - 110, 120, (hit ? '空心入网!' : '打铁不中!') + ' ' + dmg, hit ? '#ffd24a' : '#ff8a7a', 20);
+    });
+  }
+  spawnText(p.x, p.y - 200, 110, label + ' 命中' + Math.round(rate*100) + '%', '#ff8a3d', 20);
+}
+
+/* 5招：两分投篮（命中1/2，未中1/4；基础命中率1/2） */
+function castHoopsTwo(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 1.2, '两分投篮', '#ff8a3d', 30);
+  hoopsShoot(p, 0.50, 0.50, 0.25, '两分球');
+}
+
+/* 6招：三分投篮（命中2/3，未中1/3；基础命中率1/3） */
+function castHoopsThree(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 1.2, '三分投篮', '#ffd24a', 30);
+  hoopsShoot(p, 1/3, 2/3, 1/3, '三分球');
+}
