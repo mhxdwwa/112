@@ -159,6 +159,17 @@ function drawShapeParticle(ctx, x, y, pt){
       ctx.beginPath(); ctx.ellipse(0,-s*0.4,s*0.38,s*0.11,0,0,TAU); ctx.stroke();
       break;
     }
+    case 'die': { /* 骰子：白瓷骰面 + 黑点 */
+      const ds = s*0.74;
+      ctx.fillStyle = '#f2ecff';
+      ctx.strokeStyle = c; ctx.lineWidth = Math.max(1, s*0.09);
+      ctx.beginPath(); ctx.rect(-ds/2, -ds/2, ds, ds); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3a2a5a';
+      const dr = ds*0.16, off = ds*0.25;
+      const dots = [[-off,-off],[off,-off],[-off,off],[off,off]];
+      for(const d of dots){ ctx.beginPath(); ctx.arc(d[0], d[1], dr, 0, TAU); ctx.fill(); }
+      break;
+    }
     case 'orb': { /* 保留给旧职业灵球；新9职业不再使用 */
       const g = ctx.createRadialGradient(-s*0.15,-s*0.15,1,0,0,s*0.7);
       g.addColorStop(0,'rgba(255,255,255,0.85)'); g.addColorStop(0.4,c); g.addColorStop(1,'rgba(120,20,20,0.1)');
