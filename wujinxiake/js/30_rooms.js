@@ -5684,6 +5684,7 @@ function collectStatusAuraItems(ent, now){
     else if(cs.kind === 'chaos') push('chaos', cs.name || '乱心', cs.color || '#b388ff', cs.until, 1);
     else if(cs.kind === 'blind') push('blind', cs.name || '致盲', cs.color || '#ff5fa2', cs.until, 1);
     else if(cs.kind === 'dot' || cs.kind === 'hurt') push('bleed', cs.name || '流血', cs.color || '#ff3355', cs.until, 0.9);
+    else push('generic', cs.name || '异常', cs.color || '#8fd6ff', cs.until, 1);  /* ★ v138 差异化异常兜底显示 */
   }
   if((ent.rootT||0) > 0) push('frost', '禁锢', ent.rootColor || '#8fd6ff', now + ent.rootT, 1.2);
   if((ent.bindUntil||0) > now) push('bind', '束缚', '#7ed957', ent.bindUntil, 1);
