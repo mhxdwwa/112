@@ -340,12 +340,12 @@ const WEAPONS = [
   { id:'mirror', name:'照影水镜', color:'#7fe8ff', atkMul:1.04, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:225,windup:0.05,strike:0.05,recover:0.10,kb:135,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:235,windup:0.06,strike:0.06,recover:0.12,kb:165,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:245,windup:0.08,strike:0.06,recover:0.14,kb:195,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:255,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:265,windup:0.15,strike:0.10,recover:0.30,kb:400,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'镜光刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'水镜·镜光',desc:'镜面折射出冰蓝镜光刃，追踪敌人'},
-      {name:'镜界·反照',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'镜界·反照',desc:'张开镜界反弹伤害，并强化下一招'},
-      {name:'碎镜',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'镜裂·碎片',desc:'镜面炸裂成无数锋利碎片散射'},
-      {name:'镜影分身',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'镜花·分身',desc:'镜中映出分身，与本体齐攻敌人'},
-      {name:'万镜归一',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万镜归一',desc:'万千镜面同时折射，光刃归一轰击'},
-      {name:'镜花水月',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'镜花水月',desc:'镜界铺展成虚实难辨的水月之境，一击定胜负'}
+      {name:'镜光刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'水镜·镜光',desc:'镜面折射两段斩击，折返命中并留下折光易伤'},
+      {name:'镜界·反照',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'镜界·反照',desc:'身前镜面格挡，数秒内反弹35%受击伤害给攻击者'},
+      {name:'碎镜千影',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'镜裂·碎片',desc:'碎镜在两面镜壁间折返，多段切割并折影迷惑'},
+      {name:'镜影分身',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'镜花·分身',desc:'映照两个实心镜像协同夹击，虚影承接锁定攻击'},
+      {name:'万镜归一',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万镜归一',desc:'众镜折射汇聚成一束镜光，轰击目标'},
+      {name:'镜花水月',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'镜花水月',desc:'水月镜界铺开，倒影迷惑敌人并折光灼烧，收拢一击定胜负'}
     ] },
   { id:'forge', name:'天工锻锤', color:'#ff7a3d', atkMul:1.14, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.08,strike:0.07,recover:0.14,kb:185,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.11,strike:0.08,recover:0.18,kb:250,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.13,strike:0.09,recover:0.22,kb:310,sound:'bladeSwing'},{type:'slam',dmg:2.9,reach:245,windup:0.18,strike:0.11,recover:0.34,kb:500,launch:true,sound:'bladeSwing'} ],
