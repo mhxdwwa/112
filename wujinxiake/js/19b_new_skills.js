@@ -13,8 +13,9 @@ const V137_DMG = [16, 24, 30, 36, 42, 52];
 /* ===== ★★ 吞吞兽「吞噬成长」玩法核心：黑洞精灵掉落 / 拾取 / 计数（仅普攻与6技能有伤害） ===== */
 const DEVOUR_ORB_LIFE  = 20;         /* 精灵在场寿命(秒)，到期自行消散；留足拾取时间 */
 const DEVOUR_ORB_BASE  = 360;        /* 6技能保底爆发伤害（0精灵也有基础伤害） */
-const DEVOUR_ORB_DMG0  = 62;         /* 每颗精灵起始伤害基数（幂次底数） */
-const DEVOUR_ORB_POW   = 1.35;       /* 幂次指数：精灵越多按乘方(非乘法)增长；约60层以上才秒满血，后期高血Boss也能打动 */
+const DEVOUR_ORB_DMG0  = 71;         /* 每颗精灵起始伤害基数（幂次底数）；约58~60层击穿练习模式满血，55层以下秒不掉 */
+const DEVOUR_ORB_POW   = 1.35;       /* 幂次指数：精灵越多按乘方(非乘法)增长；后期高血Boss也能打动 */
+const DEVOUR_PRACTICE_SPAWN_INTERVAL = 4;  /* 练习模式每隔几秒在决斗场随机位置刷一批精灵（仅练习模式，刷图不套用） */
 function devourFighterId(f){
   if(!f || f.weaponIdx === undefined) return null;
   const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
@@ -67,6 +68,31 @@ function updateDevourOrbs(dt){
     if(entLane(p) !== o.lane) continue;
     const dx = Math.abs(p.x - o.x), dy = Math.abs((p.y||0) - o.y);
     if(dx < 78 && dy < 90){ devourAbsorb(p, o); list.splice(i,1); }
+  }
+}
+/* ★ 练习模式专属：每隔几秒在决斗场随机位置刷一批黑暗精灵，数量随机——
+   运气好爆一大团，运气差只出 1 颗；仅练习模式(PVP/练习决斗场)，刷图仍靠敌方技能/Boss掉落。
+   精灵落在吞噬者所在轨道，保证能被拾取；寿命沿用 DEVOUR_ORB_LIFE=20 秒。 */
+function updateDevourPracticeSpawn(dt){
+  if(!G || !G.isPvp) return;
+  const p = getDevourFighter();
+  if(!p || p.dead) return;
+  if(typeof G._devourSpawnTimer !== 'number') G._devourSpawnTimer = DEVOUR_PRACTICE_SPAWN_INTERVAL;
+  G._devourSpawnTimer -= dt;
+  if(G._devourSpawnTimer > 0) return;
+  G._devourSpawnTimer = DEVOUR_PRACTICE_SPAWN_INTERVAL;
+  /* 随机批次：55% 小团(1~3) / 30% 中团(4~7) / 15% 大团(8~14) */
+  const roll = Math.random();
+  let n;
+  if(roll < 0.55) n = 1 + Math.floor(Math.random()*3);
+  else if(roll < 0.85) n = 4 + Math.floor(Math.random()*4);
+  else n = 8 + Math.floor(Math.random()*7);
+  const lane = entLane(p);
+  const xMin = (typeof WORLD_L === 'number' ? WORLD_L : 60) + 60;
+  const xMax = (typeof WORLD_R === 'number' ? WORLD_R : 900) - 60;
+  for(let i = 0; i < n; i++){
+    const x = rand(xMin, xMax);
+    spawnDevourOrb(x, p.y, lane, 'practice');
   }
 }
 /* 黑洞精灵绘制：紫黑小涡旋，普攻掉落的偏绿、技能掉落的偏紫；临消散淡出 */
@@ -859,7 +885,7 @@ function castDevourSky(){
      伤害 = (保底 + 每颗基数 × 颗数^幂次) × 装备强化/增幅倍率；
      刷图吃装备增益，PVP 不乘装备倍率以稳定秒杀门槛；词条增伤/暴击由伤害结算层统一计算 */
   const gearMul = (!G.isPvp && typeof gearSkillMul === 'function' && p) ? gearSkillMul(p) : 1;
-  const base = (DEVOUR_ORB_BASE + DEVOUR_ORB_DMG0 * Math.pow(n, DEVOUR_ORB_POW)) * gearMul;
+  const base = Math.round((DEVOUR_ORB_BASE + DEVOUR_ORB_DMG0 * Math.pow(n, DEVOUR_ORB_POW)) * gearMul);
   const foes = devourEnemies();
   for(const e of foes){
     meleeAoe(p, e.x, e.y, 170, base, { kb:300, launch:true, devourBurst:true });
@@ -874,7 +900,8 @@ function castDevourSky(){
   }
   addEffect('samsaraVortex', p.x, p.y - 28, 0.9, { color:'#b55cff', r:180 });
   spawnText(p.x, p.y - 180, 160, '万噬齐发 ×' + n + '  伤害 ' + base, '#b55cff', 24);
-  /* ★ 刷图计数保留：爆发后不清空吞噬精灵数量，持续累积直到 Boss 结束（不设上限） */
+  /* ★ 6技能消耗掉头顶全部黑暗精灵：爆发后计数清零，需重新吞噬积累（不设上限，叠得越高爆发越猛） */
+  p.devourCount = 0;
 }
 
 /* ---------------- 陀螺侠：本体化身陀螺旋转冲撞（参照捶地鼠突进） ---------------- */
