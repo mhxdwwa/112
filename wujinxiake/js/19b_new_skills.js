@@ -1222,14 +1222,14 @@ function castDiceRoll(){
   playSound('skillCast');
   /* 开场只摆姿势，不报点数——保留悬念，落定后才揭晓 */
   skCastPose(p, 2.0, null, '#c9a8ff', 36);
-  /* 头顶放大的白瓷骰子高速自旋 2 秒，环绕 die 粒子造势 */
-  addEffect('diceRoll', p.x, p.y - 96, 2.0, { owner: p, color:'#c9a8ff', point: idx + 1 });
-  fx137Orbit(p.x, p.y - 82, 52, 'die', '#c9a8ff', 6,
+  /* 头顶上方高处放大的白瓷骰子高速自旋 2 秒，环绕 die 粒子造势 */
+  addEffect('diceRoll', p.x, p.y - 150, 2.0, { owner: p, color:'#c9a8ff', point: idx + 1 });
+  fx137Orbit(p.x, p.y - 130, 52, 'die', '#c9a8ff', 6,
     { spMin:50, spMax:150, grav:120, spin:5, sizeMin:5, sizeMax:10 });
   /* 落定演出后才飘点数并全屏结算：全屏怪生效，Boss 仅 1/3 效果；百分比直伤，不吃防御减伤/PVP预算池/随机暴击 */
   setTimeout(()=>{
     if(!p || p.dead) return;
-    spawnText(p.x, p.y - 170, 150, '摇出 ' + (idx + 1) + ' 点', '#c9a8ff', 26);
+    spawnText(p.x, p.y - 210, 150, '摇出 ' + (idx + 1) + ' 点', '#c9a8ff', 26);
     /* ★ 高点数(5/6)：骰子身边金色骰点/星芒漂浮上飘，淡出消失，烘托好运 */
     if(idx >= 4){
       const gold = idx === 5;
@@ -1237,12 +1237,12 @@ function castDiceRoll(){
       for(let i = 0; i < n; i++){
         const a = (i / n) * TAU;
         const ox = Math.cos(a) * 46, oy = Math.sin(a) * 22;
-        spawnParticles(p.x + ox, p.y - 96 + oy, 1,
+        spawnParticles(p.x + ox, p.y - 150 + oy, 1,
           { color: gold ? '#ffd24a' : '#e6c8ff', shape:'die',
             spMin:30, spMax:90, grav:-160, lifeMin:0.7, lifeMax:1.2,
             sizeMin:5, sizeMax:10, spin:4, essential:true });
       }
-      if(gold) spawnText(p.x, p.y - 210, 140, '★ 天选六点 ★', '#ffd24a', 24);
+      if(gold) spawnText(p.x, p.y - 250, 140, '★ 天选六点 ★', '#ffd24a', 24);
     }
     const foes = diceEnemies();
     for(const e of foes){
