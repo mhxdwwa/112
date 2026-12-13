@@ -18,6 +18,7 @@ const equipIconImgs = {};
     wi_judge:'icons/wi_judge.webp', wi_chess:'icons/wi_chess.webp', wi_mirror:'icons/wi_mirror.webp',
     wi_forge:'icons/wi_forge.webp', wi_ball:'icons/wi_ball.webp', wi_wealth:'icons/wi_wealth.webp',
     wi_devour:'icons/wi_devour.webp', wi_spin:'icons/wi_spin.webp', wi_mole:'icons/wi_mole.webp',
+    wi_dice:'icons/wi_dice.webp',
     eq_head:'icons/eq_head.webp', eq_armor:'icons/eq_armor.webp', eq_shoes:'icons/eq_shoes.webp',
     eq_necklace:'icons/eq_necklace.webp', eq_ring:'icons/eq_ring.webp', eq_bracer:'icons/eq_bracer.webp'
   };
