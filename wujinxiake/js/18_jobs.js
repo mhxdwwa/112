@@ -935,6 +935,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20%（普攻不减免） */
   if(target.devourShieldUntil && (G.t||0) < target.devourShieldUntil && !opt.basic) dmg *= 0.8;
+  /* ★ 篮球终结者1技能施法期间：10%伤害减免（霸体站桩，非无敌） */
+  if(target.castReduceUntil && (G.t||0) < target.castReduceUntil) dmg *= 0.9;
   /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
   if(!opt.bombBlast && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
@@ -1242,7 +1244,9 @@ function damagePlayer(dmg){
   const defRed = Math.min(0.75, pdef / (pdef + 400 + 24 * (p.level || 1)));
   /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20% */
   const shieldMul = (p.devourShieldUntil && (G.t||0) < p.devourShieldUntil) ? 0.8 : 1;
-  let finalDmg = Math.max(1, Math.round(dmg * shieldMul * (1 - dmgReduction) * (1 - defRed)));
+  /* ★ 篮球终结者1技能施法期间：10%伤害减免（霸体站桩，非无敌） */
+  const castMul = (p.castReduceUntil && (G.t||0) < p.castReduceUntil) ? 0.9 : 1;
+  let finalDmg = Math.max(1, Math.round(dmg * shieldMul * castMul * (1 - dmgReduction) * (1 - defRed)));
   /* ★ v47 防秒杀护栏 —— 单次受击最多打掉 50% 生命上限
      为什么必须加：秘境 Boss 的攻击基数是普通关的十余倍
      （如鲲鹏 445 × bossAtkMul 21.5 × 难度倍率），再乘技能倍率（最高 ×4.5）
