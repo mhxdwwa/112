@@ -10,6 +10,87 @@
 
 const V137_DMG = [16, 24, 30, 36, 42, 52];
 
+/* ===== ★★ 吞吞兽「吞噬成长」玩法核心：黑洞精灵掉落 / 拾取 / 增伤 ===== */
+const DEVOUR_MAX_STACK = 60;          /* 吞噬叠层上限：满层 +120% 伤害 */
+const DEVOUR_ORB_LIFE  = 14;         /* 精灵在场寿命(秒)，到期自行消散 */
+function devourFighterId(f){
+  if(!f || f.weaponIdx === undefined) return null;
+  const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
+}
+function getDevourFighter(){
+  if(!G) return null;
+  if(devourFighterId(G.player) === 'devour') return G.player;
+  if(G.player2 && devourFighterId(G.player2) === 'devour') return G.player2;
+  return null;
+}
+function devourHasFighter(){ return !!getDevourFighter(); }
+function devourOrbList(){
+  if(!G) return null;
+  if(!G.devourOrbs) G.devourOrbs = [];
+  return G.devourOrbs;
+}
+/* 敌人技能/普攻后掉落一颗黑洞精灵；场上有吞吞兽才掉，避免无意义堆积 */
+function spawnDevourOrb(x, y, lane, kind){
+  if(!devourHasFighter()) return;
+  const list = devourOrbList(); if(!list) return;
+  if(list.length >= 80) list.shift();
+  list.push({ x:x + rand(-18,18), y:(y||0) - rand(30,58), lane:lane,
+    phase:rand(0,TAU), kind:kind||'skill', life:DEVOUR_ORB_LIFE, maxLife:DEVOUR_ORB_LIFE,
+    vx:rand(-14,14) });
+}
+/* 批量掉落：Boss 一次技能喷吐巨量黑暗精灵，环绕散开，保证刷图有足够碎片可吞 */
+function spawnDevourOrbBurst(x, y, lane, n, spread){
+  if(!devourHasFighter()) return;
+  for(let i = 0; i < n; i++){
+    spawnDevourOrb(x + rand(-(spread||70), spread||70), y, lane, 'skill');
+  }
+}
+function devourStackMul(p){ return 1 + Math.min(p.devourCount||0, DEVOUR_MAX_STACK) * 0.02; }
+/* 吞噬一枚精灵：叠层 + 刷新增伤倍率，紫雾被本体吸回 */
+function devourAbsorb(p, orb){
+  p.devourCount = Math.min(DEVOUR_MAX_STACK, (p.devourCount||0) + 1);
+  p.devourMul = devourStackMul(p);
+  spawnParticles(orb.x, orb.y, 8, { color:'#a34aff', shape:'maw',
+    spMin:60, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:4, sizeMax:9, grav:-60, essential:true });
+  spawnParticles(p.x, p.y - 60, 5, { color:'#9bff66', shape:'leaf',
+    spMin:30, spMax:90, lifeMin:0.2, lifeMax:0.4, sizeMin:3, sizeMax:7, grav:-40, essential:true });
+  return p.devourCount;
+}
+function updateDevourOrbs(dt){
+  const list = devourOrbList(); if(!list) return;
+  const p = getDevourFighter();
+  for(let i=list.length-1;i>=0;i--){
+    const o = list[i];
+    o.life -= dt; o.phase += dt*2.4; o.x += o.vx*dt;
+    if(o.life <= 0){ list.splice(i,1); continue; }
+    if(!p || p.dead){ continue; }
+    if(entLane(p) !== o.lane) continue;
+    const dx = Math.abs(p.x - o.x), dy = Math.abs((p.y||0) - o.y);
+    if(dx < 78 && dy < 90){ devourAbsorb(p, o); list.splice(i,1); }
+  }
+}
+/* 黑洞精灵绘制：紫黑小涡旋，普攻掉落的偏绿、技能掉落的偏紫；临消散淡出 */
+function drawDevourOrbs(){
+  const list = devourOrbList(); if(!list || !list.length || typeof ctx === 'undefined') return;
+  for(const o of list){
+    const lifeK = Math.max(0, o.life / o.maxLife);
+    const bob = Math.sin(o.phase) * 6;
+    const x = o.x, y = o.y + bob;
+    const rr = 13 + Math.sin(o.phase*1.3) * 2;
+    const main = o.kind === 'basic' ? '#9bff66' : '#a34aff';
+    ctx.globalAlpha = Math.min(1, lifeK * 1.6);
+    ctx.fillStyle = o.kind === 'basic' ? 'rgba(155,255,102,0.32)' : 'rgba(163,74,255,0.35)';
+    ctx.beginPath(); ctx.arc(x, y, rr + 6, 0, TAU); ctx.fill();
+    ctx.fillStyle = main;
+    ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#160a22';
+    ctx.beginPath(); ctx.arc(x, y, rr * 0.62, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(x + rr*0.3, y - rr*0.3, 2.2, 0, TAU); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function v137Begin(idx, label, color, melee){
   const p = currentSkillCaster || G.player;
   if(!p) return null;
@@ -483,56 +564,139 @@ function castWealthRich(){
   });
 }
 
-/* ---------------- 吞吞兽：饕餮巨口全部改为远程紫绿光束 ---------------- */
-function devourImpact(c, s, w){
-  const j = c.idx;
-  fx137Burst(s.x, s.y - 52, 'beam', j % 2 ? '#9bff66' : '#a34aff', 5 + j,
-    { spMin:150, spMax:420, grav:120, sizeMin:5, sizeMax:11, spin:2 });
-  fx137Orbit(s.x, s.y - 45, 48 + j * 12, 'leaf', '#8cff66', 5 + j,
-    { spMin:90, spMax:260, grav:180, spin:6, sizeMin:4, sizeMax:9 });
-  addEffect(j >= 3 ? 'samsaraVortex' : 'bloodStain', s.x, s.y - 28, 0.42,
-    { color:'#a34aff', r:80 + j * 18 });
-}
-function devourCast(c){
-  fx137Orbit(c.p.x, c.p.y - 70, 30 + c.idx * 4, 'maw', '#a34aff', 1 + Math.floor(c.idx / 2),
-    { spMin:20, spMax:70, grav:-20, spin:2.2, sizeMin:10, sizeMax:15 });
+/* ---------------- 吞吞兽：吞噬成长玩法（防御 / 纳虚 / 丰蓝 / 傀儡 / 回春 / 齐发） ---------------- */
+/* 敌方实体列表：单人冒险取敌人，练习模式取对手玩家 */
+function devourEnemies(){
+  const out = [];
+  if(G.isPvp){
+    const t = (G.player && devourFighterId(G.player) === 'devour') ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  } else {
+    for(const e of G.enemies){ if(e.alive) out.push(e); }
+  }
+  return out;
 }
 
+/* 1技能：厚甲·反噬 —— 6秒内抵御所有技能 20% 伤害 */
 function castDevourBite(){
-  return v137Cast(v137Begin(0, '远 程 吞 咬', '#a34aff', false), {
-    shape:'beam', shots:2, delay:280, impact:devourImpact, onCast:devourCast,
-    color:'#a34aff', hit:{ radius:145 }
-  });
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  p.devourShieldUntil = (G.t||0) + 6;
+  playSound('skillCast');
+  skCastPose(p, 0.9, '厚甲·反噬', '#a34aff', 34);
+  spawnText(p.x, p.y - 150, 160, '反噬护甲 6秒 · 受技能伤害 -20%', '#a34aff', 20);
+  addEffect('samsaraVortex', p.x, p.y - 28, 0.8, { color:'#a34aff', r:110 });
+  fx137Orbit(p.x, p.y - 50, 46, 'maw', '#a34aff', 8,
+    { spMin:20, spMax:70, grav:-20, spin:2.4, sizeMin:9, sizeMax:14 });
 }
+
+/* 2技能：吞纳虚空 —— 吸尽全屏已掉落精灵，再从域外虚空额外吞下 50 枚碎片 */
 function castDevourHunger(){
-  return v137Cast(v137Begin(1, '饥 饿 吞 噬', '#a34aff', false), {
-    shape:'beam', shots:3, delay:300, impact:devourImpact, onCast:devourCast,
-    color:'#9bff66', hit:{ radius:156, stun:0.9, stunColor:'#a34aff' }
-  });
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 1.0, '吞纳虚空', '#9b42ff', 36);
+  const list = devourOrbList() || [];
+  const absorbed = list.length;
+  for(const o of list) devourAbsorb(p, o);
+  list.length = 0;
+  const before = p.devourCount || 0;
+  p.devourCount = Math.min(DEVOUR_MAX_STACK, before + 50);   /* 域外虚空 50 碎片，受叠层上限截断 */
+  p.devourMul = devourStackMul(p);
+  const fromVoid = p.devourCount - before;
+  /* 虚空碎片自四周螺旋卷入本体 */
+  const nFx = Math.min(46, absorbed + fromVoid);
+  for(let i = 0; i < nFx; i++){
+    const a = (i / nFx) * TAU, rr = 120 + (i % 5) * 26;
+    spawnParticles(p.x + Math.cos(a) * rr, p.y - 50 + Math.sin(a) * rr, 1,
+      { color: i % 2 ? '#a34aff' : '#9bff66', shape:'maw',
+        spMin:60, spMax:160, lifeMin:0.3, lifeMax:0.55, sizeMin:5, sizeMax:10, grav:-30, essential:true });
+  }
+  addEffect('samsaraVortex', p.x, p.y - 28, 1.0, { color:'#9b42ff', r:150 });
+  spawnText(p.x, p.y - 170, 170, '吞纳虚空  场上+' + absorbed + ' 虚空+' + fromVoid + '  叠层×' + p.devourCount, '#b55cff', 20);
 }
+
+/* 3技能：蛊惑·丰蓝 —— 给敌人灌满内力，诱使其频频出招 */
 function castDevourRend(){
-  return v137Cast(v137Begin(2, '裂 咬 撕 扯', '#b055ff', false), {
-    shape:'beam', shots:4, delay:310, waves:2, gap:390, impact:devourImpact, onCast:devourCast,
-    color:'#a34aff', hit:{ radius:168 }
-  });
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 0.9, '蛊惑·丰蓝', '#7fd4ff', 34);
+  const foes = devourEnemies();
+  for(const e of foes){
+    const mm = e.maxMp || e.mp || 100;
+    e.mp = Math.min(mm, (e.mp||0) + Math.round(mm * 0.5));
+    spawnText(e.x, e.y - 110, 130, '丰蓝·内力充沛', '#7fd4ff', 18);
+    addEffect('hitRing', e.x, e.y, 0.4, { color:'#7fd4ff', r:70 });
+  }
+  spawnText(p.x, p.y - 150, 170, '蛊惑：敌人内力充沛，频频出招', '#7fd4ff', 19);
 }
+
+/* 4技能：噬魂·傀儡 —— 强迫敌人自放技能直至蓝尽；被迫释放的技能伤害 -20% */
 function castDevourSuck(){
-  return v137Cast(v137Begin(3, '吞 风 吸 月', '#9b42ff', false), {
-    shape:'beam', shots:4, delay:300, waves:2, gap:360, impact:devourImpact, onCast:devourCast,
-    color:'#9bff66', hit:{ radius:178, shake:true }
-  });
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 1.0, '噬魂傀儡', '#b55cff', 36);
+  const now = G.t || 0;
+  const foes = devourEnemies();
+  for(const e of foes){
+    e.puppetUntil = now + 5;
+    e.puppetNextCast = now + 0.4;
+    spawnText(e.x, e.y - 130, 140, '噬魂傀儡·被迫出招', '#b55cff', 19);
+    addEffect('afterImage', e.x, e.y, 0.5, { color:'#b55cff', facing:e.facing || 1 });
+  }
+  /* 练习模式对手是玩家实体，无法被强迫 AI 出招；等价表现为被迫招式伤害 -20%（减攻） */
+  if(G.isPvp){
+    for(const e of foes){
+      e.statusMark = Object.assign({}, e.statusMark||{}, { kind:'weaken', atkMul:0.8,
+        until:now + 5, armAt:now, bonus:0, name:'傀儡·减势', color:'#b55cff' });
+    }
+  }
+  spawnText(p.x, p.y - 170, 160, '噬魂傀儡：敌人被迫放技，招式伤害 -20%', '#b55cff', 18);
 }
+
+/* 5技能：饕餮回春 —— 按已损失血量比例回血，越残血回复越多 */
 function castDevourHorde(){
-  return v137Cast(v137Begin(4, '兽 群 袭', '#a34aff', false), {
-    shape:'beam', shots:5, delay:300, waves:2, gap:350, impact:devourImpact, onCast:devourCast,
-    color:'#a34aff', hit:{ radius:190, shake:true }
-  });
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('skillCast');
+  skCastPose(p, 0.9, '饕餮回春', '#9bff66', 34);
+  const max = p.maxHp || p.hp || 1;
+  const lost = Math.max(0, max - p.hp);
+  const lostPct = lost / max;
+  const heal = Math.round(max * (0.22 + lostPct * 0.60));
+  p.hp = Math.min(max, p.hp + heal);
+  spawnText(p.x, p.y - 150, 170, '饕餮回春 +' + heal + '（越残血回复越多）', '#9bff66', 21);
+  addEffect('bloodStain', p.x, p.y - 28, 0.6, { color:'#9bff66', r:90 });
+  fx137Orbit(p.x, p.y - 50, 40, 'leaf', '#9bff66', 8,
+    { spMin:20, spMax:80, grav:-20, spin:3, sizeMin:5, sizeMax:9 });
 }
+
+/* 6技能：万噬齐发 —— 释放全部吞噬精灵爆发，精灵越多伤害越高；练习模式可击穿秒杀 */
 function castDevourSky(){
-  return v137Cast(v137Begin(5, '吞 天 噬 地', '#b55cff', false), {
-    shape:'beam', shots:6, delay:340, waves:3, gap:360, impact:devourImpact, onCast:devourCast,
-    color:'#9bff66', hit:{ radius:204, stun:1.0, stunColor:'#b55cff', launch:true, flash:true }
-  });
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  playSound('explosion');
+  skCastPose(p, 1.1, '万噬齐发', '#b55cff', 38);
+  const n = p.devourCount || 0;
+  const atk = skillAtkVal(p);
+  const base = atk * (2.2 + n * 0.06);   /* 每枚吞噬精灵 +6% 爆发加成 */
+  const foes = devourEnemies();
+  for(const e of foes){
+    meleeAoe(p, e.x, e.y, 170, base, { kb:300, launch:true, devourBurst:true });
+  }
+  /* 海量紫绿黑洞精灵四散冲击 */
+  const nFx = Math.min(40, 10 + n);
+  for(let i = 0; i < nFx; i++){
+    const a = (i / nFx) * TAU;
+    spawnParticles(p.x + Math.cos(a) * 60, p.y - 50 + Math.sin(a) * 40, 2,
+      { color: i % 2 ? '#a34aff' : '#9bff66', shape:'maw',
+        spMin:180, spMax:460, lifeMin:0.3, lifeMax:0.6, sizeMin:6, sizeMax:12, grav:120, spin:4, essential:true });
+  }
+  addEffect('samsaraVortex', p.x, p.y - 28, 0.9, { color:'#b55cff', r:180 });
+  spawnText(p.x, p.y - 180, 160, '万噬齐发 ×' + n, '#b55cff', 24);
+  /* ★ 刷图叠层保留：爆发后不清空吞噬层数，增伤持续累积直到 Boss 结束（受 60 层上限约束） */
 }
 
 /* ---------------- 陀螺侠：本体化身陀螺旋转冲撞（参照捶地鼠突进） ---------------- */
