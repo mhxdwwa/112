@@ -1355,19 +1355,26 @@ function hoopsFighterId(f){
   if(!f || f.weaponIdx === undefined) return null;
   const w = WEAPONS[f.weaponIdx]; return w ? w.id : null;
 }
+/* 存活判定：兼容 PVE 怪物(alive 字段) 与 PVP 玩家(dead 字段，无 alive) */
+function hoopsIsAlive(e){
+  if(!e) return false;
+  if(e.alive === false) return false;
+  if(e.dead) return false;
+  return true;
+}
 function hoopsFoes(){
   const out = [];
   if(G.isPvp){
     const t = (G.player && hoopsFighterId(G.player) === 'hoops') ? G.player2 : G.player;
-    if(t && !t.dead) out.push(t);
+    if(hoopsIsAlive(t)) out.push(t);
   } else {
-    for(const e of G.enemies){ if(e.alive) out.push(e); }
+    for(const e of G.enemies){ if(hoopsIsAlive(e)) out.push(e); }
   }
   return out;
 }
 function hoopsBallFoes(){
   const now = G.t || 0;
-  return hoopsFoes().filter(e => e.alive && e.ballUntil && now < e.ballUntil);
+  return hoopsFoes().filter(e => hoopsIsAlive(e) && e.ballUntil && now < e.ballUntil);
 }
 function hoopsHasBallTarget(){ return hoopsBallFoes().length > 0; }
 function hoopsAddBonus(p, v){
@@ -1411,7 +1418,6 @@ function castHoopsBall(){
   /* 地面篮球场光圈 + 橙色蓄力光柱 */
   addEffect('groundFire', p.x, p.y, 10.0, { color:'#ff8a3d', r:150 });
   addEffect('skyPillar', p.x, p.y, 10.0, { color:'#ffc078', r:90 });
-  const foes = hoopsFoes();
   /* 蓄力进度粒子 */
   for(let i = 0; i < 10; i++){
     skAt(i * 900, ()=>{
@@ -1423,10 +1429,11 @@ function castHoopsBall(){
   skAt(10000, ()=>{
     if(!p || p.dead) return;
     const now = G.t || 0;
+    const foes = hoopsFoes();   /* 蓄力结束时重新取敌，避免旧快照漏掉刷新/存活敌人 */
     const success = Math.random() < HOOPS_BALL_CHANCE;
     if(success){
       for(const e of foes){
-        if(!e.alive) continue;
+        if(!hoopsIsAlive(e)) continue;
         e.ballUntil = now + HOOPS_BALL_WINDOW;
         e.rootT = Math.max(e.rootT || 0, HOOPS_BALL_WINDOW);
       }
@@ -1434,14 +1441,14 @@ function castHoopsBall(){
       addEffect('explosion', p.x, p.y - 30, 0.6, { color:'#ff8a3d', r:110 });
       spawnText(p.x, p.y - 200, 150, '全场变球！10秒内投篮', '#ffd24a', 24);
       for(const e of foes){
-        if(!e.alive) continue;
+        if(!hoopsIsAlive(e)) continue;
         spawnParticles(e.x, e.y - 40, 8, { color:'#ff8a3d', shape:'hoopball',
           spMin:60, spMax:180, lifeMin:0.3, lifeMax:0.6, sizeMin:6, sizeMax:11, grav:80, essential:true });
       }
     } else {
       /* 失败：全体掉10%最大生命（真实伤害） */
       for(const e of foes){
-        if(!e.alive) continue;
+        if(!hoopsIsAlive(e)) continue;
         const maxHp = e.maxHp || e.hp || 1;
         const dmg = Math.max(1, Math.round(maxHp * HOOPS_FAIL_PCT));
         meleeAoe(p, e.x, e.y, 9999, dmg, { kb:200, ignoreDef:true, noCrit:true, hoopsBurst:true });
@@ -1505,7 +1512,7 @@ function castHoopsRest(){
   const now = G.t || 0;
   const foes = hoopsFoes();
   for(const e of foes){
-    if(!e.alive) continue;
+    if(!hoopsIsAlive(e)) continue;
     e.restUntil = now + HOOPS_REST_DUR;
     e.rootT = Math.max(e.rootT || 0, HOOPS_REST_DUR);
   }
