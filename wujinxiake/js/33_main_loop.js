@@ -503,6 +503,9 @@ function loopBody(now){
     drawables.sort((a,b)=>a.y-b.y);
     for(const d of drawables) d.fn();
 
+    /* ★ 篮球终结者：变球后篮球飞回角色手上（飞途中抛物线，到位贴手） */
+    drawHoopsBall();
+
     for(const pr of G.projectiles) drawProjectile(pr);
 
     if(typeof drawDevourOrbs === 'function') drawDevourOrbs();  /* ★ 吞吞兽黑洞精灵 */
@@ -611,6 +614,25 @@ function loopBody(now){
 requestAnimationFrame(loop);
 
 
+
+/* ★ 篮球终结者：飞回手上的篮球（飞途中抛物线，到位贴在持球方手上） */
+function drawHoopsBall(){
+  if(!G || !G._hoopsCourt || !G._hoopsCourt.active) return;
+  let holder = G.player;
+  if(G.isPvp && G.player2 && typeof hoopsFighterId === 'function' && hoopsFighterId(G.player2)==='hoops') holder = G.player2;
+  if(!holder || holder.dead) return;
+  const pos = (typeof hoopsBallHandPos === 'function') ? hoopsBallHandPos(holder) : null;
+  if(!pos) return;
+  const R = 16;
+  ctx.save();
+  const g = ctx.createRadialGradient(pos.x-R*0.3, pos.y-R*0.3, R*0.2, pos.x, pos.y, R);
+  g.addColorStop(0,'#ffb066'); g.addColorStop(1,'#c8622a');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(pos.x,pos.y,R,0,TAU); ctx.fill();
+  ctx.strokeStyle='#3a1c0c'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pos.x-R,pos.y); ctx.lineTo(pos.x+R,pos.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pos.x,pos.y-R); ctx.lineTo(pos.x,pos.y+R); ctx.stroke();
+  ctx.restore();
+}
 
 /* ============================================================
    ★ 地面掉落物绘制（抽成函数：战斗中和「通关结算」界面都要画，
