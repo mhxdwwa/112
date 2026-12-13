@@ -793,6 +793,53 @@ function drawGround(){
     ctx.fill();
   }
   ctx.restore();
+
+  /* ★ 篮球终结者：变球后战场切换为篮球场（木地板 + 标线 + 篮筐） */
+  drawHoopsCourtFx();
+}
+
+/* 篮球场覆盖：仅在篮球技能开球期间显示；画地板、两分/三分标线与右侧篮筐 */
+function drawHoopsCourtFx(){
+  if(!G || !G._hoopsCourt || !G._hoopsCourt.active) return;
+  const c = G._hoopsCourt;
+  ctx.save();
+  /* 木地板半透明覆盖 */
+  ctx.globalAlpha = 0.62;
+  ctx.fillStyle = '#8a5a2e';
+  ctx.fillRect(0, GY_TOP, VW, GY_DEPTH);
+  ctx.globalAlpha = 1;
+  /* 木纹横条 */
+  ctx.strokeStyle = 'rgba(255,214,150,0.14)'; ctx.lineWidth = 1;
+  for(let i = 1; i < 9; i++){
+    const yy = GY_TOP + i * (GY_DEPTH / 9);
+    ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(VW, yy); ctx.stroke();
+  }
+  /* 场地白线 */
+  ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 2;
+  const hoopBaseY = GY_BOTTOM - 150;
+  /* 禁区矩形（右侧篮筐下） */
+  ctx.strokeRect(c.hoopX - 120, hoopBaseY, 120, 150);
+  /* 两分弧（近筐） */
+  ctx.beginPath(); ctx.arc(c.hoopX, hoopBaseY, 150, Math.PI, 0); ctx.stroke();
+  /* 三分弧（远筐） */
+  ctx.beginPath(); ctx.arc(c.hoopX, hoopBaseY, 250, Math.PI, 0); ctx.stroke();
+  /* 中线 */
+  ctx.beginPath(); ctx.moveTo(VW/2, GY_TOP); ctx.lineTo(VW/2, GY_BOTTOM); ctx.stroke();
+  /* 篮筐：立柱 + 篮板 + 篮圈 + 篮网 */
+  const bx = c.hoopX, by = c.hoopY;
+  ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(bx, GY_BOTTOM); ctx.lineTo(bx, by + 20); ctx.stroke();
+  ctx.fillStyle = '#f2f2f2'; ctx.fillRect(bx - 6, by - 40, 12, 60);
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(bx - 6, by - 40, 12, 60);
+  ctx.fillStyle = '#ff5a3c';
+  ctx.beginPath(); ctx.ellipse(bx - 16, by + 18, 16, 5, 0, 0, TAU); ctx.fill();
+  /* 篮网 */
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
+  for(let i = -2; i <= 2; i++){
+    ctx.beginPath(); ctx.moveTo(bx - 16 + i*6, by + 20);
+    ctx.lineTo(bx - 16 + i*4, by + 42); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawShadow(x,y,w,alpha){
