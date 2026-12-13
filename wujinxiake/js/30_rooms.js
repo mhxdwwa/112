@@ -1666,6 +1666,25 @@ function drawProjectile(pr){
       ctx.beginPath(); ctx.arc(0,0,dw*0.26, 3.4, 5.6); ctx.stroke();
       ctx.fillStyle = 'rgba(20,8,30,0.85)'; ctx.beginPath(); ctx.arc(0,0,dw*0.2,0,TAU); ctx.fill();
       ctx.restore();
+    } else if(sub === 'dice'){
+      /* ★ 骰子：白瓷骰子（旋转飞行，四点骰面） */
+      ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0);
+      const zw = pr.w * 0.95 * sc;
+      ctx.fillStyle = col || '#f2ecff';
+      ctx.strokeStyle = glow || '#c9a8ff'; ctx.lineWidth = Math.max(1.4, zw*0.12);
+      ctx.beginPath();
+      const r = zw*0.18;
+      ctx.moveTo(-zw/2+r, -zw/2); ctx.lineTo(zw/2-r, -zw/2); ctx.quadraticCurveTo(zw/2, -zw/2, zw/2, -zw/2+r);
+      ctx.lineTo(zw/2, zw/2-r); ctx.quadraticCurveTo(zw/2, zw/2, zw/2-r, zw/2);
+      ctx.lineTo(-zw/2+r, zw/2); ctx.quadraticCurveTo(-zw/2, zw/2, -zw/2, zw/2-r);
+      ctx.lineTo(-zw/2, -zw/2+r); ctx.quadraticCurveTo(-zw/2, -zw/2, -zw/2+r, -zw/2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      /* 四点黑点 */
+      ctx.fillStyle = core || '#5a3f8a';
+      const pr2 = zw*0.18, off = zw*0.26;
+      const dots = [[-off,-off],[off,-off],[-off,off],[off,off]];
+      for(const d of dots){ ctx.beginPath(); ctx.arc(d[0], d[1], pr2, 0, TAU); ctx.fill(); }
+      ctx.restore();
     } else if(sub === 'sword' || sub === 'blade' || sub === 'spear' || sub === 'fist' || sub === 'axe'){
       /* ★ 近战职业的追踪气劲：直接画职业武器轮廓，一眼能认出是谁的招 */
       ctx.save(); ctx.translate(px, py); ctx.rotate(pr.rot || 0); ctx.scale(0.52, 0.52);
