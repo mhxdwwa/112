@@ -615,23 +615,42 @@ requestAnimationFrame(loop);
 
 
 
-/* ★ 篮球终结者：飞回手上的篮球（飞途中抛物线，到位贴在持球方手上） */
+/* 篮球素材图绘制（未加载完成时降级为几何橙圆） */
+function drawHoopsBallImg(x, y, size){
+  const im = (typeof FX_IMAGES !== 'undefined') && FX_IMAGES.hoopsBall;
+  if(im && im.ok){
+    ctx.drawImage(im, x-size/2, y-size/2, size, size);
+    return;
+  }
+  ctx.fillStyle='#e8732a';
+  ctx.beginPath(); ctx.arc(x,y,size/2,0,TAU); ctx.fill();
+  ctx.strokeStyle='#3a1c0c'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(x-size/2,y); ctx.lineTo(x+size/2,y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y-size/2); ctx.lineTo(x,y+size/2); ctx.stroke();
+}
+/* 出手飞行球位置：抛物线插值，入筐后停在篮筐处 */
+function hoopsFlightPos(c){
+  const f=c.flight; if(!f) return null;
+  if(f.state==='in') return { x:f.hx, y:f.hy };
+  const t=Math.min(1, f.t/f.dur);
+  return { x:f.sx+(f.hx-f.sx)*t, y:f.sy+(f.hy-f.sy)*t - Math.sin(t*Math.PI)*90 };
+}
+/* ★ 篮球终结者：飞回手篮球 + 出手飞向篮筐的飞行球（素材图逐帧绘制） */
 function drawHoopsBall(){
   if(!G || !G._hoopsCourt || !G._hoopsCourt.active) return;
+  const c = G._hoopsCourt;
   let holder = G.player;
   if(G.isPvp && G.player2 && typeof hoopsFighterId === 'function' && hoopsFighterId(G.player2)==='hoops') holder = G.player2;
-  if(!holder || holder.dead) return;
-  const pos = (typeof hoopsBallHandPos === 'function') ? hoopsBallHandPos(holder) : null;
-  if(!pos) return;
-  const R = 16;
-  ctx.save();
-  const g = ctx.createRadialGradient(pos.x-R*0.3, pos.y-R*0.3, R*0.2, pos.x, pos.y, R);
-  g.addColorStop(0,'#ffb066'); g.addColorStop(1,'#c8622a');
-  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(pos.x,pos.y,R,0,TAU); ctx.fill();
-  ctx.strokeStyle='#3a1c0c'; ctx.lineWidth=1.5;
-  ctx.beginPath(); ctx.moveTo(pos.x-R,pos.y); ctx.lineTo(pos.x+R,pos.y); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(pos.x,pos.y-R); ctx.lineTo(pos.x,pos.y+R); ctx.stroke();
-  ctx.restore();
+  /* 敌人原地变球后飞回角色手上 */
+  if(holder && !holder.dead){
+    const pos = (typeof hoopsBallHandPos === 'function') ? hoopsBallHandPos(holder) : null;
+    if(pos) drawHoopsBallImg(pos.x, pos.y, 30);
+  }
+  /* 出手后沿弧线飞向篮筐 */
+  if(c.flight){
+    const fp = hoopsFlightPos(c);
+    if(fp) drawHoopsBallImg(fp.x, fp.y, 30);
+  }
 }
 
 /* ============================================================
