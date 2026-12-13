@@ -831,7 +831,7 @@ function drawHoopsCourtFx(){
   ctx.beginPath(); ctx.moveTo(bx, GY_BOTTOM); ctx.lineTo(bx, by - 30); ctx.stroke();
   const rim = (typeof FX_IMAGES !== 'undefined') && FX_IMAGES.hoopsRim;
   if(rim && rim.ok){
-    const iw = 160, ih = iw * (rim.naturalHeight / rim.naturalWidth);
+    const iw = 128, ih = iw * (rim.naturalHeight / rim.naturalWidth);
     /* 篮圈锚定到 by：图片篮圈约在纵向 0.52 处 */
     ctx.drawImage(rim, bx - iw/2, by - ih*0.52, iw, ih);
   } else {
@@ -3629,6 +3629,31 @@ function drawEffects(dt){
       ctx.save();
       drawFxSprite(ef, k);
       ctx.restore();
+    }
+    else if(ef.type === 'hoopsSnack'){
+      /* ★ 篮球终结者4技能：角色面前、手中篮球上方的鸡腿道具；干净抠图、小尺寸、咀嚼上下浮动，普通混合不发白 */
+      const owner = ef.owner;
+      if(owner && !owner.dead){
+        const leg = (typeof FX_IMAGES!=='undefined') && FX_IMAGES.hoopsLeg;
+        const dir = ef.facing||1;
+        const sx = owner.x + dir*14;
+        const bob = Math.sin((G.t||0)*10)*2;
+        const sy = owner.y - 98 + bob;
+        const size = ef.size||24;
+        const alpha = Math.max(0, Math.min(1, Math.min(1,k/0.18) * Math.min(1,(1-k)/0.2)));
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        if(leg && leg.ok && leg.naturalWidth){
+          const aspect = leg.naturalHeight/leg.naturalWidth;
+          const iw = size, ih = size*aspect;
+          if(dir<0){ ctx.translate(sx,sy); ctx.scale(-1,1); ctx.translate(-sx,-sy); }
+          ctx.drawImage(leg, sx-iw/2, sy-ih/2, iw, ih);
+        } else {
+          ctx.fillStyle='#e8943a';
+          ctx.beginPath(); ctx.ellipse(sx,sy,size/2,size/2.4,0,0,TAU); ctx.fill();
+        }
+        ctx.restore();
+      }
     }
     else if(ef.type === 'diceRoll'){
       /* ★ 骰子：头顶上方高处的白瓷骰子高速自旋；转动中只快速翻面、半透明看不清点数，
