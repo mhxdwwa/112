@@ -823,7 +823,7 @@ function drawFighter(o){
   /* ★ 陀螺侠：后备简笔画层同样做龙卷风式左右回旋（头朝上，不翻滚） */
   if((G.t||0) < (o.spinUntil||0) && (o.spinAngle||0)){
     const yaw = Math.cos(o.spinAngle);
-    const sway = Math.sin(o.spinAngle) * 8;
+    const sway = Math.sin(o.spinAngle) * 12;
     ctx.translate(sway, -35); ctx.scale(yaw, 1); ctx.translate(-sway, 35);
   }
   const isRunning = o.pose === 'run';
