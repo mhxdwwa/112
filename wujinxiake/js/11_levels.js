@@ -602,7 +602,7 @@ const SKILL_CAST_DUR = {
   ball:[340,340,430,430,820,1140], wealth:[340,340,430,430,820,1140],
   devour:[340,340,430,430,820,1140], spin:[340,340,430,430,820,1140],
   mole:[340,340,430,430,820,1140],
-  dice:[340,340,430,430,820,1140]
+  dice:[1000,1000,1000,1000,1000,1000]
 };
 function skillCastLockMs(wid, idx){
   const base = (typeof SKILL_CAST_DUR !== 'undefined' && SKILL_CAST_DUR[wid] && SKILL_CAST_DUR[wid][idx]) || 0;
