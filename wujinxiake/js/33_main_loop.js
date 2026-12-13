@@ -428,6 +428,7 @@ function loopBody(now){
     for(const pr of G.projectiles) drawProjectile(pr);
 
     if(typeof drawDevourOrbs === 'function') drawDevourOrbs();  /* ★ 吞吞兽黑洞精灵 */
+    if(typeof drawWealthBills === 'function') drawWealthBills();  /* ★ 财神气运纸币 */
 
     /* ★ 粒子批量绘制（性能关键）：
        旧写法每颗粒子一次 beginPath+arc+fill，几百颗就是几百次绘制调用，放两个技能直接卡死。
