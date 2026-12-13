@@ -1961,6 +1961,10 @@ function fireBasicProjectile(p, c){
       if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) break; }
     }
   }
+  /* ★ 财神被动：普攻后在身侧随机掉一张气运纸币，供自己或敌人拾取 */
+  if(w.id === 'wealth' && typeof spawnWealthBill === 'function'){
+    spawnWealthBill(p.x + rand(-100, 100), p.y, shotLane);
+  }
   playSound('dart');
 }
 
