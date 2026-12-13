@@ -635,7 +635,7 @@ function castDevourBite(){
     { spMin:20, spMax:70, grav:-20, spin:2.4, sizeMin:9, sizeMax:14 });
 }
 
-/* 2技能：吞纳虚空 —— 吸尽全屏已掉落精灵，再从域外虚空额外吞下 20 枚碎片（不叠增伤，仅计数） */
+/* 2技能：吞纳虚空 —— 吸尽全屏已掉落精灵，再从域外虚空额外吞碎片（练习模式10枚，刷图20枚；仅计数不增伤） */
 function castDevourHunger(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
@@ -646,7 +646,8 @@ function castDevourHunger(){
   for(const o of list) devourAbsorb(p, o);
   list.length = 0;
   const before = p.devourCount || 0;
-  p.devourCount = before + 20;   /* 域外虚空 20 碎片，不设上限 */
+  const voidGain = (G && G.isPvp) ? 10 : 20;   /* 练习模式域外10枚，刷图20枚，不设上限 */
+  p.devourCount = before + voidGain;
   const fromVoid = p.devourCount - before;
   /* 虚空碎片自四周螺旋卷入本体 */
   const nFx = Math.min(46, absorbed + fromVoid);
