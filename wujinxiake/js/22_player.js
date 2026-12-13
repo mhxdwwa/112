@@ -58,6 +58,9 @@ function updatePlayer(p, dt){
   else if(p.landingT > 0){ p.vy = 0; }
   else if(p.h > 0 || p.vy < 0){ p.vy += 2200*dt; p.h += p.vy*dt; if(p.h<=0){ p.h=0; p.vy=0; if(p.state==='jump') p.state='idle'; } }
 
+  /* ★ 陀螺侠本体自转冲撞：推进自转角与冲刺位移，沿途触碰敌人造成接触伤害 */
+  if(typeof spinUpdate === 'function') spinUpdate(p, dt);
+
   /* ★ 兜底：动作超过时长还没收招（例如异常被打断）就强制解除，避免角色被永久钉住 */
   if(p.action && p.action.type !== 'attack' && p.action.type !== 'storm'
      && p.action.t > (p.action.dur || 1) + 1.0){
