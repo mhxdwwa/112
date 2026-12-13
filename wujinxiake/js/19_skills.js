@@ -6046,6 +6046,7 @@ const SKILL_FUNCS = {
   wealth:[castWealthCoin, castWealthLucky, castWealthIngot, castWealthString, castWealthScatter, castWealthRich],
   devour:[castDevourBite, castDevourHunger, castDevourRend, castDevourSuck, castDevourHorde, castDevourSky],
   spin:[castSpinTop, castSpinAccel, castSpinSlash, castSpinRush, castSpinEye, castSpinHeaven],
-  mole:[castMoleHammer, castMoleDig, castMoleSpike, castMoleRush, castMoleQuake, castMoleShake]
+  mole:[castMoleHammer, castMoleDig, castMoleSpike, castMoleRush, castMoleQuake, castMoleShake],
+  dice:[castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll]
 };
 
