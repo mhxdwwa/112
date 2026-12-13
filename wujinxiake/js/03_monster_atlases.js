@@ -127,15 +127,20 @@ function drawMonsterSprite(e){
     const sc = depthScale(e.y) * (e.scale || 1);
     const R = Math.max(24, at.bodyWorld * sc * 0.44);
     const cx = e.x, cy = e.y - R - Math.abs(Math.sin((G.t || 0) * 6)) * 8;
+    const ballImg = (typeof FX_IMAGES !== 'undefined') && FX_IMAGES.hoopsBall;
     ctx.save();
-    const g = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.2, cx, cy, R);
-    g.addColorStop(0, '#ffb066'); g.addColorStop(1, '#c8622a');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
-    ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, R*0.55, Math.PI/2, Math.PI*1.5); ctx.stroke();
+    if(ballImg && ballImg.ok){
+      ctx.drawImage(ballImg, cx - R, cy - R, R*2, R*2);
+    } else {
+      const g = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.2, cx, cy, R);
+      g.addColorStop(0, '#ffb066'); g.addColorStop(1, '#c8622a');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, R*0.55, Math.PI/2, Math.PI*1.5); ctx.stroke();
+    }
     ctx.restore();
     return true;
   }
