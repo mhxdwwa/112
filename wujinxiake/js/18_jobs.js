@@ -266,6 +266,14 @@ const CHARACTERS = [
     hp:5500, mp:82, atk:13, spd:218, crit:4,
     color:'#c89a5a',
     skillDesc:['锤击', '钻地·蓄势', '土刺', '穿山突', '震荡锤', '地动山摇']
+  },
+  {
+    id:'dice', name:'骰子', title:'骰中仙', weaponIdx:33, weaponType:'dice',
+    desc:'摇骰定命，点数裁决，远程玩法型',
+    pal:{skin:'#e8dcd0', cloth:'#3a2a5a', cloth2:'#241838', belt:'#c9a8ff', hat:'#241838', pants:'#241838'},
+    hp:4800, mp:90, atk:10, spd:242, crit:5,
+    color:'#c9a8ff',
+    skillDesc:['摇骰·一', '摇骰·二', '摇骰·三', '摇骰·四', '摇骰·五', '摇骰·六']
   }
 ];
 
