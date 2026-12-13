@@ -380,6 +380,12 @@ regFxImg('mole2', 'assets/fx/mole2.webp?v=2');
 regFxImg('mole3', 'assets/fx/mole3.webp?v=2');
 regFxImg('mole4', 'assets/fx/mole4.webp?v=2');
 regFxImg('mole5', 'assets/fx/mole5.webp?v=2');
+regFxImg('dice0', 'assets/fx/dice0.webp?v=1');
+regFxImg('dice1', 'assets/fx/dice1.webp?v=1');
+regFxImg('dice2', 'assets/fx/dice2.webp?v=1');
+regFxImg('dice3', 'assets/fx/dice3.webp?v=1');
+regFxImg('dice4', 'assets/fx/dice4.webp?v=1');
+regFxImg('dice5', 'assets/fx/dice5.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 
@@ -633,5 +639,14 @@ const FX_SKILL_MAP = {
     3:{img:"mole3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,145,85"},
     4:{img:"mole4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,150,90"},
     5:{img:"mole5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"180,140,90"},
+  },
+  /* ★ 骰子：紫银金，6点为金色大招 */
+  dice: {
+    0:{img:"dice0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"201,168,255"},
+    1:{img:"dice1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,150,250"},
+    2:{img:"dice2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"175,135,245"},
+    3:{img:"dice3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"160,120,240"},
+    4:{img:"dice4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"210,180,255"},
+    5:{img:"dice5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,210,120"},
   },
 };
