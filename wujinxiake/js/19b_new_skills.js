@@ -1353,7 +1353,7 @@ const HOOPS_REST_HEAL = 0.20;         /* 回复20%已损失生命 */
 
 /* ===== 篮球场演出状态：场地切换 / 球飞回手 / 跑位投篮 ===== */
 function hoopsCourt(){
-  if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, ball:null, target:null };
+  if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, ball:null, target:null, flight:null };
   return G._hoopsCourt;
 }
 function hoopsOpenCourt(p, foe){
@@ -1370,7 +1370,7 @@ function hoopsOpenCourt(p, foe){
 }
 function hoopsCloseCourt(){
   const c = hoopsCourt();
-  c.active=false; c.ball=null; c.target=null;
+  c.active=false; c.ball=null; c.target=null; c.flight=null;
   if(G.player) G.player.hoopsBallInHand=false;
 }
 function updateHoopsCourt(dt){
@@ -1379,6 +1379,15 @@ function updateHoopsCourt(dt){
   if(c.ball && c.ball.state==='fly'){
     c.ball.t += dt;
     if(c.ball.t >= c.ball.dur){ c.ball.state='held'; c.ball.t=0; }
+  }
+  if(c.flight){
+    if(c.flight.state==='fly'){
+      c.flight.t += dt;
+      if(c.flight.t >= c.flight.dur){ c.flight.state='in'; c.flight.t=0; }
+    } else if(c.flight.state==='in'){
+      c.flight.t += dt;
+      if(c.flight.t >= 0.4) c.flight = null;
+    }
   }
   if(c.active && (G.t||0) >= c.until){
     for(const e of hoopsFoes()){ if(e.ballUntil) e.ballUntil=0; }
@@ -1589,13 +1598,9 @@ function hoopsReleaseShot(p, kind){
   const bonus = hoopsCurBonus(p) + hoopsEquipBonus(p);
   const rate = Math.min(0.85, Math.max(0, cfg.base + bonus));
   p.facing = 1;
-  /* 球离手 → 弧飞向篮筐 */
-  const hx=c.hoopX, hy=c.hoopY, sx=p.x, sy=p.y-78;
-  for(let i=1;i<=5;i++){
-    const t=i/5;
-    const bx=sx+(hx-sx)*t, by=sy+(hy-sy)*t - Math.sin(t*Math.PI)*90;
-    skAt(i*55, ()=> addEffect('hitRing', bx, by, 0.16, { color:cfg.color, r:12 }));
-  }
+  /* 球离手 → 飞行球实体沿抛物线弧飞向篮筐（篮球素材图逐帧绘制）；手上持球一并移除 */
+  c.ball = null;
+  c.flight = { sx:p.x, sy:p.y-78, hx:c.hoopX, hy:c.hoopY, t:0, dur:0.5, state:'fly' };
   for(const e of targets){
     const maxHp=e.maxHp||e.hp||1;
     const isBoss=(e.def&&e.def.boss)||e.isBoss||e.boss;
