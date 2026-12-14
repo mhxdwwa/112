@@ -3636,10 +3636,10 @@ function drawEffects(dt){
       if(owner && !owner.dead){
         const leg = (typeof FX_IMAGES!=='undefined') && FX_IMAGES.hoopsLeg;
         const dir = ef.facing||1;
-        const sx = owner.x + dir*28;
+        const sx = owner.x + dir*24;
         const bob = Math.sin((G.t||0)*10)*2;
-        const sy = owner.y - 96 + bob;
-        const size = ef.size||24;
+        const sy = owner.y - 86 + bob;
+        const size = ef.size||26;
         const alpha = Math.max(0, Math.min(1, Math.min(1,k/0.18) * Math.min(1,(1-k)/0.2)));
         ctx.save();
         ctx.globalAlpha = alpha;
