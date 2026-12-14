@@ -606,7 +606,7 @@ function makePlayerWithChar(char){
     level:1, exp:0, expNext: getExpNeed(1), 
     skillPoints: SP_START,
     skillLevels: [1, 1, 0, 0, 0, 0],
-    skillsUnlocked: char.skillsUnlocked || [true, true, false, false, false, false],
+    skillsUnlocked: (char.id==='hoops'||char.id==='devour') ? [true,true,true,true,true,true] : (char.skillsUnlocked || [true, true, false, false, false, false]),
     atk:char.atk, weaponIdx:char.weaponIdx,
     baseStat: { atk:char.atk, maxHp:char.hp, maxMp:char.mp, moveSpeed:char.spd, critBonus:0, def:0 },
     state:'idle', walkPhase:0, action:null, attackBuffer:0, comboWindow:0, comboIdx:0,
