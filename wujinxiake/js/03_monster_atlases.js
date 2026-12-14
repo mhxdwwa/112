@@ -124,32 +124,38 @@ function drawMonsterSprite(e){
   if(!at || !at.ready) return false;
   /* ★ 篮球终结者：敌人被变成篮球后画成弹跳篮球，仅露出球体 */
   if(e.alive && e.ballUntil && (G.t || 0) < e.ballUntil){
-    const sc = depthScale(e.y) * (e.scale || 1);
-    const R = Math.max(24, at.bodyWorld * sc * 0.44);
-    const cx = e.x, cy = e.y - R - Math.abs(Math.sin((G.t || 0) * 6)) * 8;
-    const ballImg = (typeof FX_IMAGES !== 'undefined') && FX_IMAGES.hoopsBall;
-    ctx.save();
-    if(ballImg && ballImg.ok){
-      ctx.drawImage(ballImg, cx - R, cy - R, R*2, R*2);
-    } else {
-      const g = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.2, cx, cy, R);
-      g.addColorStop(0, '#ffb066'); g.addColorStop(1, '#c8622a');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, R*0.55, Math.PI/2, Math.PI*1.5); ctx.stroke();
+    const c = G._hoopsCourt;
+    /* 球已飞回手中(held)或已出手飞向篮筐(flight)后，原地不再残留篮球，敌人本体隐藏；
+       球体位置由飞回手/飞行状态机统一绘制，倒计时跟随手上的球 */
+    const leftOrigin = !!(c && c.active && ((c.ball && c.ball.state === 'held') || c.flight));
+    if(!leftOrigin){
+      const sc = depthScale(e.y) * (e.scale || 1);
+      const R = Math.max(24, at.bodyWorld * sc * 0.44);
+      const cx = e.x, cy = e.y - R - Math.abs(Math.sin((G.t || 0) * 6)) * 8;
+      const ballImg = (typeof FX_IMAGES !== 'undefined') && FX_IMAGES.hoopsBall;
+      ctx.save();
+      if(ballImg && ballImg.ok){
+        ctx.drawImage(ballImg, cx - R, cy - R, R*2, R*2);
+      } else {
+        const g = ctx.createRadialGradient(cx - R*0.3, cy - R*0.3, R*0.2, cx, cy, R);
+        g.addColorStop(0, '#ffb066'); g.addColorStop(1, '#c8622a');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#3a1c0c'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, R*0.55, -Math.PI/2, Math.PI/2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, R*0.55, Math.PI/2, Math.PI*1.5); ctx.stroke();
+      }
+      /* ★ 变球倒计时：球头顶显示剩余秒数，提示何时恢复人形 */
+      const remain = Math.max(0, Math.ceil(e.ballUntil - (G.t || 0)));
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 15px "Microsoft YaHei"';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,20,0,0.85)';
+      ctx.strokeText(remain + 's', cx, cy - R - 14);
+      ctx.fillStyle = '#ffe9b0';
+      ctx.fillText(remain + 's', cx, cy - R - 14);
+      ctx.restore();
     }
-    /* ★ 变球倒计时：球头顶显示剩余秒数，提示何时恢复人形 */
-    const remain = Math.max(0, Math.ceil(e.ballUntil - (G.t || 0)));
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = 'bold 15px "Microsoft YaHei"';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,20,0,0.85)';
-    ctx.strokeText(remain + 's', cx, cy - R - 14);
-    ctx.fillStyle = '#ffe9b0';
-    ctx.fillText(remain + 's', cx, cy - R - 14);
-    ctx.restore();
     return true;
   }
   const a = monsterAnimFor(e);
