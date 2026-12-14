@@ -1490,7 +1490,8 @@ function castHoopsBall(){
     if(!p || p.dead) return;
     const now = G.t || 0;
     const foes = hoopsFoes();   /* 蓄力结束时重新取敌，避免旧快照漏掉刷新/存活敌人 */
-    const success = Math.random() < HOOPS_BALL_CHANCE;
+    /* 刷图(PVE)：小怪与 Boss 必定变球；PVP 保留 80% 概率判定 */
+    const success = G.isPvp ? (Math.random() < HOOPS_BALL_CHANCE) : true;
     if(success){
       for(const e of foes){
         if(!hoopsIsAlive(e)) continue;
@@ -1603,11 +1604,12 @@ function hoopsReleaseShot(p, kind){
   const c = hoopsCourt();
   const targets = hoopsBallFoes();
   const cfg = kind==='two'
-    ? { base:0.50, hit:0.50, miss:0.25, label:'两分球', color:'#ff8a3d' }
-    : { base:1/3,  hit:2/3, miss:1/3, label:'三分球', color:'#ffd24a' };
+    ? { base:0.50, pveHit:0.25, pveMiss:0.20, pvpHit:0.50, pvpMiss:0.25, label:'两分球', color:'#ff8a3d' }
+    : { base:1/3,  pveHit:0.50, pveMiss:0.25, pvpHit:2/3, pvpMiss:1/3, label:'三分球', color:'#ffd24a' };
   if(!targets.length){ p.hoopsBallInHand=false; return; }
   const bonus = hoopsCurBonus(p) + hoopsEquipBonus(p);
   const rate = Math.min(0.85, Math.max(0, cfg.base + bonus));
+  const pve = !G.isPvp;
   p.facing = 1;
   /* 球离手 → 飞行球实体沿抛物线弧飞向篮筐（篮球素材图逐帧绘制）；手上持球一并移除 */
   c.ball = null;
@@ -1616,7 +1618,11 @@ function hoopsReleaseShot(p, kind){
     const maxHp=e.maxHp||e.hp||1;
     const isBoss=(e.def&&e.def.boss)||e.isBoss||e.boss;
     const hit=Math.random()<rate;
-    let frac=hit?cfg.hit:cfg.miss; if(isBoss) frac=frac/3;
+    /* 刷图小怪：5/6 技能无论命中与否直接秒杀；刷图 Boss：按新比例结算；PVP 对手保留原比例 */
+    let frac;
+    if(isBoss){ frac = hit?cfg.pveHit:cfg.pveMiss; }
+    else if(pve){ frac = 1; }
+    else { frac = hit?cfg.pvpHit:cfg.pvpMiss; }
     const dmg=Math.max(1, Math.round(maxHp*frac));
     skAt(360, ()=>{
       meleeAoe(p,e.x,e.y,9999,dmg,{kb:260,ignoreDef:true,noCrit:true,hoopsBurst:true});
