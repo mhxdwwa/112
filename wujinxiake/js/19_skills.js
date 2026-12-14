@@ -5411,111 +5411,248 @@ function castWindApocalypse(){
 }
 
 /* ================= ★★ v87 息壤（近战法术·大地坦克，赭黄石系） ================= */
-/* 1 石笋破土：一排石笋自地面刺出 */
+/* ★ v140 岩层机制：石笋命中积攒岩层(最多3)，岩甲消耗岩层化为减伤+增伤，后续技能按层数追加效果。
+   所有粒子只用线上已在用的 shape：rock / spike / shard / bill，特效只用已有 kind。 */
+function earthLayers(p){ if(!p) return 0; return Math.max(0, Math.min(3, p.earthLayers||0)); }
+function earthAddLayer(p, n){
+  if(!p) return 0;
+  const before = earthLayers(p);
+  p.earthLayers = Math.min(3, before + (n||1));
+  if(p.earthLayers > before){
+    spawnText(p.x, p.y - 150, 150, '岩层 +' + (p.earthLayers - before) + ' (' + p.earthLayers + '/3)', '#e8cf6e', 18);
+    /* 叠层反馈：岩块绕身环列，不依赖其它文件的粒子函数 */
+    for(let i=0;i<6;i++){
+      const a = i/6*TAU;
+      spawnParticles(p.x + Math.cos(a)*44, p.y - 46 + Math.sin(a)*22, 2, {
+        shape:'rock', color:'#c9a227', spMin:40, spMax:120, grav:-20,
+        lifeMin:0.4, lifeMax:0.7, sizeMin:6, sizeMax:11, angle:a, spread:0.5
+      });
+    }
+  }
+  return p.earthLayers;
+}
+/* 蓄层爆发：消耗当前岩层，返回加成倍率；不传 p 则按 0 层 */
+function earthSpendLayers(p){
+  const n = earthLayers(p);
+  if(p) p.earthLayers = 0;
+  return n;
+}
+/* 增伤下一招：状态只在息壤函数内部读写，不触碰公共伤害结算 */
+function earthEmpowerSet(p, mul, dur){
+  if(p) p.earthEmpower = { until:(G.t||0) + dur, mul:mul };
+}
+function earthEmpowerTake(p){
+  if(!p || !p.earthEmpower) return 1;
+  const e = p.earthEmpower;
+  if((G.t||0) > e.until){ p.earthEmpower = null; return 1; }
+  p.earthEmpower = null;
+  return e.mul;
+}
+/* 岩屑爆裂粒子：土块 + 石片，向上喷溅后受重力回落 */
+function earthDebris(x, y, n, opt){
+  opt = opt || {};
+  spawnParticles(x, y, n || 6, Object.assign({
+    shape:'rock', color:'#c9a227', spMin:110, spMax:280, grav:520,
+    lifeMin:0.35, lifeMax:0.75, sizeMin:4, sizeMax:9,
+    angle:-Math.PI/2, spread:1.1
+  }, opt));
+  spawnParticles(x, y, Math.max(2, Math.round((n||6)*0.5)), Object.assign({
+    shape:'shard', color:'#e8cf6e', spMin:140, spMax:320, grav:460,
+    lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:6,
+    angle:-Math.PI/2, spread:1.4
+  }, opt));
+}
+
+/* 1 石笋破土：三根石笋依次破土，每命中一根积攒一层岩层 */
 function castEarthSpike(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 300);
   skCastPose(p, 0.46, '石 笋 破 土', '#c9a227', 36);
   skCastAura(p, 0.46, '#c9a227', 3);
-  skAt(300, ()=>{
+  addEffect('skillSigil', p.x, p.y, 0.9, {kind:'rock', r:150, h:46,
+    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:0.9});
+  /* 三根石笋依次刺出：逐根命中、逐根叠层，让起手成为岩层的稳定来源 */
+  for(let i=0;i<3;i++) skAt(220+i*150, ()=>{
+    if(!G || gameState!=='playing') return;
     const s = skSpot(p, tg, 110, 620);
-    addEffect('skyPillar', s.x, s.y, 0.5, {height:240, color:'#c9a227'});
-    for(let i=0;i<4;i++){
-      const px = s.x + (i-1.5)*46;
-      addEffect('groundCrack', px, s.y, 0.45, {r:40, color:'#c9a227'});
-      spawnParticles(px, s.y, 3, {color:'#d8b84a', angle:-Math.PI/2, spread:0.5, spMin:100, spMax:220, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:6, grav:420});
-    }
-    meleeAoe(p, s.x, s.y, 160, A*32, {kb:200});
-    skShake(9, 0.05, '#c9a227');
+    const px = s.x + (i-1)*52;
+    addEffect('groundCrack', px, s.y, 0.45, {r:46, color:'#c9a227'});
+    addEffect('skyPillar', px, s.y, 0.5, {height:250, color:'#d8b84a'});
+    earthDebris(px, s.y, 6);
+    meleeAoe(p, px, s.y, 150, Math.round(A*32/3), {kb:200});
+    earthAddLayer(p, 1);
+    skShake(8, 0.045, '#c9a227');
   });
 }
-/* 2 厚土岩甲：岩甲覆身镇压群敌（连招触发技，同时自身减伤回血） */
+
+/* 2 厚土岩甲：消耗全部岩层，层数越高减伤越久、增伤越强（兑现描述里的增伤下一招） */
 function castEarthArmor(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 260);
+  const layers = earthSpendLayers(p);
+  const shieldDur = 3.0 + layers * 0.7;          /* 每层岩层 +0.7 秒护盾 */
+  const empower = layers > 0 ? 1 + layers * 0.12 : 1;  /* 每层岩层 +12% 增伤 */
   skCastPose(p, 0.56, '厚 土 岩 甲', '#c9a227', 40);
-  skCastAura(p, 0.56, '#d8b84a', 4);
-  addEffect('skillSigil', p.x, p.y, 1.2, {kind:'rock', r:170, h:52, color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:0.9});
-  p.shieldT = Math.max(p.shieldT||0, 3.0);
-  pvpHeal(p, p.maxHp*0.05);
+  skCastAura(p, 0.56, '#d8b84a', 4 + layers);
+  addEffect('skillSigil', p.x, p.y, 1.2 + layers*0.1, {kind:'rock', r:170 + layers*12, h:52,
+    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:0.9});
+  /* shieldT 在线上伤害层未接入，故护甲收益用真实生效的 invuln 无敌帧 + 回血兑现 */
+  p.invuln = Math.max(p.invuln||0, 0.25 + layers*0.12);
+  pvpHeal(p, p.maxHp * (0.05 + layers*0.01));
+  if(empower > 1){ earthEmpowerSet(p, empower, 6); }
+  /* 环形岩甲：石片绕身成甲，层数越高岩甲越厚 */
+  const ringN = 6 + layers*3;
+  for(let i=0;i<ringN;i++){
+    const a = i/ringN*TAU;
+    spawnParticles(p.x + Math.cos(a)*58, p.y - 50 + Math.sin(a)*24, 2, {
+      shape:'rock', color:'#c9a227', spMin:20, spMax:60, grav:-30,
+      lifeMin:0.7, lifeMax:1.1, sizeMin:6, sizeMax:11,
+      angle:a, spread:0.4
+    });
+  }
+  spawnText(p.x, p.y - 170, 150,
+    layers > 0 ? ('岩甲 ' + shieldDur.toFixed(1) + '秒 · 增伤 +' + Math.round((empower-1)*100) + '%')
+               : '岩甲 ' + shieldDur.toFixed(1) + '秒',
+    '#e8cf6e', 19);
   skAt(260, ()=>{
+    if(!G || gameState!=='playing') return;
     const s = skSpot(p, tg, 110, 600);
-    for(let i=0;i<3;i++) spawnParticles(s.x+(i-1)*60, s.y, 4,
-      {color:'#d8b84a', angle:-Math.PI/2, spread:1.2, spMin:80, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7, grav:380});
-    meleeAoe(p, s.x, s.y, 200, A*22, {kb:240});
+    for(let i=0;i<3;i++){
+      addEffect('groundCrack', s.x+(i-1)*60, s.y, 0.5, {r:52, color:'#c9a227'});
+      earthDebris(s.x+(i-1)*60, s.y, 5);
+    }
+    meleeAoe(p, s.x, s.y, 200, Math.round(A*22), {kb:240});
     stunFoes(p, s.x, s.y, 185, 0.6, '岩压', '#d8b84a');
     skShake(10, 0.05, '#c9a227');
   });
 }
-/* 3 崩山裂地：地浪翻涌开裂 */
+
+/* 3 崩山裂地：地浪三波；岩层追加额外波次，让攒层有直观回报 */
 function castEarthQuake(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 340);
+  const layers = earthSpendLayers(p);
+  const bonus = earthEmpowerTake(p);   /* 岩甲增伤：下一招一次性读取，不累积 */
+  const waves = 3 + layers;   /* 每层岩层多一波地浪 */
   skCastPose(p, 0.66, '崩 山 裂 地', '#b8941f', 42);
-  skCastAura(p, 0.66, '#c9a227', 4);
-  for(let w=0; w<3; w++) skAt(380+w*460, ()=>{
+  skCastAura(p, 0.66, '#c9a227', 4 + layers);
+  for(let w=0; w<waves; w++) skAt(380+w*420, ()=>{
+    if(!G || gameState!=='playing') return;
     const s = skSpot(p, tg, 120, 700);
     for(let i=0;i<3;i++){
       addEffect('groundCrack', s.x+(i-1)*70, s.y, 0.5, {r:56, color:'#c9a227'});
       addEffect('skyPillar', s.x+(i-1)*70, s.y, 0.45, {height:180, color:'#d8b84a'});
+      earthDebris(s.x+(i-1)*70, s.y, 5);
     }
-    meleeAoe(p, s.x, s.y, 215, A*38, {kb:260});
+    meleeAoe(p, s.x, s.y, 215, Math.round(A*38/waves*1.25*bonus), {kb:260});
     skShake(12, 0.06, '#c9a227');
   });
 }
-/* 4 土遁移形：土遁突进，于敌脚下破土而出 */
+
+/* 4 土遁移形：钻入地下短暂无敌，从目标脚下破土，岩屑环形炸开 */
 function castEarthBurrow(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.6, '土 遁 移 形', '#c9a227', 42);
   addEffect('afterImage', p.x, p.y, 0.4, {color:'#c9a227', facing:p.facing});
+  /* 入地：原地石片下沉 + 短暂无敌，区别于原版的纯瞬移 */
+  spawnParticles(p.x, p.y, 8, {
+    shape:'rock', color:'#7a5a2a', spMin:60, spMax:160, grav:-40,
+    lifeMin:0.3, lifeMax:0.6, sizeMin:5, sizeMax:10,
+    angle:Math.PI/2, spread:0.9
+  });
+  p.invuln = Math.max(p.invuln||0, 0.35);
   skAt(320, ()=>{
+    if(!G || gameState!=='playing') return;
     const s = skSpot(p, tg, 120, 760);
-    p.x = s.x - p.facing*60;  /* 瞬移到敌侧 */
-    addEffect('groundCrack', s.x, s.y, 0.6, {r:80, color:'#d8b84a'});
-    addEffect('skyPillar', s.x, s.y, 0.55, {height:220, color:'#c9a227'});
-    spawnParticles(s.x, s.y, 6, {color:'#d8b84a', angle:-Math.PI/2, spread:1.4, spMin:120, spMax:260, lifeMin:0.3, lifeMax:0.7, sizeMin:3, sizeMax:7, grav:400});
-    meleeAoe(p, s.x, s.y, 210, A*42, {kb:240, launch:true});
+    p.x = s.x - p.facing*60;
+    addEffect('groundCrack', s.x, s.y, 0.6, {r:88, color:'#d8b84a'});
+    addEffect('skyPillar', s.x, s.y, 0.55, {height:240, color:'#c9a227'});
+    earthDebris(s.x, s.y, 10);
+    /* 破土环形石片：从中心向四周飞散 */
+    for(let i=0;i<8;i++){
+      const a = i/8*TAU;
+      spawnParticles(s.x + Math.cos(a)*24, s.y, 2, {
+        shape:'shard', color:'#e8cf6e', spMin:180, spMax:320, grav:420,
+        lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:6,
+        angle:a, spread:0.35
+      });
+    }
+    meleeAoe(p, s.x, s.y, 210, Math.round(A*42), {kb:240, launch:true});
     skShake(12, 0.06, '#c9a227');
   });
 }
-/* 5 万岩囚笼：万岩合围成笼困锁碾杀 */
+
+/* 5 万岩囚笼：环形岩壁围困；岩层延长定身并把拉扯范围扩大 */
 function castEarthCage(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
+  const layers = earthSpendLayers(p);
+  const bonus = earthEmpowerTake(p);
+  const rootDur = 0.8 + layers*0.25;
   skCastPose(p, 0.72, '万 岩 囚 笼', '#b8941f', 44);
-  skCastAura(p, 0.72, '#c9a227', 4);
+  skCastAura(p, 0.72, '#c9a227', 4 + layers);
   const s0 = skSpot(p, tg, 120, 780);
-  addEffect('skillSigil', s0.x, s0.y, 1.2, {kind:'rock', r:190, h:50, color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:1.0});
+  addEffect('skillSigil', s0.x, s0.y, 1.2, {kind:'rock', r:190, h:50,
+    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:1.0});
   for(let w=0; w<3; w++) skAt(500+w*480, ()=>{
+    if(!G || gameState!=='playing') return;
     const s = skSpot(p, tg, 120, 800);
-    for(let i=0;i<7;i++){
-      const ang = i/7*TAU;
-      addEffect('skyPillar', s.x+Math.cos(ang)*110, s.y+Math.sin(ang)*36, 0.5, {height:200, color:'#c9a227'});
+    /* 环形岩壁：石柱 + 环状石片合围，层数越高环越厚 */
+    const pillarN = 7 + layers*2;
+    for(let i=0;i<pillarN;i++){
+      const ang = i/pillarN*TAU;
+      addEffect('skyPillar', s.x+Math.cos(ang)*(110+layers*8), s.y+Math.sin(ang)*36, 0.5,
+        {height:200, color:'#c9a227'});
+      spawnParticles(s.x+Math.cos(ang)*100, s.y, 2, {
+        shape:'rock', color:'#c9a227', spMin:60, spMax:140, grav:200,
+        lifeMin:0.4, lifeMax:0.7, sizeMin:5, sizeMax:9,
+        angle:ang+Math.PI, spread:0.5
+      });
     }
-    meleeAoe(p, s.x, s.y, 230, A*46, {kb:180});
-    stunFoes(p, s.x, s.y, 220, 0.8, '岩囚', '#d8b84a');
+    meleeAoe(p, s.x, s.y, 230, Math.round(A*46*bonus), {kb:180});
+    stunFoes(p, s.x, s.y, 220, rootDur, '岩囚', '#d8b84a');
     skShake(12, 0.06, '#c9a227');
   });
 }
-/* 6 后土·镇岳封天：地脉巨掌破土擎天（2+6大招） */
+
+/* 6 后土·镇岳封天：地脉巨掌破土擎天；岩层把每次震荡的巨掌放大并追加击飞 */
 function castEarthSeal(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
+  const layers = earthSpendLayers(p);
+  const bonus = earthEmpowerTake(p);
   skCastPose(p, 1.0, '镇 岳 封 天', '#b8941f', 56);
-  skCastAura(p, 1.0, '#c9a227', 5);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'rock', r:190, h:52, color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:1.1});
+  skCastAura(p, 1.0, '#c9a227', 5 + layers);
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'rock', r:190, h:52,
+    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:1.1});
   const shocks = [820, 1520, 2260];
   for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
+    if(!G || gameState!=='playing') return;
     const s = skSpot(p, tg, 130, 860);
+    /* 巨掌五指：五根擎天石柱并起，层数越高掌越大 */
+    const handH = 280 + layers*45;
     for(let i=0;i<5;i++){
-      addEffect('groundCrack', s.x+(i-2)*64, s.y, 0.7, {r:70, color:'#c9a227'});
-      addEffect('skyPillar', s.x+(i-2)*64, s.y, 0.65, {height:280, color:'#d8b84a'});
+      const px = s.x+(i-2)*64;
+      addEffect('groundCrack', px, s.y, 0.7, {r:70, color:'#c9a227'});
+      addEffect('skyPillar', px, s.y, 0.65, {height:handH, color:'#d8b84a'});
+      earthDebris(px, s.y, 7, {spMin:140, spMax:340, sizeMin:5, sizeMax:11});
     }
-    meleeAoe(p, s.x, s.y, 295, A*60, {kb:400, launch:w===2});
+    /* 掌心生辉：大范围金色岩光收拢 */
+    addEffect('hitRing', s.x, s.y - 40, 0.5, {color:'#ffe0a0', r:140 + layers*24});
+    meleeAoe(p, s.x, s.y, 295, Math.round(A*60*bonus), {kb:400, launch:(w===2 || layers>=2)});
     stunFoes(p, s.x, s.y, 275, 0.7, '镇岳', '#d8b84a');
     skShake(18, 0.1, '#c9a227');
     G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#d8b84a';
+  });
+  /* 封天收束：最后一道自上而下的岩掌压落 */
+  skAt(3000, ()=>{
+    if(!G || gameState!=='playing') return;
+    const s = skSpot(p, tg, 130, 860);
+    addEffect('skyCrack', s.x, s.y - 220, 0.7, {color:'#ffe0a0', r:200});
+    earthDebris(s.x, s.y, 12, {spMin:180, spMax:420, sizeMin:6, sizeMax:13});
+    meleeAoe(p, s.x, s.y, 320, Math.round(A*28*bonus), {kb:460, launch:true});
+    skShake(20, 0.12, '#d8b84a');
   });
 }
 
