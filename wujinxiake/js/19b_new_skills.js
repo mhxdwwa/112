@@ -1469,7 +1469,7 @@ function castHoopsBall(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
   playSound('skillCast');
-  const CAST_DUR = 5.0;
+  const CAST_DUR = 3.0;
   /* 站桩5秒 + 霸体：不被敌方控制/击飞/击退打断，但不无敌，仍会受到伤害（含10%减伤） */
   p.rootT = Math.max(p.rootT || 0, CAST_DUR);
   p.armorT = Math.max(p.armorT || 0, CAST_DUR);
@@ -1566,16 +1566,14 @@ function castHoopsPass(){
 
 /* 4招：中场休息（角色自己吃鸡腿回血；定身敌人 + 回复20%已损失生命） */
 function castHoopsRest(){
-  window.__snackEnter = (window.__snackEnter||0)+1;
   const p = currentSkillCaster || G.player;
-  if(!p){ window.__snackNoP=(window.__snackNoP||0)+1; return; }
+  if(!p){ return; }
   playSound('skillCast');
   skCastPose(p, 1.5, '中场休息', '#7af0c8', 30);
   /* ★ 自己吃鸡腿：干净抠图鸡腿悬在手中篮球正上方（不被篮球圆盘盖住、不遮身体），尺寸略小于手中篮球，原地咀嚼浮动，不飞向敌人 */
   addEffect('hoopsSnack', p.x + (p.facing||1)*4, p.y - 134, 1.5, {
     owner:p, facing:(p.facing||1), size:26
   });
-  window.__snackAdd = (window.__snackAdd||0)+1;
   const now = G.t || 0;
   const foes = hoopsFoes();
   for(const e of foes){
