@@ -3638,9 +3638,9 @@ function drawEffects(dt){
         const dir = ef.facing||1;
         /* 与手中篮球同一手位对齐，鸡腿悬在篮球正上方，不被圆盘盖住、不遮身体 */
         const hpos = (typeof hoopsBallHandPos==='function') ? hoopsBallHandPos(owner) : null;
-        const sx = hpos ? hpos.x : owner.x + dir*4;
+        const sx = hpos ? hpos.x : owner.x + dir*69;
         const bob = Math.sin((G.t||0)*10)*2;
-        const sy = (hpos ? hpos.y : owner.y - 78) - 46 + bob;
+        const sy = (hpos ? hpos.y : owner.y - 87) - 31 + bob;
         const size = ef.size||26;
         const alpha = Math.max(0, Math.min(1, Math.min(1,k/0.18) * Math.min(1,(1-k)/0.2)));
         ctx.save();
