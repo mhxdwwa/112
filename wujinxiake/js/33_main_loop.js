@@ -644,7 +644,22 @@ function drawHoopsBall(){
   /* 敌人原地变球后飞回角色手上 */
   if(holder && !holder.dead){
     const pos = (typeof hoopsBallHandPos === 'function') ? hoopsBallHandPos(holder) : null;
-    if(pos) drawHoopsBallImg(pos.x, pos.y, 30);
+    if(pos){
+      drawHoopsBallImg(pos.x, pos.y, 30);
+      /* 变球倒计时跟随手上的球（原位球已在球回手后隐藏） */
+      const tgt = c.target;
+      if(tgt && tgt.ballUntil){
+        const remain = Math.max(0, Math.ceil(tgt.ballUntil - (G.t || 0)));
+        ctx.save();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = 'bold 15px "Microsoft YaHei"';
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,20,0,0.85)';
+        ctx.strokeText(remain + 's', pos.x, pos.y - 30 - 14);
+        ctx.fillStyle = '#ffe9b0';
+        ctx.fillText(remain + 's', pos.x, pos.y - 30 - 14);
+        ctx.restore();
+      }
+    }
   }
   /* 出手后沿弧线飞向篮筐 */
   if(c.flight){
