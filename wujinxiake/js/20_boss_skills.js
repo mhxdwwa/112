@@ -1661,8 +1661,6 @@ function applyStatusCombo(p, wid, idx){
 }
 
 function tryUseSkill(p, idx){
-  window.__tryUse = (window.__tryUse||0)+1;
-  window.__tryIdx = idx;
   if(p.dead) return;
   /* ★★ v123b 技能演出锁：特效未播完不允许接下一招，避免粒子叠加满天飞。
      自动化伤害验证脚本可设 window.__testNoSkillLock=true 绕过（不影响真实游玩）。 */
@@ -1676,14 +1674,14 @@ function tryUseSkill(p, idx){
      实测 axe/shadow/frost/serpent 一套只掉8%。PK 下允许后招打断前招动作。
      单人模式保留原动作锁，避免刷图时误打断自己。 */
   if(p.action){
-    if(!(G && G.isPvp)){ window.__lockAct=(window.__lockAct||0)+1; return; }
+    if(!(G && G.isPvp)){ return; }
     p.action = null;
   }
   /* ★★ v64 连携状态：被禁锢（冰封/困阵等）期间无法释放技能 */
-  if((p.rootT || 0) > 0){ window.__lockRoot=(window.__lockRoot||0)+1; spawnText(p.x, p.y - 90, 120, '禁锢中', p.rootColor || '#8fd6ff', 16); return; }
+  if((p.rootT || 0) > 0){ spawnText(p.x, p.y - 90, 120, '禁锢中', p.rootColor || '#8fd6ff', 16); return; }
   /* ★★v106 连击「硬直」：受击后1秒左右不能出手，负面状态真正生效 */
   if(p.cbState && p.cbState.kind === 'hurt' && (G.t||0) < p.cbState.until){
-    window.__lockHurt=(window.__lockHurt||0)+1; spawnText(p.x, p.y - 90, 120, (p.cbState.name||'硬直')+'·无法出手', p.cbState.color||'#ffcc33', 16); return;
+    spawnText(p.x, p.y - 90, 120, (p.cbState.name||'硬直')+'·无法出手', p.cbState.color||'#ffcc33', 16); return;
   }
   /* ★★v133 符师「镇魂符」：禁技统一3秒，期间不能放技能（普攻仍可） */
   if(p.cbState && p.cbState.kind === 'silence' && (G.t||0) < p.cbState.until){
