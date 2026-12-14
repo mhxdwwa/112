@@ -1566,8 +1566,9 @@ function castHoopsPass(){
 
 /* 4招：中场休息（角色自己吃鸡腿回血；定身敌人 + 回复20%已损失生命） */
 function castHoopsRest(){
+  window.__snackEnter = (window.__snackEnter||0)+1;
   const p = currentSkillCaster || G.player;
-  if(!p) return;
+  if(!p){ window.__snackNoP=(window.__snackNoP||0)+1; return; }
   playSound('skillCast');
   skCastPose(p, 1.5, '中场休息', '#7af0c8', 30);
   /* ★ 自己吃鸡腿：干净抠图鸡腿悬在手中篮球正上方（不被篮球圆盘盖住、不遮身体），尺寸略小于手中篮球，原地咀嚼浮动，不飞向敌人 */
