@@ -1574,6 +1574,7 @@ function castHoopsRest(){
   addEffect('hoopsSnack', p.x + (p.facing||1)*4, p.y - 134, 1.5, {
     owner:p, facing:(p.facing||1), size:26
   });
+  window.__snackAdd = (window.__snackAdd||0)+1;
   const now = G.t || 0;
   const foes = hoopsFoes();
   for(const e of foes){
