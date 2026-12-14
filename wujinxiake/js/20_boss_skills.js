@@ -1853,7 +1853,8 @@ function tryUseSkill(p, idx){
   /* ★★ v74 其余15职业技能美术素材：按技能落点从手部飞出攻击(85招) */
   try{
     if(typeof FX_SKILL_MAP !== 'undefined'){
-      const _fc = FX_SKILL_MAP[w.id] && FX_SKILL_MAP[w.id][idx];
+      /* ★ 篮球终结者：暂停所有技能大图（fxSprite 引子），只保留变球本体与程序粒子/几何特效 */
+      const _fc = (w.id === 'hoops') ? null : (FX_SKILL_MAP[w.id] && FX_SKILL_MAP[w.id][idx]);
       if(_fc){
         const _aim = skAim(p, 260);
         /* ★v75 大招(idx5)程序特效本身已很华丽(白柱/爆炸/圣兽)，图片降权：
