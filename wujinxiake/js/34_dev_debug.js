@@ -212,6 +212,3 @@ setTimeout(function(){
     }
   }catch(e){ console.warn('[dev]', e); }
 }, 700);
-
-/* DIAG_TEMP: 临时把闭包 G 暴露到 window 供运行时诊断，确诊后立即还原 */
-setInterval(function(){ try{ if(typeof G!=='undefined' && G) window.__G = G; }catch(e){} }, 150);
