@@ -1570,8 +1570,8 @@ function castHoopsRest(){
   if(!p) return;
   playSound('skillCast');
   skCastPose(p, 1.5, '中场休息', '#7af0c8', 30);
-  /* ★ 自己吃鸡腿：干净抠图鸡腿贴在角色正前方、手中篮球上方一点，不遮身体，原地咀嚼浮动，不飞向敌人 */
-  addEffect('hoopsSnack', p.x + (p.facing||1)*24, p.y - 86, 1.5, {
+  /* ★ 自己吃鸡腿：干净抠图鸡腿悬在手中篮球正上方（不被篮球圆盘盖住、不遮身体），尺寸略小于手中篮球，原地咀嚼浮动，不飞向敌人 */
+  addEffect('hoopsSnack', p.x + (p.facing||1)*4, p.y - 134, 1.5, {
     owner:p, facing:(p.facing||1), size:26
   });
   const now = G.t || 0;
