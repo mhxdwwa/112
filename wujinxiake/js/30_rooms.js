@@ -3632,7 +3632,6 @@ function drawEffects(dt){
     }
     else if(ef.type === 'hoopsSnack'){
       /* ★ 篮球终结者4技能：角色面前、手中篮球上方的鸡腿道具；干净抠图、小尺寸、咀嚼上下浮动，普通混合不发白 */
-      window.__snackDraw = (window.__snackDraw||0)+1;
       const owner = ef.owner;
       if(owner && !owner.dead){
         const leg = (typeof FX_IMAGES!=='undefined') && FX_IMAGES.hoopsLeg;
