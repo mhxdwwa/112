@@ -814,27 +814,19 @@ function drawHoopsCourtFx(){
     const yy = GY_TOP + i * (GY_DEPTH / 9);
     ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(VW, yy); ctx.stroke();
   }
-  /* 场地白线 */
+  /* 场地白线：两分/三分弧线与禁区框已按要求移除，仅保留中线 */
   ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 2;
   const dir = c.dir || 1;
-  const hoopBaseY = 555;             /* 标线圆心对齐筐架中排纵深 */
-  /* 禁区矩形（随筐侧镜像：右筐在筐左侧，左筐在筐右侧） */
-  const paintX = dir > 0 ? c.hoopX - 120 : c.hoopX;
-  ctx.strokeRect(paintX, hoopBaseY, 120, 110);
-  /* 两分弧（近筐） */
-  ctx.beginPath(); ctx.arc(c.hoopX, hoopBaseY, 150, Math.PI, 0); ctx.stroke();
-  /* 三分弧（远筐） */
-  ctx.beginPath(); ctx.arc(c.hoopX, hoopBaseY, 250, Math.PI, 0); ctx.stroke();
   /* 中线 */
   ctx.beginPath(); ctx.moveTo(VW/2, GY_TOP); ctx.lineTo(VW/2, GY_BOTTOM); ctx.stroke();
   /* 篮筐：侧视篮球架，立柱落到第二三行中间纵深（不悬浮高空、不贴最前排）；篮板朝向角色，篮圈向场地伸出 */
   const bx = c.hoopX;
   const groundY = 555;              /* 行2(535)与行3(575)中间纵深 */
   const sc = depthScale(groundY);
-  const boardW = 80*sc, boardH = 120*sc;
-  const boardBot = groundY - 14*sc;
+  const boardW = 80*sc, boardH = 96*sc;
+  const boardBot = groundY - 12*sc;
   const boardTop = boardBot - boardH;
-  const rimY = boardBot - 64*sc;
+  const rimY = boardBot - 46*sc;
   const boardLeft = dir > 0 ? bx - boardW : bx;
   /* 立柱（板后侧、端线外），由中排地面接篮板 */
   ctx.strokeStyle = '#5a6670'; ctx.lineWidth = 6*sc;
