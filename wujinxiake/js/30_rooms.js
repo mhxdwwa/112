@@ -796,6 +796,8 @@ function drawGround(){
 
   /* ★ 篮球终结者：变球后战场切换为篮球场（木地板 + 标线 + 篮筐） */
   drawHoopsCourtFx();
+  /* ★ 投篮粉丝弹幕（喝彩 / 鼓励吐槽），画在场地层之上 */
+  if(typeof drawHoopsDanmaku === 'function') drawHoopsDanmaku();
 }
 
 /* 篮球场覆盖：仅在篮球技能开球期间显示；画地板、两分/三分标线与右侧篮筐 */
