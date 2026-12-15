@@ -1351,6 +1351,74 @@ const HOOPS_BONUS_DUR = 15;          /* 命中率加成持续秒数 */
 const HOOPS_REST_DUR = 5;            /* 中场休息定身秒数 */
 const HOOPS_REST_HEAL = 0.20;         /* 回复20%已损失生命 */
 
+/* ===== 投篮粉丝弹幕：投中喝彩 / 未中鼓励+吐槽混合，随机池互不重复 ===== */
+const HOOPS_CHEER_LINES = [
+  '好球！！！', '空心入网，漂亮！', '这球太帅了', '666666', '掌声雷动',
+  '绝杀手感火热', '后仰跳投美如画', '篮板都晃了一下', '观众起立欢呼', 'MVP！MVP！',
+  '稳稳命中，气氛拉满', '干净利落，满分进球', '球馆瞬间沸腾', '这手感谁顶得住',
+  '全场高喊加油', '丝滑上篮一气呵成', '掌声送给这位球星', '这波操作拉满了'
+];
+const HOOPS_MISS_LINES = [
+  '没事，下一球找回手感', '调整一下再来！', '别灰心，机会还有', '差一点，再接再厉', '加油，手感会回来的',
+  '打铁王本王', '这球离谱到家了', '篮筐都躲着你', '观众都沉默了', '手感冰凉啊',
+  '这把歪到姥姥家', '粉丝直摇头', '场边一片嘘声', '弹框而出，有点可惜',
+  '篮球很努力，进不进另说', '角度再正一点就好了', '下次调整投篮姿势', '一球而已，别在意'
+];
+const HOOPS_CHEER_COLORS = ['#ffd24a', '#ff8a3d', '#ffe9a8', '#ffb35c'];
+const HOOPS_MISS_COLORS  = ['#b9c6d6', '#9aa7b8', '#c8b49a', '#8fa0b3'];
+
+function hoopsDanmakuList(){
+  if(!G.hoopsDanmaku) G.hoopsDanmaku = [];
+  return G.hoopsDanmaku;
+}
+/* 一次投篮弹出 5 条弹幕，从角色头顶向天空飘出屏幕外；本批 5 条不重复 */
+function spawnHoopsDanmaku(p, hitAny){
+  const pool = hitAny ? HOOPS_CHEER_LINES : HOOPS_MISS_LINES;
+  const colors = hitAny ? HOOPS_CHEER_COLORS : HOOPS_MISS_COLORS;
+  const bag = pool.slice();
+  const list = hoopsDanmakuList();
+  const N = 5;
+  for(let i=0;i<N;i++){
+    if(!bag.length) break;
+    const k = Math.floor(Math.random()*bag.length);
+    const text = bag.splice(k,1)[0];
+    const x = Math.max(70, Math.min(VW-70, p.x + (i-2)*72 + rand(-18,18)));
+    const y = p.y - 72 - i*26;
+    list.push({
+      text, x, y,
+      vx: rand(-22,22), vy: -(120 + rand(20,50)),
+      size: 20 + Math.floor(rand(0,4)),
+      color: colors[Math.floor(Math.random()*colors.length)],
+      t: 0, dur: 4.0
+    });
+  }
+}
+function updateHoopsDanmaku(dt){
+  const list = hoopsDanmakuList();
+  for(let i=list.length-1;i>=0;i--){
+    const d = list[i];
+    d.t += dt;
+    d.x += d.vx*dt; d.y += d.vy*dt;
+    d.vy *= 0.99;
+    if(d.t >= d.dur || d.y < -70) list.splice(i,1);
+  }
+}
+function drawHoopsDanmaku(){
+  const list = hoopsDanmakuList();
+  if(!list.length) return;
+  ctx.save(); ctx.textAlign = 'center';
+  for(const d of list){
+    const a = clamp((1 - d.t/d.dur)*1.5, 0, 1);
+    ctx.globalAlpha = a;
+    ctx.font = `bold ${d.size}px "Microsoft YaHei"`;
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+    ctx.strokeText(d.text, d.x, d.y);
+    ctx.fillStyle = d.color;
+    ctx.fillText(d.text, d.x, d.y);
+  }
+  ctx.restore();
+}
+
 /* ===== 篮球场演出状态：场地切换 / 球飞回手 / 跑位投篮 ===== */
 function hoopsCourt(){
   if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, dir:1, ball:null, target:null, flight:null };
@@ -1379,6 +1447,7 @@ function hoopsCloseCourt(){
 }
 function updateHoopsCourt(dt){
   if(!G) return;
+  updateHoopsDanmaku(dt);
   const c = hoopsCourt();
   if(c.ball && c.ball.state==='fly'){
     c.ball.t += dt;
@@ -1608,6 +1677,10 @@ function hoopsSetupRun(p, kind){
 }
 
 /* 出手投篮：球离手弧飞向篮筐，再裁决命中/未中百分比真实伤害（Boss 折1/3） */
+function hoopsResultText(x, y, text, color, size){
+  if(G.texts.length > 36) G.texts.shift();
+  G.texts.push({ x:x+rand(-16,16), y, h:0, text, color:color||'#fff', size:size||22, t:0, dur:1.6, vx:rand(-30,30), vy:-80 });
+}
 function hoopsReleaseShot(p, kind){
   const c = hoopsCourt();
   const targets = hoopsBallFoes();
@@ -1621,7 +1694,7 @@ function hoopsReleaseShot(p, kind){
   /* 球离手 → 飞行球实体沿抛物线弧飞向篮筐（篮球素材图逐帧绘制）；手上持球一并移除 */
   c.ball = null;
   c.flight = { sx:p.x, sy:p.y-78, hx:c.hoopX, hy:c.hoopY, t:0, dur:0.5, state:'fly' };
-  for(const e of targets){
+  const results = targets.map(e=>{
     const maxHp=e.maxHp||e.hp||1;
     const isBoss=(e.def&&e.def.boss)||e.isBoss||e.boss;
     const hit=Math.random()<rate;
@@ -1631,17 +1704,26 @@ function hoopsReleaseShot(p, kind){
     else if(pve){ frac = 1; }
     else { frac = hit?cfg.pvpHit:cfg.pvpMiss; }
     const dmg=Math.max(1, Math.round(maxHp*frac));
-    skAt(360, ()=>{
-      meleeAoe(p,e.x,e.y,9999,dmg,{kb:260,ignoreDef:true,noCrit:true,hoopsBurst:true});
+    return { e, hit, dmg };
+  });
+  const hitAny = results.some(r=>r.hit);
+  skAt(360, ()=>{
+    for(const r of results){
+      const e = r.e, hit = r.hit;
+      meleeAoe(p,e.x,e.y,9999,r.dmg,{kb:260,ignoreDef:true,noCrit:true,hoopsBurst:true});
       /* 人形恢复由 updateHoopsCourt 在球入筐落地后统一处理，此处不提前清 ballUntil */
       addEffect('explosion', e.x, e.y-30, 0.5, { color:hit?'#ffd24a':'#c86a3a', r:80 });
       spawnParticles(e.x,e.y-40, hit?12:7, { color:hit?'#ffd24a':'#c86a3a', shape:'hoopball',
         spMin:70, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, grav:80, essential:true });
-      spawnText(e.x,e.y-110,120,(hit?'空心入网!':'打铁不中!')+' '+dmg, hit?'#ffd24a':'#ff8a7a',20);
-    });
-  }
+    }
+    /* 结果飘字：只出一条「空心入网 / 打铁不中」，存活更久；头顶不再显示命中率百分比 */
+    hoopsResultText(p.x, p.y-150, hitAny?'空心入网!':'打铁不中!', hitAny?'#ffd24a':'#ff8a7a', 24);
+    /* 粉丝弹幕：投中喝彩 / 未中鼓励+吐槽，一次 5 条向天空飘出屏幕外 */
+    spawnHoopsDanmaku(p, hitAny);
+    /* 欢呼 / 嘘声音效 */
+    playSound(hitAny ? 'hoopsCheer' : 'hoopsMiss');
+  });
   skAt(360, ()=>{ p.hoopsBallInHand=false; });
-  spawnText(p.x, p.y-200, 110, cfg.label+' 命中'+Math.round(rate*100)+'%', cfg.color, 20);
 }
 
 /* 5招：两分投篮（命中1/2，未中1/4；基础命中率1/2） */
