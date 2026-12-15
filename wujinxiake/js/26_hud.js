@@ -723,11 +723,13 @@ function drawTown(){
     if(st.axis === 'h'){
       const y0 = st.c - st.w/2, y1 = y0 + st.w;
       const sw = st.x1 - st.x0;
-      /* 石板路面：中间亮、两侧暗，形成车辙磨损感 */
+      /* 石板路面：中间亮、两侧暗，形成车辙磨损感（半透明叠实景） */
       const gg = ctx.createLinearGradient(0, y0, 0, y1);
       gg.addColorStop(0, '#565a55'); gg.addColorStop(0.18, '#71746c'); gg.addColorStop(0.5, '#7c7f76'); gg.addColorStop(0.82, '#6e716a'); gg.addColorStop(1, '#53564f');
+      ctx.globalAlpha = 0.55;
       ctx.fillStyle = gg;
       ctx.fillRect(st.x0, y0, sw, st.w);
+      ctx.globalAlpha = 1;
       /* 黄昏暖色反光（沿路面淡淡铺一层，压掉灰紫感） */
       const warmG = ctx.createLinearGradient(0, y0, 0, y1);
       warmG.addColorStop(0, 'rgba(255,178,96,0.02)');
@@ -743,7 +745,7 @@ function drawTown(){
       ctx.fillRect(st.x0, y0 + 5, sw, 2);
       ctx.fillRect(st.x0, y1 - 7, sw, 2);
       /* 石板砖缝：错缝铺装（横缝 + 交错竖缝），更像青石大街 */
-      ctx.strokeStyle = 'rgba(24,24,42,0.34)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(24,24,42,0.16)'; ctx.lineWidth = 1;
       const tile = st.main ? 96 : 72;
       for(let row = 0; row < 2; row++){
         const ry = y0 + 7 + row * (st.w - 14) / 2;
@@ -766,8 +768,10 @@ function drawTown(){
       const sh = st.y1 - st.y0;
       const gg = ctx.createLinearGradient(x0, 0, x1, 0);
       gg.addColorStop(0, '#53564f'); gg.addColorStop(0.18, '#6e716a'); gg.addColorStop(0.5, '#7a7d74'); gg.addColorStop(0.82, '#6c6f68'); gg.addColorStop(1, '#51544d');
+      ctx.globalAlpha = 0.55;
       ctx.fillStyle = gg;
       ctx.fillRect(x0, st.y0, st.w, sh);
+      ctx.globalAlpha = 1;
       const warmV = ctx.createLinearGradient(x0, 0, x1, 0);
       warmV.addColorStop(0, 'rgba(255,178,96,0.02)');
       warmV.addColorStop(0.5, 'rgba(255,186,104,0.09)');
@@ -778,7 +782,7 @@ function drawTown(){
       ctx.fillRect(x0, st.y0, 5, sh);
       ctx.fillRect(x1 - 5, st.y0, 5, sh);
       /* 竖街砖缝 */
-      ctx.strokeStyle = 'rgba(24,24,42,0.34)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(24,24,42,0.16)'; ctx.lineWidth = 1;
       const vtile = st.main ? 96 : 72;
       for(let col = 0; col < 2; col++){
         const cx = x0 + 7 + col * (st.w - 14) / 2;
