@@ -44,7 +44,9 @@ const BG_REGISTRY = [
   ['townStreet',    'assets/bg/bg_town_street.webp'],
   ['townFar',       'assets/bg/bg_town_far.webp'],
   ['townMid',       'assets/bg/bg_town_mid.webp'],
-  ['townScene',     'assets/bg/bg_town_scene.webp']
+  ['townScene',     'assets/bg/bg_town_scene.webp'],
+  ['townScene2',    'assets/bg/bg_town_scene2.webp'],
+  ['townScene3',    'assets/bg/bg_town_scene3.webp']
 ];
 BG_REGISTRY.forEach(function(r){ regBgImg(r[0], r[1]); });
 
