@@ -15,7 +15,32 @@ function regBgImg(key, path){
   BG_IMAGES[key] = im;
   return im;
 }
-regBgImg('moonSnow', 'assets/bg/moon_snow.webp');
+/* 刷图调色板名 → 素材 key；练习环境 id → 素材 key */
+const BG_BY_PAL = {
+  '晨雾竹林': 'bambooMist', '赤月荒原': 'redMoonWild', '雪岭云海': 'moonSnow',
+  '古寺残垣': 'templeRuin', '幽光洞窟': 'crystalCave', '落日戈壁': 'gobiSunset',
+  '冥河渡口': 'styxFerry', '天穹裂隙': 'skyRift'
+};
+const BG_BY_ENV = {
+  kunlun: 'kunlunWind', xihu: 'xihuRain', leifeng: 'thunderNight',
+  tianshan: 'moonSnow', taishan: 'taishanSunrise', sanxia: 'gorgeRiver'
+};
+const BG_REGISTRY = [
+  ['moonSnow',      'assets/bg/moon_snow.webp'],
+  ['bambooMist',    'assets/bg/bg_bamboo_mist.webp'],
+  ['redMoonWild',   'assets/bg/bg_red_moon.webp'],
+  ['templeRuin',    'assets/bg/bg_temple.webp'],
+  ['crystalCave',   'assets/bg/bg_cave.webp'],
+  ['gobiSunset',    'assets/bg/bg_gobi.webp'],
+  ['styxFerry',     'assets/bg/bg_styx.webp'],
+  ['skyRift',       'assets/bg/bg_rift.webp'],
+  ['kunlunWind',    'assets/bg/bg_kunlun.webp'],
+  ['xihuRain',      'assets/bg/bg_xihu.webp'],
+  ['thunderNight',  'assets/bg/bg_thunder.webp'],
+  ['taishanSunrise','assets/bg/bg_taishan.webp'],
+  ['gorgeRiver',    'assets/bg/bg_gorge.webp']
+];
+BG_REGISTRY.forEach(function(r){ regBgImg(r[0], r[1]); });
 
 /* 当前环境是否启用实景背景，返回素材 key；无匹配返回 null。 */
 function activeBgKey(){
@@ -23,12 +48,12 @@ function activeBgKey(){
   if(G.isPvp){
     if(G.pvpEnv != null){
       const env = PVP_ENVIRONMENTS[G.pvpEnv];
-      if(env && env.id === 'tianshan') return 'moonSnow';
+      if(env && BG_BY_ENV[env.id]) return BG_BY_ENV[env.id];
     }
     return null;
   }
   const pal = ROOM_PALETTES[roomPaletteIdx()];
-  if(pal && pal.name === '雪岭云海') return 'moonSnow';
+  if(pal && BG_BY_PAL[pal.name]) return BG_BY_PAL[pal.name];
   return null;
 }
 function activeBgImg(){
