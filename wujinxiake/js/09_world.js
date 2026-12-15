@@ -511,6 +511,126 @@ const ROLE_STATUS_PROFILE = {
 /* 兼容旧脚本与旧注释：旧 ELEM_PASSIVE 这个名字继续指向新配置。 */
 const ELEM_PASSIVE = ROLE_STATUS_PROFILE;
 
+/* =====================================================================
+ * ★ 常驻身体周边领域（被动光环）
+ * 与「技能命中后挂状态」不同：领域不依赖出手，只要敌方进入角色周身
+ * radius 半径即持续挂上对应元素效果；出圈后 1.2s 窗口内自然到期。
+ * 字段：
+ *   radius   领域半径(px)
+ *   slow     减速倍率(<1，写 elemFx.slow)
+ *   atkSlow  攻速倍率(<1)
+ *   weaken   减攻倍率(<1，statusMark weaken)
+ *   vuln     易伤加深(0~0.2，statusMark shock)
+ *   bindDur  束缚秒数(禁移不禁技)
+ *   rootT    全禁锢/冰冻秒数；配合 rootChance 概率触发
+ *   silenceDur / blindDur / chaosDur  沉默/致盲/混乱秒数
+ *   dotPct   每秒最大生命百分比 DoT
+ *   drain    DoT 吸血比例(回给领域持有者)
+ *   pvpControl=false：PVP 下丢弃控制类(root/bind/silence/blind/chaos)，
+ *             仅保留 slow/vuln/weaken/dot，避免领域在对战中直接控死对手。
+ * ===================================================================== */
+const ROLE_AURA_PROFILE = {
+  fist:       { name:'拳意压迫', color:'#ffcc33', element:'武', radius:120, slow:0.88, weaken:0.92 },
+  sword:      { name:'剑意外溢', color:'#9fe6ff', element:'剑', radius:130, vuln:0.06 },
+  blade:      { name:'刀威压身', color:'#ff8a4a', element:'血', radius:120, slow:0.86 },
+  spear:      { name:'枪阵破甲', color:'#ffd96a', element:'枪', radius:130, weaken:0.90 },
+  herb:       { name:'药草毒雾', color:'#7ed957', element:'毒', radius:135, dotPct:0.0015, bindDur:0.8, pvpControl:false },
+  axe:        { name:'沉重地压', color:'#ffb04a', element:'土', radius:125, slow:0.80 },
+  talisman:   { name:'雷符萦绕', color:'#ffe066', element:'雷', radius:135, dotPct:0.001, atkSlow:0.80 },
+  cauldron:   { name:'丹火炉气', color:'#ff7a4a', element:'火', radius:135, dotPct:0.002 },
+  zither:     { name:'琴音乱心', color:'#b388ff', element:'音', radius:140, slow:0.88, chaosDur:2, pvpControl:false },
+  shadow:     { name:'暗影致盲', color:'#ff5fa2', element:'影', radius:125, blindDur:2, pvpControl:false },
+  beast:      { name:'兽魂威压', color:'#ffb04a', element:'兽', radius:130, dotPct:0.001, slow:0.88 },
+  frost:      { name:'寒霜结界', color:'#8fd6ff', element:'冰', radius:140, slow:0.78, rootT:1.2, rootChance:0.18, pvpControl:false },
+  archer:     { name:'箭意标记', color:'#ffd166', element:'弓', radius:135, vuln:0.08 },
+  monkey:     { name:'禅意封脉', color:'#ffcf5a', element:'禅', radius:125, weaken:0.88 },
+  strategist: { name:'八阵迟滞', color:'#c9a6ff', element:'阵', radius:145, slow:0.84, vuln:0.06 },
+  painter:    { name:'墨障迷目', color:'#7fe0b0', element:'墨', radius:130, blindDur:2, pvpControl:false },
+  poet:       { name:'醉意剑风', color:'#7fffd4', element:'酒剑', radius:135, slow:0.88, vuln:0.06 },
+  serpent:    { name:'水缚缠身', color:'#5fe0a8', element:'水', radius:135, slow:0.82, bindDur:1.2, pvpControl:false },
+  bomber:     { name:'爆破余震', color:'#ff6f5a', element:'爆', radius:120, dotPct:0.001 },
+  wind:       { name:'罡风缠身', color:'#a8f0ff', element:'风', radius:140, slow:0.84, atkSlow:0.80 },
+  earth:      { name:'厚土重压', color:'#c9a227', element:'岩', radius:160, slow:0.70 },
+  jiangshi:   { name:'尸毒血雾', color:'#c8324a', element:'尸', radius:130, dotPct:0.002, drain:0.30 },
+  ghost:      { name:'幽冥蚀魂', color:'#39d9a0', element:'冥', radius:135, dotPct:0.002, weaken:0.85 },
+  demon:      { name:'妖气侵蚀', color:'#c04aff', element:'妖', radius:135, dotPct:0.0025 },
+  judge:      { name:'拘魂慑魄', color:'#9b6dff', element:'拘', radius:135, vuln:0.08, slow:0.90 },
+  chess:      { name:'落子回响', color:'#d8c8a0', element:'响', radius:135, slow:0.84 },
+  mirror:     { name:'镜面折光', color:'#7fe8ff', element:'影', radius:135, blindDur:1.5, pvpControl:false },
+  forge:      { name:'淬火碎甲', color:'#ff7a3d', element:'甲', radius:125, dotPct:0.001, weaken:0.90 },
+  ball:       { name:'弹簧失衡', color:'#ff6fae', element:'弹', radius:125, silenceDur:1.5, pvpControl:false },
+  wealth:     { name:'铜臭蚀本', color:'#ffd23f', element:'蚀', radius:130, weaken:0.88 },
+  devour:     { name:'吞噬引力', color:'#a34aff', element:'噬', radius:145, vuln:0.08, slow:0.88 },
+  spin:       { name:'缠旋拖拽', color:'#3fe0c0', element:'缠', radius:130, slow:0.82, atkSlow:0.80 },
+  mole:       { name:'震耳踉跄', color:'#c89a5a', element:'跄', radius:125, silenceDur:1.5, pvpControl:false },
+  dice:       { name:'气运羁留', color:'#ff9a6a', element:'运', radius:135, vuln:0.06, slow:0.90 },
+  hoops:      { name:'球场压迫', color:'#ff7a3d', element:'球', radius:130, slow:0.86 }
+};
+
+/* 领域挂载：把 cfg 的元素效果写到 target 身上（不弹文字、不铺大图，
+ * 视觉由脚下领域法阵 + 状态自带粒子承担）。返回是否成功挂载。 */
+function applyRoleAuraStatus(target, src, cfg){
+  if(!target || target.dead || target.alive === false) return false;
+  if(typeof isAbnormalImmune === 'function' && isAbnormalImmune(target)) return false;
+  const now = G ? (G.t||0) : 0;
+  const pvp = !!(G && G.isPvp);
+  const dur = 1.2;                                   /* 领域状态窗口：出圈后自然到期 */
+  const until = now + dur;
+  const wid = (src && src.weaponIdx !== undefined && typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) ? WEAPONS[src.weaponIdx].id : 'unknown';
+  const key = 'aura:' + wid;
+  const hasControl = !!(cfg.rootT || cfg.bindDur || cfg.silenceDur || cfg.blindDur || cfg.chaosDur);
+  /* PVP 下纯控制领域只保留软效果，避免光环直接控死对手 */
+  const dropControl = pvp && cfg.pvpControl === false && hasControl;
+
+  /* 减速：写 elemFx.slow（敌人移动结算读取） */
+  if(cfg.slow){
+    target.elemFx = Object.assign({}, target.elemFx||{}, {
+      kind:'aura', name:cfg.name, color:cfg.color, slow:cfg.slow, dot:0, until, nextTick:now+0.5
+    });
+  }
+  /* 攻速降低 */
+  if(cfg.atkSlow){
+    target.atkSlowUntil = Math.max(target.atkSlowUntil||0, now+dur);
+    target.atkSlowMul = cfg.atkSlow;
+  }
+  /* 减攻 / 易伤 */
+  if(cfg.weaken){
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:cfg.weaken, until, armAt:now, bonus:0, name:cfg.name, color:cfg.color});
+  } else if(cfg.vuln){
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:cfg.vuln, until, armAt:now, name:cfg.name, color:cfg.color});
+  }
+  /* 束缚（禁移不禁技） */
+  if(cfg.bindDur && !dropControl) target.bindUntil = Math.max(target.bindUntil||0, now+cfg.bindDur);
+  /* 全禁锢 / 冰冻（概率触发） */
+  if(cfg.rootT && !dropControl){
+    const chance = (cfg.rootChance != null) ? cfg.rootChance : 1;
+    if(Math.random() < chance){
+      target.rootT = Math.max(target.rootT||0, cfg.rootT);
+      target.rootColor = cfg.color;
+    }
+  }
+  /* 沉默 / 致盲 / 混乱 */
+  if(!dropControl){
+    if(cfg.silenceDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'silence', name:cfg.name, color:cfg.color, until:now+cfg.silenceDur, by:src, nextTick:0});
+    else if(cfg.blindDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'blind', name:cfg.name, color:cfg.color, until:now+cfg.blindDur, by:src, nextTick:0});
+    else if(cfg.chaosDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'chaos', name:cfg.name, color:cfg.color, until:now+cfg.chaosDur, by:src, nextTick:0});
+  }
+  /* DoT：roleFxList，tickRoleStatuses 每 0.5s 结算最大生命百分比并喷状态粒子 */
+  if(cfg.dotPct){
+    const perTickMaxHp = cfg.dotPct / 2;
+    upsertRoleFx(target, {
+      key, name:cfg.name, color:cfg.color, element:cfg.element||'', classes:['aura'],
+      until, permanent:false, nextTick:now+0.5, perTickFlat:0, perTickMaxHp, by:src
+    });
+    /* 吸血：按检测间隔折算回少量血给领域持有者 */
+    if(cfg.drain && src.hp !== undefined){
+      const tickHeal = Math.max(1, Math.round((target.maxHp||target.hp||0) * cfg.dotPct * 0.25 * cfg.drain));
+      src.hp = Math.min(src.maxHp||src.hp, src.hp + tickHeal);
+    }
+  }
+  return true;
+}
+
 function upsertRoleFx(target, fx){
   target.roleFxList = target.roleFxList || [];
   const i = target.roleFxList.findIndex(f => f.key === fx.key);
