@@ -290,7 +290,7 @@ for(const def of TOWN_DEFS){
   }
   /* NPC 实例化 */
   for(const n of def.npcs){
-    NPCS.push({ id:n.id, name:n.name, x:def.ox + n.x, y:def.oy + townLaneRelY(n.y), type:n.type, gate:n.gate, desc:n.desc });
+    NPCS.push({ id:n.id, name:n.name, x:def.ox + n.x, y:def.oy + townLaneRelY(n.y), townKey:def.key, type:n.type, gate:n.gate, desc:n.desc });
   }
   /* 传送门 NPC：只生成邻镇关系表里存在的方向门，指向对应城镇 */
   for(const dir in PORTAL_SPOTS){
@@ -298,9 +298,35 @@ for(const def of TOWN_DEFS){
     if(!target) continue;
     const p = PORTAL_SPOTS[dir];
     NPCS.push({ id:'portal_' + def.key + '_' + dir, name:'传送门 · ' + TOWN_SHORT[target],
-      type:'portal', target:target, x:def.ox + p.x, y:def.oy + townPortalLane(dir), desc:'传送到' + TOWN_SHORT[target] });
+      type:'portal', target:target, townKey:def.key, x:def.ox + p.x, y:def.oy + townPortalLane(dir), desc:'传送到' + TOWN_SHORT[target] });
   }
 }
+
+/* ★ 同轨 NPC 最小间距推挤：同一横轨上左右贴脸的 NPC 互相推开，避免叠在一起 */
+(function(){
+  const MIN_GAP = 340;
+  const byTown = {};
+  for(const n of NPCS){ (byTown[n.townKey] = byTown[n.townKey] || []).push(n); }
+  for(const key in byTown){
+    const list = byTown[key];
+    const byLane = {};
+    for(const n of list){ (byLane[n.y] = byLane[n.y] || []).push(n); }
+    for(const lane in byLane){
+      const arr = byLane[lane].slice().sort((a,b)=>a.x-b.x);
+      for(let i=1;i<arr.length;i++){
+        if(arr[i].x < arr[i-1].x + MIN_GAP) arr[i].x = arr[i-1].x + MIN_GAP;
+      }
+      for(let i=arr.length-2;i>=0;i--){
+        if(arr[i].x > arr[i+1].x - MIN_GAP) arr[i].x = arr[i+1].x - MIN_GAP;
+      }
+      /* 夹回镇界内 */
+      const def = TOWN_DEFS_BY_KEY[key];
+      for(const n of arr){
+        n.x = Math.max(def.ox + 120, Math.min(def.ox + TOWN_ZONE_W - 120, n.x));
+      }
+    }
+  }
+})();
 
 /* 荒野（十字之外的角落）：可通行，无 NPC；四角补一片野生林木 */
 (function(){
