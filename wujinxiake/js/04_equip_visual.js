@@ -386,7 +386,7 @@ function drawTownPlayerSprite(p){
   const animName = (mount || !walking) ? 'idle' : 'run';
   const prog = (mount || !walking) ? ((performance.now() * 0.0006) % 1)
                                    : (((p.walkPhase/(Math.PI*2)) % 1 + 1) % 1);
-  const bodyPx = 150 * (at.bodyWorld / 110) * (p._ds || 1);
+  const bodyPx = 118 * (at.bodyWorld / 110) * (p._ds || 1);
   const facing = p.facing || 1;
   const moving = walking;
   /* 城镇街面映射后的屏幕纵向（未挂载时回退世界坐标，兼容副本/其它调用） */
