@@ -592,22 +592,33 @@ function drawTownHud(){
 function drawTown(){
   if(!townPlayer) return;   /* 城镇玩家还没初始化时不要空转（避免整帧异常） */
   const area = townRegionAt(townPlayer.x, townPlayer.y);
-  // 天空渐变（屏幕固定，随坊区换色）
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, GY_TOP);
-  skyGrad.addColorStop(0, area.sky[0]);
-  skyGrad.addColorStop(0.7, area.sky[1]);
-  skyGrad.addColorStop(1, area.sky[2]);
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, VW, GY_TOP);
+  const townBg = (typeof getReadyBg === 'function') ? getReadyBg('town') : null;
+  if(townBg){
+    /* 实景古镇远眺铺底；再按坊区昼夜/冷暖轻压一层，保留五镇氛围并保证下方岛面建筑可读 */
+    ctx.drawImage(townBg, 0, 0, VW, VH);
+    const tg = ctx.createLinearGradient(0, 0, 0, VH);
+    tg.addColorStop(0, hexA(area.sky[0], 0.30));
+    tg.addColorStop(0.5, hexA(area.sky[1], 0.16));
+    tg.addColorStop(1, hexA(area.sky[2], 0.36));
+    ctx.fillStyle = tg; ctx.fillRect(0, 0, VW, VH);
+  } else {
+    // 天空渐变（屏幕固定，随坊区换色）
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, GY_TOP);
+    skyGrad.addColorStop(0, area.sky[0]);
+    skyGrad.addColorStop(0.7, area.sky[1]);
+    skyGrad.addColorStop(1, area.sky[2]);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, VW, GY_TOP);
+  }
 
   // 远处建筑（古风坡顶瓦房剪影，随镜头轻量视差滚动，贴合守灯人村落世界观）
   const HORIZON = GY_BOTTOM - 100;
   const parallax = 0.22;   /* 远景视差系数：比前景慢，产生纵深感 */
   const skyW = VW + 320;
   const pxo = -((townCam.x * parallax) % 160);
-  /* 远景两层：雾色山影 → 古风屋脊剪影 */
+  /* 远景两层：雾色山影 → 古风屋脊剪影（实景图就绪时弱化山影、跳过重复的瓦房剪影） */
   ctx.fillStyle = area.bld;
-  ctx.globalAlpha = 0.35;
+  ctx.globalAlpha = townBg ? 0.16 : 0.35;
   for(let i = -1; i < 12; i++){
     const bx = i * 160 + pxo - 80;
     const bh = 60 + hash01(i * 3.7 + 1) * 46;
@@ -618,31 +629,33 @@ function drawTown(){
     ctx.lineTo(bx + 80, HORIZON);
     ctx.closePath(); ctx.fill();
   }
-  ctx.globalAlpha = 0.55;
-  /* 古风瓦房剪影：坡顶 + 飞檐翘角 */
-  for(let i = -1; i < 14; i++){
-    const bx = i * 120 + pxo - 40;
-    const bw = 96, bh = 52 + hash01(i * 5.3 + 2) * 30;
-    const baseY = HORIZON - 6;
-    /* 屋身 */
-    ctx.fillStyle = shadeColor(area.bld, -6);
-    ctx.fillRect(bx, baseY - bh, bw, bh);
-    /* 坡顶（两段斜面 + 正脊） */
-    ctx.fillStyle = shadeColor(area.bld, -20);
-    ctx.beginPath();
-    ctx.moveTo(bx - 6, baseY - bh);
-    ctx.lineTo(bx + bw/2, baseY - bh - 26);
-    ctx.lineTo(bx + bw + 6, baseY - bh);
-    ctx.closePath(); ctx.fill();
-    /* 飞檐（两端微翘） */
-    ctx.beginPath();
-    ctx.moveTo(bx - 6, baseY - bh); ctx.lineTo(bx - 14, baseY - bh - 8); ctx.lineTo(bx + 2, baseY - bh - 3);
-    ctx.moveTo(bx + bw + 6, baseY - bh); ctx.lineTo(bx + bw + 14, baseY - bh - 8); ctx.lineTo(bx + bw - 2, baseY - bh - 3);
-    ctx.fill();
-    /* 窗（零星暖光） */
-    if(hash01(i * 7.1 + 3) > 0.4){
-      ctx.fillStyle = 'rgba(255,196,110,0.35)';
-      ctx.fillRect(bx + bw*0.3, baseY - bh + 16, 12, 14);
+  if(!townBg){
+    ctx.globalAlpha = 0.55;
+    /* 古风瓦房剪影：坡顶 + 飞檐翘角 */
+    for(let i = -1; i < 14; i++){
+      const bx = i * 120 + pxo - 40;
+      const bw = 96, bh = 52 + hash01(i * 5.3 + 2) * 30;
+      const baseY = HORIZON - 6;
+      /* 屋身 */
+      ctx.fillStyle = shadeColor(area.bld, -6);
+      ctx.fillRect(bx, baseY - bh, bw, bh);
+      /* 坡顶（两段斜面 + 正脊） */
+      ctx.fillStyle = shadeColor(area.bld, -20);
+      ctx.beginPath();
+      ctx.moveTo(bx - 6, baseY - bh);
+      ctx.lineTo(bx + bw/2, baseY - bh - 26);
+      ctx.lineTo(bx + bw + 6, baseY - bh);
+      ctx.closePath(); ctx.fill();
+      /* 飞檐（两端微翘） */
+      ctx.beginPath();
+      ctx.moveTo(bx - 6, baseY - bh); ctx.lineTo(bx - 14, baseY - bh - 8); ctx.lineTo(bx + 2, baseY - bh - 3);
+      ctx.moveTo(bx + bw + 6, baseY - bh); ctx.lineTo(bx + bw + 14, baseY - bh - 8); ctx.lineTo(bx + bw - 2, baseY - bh - 3);
+      ctx.fill();
+      /* 窗（零星暖光） */
+      if(hash01(i * 7.1 + 3) > 0.4){
+        ctx.fillStyle = 'rgba(255,196,110,0.35)';
+        ctx.fillRect(bx + bw*0.3, baseY - bh + 16, 12, 14);
+      }
     }
   }
   ctx.globalAlpha = 1;
