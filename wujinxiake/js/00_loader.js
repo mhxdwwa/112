@@ -49,7 +49,7 @@
   ];
 
   const BGS = [
-    ['assets/bg/moon_snow.webp?v=2', 40]
+    ['assets/bg/moon_snow2.webp', 40]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
