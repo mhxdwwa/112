@@ -611,96 +611,93 @@ function drawTown(){
     ctx.fillRect(0, 0, VW, GY_TOP);
   }
 
-  // 远处建筑（古风坡顶瓦房剪影，随镜头轻量视差滚动，贴合守灯人村落世界观）
+  /* ═══ 分层视差卷轴（2D 横版）：远景山脊 / 两侧屋脊 / 灯笼，按 townCam.x 分层循环后退 ═══ */
   const HORIZON = GY_BOTTOM - 100;
-  const parallax = 0.22;   /* 远景视差系数：比前景慢，产生纵深感 */
-  const skyW = VW + 320;
-  const pxo = -((townCam.x * parallax) % 160);
-  /* 远景两层：雾色山影 → 古风屋脊剪影（实景图就绪时整段跳过，避免程序剪影压在实景远山/屋楼上） */
-  if(!townBg){
-  ctx.fillStyle = area.bld;
-  ctx.globalAlpha = 0.35;
-  for(let i = -1; i < 12; i++){
-    const bx = i * 160 + pxo - 80;
-    const bh = 60 + hash01(i * 3.7 + 1) * 46;
-    /* 山峦（远处朦胧） */
-    ctx.beginPath();
-    ctx.moveTo(bx - 80, HORIZON);
-    ctx.lineTo(bx, HORIZON - bh - 20);
-    ctx.lineTo(bx + 80, HORIZON);
-    ctx.closePath(); ctx.fill();
+  const cx = townCam.x;
+  const bgT = (G ? G.t : performance.now() * 0.001);
+
+  /* ① 远景山脊：最慢视差，循环三角山影，叠在实景远山处 */
+  {
+    const off = cx * 0.12, sp = 230, baseY = 372;
+    const i0 = Math.floor(off / sp) - 2;
+    ctx.save();
+    ctx.globalAlpha = townBg ? 0.26 : 0.40;
+    ctx.fillStyle = shadeColor(area.bld, -10);
+    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+      const bx = i * sp - off;
+      const bh = 70 + hash01(i * 3.7 + 1) * 64;
+      ctx.beginPath();
+      ctx.moveTo(bx - sp * 0.5, baseY + 30);
+      ctx.lineTo(bx, baseY - bh);
+      ctx.lineTo(bx + sp * 0.5, baseY + 30);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
   }
-  if(!townBg){
-    ctx.globalAlpha = 0.55;
-    /* 古风瓦房剪影：坡顶 + 飞檐翘角 */
-    for(let i = -1; i < 14; i++){
-      const bx = i * 120 + pxo - 40;
-      const bw = 96, bh = 52 + hash01(i * 5.3 + 2) * 30;
-      const baseY = HORIZON - 6;
-      /* 屋身 */
+
+  /* ② 两侧屋脊中景：贴左右带的坡屋顶轮廓（不画满屋身，避免压实景木楼），中速视差 */
+  {
+    const off = cx * 0.34, sp = 210, baseY = HORIZON + 14;
+    const i0 = Math.floor(off / sp) - 2;
+    ctx.save();
+    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+      const bx = i * sp - off;
+      const inLeft = bx < VW * 0.36, inRight = bx > VW * 0.64;
+      if(!inLeft && !inRight) continue;   /* 街心留空，只画两侧 */
+      const bw = 180, bh = 66 + hash01(i * 5.3 + 2) * 34;
+      ctx.globalAlpha = townBg ? 0.34 : 0.50;
       ctx.fillStyle = shadeColor(area.bld, -6);
       ctx.fillRect(bx, baseY - bh, bw, bh);
-      /* 坡顶（两段斜面 + 正脊） */
-      ctx.fillStyle = shadeColor(area.bld, -20);
+      ctx.fillStyle = shadeColor(area.bld, -22);
       ctx.beginPath();
-      ctx.moveTo(bx - 6, baseY - bh);
-      ctx.lineTo(bx + bw/2, baseY - bh - 26);
-      ctx.lineTo(bx + bw + 6, baseY - bh);
+      ctx.moveTo(bx - 8, baseY - bh);
+      ctx.lineTo(bx + bw / 2, baseY - bh - 30);
+      ctx.lineTo(bx + bw + 8, baseY - bh);
       ctx.closePath(); ctx.fill();
-      /* 飞檐（两端微翘） */
       ctx.beginPath();
-      ctx.moveTo(bx - 6, baseY - bh); ctx.lineTo(bx - 14, baseY - bh - 8); ctx.lineTo(bx + 2, baseY - bh - 3);
-      ctx.moveTo(bx + bw + 6, baseY - bh); ctx.lineTo(bx + bw + 14, baseY - bh - 8); ctx.lineTo(bx + bw - 2, baseY - bh - 3);
+      ctx.moveTo(bx - 8, baseY - bh); ctx.lineTo(bx - 18, baseY - bh - 10); ctx.lineTo(bx + 4, baseY - bh - 4);
+      ctx.moveTo(bx + bw + 8, baseY - bh); ctx.lineTo(bx + bw + 18, baseY - bh - 10); ctx.lineTo(bx + bw - 4, baseY - bh - 4);
       ctx.fill();
-      /* 窗（零星暖光） */
-      if(hash01(i * 7.1 + 3) > 0.4){
-        ctx.fillStyle = 'rgba(255,196,110,0.35)';
-        ctx.fillRect(bx + bw*0.3, baseY - bh + 16, 12, 14);
+      if(hash01(i * 7.1 + 3) > 0.45){
+        ctx.globalAlpha = 0.30;
+        ctx.fillStyle = 'rgba(255,196,110,0.5)';
+        ctx.fillRect(bx + bw * 0.32, baseY - bh + 18, 12, 14);
       }
     }
+    ctx.restore();
   }
-  }
-  ctx.globalAlpha = 1;
 
-  /* 中景牌坊/灯柱/灯笼/雾带：实景就绪时整段跳过，避免程序剪影压在实景街巷上 */
-  if(!townBg){
-  for(let i = 0; i < 4; i++){
-    const bx = i * 420 + pxo * 1.6 + 120;
-    /* 石灯塔（灯柱 + 灯龛，呼应「镇岳灯柱」） */
-    ctx.fillStyle = shadeColor(area.bld, -10);
-    ctx.fillRect(bx - 6, HORIZON - 120, 12, 120);
-    ctx.fillRect(bx - 14, HORIZON - 120, 28, 12);          /* 柱础 */
-    ctx.beginPath();
-    ctx.moveTo(bx - 14, HORIZON - 132);
-    ctx.lineTo(bx + 14, HORIZON - 132);
-    ctx.lineTo(bx, HORIZON - 156);
-    ctx.closePath(); ctx.fill();                          /* 灯龛顶 */
-    const lp = 0.55 + 0.25 * Math.sin((G ? G.t : 0) * 2 + i);
-    const lg2 = ctx.createRadialGradient(bx, HORIZON - 142, 1, bx, HORIZON - 142, 22);
-    lg2.addColorStop(0, 'rgba(255,214,130,' + lp + ')');
-    lg2.addColorStop(1, 'rgba(255,150,40,0)');
-    ctx.fillStyle = lg2;
-    ctx.beginPath(); ctx.arc(bx, HORIZON - 142, 22, 0, TAU); ctx.fill();
+  /* ③ 檐下灯笼：较快视差，沿左右两侧悬挂，呼吸明灭 */
+  {
+    const off = cx * 0.55, sp = 150;
+    const i0 = Math.floor(off / sp) - 2;
+    ctx.save();
+    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+      const lx = i * sp - off;
+      const inLeft = lx < VW * 0.32, inRight = lx > VW * 0.68;
+      if(!inLeft && !inRight) continue;
+      const ly = 250 + hash01(i * 2.9) * 120;
+      const lp = 0.55 + 0.25 * Math.sin(bgT * 2 + i);
+      const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 26);
+      lg.addColorStop(0, hexA('#ff6a4a', 0.55 * lp + 0.15));
+      lg.addColorStop(1, 'rgba(255,90,50,0)');
+      ctx.fillStyle = lg;
+      ctx.beginPath(); ctx.arc(lx, ly, 26, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,120,70,0.9)';
+      ctx.beginPath(); ctx.ellipse(lx, ly, 9, 12, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,214,140,0.9)';
+      ctx.beginPath(); ctx.arc(lx, ly, 2.6, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
   }
-  /* 檐下成串灯笼（呼吸灯，呼应九灯） */
-  for(let i = 0; i < 7; i++){
-    const lx = i * 190 + pxo + 60;
-    const ly = HORIZON - 40 + Math.sin(i * 1.7) * 8;
-    const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 24);
-    lg.addColorStop(0, area.lamp);
-    lg.addColorStop(1, 'rgba(255,150,40,0)');
-    ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(lx, ly, 24, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,214,140,0.9)';
-    ctx.beginPath(); ctx.arc(lx, ly, 3, 0, TAU); ctx.fill();
-  }
-  /* 地平线雾带 */
-  const fog = ctx.createLinearGradient(0, HORIZON - 30, 0, HORIZON + 12);
-  fog.addColorStop(0, 'rgba(120,110,170,0)');
-  fog.addColorStop(0.6, 'rgba(120,110,170,0.22)');
-  fog.addColorStop(1, 'rgba(70,64,110,0.0)');
-  ctx.fillStyle = fog;
-  ctx.fillRect(0, HORIZON - 30, VW, 42);
+
+  /* 地平线轻雾（屏幕固定，柔化远景与街面衔接） */
+  {
+    const fog = ctx.createLinearGradient(0, HORIZON - 30, 0, HORIZON + 14);
+    fog.addColorStop(0, 'rgba(120,110,170,0)');
+    fog.addColorStop(0.6, 'rgba(120,110,170,0.16)');
+    fog.addColorStop(1, 'rgba(70,64,110,0)');
+    ctx.fillStyle = fog; ctx.fillRect(0, HORIZON - 30, VW, 44);
   }
 
   /* ══════════ 世界层（随镜头滚动；横向跟随，纵向不滚，街面纵深走映射） ══════════ */
