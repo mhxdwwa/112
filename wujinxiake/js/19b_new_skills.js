@@ -1353,15 +1353,19 @@ const HOOPS_REST_HEAL = 0.20;         /* 回复20%已损失生命 */
 
 /* ===== 篮球场演出状态：场地切换 / 球飞回手 / 跑位投篮 ===== */
 function hoopsCourt(){
-  if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, ball:null, target:null, flight:null };
+  if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, dir:1, ball:null, target:null, flight:null };
   return G._hoopsCourt;
 }
 function hoopsOpenCourt(p, foe){
   const c = hoopsCourt();
   c.active = true;
   c.until = (G.t||0) + HOOPS_BALL_WINDOW + 2;
-  /* 篮筐摆在战场远端右上：贴边偏上，避开右下浮动技能盘，篮板不压住操作按钮 */
-  c.hoopX = VW - 92; c.hoopY = GY_TOP + 42;
+  /* 篮筐跟随角色朝向：朝右摆右端线、朝左摆左端线；纵向与角色同排，筐圈落在头胸高度，不贴场地底部 */
+  const dir = (p.facing >= 0) ? 1 : -1;
+  c.dir = dir;
+  c.hoopX = dir > 0 ? VW - 96 : 96;
+  const py = p.y || (GY_TOP + 60);
+  c.hoopY = Math.max(GY_TOP + 30, Math.min(GY_BOTTOM - 30, py));
   const src = foe || hoopsBallFoes()[0];
   if(src){
     c.ball = { sx:src.x, sy:src.y-40, t:0, dur:0.55, state:'fly' };
@@ -1594,7 +1598,12 @@ function castHoopsRest(){
 
 /* 跑位到投篮线：两分线近筐（右中），三分线远筐（左中） */
 function hoopsSetupRun(p, kind){
-  const lineX = kind==='two' ? VW*0.62 : VW*0.36;
+  const c = hoopsCourt();
+  const dir = c.dir || 1;
+  /* 跑位线随筐侧镜像：两分近筐、三分远筐 */
+  let near = VW*0.62, far = VW*0.36;
+  if(dir < 0){ near = VW*0.38; far = VW*0.64; }
+  const lineX = kind==='two' ? near : far;
   p.hoopsRunTo = { x:lineX, arrived:false };
   skAt(520, ()=>{ if(p && !p.dead) hoopsReleaseShot(p, kind); });
 }
@@ -1610,7 +1619,6 @@ function hoopsReleaseShot(p, kind){
   const bonus = hoopsCurBonus(p) + hoopsEquipBonus(p);
   const rate = Math.min(0.85, Math.max(0, cfg.base + bonus));
   const pve = !G.isPvp;
-  p.facing = 1;
   /* 球离手 → 飞行球实体沿抛物线弧飞向篮筐（篮球素材图逐帧绘制）；手上持球一并移除 */
   c.ball = null;
   c.flight = { sx:p.x, sy:p.y-78, hx:c.hoopX, hy:c.hoopY, t:0, dur:0.5, state:'fly' };
