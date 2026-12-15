@@ -827,30 +827,35 @@ function drawHoopsCourtFx(){
   ctx.beginPath(); ctx.arc(c.hoopX, hoopBaseY, 250, Math.PI, 0); ctx.stroke();
   /* 中线 */
   ctx.beginPath(); ctx.moveTo(VW/2, GY_TOP); ctx.lineTo(VW/2, GY_BOTTOM); ctx.stroke();
-  /* 篮筐：立柱 + 素材图（篮板/篮圈/篮网），素材未加载时降级线稿；篮板正面朝向角色 */
-  const bx = c.hoopX, by = c.hoopY;
-  ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.moveTo(bx, GY_BOTTOM); ctx.lineTo(bx, by - 30); ctx.stroke();
-  const rim = (typeof FX_IMAGES !== 'undefined') && FX_IMAGES.hoopsRim;
-  if(rim && rim.ok){
-    const iw = 128, ih = iw * (rim.naturalHeight / rim.naturalWidth);
-    /* 水平镜像：素材篮圈偏右，翻转后篮圈朝场地/朝角色；左筐反之 */
-    ctx.save();
-    ctx.translate(bx, 0);
-    ctx.scale(-dir, 1);
-    ctx.drawImage(rim, -iw/2, by - ih*0.52, iw, ih);
-    ctx.restore();
-  } else {
-    const rimOff = -16 * dir;   /* 篮圈相对篮板的横向偏移，随朝向镜像 */
-    ctx.fillStyle = '#f2f2f2'; ctx.fillRect(bx - 6, by - 40, 12, 60);
-    ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(bx - 6, by - 40, 12, 60);
-    ctx.fillStyle = '#ff5a3c';
-    ctx.beginPath(); ctx.ellipse(bx + rimOff, by + 18, 16, 5, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
-    for(let i = -2; i <= 2; i++){
-      ctx.beginPath(); ctx.moveTo(bx + rimOff + i*6, by + 20);
-      ctx.lineTo(bx + rimOff + i*4, by + 42); ctx.stroke();
-    }
+  /* 篮筐：侧视篮球架，竖直立于端线中段（不贴场地底部）；篮板朝向角色，篮圈向场地伸出，立柱落后排地面 */
+  const bx = c.hoopX;
+  const rimY = 345;                 /* 筐圈高度：画面中段偏上 */
+  const boardW = 88, boardH = 128;
+  const boardTop = rimY - 62, boardBot = rimY + 66;
+  const boardLeft = dir > 0 ? bx - boardW : bx;
+  /* 立柱（板后侧、端线外），由后排地面接篮板 */
+  ctx.strokeStyle = '#5a6670'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(bx, GY_TOP + 12); ctx.lineTo(bx, boardBot); ctx.stroke();
+  /* 篮板（半透明浅青板 + 深色边框） */
+  ctx.fillStyle = 'rgba(214,238,252,0.26)';
+  ctx.strokeStyle = '#33434e'; ctx.lineWidth = 2;
+  ctx.fillRect(boardLeft, boardTop, boardW, boardH);
+  ctx.strokeRect(boardLeft, boardTop, boardW, boardH);
+  /* 板上瞄准小框，靠场地一侧 */
+  const boxW = 26, boxH = 18;
+  const boxX = dir > 0 ? boardLeft + 12 : boardLeft + boardW - boxW - 12;
+  ctx.strokeRect(boxX, boardTop + 34, boxW, boxH);
+  /* 篮圈：从板朝场地侧缘水平伸出 */
+  const rimX = boardLeft + (dir > 0 ? -7 : boardW + 7);
+  ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(rimX, rimY, 15, 5.5, 0, 0, TAU); ctx.stroke();
+  /* 篮网 */
+  ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
+  for(let i = -2; i <= 2; i++){
+    ctx.beginPath();
+    ctx.moveTo(rimX + i*6, rimY + 3);
+    ctx.lineTo(rimX + i*4, rimY + 26);
+    ctx.stroke();
   }
   ctx.restore();
 }
