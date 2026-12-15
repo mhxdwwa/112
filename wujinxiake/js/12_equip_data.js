@@ -170,7 +170,11 @@ const DNF_AFFIX_POOL = [
   { key:'hit',      label:'命中率',     min:1, max:4,  suffix:'%', scale:0.030 },
   { key:'dodge',    label:'回避率',     min:1, max:3,  suffix:'%', scale:0.025 },
   { key:'lifesteal',label:'生命汲取',   min:1, max:3,  suffix:'%', scale:0.020 },
-  { key:'cdReduce', label:'冷却缩减',   min:2, max:6,  suffix:'%', scale:0.040 }
+  { key:'cdReduce', label:'冷却缩减',   min:2, max:6,  suffix:'%', scale:0.040 },
+  /* ★ 新增维度：领域范围 / 异常强度 / 异常时长。数值克制，只做百分比放大，不直接堆硬伤硬防 */
+  { key:'auraRange',  label:'领域范围',  min:3, max:10, suffix:'%', scale:0.030 },
+  { key:'statusPower',label:'异常强度',  min:3, max:12, suffix:'%', scale:0.030 },
+  { key:'statusDur',  label:'异常时长',  min:4, max:12, suffix:'%', scale:0.030 }
 ];
 
 /* 根据部位 / 品阶 / 等级 / 品级，生成一整块 DNF 属性 */
@@ -199,7 +203,8 @@ function rollEquipDnf(eq){
     castSpd: One(w.castSpd * s * 0.8),
     moveSpd: One(w.moveSpd * s * 0.8),
     elemFire: 0, elemIce: 0, elemLight: 0, elemDark: 0,
-    dmgBonus: 0, addDmg: 0, critDmg: 0, lifesteal: 0, cdReduce: 0, pierce: 0
+    dmgBonus: 0, addDmg: 0, critDmg: 0, lifesteal: 0, cdReduce: 0, pierce: 0,
+    auraRange: 0, statusPower: 0, statusDur: 0
   };
   /* 部位特色：饰品三件套必有属性强化 */
   if(slot === 'accessory' || slot === 'necklace' || slot === 'ring' || slot === 'bracer'){
@@ -852,7 +857,8 @@ function equipFullStats(eq){
     pcrit:0, hit:0, dodge:0, atkSpd:0, castSpd:0, moveSpd:0,
     hp:0, mp:0, spd:0, atk:0, def:0, crit:0,
     dmgBonus:0, addDmg:0, critDmg:0, pierce:0, lifesteal:0, cdReduce:0,
-    elemFire:0, elemIce:0, elemLight:0, elemDark:0
+    elemFire:0, elemIce:0, elemLight:0, elemDark:0,
+    auraRange:0, statusPower:0, statusDur:0
   };
   if(!eq) return o;
   if(!eq.dnf) rollEquipDnf(eq);            /* 兼容旧存档：没有 dnf 就现场补一份 */
@@ -902,7 +908,8 @@ function calcEquipmentBonus(equipment){
     str:0, int:0, vit:0, spr:0, patk:0, matk:0, pdef:0, mdef:0,
     pcrit:0, hit:0, dodge:0, atkSpd:0, castSpd:0, moveSpd:0,
     dmgBonus:0, addDmg:0, critDmg:0,
-    elemFire:0, elemIce:0, elemLight:0, elemDark:0
+    elemFire:0, elemIce:0, elemLight:0, elemDark:0,
+    auraRange:0, statusPower:0, statusDur:0
   };
   if(!equipment) return bonus;
   /* 兼容旧存档：把 accessory 视作 ring */
@@ -988,6 +995,7 @@ function equipScore(eq){
     + (s.pcrit + s.hit + s.dodge + s.atkSpd + s.castSpd + Math.max(0, s.moveSpd)) * 7
     + (s.dmgBonus + s.addDmg + s.critDmg) * 13
     + s.pierce * 4 + s.lifesteal * 18 + s.cdReduce * 6
+    + s.auraRange * 6 + s.statusPower * 6 + s.statusDur * 6
     + (s.elemFire + s.elemIce + s.elemLight + s.elemDark) * 4.5
     + (s.spd || 0) * 1.5;
   return Math.round(v);
