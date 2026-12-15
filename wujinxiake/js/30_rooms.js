@@ -38,7 +38,9 @@ const BG_REGISTRY = [
   ['xihuRain',      'assets/bg/bg_xihu.webp'],
   ['thunderNight',  'assets/bg/bg_thunder.webp'],
   ['taishanSunrise','assets/bg/bg_taishan.webp'],
-  ['gorgeRiver',    'assets/bg/bg_gorge.webp']
+  ['gorgeRiver',    'assets/bg/bg_gorge.webp'],
+  ['charSelect',    'assets/bg/bg_char_select.webp'],
+  ['town',          'assets/bg/bg_town.webp']
 ];
 BG_REGISTRY.forEach(function(r){ regBgImg(r[0], r[1]); });
 
@@ -63,6 +65,13 @@ function activeBgImg(){
   /* 调试快照挂到 window，便于隔离环境读取定位（环境未匹配 / 图片未就绪） */
   try{ window.__bgDebug = { key:k, exists:!!im, ok:!!(im&&im.ok), complete:!!(im&&im.complete),
     nw:im?im.naturalWidth:0, ready:ready }; }catch(e){}
+  return ready ? im : null;
+}
+
+/* 按 key 取一张已加载完成的背景图（选角 / 城镇等非刷图场景复用）；未就绪返回 null。 */
+function getReadyBg(key){
+  const im = BG_IMAGES[key];
+  const ready = !!(im && (im.ok || (im.complete && im.naturalWidth > 0)));
   return ready ? im : null;
 }
 
