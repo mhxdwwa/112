@@ -724,8 +724,11 @@ function initTown(){
     /* 出城/切镇用：把当前镇标记为主城，避免地图错位 */
     try{ if(sp.townKey && typeof setTownKey === 'function') setTownKey(sp.townKey); }catch(e){}
   }
-  townCam.x = clamp(townPlayer.x - VW/2, 0, Math.max(0, TOWN_W - VW));
+  const _sd = townDefAt(townPlayer.x, townPlayer.y);
+  const _sx0 = _sd ? _sd.ox : 0, _sx1 = _sd ? _sd.ox + TOWN_ZONE_W : TOWN_W;
+  townCam.x = clamp(townPlayer.x - VW/2, _sx0, Math.max(_sx0, _sx1 - VW));
   townCam.y = 0;   /* 纵向不随镜头滚动：街面纵深由 townScreenY 映射到实景石板带 */
+  townCam.bgVy = 0;
   /* 城镇保留触屏层：摇杆走路、普攻键＝交互、技能槽按已学情况显示 */
   if(window.showTouchControls) window.showTouchControls(false);
 }
@@ -789,10 +792,16 @@ function updateTown(dt){
     }
   }
 
-  /* ★ 镜头平滑跟随：横向左右走街；纵向不滚动（街面纵深走 townScreenY 映射） */
-  const tx = clamp(townPlayer.x - VW/2, 0, Math.max(0, TOWN_W - VW));
+  /* ★ 镜头平滑跟随：横向只在当前镇范围内横移，不滚进镇间荒野；纵向不滚动（纵深走 townScreenY 映射） */
+  const cdef = townDefAt(townPlayer.x, townPlayer.y);
+  const zx0 = cdef ? cdef.ox : 0, zx1 = cdef ? cdef.ox + TOWN_ZONE_W : TOWN_W;
+  const tx = clamp(townPlayer.x - VW/2, zx0, Math.max(zx0, zx1 - VW));
   townCam.x += (tx - townCam.x) * Math.min(1, dt * 6);
   townCam.y = 0;
+
+  /* ★ 背景纵向小幅视差：随玩家纵深(远近)轻微上下偏移，幅度钳制在小范围，不抬到建筑/山脊顶部以上 */
+  const _dep = (typeof townDepth === 'function') ? townDepth(townPlayer.y, townPlayer.x) : 0.5;
+  townCam.bgVy = clamp((_dep - 0.5) * 34, -16, 16);
 
   /* 街道吸附微引导：靠近街道中心线时轻轻往路上带（不锁死，草地也能走） */
   void 0;
