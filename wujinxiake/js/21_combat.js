@@ -464,6 +464,39 @@ function tryMirrorReflect(pr){
   spawnText(mir.x, mir.y - 130, 130, '镜界反照 · 反弹', '#7fe8ff', 18);
   return true;
 }
+
+/* ★ 常驻身体周边领域：0.25s 节流，平方距离结算；进圈挂元素状态，出圈自然到期。
+ * PVE：玩家领域作用于 G.enemies；PVP：双方互为领域目标。 */
+function updateRoleAuras(dt){
+  if(!G) return;
+  const now = G.t || 0;
+  if(G._auraAt === undefined) G._auraAt = 0;
+  if(now < G._auraAt) return;
+  G._auraAt = now + 0.25;
+
+  const holders = [];
+  if(G.player && !G.player.dead) holders.push(G.player);
+  if(G.isPvp && G.player2 && !G.player2.dead) holders.push(G.player2);
+
+  for(const src of holders){
+    const w = (typeof WEAPONS !== 'undefined' && src.weaponIdx !== undefined) ? WEAPONS[src.weaponIdx] : null;
+    const cfg = w && ROLE_AURA_PROFILE[w.id];
+    if(!cfg) continue;
+    const R = cfg.radius || 120, R2 = R * R;
+    const targets = [];
+    if(G.isPvp){
+      const opp = (src === G.player) ? G.player2 : G.player;
+      if(opp && !opp.dead) targets.push(opp);
+    } else {
+      for(const e of G.enemies){ if(e.alive && !e.dead) targets.push(e); }
+    }
+    for(const t of targets){
+      const dx = (t.x||0) - (src.x||0), dy = (t.y||0) - (src.y||0);
+      if(dx*dx + dy*dy <= R2) applyRoleAuraStatus(t, src, cfg);
+    }
+  }
+}
+
 function update(dt){
   if(!G || (gameState !== 'playing' && gameState !== 'stageClear')) return;
   const rawDt = dt;                              // ★ 修复B：保存原始 dt，投射物不受 hitstop 减速
@@ -504,6 +537,7 @@ function update(dt){
   if(typeof updateWealthBills === 'function') updateWealthBills(dt);  /* ★ 财神气运纸币拾取/寿命 */
   if(typeof updatePets === 'function') updatePets(dt);  /* ★ 驭兽师常驻灵兽跟随/扑击 */
   if(typeof updateHoopsCourt === 'function') updateHoopsCourt(dt);  /* ★ 篮球场：飞球回手/窗口到期清场 */
+  if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
 
