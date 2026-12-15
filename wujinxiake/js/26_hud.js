@@ -593,6 +593,8 @@ function drawTown(){
   if(!townPlayer) return;   /* 城镇玩家还没初始化时不要空转（避免整帧异常） */
   const area = townRegionAt(townPlayer.x, townPlayer.y);
   const townBg = (typeof getReadyBg === 'function') ? getReadyBg('townStreet') : null;
+  const farImg = (typeof getReadyBg === 'function') ? getReadyBg('townFar') : null;
+  const midImg = (typeof getReadyBg === 'function') ? getReadyBg('townMid') : null;
   const cx = townCam.x;
   /* 背景纵向小幅视差（由 updateTown 按纵深算好并钳制在 ±16px）；远景系数小、近景系数大 */
   const bgVy = townCam.bgVy || 0;
@@ -616,8 +618,23 @@ function drawTown(){
   /* ═══ 横版两层可循环视差卷轴：远景山脊 / 远村树影，按 townCam.x 分层循环后退，并随纵深做小幅纵向视差 ═══ */
   const HORIZON = GY_BOTTOM - 100;
 
-  /* ② 远景山脊（视差 0.12，最慢）：折线峰脊横贯画面，底边压地平线 */
-  {
+  /* 横向平铺滚动的实景分层卷轴；素材未就绪时降级到程序剪影层 */
+  const drawRollingImg = function(img, parallax, yTop, drawH, alpha, vyCoef){
+    const dw = VW;
+    const off = cx * parallax;
+    ctx.save();
+    ctx.translate(0, bgVy * vyCoef);
+    ctx.globalAlpha = alpha;
+    let x = -(off % dw);
+    if(x > 0) x -= dw;
+    for(; x < VW; x += dw) ctx.drawImage(img, x, yTop, dw, drawH);
+    ctx.restore();
+  };
+
+  /* ② 远景：远山雾霭实景带（视差 0.12，最慢）；未就绪降级程序山脊 */
+  if(farImg){
+    drawRollingImg(farImg, 0.12, 0, HORIZON, 0.92, 0.3);
+  } else {
     const off = cx * 0.12, sp = 360, baseY = HORIZON + 6;
     const i0 = Math.floor(off / sp) - 2;
     ctx.save();
@@ -638,9 +655,10 @@ function drawTown(){
     ctx.restore();
   }
 
-  /* ③ 远村树影（视差 0.22）：稀疏的松冠与低矮屋脊轮廓，低透明贴在山脚；
-       不画方正屋身、窗格与灯笼，避免成片几何房子突兀。 */
-  {
+  /* ③ 中景：古镇建筑实景带（视差 0.22）；未就绪降级程序远村树影 */
+  if(midImg){
+    drawRollingImg(midImg, 0.22, HORIZON - 280, 280, 0.82, 0.5);
+  } else {
     const off = cx * 0.22, sp = 150, baseY = HORIZON + 24;
     const i0 = Math.floor(off / sp) - 2;
     ctx.save();
