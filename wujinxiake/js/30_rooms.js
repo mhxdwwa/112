@@ -15,7 +15,7 @@ function regBgImg(key, path){
   BG_IMAGES[key] = im;
   return im;
 }
-regBgImg('moonSnow', 'assets/bg/moon_snow.webp?v=2');
+regBgImg('moonSnow', 'assets/bg/moon_snow2.webp');
 
 /* 当前环境是否启用实景背景，返回素材 key；无匹配返回 null。 */
 function activeBgKey(){
