@@ -592,14 +592,14 @@ function drawTownHud(){
 function drawTown(){
   if(!townPlayer) return;   /* 城镇玩家还没初始化时不要空转（避免整帧异常） */
   const area = townRegionAt(townPlayer.x, townPlayer.y);
-  const townBg = (typeof getReadyBg === 'function') ? getReadyBg('town') : null;
+  const townBg = (typeof getReadyBg === 'function') ? getReadyBg('townStreet') : null;
   if(townBg){
-    /* 实景古镇远眺铺底；再按坊区昼夜/冷暖轻压一层，保留五镇氛围并保证下方岛面建筑可读 */
+    /* 实景古镇长街整屏铺底；下段轻压一层保证角色/NPC 脚下对比，坊色氛围仅淡淡叠一层 */
     ctx.drawImage(townBg, 0, 0, VW, VH);
     const tg = ctx.createLinearGradient(0, 0, 0, VH);
-    tg.addColorStop(0, hexA(area.sky[0], 0.30));
-    tg.addColorStop(0.5, hexA(area.sky[1], 0.16));
-    tg.addColorStop(1, hexA(area.sky[2], 0.36));
+    tg.addColorStop(0, hexA(area.sky[0], 0.14));
+    tg.addColorStop(0.5, hexA(area.sky[1], 0.08));
+    tg.addColorStop(1, hexA(area.sky[2], 0.22));
     ctx.fillStyle = tg; ctx.fillRect(0, 0, VW, VH);
   } else {
     // 天空渐变（屏幕固定，随坊区换色）
@@ -616,9 +616,10 @@ function drawTown(){
   const parallax = 0.22;   /* 远景视差系数：比前景慢，产生纵深感 */
   const skyW = VW + 320;
   const pxo = -((townCam.x * parallax) % 160);
-  /* 远景两层：雾色山影 → 古风屋脊剪影（实景图就绪时弱化山影、跳过重复的瓦房剪影） */
+  /* 远景两层：雾色山影 → 古风屋脊剪影（实景图就绪时整段跳过，避免程序剪影压在实景远山/屋楼上） */
+  if(!townBg){
   ctx.fillStyle = area.bld;
-  ctx.globalAlpha = townBg ? 0.16 : 0.35;
+  ctx.globalAlpha = 0.35;
   for(let i = -1; i < 12; i++){
     const bx = i * 160 + pxo - 80;
     const bh = 60 + hash01(i * 3.7 + 1) * 46;
@@ -658,9 +659,11 @@ function drawTown(){
       }
     }
   }
+  }
   ctx.globalAlpha = 1;
 
-  /* 中景：牌坊 + 石灯柱剪影（守灯人村落的标志物） */
+  /* 中景牌坊/灯柱/灯笼/雾带：实景就绪时整段跳过，避免程序剪影压在实景街巷上 */
+  if(!townBg){
   for(let i = 0; i < 4; i++){
     const bx = i * 420 + pxo * 1.6 + 120;
     /* 石灯塔（灯柱 + 灯龛，呼应「镇岳灯柱」） */
@@ -698,27 +701,29 @@ function drawTown(){
   fog.addColorStop(1, 'rgba(70,64,110,0.0)');
   ctx.fillStyle = fog;
   ctx.fillRect(0, HORIZON - 30, VW, 42);
+  }
 
   /* ══════════ 世界层（随镜头滚动） ══════════ */
   ctx.save();
   ctx.translate(-Math.round(townCam.x), -Math.round(townCam.y));
 
-  /* ★ 悬浮岛：岛外皆云海 —— 先铺云，再把地面裁剪到岛形内 */
-  drawTownCloudSea(townCam.x, townCam.y);
-
   const t = G ? G.t : performance.now() * 0.001;
 
-  /* ★ 裁剪到 5 座岛的并集：岛外一滴地面都不留，露出下方云海 */
-  ctx.save();
-  /* ★ 五个岛累积成一条路径后再 clip：一次 beginPath + 多次子路径 */
-  ctx.beginPath();
-  for(const _isDef of TOWN_DEFS) addIslandPath(ctx, _isDef, ISLAND_INSET, ISLAND_R, true);
-  ctx.clip();
+  /* 实景就绪时跳过程序化云海与岛形裁剪，让长街实景连续铺开；否则保留悬浮岛云海 */
+  if(!townBg){
+    drawTownCloudSea(townCam.x, townCam.y);
+    /* ★ 裁剪到 5 座岛的并集：岛外一滴地面都不留，露出下方云海 */
+    ctx.save();
+    ctx.beginPath();
+    for(const _isDef of TOWN_DEFS) addIslandPath(ctx, _isDef, ISLAND_INSET, ISLAND_R, true);
+    ctx.clip();
+  }
 
-  /* ★ 地面分层：草地基色 → 坊区地块 → 泥土地（自然、有材质感） */
-  drawTownGround(t);
+  /* ★ 实景就绪时跳过程序化地砖地面，直接透出长街实景 */
+  if(!townBg) drawTownGround(t);
 
-  /* 街道：先画所有横街，再画竖街（竖街压在上面形成路口）；每条街只在本镇范围内 */
+  /* 街道 / 广场 / 岛缘：实景就绪时跳过，避免程序地砖与盒子建筑压在实景上 */
+  if(!townBg){
   for(const st of TOWN_STREETS){
     if(st.axis === 'h'){
       const y0 = st.c - st.w/2, y1 = y0 + st.w;
@@ -838,6 +843,7 @@ function drawTown(){
 
   /* ★ 岛缘：土层剖面 + 云气，让岛看起来悬在云上 */
   drawIslandEdges(t);
+  }
 
   /* （原来的方形矮墙已取消：岛的轮廓由 drawIslandEdges 的石线与云气表现） */
 
@@ -845,6 +851,7 @@ function drawTown(){
   const camCx = townCam.x + VW/2, camCy = townCam.y + VH/2;
   const drawables = [];
   for(const b of TOWN_BUILDINGS){
+    if(townBg) break;   /* 实景模式：隐藏程序盒子建筑与简笔树，只留人物 */
     if(Math.abs(b.x - camCx) > VW * 0.9 + b.w/2) continue;
     if(Math.abs(b.y - camCy) > VH * 0.9 + b.h) continue;
     drawables.push({ y:b.y, fn:()=>drawBuilding(b) });
