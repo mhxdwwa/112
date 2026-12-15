@@ -107,6 +107,14 @@ const PVP_ENVIRONMENTS = [
 function pickPvpEnv(){
   const n = (typeof PVP_ENVIRONMENTS !== 'undefined') ? PVP_ENVIRONMENTS.length : 0;
   if(!n) return null;
+  /* 调试参数 ?env=tianshan 强制指定环境；正常游玩不带该参数，仍随机 */
+  try{
+    const eq = new URLSearchParams(location.search).get('env');
+    if(eq){
+      const idx = PVP_ENVIRONMENTS.findIndex(e => e.id === eq);
+      if(idx >= 0) return idx;
+    }
+  }catch(e){}
   return Math.floor(Math.random()*n);
 }
 
