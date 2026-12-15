@@ -579,22 +579,24 @@ function drawSky(){
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, GY_TOP + 40);
   }
 
-  /* 天光：位置随房间号变化 */
-  const idx = roomPaletteIdx();
-  const lx = VW * (0.18 + (idx % 4) * 0.22);
-  const ly = 96 + (idx % 3) * 34;
-  const lr = 74 + (idx % 3) * 20;
-  const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lr * 2.6);
-  lg.addColorStop(0, hexA(pal.accent, 0.95));
-  lg.addColorStop(0.20, hexA(pal.accent, 0.55));
-  lg.addColorStop(1, hexA(pal.accent, 0));
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = lg;
-  ctx.beginPath(); ctx.arc(lx, ly, lr * 2.6, 0, TAU); ctx.fill();
-  ctx.fillStyle = hexA(pal.accent, 0.9);
-  ctx.beginPath(); ctx.arc(lx, ly, lr * 0.55, 0, TAU); ctx.fill();
-  ctx.restore();
+  /* 天光：位置随房间号变化；实景素材自带月亮，跳过程序光团避免双月亮 */
+  if(!bgimg){
+    const idx = roomPaletteIdx();
+    const lx = VW * (0.18 + (idx % 4) * 0.22);
+    const ly = 96 + (idx % 3) * 34;
+    const lr = 74 + (idx % 3) * 20;
+    const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lr * 2.6);
+    lg.addColorStop(0, hexA(pal.accent, 0.95));
+    lg.addColorStop(0.20, hexA(pal.accent, 0.55));
+    lg.addColorStop(1, hexA(pal.accent, 0));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.arc(lx, ly, lr * 2.6, 0, TAU); ctx.fill();
+    ctx.fillStyle = hexA(pal.accent, 0.9);
+    ctx.beginPath(); ctx.arc(lx, ly, lr * 0.55, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
 
   /* 星尘 */
   ctx.save();
