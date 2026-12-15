@@ -1467,13 +1467,13 @@ function hoopsUnlockFollowups(p){
   p.skillsUnlocked[4] = true; p.skillsUnlocked[5] = true;
 }
 
-/* 1招：蓄力变篮球（5秒霸体站桩，期间10%伤害减免，动作锁定不可被打断） */
+/* 1招：蓄力变篮球（3秒霸体站桩，期间10%伤害减免，动作锁定不可被打断） */
 function castHoopsBall(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
   playSound('skillCast');
   const CAST_DUR = 3.0;
-  /* 站桩5秒 + 霸体：不被敌方控制/击飞/击退打断，但不无敌，仍会受到伤害（含10%减伤） */
+  /* 站桩3秒 + 霸体：不被敌方控制/击飞/击退打断，但不无敌，仍会受到伤害（含10%减伤） */
   p.rootT = Math.max(p.rootT || 0, CAST_DUR);
   p.armorT = Math.max(p.armorT || 0, CAST_DUR);
   p.castReduceUntil = (G.t || 0) + CAST_DUR;   /* 施法期间伤害减免10% */
