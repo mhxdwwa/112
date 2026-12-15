@@ -318,79 +318,62 @@ function drawBagWarning(){
   ctx.restore();
 }
 
-/* ★ 城镇小地图 */
+/* ★ 城镇小地图（十字方位：中心主城 + 四向邻镇） */
 function drawTownMinimap(){
   if(!townPlayer || !TOWN_DEFS) return;
-  
-  const MAP_W = 180, MAP_H = 108;
+  const MAP_W = 180, MAP_H = 132;
   const MAP_X = VW - MAP_W - 20, MAP_Y = 20;
-  const SCALE = MAP_W / TOWN_W;
-  
+  const CW = 48, CH = 26, SX = 14, SY = 6;
+  const cx = MAP_X + MAP_W / 2, cy = MAP_Y + 52;
   ctx.save();
-  
-  /* 背景 */
   ctx.fillStyle = 'rgba(10,16,26,0.85)';
   ctx.beginPath(); ctx.roundRect(MAP_X, MAP_Y, MAP_W, MAP_H, 6); ctx.fill();
   ctx.strokeStyle = 'rgba(201,168,76,0.5)'; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.roundRect(MAP_X + 0.5, MAP_Y + 0.5, MAP_W - 1, MAP_H - 1, 6); ctx.stroke();
-  
-  /* 标题 */
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 11px "Microsoft YaHei"';
   ctx.textAlign = 'center';
-  ctx.fillText('城镇地图', MAP_X + MAP_W / 2, MAP_Y + 12);
-  
-  /* 绘制五个城镇 */
-  const townColors = {
-    center: '#6a4a7e',
-    east: '#1e4a4e',
-    south: '#4e2418',
-    west: '#343e54',
-    north: '#241a3e'
-  };
-  
-  for(const def of TOWN_DEFS){
-    const tx = MAP_X + def.ox * SCALE;
-    const ty = MAP_Y + 18 + def.oy * SCALE;
-    const tw = TOWN_ZONE_W * SCALE;
-    const th = TOWN_ZONE_H * SCALE;
-    
-    /* 判断玩家是否在这个城镇 */
-    const playerInTown = townPlayer.x >= def.ox && townPlayer.x < def.ox + TOWN_ZONE_W &&
-                         townPlayer.y >= def.oy && townPlayer.y < def.oy + TOWN_ZONE_H;
-    
-    /* 城镇方块 */
-    ctx.fillStyle = playerInTown ? '#ffd166' : townColors[def.key];
-    ctx.globalAlpha = playerInTown ? 0.9 : 0.6;
-    ctx.fillRect(tx, ty, tw, th);
-    
-    /* 边框 */
-    ctx.strokeStyle = playerInTown ? '#ffd166' : 'rgba(201,168,76,0.4)';
-    ctx.lineWidth = playerInTown ? 2 : 1;
-    ctx.strokeRect(tx, ty, tw, th);
-    
-    /* 城镇名称 */
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = playerInTown ? '#000' : '#ccc';
-    ctx.font = '9px "Microsoft YaHei"';
-    ctx.textAlign = 'center';
-    const shortName = def.name.split('·')[0];
-    ctx.fillText(shortName, tx + tw / 2, ty + th / 2 + 3);
+  ctx.fillText('城镇地图', cx, MAP_Y + 13);
+
+  const POS = { center:[0,0], north:[0,-1], south:[0,1], west:[-1,0], east:[1,0] };
+  const townColors = { center:'#6a4a7e', east:'#1e4a4e', south:'#4e2418', west:'#343e54', north:'#241a3e' };
+  function cellCenter(def){
+    const p = POS[def.key];
+    return [ cx + p[0] * (CW + SX), cy + p[1] * (CH + SY) ];
   }
-  
-  /* 玩家位置标记 */
-  const px = MAP_X + townPlayer.x * SCALE;
-  const py = MAP_Y + 18 + townPlayer.y * SCALE;
-  
-  ctx.globalAlpha = 1;
-  ctx.fillStyle = '#ff4444';
-  ctx.beginPath();
-  ctx.arc(px, py, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 1;
-  ctx.stroke();
-  
+  /* 邻镇连线 */
+  ctx.strokeStyle = 'rgba(201,168,76,0.35)'; ctx.lineWidth = 1;
+  const cDef = TOWN_DEFS[0];
+  for(const def of TOWN_DEFS){
+    if(def.key === 'center') continue;
+    const a = cellCenter(cDef), b = cellCenter(def);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+  let cur = null;
+  for(const def of TOWN_DEFS){
+    const g = cellCenter(def), gx = g[0], gy = g[1];
+    const inTown = townPlayer.x >= def.ox && townPlayer.x < def.ox + TOWN_ZONE_W &&
+                   townPlayer.y >= def.oy && townPlayer.y < def.oy + TOWN_ZONE_H;
+    if(inTown) cur = def;
+    ctx.fillStyle = inTown ? '#ffd166' : townColors[def.key];
+    ctx.globalAlpha = inTown ? 0.92 : 0.62;
+    ctx.beginPath(); ctx.roundRect(gx - CW/2, gy - CH/2, CW, CH, 5); ctx.fill();
+    ctx.strokeStyle = inTown ? '#ffd166' : 'rgba(201,168,76,0.4)';
+    ctx.lineWidth = inTown ? 1.6 : 1;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    const label = def.key === 'center' ? '主城' : def.name.split('·')[0].trim();
+    ctx.fillStyle = inTown ? '#000' : '#ddd';
+    ctx.font = '9px "Microsoft YaHei"';
+    ctx.fillText(label, gx, gy + 3);
+  }
+  if(cur){
+    const g = cellCenter(cur);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ff4444';
+    ctx.beginPath(); ctx.arc(g[0], g[1], 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -595,7 +578,10 @@ function drawTown(){
   const townBg = (typeof getReadyBg === 'function') ? getReadyBg('townStreet') : null;
   const farImg = (typeof getReadyBg === 'function') ? getReadyBg('townFar') : null;
   const midImg = (typeof getReadyBg === 'function') ? getReadyBg('townMid') : null;
-  const sceneImg = (typeof getReadyBg === 'function') ? getReadyBg('townScene') : null;
+  const sceneImgs = ['townScene','townScene2','townScene3']
+    .map(k => (typeof getReadyBg === 'function') ? getReadyBg(k) : null)
+    .filter(Boolean);
+  const sceneImg = sceneImgs[0] || null;
   const cx = townCam.x;
   /* 背景纵向小幅视差（由 updateTown 按纵深算好并钳制在 ±16px）；远景系数小、近景系数大 */
   const bgVy = townCam.bgVy || 0;
@@ -610,8 +596,20 @@ function drawTown(){
   const HORIZON = GY_BOTTOM - 100;
 
   if(sceneImg){
-    /* 整幅古镇实景背景直接铺满；不再叠加远山/建筑分层剪影，避免硬横带、竖缝与色温割裂 */
-    ctx.drawImage(sceneImg, 0, 0, VW, VH);
+    /* 多张同基调古镇街景按镜头慢速横向循环平铺；不再叠加远山/建筑分层剪影，避免硬横带、竖缝与色温割裂 */
+    const N = sceneImgs.length;
+    const off = cx * 0.15;
+    const span = VW * N;
+    let startX = -(off % span); if(startX > 0) startX -= span;
+    let idx = Math.floor(off / VW);
+    ctx.save();
+    ctx.translate(0, bgVy * 0.2);
+    for(let x = startX; x < VW; x += VW){
+      const im = sceneImgs[((idx % N) + N) % N];
+      ctx.drawImage(im, x, 0, VW, VH);
+      idx++;
+    }
+    ctx.restore();
   } else {
     /* 降级：长街氛围底 + 远山/远村分层卷轴 */
     if(townBg){
