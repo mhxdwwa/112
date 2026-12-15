@@ -66,14 +66,14 @@ function handleCanvasClick(cx, cy){
       return;
     }
     
-    // NPC点击检测（大地图：点击坐标加镜头偏移，全地图生效）
+    // NPC点击检测（横向加镜头偏移；纵向按街面映射后的屏幕位置比对）
     {
       const wx = pos.x + (townCam ? townCam.x : 0);
-      const wy = pos.y + (townCam ? townCam.y : 0);
       for(const npc of NPCS){
-        // 矩形点击区域：覆盖NPC整个身体（宽100px，高240px）
+        const ny = (typeof townScreenY === 'function') ? townScreenY(npc.y, npc.x) : npc.y;
+        // 矩形点击区域：覆盖NPC整个身体（宽100px，高随纵深）
         if(wx > npc.x - 50 && wx < npc.x + 50 &&
-           wy > npc.y - 230 && wy < npc.y + 16){
+           pos.y > ny - 120 && pos.y < ny + 20){
           // 走到NPC身旁并触发交互
           if(townPlayer){
             townPlayer.x = Math.max(60, npc.x - 90);
@@ -306,7 +306,7 @@ function handleCanvasClick(cx, cy){
         if(G) G.skillDamageStats = {};
         if(townPlayer){
           townCam.x = clamp(townPlayer.x - VW/2, 0, Math.max(0, TOWN_W - VW));
-          townCam.y = clamp(townPlayer.y - VH/2, 0, Math.max(0, TOWN_H - VH));
+          townCam.y = 0;
         }
       }
     }
@@ -701,7 +701,7 @@ function handleCanvasClick(cx, cy){
         /* 回到进本前的位置，不乱传送 */
         if(townPlayer){
           townCam.x = clamp(townPlayer.x - VW/2, 0, Math.max(0, TOWN_W - VW));
-          townCam.y = clamp(townPlayer.y - VH/2, 0, Math.max(0, TOWN_H - VH));
+          townCam.y = 0;
         }
         if(window.showTouchControls) window.showTouchControls(false);
       }
