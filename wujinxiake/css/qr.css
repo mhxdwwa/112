@@ -26,7 +26,7 @@ button.auth-qr svg{ width:19px; height:19px; flex:none; }
 .qr-modal .qr-box{
   width:min(92vw, 380px); padding:18px 20px 16px;
   border-radius:16px; text-align:center;
-  background:linear-gradient(180deg,#16202e,#0b1017);
+  background:linear-gradient(180deg,#182a33,#0e191f);
   border:1.5px solid rgba(201,168,76,0.55);
   box-shadow:0 24px 60px rgba(0,0,0,0.6);
 }
@@ -69,7 +69,7 @@ button.auth-qr svg{ width:19px; height:19px; flex:none; }
 .qr-scan.open{ display:flex; }
 .qr-scan .qs-box{
   width:min(96vw, 420px); padding:14px; border-radius:16px; text-align:center;
-  background:linear-gradient(180deg,#16202e,#0b1017);
+  background:linear-gradient(180deg,#182a33,#0e191f);
   border:1.4px solid rgba(201,168,76,0.5);
 }
 .qr-scan .qs-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
