@@ -1,2 +1,2 @@
-  html,body{margin:0;height:100%;background:#05070c;overflow:hidden;font-family:"Microsoft YaHei",sans-serif;user-select:none;touch-action:none;}
+  html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#142832 0%,#0a1720 60%,#070d12 100%);overflow:hidden;font-family:"Microsoft YaHei",sans-serif;user-select:none;touch-action:none;}
   canvas{display:block;width:100vw;height:100vh;position:fixed;top:0;left:0;z-index:1;}
