@@ -40,7 +40,8 @@ const BG_REGISTRY = [
   ['taishanSunrise','assets/bg/bg_taishan.webp'],
   ['gorgeRiver',    'assets/bg/bg_gorge.webp'],
   ['charSelect',    'assets/bg/bg_char_select.webp'],
-  ['town',          'assets/bg/bg_town.webp']
+  ['town',          'assets/bg/bg_town.webp'],
+  ['townStreet',    'assets/bg/bg_town_street.webp']
 ];
 BG_REGISTRY.forEach(function(r){ regBgImg(r[0], r[1]); });
 
