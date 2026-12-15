@@ -48,7 +48,10 @@
     ['assets/chars/danmaster_atlas.webp', 960]
   ];
 
-  const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES);
+  const BGS = [
+    ['assets/bg/moon_snow.webp?v=1', 40]
+  ];
+  const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
   let loaded = 0, idx = 0, active = 0, released = false, allDone = false;
   const MAX_PARALLEL = 4;
