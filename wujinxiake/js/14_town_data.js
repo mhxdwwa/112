@@ -64,14 +64,14 @@ const TOWN_DEFS = [
       { suf:'渡口', sub:'雾气从裂隙漫进渡口，橹声隐隐' }
     ],
     npcs:[
-      { id:'questmaster', name:'引灯人·阿箬', x:1140, y:620, type:'quest', desc:'主线任务',
-        home:{ x:1140, y:590, w:200, h:170, kind:'tower', name:'引灯亭', color:'#3a3a4e', roof:'#403c58', accent:'#7fd0ff' } },
-      { id:'blacksmith', name:'铁匠·王大锤', x:420, y:900, type:'enhance', desc:'装备强化 / 增幅',
-        home:{ x:420, y:860, w:250, h:150, kind:'shop', name:'铁匠铺', color:'#4a3a34', roof:'#3e3440', accent:'#c96a3a' } },
-      { id:'merchant', name:'商人·李掌柜', x:2150, y:900, type:'shop', desc:'装备商店',
-        home:{ x:2150, y:860, w:270, h:150, kind:'shop', name:'云隐商会', color:'#3a3a52', roof:'#333044', accent:'#c9a84c' } },
-      { id:'healer', name:'药师·白婆婆', x:2760, y:1300, type:'heal', desc:'回复气血',
-        home:{ x:2760, y:1260, w:230, h:140, kind:'shop', name:'百草堂', color:'#3a4a3a', roof:'#333f38', accent:'#5ee08a' } }
+      { id:'questmaster', name:'引灯人·阿箬', x:1280, y:560, type:'quest', desc:'主线任务',
+        home:{ x:1280, y:525, w:200, h:170, kind:'tower', name:'引灯亭', color:'#3a3a4e', roof:'#403c58', accent:'#7fd0ff' } },
+      { id:'blacksmith', name:'铁匠·王大锤', x:380, y:1080, type:'enhance', desc:'装备强化 / 增幅',
+        home:{ x:380, y:1040, w:250, h:150, kind:'shop', name:'铁匠铺', color:'#4a3a34', roof:'#3e3440', accent:'#c96a3a' } },
+      { id:'merchant', name:'商人·李掌柜', x:2380, y:940, type:'shop', desc:'装备商店',
+        home:{ x:2380, y:900, w:270, h:150, kind:'shop', name:'云隐商会', color:'#3a3a52', roof:'#333044', accent:'#c9a84c' } },
+      { id:'healer', name:'药师·白婆婆', x:2920, y:1420, type:'heal', desc:'回复气血',
+        home:{ x:2920, y:1380, w:230, h:140, kind:'shop', name:'百草堂', color:'#3a4a3a', roof:'#333f38', accent:'#5ee08a' } }
     ],
     deco:[
       { x:860,  y:680,  w:340, h:250, kind:'mansion', name:'云隐侯府', accent:'#ffd166' },
@@ -94,12 +94,12 @@ const TOWN_DEFS = [
     ],
     npcs:[
       { id:'gate_east', name:'传送使·青鸾', x:1500, y:900, type:'gate', gate:{from:0,to:6}, desc:'传送 1~22 级地图' },
-      { id:'grocer', name:'杂货商·钱二', x:600, y:620, type:'shop', desc:'杂货铺子',
-        home:{ x:600, y:580, w:230, h:140, kind:'shop', name:'杂货铺', color:'#4a4438', roof:'#3d3830', accent:'#ffd166' } },
-      { id:'wanderer', name:'游方·说书人', x:2500, y:620, type:'lore', desc:'听一段墟界旧事',
-        home:{ x:2500, y:580, w:210, h:90, kind:'stall', name:'说书摊', color:'#4a3a30', roof:'#6a3a28', accent:'#ffb066' } },
-      { id:'urchin', name:'乞儿·豆子', x:1100, y:1560, type:'lore', desc:'小家伙有话说',
-        home:{ x:1100, y:1520, w:220, h:120, kind:'house', name:'', color:'#423e36', roof:'#383430', accent:'#b0a898' } }
+      { id:'grocer', name:'杂货商·钱二', x:500, y:560, type:'shop', desc:'杂货铺子',
+        home:{ x:500, y:520, w:230, h:140, kind:'shop', name:'杂货铺', color:'#4a4438', roof:'#3d3830', accent:'#ffd166' } },
+      { id:'wanderer', name:'游方·说书人', x:2720, y:600, type:'lore', desc:'听一段墟界旧事',
+        home:{ x:2720, y:560, w:210, h:90, kind:'stall', name:'说书摊', color:'#4a3a30', roof:'#6a3a28', accent:'#ffb066' } },
+      { id:'urchin', name:'乞儿·豆子', x:1180, y:1620, type:'lore', desc:'小家伙有话说',
+        home:{ x:1180, y:1580, w:220, h:120, kind:'house', name:'', color:'#423e36', roof:'#383430', accent:'#b0a898' } }
     ],
     deco:[
       { x:2000, y:700,  w:320, h:240, kind:'mansion', name:'潮生商府', accent:'#7fe0d0' },
@@ -121,12 +121,12 @@ const TOWN_DEFS = [
     ],
     npcs:[
       { id:'gate_south', name:'传送使·朱明', x:1500, y:900, type:'gate', gate:{from:7,to:12}, desc:'传送 22~41 级地图' },
-      { id:'stash', name:'仓管·老陈', x:600, y:1300, type:'stash', desc:'整理行囊',
-        home:{ x:600, y:1260, w:250, h:150, kind:'house', name:'聚宝仓', color:'#4a4238', roof:'#3d3630', accent:'#e0c98a' } },
-      { id:'recycler', name:'分解师·铜锁', x:2400, y:1560, type:'decompose', desc:'装备分解',
-        home:{ x:2400, y:1520, w:230, h:140, kind:'shop', name:'熔金铺', color:'#4a4038', roof:'#3d3630', accent:'#ff9a6b' } },
-      { id:'watchman', name:'更夫·老周', x:2800, y:560, type:'lore', desc:'听更夫闲谈',
-        home:{ x:2800, y:520, w:170, h:170, kind:'tower', name:'更楼', color:'#403a34', roof:'#3a3440', accent:'#ffd166' } }
+      { id:'stash', name:'仓管·老陈', x:520, y:1380, type:'stash', desc:'整理行囊',
+        home:{ x:520, y:1340, w:250, h:150, kind:'house', name:'聚宝仓', color:'#4a4238', roof:'#3d3630', accent:'#e0c98a' } },
+      { id:'recycler', name:'分解师·铜锁', x:2520, y:1600, type:'decompose', desc:'装备分解',
+        home:{ x:2520, y:1560, w:230, h:140, kind:'shop', name:'熔金铺', color:'#4a4038', roof:'#3d3630', accent:'#ff9a6b' } },
+      { id:'watchman', name:'更夫·老周', x:2900, y:520, type:'lore', desc:'听更夫闲谈',
+        home:{ x:2900, y:480, w:170, h:170, kind:'tower', name:'更楼', color:'#403a34', roof:'#3a3440', accent:'#ffd166' } }
     ],
     deco:[
       { x:1900, y:760,  w:330, h:250, kind:'mansion', name:'朱明武府', accent:'#ff9a6b' },
@@ -148,12 +148,12 @@ const TOWN_DEFS = [
     ],
     npcs:[
       { id:'gate_west', name:'传送使·白泽', x:1500, y:900, type:'gate', gate:{from:13,to:23}, desc:'传送 41~60 级地图' },
-      { id:'reforger', name:'洗练师·墨七', x:700, y:1620, type:'reforge', desc:'词条洗练',
-        home:{ x:700, y:1580, w:250, h:150, kind:'shop', name:'洗练坊', color:'#403a4e', roof:'#363248', accent:'#b18bff' } },
-      { id:'teaminer', name:'茶博士·温娘', x:2300, y:560, type:'heal', desc:'讨碗热茶回血',
-        home:{ x:2300, y:520, w:250, h:150, kind:'shop', name:'清心茶楼', color:'#3e4238', roof:'#363c38', accent:'#a8e0a0' } },
-      { id:'painter', name:'画师·沈青', x:2950, y:1300, type:'lore', desc:'看画听故事',
-        home:{ x:2950, y:1260, w:230, h:140, kind:'shop', name:'丹青坊', color:'#3a4250', roof:'#333a44', accent:'#cfd8e8' } }
+      { id:'reforger', name:'洗练师·墨七', x:620, y:1660, type:'reforge', desc:'词条洗练',
+        home:{ x:620, y:1620, w:250, h:150, kind:'shop', name:'洗练坊', color:'#403a4e', roof:'#363248', accent:'#b18bff' } },
+      { id:'teaminer', name:'茶博士·温娘', x:2360, y:520, type:'heal', desc:'讨碗热茶回血',
+        home:{ x:2360, y:480, w:250, h:150, kind:'shop', name:'清心茶楼', color:'#3e4238', roof:'#363c38', accent:'#a8e0a0' } },
+      { id:'painter', name:'画师·沈青', x:3000, y:1340, type:'lore', desc:'看画听故事',
+        home:{ x:3000, y:1300, w:230, h:140, kind:'shop', name:'丹青坊', color:'#3a4250', roof:'#333a44', accent:'#cfd8e8' } }
     ],
     deco:[
       { x:1000, y:700,  w:330, h:250, kind:'mansion', name:'白泽书院', accent:'#e8d9a0' },
@@ -175,10 +175,10 @@ const TOWN_DEFS = [
     ],
     npcs:[
       { id:'porter', name:'秘境传送使·玄冥', x:1500, y:900, type:'gate', gate:'abyss', desc:'传送秘境（50级准入）' },
-      { id:'gatekeeper', name:'守门人', x:2900, y:500, type:'dungeon', desc:'守门人试炼',
-        home:{ x:2900, y:460, w:300, h:200, kind:'gate', name:'北城门', color:'#3a3a46', roof:'#33333e', accent:'#b18bff' } },
-      { id:'ferry', name:'船家·橹叔', x:600, y:1700, type:'lore', desc:'听渡口的传说',
-        home:{ x:600, y:1660, w:270, h:100, kind:'pier', name:'幽渡', color:'#4a4038', roof:'#3d3630', accent:'#8fd0e0' } }
+      { id:'gatekeeper', name:'守门人', x:3000, y:480, type:'dungeon', desc:'守门人试炼',
+        home:{ x:3000, y:440, w:300, h:200, kind:'gate', name:'北城门', color:'#3a3a46', roof:'#33333e', accent:'#b18bff' } },
+      { id:'ferry', name:'船家·橹叔', x:520, y:1720, type:'lore', desc:'听渡口的传说',
+        home:{ x:520, y:1680, w:270, h:100, kind:'pier', name:'幽渡', color:'#4a4038', roof:'#3d3630', accent:'#8fd0e0' } }
     ],
     deco:[
       { x:2050, y:700,  w:320, h:240, kind:'mansion', name:'玄冥古宅', accent:'#b18bff' },
