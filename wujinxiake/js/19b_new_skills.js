@@ -1389,7 +1389,7 @@ function spawnHoopsDanmaku(p, hitAny){
       vx: rand(-22,22), vy: -(120 + rand(20,50)),
       size: 20 + Math.floor(rand(0,4)),
       color: colors[Math.floor(Math.random()*colors.length)],
-      t: 0, dur: 4.0
+      t: 0, dur: 3.0
     });
   }
 }
@@ -1679,7 +1679,7 @@ function hoopsSetupRun(p, kind){
 /* 出手投篮：球离手弧飞向篮筐，再裁决命中/未中百分比真实伤害（Boss 折1/3） */
 function hoopsResultText(x, y, text, color, size){
   if(G.texts.length > 36) G.texts.shift();
-  G.texts.push({ x:x+rand(-16,16), y, h:0, text, color:color||'#fff', size:size||22, t:0, dur:1.6, vx:rand(-30,30), vy:-80 });
+  G.texts.push({ x:x+rand(-16,16), y, h:0, text, color:color||'#fff', size:size||22, t:0, dur:3.0, vx:rand(-30,30), vy:-80 });
 }
 function hoopsReleaseShot(p, kind){
   const c = hoopsCourt();
