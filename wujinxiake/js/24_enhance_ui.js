@@ -720,11 +720,17 @@ function initTown(){
     const sp = (window.CloudSave && window.CloudSave.fixedSpawn)
       ? window.CloudSave.fixedSpawn()
       : ((TOWN_DEFS_BY_KEY && TOWN_DEFS_BY_KEY.center) || TOWN_DEFS[0]).spawn;
-    townPlayer = { x: sp.x, y: sp.y, facing: 1, moveSpeed: 260, walkPhase: 0, state: 'idle' };
+    townPlayer = { x: sp.x, y: sp.y, facing: 1, moveSpeed: 260, walkPhase: 0, state: 'idle', lane: 0 };
     /* 出城/切镇用：把当前镇标记为主城，避免地图错位 */
     try{ if(sp.townKey && typeof setTownKey === 'function') setTownKey(sp.townKey); }catch(e){}
   }
   const _sd = townDefAt(townPlayer.x, townPlayer.y);
+  {
+    const _relY = _sd ? townPlayer.y - _sd.oy : townPlayer.y;
+    townPlayer.lane = (typeof townLaneIndex === 'function') ? townLaneIndex(_relY) : 0;
+    const _ty = _sd ? _sd.oy + TOWN_LANES[townPlayer.lane] : townPlayer.y;
+    townPlayer.y = _ty;
+  }
   const _sx0 = _sd ? _sd.ox : 0, _sx1 = _sd ? _sd.ox + TOWN_ZONE_W : TOWN_W;
   townCam.x = clamp(townPlayer.x - VW/2, _sx0, Math.max(_sx0, _sx1 - VW));
   townCam.y = 0;   /* 纵向不随镜头滚动：街面纵深由 townScreenY 映射到实景石板带 */
@@ -735,31 +741,42 @@ function initTown(){
 
 function updateTown(dt){
   if(!townPlayer) return;
-  // 移动控制（键盘+虚拟摇杆）：八方向自由行走
-  /* ★ v42：城镇也统一走键位表，WASD 不再是移动键（默认 ↑↓←→，自定义键位同样生效） */
-  let dx = 0, dy = 0;
+  // 移动控制（键盘+虚拟摇杆）：横轨制——左右沿轨走，上下在相邻横轨间切换
+  let dx = 0, upNow = false, downNow = false;
   if(typeof kbDown === 'function'){
     if(kbDown('left', 1))  dx -= 1;
     if(kbDown('right', 1)) dx += 1;
-    if(kbDown('up', 1))    dy -= 1;
-    if(kbDown('down', 1))  dy += 1;
+    upNow   = kbDown('up', 1);
+    downNow = kbDown('down', 1);
   } else {
     if(keys['ArrowLeft'])  dx -= 1;
     if(keys['ArrowRight']) dx += 1;
-    if(keys['ArrowUp'])    dy -= 1;
-    if(keys['ArrowDown'])  dy += 1;
+    upNow   = !!keys['ArrowUp'];
+    downNow = !!keys['ArrowDown'];
   }
-  // 虚拟摇杆支持
+  // 虚拟摇杆：x 左右走，y 上推/下拉切轨
   if(touchState.p1 && touchState.p1.active){
     dx += touchState.p1.x;
-    dy += touchState.p1.y;
+    if(touchState.p1.y < -0.4) upNow = true;
+    else if(touchState.p1.y > 0.4) downNow = true;
   }
-  const moving = (dx !== 0 || dy !== 0);
-  if(moving){
-    const len = Math.hypot(dx, dy) || 1;
-    townPlayer.x += dx / len * townPlayer.moveSpeed * dt;
-    townPlayer.y += dy / len * townPlayer.moveSpeed * dt * 0.72;   /* 纵向略慢，走街道的纵深感 */
-    if(Math.abs(dx) > 0.1) townPlayer.facing = dx > 0 ? 1 : -1;
+  /* 切轨：边沿触发 + 冷却防抖，避免按住连跳多条轨 */
+  townPlayer._laneCd = Math.max(0, (townPlayer._laneCd || 0) - dt);
+  const _maxLane = TOWN_LANES.length - 1;
+  if(townPlayer._laneCd <= 0){
+    if(upNow && !townPlayer._prevUp){ townPlayer.lane = Math.max(0, townPlayer.lane - 1); townPlayer._laneCd = 0.28; }
+    else if(downNow && !townPlayer._prevDown){ townPlayer.lane = Math.min(_maxLane, townPlayer.lane + 1); townPlayer._laneCd = 0.28; }
+  }
+  townPlayer._prevUp = upNow; townPlayer._prevDown = downNow;
+  /* 目标轨位（世界 y），纵向平滑过渡到当前轨 */
+  const _mdef = townDefAt(townPlayer.x, townPlayer.y);
+  const _ty = _mdef ? _mdef.oy + TOWN_LANES[townPlayer.lane] : townPlayer.y;
+  townPlayer.y += (_ty - townPlayer.y) * Math.min(1, dt * 10);
+  /* 左右沿轨行走 */
+  const dxN = Math.max(-1, Math.min(1, dx));
+  if(Math.abs(dxN) > 0.05){
+    townPlayer.x += dxN * townPlayer.moveSpeed * dt;
+    townPlayer.facing = dxN > 0 ? 1 : -1;
     townPlayer.walkPhase += dt * 8;
     townPlayer.state = 'walk';
   } else {
@@ -773,7 +790,11 @@ function updateTown(dt){
   } else {
     /* 兜底：坐标跑到云海上（异常/存档错位）→ 送回中央主城出生点 */
     const _cd = TOWN_DEFS_BY_KEY.center;
-    if(_cd && _cd.spawn){ townPlayer.x = _cd.spawn.x; townPlayer.y = _cd.spawn.y; }
+    if(_cd && _cd.spawn){
+      townPlayer.x = _cd.spawn.x;
+      townPlayer.lane = (typeof townLaneIndex === 'function') ? townLaneIndex(_cd.spawn.y - _cd.oy) : 0;
+      townPlayer.y = _cd.oy + TOWN_LANES[townPlayer.lane];
+    }
   }
 
   /* ★ 建筑碰撞：进入建筑占地矩形时沿最浅轴推出（不能穿墙） */
