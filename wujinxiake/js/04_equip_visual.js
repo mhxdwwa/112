@@ -386,7 +386,7 @@ function drawTownPlayerSprite(p){
   const animName = (mount || !walking) ? 'idle' : 'run';
   const prog = (mount || !walking) ? ((performance.now() * 0.0006) % 1)
                                    : (((p.walkPhase/(Math.PI*2)) % 1 + 1) % 1);
-  const bodyPx = 150 * (at.bodyWorld / 110);
+  const bodyPx = 150 * (at.bodyWorld / 110) * (p._ds || 1);
   const facing = p.facing || 1;
   const moving = walking;
   const ang = (mount && moving) ? 0.11 * facing : 0;
