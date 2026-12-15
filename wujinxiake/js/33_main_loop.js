@@ -17,6 +17,39 @@ function syncAuthButtonsForPvp(){
   }
 }
 
+/* ★ 常驻领域法阵：角色脚下一圈元素色淡光环 + 缓转内圈刻度，标记被动领域范围。 */
+function drawRoleAuraCircle(actor){
+  if(!actor || actor.dead || actor.alive === false) return;
+  const w = (typeof WEAPONS !== 'undefined' && actor.weaponIdx !== undefined) ? WEAPONS[actor.weaponIdx] : null;
+  const cfg = w && ROLE_AURA_PROFILE[w.id];
+  if(!cfg) return;
+  const R = cfg.radius || 120;
+  const now = (G && G.t) || 0;
+  ctx.save();
+  ctx.translate(actor.x, actor.y);
+  /* 外圈淡填充（地面透视纵向压扁） */
+  ctx.globalAlpha = 0.10;
+  ctx.fillStyle = cfg.color;
+  ctx.beginPath(); ctx.ellipse(0, 0, R, R*0.28, 0, 0, TAU); ctx.fill();
+  /* 外圈描边 */
+  ctx.globalAlpha = 0.35;
+  ctx.strokeStyle = cfg.color;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(0, 0, R, R*0.28, 0, 0, TAU); ctx.stroke();
+  /* 缓转内圈刻度 */
+  ctx.globalAlpha = 0.22;
+  ctx.lineWidth = 1.2;
+  const rot = now * 0.4;
+  const ticks = 8;
+  for(let i=0;i<ticks;i++){
+    const a = rot + i * TAU / ticks;
+    const x1 = Math.cos(a)*R*0.55, y1 = Math.sin(a)*R*0.55*0.28;
+    const x2 = Math.cos(a)*R*0.80, y2 = Math.sin(a)*R*0.80*0.28;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /* ★★v136 物象粒子绘制：把参考图里的核心视觉（钞票/铜钱/锁链/镜片/棋子/碎石/火焰/能量束/风刃/灵球）
    画成独立小物象，而不是统一的光球圆点。每个 shape 对应一个角色的技能主题。 */
 function drawShapeParticle(ctx, x, y, pt){
@@ -424,10 +457,12 @@ function loopBody(now){
     if(G.player && !(G.player.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player.h*0.1);
       drawShadow(G.player.x, G.player.y, sw, Math.max(0, 0.4-G.player.h*0.001));
+      drawRoleAuraCircle(G.player);
     }
     if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0)){
       const sw = Math.max(5, 35-G.player2.h*0.1);
       drawShadow(G.player2.x, G.player2.y, sw, Math.max(0, 0.4-G.player2.h*0.001));
+      drawRoleAuraCircle(G.player2);
     }
     for(const e of G.enemies) if(e.alive || e.deathT<0.5) drawShadow(e.x, e.y, 30*e.scale, 0.3);
     /* ★★v129 异常状态持续光环：按状态 until 绘制，不跟一次性技能动画一起消失 */
