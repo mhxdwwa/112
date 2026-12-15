@@ -2,6 +2,41 @@
    ★ 房间场景：8 套配色 + 8 类道具，按「关卡主题 × 房间号」轮换
    —— 同一个副本里每进一个房间，天光、地色、远景都会变
    ============================================================ */
+
+/* ★ 实景背景素材：国风渲染山水分层叠加；未加载完成时降级到程序几何绘制。
+   每类环境可注册一张宽幅山水，activeBgKey() 按当前环境匹配。 */
+const BG_IMAGES = {};
+function regBgImg(key, path){
+  const im = new Image();
+  im.ok = false;
+  im.onload  = function(){ im.ok = true; };
+  im.onerror = function(){ im.ok = false; };
+  im.src = path;
+  BG_IMAGES[key] = im;
+  return im;
+}
+regBgImg('moonSnow', 'assets/bg/moon_snow.webp?v=1');
+
+/* 当前环境是否启用实景背景，返回素材 key；无匹配返回 null。 */
+function activeBgKey(){
+  if(typeof G === 'undefined' || !G) return null;
+  if(G.isPvp){
+    if(G.pvpEnv != null){
+      const env = PVP_ENVIRONMENTS[G.pvpEnv];
+      if(env && env.id === 'tianshan') return 'moonSnow';
+    }
+    return null;
+  }
+  const pal = ROOM_PALETTES[roomPaletteIdx()];
+  if(pal && pal.name === '雪岭云海') return 'moonSnow';
+  return null;
+}
+function activeBgImg(){
+  const k = activeBgKey();
+  const im = k ? BG_IMAGES[k] : null;
+  return (im && im.ok) ? im : null;
+}
+
 const ROOM_PALETTES = [
   { name:'晨雾竹林', sky:['#0d1f30','#1d4256','#3d6d6a'], far:'#17324a', mid:'#1d3b34', near:'#12281f',
     ground:['#2f4a33','#12241a'], accent:'#9fe6ff', prop:'bamboo', fog:'rgba(150,220,210,0.10)' },
@@ -532,11 +567,17 @@ function drawRoomScenery(pal, camX){
 
 function drawSky(){
   const pal = roomPal();
-  const g = ctx.createLinearGradient(0, 0, 0, GY_TOP + 40);
-  g.addColorStop(0, pal.sky[0]);
-  g.addColorStop(0.58, pal.sky[1]);
-  g.addColorStop(1, pal.sky[2]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, VW, GY_TOP + 40);
+  const bgimg = activeBgImg();
+  if(bgimg){
+    /* 实景山水：整屏铺底，远山/云海/月色由素材提供，下方叠加光晕、星尘与雾带 */
+    ctx.drawImage(bgimg, 0, 0, VW, VH);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, 0, GY_TOP + 40);
+    g.addColorStop(0, pal.sky[0]);
+    g.addColorStop(0.58, pal.sky[1]);
+    g.addColorStop(1, pal.sky[2]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, GY_TOP + 40);
+  }
 
   /* 天光：位置随房间号变化 */
   const idx = roomPaletteIdx();
@@ -654,6 +695,8 @@ function drawPvpEnvScenery(env, camX){
 }
 
 function drawFarScenery(){
+  /* 实景山水已含远山与云海，跳过程序三角山脊/道具剪影，避免两层叠图打架 */
+  if(activeBgImg()) return;
   const pal = roomPal();
   const camX = (G && G.camera) ? G.camera.x : 0;
   if(typeof G !== 'undefined' && G && G.isPvp && G.pvpEnv!=null){
@@ -738,9 +781,16 @@ function drawPvpWeather(){
 function drawGround(){
   const pal = roomPal();
   const camX = (G && G.camera) ? G.camera.x : 0;
+  const bgimg = activeBgImg();
   const g = ctx.createLinearGradient(0, GY_TOP, 0, GY_BOTTOM + 30);
-  g.addColorStop(0, pal.ground[0]);
-  g.addColorStop(1, pal.ground[1]);
+  if(bgimg){
+    /* 实景背景底部山原透出，地面只压一层淡暗色，保证角色脚下对比 */
+    g.addColorStop(0, hexA(pal.ground[0], 0.35));
+    g.addColorStop(1, hexA(pal.ground[1], 0.62));
+  } else {
+    g.addColorStop(0, pal.ground[0]);
+    g.addColorStop(1, pal.ground[1]);
+  }
   ctx.fillStyle = g;
   ctx.fillRect(0, GY_TOP, VW, VH - GY_TOP);
 
