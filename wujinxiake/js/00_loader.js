@@ -49,7 +49,19 @@
   ];
 
   const BGS = [
-    ['assets/bg/moon_snow.webp', 40]
+    ['assets/bg/moon_snow.webp', 27],
+    ['assets/bg/bg_bamboo_mist.webp', 44],
+    ['assets/bg/bg_red_moon.webp', 27],
+    ['assets/bg/bg_temple.webp', 57],
+    ['assets/bg/bg_cave.webp', 46],
+    ['assets/bg/bg_gobi.webp', 74],
+    ['assets/bg/bg_styx.webp', 17],
+    ['assets/bg/bg_rift.webp', 33],
+    ['assets/bg/bg_kunlun.webp', 53],
+    ['assets/bg/bg_xihu.webp', 49],
+    ['assets/bg/bg_thunder.webp', 19],
+    ['assets/bg/bg_taishan.webp', 60],
+    ['assets/bg/bg_gorge.webp', 109]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
