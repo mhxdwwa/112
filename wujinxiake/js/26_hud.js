@@ -971,7 +971,7 @@ function drawNPC(npc){
   const x = wx, y = townScreenY(wy, wx);
   const ds = townDepthScale(wy, wx);
   // 贴地柔影（随纵深缩放）
-  const shR = 50 * ds, shY = 12 * ds;
+  const shR = 38 * ds, shY = 9 * ds;
   const shg = ctx.createRadialGradient(x, y, 2, x, y, shR);
   shg.addColorStop(0, 'rgba(0,0,0,0.24)');
   shg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1011,15 +1011,15 @@ function drawNPC(npc){
     if(img && img.complete && img.naturalWidth > 0){
       // 呼吸动作：轻微上下抖动
       const breatheOffset = Math.sin((G ? G.t : 0) * 2 + npc.x * 0.01) * 4;
-      // 图片绘制：保持比例，高度按纵深缩放（基准 200px）
-      const imgH = 200 * ds;
+      // 图片绘制：保持比例，高度按纵深缩放（基准 150px）
+      const imgH = 150 * ds;
       const imgW = img.width * (imgH / img.height);
       ctx.drawImage(img, x - imgW/2, y - imgH + breatheOffset, imgW, imgH);
     } else if(npc.type !== 'lore') {
       // 图片未加载完成时的简易绘制
       ctx.fillStyle = '#888';
       ctx.beginPath();
-      ctx.arc(x, y - 100, 35, 0, TAU);
+      ctx.arc(x, y - 75, 26, 0, TAU);
       ctx.fill();
     }
   }
@@ -1028,7 +1028,7 @@ function drawNPC(npc){
   ctx.textAlign = 'center';
   ctx.font = 'bold 17px "Microsoft YaHei"';
   const nameW = ctx.measureText(npc.name).width;
-  const npcNameY = y - 228 * ds, npcBandY = y - 246 * ds;
+  const npcNameY = y - 172 * ds, npcBandY = y - 190 * ds;
   ctx.fillStyle = 'rgba(8,10,20,0.62)';
   ctx.beginPath();
   ctx.roundRect(x - nameW/2 - 10, npcBandY, nameW + 20, 24 * ds, 8);
@@ -1066,16 +1066,16 @@ function drawNPC(npc){
   if(isActive){
     const gp = (G ? G.t : performance.now() * 0.001);
     ctx.save();
-    const rg = ctx.createRadialGradient(x, y, 4, x, y, 62 * ds);
+    const rg = ctx.createRadialGradient(x, y, 4, x, y, 46 * ds);
     rg.addColorStop(0, 'rgba(255,214,120,0.22)');
     rg.addColorStop(1, 'rgba(255,214,120,0)');
     ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.ellipse(x, y, 62 * ds, 20 * ds, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, y, 46 * ds, 15 * ds, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(255,214,120,0.75)';
     ctx.lineWidth = 1.6;
     ctx.setLineDash([9, 7]);
     ctx.lineDashOffset = -gp * 26;
-    ctx.beginPath(); ctx.ellipse(x, y, 48 * ds, 15 * ds, 0, 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x, y, 36 * ds, 11 * ds, 0, 0, TAU); ctx.stroke();
     ctx.setLineDash([]);
     ctx.restore();
   }
@@ -1094,7 +1094,7 @@ function drawNPC(npc){
     const tw = ctx.measureText(verb).width;
     ctx.font = 'bold 12px "Consolas", "Microsoft YaHei", monospace';
     const kw = Math.max(20, ctx.measureText(keyTxt).width + 12);
-    const cw = Math.round(kw + tw + 20), ch = 28, cy = y - 300;
+    const cw = Math.round(kw + tw + 20), ch = 28, cy = y - (150 * ds + 26);
     ctx.globalAlpha = pulse;
     ctx.fillStyle = 'rgba(10,12,24,0.90)';
     ctx.beginPath();
@@ -1133,7 +1133,7 @@ function drawNPC(npc){
     }
   } else if(d < 150){
     const bobY = Math.sin(tNow * 3) * 4;
-    const by = y - 278 + bobY;
+    const by = y - (150 * ds + 28) + bobY;
     ctx.fillStyle = questMark ? 'rgba(255,214,90,0.98)' : 'rgba(255,214,90,0.95)';
     ctx.beginPath();
     ctx.arc(x, by, 14, 0, TAU);
@@ -1147,7 +1147,7 @@ function drawNPC(npc){
   } else if(questMark){
     /* ★ 远距离也要看到任务标记（弹跳的！/？） */
     const bobY = Math.sin(tNow * 2.4) * 5;
-    const by = y - 282 + bobY;
+    const by = y - (150 * ds + 32) + bobY;
     const glow = questMark === '？' ? 1 : 0.75;
     ctx.save();
     ctx.globalAlpha = 0.35 * glow;
@@ -1173,10 +1173,10 @@ function drawTownPlayer(p){
   p._sy = y;
   const weaponIdx = (G && G.player && G.player.weaponIdx) || 0;
   const townAtlas = atlasOf(weaponIdx);
-  const auraScale = (townAtlas ? (townAtlas.bodyWorld / 110) : 1) * ds;
+  const auraScale = (townAtlas ? (townAtlas.bodyWorld / 110) : 1) * ds * (118 / 150);
 
   // 贴地柔影：随纵深缩放，径向渐变压在石板上
-  const shR = 34 * ds, shY = 9 * ds;
+  const shR = 26 * ds, shY = 7 * ds;
   const shg = ctx.createRadialGradient(x, y + 2, 2, x, y + 2, shR);
   shg.addColorStop(0, 'rgba(0,0,0,0.26)');
   shg.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1191,7 +1191,7 @@ function drawTownPlayer(p){
   if(!drawTownPlayerSprite(p)){
     // 精灵表未加载时的简易小人（按纵深缩放）
     ctx.save();
-    ctx.translate(x, y); ctx.scale(ds, ds);
+    ctx.translate(x, y); ctx.scale(ds * (118 / 150), ds * (118 / 150));
     ctx.fillStyle = '#3a3a5a';
     ctx.fillRect(-12, -30, 10, 30);
     ctx.fillRect(2, -30, 10, 30);
@@ -1209,7 +1209,7 @@ function drawTownPlayer(p){
 
   /* ★ 标尺（?cal=1 时显示，用于校准装备外观锚点） */
   if(window.DBG_CAL && townAtlas){
-    const bp = 150 * (townAtlas.bodyWorld / 110);
+    const bp = 118 * (townAtlas.bodyWorld / 110);
     ctx.save();
     ctx.font = '10px monospace';
     for(let i = 0; i <= 10; i++){
@@ -1229,7 +1229,7 @@ function drawTownPlayer(p){
   const weaponNames = (typeof JOB_NAMES !== 'undefined') ? JOB_NAMES : ['剑士', '剑客', '枪手', '格斗家'];
   const charName = (G && G.playerName) || weaponNames[weaponIdx];
   const charLevel = p.level || (G && G.player ? G.player.level : 1) || 1;
-  const nameY = y - 178 * ds;
+  const nameY = y - 138 * ds;
 
   ctx.textAlign = 'center';
   ctx.font = 'bold 16px "Microsoft YaHei"';
