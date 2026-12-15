@@ -1368,6 +1368,7 @@ const HOOPS_CHEER_COLORS = ['#ffd24a', '#ff8a3d', '#ffe9a8', '#ffb35c'];
 const HOOPS_MISS_COLORS  = ['#b9c6d6', '#9aa7b8', '#c8b49a', '#8fa0b3'];
 
 function hoopsDanmakuList(){
+  if(!G) return [];
   if(!G.hoopsDanmaku) G.hoopsDanmaku = [];
   return G.hoopsDanmaku;
 }
