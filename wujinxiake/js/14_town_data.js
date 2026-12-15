@@ -36,16 +36,16 @@ const TOWN_REGION_GEO = [
   { x:1500, y:1050, w:1100, h:1110 },
   { x:2600, y:1050, w:1000, h:1110 }
 ];
-/* 传送门方位（镇内相对坐标）：四缘各一座 */
-const PORTAL_SPOTS = { n:{x:1500,y:330}, e:{x:3260,y:960}, s:{x:1500,y:1860}, w:{x:340,y:960} };
+/* 传送门方位（镇内相对坐标）：南北门对齐中央大道(x=1500)，东西门对齐主横街(y=840) */
+const PORTAL_SPOTS = { n:{x:1500,y:330}, e:{x:3260,y:840}, s:{x:1500,y:1860}, w:{x:340,y:840} };
 const TOWN_SHORT = { center:'中央主城', east:'东港·青鸾镇', south:'南岭·朱明镇', west:'西麓·白泽镇', north:'北境·玄冥镇' };
-/* 传送门指向：该方向有邻居镇则去邻居，否则回中央主城 */
+/* 传送门指向：主城四向通四境；四境镇只留一扇回主城的门，斜向邻镇由主城中转，避免绕路与重复门 */
 const DIR_NEIGHBOR = {
   center:{ n:'north', e:'east', s:'south', w:'west' },
-  north: { s:'center', e:'east', w:'west', n:'center' },
-  east:  { w:'center', n:'north', s:'south', e:'center' },
-  south: { n:'center', e:'east', w:'west', s:'center' },
-  west:  { e:'center', n:'north', s:'south', w:'center' }
+  north: { s:'center' },
+  east:  { w:'center' },
+  south: { n:'center' },
+  west:  { e:'center' }
 };
 
 /* ── 五城镇定义（坐标为镇内相对坐标，加载时偏移到世界坐标） ──
@@ -66,10 +66,10 @@ const TOWN_DEFS = [
     npcs:[
       { id:'questmaster', name:'引灯人·阿箬', x:1280, y:560, type:'quest', desc:'主线任务',
         home:{ x:1280, y:525, w:200, h:170, kind:'tower', name:'引灯亭', color:'#3a3a4e', roof:'#403c58', accent:'#7fd0ff' } },
-      { id:'blacksmith', name:'铁匠·王大锤', x:380, y:1080, type:'enhance', desc:'装备强化 / 增幅',
-        home:{ x:380, y:1040, w:250, h:150, kind:'shop', name:'铁匠铺', color:'#4a3a34', roof:'#3e3440', accent:'#c96a3a' } },
-      { id:'merchant', name:'商人·李掌柜', x:2380, y:940, type:'shop', desc:'装备商店',
-        home:{ x:2380, y:900, w:270, h:150, kind:'shop', name:'云隐商会', color:'#3a3a52', roof:'#333044', accent:'#c9a84c' } },
+      { id:'blacksmith', name:'铁匠·王大锤', x:380, y:1150, type:'enhance', desc:'装备强化 / 增幅',
+        home:{ x:380, y:1110, w:250, h:150, kind:'shop', name:'铁匠铺', color:'#4a3a34', roof:'#3e3440', accent:'#c96a3a' } },
+      { id:'merchant', name:'商人·李掌柜', x:2380, y:1150, type:'shop', desc:'装备商店',
+        home:{ x:2380, y:1110, w:270, h:150, kind:'shop', name:'云隐商会', color:'#3a3a52', roof:'#333044', accent:'#c9a84c' } },
       { id:'healer', name:'药师·白婆婆', x:2920, y:1420, type:'heal', desc:'回复气血',
         home:{ x:2920, y:1380, w:230, h:140, kind:'shop', name:'百草堂', color:'#3a4a3a', roof:'#333f38', accent:'#5ee08a' } }
     ],
@@ -129,7 +129,7 @@ const TOWN_DEFS = [
         home:{ x:2900, y:480, w:170, h:170, kind:'tower', name:'更楼', color:'#403a34', roof:'#3a3440', accent:'#ffd166' } }
     ],
     deco:[
-      { x:1900, y:760,  w:330, h:250, kind:'mansion', name:'朱明武府', accent:'#ff9a6b' },
+      { x:1900, y:700,  w:330, h:250, kind:'mansion', name:'朱明武府', accent:'#ff9a6b' },
       { x:500,  y:500,  w:200, h:120, kind:'house', name:'', color:'#403a34', roof:'#3a343c', accent:'#b0a898' },
       { x:1100, y:1120, w:200, h:120, kind:'house', name:'', color:'#3e3a4a', roof:'#363244', accent:'#b0a898' },
       { x:3000, y:1700, w:70,  h:50,  kind:'well',  name:'', color:'#4a4238', roof:'#3d3630', accent:'#8fd0e0' },
@@ -220,6 +220,7 @@ for(const def of TOWN_DEFS){
       id:def.key + '_' + (n.home.name || ('h' + (bi++))), x:def.ox + n.home.x, y:def.oy + n.home.y }));
   }
   for(const dir in PORTAL_SPOTS){
+    if(!DIR_NEIGHBOR[def.key][dir]) continue;
     const p = PORTAL_SPOTS[dir];
     TOWN_BUILDINGS.push({ id:def.key + '_p_' + dir, x:def.ox + p.x, y:def.oy + p.y - 40,
       w:180, h:60, kind:'altar', name:'传送阵', color:'#2a3a4e', roof:'#263a48', accent:'#5ee0ff' });
@@ -227,15 +228,15 @@ for(const def of TOWN_DEFS){
   for(const b of (def.deco || [])){
     TOWN_BUILDINGS.push(Object.assign({}, b, { id:def.key + '_d' + (bi++), x:def.ox + b.x, y:def.oy + b.y }));
   }
-  /* ★ 市集摊位群：每镇市集大街（相对 y≈1250）一排热闹摊位 */
-  [{ x:1700, y:1250, c:'#ffb066' }, { x:1950, y:1272, c:'#8fd0e0' }, { x:2200, y:1244, c:'#c9a2ff' }].forEach(function(ms, mi){
+  /* ★ 市集摊位群：沿市集大街南侧排成均匀一排，间距 300，错落不大 */
+  [{ x:1650, y:1230, c:'#ffb066' }, { x:1950, y:1230, c:'#8fd0e0' }, { x:2250, y:1230, c:'#c9a2ff' }].forEach(function(ms, mi){
     TOWN_BUILDINGS.push({ id:def.key + '_mkt' + mi, x:def.ox + ms.x, y:def.oy + ms.y,
       w:130, h:72, kind:'stall', name:'', color:'#4a3a30', roof:'#6a3a28', accent:ms.c });
   });
   /* ★ 草木点缀：每镇程序化散布树木 / 桃树（确定性伪随机，避开街道/建筑/NPC/传送门/广场） */
   const peachy = def.key === 'east' ? 0.45 : (def.key === 'north' ? 0.12 : 0.3);
   let placed = 0, guard = 0;
-  while(placed < 13 && guard < 500){
+  while(placed < 10 && guard < 500){
     guard++;
     const tx = def.ox + 90 + hash01(def.ox * 0.017 + guard * 3.1) * (TOWN_ZONE_W - 180);
     const ty = def.oy + 300 + hash01(def.oy * 0.019 + guard * 7.7) * (TOWN_ZONE_H - 380);
@@ -272,9 +273,10 @@ for(const def of TOWN_DEFS){
   for(const n of def.npcs){
     NPCS.push({ id:n.id, name:n.name, x:def.ox + n.x, y:def.oy + n.y, type:n.type, gate:n.gate, desc:n.desc });
   }
-  /* 传送门 NPC：四缘各一座，指向对应城镇 */
+  /* 传送门 NPC：只生成邻镇关系表里存在的方向门，指向对应城镇 */
   for(const dir in PORTAL_SPOTS){
     const target = DIR_NEIGHBOR[def.key][dir];
+    if(!target) continue;
     const p = PORTAL_SPOTS[dir];
     NPCS.push({ id:'portal_' + def.key + '_' + dir, name:'传送门 · ' + TOWN_SHORT[target],
       type:'portal', target:target, x:def.ox + p.x, y:def.oy + p.y, desc:'传送到' + TOWN_SHORT[target] });
@@ -1007,8 +1009,10 @@ function triggerNpc(npc){
       const tdef = TOWN_DEFS_BY_KEY[npc.target];
       if(tdef && townPlayer){
         townPlayer.x = tdef.spawn.x; townPlayer.y = tdef.spawn.y;
-        townCam.x = clamp(townPlayer.x - VW/2, 0, Math.max(0, TOWN_W - VW));
+        const _lx0 = tdef.ox, _lx1 = tdef.ox + TOWN_ZONE_W;
+        townCam.x = clamp(townPlayer.x - VW/2, _lx0, Math.max(_lx0, _lx1 - VW));
         townCam.y = 0;
+        townCam.bgVy = 0;
         questToastMsg('传送门', '穿过传送门，抵达「' + tdef.name + '」', '#7fd0ff');
         playSound('portal');
         /* ★ v47 落地反馈：抵达点脚下起一圈传送余波，玩家一眼知道自己被传到哪 */
