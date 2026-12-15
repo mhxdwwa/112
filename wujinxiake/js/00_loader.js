@@ -67,7 +67,9 @@
     ['assets/bg/bg_town_street.webp', 110],
     ['assets/bg/bg_town_far.webp', 18],
     ['assets/bg/bg_town_mid.webp', 100],
-    ['assets/bg/bg_town_scene.webp', 120]
+    ['assets/bg/bg_town_scene.webp', 120],
+    ['assets/bg/bg_town_scene2.webp', 130],
+    ['assets/bg/bg_town_scene3.webp', 150]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
