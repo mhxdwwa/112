@@ -829,7 +829,7 @@ function drawHoopsCourtFx(){
   ctx.beginPath(); ctx.moveTo(VW/2, GY_TOP); ctx.lineTo(VW/2, GY_BOTTOM); ctx.stroke();
   /* 篮筐：侧视篮球架，竖直立于端线中段（不贴场地底部）；篮板朝向角色，篮圈向场地伸出，立柱落后排地面 */
   const bx = c.hoopX;
-  const rimY = 345;                 /* 筐圈高度：画面中段偏上 */
+  const rimY = 325;                 /* 筐圈高度：画面中段偏上 */
   const boardW = 88, boardH = 128;
   const boardTop = rimY - 62, boardBot = rimY + 66;
   const boardLeft = dir > 0 ? bx - boardW : bx;
@@ -837,7 +837,7 @@ function drawHoopsCourtFx(){
   ctx.strokeStyle = '#5a6670'; ctx.lineWidth = 6;
   ctx.beginPath(); ctx.moveTo(bx, GY_TOP + 12); ctx.lineTo(bx, boardBot); ctx.stroke();
   /* 篮板（半透明浅青板 + 深色边框） */
-  ctx.fillStyle = 'rgba(214,238,252,0.26)';
+  ctx.fillStyle = 'rgba(228,244,255,0.34)';
   ctx.strokeStyle = '#33434e'; ctx.lineWidth = 2;
   ctx.fillRect(boardLeft, boardTop, boardW, boardH);
   ctx.strokeRect(boardLeft, boardTop, boardW, boardH);
@@ -845,10 +845,10 @@ function drawHoopsCourtFx(){
   const boxW = 26, boxH = 18;
   const boxX = dir > 0 ? boardLeft + 12 : boardLeft + boardW - boxW - 12;
   ctx.strokeRect(boxX, boardTop + 34, boxW, boxH);
-  /* 篮圈：从板朝场地侧缘水平伸出 */
+  /* 篮圈：从板朝场地侧缘水平伸出，实心橙圈 */
   const rimX = boardLeft + (dir > 0 ? -7 : boardW + 7);
-  ctx.strokeStyle = '#ff5a3c'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.ellipse(rimX, rimY, 15, 5.5, 0, 0, TAU); ctx.stroke();
+  ctx.fillStyle = '#ff7a3c';
+  ctx.beginPath(); ctx.ellipse(rimX, rimY, 15, 5.5, 0, 0, TAU); ctx.fill();
   /* 篮网 */
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
   for(let i = -2; i <= 2; i++){
