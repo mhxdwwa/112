@@ -816,33 +816,40 @@ function drawHoopsCourtFx(){
   }
   /* 场地白线 */
   ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = 2;
+  const dir = c.dir || 1;
   const hoopBaseY = GY_BOTTOM - 150;
-  /* 禁区矩形（右侧篮筐下） */
-  ctx.strokeRect(c.hoopX - 120, hoopBaseY, 120, 150);
+  /* 禁区矩形（随筐侧镜像：右筐在筐左侧，左筐在筐右侧） */
+  const paintX = dir > 0 ? c.hoopX - 120 : c.hoopX;
+  ctx.strokeRect(paintX, hoopBaseY, 120, 150);
   /* 两分弧（近筐） */
   ctx.beginPath(); ctx.arc(c.hoopX, hoopBaseY, 150, Math.PI, 0); ctx.stroke();
   /* 三分弧（远筐） */
   ctx.beginPath(); ctx.arc(c.hoopX, hoopBaseY, 250, Math.PI, 0); ctx.stroke();
   /* 中线 */
   ctx.beginPath(); ctx.moveTo(VW/2, GY_TOP); ctx.lineTo(VW/2, GY_BOTTOM); ctx.stroke();
-  /* 篮筐：立柱 + 素材图（篮板/篮圈/篮网），素材未加载时降级线稿 */
+  /* 篮筐：立柱 + 素材图（篮板/篮圈/篮网），素材未加载时降级线稿；篮板正面朝向角色 */
   const bx = c.hoopX, by = c.hoopY;
   ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 5;
   ctx.beginPath(); ctx.moveTo(bx, GY_BOTTOM); ctx.lineTo(bx, by - 30); ctx.stroke();
   const rim = (typeof FX_IMAGES !== 'undefined') && FX_IMAGES.hoopsRim;
   if(rim && rim.ok){
     const iw = 128, ih = iw * (rim.naturalHeight / rim.naturalWidth);
-    /* 篮圈锚定到 by：图片篮圈约在纵向 0.52 处 */
-    ctx.drawImage(rim, bx - iw/2, by - ih*0.52, iw, ih);
+    /* 水平镜像：素材篮圈偏右，翻转后篮圈朝场地/朝角色；左筐反之 */
+    ctx.save();
+    ctx.translate(bx, 0);
+    ctx.scale(-dir, 1);
+    ctx.drawImage(rim, -iw/2, by - ih*0.52, iw, ih);
+    ctx.restore();
   } else {
+    const rimOff = -16 * dir;   /* 篮圈相对篮板的横向偏移，随朝向镜像 */
     ctx.fillStyle = '#f2f2f2'; ctx.fillRect(bx - 6, by - 40, 12, 60);
     ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.strokeRect(bx - 6, by - 40, 12, 60);
     ctx.fillStyle = '#ff5a3c';
-    ctx.beginPath(); ctx.ellipse(bx - 16, by + 18, 16, 5, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(bx + rimOff, by + 18, 16, 5, 0, 0, TAU); ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
     for(let i = -2; i <= 2; i++){
-      ctx.beginPath(); ctx.moveTo(bx - 16 + i*6, by + 20);
-      ctx.lineTo(bx - 16 + i*4, by + 42); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx + rimOff + i*6, by + 20);
+      ctx.lineTo(bx + rimOff + i*4, by + 42); ctx.stroke();
     }
   }
   ctx.restore();
