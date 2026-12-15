@@ -48,6 +48,25 @@ const DIR_NEIGHBOR = {
   west:  { e:'center' }
 };
 
+/* ── 横轨制：镇内相对 y 的四条横轨（远/中/近/南），NPC 与玩家就近归轨 ──
+   横版街观感：角色沿轨左右走，上下在相邻轨之间切换；轨位对齐几条主横街与南北门。 */
+const TOWN_LANES = [460, 840, 1200, 1620];
+function townLaneIndex(relY){
+  let bi = 0, bd = 1e9;
+  for(let i = 0; i < TOWN_LANES.length; i++){
+    const d = Math.abs(TOWN_LANES[i] - relY);
+    if(d < bd){ bd = d; bi = i; }
+  }
+  return bi;
+}
+function townLaneRelY(relY){ return TOWN_LANES[townLaneIndex(relY)]; }
+/* 方向门归轨：北门→远轨，南门→南轨，东西门→中轨 */
+function townPortalLane(dir){
+  if(dir === 'n') return TOWN_LANES[0];
+  if(dir === 's') return TOWN_LANES[TOWN_LANES.length - 1];
+  return TOWN_LANES[1];
+}
+
 /* ── 五城镇定义（坐标为镇内相对坐标，加载时偏移到世界坐标） ──
    regs: 6 坊区的后缀名与氛围文案；npcs: 分散的功能 NPC（home=店铺建筑）；
    deco: 无 NPC 的装饰建筑 */
@@ -217,19 +236,19 @@ for(const def of TOWN_DEFS){
   let bi = 0;
   for(const n of def.npcs){
     if(n.home) TOWN_BUILDINGS.push(Object.assign({}, n.home, {
-      id:def.key + '_' + (n.home.name || ('h' + (bi++))), x:def.ox + n.home.x, y:def.oy + n.home.y }));
+      id:def.key + '_' + (n.home.name || ('h' + (bi++))), x:def.ox + n.home.x, y:def.oy + townLaneRelY(n.home.y) }));
   }
   for(const dir in PORTAL_SPOTS){
     if(!DIR_NEIGHBOR[def.key][dir]) continue;
     const p = PORTAL_SPOTS[dir];
-    TOWN_BUILDINGS.push({ id:def.key + '_p_' + dir, x:def.ox + p.x, y:def.oy + p.y - 40,
+    TOWN_BUILDINGS.push({ id:def.key + '_p_' + dir, x:def.ox + p.x, y:def.oy + townPortalLane(dir) - 40,
       w:180, h:60, kind:'altar', name:'传送阵', color:'#2a3a4e', roof:'#263a48', accent:'#5ee0ff' });
   }
   for(const b of (def.deco || [])){
     TOWN_BUILDINGS.push(Object.assign({}, b, { id:def.key + '_d' + (bi++), x:def.ox + b.x, y:def.oy + b.y }));
   }
-  /* ★ 市集摊位群：沿市集大街南侧排成均匀一排，间距 300，错落不大 */
-  [{ x:1650, y:1230, c:'#ffb066' }, { x:1950, y:1230, c:'#8fd0e0' }, { x:2250, y:1230, c:'#c9a2ff' }].forEach(function(ms, mi){
+  /* ★ 市集摊位群：沿近轨（L2）排成均匀一排，间距 300，错落不大 */
+  [{ x:1650, y:1200, c:'#ffb066' }, { x:1950, y:1200, c:'#8fd0e0' }, { x:2250, y:1200, c:'#c9a2ff' }].forEach(function(ms, mi){
     TOWN_BUILDINGS.push({ id:def.key + '_mkt' + mi, x:def.ox + ms.x, y:def.oy + ms.y,
       w:130, h:72, kind:'stall', name:'', color:'#4a3a30', roof:'#6a3a28', accent:ms.c });
   });
@@ -271,7 +290,7 @@ for(const def of TOWN_DEFS){
   }
   /* NPC 实例化 */
   for(const n of def.npcs){
-    NPCS.push({ id:n.id, name:n.name, x:def.ox + n.x, y:def.oy + n.y, type:n.type, gate:n.gate, desc:n.desc });
+    NPCS.push({ id:n.id, name:n.name, x:def.ox + n.x, y:def.oy + townLaneRelY(n.y), type:n.type, gate:n.gate, desc:n.desc });
   }
   /* 传送门 NPC：只生成邻镇关系表里存在的方向门，指向对应城镇 */
   for(const dir in PORTAL_SPOTS){
@@ -279,7 +298,7 @@ for(const def of TOWN_DEFS){
     if(!target) continue;
     const p = PORTAL_SPOTS[dir];
     NPCS.push({ id:'portal_' + def.key + '_' + dir, name:'传送门 · ' + TOWN_SHORT[target],
-      type:'portal', target:target, x:def.ox + p.x, y:def.oy + p.y, desc:'传送到' + TOWN_SHORT[target] });
+      type:'portal', target:target, x:def.ox + p.x, y:def.oy + townPortalLane(dir), desc:'传送到' + TOWN_SHORT[target] });
   }
 }
 
@@ -1008,7 +1027,12 @@ function triggerNpc(npc){
       /* ★ 镇间传送门：传送到目标城镇的到达点 */
       const tdef = TOWN_DEFS_BY_KEY[npc.target];
       if(tdef && townPlayer){
-        townPlayer.x = tdef.spawn.x; townPlayer.y = tdef.spawn.y;
+        townPlayer.x = tdef.spawn.x;
+        {
+          const _rY = tdef.spawn.y - tdef.oy;
+          townPlayer.lane = townLaneIndex(_rY);
+          townPlayer.y = tdef.oy + TOWN_LANES[townPlayer.lane];
+        }
         const _lx0 = tdef.ox, _lx1 = tdef.ox + TOWN_ZONE_W;
         townCam.x = clamp(townPlayer.x - VW/2, _lx0, Math.max(_lx0, _lx1 - VW));
         townCam.y = 0;
