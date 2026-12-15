@@ -839,9 +839,9 @@ function drawHoopsCourtFx(){
   /* 立柱（板后侧、端线外），由中排地面接篮板 */
   ctx.strokeStyle = '#5a6670'; ctx.lineWidth = 6*sc;
   ctx.beginPath(); ctx.moveTo(bx, groundY); ctx.lineTo(bx, boardBot); ctx.stroke();
-  /* 篮板（灰蓝半透板 + 深色边框） */
-  ctx.fillStyle = 'rgba(150,170,185,0.55)';
-  ctx.strokeStyle = '#3a4650'; ctx.lineWidth = 2;
+  /* 篮板（灰蓝实板 + 深色边框） */
+  ctx.fillStyle = 'rgba(148,168,184,0.72)';
+  ctx.strokeStyle = '#33414d'; ctx.lineWidth = 2;
   ctx.fillRect(boardLeft, boardTop, boardW, boardH);
   ctx.strokeRect(boardLeft, boardTop, boardW, boardH);
   /* 板上瞄准小框，靠场地一侧 */
