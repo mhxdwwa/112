@@ -896,7 +896,7 @@ function drawOne(r){
   const inTown = (typeof townPlayer !== 'undefined') && !!townPlayer;
   const y = (inTown && typeof townScreenY === 'function') ? townScreenY(r.y, r.x) : r.y;
   const ds = (inTown && typeof townDepthScale === 'function') ? townDepthScale(r.y, r.x) : 1;
-  const bodyPx = 150 * (at.bodyWorld / 110) * ds;
+  const bodyPx = 118 * (at.bodyWorld / 110) * ds;
   const walking = !!r.walking;
   const prog = walking
     ? (((r.phase / (Math.PI * 2)) % 1 + 1) % 1)
