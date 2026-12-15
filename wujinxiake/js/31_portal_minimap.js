@@ -1093,7 +1093,7 @@ function drawPvpSelect(){
     ctx.fillStyle = th.main; ctx.font = 'bold 27px "Microsoft YaHei"';
     ctx.fillText(th.name+' · 选择你的侠客', cx, 38);
     ctx.fillStyle = '#94a8ba'; ctx.font = '12px "Microsoft YaHei"';
-    ctx.fillText(th.keys+'　·　滚轮/拖拽浏览 24 位侠客', cx, 62);
+    ctx.fillText(th.keys+'　·　滚轮/拖拽浏览 '+CHARACTERS.length+' 位侠客', cx, 62);
     if(ready){
       ctx.fillStyle = 'rgba(52,196,124,0.22)';
       ctx.beginPath(); ctx.roundRect(cx-46,68,92,18,4); ctx.fill();
