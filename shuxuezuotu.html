@@ -285,8 +285,9 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blueg)}
 </div>
 <script>
 // ============================================================
-// MathLab v8.0 - Complete rewrite with fixes
+// MathLab v8.1 - 智能触控：手掌滑过擦除、笔书写时抑制触摸、双指轻点撤销、三指轻点重做
 // ============================================================
+const MATHLAB_VERSION='8.1';
 const bgC=document.getElementById('bgC'),imgC=document.getElementById('imgC'),mainC=document.getElementById('mainC'),ovC=document.getElementById('ovC');
 // 截图功能需要把绘制临时重定向到离屏画布，所以这三个上下文用 let
 let bgX=bgC.getContext('2d'),imgX=imgC.getContext('2d'),mx=mainC.getContext('2d');
@@ -849,7 +850,7 @@ function drawOverlay(){
   ox.clearRect(0,0,W,H);
   
   // Eraser preview: show eraser circle at mouse position
-  if(G.tool==='eraser'){
+  if(G.tool==='eraser'||G.palmEraserActive){
     const mp=m2p(G.mmx,G.mmy);
     ox.strokeStyle='rgba(220,38,38,0.6)';ox.lineWidth=2;ox.setLineDash([4,4]);
     ox.beginPath();ox.arc(mp.x,mp.y,G.eraserSize,0,Math.PI*2);ox.stroke();
@@ -1996,7 +1997,7 @@ function setTool(t){
     ruler:'点击起点，再点击终点放置直尺',
     compass:'点击圆心，再按住鼠标拖动画弧（半径会自动记住，可连续使用）',
     pen:'按住鼠标自由绘画',
-    eraser:'按住鼠标拖动擦除，可调节擦除范围大小',
+    eraser:'按住鼠标拖动擦除；触屏可用手掌直接滑过擦除，也可调节擦除范围大小',
   };
   document.getElementById('sHint').textContent=hints[t]||'';
   mainC.style.cursor=t==='move'?'default':t==='pen'?'crosshair':t==='eraser'?'none':'crosshair';
@@ -2050,7 +2051,7 @@ const activePointers=new Map();
 let pinchStartDist=0,pinchStartScale=0,pinchCenterPx={x:0,y:0},pinchCenterMath={x:0,y:0},isPinching=false;
 let pinchOnImage=false,pinchStartImgScale=0;
 mainC.addEventListener('pointerdown',function(e){
-  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,st:Date.now(),moved:false,type:e.pointerType});
   if(activePointers.size===2){
     isPinching=true;
     G.pointerDown=false;G.fhPts=[];
@@ -2074,7 +2075,10 @@ mainC.addEventListener('pointerdown',function(e){
 },{capture:true});
 mainC.addEventListener('pointermove',function(e){
   if(!activePointers.has(e.pointerId))return;
-  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const _rec=activePointers.get(e.pointerId)||{sx:e.clientX,sy:e.clientY,st:Date.now(),moved:false,type:e.pointerType};
+  _rec.x=e.clientX; _rec.y=e.clientY;
+  if(Math.hypot(e.clientX-_rec.sx,e.clientY-_rec.sy)>14) _rec.moved=true;
+  activePointers.set(e.pointerId,_rec);
   if(isPinching&&activePointers.size===2){
     e.preventDefault();e.stopPropagation();
     const pts=[...activePointers.values()];
@@ -2103,8 +2107,16 @@ mainC.addEventListener('pointermove',function(e){
   }
 },{capture:true,passive:false});
 function removePointer(e){
+  const rec=activePointers.get(e.pointerId);
+  const touches=[];
+  activePointers.forEach(function(p){ if(p.type==='touch') touches.push(p); });
+  const count=touches.length;
+  const allStill=count>0 && touches.every(function(p){ return !p.moved && Date.now()-p.st<600; });
   activePointers.delete(e.pointerId);
   if(activePointers.size<2){isPinching=false;pinchOnImage=false}
+  if(SMART.enabled && rec && rec.type==='touch' && allStill && (count===2||count===3)){
+    scheduleMultiTap(count);
+  }
 }
 mainC.addEventListener('pointerup',removePointer,{capture:true});
 mainC.addEventListener('pointercancel',removePointer,{capture:true});
@@ -2123,7 +2135,145 @@ function isPointOnImage(px,py){
   return px>=IMG_STATE.x&&px<=IMG_STATE.x+w&&py>=IMG_STATE.y&&py<=IMG_STATE.y+h;
 }
 
+/* ==========================================================================
+   ★智能触控（浏览器端）
+   可验证依据：PointerEvent 的 width/height/radiusX/radiusY 暴露接触几何；
+   ViewSonic 官方手册把手掌或拳头滑过定义为手掌擦除，且无需先选橡皮擦；
+   Windows 官方文档说明笔接触屏幕后抑制触摸，并对捏合缩放加延迟防误触；
+   Procreate 官方手册把双指轻点撤销、三指轻点重做列为手势。
+   注意：接触几何由硬件与浏览器上报，某些设备只给固定值，掌擦会自动降级为关闭。
+   ========================================================================== */
+const SMART_LIMITS={sensitive:{ratio:1.6,min:30},normal:{ratio:1.9,min:36},conservative:{ratio:2.3,min:44}};
+const SMART={
+  enabled:true, mode:'normal', fingerBase:0, fingerSamples:0,
+  penId:null, penActive:false, palmId:null,
+  prevEraserSize:40, oldHint:'', tapToken:0, lastTap:0
+};
+try{
+  var _smartRaw=localStorage.getItem('mathlab_smart_touch');
+  if(_smartRaw){
+    var _smartSaved=JSON.parse(_smartRaw);
+    if(_smartSaved && typeof _smartSaved.enabled==='boolean') SMART.enabled=_smartSaved.enabled;
+    if(_smartSaved && SMART_LIMITS[_smartSaved.mode]) SMART.mode=_smartSaved.mode;
+  }
+}catch(e){}
+function saveSmartTouch(){ try{ localStorage.setItem('mathlab_smart_touch',JSON.stringify({enabled:SMART.enabled,mode:SMART.mode})); }catch(e){} }
+function contactSize(e){
+  var vals=[Number(e.width)||0,Number(e.height)||0,(Number(e.radiusX)||0)*2,(Number(e.radiusY)||0)*2];
+  return Math.max.apply(null,vals);
+}
+function learnFinger(e){
+  if(e.pointerType!=='touch') return;
+  var d=contactSize(e);
+  if(d<=0 || d>=36) return;
+  if(SMART.fingerSamples<8){
+    SMART.fingerBase = SMART.fingerBase ? (SMART.fingerBase*SMART.fingerSamples+d)/(SMART.fingerSamples+1) : d;
+    SMART.fingerSamples++;
+  }
+}
+function isPalmContact(e){
+  if(!SMART.enabled || e.pointerType!=='touch') return false;
+  var d=contactSize(e);
+  if(d<=0) return false;
+  var lim=SMART_LIMITS[SMART.mode]||SMART_LIMITS.normal;
+  var base=SMART.fingerBase||18;
+  return d>=Math.max(lim.min,base*lim.ratio);
+}
+function palmRadius(e){
+  var d=contactSize(e);
+  return Math.max(18,Math.min(120,Math.max(G.eraserSize,Math.round(d*0.9))));
+}
+function beginPalmErase(e){
+  var p=getPos(e), hint=document.getElementById('sHint');
+  SMART.palmId=e.pointerId;
+  SMART.prevEraserSize=G.eraserSize;
+  SMART.oldHint=hint?hint.textContent:'';
+  G.eraserSize=palmRadius(e);
+  G.palmEraserActive=true;
+  G.pointerDown=false; G.fhPts=[];
+  G._eraserSaved=false;
+  G._eraserPx=p.px; G._eraserPy=p.py; G._eraserDirty=true;
+  var mm=p2m(p.px,p.py); G.mmx=mm.x; G.mmy=mm.y;
+  if(G._eraserRaf){ cancelAnimationFrame(G._eraserRaf); G._eraserRaf=null; }
+  G._eraserRaf=requestAnimationFrame(_eraserTick);
+  if(hint) hint.textContent='掌擦中：滑过笔迹即可擦除';
+  showToast('手掌擦除：滑过笔迹即擦除');
+}
+function movePalmErase(e){
+  if(!G.palmEraserActive) return;
+  var p=getPos(e);
+  G._eraserPx=p.px; G._eraserPy=p.py; G._eraserDirty=true;
+  var mm=p2m(p.px,p.py); G.mmx=mm.x; G.mmy=mm.y;
+  if(!G._eraserRaf) G._eraserRaf=requestAnimationFrame(_eraserTick);
+}
+function endPalmErase(){
+  if(!G.palmEraserActive) return;
+  if(G._eraserRaf){ cancelAnimationFrame(G._eraserRaf); G._eraserRaf=null; }
+  G._eraserDirty=false;
+  eraseAt(G._eraserPx||0,G._eraserPy||0);
+  saveUndo();
+  G.eraserSize=SMART.prevEraserSize;
+  G.palmEraserActive=false;
+  SMART.palmId=null;
+  var hint=document.getElementById('sHint');
+  if(hint) hint.textContent=SMART.oldHint;
+  draw();
+}
+function scheduleMultiTap(count){
+  var token=++SMART.tapToken;
+  setTimeout(function(){
+    if(token!==SMART.tapToken) return;
+    var left=0;
+    activePointers.forEach(function(p){ if(p.type==='touch') left++; });
+    if(left) return;
+    var now=Date.now();
+    if(now-SMART.lastTap<350) return;
+    SMART.lastTap=now;
+    if(count===2){ undo(); showToast('双指轻点：撤销'); }
+    else if(count===3){ redo(); showToast('三指轻点：重做'); }
+  },80);
+}
+function smartBeforeDown(e){
+  if(!SMART.enabled) return false;
+  if(e.pointerType==='pen'){
+    SMART.penActive=true; SMART.penId=e.pointerId;
+    return false;
+  }
+  if(e.pointerType==='touch'){
+    if(SMART.penActive){ e.preventDefault(); return true; }
+    learnFinger(e);
+    if(activePointers.size<2 && isPalmContact(e)){
+      e.preventDefault(); beginPalmErase(e); return true;
+    }
+  }
+  return false;
+}
+function smartBeforeMove(e){
+  if(!SMART.enabled) return false;
+  if(e.pointerType==='touch'){
+    if(SMART.penActive){ e.preventDefault(); return true; }
+    if(SMART.palmId===e.pointerId){ e.preventDefault(); movePalmErase(e); return true; }
+  }
+  return false;
+}
+function smartBeforeUp(e){
+  if(!SMART.enabled) return false;
+  if(e.pointerType==='pen'){
+    if(SMART.penId===e.pointerId){
+      SMART.penId=null;
+      setTimeout(function(){ SMART.penActive=false; },120);
+    }
+    return false;
+  }
+  if(e.pointerType==='touch'){
+    if(SMART.palmId===e.pointerId){ e.preventDefault(); endPalmErase(); return true; }
+    if(SMART.penActive){ e.preventDefault(); return true; }
+  }
+  return false;
+}
+
 function onDown(e){
+  if(smartBeforeDown(e)) return;
   mainC.setPointerCapture(e.pointerId);
   const{px,py}=getPos(e);
   const m=p2m(px,py);
@@ -2281,6 +2431,7 @@ function onDown(e){
 }
 
 function onMove(e){
+  if(smartBeforeMove(e)) return;
   const{px,py}=getPos(e);
   const m=p2m(px,py);
   G.mpx=px;G.mpy=py;G.mmx=m.x;G.mmy=m.y;
@@ -2526,6 +2677,7 @@ function recognizeShape(pts) {
 }
 
 function onUp(e){
+  if(smartBeforeUp(e)) return;
   G.pointerDown=false;
   G.eraserActive=false;
   // Finalize eraser: cancel pending RAF, do final erase, save undo once
@@ -2825,6 +2977,7 @@ tbHTML+='<button class="tg" id="tgAxes">坐标</button>';
 tbHTML+='<button class="tg" id="tgNumLine">数轴</button>';
 tbHTML+='<button class="tg" id="tgSnap">吸附</button>';
 tbHTML+='<button class="tg" id="tgSmartDraw">智能作图</button>';
+tbHTML+='<button class="tg" id="tgSmartTouch" title="智能触控：手掌滑过擦除；笔书写时忽略手指；双指轻点撤销；三指轻点重做">✨ 智能触控</button>';
 tbHTML+='<button class="tg" id="tgFuncGraph">函数图像</button>';
 tbHTML+='<button class="tg" id="tgPhoto">📷 拍照</button>';
 tbHTML+='<span class="pair-code-inline" id="pairCodeDisplay" style="display:none"><span class="pair-code-label">配对码:</span><span class="pair-code-value" id="pairCodeValue">------</span><span class="pair-code-status" id="pairCodeStatus">等待上传...</span></span>';
@@ -2913,6 +3066,16 @@ document.getElementById('tgAxes').addEventListener('click',function(){G.showAxes
 document.getElementById('tgNumLine').addEventListener('click',function(){G.showNumberLine=!G.showNumberLine;this.classList.toggle('on',G.showNumberLine);drawBg()});
 document.getElementById('tgSnap').addEventListener('click',function(){G.snap=!G.snap;this.classList.toggle('on',G.snap)});
 document.getElementById('tgSmartDraw').addEventListener('click',function(){G.smartDraw=!G.smartDraw;this.classList.toggle('on',G.smartDraw)});
+const smartTouchBtn=document.getElementById('tgSmartTouch');
+function paintSmartTouchBtn(){ if(smartTouchBtn) smartTouchBtn.classList.toggle('on',!!SMART.enabled); }
+if(smartTouchBtn){
+  paintSmartTouchBtn();
+  smartTouchBtn.addEventListener('click',function(){
+    SMART.enabled=!SMART.enabled;
+    saveSmartTouch(); paintSmartTouchBtn();
+    showToast(SMART.enabled?'智能触控已开启：掌擦 / 双指撤销 / 三指重做':'智能触控已关闭');
+  });
+}
 document.getElementById('tgFuncGraph').addEventListener('click',function(){
   const funcPanel=document.getElementById('funcPanel');
   funcPanel.classList.toggle('on');
