@@ -1360,12 +1360,13 @@ function hoopsOpenCourt(p, foe){
   const c = hoopsCourt();
   c.active = true;
   c.until = (G.t||0) + HOOPS_BALL_WINDOW + 2;
-  /* 篮筐跟随角色朝向：朝右摆右端线、朝左摆左端线；纵向与角色同排，筐圈落在头胸高度，不贴场地底部 */
+  /* 篮筐跟随角色朝向：朝右摆右端线、朝左摆左端线；筐圈抬到角色头顶上方（侧方中部高度，不贴场地底部） */
   const dir = (p.facing >= 0) ? 1 : -1;
   c.dir = dir;
   c.hoopX = dir > 0 ? VW - 96 : 96;
+  const bodyH = (p.h && p.h > 40) ? p.h : 112;
   const py = p.y || (GY_TOP + 60);
-  c.hoopY = Math.max(GY_TOP + 30, Math.min(GY_BOTTOM - 30, py));
+  c.hoopY = Math.max(GY_TOP + 20, Math.min(GY_BOTTOM - 20, py - bodyH - 18));
   const src = foe || hoopsBallFoes()[0];
   if(src){
     c.ball = { sx:src.x, sy:src.y-40, t:0, dur:0.55, state:'fly' };
