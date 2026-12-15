@@ -1364,7 +1364,7 @@ function hoopsOpenCourt(p, foe){
   const dir = (p.facing >= 0) ? 1 : -1;
   c.dir = dir;
   c.hoopX = dir > 0 ? VW - 70 : 70;
-  c.hoopY = 325;
+  c.hoopY = 480;
   const src = foe || hoopsBallFoes()[0];
   if(src){
     c.ball = { sx:src.x, sy:src.y-40, t:0, dur:0.55, state:'fly' };
