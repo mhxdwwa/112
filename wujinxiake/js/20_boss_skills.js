@@ -1729,8 +1729,8 @@ function tryUseSkill(p, idx){
      骰灵童：练习模式六招固定 30 秒 CD，刷图走注册 CD（恢复较快）。 */
   const baseCd = isDevourUlt ? ((G && G.isPvp) ? 20 : sk.cd) : ((w.id === 'dice' && G && G.isPvp) ? 30 : sk.cd);
   p.cds[idx] = baseCd * cdMul;
-  /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。（吞吞兽大招除外，走自身20秒） */
-  if(G && G.isPvp && idx === 5 && w.id !== 'devour' && w.id !== 'dice' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
+  /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。（吞吞兽/骰灵童/篮球终结者除外，走自身注册CD：篮球终结者5、6招均15秒） */
+  if(G && G.isPvp && idx === 5 && w.id !== 'devour' && w.id !== 'dice' && w.id !== 'hoops' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
