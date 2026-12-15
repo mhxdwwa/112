@@ -1219,8 +1219,19 @@ function drawPvpSelect(){
 
 function drawCharSelect(){
   refreshPanelViewport();
-  drawSky(); drawFarScenery(); drawGround();
-  ctx.fillStyle = 'rgba(0,0,0,0.86)'; ctx.fillRect(0,0,VW,VH);
+  const selBg = (typeof getReadyBg === 'function') ? getReadyBg('charSelect') : null;
+  if(selBg){
+    /* 实景山门云海铺底；卡片与立绘仍在其上层，背景不遮挡角色 */
+    ctx.drawImage(selBg, 0, 0, VW, VH);
+  } else {
+    drawSky(); drawFarScenery(); drawGround();
+  }
+  /* 上下渐变压暗：顶部保标题可读，底部保卡片立绘对比（替代原来 0.86 纯黑遮罩） */
+  const sg = ctx.createLinearGradient(0, 0, 0, VH);
+  sg.addColorStop(0, 'rgba(10,14,22,0.50)');
+  sg.addColorStop(0.45, 'rgba(9,12,19,0.62)');
+  sg.addColorStop(1, 'rgba(7,10,16,0.76)');
+  ctx.fillStyle = sg; ctx.fillRect(0,0,VW,VH);
   charSelectClickRegions = [];
   
   const isPvp = charSelectState.phase === 'pvp';
