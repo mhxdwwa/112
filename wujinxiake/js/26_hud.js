@@ -595,6 +595,7 @@ function drawTown(){
   const townBg = (typeof getReadyBg === 'function') ? getReadyBg('townStreet') : null;
   const farImg = (typeof getReadyBg === 'function') ? getReadyBg('townFar') : null;
   const midImg = (typeof getReadyBg === 'function') ? getReadyBg('townMid') : null;
+  const sceneImg = (typeof getReadyBg === 'function') ? getReadyBg('townScene') : null;
   const cx = townCam.x;
   /* 背景纵向小幅视差（由 updateTown 按纵深算好并钳制在 ±16px）；远景系数小、近景系数大 */
   const bgVy = townCam.bgVy || 0;
@@ -606,89 +607,92 @@ function drawTown(){
   skyGrad.addColorStop(1, area.sky[2]);
   ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, VW, VH);
 
-  /* 中心透视图仅作低位路面氛围底（侧视分层素材就位前的过渡），压低透明度避免压过侧视卷轴层 */
-  if(townBg){
-    ctx.save();
-    ctx.translate(0, bgVy * 0.2);
-    ctx.globalAlpha = 0.42;
-    ctx.drawImage(townBg, 0, 0, VW, VH);
-    ctx.restore();
-  }
-
-  /* ═══ 横版两层可循环视差卷轴：远景山脊 / 远村树影，按 townCam.x 分层循环后退，并随纵深做小幅纵向视差 ═══ */
   const HORIZON = GY_BOTTOM - 100;
 
-  /* 横向平铺滚动的实景分层卷轴；素材未就绪时降级到程序剪影层 */
-  const drawRollingImg = function(img, parallax, yTop, drawH, alpha, vyCoef){
-    const dw = VW;
-    const off = cx * parallax;
-    ctx.save();
-    ctx.translate(0, bgVy * vyCoef);
-    ctx.globalAlpha = alpha;
-    let x = -(off % dw);
-    if(x > 0) x -= dw;
-    for(; x < VW; x += dw) ctx.drawImage(img, x, yTop, dw, drawH);
-    ctx.restore();
-  };
-
-  /* ② 远景：远山雾霭实景带（视差 0.12，最慢）；未就绪降级程序山脊 */
-  if(farImg){
-    drawRollingImg(farImg, 0.12, 0, HORIZON, 0.92, 0.3);
+  if(sceneImg){
+    /* 整幅古镇实景背景直接铺满；不再叠加远山/建筑分层剪影，避免硬横带、竖缝与色温割裂 */
+    ctx.drawImage(sceneImg, 0, 0, VW, VH);
   } else {
-    const off = cx * 0.12, sp = 360, baseY = HORIZON + 6;
-    const i0 = Math.floor(off / sp) - 2;
-    ctx.save();
-    ctx.translate(0, bgVy * 0.3);
-    ctx.globalAlpha = townBg ? 0.30 : 0.45;
-    ctx.fillStyle = shadeColor(area.bld, -14);
-    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
-      const bx = i * sp - off;
-      const h1 = 60 + hash01(i * 3.7 + 1) * 70;
-      const h2 = 40 + hash01(i * 5.1 + 4) * 50;
-      ctx.beginPath();
-      ctx.moveTo(bx - sp * 0.5, baseY);
-      ctx.lineTo(bx - sp * 0.18, baseY - h1);
-      ctx.lineTo(bx + sp * 0.12, baseY - h2);
-      ctx.lineTo(bx + sp * 0.5, baseY);
-      ctx.closePath(); ctx.fill();
+    /* 降级：长街氛围底 + 远山/远村分层卷轴 */
+    if(townBg){
+      ctx.save();
+      ctx.translate(0, bgVy * 0.2);
+      ctx.globalAlpha = 0.42;
+      ctx.drawImage(townBg, 0, 0, VW, VH);
+      ctx.restore();
     }
-    ctx.restore();
-  }
 
-  /* ③ 中景：古镇建筑实景带（视差 0.22）；未就绪降级程序远村树影 */
-  if(midImg){
-    drawRollingImg(midImg, 0.22, HORIZON - 280, 280, 0.82, 0.5);
-  } else {
-    const off = cx * 0.22, sp = 150, baseY = HORIZON + 24;
-    const i0 = Math.floor(off / sp) - 2;
-    ctx.save();
-    ctx.translate(0, bgVy * 0.5);
-    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
-      const bx = i * sp - off;
-      const r = hash01(i * 1.7);
-      if(r < 0.30) continue;                       /* 留白，避免连片 */
-      const th = 30 + hash01(i * 2.9 + 2) * 34;
-      ctx.globalAlpha = townBg ? 0.26 : 0.38;
-      ctx.fillStyle = shadeColor(area.bld, -6);
-      if(r < 0.62){
-        /* 松冠剪影 */
+    const drawRollingImg = function(img, parallax, yTop, drawH, alpha, vyCoef){
+      const dw = VW;
+      const off = cx * parallax;
+      ctx.save();
+      ctx.translate(0, bgVy * vyCoef);
+      ctx.globalAlpha = alpha;
+      let x = -(off % dw);
+      if(x > 0) x -= dw;
+      for(; x < VW; x += dw) ctx.drawImage(img, x, yTop, dw, drawH);
+      ctx.restore();
+    };
+
+    /* ② 远景：远山雾霭实景带（视差 0.12，最慢）；未就绪降级程序山脊 */
+    if(farImg){
+      drawRollingImg(farImg, 0.12, 0, HORIZON, 0.92, 0.3);
+    } else {
+      const off = cx * 0.12, sp = 360, baseY = HORIZON + 6;
+      const i0 = Math.floor(off / sp) - 2;
+      ctx.save();
+      ctx.translate(0, bgVy * 0.3);
+      ctx.globalAlpha = townBg ? 0.30 : 0.45;
+      ctx.fillStyle = shadeColor(area.bld, -14);
+      for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+        const bx = i * sp - off;
+        const h1 = 60 + hash01(i * 3.7 + 1) * 70;
+        const h2 = 40 + hash01(i * 5.1 + 4) * 50;
         ctx.beginPath();
-        ctx.moveTo(bx - 15, baseY);
-        ctx.lineTo(bx, baseY - th);
-        ctx.lineTo(bx + 15, baseY);
-        ctx.closePath(); ctx.fill();
-      } else {
-        /* 低矮屋脊：仅坡顶轮廓 + 极矮暗部，不见方正墙面 */
-        const rw = 46;
-        ctx.fillRect(bx - rw / 2, baseY - th * 0.34, rw, th * 0.34);
-        ctx.beginPath();
-        ctx.moveTo(bx - rw / 2 - 6, baseY - th * 0.34);
-        ctx.lineTo(bx, baseY - th);
-        ctx.lineTo(bx + rw / 2 + 6, baseY - th * 0.34);
+        ctx.moveTo(bx - sp * 0.5, baseY);
+        ctx.lineTo(bx - sp * 0.18, baseY - h1);
+        ctx.lineTo(bx + sp * 0.12, baseY - h2);
+        ctx.lineTo(bx + sp * 0.5, baseY);
         ctx.closePath(); ctx.fill();
       }
+      ctx.restore();
     }
-    ctx.restore();
+
+    /* ③ 中景：古镇建筑实景带（视差 0.22）；未就绪降级程序远村树影 */
+    if(midImg){
+      drawRollingImg(midImg, 0.22, HORIZON - 280, 280, 0.82, 0.5);
+    } else {
+      const off = cx * 0.22, sp = 150, baseY = HORIZON + 24;
+      const i0 = Math.floor(off / sp) - 2;
+      ctx.save();
+      ctx.translate(0, bgVy * 0.5);
+      for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+        const bx = i * sp - off;
+        const r = hash01(i * 1.7);
+        if(r < 0.30) continue;                       /* 留白，避免连片 */
+        const th = 30 + hash01(i * 2.9 + 2) * 34;
+        ctx.globalAlpha = townBg ? 0.26 : 0.38;
+        ctx.fillStyle = shadeColor(area.bld, -6);
+        if(r < 0.62){
+          /* 松冠剪影 */
+          ctx.beginPath();
+          ctx.moveTo(bx - 15, baseY);
+          ctx.lineTo(bx, baseY - th);
+          ctx.lineTo(bx + 15, baseY);
+          ctx.closePath(); ctx.fill();
+        } else {
+          /* 低矮屋脊：仅坡顶轮廓 + 极矮暗部，不见方正墙面 */
+          const rw = 46;
+          ctx.fillRect(bx - rw / 2, baseY - th * 0.34, rw, th * 0.34);
+          ctx.beginPath();
+          ctx.moveTo(bx - rw / 2 - 6, baseY - th * 0.34);
+          ctx.lineTo(bx, baseY - th);
+          ctx.lineTo(bx + rw / 2 + 6, baseY - th * 0.34);
+          ctx.closePath(); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
   }
 
   /* 地平线轻雾（屏幕固定，柔化远景与街面衔接） */
