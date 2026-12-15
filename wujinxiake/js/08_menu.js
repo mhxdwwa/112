@@ -77,7 +77,11 @@ function handleCanvasClick(cx, cy){
           // 走到NPC身旁并触发交互
           if(townPlayer){
             townPlayer.x = Math.max(60, npc.x - 90);
-            townPlayer.y = Math.min(TOWN_H - 70, npc.y + 46);
+            const _mdef = (typeof townDefAt === 'function') ? townDefAt(npc.x, npc.y) : null;
+            if(_mdef && typeof townLaneIndex === 'function'){
+              townPlayer.lane = townLaneIndex(npc.y - _mdef.oy);
+            }
+            townPlayer.y = npc.y;
             townPlayer.facing = 1;
           }
           triggerNpc(npc);
