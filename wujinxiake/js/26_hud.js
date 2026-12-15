@@ -594,7 +594,8 @@ function drawTown(){
   const area = townRegionAt(townPlayer.x, townPlayer.y);
   const townBg = (typeof getReadyBg === 'function') ? getReadyBg('townStreet') : null;
   const cx = townCam.x;
-  const bgT = (G ? G.t : performance.now() * 0.001);
+  /* 背景纵向小幅视差（由 updateTown 按纵深算好并钳制在 ±16px）；远景系数小、近景系数大 */
+  const bgVy = townCam.bgVy || 0;
 
   /* ① 天空渐变（屏幕固定，随坊区换色） */
   const skyGrad = ctx.createLinearGradient(0, 0, 0, GY_TOP + 60);
@@ -605,12 +606,14 @@ function drawTown(){
 
   /* 中心透视图仅作低位路面氛围底（侧视分层素材就位前的过渡），压低透明度避免压过侧视卷轴层 */
   if(townBg){
+    ctx.save();
+    ctx.translate(0, bgVy * 0.2);
     ctx.globalAlpha = 0.42;
     ctx.drawImage(townBg, 0, 0, VW, VH);
-    ctx.globalAlpha = 1;
+    ctx.restore();
   }
 
-  /* ═══ 横版三层可循环视差卷轴：远景山脊 / 远村树影 / 沿街木楼，按 townCam.x 分层循环后退 ═══ */
+  /* ═══ 横版两层可循环视差卷轴：远景山脊 / 远村树影，按 townCam.x 分层循环后退，并随纵深做小幅纵向视差 ═══ */
   const HORIZON = GY_BOTTOM - 100;
 
   /* ② 远景山脊（视差 0.12，最慢）：折线峰脊横贯画面，底边压地平线 */
@@ -618,6 +621,7 @@ function drawTown(){
     const off = cx * 0.12, sp = 360, baseY = HORIZON + 6;
     const i0 = Math.floor(off / sp) - 2;
     ctx.save();
+    ctx.translate(0, bgVy * 0.3);
     ctx.globalAlpha = townBg ? 0.30 : 0.45;
     ctx.fillStyle = shadeColor(area.bld, -14);
     for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
@@ -634,76 +638,36 @@ function drawTown(){
     ctx.restore();
   }
 
-  /* ③ 远村树影（视差 0.24）：松冠与矮屋错落，贴在山脊前方 */
+  /* ③ 远村树影（视差 0.22）：稀疏的松冠与低矮屋脊轮廓，低透明贴在山脚；
+       不画方正屋身、窗格与灯笼，避免成片几何房子突兀。 */
   {
-    const off = cx * 0.24, sp = 170, baseY = HORIZON + 26;
+    const off = cx * 0.22, sp = 150, baseY = HORIZON + 24;
     const i0 = Math.floor(off / sp) - 2;
     ctx.save();
-    ctx.globalAlpha = townBg ? 0.30 : 0.42;
-    ctx.fillStyle = shadeColor(area.bld, -6);
+    ctx.translate(0, bgVy * 0.5);
     for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
       const bx = i * sp - off;
-      const th = 34 + hash01(i * 2.9 + 2) * 40;
-      if(hash01(i * 1.7) > 0.5){
+      const r = hash01(i * 1.7);
+      if(r < 0.30) continue;                       /* 留白，避免连片 */
+      const th = 30 + hash01(i * 2.9 + 2) * 34;
+      ctx.globalAlpha = townBg ? 0.26 : 0.38;
+      ctx.fillStyle = shadeColor(area.bld, -6);
+      if(r < 0.62){
+        /* 松冠剪影 */
         ctx.beginPath();
-        ctx.moveTo(bx - 16, baseY);
+        ctx.moveTo(bx - 15, baseY);
         ctx.lineTo(bx, baseY - th);
-        ctx.lineTo(bx + 16, baseY);
+        ctx.lineTo(bx + 15, baseY);
         ctx.closePath(); ctx.fill();
       } else {
-        ctx.fillRect(bx - 22, baseY - th * 0.7, 44, th * 0.7);
+        /* 低矮屋脊：仅坡顶轮廓 + 极矮暗部，不见方正墙面 */
+        const rw = 46;
+        ctx.fillRect(bx - rw / 2, baseY - th * 0.34, rw, th * 0.34);
         ctx.beginPath();
-        ctx.moveTo(bx - 26, baseY - th * 0.7);
+        ctx.moveTo(bx - rw / 2 - 6, baseY - th * 0.34);
         ctx.lineTo(bx, baseY - th);
-        ctx.lineTo(bx + 26, baseY - th * 0.7);
+        ctx.lineTo(bx + rw / 2 + 6, baseY - th * 0.34);
         ctx.closePath(); ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
-  /* ④ 沿街木楼带（视差 0.40，中景）：侧视连排横贯背景，楼底压最远身位，前留街面 */
-  {
-    const off = cx * 0.40, sp = 250, baseY = GY_TOP + 18;
-    const i0 = Math.floor(off / sp) - 2;
-    ctx.save();
-    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
-      const bx = i * sp - off;
-      const bw = 196;
-      const bh = 108 + hash01(i * 5.3 + 3) * 62;
-      const topY = baseY - bh;
-      const bodyC = shadeColor(area.bld, 0);
-      const roofC = shadeColor(area.bld, -26);
-      ctx.globalAlpha = townBg ? 0.46 : 0.82;
-      ctx.fillStyle = bodyC;
-      ctx.fillRect(bx + 27, topY, bw, bh);
-      /* 坡屋顶 + 挑檐 */
-      ctx.fillStyle = roofC;
-      ctx.beginPath();
-      ctx.moveTo(bx + 18, topY);
-      ctx.lineTo(bx + 27 + bw / 2, topY - 30 - hash01(i * 1.3) * 10);
-      ctx.lineTo(bx + 27 + bw + 9, topY);
-      ctx.closePath(); ctx.fill();
-      ctx.fillRect(bx + 18, topY - 4, bw + 18, 8);
-      /* 窗格暖光 */
-      ctx.globalAlpha = townBg ? 0.30 : 0.55;
-      ctx.fillStyle = 'rgba(255,196,120,0.7)';
-      const wy = topY + 22;
-      ctx.fillRect(bx + 52, wy, 20, 26);
-      ctx.fillRect(bx + 108, wy, 20, 26);
-      ctx.fillRect(bx + 152, wy, 20, 26);
-      /* 檐下灯笼：呼吸明灭 */
-      if(hash01(i * 7.1 + 5) > 0.35){
-        const lx = bx + 27 + bw / 2, ly = topY + 10;
-        const lp = 0.6 + 0.25 * Math.sin(bgT * 2 + i);
-        const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 24);
-        lg.addColorStop(0, hexA('#ff6a4a', 0.5 * lp + 0.12));
-        lg.addColorStop(1, 'rgba(255,90,50,0)');
-        ctx.globalAlpha = townBg ? 0.34 : 0.6;
-        ctx.fillStyle = lg;
-        ctx.beginPath(); ctx.arc(lx, ly, 24, 0, TAU); ctx.fill();
-        ctx.fillStyle = 'rgba(255,120,70,0.9)';
-        ctx.beginPath(); ctx.ellipse(lx, ly, 8, 11, 0, 0, TAU); ctx.fill();
       }
     }
     ctx.restore();
