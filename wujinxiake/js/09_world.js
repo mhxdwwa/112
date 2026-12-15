@@ -420,7 +420,7 @@ const WEAPONS = [
   { id:'hoops', name:'终结者篮球', color:'#ff8a3d', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.4,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:0.45,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:0.5,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:0.55,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:220,sound:'swordSwing'},{type:'slam',dmg:0.8,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:320,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'变篮球',key:'1',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·一',desc:'蓄力3秒霸体施法（期间10%减伤、动作锁定），刷图必定将全场敌人变为篮球（10秒内可投篮，PVP为80%概率）；失败则全体损失10%最大生命。成功后解锁2/3/5/6'},
+      {name:'变篮球',key:'1',cost:0,cd:10.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·一',desc:'蓄力3秒霸体施法（期间10%减伤、动作锁定），刷图必定将全场敌人变为篮球（10秒内可投篮，PVP为80%概率）；失败则全体损失10%最大生命。成功后解锁2/3/5/6'},
       {name:'能量饮料',key:'2',cost:0,cd:12.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·二',desc:'饮用能量饮料，投篮命中率+5%（持续15秒）；需1技能成功后解锁'},
       {name:'传球分身',key:'3',cost:0,cd:12.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·三',desc:'传球给分身再传回，投篮命中率+8%（持续15秒）；需1技能成功后解锁'},
       {name:'中场休息',key:'4',cost:0,cd:18.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·四',desc:'中场休息5秒：进食回复20%已损失生命，敌人定身且无法回血回蓝'},
