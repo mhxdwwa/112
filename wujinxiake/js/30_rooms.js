@@ -34,7 +34,11 @@ function activeBgKey(){
 function activeBgImg(){
   const k = activeBgKey();
   const im = k ? BG_IMAGES[k] : null;
-  return (im && im.ok) ? im : null;
+  const ready = !!(im && (im.ok || (im.complete && im.naturalWidth > 0)));
+  /* 调试快照挂到 window，便于隔离环境读取定位（环境未匹配 / 图片未就绪） */
+  try{ window.__bgDebug = { key:k, exists:!!im, ok:!!(im&&im.ok), complete:!!(im&&im.complete),
+    nw:im?im.naturalWidth:0, ready:ready }; }catch(e){}
+  return ready ? im : null;
 }
 
 const ROOM_PALETTES = [
