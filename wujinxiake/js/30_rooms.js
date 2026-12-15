@@ -15,7 +15,7 @@ function regBgImg(key, path){
   BG_IMAGES[key] = im;
   return im;
 }
-regBgImg('moonSnow', 'assets/bg/moon_snow.webp?v=1');
+regBgImg('moonSnow', 'assets/bg/moon_snow.webp?v=2');
 
 /* 当前环境是否启用实景背景，返回素材 key；无匹配返回 null。 */
 function activeBgKey(){
@@ -799,8 +799,8 @@ function drawGround(){
   const g = ctx.createLinearGradient(0, GY_TOP, 0, GY_BOTTOM + 30);
   if(bgimg){
     /* 实景背景底部山原透出，地面只压一层淡暗色，保证角色脚下对比 */
-    g.addColorStop(0, hexA(pal.ground[0], 0.35));
-    g.addColorStop(1, hexA(pal.ground[1], 0.62));
+    g.addColorStop(0, hexA(pal.ground[0], 0.48));
+    g.addColorStop(1, hexA(pal.ground[1], 0.72));
   } else {
     g.addColorStop(0, pal.ground[0]);
     g.addColorStop(1, pal.ground[1]);
