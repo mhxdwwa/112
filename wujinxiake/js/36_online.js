@@ -882,21 +882,28 @@ function collectDrawables(arr){
   updateRemotes(dt, Date.now());
 
   if(!remotes.size) return;
-  remotes.forEach(function(r){ arr.push({ y: r.y, fn: function(){ drawOne(r); } }); });
+  remotes.forEach(function(r){
+    const _ry = (typeof townScreenY === 'function' && townPlayer) ? townScreenY(r.y, r.x) : r.y;
+    arr.push({ y: _ry, fn: function(){ drawOne(r); } });
+  });
 }
 
 function drawOne(r){
   if(typeof atlasOf !== 'function' || typeof drawSpriteFrame !== 'function') return;
   const at = atlasOf(r.weaponIdx);
   if(!at) return;
-  const bodyPx = 150 * (at.bodyWorld / 110);
+  /* 城镇场景：世界纵向映射到街面带并按纵深缩放；副本保持原轨道坐标 */
+  const inTown = (typeof townPlayer !== 'undefined') && !!townPlayer;
+  const y = (inTown && typeof townScreenY === 'function') ? townScreenY(r.y, r.x) : r.y;
+  const ds = (inTown && typeof townDepthScale === 'function') ? townDepthScale(r.y, r.x) : 1;
+  const bodyPx = 150 * (at.bodyWorld / 110) * ds;
   const walking = !!r.walking;
   const prog = walking
     ? (((r.phase / (Math.PI * 2)) % 1 + 1) % 1)
     : ((performance.now() * 0.0006) % 1);
 
   ctx.save();
-  const ny = r.y - bodyPx * 1.02;
+  const ny = y - bodyPx * 1.02;
   ctx.textAlign = 'center';
   ctx.font = 'bold 12px "Microsoft YaHei"';
   ctx.lineWidth = 3;
@@ -922,9 +929,9 @@ function drawOne(r){
 
   /* ★ 对方也踩着飞行道具：画在脚下，并且保持站姿 */
   if(r.mt && window.MOUNT){
-    MOUNT.draw(ctx, r.x, r.y + 2, 1, r.mt, performance.now() / 1000, walking, r.f || 1);
+    MOUNT.draw(ctx, r.x, y + 2, 1, r.mt, performance.now() / 1000, walking, r.f || 1);
   }
-  drawSpriteFrame(at, (r.mt || !walking) ? 'idle' : 'run', prog, r.x, r.y, r.f || 1, bodyPx);
+  drawSpriteFrame(at, (r.mt || !walking) ? 'idle' : 'run', prog, r.x, y, r.f || 1, bodyPx);
   ctx.restore();
 }
 
