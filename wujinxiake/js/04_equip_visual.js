@@ -389,39 +389,41 @@ function drawTownPlayerSprite(p){
   const bodyPx = 150 * (at.bodyWorld / 110) * (p._ds || 1);
   const facing = p.facing || 1;
   const moving = walking;
+  /* 城镇街面映射后的屏幕纵向（未挂载时回退世界坐标，兼容副本/其它调用） */
+  const sy = (p._sy != null) ? p._sy : p.y;
   const ang = (mount && moving) ? 0.11 * facing : 0;
   const bob = mount ? Math.sin(performance.now() * 0.0022) * 2.2 : 0;
 
   ctx.save();
   if(ang || bob){
-    ctx.translate(p.x, p.y);
+    ctx.translate(p.x, sy);
     ctx.rotate(ang);
-    ctx.translate(-p.x, -p.y - bob);
+    ctx.translate(-p.x, -sy - bob);
   }
 
   /* ★ 飞行道具 */
   if(mount && window.MOUNT){
-    MOUNT.draw(ctx, p.x, p.y + 2, 1, mount.model, performance.now() / 1000, moving, facing);
+    MOUNT.draw(ctx, p.x, sy + 2, 1, mount.model, performance.now() / 1000, moving, facing);
   }
 
   /* ★ 套装光环 */
-  drawSetAura(G.player, p.x, p.y, bodyPx / 150);
+  drawSetAura(G.player, p.x, sy, bodyPx / 150);
   /* ★ 强化/增幅轮廓光（绘制在角色身后，形成明显外发光） */
   const gi = getEquipGlowInfo(G.player.equipment ? G.player.equipment.weapon : null);
   if(gi.active){
-    if(gi.enhOn) drawSpriteFrame(at, animName, prog, p.x, p.y, facing, bodyPx, {color:'#eaf6ff', alpha:0.55*gi.enhI, blur:30});
-    if(gi.ampOn) drawSpriteFrame(at, animName, prog, p.x, p.y, facing, bodyPx, {color:'#ff7ad9', alpha:0.55*gi.ampI, blur:30});
+    if(gi.enhOn) drawSpriteFrame(at, animName, prog, p.x, sy, facing, bodyPx, {color:'#eaf6ff', alpha:0.55*gi.enhI, blur:30});
+    if(gi.ampOn) drawSpriteFrame(at, animName, prog, p.x, sy, facing, bodyPx, {color:'#ff7ad9', alpha:0.55*gi.ampI, blur:30});
   }
-  drawEquipAppearanceBack(G.player, p.x, p.y, bodyPx, {facing:facing});
+  drawEquipAppearanceBack(G.player, p.x, sy, bodyPx, {facing:facing});
   /* ★ 护甲体形辉光 */
   const tlp = equipLookParts(G.player);
-  drawEquipBodyGlow(at, animName, prog, p.x, p.y, facing, bodyPx, tlp.armor);
-  drawSpriteFrame(at, animName, prog, p.x, p.y, facing, bodyPx);
+  drawEquipBodyGlow(at, animName, prog, p.x, sy, facing, bodyPx, tlp.armor);
+  drawSpriteFrame(at, animName, prog, p.x, sy, facing, bodyPx);
   /* ★ 城镇里也展示装备外观 */
-  drawEquipAppearanceFront(G.player, p.x, p.y, bodyPx, {facing:facing});
+  drawEquipAppearanceFront(G.player, p.x, sy, bodyPx, {facing:facing});
   /* ★ 城镇里也让「手中武器」发光（强化/增幅 +10）：发光轮廓精确贴合手中武器
      ★ 朝向必须传城镇角色 p.facing（townPlayer 与 G.player 是两个对象） */
-  drawPlayerWeaponAuraFront(G.player, p.x, p.y, bodyPx / 150, {strong:false, facing:facing});
+  drawPlayerWeaponAuraFront(G.player, p.x, sy, bodyPx / 150, {strong:false, facing:facing});
   ctx.restore();
   return true;
 }
