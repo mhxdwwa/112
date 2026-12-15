@@ -570,6 +570,17 @@ const ROLE_AURA_PROFILE = {
 /* ★ 常驻领域整体放大倍率：判定范围与脚下法阵视觉同步 ×1.5（原半径为设计基准值）。 */
 const AURA_RADIUS_MUL = 1.5;
 
+/* ★ 装备词条折算：异常强度倍率（增强减速/减攻/易伤幅度）与异常时长倍率（延长持续时间）。
+ * 克制原则：强度只放大原有效果幅度、不新增硬伤硬防；时长只延长秒数；易伤封顶 0.30 防过强。 */
+function statusPowerMul(src){ return 1 + ((src && src.statStatusPower) || 0) / 100; }
+function statusDurMul(src){ return 1 + ((src && src.statStatusDur) || 0) / 100; }
+/* 减速/减攻倍率（<1）：向 0 方向压，幅度随强度放大；易伤（0~）：按强度放大并封顶。 */
+function statusApplyMul(base, kind, pm){
+  if(kind === 'vuln') return Math.min(0.30, (base || 0) * pm);
+  const amt = (1 - (base || 1)) * pm;
+  return Math.max(0.30, Math.min(0.99, 1 - amt));
+}
+
 /* 领域挂载：把 cfg 的元素效果写到 target 身上（不弹文字、不铺大图，
  * 视觉由脚下领域法阵 + 状态自带粒子承担）。返回是否成功挂载。 */
 function applyRoleAuraStatus(target, src, cfg){
@@ -585,38 +596,41 @@ function applyRoleAuraStatus(target, src, cfg){
   /* PVP 下纯控制领域只保留软效果，避免光环直接控死对手 */
   const dropControl = pvp && cfg.pvpControl === false && hasControl;
 
+  /* 装备词条：异常强度倍率 pm、异常时长倍率 dm（克制折算） */
+  const pm = statusPowerMul(src), dm = statusDurMul(src);
+
   /* 减速：写 elemFx.slow（敌人移动结算读取） */
   if(cfg.slow){
     target.elemFx = Object.assign({}, target.elemFx||{}, {
-      kind:'aura', name:cfg.name, color:cfg.color, slow:cfg.slow, dot:0, until, nextTick:now+0.5
+      kind:'aura', name:cfg.name, color:cfg.color, slow:statusApplyMul(cfg.slow,'slow',pm), dot:0, until, nextTick:now+0.5
     });
   }
   /* 攻速降低 */
   if(cfg.atkSlow){
     target.atkSlowUntil = Math.max(target.atkSlowUntil||0, now+dur);
-    target.atkSlowMul = cfg.atkSlow;
+    target.atkSlowMul = statusApplyMul(cfg.atkSlow,'slow',pm);
   }
   /* 减攻 / 易伤 */
   if(cfg.weaken){
-    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:cfg.weaken, until, armAt:now, bonus:0, name:cfg.name, color:cfg.color});
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:statusApplyMul(cfg.weaken,'weaken',pm), until, armAt:now, bonus:0, name:cfg.name, color:cfg.color});
   } else if(cfg.vuln){
-    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:cfg.vuln, until, armAt:now, name:cfg.name, color:cfg.color});
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:statusApplyMul(cfg.vuln,'vuln',pm), until, armAt:now, name:cfg.name, color:cfg.color});
   }
   /* 束缚（禁移不禁技） */
-  if(cfg.bindDur && !dropControl) target.bindUntil = Math.max(target.bindUntil||0, now+cfg.bindDur);
+  if(cfg.bindDur && !dropControl) target.bindUntil = Math.max(target.bindUntil||0, now+cfg.bindDur*dm);
   /* 全禁锢 / 冰冻（概率触发） */
   if(cfg.rootT && !dropControl){
     const chance = (cfg.rootChance != null) ? cfg.rootChance : 1;
     if(Math.random() < chance){
-      target.rootT = Math.max(target.rootT||0, cfg.rootT);
+      target.rootT = Math.max(target.rootT||0, cfg.rootT*dm);
       target.rootColor = cfg.color;
     }
   }
   /* 沉默 / 致盲 / 混乱 */
   if(!dropControl){
-    if(cfg.silenceDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'silence', name:cfg.name, color:cfg.color, until:now+cfg.silenceDur, by:src, nextTick:0});
-    else if(cfg.blindDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'blind', name:cfg.name, color:cfg.color, until:now+cfg.blindDur, by:src, nextTick:0});
-    else if(cfg.chaosDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'chaos', name:cfg.name, color:cfg.color, until:now+cfg.chaosDur, by:src, nextTick:0});
+    if(cfg.silenceDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'silence', name:cfg.name, color:cfg.color, until:now+cfg.silenceDur*dm, by:src, nextTick:0});
+    else if(cfg.blindDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'blind', name:cfg.name, color:cfg.color, until:now+cfg.blindDur*dm, by:src, nextTick:0});
+    else if(cfg.chaosDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'chaos', name:cfg.name, color:cfg.color, until:now+cfg.chaosDur*dm, by:src, nextTick:0});
   }
   /* DoT：roleFxList，tickRoleStatuses 每 0.5s 结算最大生命百分比并喷状态粒子 */
   if(cfg.dotPct){
@@ -649,7 +663,9 @@ function applyElemPassive(target, src, opt, dealt){
   const cfg = w && ROLE_STATUS_PROFILE[w.id];
   if(!cfg || w.id === 'bomber') return false;
   const now = G ? (G.t||0) : 0;
-  const dur = cfg.permanent ? 999999 : (cfg.dur || 3);
+  /* 装备词条：异常强度倍率 pm、异常时长倍率 dm（克制折算；永久状态不延长） */
+  const pm = statusPowerMul(src), dm = statusDurMul(src);
+  const dur = cfg.permanent ? 999999 : (cfg.dur || 3) * dm;
   const until = now + dur;
   const key = w.id + ':' + cfg.name;
   const flatTick = cfg.skillDotFlatPct ? Math.max(1, Math.round((dealt||0) * cfg.skillDotFlatPct / 2)) : 0;
@@ -661,28 +677,28 @@ function applyElemPassive(target, src, opt, dealt){
   });
   target.elemFx = Object.assign({}, target.elemFx||{}, {
     kind:w.id, name:cfg.name, color:cfg.color,
-    slow:cfg.slow || 1, dot:0, until, nextTick:now + 0.5
+    slow:statusApplyMul(cfg.slow || 1,'slow',pm), dot:0, until, nextTick:now + 0.5
   });
-  if(cfg.atkSlow){ target.atkSlowUntil = Math.max(target.atkSlowUntil||0, now + (cfg.permanent ? 999999 : (cfg.dur||3))); target.atkSlowMul = cfg.atkSlow; }
-  if(cfg.bindDur) target.bindUntil = Math.max(target.bindUntil||0, now + cfg.bindDur);
+  if(cfg.atkSlow){ target.atkSlowUntil = Math.max(target.atkSlowUntil||0, now + (cfg.permanent ? 999999 : (cfg.dur||3)*dm)); target.atkSlowMul = statusApplyMul(cfg.atkSlow,'slow',pm); }
+  if(cfg.bindDur) target.bindUntil = Math.max(target.bindUntil||0, now + cfg.bindDur*dm);
   if(cfg.weaken){
-    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:cfg.weaken,
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'weaken', atkMul:statusApplyMul(cfg.weaken,'weaken',pm),
       until, armAt:now, bonus:0, name:cfg.name, color:cfg.color});
   } else if(cfg.vuln){
-    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:cfg.vuln,
+    target.statusMark = Object.assign({}, target.statusMark||{}, {kind:'shock', bonus:statusApplyMul(cfg.vuln,'vuln',pm),
       until, armAt:now, name:cfg.name, color:cfg.color});
   }
   if(cfg.silenceDur){
     target.cbState = Object.assign({}, target.cbState||{}, {kind:'silence', name:cfg.name,
-      color:cfg.color, until:now + cfg.silenceDur, by:src, nextTick:0});
+      color:cfg.color, until:now + cfg.silenceDur*dm, by:src, nextTick:0});
   } else if(cfg.chaosDur){
     target.cbState = Object.assign({}, target.cbState||{}, {kind:'chaos', name:cfg.name,
-      color:cfg.color, until:now + cfg.chaosDur, by:src, nextTick:0});
+      color:cfg.color, until:now + cfg.chaosDur*dm, by:src, nextTick:0});
   } else if(cfg.blindDur){
     target.cbState = Object.assign({}, target.cbState||{}, {kind:'blind', name:cfg.name,
-      color:cfg.color, until:now + cfg.blindDur, by:src, nextTick:0});
+      color:cfg.color, until:now + cfg.blindDur*dm, by:src, nextTick:0});
   }
-  if(cfg.trailColor) addEffect('poisonCloud', target.x, target.y, cfg.permanent ? 6 : (cfg.dur||3), {color:cfg.trailColor, r:cfg.trailR || 48});
+  if(cfg.trailColor) addEffect('poisonCloud', target.x, target.y, cfg.permanent ? 6 : (cfg.dur||3)*dm, {color:cfg.trailColor, r:cfg.trailR || 48});
   if(cfg.drain && dealt > 0 && src.hp !== undefined) src.hp = Math.min(src.maxHp||src.hp, src.hp + Math.max(1, Math.round(dealt * cfg.drain)));
   spawnText(target.x, target.y-96, 120, cfg.name, cfg.color, 16);
   return true;
