@@ -666,6 +666,9 @@ function drawCharacterInfo(){
   drawStatLine('', '伤害增加', '+' + num(p.statDmgBonus) + '%', '#4CAF50', ry); ry += 18;
   drawStatLine('◆', '附加伤害', '+' + num(p.statAddDmg) + '%', '#4CAF50', ry); ry += 18;
   drawStatLine('➤', '穿透', num(p.pierce), '#ffffff', ry); ry += 18;
+  drawStatLine('◉', '领域范围', '+' + pct(p.statAuraRange), '#4CAF50', ry); ry += 18;
+  drawStatLine('☣', '异常强度', '+' + pct(p.statStatusPower), '#4CAF50', ry); ry += 18;
+  drawStatLine('⧗', '异常时长', '+' + pct(p.statStatusDur), '#4CAF50', ry); ry += 18;
   drawStatLine('⊕', '冷却缩减', '+' + num(p.cdReducePct) + '%', '#aaaaaa', ry); ry += 18;
   drawStatLine('♥', '吸血', '+' + pct((p.lifesteal || 0) * 100), '#aaaaaa', ry); ry += 22;
 
