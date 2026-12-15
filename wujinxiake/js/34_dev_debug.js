@@ -60,7 +60,7 @@ setTimeout(function(){
           if(pyq !== null) townPlayer.y = Number(pyq) || 0;
           /* 调试传送：镜头瞬间对齐，避免平滑跟随慢半拍 */
           townCam.x = clamp(townPlayer.x - VW/2, 0, Math.max(0, TOWN_W - VW));
-          townCam.y = clamp(townPlayer.y - VH/2, 0, Math.max(0, TOWN_H - VH));
+          townCam.y = 0;
         }
       }
       const nq2 = q.get('npc');
