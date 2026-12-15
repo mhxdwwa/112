@@ -621,9 +621,9 @@ function drawBuilding(b){
     ctx.lineTo(x + cw * 0.24 + sway * 0.9, y - th * 0.76);
     ctx.stroke();
     const isPeach = b.kind === 'peach';
-    const c1 = isPeach ? '#d87ba0' : '#3a5540';
-    const c2 = isPeach ? '#efa8c0' : '#4c6e4a';
-    const c3 = isPeach ? '#f9cddc' : '#5c8156';
+    const c1 = isPeach ? '#d87ba0' : '#2f4a36';
+    const c2 = isPeach ? '#efa8c0' : '#416042';
+    const c3 = isPeach ? '#f9cddc' : '#527450';
     ctx.fillStyle = c1;
     ctx.beginPath(); ctx.ellipse(x - cw*0.24 + sway*0.5, y - th*0.70, cw*0.32, th*0.17, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.ellipse(x + cw*0.26 + sway*0.7, y - th*0.68, cw*0.30, th*0.16, 0, 0, TAU); ctx.fill();
@@ -840,23 +840,25 @@ function shadeColor(hex, amt){
 /* ★ 城镇地面：分坊区铺装（草地/泥地/石板广场），带斑驳与碎石细节 */
 function drawTownGround(t){
   const HORIZON = GY_BOTTOM - 100;
-  /* 1. 草地基底：全图铺一层草色，向上渐亮 */
+  /* 1. 草地基底：全图铺一层草色，向上渐亮（半透明，透出底层实景地面氛围） */
   const baseGrad = ctx.createLinearGradient(0, HORIZON, 0, TOWN_H);
-  baseGrad.addColorStop(0, '#4e5a48');
-  baseGrad.addColorStop(0.5, '#3e4a3a');
-  baseGrad.addColorStop(1, '#2e382c');
+  baseGrad.addColorStop(0, 'rgba(78,90,72,0.52)');
+  baseGrad.addColorStop(0.5, 'rgba(62,74,58,0.46)');
+  baseGrad.addColorStop(1, 'rgba(46,56,44,0.50)');
   ctx.fillStyle = baseGrad;
   ctx.fillRect(0, HORIZON, TOWN_W, TOWN_H - HORIZON);
 
-  /* 2. 坊区地块：每个坊区一片「青石地砖」色块（无边框，自然过渡） */
+  /* 2. 坊区地块：每个坊区一片「青石地砖」色块（无边框，自然过渡；半透明叠实景） */
   for(const r of TOWN_REGIONS){
     const rg = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
     rg.addColorStop(0, r.ground || '#565a54');
     rg.addColorStop(1, shadeColor(r.ground || '#565a54', -12));
+    ctx.globalAlpha = 0.40;
     ctx.fillStyle = rg;
     ctx.fillRect(r.x, r.y, r.w, r.h);
-    /* ★ 青石地砖：错缝铺装（横缝 + 交错竖缝），跨帧稳定 */
-    ctx.strokeStyle = 'rgba(20,26,24,0.32)'; ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+    /* ★ 青石地砖：错缝铺装（横缝 + 交错竖缝），跨帧稳定；线条压淡避免网格感 */
+    ctx.strokeStyle = 'rgba(20,26,24,0.13)'; ctx.lineWidth = 1;
     const tile = 74;
     for(let ry = r.y + tile; ry < r.y + r.h; ry += tile){
       ctx.beginPath(); ctx.moveTo(r.x, ry); ctx.lineTo(r.x + r.w, ry); ctx.stroke();
@@ -870,7 +872,7 @@ function drawTownGround(t){
       }
     }
     /* 亮砖点缀（磨损发亮的走道感） */
-    ctx.fillStyle = 'rgba(195,205,200,0.06)';
+    ctx.fillStyle = 'rgba(195,205,200,0.05)';
     for(let i = 0; i < 30; i++){
       const hx = r.x + hash01(r.x * 0.017 + i * 7.7) * r.w;
       const hy = r.y + hash01(r.y * 0.013 + i * 13.1) * r.h;
@@ -925,12 +927,14 @@ function drawTownPlaza(){
     const sqX = px - 115, sqY = py - 115, sqW = 230, sqH = 230;
     const pg = ctx.createRadialGradient(px, py, 20, px, py, 170);
     pg.addColorStop(0, '#85877c'); pg.addColorStop(0.6, '#767970'); pg.addColorStop(1, '#656860');
+    ctx.globalAlpha = 0.50;
     ctx.fillStyle = pg;
     ctx.fillRect(sqX, sqY, sqW, sqH);
+    ctx.globalAlpha = 1;
     ctx.strokeStyle = 'rgba(255,214,120,0.35)'; ctx.lineWidth = 2;
     ctx.strokeRect(sqX, sqY, sqW, sqH);
     /* 广场地砖格 */
-    ctx.strokeStyle = 'rgba(24,24,40,0.30)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(24,24,40,0.15)'; ctx.lineWidth = 1;
     for(let x = sqX; x <= sqX + sqW; x += 38){
       ctx.beginPath(); ctx.moveTo(x, sqY); ctx.lineTo(x, sqY + sqH); ctx.stroke();
     }
@@ -1095,20 +1099,21 @@ function drawTownCloudSea(camX, camY){
      只铺地平线以下会在空隙上半部漏出天空底色 */
   const topY = camY - 140;
   const botY = camY + VH + 170;
-  /* 1. 底色：由天际的暖紫过渡到深处的冷蓝，越往下越暗（无尽感） */
+  /* 1. 底色：由天际的暖紫过渡到深处的冷蓝，越往下越暗（无尽感）；
+        半透明：让屏幕层的实景古镇/远山从云海与岛缝中透出 */
   const g = ctx.createLinearGradient(0, topY, 0, botY);
-  g.addColorStop(0,    'rgba(96,84,150,1)');      /* 顶端：接近天空的紫，衔接自然 */
-  g.addColorStop(0.30, 'rgba(124,116,176,1)');
-  g.addColorStop(0.62, 'rgba(96,104,158,1)');
-  g.addColorStop(1,    'rgba(58,64,112,1)');
+  g.addColorStop(0,    'rgba(96,84,150,0.50)');
+  g.addColorStop(0.30, 'rgba(124,116,176,0.44)');
+  g.addColorStop(0.62, 'rgba(96,104,158,0.48)');
+  g.addColorStop(1,    'rgba(58,64,112,0.60)');
   ctx.fillStyle = g;
   ctx.fillRect(camX - 40, topY, VW + 80, botY - topY);
 
   /* 2. 云团：多层错位椭圆，缓慢漂移，形成翻涌的云海 */
   const layer = [
-    { n: 26, sp: 9,  ry: 0.30, col: 'rgba(232,236,255,0.30)', rw: 210, rh: 46 },
-    { n: 18, sp: 16, ry: 0.55, col: 'rgba(210,220,250,0.24)', rw: 300, rh: 60 },
-    { n: 12, sp: 26, ry: 0.80, col: 'rgba(180,196,236,0.18)', rw: 420, rh: 82 }
+    { n: 26, sp: 9,  ry: 0.30, col: 'rgba(232,236,255,0.22)', rw: 210, rh: 46 },
+    { n: 18, sp: 16, ry: 0.55, col: 'rgba(210,220,250,0.18)', rw: 300, rh: 60 },
+    { n: 12, sp: 26, ry: 0.80, col: 'rgba(180,196,236,0.14)', rw: 420, rh: 82 }
   ];
   for(let L = 0; L < layer.length; L++){
     const cf = layer[L];
@@ -1149,10 +1154,10 @@ function drawIslandEdges(t){
       ctx.fill();
       ctx.restore();
     }
-    /* 2. 岛缘石线：一圈暗边，界定岛的轮廓 */
+    /* 2. 岛缘石线：一圈暗边，界定岛的轮廓（压淡，避免硬黑框） */
     addIslandPath(ctx, def, ISLAND_INSET, ISLAND_R);
-    ctx.strokeStyle = 'rgba(44,40,62,0.92)';
-    ctx.lineWidth = 12;
+    ctx.strokeStyle = 'rgba(44,40,62,0.50)';
+    ctx.lineWidth = 8;
     ctx.stroke();
     /* 3. 岛缘云气：沿轮廓撒云絮，缓慢明灭 */
     const x0 = def.ox + ISLAND_INSET, y0 = def.oy + ISLAND_INSET;
