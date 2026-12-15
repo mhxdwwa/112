@@ -375,6 +375,8 @@ function recalcPlayerStats(){
   p.statDmgBonus = b.dmgBonus; p.statAddDmg = b.addDmg; p.statCritDmg = b.critDmg;
   p.statFire = b.elemFire; p.statIce = b.elemIce; p.statLight = b.elemLight; p.statDark = b.elemDark;
   p.statLifesteal = b.lifesteal; p.statCdReduce = b.cdReduce;
+  /* ★ 新增维度：领域范围 / 异常强度 / 异常时长（装备词条加成，供领域与挂状态结算读取） */
+  p.statAuraRange = b.auraRange || 0; p.statStatusPower = b.statusPower || 0; p.statStatusDur = b.statusDur || 0;
 
   /* ---- 换算成实际战斗数值（★ DNF 分系：物理系吃力量，魔法系吃智力） ---- */
   const wMain = WEAPONS[p.weaponIdx] || WEAPONS[0];
@@ -482,7 +484,7 @@ function updateRoleAuras(dt){
     const w = (typeof WEAPONS !== 'undefined' && src.weaponIdx !== undefined) ? WEAPONS[src.weaponIdx] : null;
     const cfg = w && ROLE_AURA_PROFILE[w.id];
     if(!cfg) continue;
-    const R = (cfg.radius || 120) * (typeof AURA_RADIUS_MUL !== 'undefined' ? AURA_RADIUS_MUL : 1), R2 = R * R;
+    const R = (cfg.radius || 120) * (typeof AURA_RADIUS_MUL !== 'undefined' ? AURA_RADIUS_MUL : 1) * (1 + ((src.statAuraRange || 0) / 100)), R2 = R * R;
     const targets = [];
     if(G.isPvp){
       const opp = (src === G.player) ? G.player2 : G.player;
