@@ -23,7 +23,7 @@ function drawRoleAuraCircle(actor){
   const w = (typeof WEAPONS !== 'undefined' && actor.weaponIdx !== undefined) ? WEAPONS[actor.weaponIdx] : null;
   const cfg = w && ROLE_AURA_PROFILE[w.id];
   if(!cfg) return;
-  const R = cfg.radius || 120;
+  const R = (cfg.radius || 120) * (typeof AURA_RADIUS_MUL !== 'undefined' ? AURA_RADIUS_MUL : 1);
   const now = (G && G.t) || 0;
   ctx.save();
   ctx.translate(actor.x, actor.y);
