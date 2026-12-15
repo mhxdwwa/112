@@ -306,6 +306,29 @@ function townRegionAt(x, y){
 }
 let townCam = { x:0, y:0 };
 
+/* ===== 实景街面纵深映射（方案 C）=====
+   大地图世界纵向原本会被镜头直接画成屏幕高度差，人物 / NPC 容易飘在半空。
+   这里把镇内相对纵向压到实景长街的石板透视带：远（镇北）靠上偏小，近（镇南）靠下偏大；
+   纵向不再随镜头滚动，背景固定铺底，人物按前后落在街面石板上。 */
+function townDefAt(x, y){
+  for(const def of TOWN_DEFS){
+    if(x >= def.ox - 300 && x < def.ox + TOWN_ZONE_W + 300 &&
+       y >= def.oy - 300 && y < def.oy + TOWN_ZONE_H + 300) return def;
+  }
+  return TOWN_DEFS[0];
+}
+const TOWN_FAR_Y = 0.56 * VH, TOWN_NEAR_Y = 0.86 * VH;
+function townScreenY(wy, wx){
+  const def = townDefAt(wx == null ? wy : wx, wy);
+  const ry = clamp((wy - def.oy) / TOWN_ZONE_H, 0, 1);
+  return TOWN_FAR_Y + ry * (TOWN_NEAR_Y - TOWN_FAR_Y);
+}
+function townDepth(wy, wx){
+  const sy = townScreenY(wy, wx);
+  return clamp((sy - TOWN_FAR_Y) / (TOWN_NEAR_Y - TOWN_FAR_Y), 0, 1);
+}
+function townDepthScale(wy, wx){ return 0.78 + 0.26 * townDepth(wy, wx); }
+
 /* 建筑碰撞：玩家不能穿墙（低矮物 stall/well/altar/pier/tree/peach 与拱门 gate 可穿过） */
 const TOWN_SOLID_KINDS = { shop:1, house:1, tower:1, mansion:1 };
 function townSolidRects(){
@@ -985,7 +1008,7 @@ function triggerNpc(npc){
       if(tdef && townPlayer){
         townPlayer.x = tdef.spawn.x; townPlayer.y = tdef.spawn.y;
         townCam.x = clamp(townPlayer.x - VW/2, 0, Math.max(0, TOWN_W - VW));
-        townCam.y = clamp(townPlayer.y - VH/2, 0, Math.max(0, TOWN_H - VH));
+        townCam.y = 0;
         questToastMsg('传送门', '穿过传送门，抵达「' + tdef.name + '」', '#7fd0ff');
         playSound('portal');
         /* ★ v47 落地反馈：抵达点脚下起一圈传送余波，玩家一眼知道自己被传到哪 */
