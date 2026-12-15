@@ -1348,7 +1348,6 @@ const HOOPS_BALL_CHANCE = 0.80;      /* 1招变篮球成功率 */
 const HOOPS_BALL_WINDOW = 10;        /* 变球后可投篮窗口（秒） */
 const HOOPS_FAIL_PCT = 0.10;         /* 失败掉10%最大生命 */
 const HOOPS_BONUS_DUR = 15;          /* 命中率加成持续秒数 */
-const HOOPS_REST_DUR = 5;            /* 中场休息定身秒数 */
 const HOOPS_REST_HEAL = 0.20;         /* 回复20%已损失生命 */
 
 /* ===== 投篮粉丝弹幕：投中喝彩 / 未中鼓励+吐槽混合，随机池互不重复 ===== */
@@ -1446,6 +1445,14 @@ function hoopsCloseCourt(){
   c.active=false; c.ball=null; c.target=null; c.flight=null;
   if(G.player) G.player.hoopsBallInHand=false;
 }
+/* 恢复人形时解除篮球终结者施加在敌人身上的全部控制（定身/束缚/回蓝锁/标记），使其立即自由移动、放技能 */
+function hoopsFreeFoe(e){
+  e.ballUntil = 0;
+  e.rootT = 0;
+  e.restUntil = 0;
+  if(e.bindUntil) e.bindUntil = 0;
+  e.statusMark = null;
+}
 function updateHoopsCourt(dt){
   if(!G) return;
   updateHoopsDanmaku(dt);
@@ -1462,13 +1469,13 @@ function updateHoopsCourt(dt){
       c.flight.t += dt;
       if(c.flight.t >= 0.4){
         /* 入筐落地后才恢复敌方人形：投篮飞行与入网期间敌人仍保持球形态、无法动弹 */
-        for(const e of hoopsFoes()){ if(e.ballUntil) e.ballUntil=0; }
+        for(const e of hoopsFoes()){ if(e.ballUntil) hoopsFreeFoe(e); }
         c.flight = null;
       }
     }
   }
   if(c.active && (G.t||0) >= c.until){
-    for(const e of hoopsFoes()){ if(e.ballUntil) e.ballUntil=0; }
+    for(const e of hoopsFoes()){ if(e.ballUntil) hoopsFreeFoe(e); }
     hoopsCloseCourt();
   }
 }
@@ -1638,7 +1645,7 @@ function castHoopsPass(){
   });
 }
 
-/* 4招：中场休息（角色自己吃鸡腿回血；定身敌人 + 回复20%已损失生命） */
+/* 4招：中场休息（角色自己吃鸡腿回血；不控制敌人，回复20%已损失生命） */
 function castHoopsRest(){
   const p = currentSkillCaster || G.player;
   if(!p){ return; }
@@ -1648,14 +1655,7 @@ function castHoopsRest(){
   addEffect('hoopsSnack', p.x + (p.facing||1)*4, p.y - 134, 1.5, {
     owner:p, facing:(p.facing||1), size:26
   });
-  const now = G.t || 0;
-  const foes = hoopsFoes();
-  for(const e of foes){
-    if(!hoopsIsAlive(e)) continue;
-    e.restUntil = now + HOOPS_REST_DUR;
-    e.rootT = Math.max(e.rootT || 0, HOOPS_REST_DUR);
-  }
-  /* 自身回复20%已损失生命 */
+  /* 自身回复20%已损失生命（不再定身/锁回蓝敌人，敌人保持自由行动） */
   const lost = p.maxHp - p.hp;
   const heal = Math.max(1, Math.round(lost * HOOPS_REST_HEAL));
   pvpHeal(p, heal);
