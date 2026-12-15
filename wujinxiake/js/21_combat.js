@@ -482,7 +482,7 @@ function updateRoleAuras(dt){
     const w = (typeof WEAPONS !== 'undefined' && src.weaponIdx !== undefined) ? WEAPONS[src.weaponIdx] : null;
     const cfg = w && ROLE_AURA_PROFILE[w.id];
     if(!cfg) continue;
-    const R = cfg.radius || 120, R2 = R * R;
+    const R = (cfg.radius || 120) * (typeof AURA_RADIUS_MUL !== 'undefined' ? AURA_RADIUS_MUL : 1), R2 = R * R;
     const targets = [];
     if(G.isPvp){
       const opp = (src === G.player) ? G.player2 : G.player;
