@@ -567,6 +567,9 @@ const ROLE_AURA_PROFILE = {
   hoops:      { name:'球场压迫', color:'#ff7a3d', element:'球', radius:130, slow:0.86 }
 };
 
+/* ★ 常驻领域整体放大倍率：判定范围与脚下法阵视觉同步 ×1.5（原半径为设计基准值）。 */
+const AURA_RADIUS_MUL = 1.5;
+
 /* 领域挂载：把 cfg 的元素效果写到 target 身上（不弹文字、不铺大图，
  * 视觉由脚下领域法阵 + 状态自带粒子承担）。返回是否成功挂载。 */
 function applyRoleAuraStatus(target, src, cfg){
