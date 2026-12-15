@@ -868,7 +868,7 @@ function drawTown(){
   /* ★ v47 传送落地余波：一圈扩散的青色光环 + 几缕上升光尘 */
   if(typeof townPortalFx !== 'undefined' && townPortalFx){
     const k = townPortalFx.t / townPortalFx.dur;
-    const fx = townPortalFx.x, fy = townPortalFx.y;
+    const fx = townPortalFx.x, fy = townScreenY(townPortalFx.y, townPortalFx.x);
     ctx.save();
     ctx.globalAlpha = (1 - k) * 0.9;
     ctx.strokeStyle = '#8fe8ff'; ctx.lineWidth = 3 * (1 - k) + 1;
@@ -1169,6 +1169,7 @@ function drawTownPlayer(p){
   const x = wx, y = townScreenY(wy, wx);
   const ds = townDepthScale(wy, wx);
   p._ds = ds;
+  p._sy = y;
   const weaponIdx = (G && G.player && G.player.weaponIdx) || 0;
   const townAtlas = atlasOf(weaponIdx);
   const auraScale = (townAtlas ? (townAtlas.bodyWorld / 110) : 1) * ds;
