@@ -524,12 +524,13 @@ function drawTownHud(){
       const needBall = (w.id === 'hoops' && (i === 1 || i === 2 || i === 4 || i === 5));
       const ballReady = typeof hoopsHasBallTarget === 'function' ? hoopsHasBallTarget() : false;
       const lit = unl && lvOk && (!needBomb || hasAnyBomb(p)) && (!needBall || ballReady);
-      ctx.fillStyle = 'rgba(6,10,16,0.88)';
+      /* ★ v160：槽底压暗透明度下调，减少对画面的遮挡 */
+      ctx.fillStyle = 'rgba(6,10,16,0.60)';
       ctx.beginPath(); ctx.roundRect(x, sy, SS, SS, 5); ctx.fill();
       const entry = getSkillIconImage(w.id, i);
       if(skillIconReady(entry)){
         ctx.save();
-        ctx.globalAlpha = lit ? 0.95 : 0.22;
+        ctx.globalAlpha = lit ? 0.82 : 0.22;
         ctx.drawImage(entry.img, x + 6, sy + 6, SS - 12, SS - 12);
         ctx.restore();
       } else {
@@ -539,7 +540,7 @@ function drawTownHud(){
         ctx.font = 'bold 16px "Microsoft YaHei"';
         ctx.fillText((sk.name || '？').charAt(0), x + SS/2, sy + SS/2 + 6);
       }
-      ctx.strokeStyle = lit ? 'rgba(255,209,102,0.72)' : 'rgba(90,100,112,0.42)';
+      ctx.strokeStyle = lit ? 'rgba(255,209,102,0.55)' : 'rgba(90,100,112,0.42)';
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.roundRect(x + 0.5, sy + 0.5, SS - 1, SS - 1, 5); ctx.stroke();
       /* 快捷键 */
