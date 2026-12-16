@@ -1,4 +1,8 @@
 /* ===== 玩家更新 ===== */
+/* ★v173 防御：46_keybind.js 若因脚本顺序/网络尚未执行，避免 kbDown/kbPressed is not defined 把整个更新帧打崩 */
+function _safeKbDown(action, pn){ return (typeof kbDown === 'function') ? kbDown(action, pn) : false; }
+function _safeKbPressed(action, pn){ return (typeof kbPressed === 'function') ? kbPressed(action, pn) : false; }
+function _safeKbProfile(pn){ return (typeof kbProfile === 'function') ? kbProfile(pn) : null; }
 function updatePlayer(p, dt){
   const nowT = G.t || 0;
   /* ★★ v104 职业攻速闸门：狂点排队的普攻，到点后自动打出（不加快动作，只保留输入） */
@@ -113,8 +117,8 @@ function updatePlayer(p, dt){
       const pn = p.playerNum || 1;
       /* ★★v104 琴师「乱心音」混乱：左右输入反转2秒 */
       const _chaos = (p.cbState && p.cbState.kind === 'chaos' && (G.t||0) < p.cbState.until) ? -1 : 1;
-      if(kbDown('left', pn))  mx += -1 * _chaos;
-      if(kbDown('right', pn)) mx +=  1 * _chaos;
+      if(_safeKbDown('left', pn))  mx += -1 * _chaos;
+      if(_safeKbDown('right', pn)) mx +=  1 * _chaos;
     }
     const touch = getTouchInput(p.playerNum);
     if(touch.mx !== 0 || touch.my !== 0){ mx += touch.mx; my += touch.my; }
@@ -132,7 +136,7 @@ function updatePlayer(p, dt){
     } else {
       const pn = p.playerNum || 1;
       /* 键盘纵向：按住连续切轨（首次立即一格，之后每 0.12s 一格；用 while 兼容低帧率） */
-      const upHeld = kbDown('up', pn), downHeld = kbDown('down', pn);
+      const upHeld = _safeKbDown('up', pn), downHeld = _safeKbDown('down', pn);
       const dir = (upHeld ? -1 : 0) + (downHeld ? 1 : 0);
       if(dir !== 0){
         const atEdge = dir < 0 ? p.lane <= 0 : p.lane >= LANE_COUNT-1;
@@ -324,8 +328,8 @@ function updatePlayer(p, dt){
       let dodgeDir = p.facing;
       {
         const pn2 = p.playerNum || 1;
-        if(kbDown('left', pn2)) dodgeDir = -1;
-        else if(kbDown('right', pn2)) dodgeDir = 1;
+        if(_safeKbDown('left', pn2)) dodgeDir = -1;
+        else if(_safeKbDown('right', pn2)) dodgeDir = 1;
       }
       p.dodgeDir = dodgeDir;
       p.facing = dodgeDir;
@@ -870,15 +874,18 @@ function handleInput(){
     for(const k in pressed) delete pressed[k]; return;
   }
   /* ★ v41 键位：药水 Q 血瓶 / W 内力瓶；普攻 X；技能 A S D F G H（可自定义） */
-  if(kbPressed('potionHp') && typeof drinkPotion === 'function'){ drinkPotion('hp'); delete pressed[kbProfile(1).potionHp]; }
-  if(kbPressed('potionMp') && typeof drinkPotion === 'function'){ drinkPotion('mp'); delete pressed[kbProfile(1).potionMp]; }
-  if(kbPressed('attack')) tryPlayerAttack(p);
-  if(kbPressed('skill1')) tryUseSkill(p, 0);
-  if(kbPressed('skill2')) tryUseSkill(p, 1);
-  if(kbPressed('skill3')) tryUseSkill(p, 2);
-  if(kbPressed('skill4')) tryUseSkill(p, 3);
-  if(kbPressed('skill5')) tryUseSkill(p, 4);
-  if(kbPressed('skill6')) tryUseSkill(p, 5);
+  {
+    const _kp = _safeKbProfile(1);
+    if(_safeKbPressed('potionHp') && typeof drinkPotion === 'function'){ drinkPotion('hp'); if(_kp && _kp.potionHp) delete pressed[_kp.potionHp]; }
+    if(_safeKbPressed('potionMp') && typeof drinkPotion === 'function'){ drinkPotion('mp'); if(_kp && _kp.potionMp) delete pressed[_kp.potionMp]; }
+  }
+  if(_safeKbPressed('attack')) tryPlayerAttack(p);
+  if(_safeKbPressed('skill1')) tryUseSkill(p, 0);
+  if(_safeKbPressed('skill2')) tryUseSkill(p, 1);
+  if(_safeKbPressed('skill3')) tryUseSkill(p, 2);
+  if(_safeKbPressed('skill4')) tryUseSkill(p, 3);
+  if(_safeKbPressed('skill5')) tryUseSkill(p, 4);
+  if(_safeKbPressed('skill6')) tryUseSkill(p, 5);
   /* 御剑飞行已移除 */
   if(G.isPvp && G.player2 && !G.player2.dead){
     const p2 = G.player2;
