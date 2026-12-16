@@ -35,7 +35,7 @@ function townStyle(def){
 function drawTownStyleLayer(def, camX, t, strong){
   if(!def) return;
   const st = townStyle(def);
-  const a = strong ? 0.58 : 0.20;
+  const a = strong ? 0.58 : 0.12;
   ctx.save();
   const wash = ctx.createLinearGradient(0, 0, 0, VH);
   wash.addColorStop(0, hexA(st.sky[0], a * 0.92));
@@ -106,20 +106,82 @@ function drawTownStyleLayer(def, camX, t, strong){
   ctx.restore();
 }
 
-/* 把实景街道图铺满屏幕：cover 裁切，轻微横向视差；返回是否真的画了实景 */
+/* ★ v165：把单张实景图缓存成远/中/街三层，层间羽化，横向镜头各走各的速度。
+   这套做法对应公开教程里的「AI 出底图 → 手工拆层 → 引擎里按层视差」。 */
+const TOWN_BAND_CACHE = {};
+function townBandCanvas(key, im, srcY0, srcY1, dstY0, dstY1, feather){
+  const ck = key + '|' + im.naturalWidth + 'x' + im.naturalHeight + '|' + VW + 'x' + VH
+           + '|' + srcY0 + '-' + srcY1 + '-' + dstY0 + '-' + dstY1;
+  const hit = TOWN_BAND_CACHE[ck];
+  if(hit) return hit;
+  const pad = 96;
+  const h = Math.max(1, Math.round((dstY1 - dstY0) * VH));
+  const c = document.createElement('canvas');
+  c.width = Math.round(VW + pad * 2);
+  c.height = h;
+  const g = c.getContext('2d');
+  const sy = Math.round(srcY0 * im.naturalHeight);
+  const sh = Math.max(1, Math.round((srcY1 - srcY0) * im.naturalHeight));
+  g.drawImage(im, 0, sy, im.naturalWidth, sh, 0, 0, c.width, h);
+  if(feather > 0){
+    const f = Math.max(0.02, Math.min(0.22, feather));
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(f, 'rgba(0,0,0,1)');
+    grad.addColorStop(1 - f, 'rgba(0,0,0,1)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = grad;
+    g.fillRect(0, 0, c.width, h);
+    g.globalCompositeOperation = 'source-over';
+  }
+  TOWN_BAND_CACHE[ck] = c;
+  return c;
+}
+function drawTownStreetGuides(def, p, t){
+  if(!def) return;
+  const st = townStyle(def);
+  const topY = VH * 0.70, botY = VH + 8, vx = VW / 2 - p * 18;
+  ctx.save();
+  ctx.lineWidth = 1;
+  for(let i = -5; i <= 5; i++){
+    ctx.strokeStyle = hexA(st.accent, 0.16 + (i === 0 ? 0.10 : 0));
+    ctx.beginPath();
+    ctx.moveTo(vx + i * 46, topY);
+    ctx.lineTo(vx + i * 230, botY);
+    ctx.stroke();
+  }
+  for(let i = 1; i <= 7; i++){
+    const k = i / 8, y = topY + (botY - topY) * k * k;
+    ctx.strokeStyle = hexA(st.accent, 0.05 + k * 0.07);
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(VW, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawTownSceneBg(def, camX, t){
   if(!def) return false;
   const im = townSceneImage(def.key);
   if(!im) return false;
-  /* 视差：镜头横向移动时背景做极小幅反向偏移，营造纵深但不露边 */
-  const maxShift = 26;
-  const shift = clamp((camX - (def.ox + 1800)) / 140, -1, 1) * maxShift;
-  const iw = im.naturalWidth, ih = im.naturalHeight;
-  const scale = Math.max(VW / iw, VH / ih);
-  const dw = iw * scale, dh = ih * scale;
-  const dx = (VW - dw) / 2 - shift, dy = (VH - dh) / 2;
+  const p = clamp((camX - (def.ox + TOWN_ZONE_W / 2)) / (TOWN_ZONE_W / 2), -1, 1);
+  const st = townStyle(def);
+  const specs = [
+    { s0:0.00, s1:0.43, d0:0.00, d1:0.43, sp:14, f:0.10, a:1.00 },
+    { s0:0.26, s1:0.82, d0:0.26, d1:0.82, sp:34, f:0.08, a:0.96 },
+    { s0:0.70, s1:1.00, d0:0.70, d1:1.00, sp:58, f:0.05, a:0.98 }
+  ];
   ctx.save();
-  ctx.drawImage(im, dx, dy, dw, dh);
+  ctx.fillStyle = st.sky[1];
+  ctx.fillRect(0, 0, VW, VH);
+  for(const sp of specs){
+    const band = townBandCanvas(def.key, im, sp.s0, sp.s1, sp.d0, sp.d1, sp.f);
+    ctx.globalAlpha = sp.a;
+    ctx.drawImage(band, -96 - p * sp.sp, sp.d0 * VH, band.width, band.height);
+  }
+  ctx.globalAlpha = 1;
+  drawTownStreetGuides(def, p, t);
   /* 顶部与底部压暗：让 HUD 文字可读、并和街道人物衔接 */
   const topG = ctx.createLinearGradient(0, 0, 0, VH * 0.20);
   topG.addColorStop(0, 'rgba(6,10,18,0.55)');
@@ -1152,9 +1214,9 @@ function drawNPC(npc){
     const gateStyle = townStyle({ key:npc.target });
     const gateColor = gateStyle.gate || '#7fd0ff';
     const dirText = DIR_NAME[npc.dir] || '门';
-    const gw = 92 * ds, gh = 196 * ds;
+    const gw = 78 * ds, gh = 154 * ds;
     const top = y - gh;
-    const openW = gw * 0.62, openTop = top + 46 * ds;
+    const openW = gw * 0.62, openTop = top + 38 * ds;
     ctx.save();
 
     /* 地面法阵：先画在脚底，门框压在上面形成落地感 */
@@ -1276,7 +1338,7 @@ function drawNPC(npc){
   ctx.font = 'bold 17px "Microsoft YaHei"';
   const nameW = ctx.measureText(npc.name).width;
   const boxW = nameW + 22, boxH = 24 * ds;
-  let npcBandY = y - (npc.type === 'portal' ? 244 : 190) * ds;
+  let npcBandY = y - (npc.type === 'portal' ? 198 : 176) * ds;
   /* 与已登记名牌重叠时向上错开，最多叠三层，避免挤成一团 */
   for(let tier = 0; tier < 3; tier++){
     const bx = x - boxW/2, by = npcBandY - tier * (boxH + 4);

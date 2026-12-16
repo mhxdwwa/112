@@ -38,7 +38,7 @@ const TOWN_REGION_GEO = [
 ];
 /* 传送门方位（镇内相对坐标）：南北门对齐中央大道(x=1500)，东西门对齐主横街(y=840) */
 /* 四门沿镇子四缘尽量分开：南北门在中央大道左右大幅错开，避免名牌叠在一起 */
-const PORTAL_SPOTS = { n:{x:1000,y:330}, e:{x:3260,y:840}, s:{x:2400,y:1860}, w:{x:340,y:840} };
+const PORTAL_SPOTS = { n:{x:1800,y:330}, e:{x:3300,y:840}, s:{x:2200,y:1860}, w:{x:120,y:840} };
 const TOWN_SHORT = { center:'中央主城', east:'东港·青鸾镇', south:'南岭·朱明镇', west:'西麓·白泽镇', north:'北境·玄冥镇' };
 const TOWN_FULL = { center:'云隐 · 中央主城', east:'青鸾 · 东港商镇', south:'朱明 · 南岭炎镇', west:'白泽 · 西麓古镇', north:'玄冥 · 北境冥镇' };
 const DIR_NAME = { n:'北', e:'东', s:'南', w:'西' };
@@ -63,24 +63,24 @@ const TOWN_STYLE = {
 /* 固定站位点：功能 NPC 与四向门分开落位，避免同轨贴脸。坐标为镇内相对坐标，y 会归到最近的横轨。 */
 const TOWN_STATION_PLAN = {
   center: {
-    questmaster:{ x:200,  y:460  }, blacksmith:{ x:420,  y:1200 },
-    merchant:{   x:1900, y:1200 }, healer:    { x:3220, y:1620 }
+    questmaster:{ x:1000, y:460  }, blacksmith:{ x:1600, y:1200 },
+    merchant:{   x:2380, y:1200 }, healer:    { x:600,  y:1620 }
   },
   east: {
-    gate_east:{ x:2100, y:1200 }, grocer:    { x:200,  y:460  },
-    wanderer:{  x:2800, y:460  }, urchin:    { x:400,  y:1200 }
+    gate_east:{ x:2100, y:1200 }, grocer:    { x:1000, y:460  },
+    wanderer:{  x:2760, y:460  }, urchin:    { x:400,  y:1200 }
   },
   south: {
-    gate_south:{ x:2100, y:1200 }, stash:    { x:600,  y:1620 },
-    recycler:{   x:3220, y:1620 }, watchman: { x:2200, y:460  }
+    gate_south:{ x:2000, y:1200 }, stash:    { x:1000, y:460  },
+    recycler:{   x:2860, y:1620 }, watchman: { x:2760, y:460  }
   },
   west: {
-    gate_west:{ x:2100, y:1200 }, reforger:  { x:700,  y:1620 },
-    teaminer:{  x:2500, y:460  }, painter:   { x:3240, y:1620 }
+    gate_west:{ x:2000, y:1200 }, reforger:  { x:1000, y:460  },
+    teaminer:{  x:2760, y:460  }, painter:   { x:2920, y:1620 }
   },
   north: {
-    porter:    { x:2100, y:1200 }, gatekeeper:{ x:2900, y:460 },
-    ferry:     { x:700,  y:1620 }
+    porter:    { x:2000, y:1200 }, gatekeeper:{ x:1000, y:460 },
+    ferry:     { x:2760, y:460 }
   }
 };
 function townStation(defKey, id, fallback){
