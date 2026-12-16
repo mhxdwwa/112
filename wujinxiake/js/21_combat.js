@@ -538,6 +538,7 @@ function update(dt){
   if(typeof updateDevourPracticeSpawn === 'function') updateDevourPracticeSpawn(dt);  /* ★ 练习模式定时随机刷精灵（仅练习模式） */
   if(typeof updateWealthBills === 'function') updateWealthBills(dt);  /* ★ 财神气运纸币拾取/寿命 */
   if(typeof updatePets === 'function') updatePets(dt);  /* ★ 驭兽师常驻灵兽跟随/扑击 */
+  if(typeof updateGhostSkulls === 'function') updateGhostSkulls(dt);  /* ★v171 森罗鬼杖：永久骷髅头追咬 */
   if(typeof updateHoopsCourt === 'function') updateHoopsCourt(dt);  /* ★ 篮球场：飞球回手/窗口到期清场 */
   if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
@@ -999,8 +1000,13 @@ function update(dt){
                  * ((e.staggerUntil && nowT < e.staggerUntil) ? 0.55 : 1);
     if(typeof tickRoleStatuses === 'function') tickRoleStatuses(e, dt);
     if(Math.abs(e.kx) > 1){ const _camL = (G.camera) ? G.camera.x : 0; e.x += e.kx*dt; e.kx *= Math.pow(0.0015,dt); e.x = clamp(e.x, Math.max(WORLD_L, _camL - 60), enemyMaxX); }
-    if(e.launchT > 0){ e.launchT -= dt; e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<=0){ e.h=0; e.vy=0; e.launchT=0; } continue; }
-    if(e.h > 0){ e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<0){ e.h=0; e.vy=0; } continue; }
+    /* ★v171 风鸣羽扇：风口浮空（悬停空中，无法行动，由 rootT 同步锁定） */
+    if((e.floatT||0) > 0){
+      e.floatT = Math.max(0, e.floatT - dt);
+      e.vy = 0; e.launchT = 0;
+      e.h = 130 + Math.sin((G.t||0)*3)*10;
+    } else if(e.launchT > 0){ e.launchT -= dt; e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<=0){ e.h=0; e.vy=0; e.launchT=0; } continue; }
+    else if(e.h > 0){ e.vy += 2200*dt; e.h += e.vy*dt; if(e.h<0){ e.h=0; e.vy=0; } continue; }
     /* ★ 陀螺侠本体自转冲撞：推进自转角与冲刺位移，沿途触碰敌对实体 */
     if(typeof spinUpdate === 'function') spinUpdate(e, dt);
     /* ★ 受击硬直只锁动作，不锁冷却——否则玩家连击可以无限控，怪永远不还手 */
@@ -1807,7 +1813,7 @@ function update(dt){
                 spawnText(e.x, e.y - 60, 120, '眩晕·定身3秒', '#ffd700', 18);
               }
             }
-            else if(pr.subKind !== 'devour') damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
+            else if(pr.subKind !== 'devour') damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear', forceCrit: !!pr.forceCrit});
             if(pr.basic) markBasicHit(e);
             if(pr.hitSet) pr.hitSet.add(e);
             if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
@@ -1838,7 +1844,7 @@ function update(dt){
                   }
                 }
               }
-              else if(pr.subKind !== 'devour') damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic}); /* ★ v82：远程普攻不吃技能预算 */
+              else if(pr.subKind !== 'devour') damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic, forceCrit: !!pr.forceCrit}); /* ★ v82：远程普攻不吃技能预算 */
               if(pr.basic) markBasicHit(t);
               if(pr.hitSet) pr.hitSet.add(t);
               if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;

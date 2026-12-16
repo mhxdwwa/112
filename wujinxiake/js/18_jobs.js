@@ -993,9 +993,9 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(!opt.bombBlast && !opt.devourBurst && !opt.accBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中；骰子真实伤害必中，豁免） */
   if(!(opt.diceBurst||opt.hoopsBurst) && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
-  /* ★ 影刃破隐：这一击必定暴击 */
-  const forcedP = !!(src && src.forceCrit);
-  if(forcedP) src.forceCrit = false;
+  /* ★ 影刃破隐：这一击必定暴击（★v171 支持 opt.forceCrit：彤弓追魂十箭必暴） */
+  const forcedP = !!(src && src.forceCrit) || !!opt.forceCrit;
+  if(forcedP && src && src.forceCrit) src.forceCrit = false;
   let budgeted = false;
   /* ★v66 回避率：被攻击方按 dodgeRate 概率闪避（隐身/被连携控住时不可闪） */
   if(!forcedP && !opt.bombBlast && !(opt.diceBurst||opt.hoopsBurst) && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
@@ -1102,9 +1102,9 @@ function damageEnemy(e,dmg,src,opt){
     const eb = (src.elemBonusPct || 0) / 100;
     if(db > 0 || eb > 0) dmg *= (1 + db + eb);
   }
-  /* ★ 影刃「藏形匿影」：破隐之后的第一击必定暴击（只消耗一次） */
-  const forced = !!(src && src.forceCrit);
-  if(forced) src.forceCrit = false;
+  /* ★ 影刃「藏形匿影」：破隐之后的第一击必定暴击（只消耗一次）；★v171 支持 opt.forceCrit */
+  const forced = !!(src && src.forceCrit) || !!opt.forceCrit;
+  if(forced && src && src.forceCrit) src.forceCrit = false;
   const critChance = 0.15 + (src && src.critBonus ? src.critBonus : 0);
   /* ★★v112 炸弹全域引爆：伤害已由叠层公式算定，全屏怪要吃【一样】的数值，
      这里禁止 damageEnemy 再逐只掷随机暴击，否则同一份伤害会有的暴击有的不暴击。 */

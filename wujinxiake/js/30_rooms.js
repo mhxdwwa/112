@@ -6127,6 +6127,48 @@ function drawAllStatusAuras(){
   for(const e of G.enemies){
     if(e && e.alive !== false && !e.dead) drawStatusAura(e);
   }
+  drawGhostSkulls();   /* ★v171 森罗鬼杖：永久骷髅鬼卒常驻绘制 */
+}
+
+/* ★v171 森罗鬼杖：永久骷髅头（追咬敌人直到敌人死亡），纯Canvas几何绘制 */
+function drawGhostSkulls(){
+  if(!G || !G.ghostSkulls || !G.ghostSkulls.length) return;
+  const now = G.t || 0;
+  const bone = '#dff5e8', fire = '#39d9a0';
+  for(const s of G.ghostSkulls){
+    const sc = depthScale(s.y || 575) * 0.82;
+    const bob = Math.sin(now*4 + (s.phase||0)) * 4;
+    const sx = s.x, sy = (s.y || 575) - 44 + bob - ((s.h||60) - 70) * 0.2;
+    ctx.save();
+    ctx.translate(sx, sy); ctx.scale(sc, sc);
+    /* 幽绿鬼火背光 */
+    ctx.fillStyle = fire; ctx.globalAlpha = 0.30;
+    ctx.beginPath(); ctx.arc(0, -2, 19, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 0.94;
+    /* 颅骨 */
+    ctx.fillStyle = bone;
+    ctx.beginPath();
+    ctx.moveTo(-12, 3);
+    ctx.quadraticCurveTo(-14, -12, -2, -14);
+    ctx.quadraticCurveTo(12, -15, 13, -2);
+    ctx.quadraticCurveTo(14, 4, 9, 7);
+    ctx.lineTo(8, 12); ctx.lineTo(-8, 12); ctx.lineTo(-9, 7);
+    ctx.quadraticCurveTo(-13, 5, -12, 3);
+    ctx.closePath(); ctx.fill();
+    /* 眼窝（幽绿点火） */
+    ctx.fillStyle = '#0a1410';
+    ctx.beginPath(); ctx.ellipse(-5, -3, 3.6, 4.2, 0.2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(5.5, -3, 3.6, 4.2, -0.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = fire;
+    ctx.beginPath(); ctx.arc(-5, -3, 1.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(5.5, -3, 1.5, 0, TAU); ctx.fill();
+    /* 鼻腔 + 齿列 */
+    ctx.fillStyle = '#0a1410';
+    ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-2, 6); ctx.lineTo(2, 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#0a1410'; ctx.lineWidth = 1;
+    for(let t=-1;t<=1;t++){ ctx.beginPath(); ctx.moveTo(t*4, 9); ctx.lineTo(t*4, 12); ctx.stroke(); }
+    ctx.restore();
+  }
 }
 
 /* ★★v106 连击负面状态：头顶常驻状态牌（文字提醒），状态到期自动消失。
@@ -6153,17 +6195,28 @@ function drawComboStatusBadges(ent, isPlayer){
     list.push({n:((ent.linkActiveVisual.name||'连携')+'·增伤'), c:ent.linkActiveVisual.color||'#ffcf5a',
                t:ent.linkActiveVisual.until-now, self:true});
   }
-  /* ★★v169 三职业空间条件就绪牌：钉死就绪/风眼锁定/鬼门合围，达标时提示可放6技能秒杀 */
+  /* ★★v169/v171 三职业空间机制状态牌（v171 起不再有斩杀，只做机制提示） */
   if(ent.archerEdgeUntil && now < ent.archerEdgeUntil){
     const lo = WORLD_L + 190, hi = WORLD_R - 90;
-    if(ent.x >= hi || ent.x <= lo) list.push({n:'钉死就绪·贯穿', c:'#ffcf5a', t:ent.archerEdgeUntil-now, self:false});
+    if(ent.x >= hi || ent.x <= lo) list.push({n:'钉墙压制', c:'#ffcf5a', t:ent.archerEdgeUntil-now, self:false});
   }
   if(ent.windEyeUntil && now < ent.windEyeUntil){
     const _cx = (WORLD_L + WORLD_R) / 2;
-    if(entLane(ent) === 2 && Math.abs(ent.x-_cx) < 150) list.push({n:'风眼锁定·吞噬', c:'#a8f0ff', t:ent.windEyeUntil-now, self:false});
+    if(entLane(ent) === 2 && Math.abs(ent.x-_cx) < 150) list.push({n:'风眼锁定', c:'#a8f0ff', t:ent.windEyeUntil-now, self:false});
   }
   if(ent.ghostSiegeUntil && now < ent.ghostSiegeUntil){
-    list.push({n:'鬼门合围·吞噬', c:'#8affe0', t:ent.ghostSiegeUntil-now, self:false});
+    list.push({n:'鬼门合围', c:'#8affe0', t:ent.ghostSiegeUntil-now, self:false});
+  }
+  /* ★v171 新特色状态：风势·技能伤害×2 / 风口浮空 / 鬼卒数量 */
+  if(ent.skillDmgX2Until && now < ent.skillDmgX2Until){
+    list.push({n:'风势·技能伤害×2', c:'#a8f0ff', t:ent.skillDmgX2Until-now, self:true});
+  }
+  if((ent.floatT||0) > 0){
+    list.push({n:'风口浮空', c:'#a8f0ff', t:ent.floatT, self:false});
+  }
+  if(G.ghostSkulls && G.ghostSkulls.length){
+    let _sc = 0; for(const _s of G.ghostSkulls) if(_s.owner === ent) _sc++;
+    if(_sc > 0) list.push({n:'骷髅鬼卒×'+_sc, c:'#8affe0', t:999, perm:true, self:true});
   }
   /* ★★v128 职业异常状态牌：技能流血/冰霜/丹火/束缚/禁技等都在这里分类显示。 */
   if(ent.roleFxList && ent.roleFxList.length){

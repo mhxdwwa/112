@@ -4140,8 +4140,11 @@ function castFinisher(p, wid){
 /* ===== v168 四职业积累机制 · 公共辅助 ===== */
 /* =====================================================================
    ★★★ v169 三职业「空间机制」重做：彤弓贯穿钉射 / 风鸣羽扇风向推拉 / 森罗鬼杖骷髅鬼卒
-   核心规则：1~5 招全部走练习模式上限（不带 accBurst）；
-             6 招只有满足各自空间条件时才带 accBurst 豁免上限致死，否则是受上限约束的普通大招。
+   ★★★ v171 取消全部斩杀：1~6 招统一按常规技能伤害结算（meleeAoe → 练习模式预算池/上限），
+        保留原有空间机制（钉退/推拉/鬼卒合围），并追加各自新特色：
+        · 森罗鬼杖：每次施技随机召出 0~2 颗永久骷髅头追咬敌人直到其死亡（被动小额伤害）
+        · 风鸣羽扇：大招将敌人吸入正中心风口 → 浮空3秒无法行动 + 自身10秒技能伤害×2 + 回一半内力
+        · 彤弓：6技能特效触发后自动连射10次暴击追踪普攻（隐身/遁地/无敌目标打不到）
    场地：VW=1280，WORLD_L=70，WORLD_R=1210；5 轨 LANE_Y=[495,535,575,615,655]，中心轨 lane=2。
    ===================================================================== */
 
@@ -4159,14 +4162,23 @@ function accTargets(p){
   else { for(const e of G.enemies) if(e.alive) out.push(e); }
   return out;
 }
-function accBegin(idx, label, color, melee){ return v137Begin(idx, label, color, melee); }
+function accBegin(idx, label, color, melee){
+  const c = v137Begin(idx, label, color, melee);
+  if(c && c.p){
+    /* ★v171 风鸣羽扇特色：大招吸入正中间风口后，10秒内技能伤害翻倍 */
+    if((c.p.skillDmgX2Until || 0) > (G.t || 0)) c.A *= 2;
+    /* ★v171 森罗鬼杖特色：每次施放技能随机召出 0~2 颗不会消失的骷髅头 */
+    const w = WEAPONS[c.p.weaponIdx];
+    if(w && w.id === 'ghost') ghostSpawnSkullsForSkill(c.p);
+  }
+  return c;
+}
 function accSpot(c){ return v137Spot(c); }
 function accAlive(c){ return G && gameState === 'playing' && c && c.p && !c.p.dead; }
 function accBlast(c, x, y, R, mult, opt){
   opt = opt || {};
   const dmg = c.A * c.dmg * (mult === undefined ? 1 : mult);
   const hit = { kb: 100 + c.idx * 32, launch: !!opt.launch };
-  if(opt.acc) hit.accBurst = true;
   if(opt.kb !== undefined) hit.kb = opt.kb;
   if(opt.stun) hit.stun = opt.stun;
   meleeAoe(c.p, x, y, R, dmg, hit);
@@ -4182,19 +4194,145 @@ function poetBlast(c, x, y, R, mult, opt){
   accBlast(c, x, y, R, mult, opt || {});   /* 不传 acc => 保留练习模式上限 */
 }
 
-/* ---------- 终结技公共：达成条件的目标必定致命；未达成的目标只吃普通大招 ---------- */
-function accKill(c, x, y, R, readyFn, label){
-  const R2 = (R + 40) * (R + 40);
+/* ==================== ★★★ v171 三职业新特色（取消一切斩杀，全部按常规技能伤害结算） ==================== */
+
+/* ---------- 森罗鬼杖：施放技能随机召出 0~2 颗永久骷髅头，追咬敌人直到其死亡 ---------- */
+const GHOST_SKULL_MAX = 12;          /* 同屏上限：防止长时间叠加过多影响性能 */
+function ghostSkullFoes(owner){
+  const out = [];
+  if(!G || !owner) return out;
+  if(G.isPvp){
+    const t = (owner === G.player) ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  } else {
+    for(const e of G.enemies) if(e.alive) out.push(e);
+  }
+  return out;
+}
+function ghostSpawnSkullsForSkill(p){
+  if(!G || !p) return;
+  if(G.isPvp && G.skillSeal) return;
+  if(!G.ghostSkulls) G.ghostSkulls = [];
+  const n = Math.floor(Math.random() * 3);     /* 每次技能：0 / 1 / 2 颗 */
+  if(!n) return;
+  let added = 0;
+  for(let i=0;i<n && G.ghostSkulls.length < GHOST_SKULL_MAX;i++){
+    const a = rand(0, TAU), r = rand(40, 100);
+    G.ghostSkulls.push({
+      owner: p, x: p.x + Math.cos(a)*r, y: p.y - 60 + Math.sin(a)*18,
+      h: 60 + rand(0, 40), t: rand(0, 3), phase: rand(0, TAU),
+      biteCd: 0.6 + rand(0, 0.6), side: Math.random() < 0.5 ? -1 : 1
+    });
+    added++;
+  }
+  if(added > 0){
+    spawnText(p.x, p.y - 150, 150, '骷髅鬼卒 +' + added, '#8affe0', 18);
+    addEffect('skullRing', p.x, p.y, 0.5, {color:'#dff5e8', color2:'#39d9a0', n: added + 2, r: 60, spin: 1.4, turns: 1});
+  }
+}
+function updateGhostSkulls(dt){
+  if(!G) return;
+  if(G.isPvp && G.skillSeal){ if(G.ghostSkulls) G.ghostSkulls.length = 0; return; }
+  const list = G.ghostSkulls;
+  if(!list || !list.length) return;
+  for(let i=list.length-1;i>=0;i--){
+    const s = list[i], owner = s.owner;
+    if(!owner || owner.dead){ list.splice(i,1); continue; }
+    const foes = ghostSkullFoes(owner);
+    if(!foes.length){ list.splice(i,1); continue; }   /* 敌人死亡 → 鬼卒散去 */
+    let tg = foes[0], bd = Infinity;
+    for(const f of foes){
+      const d = Math.abs(f.x - s.x) + Math.abs(f.y - s.y) * 0.4;
+      if(d < bd){ bd = d; tg = f; }
+    }
+    s.t += dt;
+    /* 追到目标身边绕飞 */
+    const orbit = Math.sin(s.t*2.2 + s.phase) * 34;
+    const tx = tg.x + orbit + s.side * 26;
+    const ty = tg.y - 24;
+    const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy) || 1;
+    if(d > 3){ const mv = Math.min(d, 300 * dt); s.x += dx/d*mv; s.y += dy/d*mv; }
+    /* 靠近后周期性撕咬（被动类小额伤害） */
+    s.biteCd -= dt;
+    if(s.biteCd <= 0 && Math.abs(tg.x - s.x) < 120 && Math.abs(tg.y - s.y) < 90){
+      s.biteCd = 1.15 + rand(0, 0.25);
+      const A = (owner.atk || 20) * (WEAPONS[owner.weaponIdx] ? WEAPONS[owner.weaponIdx].atkMul : 1);
+      if(G.isPvp){
+        if((tg.stealthT || 0) <= 0 && !tg.dead){
+          /* 走 basic 通道：不吃技能预算池，但仍受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束 */
+          damagePvpPlayer(tg, Math.max(6, Math.round(A * 0.55)), owner, { kb: 0, basic: true });
+        }
+      } else if(tg.alive){
+        const dmg = Math.max(8, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006)));
+        damageEnemy(tg, dmg, owner, { kb: 0 });
+      }
+      addEffect('slashArc', tg.x, tg.y - 30, 0.18, {facing: s.side, color:'#8affe0', r: 44});
+      spawnParticles(tg.x, tg.y - 50, 3, {color:'#8affe0', spMin:40, spMax:140, lifeMin:0.15, lifeMax:0.35, sizeMin:2, sizeMax:4, grav:300});
+    }
+  }
+}
+
+/* ---------- 风鸣羽扇：大招把敌人吸入最中间风口 → 浮空3秒无法行动 + 10秒技能伤害×2 + 回复一半最大内力 ---------- */
+const WIND_CORE_R = 62;              /* 正中心风口判定半径（与普通风眼150px区分） */
+const WIND_FLOAT_DUR = 3;
+const WIND_DMG_X2_DUR = 10;
+function windCoreHitCheck(c){
+  if(!G || !c || !c.p) return;
+  const cx = (WORLD_L + WORLD_R) / 2;
+  let hitAny = false;
   for(const e of accTargets(c.p)){
-    const dx = e.x - x, dy = (e.y - y) * 2.2;
-    if(dx*dx + dy*dy > R2) continue;
-    if(!readyFn || !readyFn(e)) continue;
-    const kill = Math.max(c.A * c.dmg * 2.6, (e.hp || 1000) * 1.35);
-    const hit = { kb: 420, launch: true, accBurst: true };
-    if(G && G.isPvp) damagePvpPlayer(e, kill, c.p, hit);
-    else damageEnemy(e, kill, c.p, hit);
-    spawnText(e.x, e.y - 120, 210, label, '#ff4a3a', 24);
-    if(G) G.flash = Math.max(G.flash || 0, 0.2);
+    if(entLane(e) !== 2) continue;
+    if(Math.abs(e.x - cx) > WIND_CORE_R) continue;
+    hitAny = true;
+    /* 浮空3秒：定身(rootT) + 悬空(floatT)，期间无法移动/技能/普攻/翻滚/跳跃 */
+    e.rootT = Math.max(e.rootT || 0, WIND_FLOAT_DUR);
+    e.floatT = WIND_FLOAT_DUR;
+    e.rootColor = '#a8f0ff';
+    e.action = null; e.attackBuffer = 0; e.kx = 0; e.dodgeT = 0; e.jumpT = 0;
+    e.coyoteT = 0; e.jumpBufT = 0; e.landingT = 0;
+    e.h = Math.max(e.h || 0, 100);
+    e.vy = 0;
+    spawnText(e.x, e.y - 140, 170, '风口浮空·3秒', '#a8f0ff', 20);
+    addEffect('stormAura', e.x, e.y - 30, 1.0, {color:'#a8f0ff', r: 140});
+    addEffect('runeCircle', e.x, e.y, 0.8, {color:'#a8f0ff', color2:'#ffffff', r: 100, n: 8, speed: 2.6});
+  }
+  if(hitAny){
+    const p = c.p;
+    p.skillDmgX2Until = (G.t || 0) + WIND_DMG_X2_DUR;
+    const gain = Math.round((p.maxMp || 0) * 0.5);
+    if(gain > 0){
+      p.mp = Math.min(p.maxMp, (p.mp || 0) + gain);
+      spawnText(p.x, p.y - 150, 160, '+' + gain + ' 内力', '#7fd4ff', 18);
+    }
+    spawnText(p.x, p.y - 190, 170, '风势·技能伤害×2 (10秒)', '#a8f0ff', 20);
+    addEffect('runeCircle', p.x, p.y, 0.9, {color:'#a8f0ff', color2:'#ffffff', r: 130, n: 10, speed: 3.0});
+    G.flash = Math.max(G.flash || 0, 0.12); G.hitFlashColor = '#a8f0ff';
+  }
+}
+
+/* ---------- 彤弓：6技能特效触发后，自动连射 10 次暴击追踪普攻（隐身/遁地/无敌目标打不到） ---------- */
+function archerAutoCritVolley(p, n){
+  if(!G || !p) return;
+  const w = WEAPONS[p.weaponIdx]; if(!w) return;
+  const cnt = n || 10;
+  const c0 = (w.combo && w.combo[0]) ? w.combo[0] : {dmg: 1.0};
+  const base = (p.atk || 20) * (w.atkMul || 1) * (c0.dmg || 1.0)
+             * (typeof RANGED_BASIC_DMG_MUL !== 'undefined' ? RANGED_BASIC_DMG_MUL : 0.68);
+  spawnText(p.x, p.y - 170, 170, '落日·追魂十箭', '#ffcf5a', 20);
+  for(let i=0;i<cnt;i++){
+    skAt(60 + i * 85, function(){
+      if(!G || gameState !== 'playing' || p.dead) return;
+      const tg = getSkillTarget(p, false);
+      const sx = p.x + (p.facing || 1) * 38, sy = p.y - 58;
+      const tx = tg ? tg.x : p.x + (p.facing || 1) * 260;
+      const ty = tg ? tg.y : p.y;
+      heroShot(p, sx, sy, tx, ty, base, 'arrow', ['#ffcf5a','#ffe9a8','#fff6d0'], {pierce: 0, life: 2.2, speed: 1180});
+      const pr = G.projectiles[G.projectiles.length - 1];
+      if(pr){
+        pr.basic = true; pr.forceCrit = true; pr.homingStr = 14; pr.noHoming = false; pr.life = 2.2;
+      }
+      addEffect('lightBloom', sx, sy, 0.2, {r: 30, rays: 8, color: '#fff0a8'});
+    });
   }
 }
 
@@ -4223,7 +4361,7 @@ function archerNail(c, x, y, extra){
     e.archerNailLock = now + 1.1;
     if(e.x >= hi || e.x <= lo){
       e.archerEdgeUntil = now + 3;
-      spawnText(e.x, e.y - 96, 150, '钉死就绪', '#ffcf5a', 17);
+      spawnText(e.x, e.y - 96, 150, '钉墙压制', '#ffcf5a', 17);
     }
     addEffect('hitRing', e.x, e.y, 0.3, {color:'#ffcf5a', r:60});
     spawnParticles(e.x, e.y - 50, 8, {color:'#ffcf5a', spMin:80, spMax:260, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:4, grav:900});
@@ -4321,7 +4459,8 @@ function castArcherSunset(){
     skAt(340, function(){
       if(!accAlive(c)) return;
       accBlast(c, s.x, s.y, 260, 1.6, {kb:260});
-      accKill(c, s.x, s.y, 260, archerReady, '落日贯穿·钉死');
+      /* ★v171 特色：6技能特效触发后 → 自动连射10次暴击追踪普攻（隐身/遁地/无敌目标自动跳过） */
+      archerAutoCritVolley(c.p, 10);
       spawnText(s.x, s.y - 90, 170, '落日神弓', '#ff6a2a', 20);
       addEffect('lightBloom', s.x, s.y, 0.5, {r:130, rays:16, color:'#ffcf5a'});
     });
@@ -5416,7 +5555,8 @@ function castWindApocalypse(){
       if(!accAlive(c)) return;
       windToEye(c, s.x, s.y, 0.4, 'pull');
       accBlast(c, s.x, s.y, 290, 1.5, {kb:220});
-      accKill(c, s.x, s.y, 290, windEyeReady, '风眼吞噬');
+      /* ★v171 特色：若把敌人吸入最正中间风口 → 浮空3秒无法行动 + 自身10秒技能伤害x2 + 一半最大内力 */
+      windCoreHitCheck(c);
       spawnText(cx, laneY(2) - 90, 170, '风灭苍穹', '#a8f0ff', 20);
       addEffect('skyCrack', cx, 110, 1.1, {width:280, color:'#dcfaff'});
     });
@@ -5895,7 +6035,6 @@ function castGhostKing(){
     skAt(380, function(){
       if(!accAlive(c)) return;
       accBlast(c, s.x, s.y, 295, 1.5, {kb:200});
-      accKill(c, s.x, s.y, 295, ghostReady, '鬼门吞噬');
       for(const e of accTargets(c.p)){ e.ghostDirs = 0; e.ghostSiegeUntil = 0; }
       spawnText(s.x, s.y - 90, 170, '鬼王临世', '#8affe0', 20);
       addEffect('poisonCloud', s.x, s.y, 1.4, {color:'#2ac080', r:150});

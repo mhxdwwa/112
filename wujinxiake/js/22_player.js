@@ -50,7 +50,14 @@ function updatePlayer(p, dt){
     p.x += p.kx*dt; p.kx *= Math.pow(0.001, dt);
     p.x = clamp(p.x, WORLD_L + 120, WORLD_R);
   }
-  if(p.launchT > 0 && p.landingT <= 0){ p.launchT -= dt; p.vy += 2200*dt; p.h += p.vy*dt; if(p.h<=0){ p.h=0; p.vy=0; p.launchT=0; } }
+  if((p.floatT||0) > 0){
+    /* ★v171 风口浮空：悬停空中，期间 rootT 同步锁死操作（不能移动/技能/普攻/翻滚/跳跃） */
+    p.floatT = Math.max(0, p.floatT - dt);
+    p.vy = 0; p.launchT = 0; p.jumpT = 0; p.landingT = 0;
+    p.h = 130 + Math.sin((G.t||0)*3)*10;
+    if(p.floatT <= 0) p.h = 0;
+  }
+  else if(p.launchT > 0 && p.landingT <= 0){ p.launchT -= dt; p.vy += 2200*dt; p.h += p.vy*dt; if(p.h<=0){ p.h=0; p.vy=0; p.launchT=0; } }
   else if(p.jumpT > 0){
     p.jumpT -= dt;
     const prog = 1-(p.jumpT/0.55);
