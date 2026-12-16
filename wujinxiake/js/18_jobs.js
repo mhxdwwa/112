@@ -712,6 +712,8 @@ if(!window.PFX) window.PFX = { cap:420, scale:0.92, slow:0, shadow:0.85, avg:0.0
    视觉重心交给几何技能体（环/刃/阵）而非碎屑。 */
 if(!window.FX_PSCALE) window.FX_PSCALE = { boss:0.24, player:0.32, other:0.45 };
 if(!window.__fxSrc) window.__fxSrc = 'player';
+/* ★ 粒子对象池：回收的粒子对象复用，避免反复新建对象触发 GC */
+if(!window.__partPool) window.__partPool = [];
 /* ★ v59 单次喷发硬上限 30→18：一个技能里多次 spawnParticles 叠加不再堆成一片。 */
 const FX_BURST_MAX = 18;
 
@@ -726,6 +728,31 @@ function fxHitstop(v){
   if(G._hsUntil && now < G._hsUntil) return;        /* 冷却中：这一次顿帧忽略 */
   G.hitstop = Math.min(Math.max(G.hitstop, v || 0.05), 0.08);
   G._hsUntil = now + 220;
+}
+
+/* ★ 打击反馈分档：轻击 / 重击(浮空) / 暴击 / Boss，
+   各自对应震屏幅度、顿帧长度、闪屏时长与闪屏颜色（参照 Dead Cells 打击分层）。 */
+const HIT_FEEDBACK = {
+  light:{ shake:5,  hs:0.03, flash:0.06, color:'#fff' },
+  heavy:{ shake:9,  hs:0.06, flash:0.12, color:'#fff' },
+  crit: { shake:12, hs:0.08, flash:0.20, color:'#ffd9a0' },
+  boss: { shake:24, hs:0.15, flash:0.25, color:'#ffd700' }
+};
+function hitFeedbackGrade(target, isCrit, opt){
+  if(target && target.def && target.def.boss) return 'boss';
+  if(isCrit) return 'crit';
+  /* ★ 重击/浮空才走 heavy 档；普通击退 kb 与反馈档位解耦（普攻连击每段都带 kb，
+     若认 kb 会把轻刀也抬成重刀反馈）。 */
+  if(opt && (opt.heavy || opt.launch)) return 'heavy';
+  return 'light';
+}
+function applyHitFeedback(grade){
+  if(!G) return;
+  const f = HIT_FEEDBACK[grade] || HIT_FEEDBACK.light;
+  G.shake = Math.max(G.shake, f.shake);
+  fxHitstop(f.hs);
+  G.flash = Math.max(G.flash, f.flash);
+  G.hitFlashColor = f.color;
 }
 function spawnParticles(x,y,n,o){
   /* ★★v109 击杀后不再喷新粒子，击败碎片才是结算期唯一主视觉 */
@@ -747,7 +774,20 @@ function spawnParticles(x,y,n,o){
     const a = o.angle!==undefined ? o.angle + rand(-(o.spread||0.9),(o.spread||0.9)) : rand(0,TAU);
     const sp = rand(o.spMin||80, o.spMax||450);
     const life = rand(o.lifeMin||0.2, o.lifeMax||0.6);
-    G.particles.push({ x, y, h:o.h||0, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, vh:o.vh!==undefined?o.vh:rand(-100,300), life, maxLife:life, size:rand(o.sizeMin||2,o.sizeMax||6), color:o.color||'#fff', grav:o.grav!==undefined?o.grav:800, isBlood:o.isBlood||false, shape:o.shape||null, spin:o.spin||0, rot:o.rot!==undefined?o.rot:rand(0,TAU) });
+    /* ★ 粒子对象池：到期回收的对象复用，避免每次喷发新建对象造成 GC 压力 */
+    const pt = (window.__partPool && window.__partPool.length) ? window.__partPool.pop() : {};
+    pt.x = x; pt.y = y; pt.h = o.h||0;
+    pt.vx = Math.cos(a)*sp; pt.vy = Math.sin(a)*sp;
+    pt.vh = o.vh!==undefined?o.vh:rand(-100,300);
+    pt.life = life; pt.maxLife = life;
+    pt.size = rand(o.sizeMin||2,o.sizeMax||6);
+    pt.color = o.color||'#fff';
+    pt.grav = o.grav!==undefined?o.grav:800;
+    pt.isBlood = o.isBlood||false;
+    pt.shape = o.shape||null;
+    pt.spin = o.spin||0;
+    pt.rot = o.rot!==undefined?o.rot:rand(0,TAU);
+    G.particles.push(pt);
   }
 }
 /* 纯视觉武器齐射：让武器模型真的飞出去（像万剑齐发那样），不参与命中判定。
@@ -1017,8 +1057,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(opt.launch){ target.launchT=0.4; target.vy=-400; target.h=Math.max(target.h,1); }
   spawnParticles(target.x, target.y-target.h-50, isCrit?20:12, {color:isCrit?'#ff1111':'#aa0000', spMin:100, spMax:isCrit?400:250, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:5, grav:1500, vh:rand(50,200), isBlood:true});
   addEffect('hitRing', target.x, target.y, 0.25, {color:isCrit?'#ffb066':'#fff', r:40});
-  G.shake = Math.max(G.shake, isCrit?10:5); fxHitstop(isCrit?0.06:0.03);
-  G.flash = Math.max(G.flash, isCrit?0.15:0.06); G.hitFlashColor = '#fff';
+  applyHitFeedback(hitFeedbackGrade(target, isCrit, opt));
   /* ★★v109 击杀封印：致命一击后立即压闪，避免妖圣等高闪技能把屏幕叠白 */
   if(G.isPvp && G.skillSeal && G.flash > 0.10){ G.flash = 0.10; G.hitFlashColor = '#d8e2ea'; }
 }
@@ -1107,8 +1146,7 @@ function damageEnemy(e,dmg,src,opt){
     spawnParticles(e.x, e.y-e.h-50, 8, {color:'#fff', spMin:100, spMax:400, lifeMin:0.1, lifeMax:0.3, sizeMin:1, sizeMax:3, grav:600});
     addEffect('hitRing', e.x, e.y, 0.25, {color:isCrit?'#ffb066':'#fff', r:40});
     addEffect('bloodStain', e.x+rand(-10,10), e.y+rand(-5,5), 3.0, {size:rand(15,30)});
-    G.shake = Math.max(G.shake, isCrit?12:6); fxHitstop(isCrit?0.08:0.035);
-    G.flash = Math.max(G.flash, isCrit?0.2:0.08); G.hitFlashColor = '#fff';
+    applyHitFeedback(hitFeedbackGrade(e, isCrit, opt));
   }
   /* ★ Roguelike: 生命汲取 */
   if(src && src.lifesteal && src.lifesteal > 0 && src.isPlayer && src.hp !== undefined){
@@ -1130,7 +1168,7 @@ function killEnemy(e){
   }
   spawnParticles(e.x, e.y-50, 40, {color:'#cc0000', spMin:150, spMax:600, lifeMin:0.4, lifeMax:1.2, sizeMin:3, sizeMax:8, grav:1500, vh:rand(100,300), isBlood:true});
   addEffect('bloodStain', e.x, e.y, 5.0, {size:rand(30,60)});
-  G.shake = Math.max(G.shake, e.def.boss?24:8); fxHitstop(e.def.boss?0.15:0.05);
+  applyHitFeedback(e.def && e.def.boss ? 'boss' : 'heavy');
   const p = G.player;
   G.combo += 1; G.comboTimer = 2.0 * (p.comboExtMul || 1); G.totalKills++;
   /* ★ 主线任务：击杀计数 */
