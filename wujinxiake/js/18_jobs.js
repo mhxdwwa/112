@@ -966,7 +966,7 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
 const PVP_DAMAGE_BOOST = 3.2;
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
-  if(!target || target.dead || target.invuln>0) return;
+  if(!target || target.dead || (target.invuln>0 && !opt.noInvuln)) return;
   /* ★★ 吞吞兽硬兜底：仅6技能(带 devourBurst 标记)可造成伤害；1~5辅助招与普攻一律归零 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
   /* ★ v138 折影替身：残影迷惑，35% 概率打空（骰子真实伤害必中，豁免） */
@@ -1039,7 +1039,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
   if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
-  target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; target.invuln = 0.3;
+  target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; if(!opt.noInvuln) target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
   /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆/吞噬爆发不触发） */
   if(typeof applyElemPassive === 'function' && !opt.devourBurst) applyElemPassive(target, src, opt, final);

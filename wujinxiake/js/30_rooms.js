@@ -4294,6 +4294,83 @@ function drawEffects(dt){
       }
       ctx.globalAlpha = 1;
     }
+    else if(ef.type === 'giantSkull'){
+      /* ★v172 森罗鬼杖 6技能：超级大骷髅头罩住敌方角色，大嘴开合像要吞掉敌人 */
+      ctx.globalCompositeOperation = 'source-over';
+      const a2 = k < 0.12 ? k/0.12 : (k > 0.80 ? Math.max(0, (1-k)/0.20) : 1);
+      const gAlpha = clamp(a2, 0, 1);
+      const sc0 = depthScale(ef.y) || 1;
+      const grow = 0.55 + 0.45 * Math.min(1, k*5);          /* 迅速涨大罩住目标 */
+      const gs = 5.0 * sc0 * grow;                          /* 约为普通颅骨的5倍，足以包住整个人物 */
+      const bite = Math.abs(Math.sin(k * Math.PI * 7));     /* 大嘴开合咀嚼 */
+      const cx2 = ef.x, cy2 = ef.y - 88 * sc0 - Math.sin(k*Math.PI)*10;
+      const bone = ef.color || '#dff5e8', fire = ef.color2 || '#39d9a0';
+      /* 幽绿鬼火背光 */
+      ctx.save();
+      ctx.globalAlpha = gAlpha * 0.30;
+      ctx.fillStyle = fire;
+      ctx.beginPath(); ctx.arc(cx2, cy2, 86 * sc0 * grow, 0, TAU); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(cx2, cy2);
+      ctx.rotate(Math.sin(k * Math.PI * 4) * 0.06);          /* 轻微歪头撕咬感 */
+      ctx.scale(gs, gs);
+      ctx.globalAlpha = gAlpha * 0.97;
+      /* ---- 口腔内部（黑色巨口，位于身体中间） ---- */
+      ctx.fillStyle = '#07120e';
+      ctx.beginPath();
+      ctx.ellipse(0, 6 + bite * 2, 12.5, 6 + bite * 3.2, 0, 0, TAU);
+      ctx.fill();
+      /* ---- 上颌 + 颅骨（随咬合上下移动） ---- */
+      ctx.save();
+      ctx.translate(0, -bite * 1.6);
+      ctx.fillStyle = bone;
+      ctx.beginPath();
+      ctx.moveTo(-12, 3);
+      ctx.quadraticCurveTo(-14, -12, -2, -14);
+      ctx.quadraticCurveTo(12, -15, 13, -2);
+      ctx.quadraticCurveTo(14, 3, 9.5, 5.5);
+      ctx.lineTo(8.5, 7.5); ctx.lineTo(-8.5, 7.5); ctx.lineTo(-9.5, 5.5);
+      ctx.quadraticCurveTo(-13, 5, -12, 3);
+      ctx.closePath(); ctx.fill();
+      /* 眼窝 + 幽绿点火 */
+      ctx.fillStyle = '#0a1410';
+      ctx.beginPath(); ctx.ellipse(-5, -3.5, 3.8, 4.4, 0.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(5.5, -3.5, 3.8, 4.4, -0.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = fire;
+      ctx.beginPath(); ctx.arc(-5, -3.5, 1.7, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(5.5, -3.5, 1.7, 0, TAU); ctx.fill();
+      /* 鼻腔 */
+      ctx.fillStyle = '#0a1410';
+      ctx.beginPath(); ctx.moveTo(0, 0.6); ctx.lineTo(-2.2, 4.4); ctx.lineTo(2.2, 4.4); ctx.closePath(); ctx.fill();
+      /* 上排尖牙（从颌缘向下咬） */
+      ctx.fillStyle = '#f6fff9';
+      for(let t=-2; t<=2; t++){
+        const tx = t * 3.6;
+        ctx.beginPath(); ctx.moveTo(tx - 1.5, 7.3); ctx.lineTo(tx + 1.5, 7.3); ctx.lineTo(tx, 10.4); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      /* ---- 下颌（随咬合张合） ---- */
+      ctx.save();
+      ctx.translate(0, bite * 4.8 + 6.8);
+      ctx.fillStyle = bone;
+      ctx.beginPath();
+      ctx.moveTo(-9.5, 0.2);
+      ctx.quadraticCurveTo(-10.5, 5.2, -4, 6.4);
+      ctx.lineTo(4, 6.4);
+      ctx.quadraticCurveTo(10.5, 5.2, 9.5, 0.2);
+      ctx.lineTo(-9.5, 0.2);
+      ctx.closePath(); ctx.fill();
+      /* 下排尖牙（从下颌向上咬） */
+      ctx.fillStyle = '#f6fff9';
+      for(let t=-2; t<=2; t++){
+        const tx = t * 3.6;
+        ctx.beginPath(); ctx.moveTo(tx - 1.5, 0.4); ctx.lineTo(tx + 1.5, 0.4); ctx.lineTo(tx, -2.8); ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
     else if(ef.type === 'hitRing'){
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = (1-k)*0.5;

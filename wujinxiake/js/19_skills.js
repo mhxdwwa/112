@@ -4197,7 +4197,9 @@ function poetBlast(c, x, y, R, mult, opt){
 /* ==================== ★★★ v171 三职业新特色（取消一切斩杀，全部按常规技能伤害结算） ==================== */
 
 /* ---------- 森罗鬼杖：施放技能随机召出 0~2 颗永久骷髅头，追咬敌人直到其死亡 ---------- */
-const GHOST_SKULL_MAX = 12;          /* 同屏上限：防止长时间叠加过多影响性能 */
+const GHOST_SKULL_MAX = 30;          /* 同屏上限：防止长时间叠加过多影响性能 */
+/* ★v172 每次技能召出 2~5 只（均值 3.5），总撕咬伤害与旧版（0~2 只、均值 1）保持一致 → 单只伤害 = 旧值 / 3.5 */
+const GHOST_BITE_SCALE = 1 / 3.5;
 function ghostSkullFoes(owner){
   const out = [];
   if(!G || !owner) return out;
@@ -4213,7 +4215,7 @@ function ghostSpawnSkullsForSkill(p){
   if(!G || !p) return;
   if(G.isPvp && G.skillSeal) return;
   if(!G.ghostSkulls) G.ghostSkulls = [];
-  const n = Math.floor(Math.random() * 3);     /* 每次技能：0 / 1 / 2 颗 */
+  const n = 2 + Math.floor(Math.random() * 4); /* ★v172 每次技能：2 / 3 / 4 / 5 颗 */
   if(!n) return;
   let added = 0;
   for(let i=0;i<n && G.ghostSkulls.length < GHOST_SKULL_MAX;i++){
@@ -4259,11 +4261,12 @@ function updateGhostSkulls(dt){
       const A = (owner.atk || 20) * (WEAPONS[owner.weaponIdx] ? WEAPONS[owner.weaponIdx].atkMul : 1);
       if(G.isPvp){
         if((tg.stealthT || 0) <= 0 && !tg.dead){
-          /* 走 basic 通道：不吃技能预算池，但仍受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束 */
-          damagePvpPlayer(tg, Math.max(6, Math.round(A * 0.55)), owner, { kb: 0, basic: true });
+          /* 走 basic 通道：不吃技能预算池，但受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束；
+             ★v172 单只伤害按 1/3.5 缩放（总伤害不变），noInvuln 防止多只同时咬被 0.3s 无敌帧吞掉 */
+          damagePvpPlayer(tg, Math.max(2, Math.round(A * 0.55 * GHOST_BITE_SCALE)), owner, { kb: 0, basic: true, noInvuln: true });
         }
       } else if(tg.alive){
-        const dmg = Math.max(8, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006)));
+        const dmg = Math.max(3, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE));
         damageEnemy(tg, dmg, owner, { kb: 0 });
       }
       addEffect('slashArc', tg.x, tg.y - 30, 0.18, {facing: s.side, color:'#8affe0', r: 44});
@@ -6030,6 +6033,9 @@ function castGhostKing(){
   skAt(640, function(){
     if(!accAlive(c)) return;
     const s = accSpot(c);
+    /* ★v172 6技能新增特效：超级大骷髅头罩住敌方角色，大嘴不断开合像要一口吞掉敌人（跟随目标） */
+    const tgRef = (typeof getSkillTarget === 'function') ? getSkillTarget(c.p, true) : null;
+    addEffect('giantSkull', tgRef ? tgRef.x : s.x, tgRef ? tgRef.y : s.y, 1.2, {follow: tgRef || undefined, color:'#dff5e8', color2:'#39d9a0'});
     addEffect('spiritAvatar', s.x, s.y, 1.1, {color:'#39d9a0', kind:'demon', scale:1.35});
     for(let i=0;i<4;i++) heroShot(c.p, s.x + rand(-190,190), s.y - 290, s.x, s.y, c.A*c.dmg*0.55, 'ghost', ['#39d9a0','#8affe0','#1a6e52']);
     skAt(380, function(){
