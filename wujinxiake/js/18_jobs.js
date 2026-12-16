@@ -989,7 +989,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★★ v92 炸弹引爆：伤害已由叠层倍率公式算好，不吃 3.2 倍技能放大，
      也不吃 8 秒技能预算池 — 这是炸弹专家唯一的秒杀通道。 */
-  if(!opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
+  /* ★v168 积累型职业(彤弓/风鸣羽扇/森罗鬼杖)：伤害已由贴记/风势/附身层数算足，不吃3.2倍放大、不吃百分比预算池 */
+  if(!opt.bombBlast && !opt.devourBurst && !opt.accBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中；骰子真实伤害必中，豁免） */
   if(!(opt.diceBurst||opt.hoopsBurst) && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击 */
@@ -1020,7 +1021,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ v66/v127 PK平衡：预算必须封在【最终伤害】上（含暴击/连携），
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
      v127：六招额度在8秒窗口内累加，基础总额54.5%，2技能后下一招追加该招基础额度的50%，最高总额65%。 */
-  if(!opt.basic && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst) && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+  /* ★v168 accBurst 积累型伤害豁免预算池：练习模式不设血量百分比上限（诗人不用此标记，仍受上限约束） */
+  if(!opt.accBurst && !opt.basic && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst) && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
        （-spear 曾出现单段2586把池子清空、后续招式无伤害）。大招爆发额另外允许。 */

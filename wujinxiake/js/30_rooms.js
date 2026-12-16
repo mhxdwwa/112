@@ -3777,7 +3777,7 @@ function drawEffects(dt){
          最后落定（k≥0.85）才锁定并点亮最终点数，保留悬念。 */
       const owner = ef.owner;
       const cx = owner ? owner.x : ef.x;
-      const cy = (owner ? owner.y : ef.y) - 188;
+      const cy = (owner ? owner.y : ef.y) - 222;
       const fade = Math.min(1, Math.min(k, (1 - k) * 3 + 0.2));
       const grow = Math.min(1, k * 3 + 0.3);
       const s = 72 * grow;

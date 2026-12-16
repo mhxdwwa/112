@@ -1521,7 +1521,7 @@ function castDiceRoll(){
   /* 开场只摆姿势，不报点数——保留悬念，落定后才揭晓 */
   skCastPose(p, 2.0, null, '#c9a8ff', 36);
   /* 头顶上方高处放大的白瓷骰子高速自旋 2 秒，环绕 die 粒子造势 */
-  addEffect('diceRoll', p.x, p.y - 188, 2.0, { owner: p, color:'#c9a8ff', point: idx + 1 });
+  addEffect('diceRoll', p.x, p.y - 222, 2.0, { owner: p, color:'#c9a8ff', point: idx + 1 });
   fx137Orbit(p.x, p.y - 170, 52, 'die', '#c9a8ff', 6,
     { spMin:50, spMax:150, grav:120, spin:5, sizeMin:5, sizeMax:10 });
   /* 落定演出后才飘点数并全屏结算：全屏怪按点数百分比生效，Boss 满额；百分比直伤，不吃防御减伤/PVP预算池/随机暴击 */

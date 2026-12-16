@@ -4137,136 +4137,231 @@ function castFinisher(p, wid){
   }
 }
 
+/* ===== v168 四职业积累机制 · 公共辅助 ===== */
+function accSt(p, key){
+  if(!p) return {n:0};
+  if(!p._accSt) p._accSt = {};
+  if(!p._accSt[key]) p._accSt[key] = {n:0, t:0};
+  return p._accSt[key];
+}
+
+function accTargets(p){
+  const out = [];
+  if(!G) return out;
+  if(G.isPvp){ const t = (p===G.player)?G.player2:G.player; if(t && !t.dead) out.push(t); }
+  else { for(const e of G.enemies) if(e.alive) out.push(e); }
+  return out;
+}
+
+function accBegin(idx, label, color, melee){ return v137Begin(idx, label, color, melee); }
+
+function accSpot(c){ return v137Spot(c); }
+
+function accBlast(c, x, y, R, mult, opt){
+  opt = opt || {};
+  const dmg = c.A * c.dmg * (mult === undefined ? 1 : mult);
+  const hit = { kb: 100 + c.idx * 32, launch: !!opt.launch };
+  if(opt.acc) hit.accBurst = true;          /* ★ 积累型豁免练习模式伤害上限 */
+  if(opt.kb !== undefined) hit.kb = opt.kb;
+  if(opt.stun) hit.stun = opt.stun;
+  meleeAoe(c.p, x, y, R, dmg, hit);
+}
+
+function accAlive(c){
+  return G && gameState === 'playing' && c && c.p && !c.p.dead;
+}
+
+function archerMark(c, x, y){
+  const st = accSt(c.p, 'archer');
+  const foes = accTargets(c.p);
+  let hitOne = false;
+  for(const e of foes){
+    const dx = e.x - x, dy = (e.y - y) * 2.2;
+    if(dx*dx + dy*dy < 150*150){
+      e.archerMark = (G.t || 0) + 6;
+      e.archerMarkN = Math.min(9, (e.archerMarkN || 0) + 1);
+      hitOne = true;
+    }
+  }
+  if(hitOne){ st.n = Math.min(60, st.n + 1); st.t = (G.t || 0) + 8; }
+  return st.n;
+}
+
+function archerDetonate(c, x, y, baseMult){
+  const st = accSt(c.p, 'archer');
+  let blown = 0;
+  for(const e of accTargets(c.p)){
+    const dx = e.x - x, dy = (e.y - y) * 2.2;
+    if(dx*dx + dy*dy < 240*240 && e.archerMark && (G.t || 0) < e.archerMark){
+      blown += e.archerMarkN || 1;
+      e.archerMark = 0; e.archerMarkN = 0;
+    }
+  }
+  const n = blown || st.n;
+  st.n = 0;
+  return {n, mult: baseMult * (1 + Math.min(n, 24) * 0.18)};
+}
+
+function windPull(c, x, y, R){
+  const st = accSt(c.p, 'wind');
+  let pulled = 0;
+  for(const e of accTargets(c.p)){
+    const dx = e.x - x, dy = (e.y - y) * 2.2;
+    if(dx*dx + dy*dy < R*R){
+      const d = Math.hypot(dx, dy) || 1;
+      const step = Math.min(d, 46);
+      e.x -= (dx/d) * step;
+      if(e.y !== undefined) e.y -= (dy/2.2/d) * step;
+      e.windErode = (G.t || 0) + 4;
+      pulled++;
+    }
+  }
+  if(pulled){ st.n = Math.min(24, st.n + 1); st.t = (G.t || 0) + 10; }
+  return st.n;
+}
+
+function ghostPossess(c, x, y){
+  const st = accSt(c.p, 'ghost');
+  let got = false;
+  for(const e of accTargets(c.p)){
+    const dx = e.x - x, dy = (e.y - y)*2.2;
+    if(dx*dx + dy*dy < 165*165){
+      e.ghostPoss = (G.t||0) + 7;
+      got = true;
+    }
+  }
+  if(got){ st.n = Math.min(12, st.n + 1); st.t = (G.t||0) + 9; }
+  return st.n;
+}
+
+function ghostHarvest(c){
+  const st = accSt(c.p, 'ghost');
+  let n = 0;
+  for(const e of accTargets(c.p)) if(e.ghostPoss && (G.t||0) < e.ghostPoss){ n++; e.ghostPoss = 0; }
+  const use = n || st.n;
+  st.n = 0;
+  return use;
+}
+
+function poetryAdd(c, x, y, n){
+  const st = accSt(c.p, 'poet');
+  const foes = accTargets(c.p);
+  let hit = false;
+  for(const e of foes){ const dx=e.x-x, dy=(e.y-y)*2.2; if(dx*dx+dy*dy<170*170) hit=true; }
+  if(hit){ st.n = Math.min(12, st.n + (n||1)); st.t = (G.t||0) + 8; }
+  return st.n;
+}
+
+function poetBlast(c, x, y, R, mult, opt){
+  opt = opt||{};
+  accBlast(c, x, y, R, mult, opt);   /* opt.acc 未设置 => 保留练习模式上限 */
+}
+
 /* ===================== 神弓手（彤弓 · 金箭） ===================== */
 /* 1 百步穿杨 */
 function castArcherAim(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 300);
-  skCastPose(p, 0.4, '百 步 穿 杨', '#ffcf5a', 34);
-  /* ★ v56 职业签名阵：archer · sun */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:170, h:52,
-    color:'#ffb43a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.25});
-  skCastAura(p, 0.4, '#ffcf5a', 3);
-  skAt(180, ()=>{
-    heroShot(p, p.x + p.facing*40, p.y-58, tg.x, tg.y, A*30, 'arrow',
-      ['#ffcf5a','#fff0a8','#fffbe0'], {speed:1200, w:20, hh:22, scale:1.5});
-    addEffect('lightBloom', p.x+p.facing*40, p.y-58, 0.25, {r:40, rays:8, color:'#fff0a8', rot:0});
+  const c = accBegin(0, '百步穿杨', '#ffcf5a', false); if(!c) return;
+  const st = accSt(c.p, 'archer');
+  skAt(160, function(){
+    if(!accAlive(c)) return;
+    const tg = c.tg;
+    heroShot(c.p, c.p.x + c.p.facing*40, c.p.y - 58, tg.x, tg.y, c.A * c.dmg * 1.15, 'arrow', ['#ffcf5a','#fff0a8','#ff6a2a']);
+    addEffect('skillSigil', c.p.x, c.p.y, 0.7, {kind:'sun', r:120, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.2});
+    skAt(190, function(){
+      if(!accAlive(c)) return;
+      archerMark(c, tg.x, tg.y);
+      accBlast(c, tg.x, tg.y, 130, 1.1, {acc:true, kb:150});
+      addEffect('hitRing', tg.x, tg.y, 0.35, {color:'#fff0a8', r:78});
+    });
   });
 }
 /* 2 一箭双雕 */
 function castArcherTwin(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 320);
-  skCastPose(p, 0.46, '一 箭 双 雕', '#ffcf5a', 36);
-  skAt(200, ()=>{
-    for(let i=-1;i<=1;i+=2){
-      heroShot(p, p.x+p.facing*40, p.y-58, tg.x + i*60, tg.y - 20, A*22, 'arrow',
-        ['#ffcf5a','#fff0a8','#fffbe0'], {speed:1080, w:20, hh:22, scale:1.4});
+  const c = accBegin(1, '一箭双雕', '#ffcf5a', false); if(!c) return;
+  skAt(190, function(){
+    if(!accAlive(c)) return;
+    const tg = c.tg;
+    for(let i=0;i<2;i++){
+      heroShot(c.p, c.p.x + c.p.facing*40, c.p.y - 58, tg.x + (i?70:-70), tg.y, c.A * c.dmg * 0.72, 'arrow', ['#ffcf5a','#fff0a8','#ff6a2a'], {flight:{type:'arc', amp:26, freq:2}});
     }
-    addEffect('skillSigil', p.x, p.y, 0.4, {kind:'sun', r:150, h:40, color:'#fff0a8', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
+    skAt(230, function(){
+      if(!accAlive(c)) return;
+      archerMark(c, tg.x - 70, tg.y); archerMark(c, tg.x + 70, tg.y);
+      accBlast(c, tg.x - 70, tg.y, 120, 0.95, {acc:true});
+      accBlast(c, tg.x + 70, tg.y, 120, 0.95, {acc:true});
+      addEffect('lightBloom', tg.x, tg.y, 0.3, {r:56, rays:8, color:'#fff0a8'});
+    });
   });
 }
 /* 3 后羿射日 */
 function castArcherSun(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 360);
-  skCastPose(p, 0.72, '后 羿 射 日', '#ffb03a', 44);
-  /* ★ v56 职业签名阵：archer · sun */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:170, h:52,
-    color:'#ffb43a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.25});
-  skCastAura(p, 0.7, '#ffcf5a', 4);
-  /* 九日凌空 */
-  for(let i=0;i<5;i++){
-    skAt(i*90, ()=>{
-      const s = skSpot(p, tg, 90, 760);
-      /* ★ v62：修正 dur=130（漏小数点）导致日轮签名阵在对战场景残留 130 秒 */
-      addEffect('skillSigil', s.x, s.y, 1.1, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
-      addEffect('meteorFall', s.x, s.y, 0.65, {color:'#ffcf5a', n:3, gap:76, size:26, from:560});
+  const c = accBegin(2, '后羿射日', '#ffcf5a', false); if(!c) return;
+  addEffect('skillSigil', c.p.x, c.p.y, 0.9, {kind:'sun', r:150, h:46, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
+  for(let w=0; w<3; w++) skAt(320 + w*300, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('skyCrack', s.x, 130, 0.6, {width:150, color:'#ffcf5a'});
+    addEffect('meteorFall', s.x, s.y, 0.55, {color:'#ffcf5a', n:2, gap:56, size:22, from:520});
+    skAt(280, function(){
+      if(!accAlive(c)) return;
+      archerMark(c, s.x, s.y);
+      accBlast(c, s.x, s.y, 150, 0.9, {acc:true});
     });
-  }
-  /* 三波实伤箭雨，间隔 ≥0.45s */
-  for(let w=0; w<3; w++){
-    skAt(560 + w*480, ()=>{
-      const s = skSpot(p, tg, 90, 760);
-      for(let k=0;k<7;k++){
-        const ex = s.x + rand(-160,160), ey = s.y + rand(-20,20);
-        addEffect('glowWeapon', ex, ey-240, 0.3, {weaponType:'sword', color:'#ffcf5a', scale:1.1});
-      }
-      heroBurst(s.x, s.y, '#ffb03a', '#fff0a8', 150);
-      meleeAoe(p, s.x, s.y, 200, A*36, {kb:180});
-      skShake(9, 0.05, '#ffcf5a');
-    });
-  }
+  });
 }
 /* 4 辕门射戟 */
 function castArcherHalberd(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  skCastPose(p, 0.56, '辕 门 射 戟', '#ffcf5a', 42);
-  skAt(260, ()=>{
-    /* ★★ v64 弧线飞行：辕门射戟改为抛物线飞行箭，中途抬起再落向目标（非直线） */
-    heroShot(p, p.x+p.facing*40, p.y-58, tg.x, tg.y, A*46, 'arrow',
-      ['#ffcf5a','#fff0a8','#ffffff'], {speed:1450, w:30, hh:30, scale:2.0, pierce:3,
-        flight:{type:'arc', amp:95, freq:5}});
-    addEffect('skyCrack', tg.x, 130, 0.8, {width:180, color:'#fff0a8'});
-  });
-  skAt(760, ()=>{
-    const s = skSpot(p, tg, 100, 780);
-    heroBurst(s.x, s.y, '#ffcf5a', '#ffffff', 180);
-    meleeAoe(p, s.x, s.y, 170, A*40, {kb:320, launch:true});
-    skShake(13, 0.08, '#ffcf5a');
+  const c = accBegin(3, '辕门射戟', '#ffcf5a', false); if(!c) return;
+  skAt(260, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    heroShot(c.p, c.p.x + c.p.facing*40, c.p.y - 58, s.x, s.y, c.A * c.dmg * 1.4, 'arrow', ['#ffcf5a','#fff0a8','#ff6a2a'], {pierce:3, scale:1.6});
+    addEffect('skyCrack', s.x, 130, 0.8, {width:180, color:'#fff0a8'});
+    skAt(300, function(){
+      if(!accAlive(c)) return;
+      const boom = archerDetonate(c, s.x, s.y, 1.15);
+      accBlast(c, s.x, s.y, 175, boom.mult, {acc:true, kb:320});
+      spawnText(s.x, s.y - 70, 150, '引爆·靶心 ×' + boom.n, '#ffcf5a', 18);
+      addEffect('lightBloom', s.x, s.y, 0.4, {r:90, rays:12, color:'#ffcf5a'});
+    });
   });
 }
 /* 5 万箭归宗 */
 function castArcherRain(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 400);
-  skCastPose(p, 0.8, '万 箭 归 宗', '#ffd166', 46);
-  skAt(200, ()=> addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3}));
-  for(let w=0; w<3; w++){
-    skAt(620 + w*520, ()=>{
-      const s = skSpot(p, tg, 110, 820);
-      for(let k=0;k<12;k++){
-        heroShot(p, s.x + rand(-260,260), s.y - 360, s.x + rand(-40,40), s.y, A*12,
-          'arrow', ['#ffcf5a','#fff0a8','#fffbe0'], {speed:1150, w:18, hh:20, scale:1.1, life:0.8,
-            flight:{type:'wobble', amp:22, freq:9}});
-      }
-      heroBurst(s.x, s.y, '#ffb03a', '#fff0a8', 200);
-      meleeAoe(p, s.x, s.y, 230, A*40, {kb:200});
-      skShake(11, 0.06, '#ffcf5a');
+  const c = accBegin(4, '万箭归宗', '#ffcf5a', false); if(!c) return;
+  skAt(200, function(){ if(accAlive(c)) addEffect('skillSigil', c.p.x, c.p.y, 0.9, {kind:'sun', r:150, h:42, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.4}); });
+  for(let w=0; w<3; w++) skAt(420 + w*330, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    for(let k=0;k<3;k++){
+      heroShot(c.p, s.x + rand(-220,220), s.y - 340, s.x + rand(-40,40), s.y, c.A * c.dmg * 0.4, 'arrow', ['#ffcf5a','#fff0a8','#ff6a2a']);
+    }
+    skAt(300, function(){
+      if(!accAlive(c)) return;
+      archerMark(c, s.x, s.y);
+      const boom = archerDetonate(c, s.x, s.y, 1.0);
+      accBlast(c, s.x, s.y, 190, boom.mult, {acc:true, kb:220});
     });
-  }
+  });
 }
 /* 6 落日神弓 */
 function castArcherSunset(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 420);
-  skCastPose(p, 1.0, '落 日 神 弓', '#ff8a3a', 54);
-  /* ★ v56 职业签名阵：archer · sun */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'sun', r:170, h:52,
-    color:'#ffb43a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.25});
-  for(let i=0;i<6;i++) skAt(i*80, ()=>{
-    const s = skSpot(p, tg, 120, 860);
-    addEffect('skyCrack', s.x + rand(-100,100), 110, 1.1, {width:260, color:'#ff8a3a'});
-    addEffect('skillSigil', s.x, s.y, 1.0, {kind:'sun', r:150, h:40, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.3});
-  });
-  /* 终章三震 */
-  const shocks = [800, 1500, 2250];
-  for(let w=0; w<shocks.length; w++){
-    skAt(shocks[w], ()=>{
-      const s = skSpot(p, tg, 120, 860);
-      for(let k=0;k<4;k++){
-        heroShot(p, s.x + rand(-200,200), s.y - 380, s.x, s.y, A*38, 'arrow',
-          ['#ff6a2a','#ffcf5a','#ffffff'], {speed:1350, w:26, hh:28, scale:1.8, life:0.9});
-      }
-      heroBurst(s.x, s.y, '#ff6a2a', '#ffcf5a', 260);
-      meleeAoe(p, s.x, s.y, 285, A*62, {kb:360, launch:w===2});
-      stunFoes(p, s.x, s.y, 260, 0.8, '落日', '#ffcf5a');
-      skShake(18, 0.12, '#ff8a3a');
-      G.flash = Math.max(G.flash||0, 0.2); G.hitFlashColor = '#ffcf5a';
-      fxHitstop(0.08);
+  const c = accBegin(5, '落日神弓', '#ffcf5a', false); if(!c) return;
+  addEffect('skillSigil', c.p.x, c.p.y, 1.0, {kind:'sun', r:175, h:54, color:'#ffcf5a', color2:'#ff6a2a', color3:'#fff3c0', spin:1.5});
+  addEffect('skyGlow', c.p.x, c.p.y - 60, 0.9, {color:'#ffcf5a', r:150});
+  skAt(560, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('skyCrack', s.x, 120, 1.1, {width:300, color:'#ff8a3a'});
+    heroShot(c.p, c.p.x + c.p.facing*44, c.p.y - 60, s.x, s.y, c.A * c.dmg * 2.2, 'arrow', ['#ffcf5a','#fff0a8','#ff6a2a'], {pierce:5, scale:2.0});
+    skAt(340, function(){
+      if(!accAlive(c)) return;
+      const boom = archerDetonate(c, s.x, s.y, 1.6);
+      accBlast(c, s.x, s.y, 260, boom.mult, {acc:true, kb:380, launch:true});
+      spawnText(s.x, s.y - 90, 170, '落日·靶心全爆 ×' + boom.n, '#ff6a2a', 20);
+      addEffect('lightBloom', s.x, s.y, 0.5, {r:130, rays:16, color:'#ffcf5a'});
     });
-  }
+  });
 }
 
 /* ===================== 伏魔僧（禅杖 · 少林棍法） ===================== */
@@ -4685,154 +4780,88 @@ function castPainterWu(){
 /* ===================== 诗剑仙（青锋剑 · 诗酒剑气） ===================== */
 /* 1 将进酒 */
 function castPoetWine(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 260);
-  skCastPose(p, 0.44, '将 进 酒', '#8ff0c8', 34);
-  /* ★ 职业签名阵：poet · fan */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'fan', r:170, h:52,
-    color:'#8ff0c8', color2:'#6fe0b0', color3:'#ffffff', spin:1.25});
-  const sx = p.x;
-  skAt(120, ()=>{
-    const s = skSpot(p, tg, 120, 300);
-    /* 御剑前冲到目标身前，沿途留残影，本体真正动起来 */
-    const ex = clamp(s.x - p.facing*40, WORLD_L+30, WORLD_R-30);
-    addEffect('afterImage', sx, p.y, 0.35, {color:'#8ff0c8', facing:p.facing});
-    p.x = ex; p.facing = s.x >= p.x ? 1 : -1;
-    addEffect('afterImage', ex, p.y, 0.3, {color:'#d0ffe8', facing:p.facing});
-    for(let i=0;i<3;i++) skAt(i*70, ()=>{
-      addEffect('slashArc', s.x, s.y-40, 0.35, {color:'#8ff0c8', facing:p.facing, r:120});
-      addEffect('inkStroke', s.x, s.y-26, 0.45, {color:'#8ff0c8', color2:'#ffffff', angle:p.facing>0?0:Math.PI});
-    });
-    meleeAoe(p, s.x, s.y, 160, A*32, {kb:200});
-    heroBurst(s.x, s.y, '#8ff0c8', '#d0ffe8', 130);
-    skShake(8, 0.04, '#8ff0c8');
+  const c = accBegin(0, '将进酒', '#8ff0c8', true); if(!c) return;
+  const st = accSt(c.p, 'poet');
+  addEffect('skillSigil', c.p.x, c.p.y, 0.8, {kind:'fan', r:150, h:44, color:'#8ff0c8', color2:'#6fe0b0', color3:'#ffffff', spin:1.2});
+  skAt(150, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    st.n = Math.min(12, st.n + 1);
+    addEffect('afterImage', s.x, c.p.y, 0.32, {color:'#8ff0c8', facing:c.p.facing});
+    for(let i=0;i<3;i++) skAt(i*70, function(){ if(accAlive(c)) addEffect('slashArc', s.x, s.y - 40, 0.32, {color:'#8ff0c8', facing:c.p.facing, r:110}); });
+    skAt(230, function(){ if(!accAlive(c)) return; poetryAdd(c, s.x, s.y, 1); poetBlast(c, s.x, s.y, 160, 1.0, {}); });
   });
 }
 /* 2 举杯邀月 */
 function castPoetMoon(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 340);
-  skCastPose(p, 0.6, '举 杯 邀 月', '#8ff0c8', 42);
-  addEffect('skillSigil', p.x, p.y, 0.7, {kind:'fan', r:150, h:40, color:'#d0ffe8', color2:'#6fe0b0', color3:'#ffffff', spin:1.3});
-  for(let i=0;i<3;i++) skAt(280+i*470, ()=>{
-    const s = skSpot(p, tg, 100, 700);
-    /* 明月悬于目标头顶，月辉自天垂落砸向落点 */
-    addEffect('skyGlow', s.x, s.y-130, 0.5, {color:'#d0ffe8', r:120});
+  const c = accBegin(1, '举杯邀月', '#8ff0c8', false); if(!c) return;
+  const st = accSt(c.p, 'poet');
+  const extra = st.n >= 4 ? 1 : 0;
+  if(extra) st.n -= 4;
+  for(let i=0;i<3+extra;i++) skAt(260 + i*420, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('skyGlow', s.x, s.y - 130, 0.5, {color:'#d0ffe8', r:120});
     addEffect('skyPillar', s.x, s.y, 0.55, {color:'#d0ffe8', height:420});
-    heroShot(p, p.x+p.facing*40, p.y-60, s.x, s.y, A*36, 'fanWind',
-      ['#8ff0c8','#d0ffe8','#ffffff'], {speed:1120, w:26, hh:22, scale:1.7, pierce:2});
-    heroBurst(s.x, s.y, '#8ff0c8', '#ffffff', 170);
-    meleeAoe(p, s.x, s.y, 185, A*32, {kb:150});
-    skShake(9, 0.05, '#8ff0c8');
+    heroShot(c.p, c.p.x + c.p.facing*40, c.p.y - 60, s.x, s.y, c.A*c.dmg*0.72, 'fanWind', ['#8ff0c8','#d0ffe8','#6fe0b0'], {flight:{type:'arc', amp:20, freq:2}});
+    skAt(240, function(){ if(!accAlive(c)) return; poetryAdd(c, s.x, s.y, 1); poetBlast(c, s.x, s.y, 185, 0.95, {}); });
   });
 }
 /* 3 青莲扇舞（原青莲剑歌） */
 function castPoetLotus(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 360);
-  skCastPose(p, 0.68, '青 莲 扇 舞', '#6fe0b0', 46);
-  /* 近身旋身：本体旋舞一周，残影绕身成莲 */
-  for(let i=0;i<6;i++) skAt(i*70, ()=>{
-    const a = i/6*TAU;
-    addEffect('afterImage', p.x + Math.cos(a)*26, p.y, 0.3, {color:'#8ff0c8', facing:p.facing, scale:0.9});
-  });
-  for(let i=0;i<6;i++) skAt(i*80, ()=>{
-    const s = skSpot(p, tg, 100, 740);
-    addEffect('lotusBurst', s.x + rand(-120,120), s.y, 0.5, {color:'#8ff0c8', color2:'#d0ffe8'});
-  });
-  for(let w=0; w<2; w++) skAt(560+w*480, ()=>{
-    const s = skSpot(p, tg, 110, 760);
-    heroShot(p, p.x+p.facing*40, p.y-58, s.x, s.y, A*38, 'fanWind',
-      ['#6fe0b0','#8ff0c8','#ffffff'], {speed:1180, w:30, hh:26, scale:1.9, pierce:2});
-    heroBurst(s.x, s.y, '#6fe0b0', '#d0ffe8', 200);
-    meleeAoe(p, s.x, s.y, 220, A*48, {kb:220});
-    skShake(12, 0.06, '#6fe0b0');
+  const c = accBegin(2, '青莲扇舞', '#8ff0c8', false); if(!c) return;
+  const st = accSt(c.p, 'poet');
+  for(let i=0;i<6;i++) skAt(i*70, function(){ if(accAlive(c)) addEffect('afterImage', c.p.x + Math.cos(i)*26, c.p.y, 0.3, {color:'#8ff0c8', facing:c.p.facing, scale:0.9}); });
+  const petals = 4 + Math.min(st.n, 6);
+  for(let i=0;i<petals;i++) skAt(180 + i*70, function(){ if(accAlive(c)){ const s=accSpot(c); addEffect('lotusBurst', s.x + rand(-120,120), s.y, 0.5, {color:'#8ff0c8', color2:'#d0ffe8'}); } });
+  for(let w=0; w<2; w++) skAt(560 + w*480, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    heroShot(c.p, c.p.x + c.p.facing*40, c.p.y - 58, s.x, s.y, c.A*c.dmg*0.85, 'fanWind', ['#8ff0c8','#d0ffe8','#6fe0b0']);
+    skAt(240, function(){ if(!accAlive(c)) return; poetryAdd(c, s.x, s.y, 1); poetBlast(c, s.x, s.y, 220, 1.05, {}); });
   });
 }
 /* 4 十步杀一人 */
 function castPoetTenSteps(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  skCastPose(p, 0.58, '十 步 杀 一 人', '#8ff0c8', 46);
-  /* ★ 职业签名阵：poet · fan */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'fan', r:170, h:52,
-    color:'#8ff0c8', color2:'#6fe0b0', color3:'#ffffff', spin:1.25});
-  const s = skSpot(p, tg, 110, 800);
-  const sx = p.x;
-  /* 五道残影连闪逼近目标，本体随残影一路突进 */
-  for(let i=0;i<5;i++) skAt(i*110, ()=>{
-    const t = i/5;
-    const mx = sx + (s.x - sx)*t;
-    p.x = clamp(mx, WORLD_L+30, WORLD_R-30);
-    addEffect('afterImage', p.x, p.y, 0.35, {color:'#8ff0c8', facing:p.facing, scale:0.95});
-  });
-  skAt(650, ()=>{
-    p.x = clamp(s.x - p.facing*46, WORLD_L+30, WORLD_R-30);
-    p.facing = s.x >= p.x ? 1 : -1;
-    addEffect('afterImage', p.x, p.y, 0.3, {color:'#d0ffe8', facing:p.facing});
-    heroShot(p, s.x - p.facing*120, s.y-50, s.x, s.y, A*52, 'fanWind',
-      ['#6fe0b0','#d0ffe8','#ffffff'], {speed:1400, w:34, hh:30, scale:2.1, pierce:3});
-    heroBurst(s.x, s.y, '#8ff0c8', '#ffffff', 210);
-    meleeAoe(p, s.x, s.y, 230, A*54, {kb:300, launch:true});
-    skShake(15, 0.08, '#8ff0c8');
+  const c = accBegin(3, '十步杀一人', '#8ff0c8', true); if(!c) return;
+  const st = accSt(c.p, 'poet');
+  for(let i=0;i<5;i++) skAt(i*110, function(){ if(accAlive(c)) addEffect('afterImage', c.p.x, c.p.y, 0.34, {color:'#8ff0c8', facing:c.p.facing, scale:0.95}); });
+  skAt(650, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('afterImage', s.x, c.p.y, 0.3, {color:'#d0ffe8', facing:c.p.facing});
+    heroShot(c.p, s.x - c.p.facing*120, s.y - 50, s.x, s.y, c.A*c.dmg*1.15, 'fanWind', ['#8ff0c8','#d0ffe8','#6fe0b0'], {flight:{type:'wobble', amp:24, freq:3}});
+    skAt(240, function(){ if(!accAlive(c)) return; poetryAdd(c, s.x, s.y, 2); poetBlast(c, s.x, s.y, 230, 1.15, {launch:true}); });
   });
 }
 /* 5 墨气纵横（原剑气纵横） */
 function castPoetSwordQi(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 400);
-  skCastPose(p, 0.78, '墨 气 纵 横', '#6fe0b0', 50);
-  skCastAura(p, 0.76, '#8ff0c8', 4);
-  for(let w=0; w<3; w++) skAt(600+w*490, ()=>{
-    const s = skSpot(p, tg, 110, 800);
-    for(let k=0;k<6;k++){
-      heroShot(p, s.x+rand(-200,200), s.y-330, s.x, s.y, A*22, 'fanWind',
-        ['#6fe0b0','#8ff0c8','#ffffff'], {speed:1200, w:22, hh:22, scale:1.3, life:0.9});
-    }
-    addEffect('gateSlash', s.x, s.y, 0.5, {color:'#8ff0c8', facing:p.facing, r:260});
-    heroBurst(s.x, s.y, '#6fe0b0', '#ffffff', 220);
-    meleeAoe(p, s.x, s.y, 245, A*46, {kb:240});
-    skShake(13, 0.07, '#6fe0b0');
+  const c = accBegin(4, '墨气纵横', '#8ff0c8', false); if(!c) return;
+  const st = accSt(c.p, 'poet');
+  for(let w=0; w<3; w++) skAt(560 + w*480, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    for(let i=0;i<4;i++) addEffect('inkStroke', s.x + rand(-190,190), s.y - rand(0,30), 0.5, {color:'#8ff0c8', color2:'#ffffff', angle:c.p.facing>0?0:Math.PI});
+    addEffect('gateSlash', s.x, s.y, 0.5, {color:'#8ff0c8', facing:c.p.facing, r:250});
+    heroShot(c.p, s.x + rand(-200,200), s.y - 330, s.x, s.y, c.A*c.dmg*0.5, 'fanWind', ['#8ff0c8','#d0ffe8','#6fe0b0']);
+    skAt(280, function(){ if(!accAlive(c)) return; poetryAdd(c, s.x, s.y, 1); poetBlast(c, s.x, s.y, 245, 1.05, {}); });
   });
 }
 /* 6 谪仙下凡 */
 function castPoetImmortal(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 420);
-  skCastPose(p, 1.0, '谪 仙 下 凡', '#d0ffe8', 56);
-  /* ★ 职业签名阵：poet · fan */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'fan', r:170, h:52,
-    color:'#8ff0c8', color2:'#6fe0b0', color3:'#ffffff', spin:1.25});
-  /* 本体飞升：六道残影自脚下向天升起 */
-  for(let i=0;i<6;i++) skAt(i*70, ()=>{
-    addEffect('afterImage', p.x + rand(-20,20), p.y - i*22, 0.32, {color:'#d0ffe8', facing:p.facing, scale:0.95});
-  });
-  for(let i=0;i<6;i++) skAt(i*85, ()=>{
-    const s = skSpot(p, tg, 120, 840);
-    addEffect('skyCrack', s.x + rand(-140,140), 110, 0.9, {width:220, color:'#8ff0c8'});
-    addEffect('skillSigil', s.x, s.y, 0.7, {kind:'fan', r:150, h:40, color:'#d0ffe8', color2:'#6fe0b0', color3:'#ffffff', spin:1.3});
-  });
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
-    const s = skSpot(p, tg, 120, 860);
-    /* 第一波：本体凌空下刺，落到目标身前 */
-    if(w===0){
-      p.x = clamp(s.x - p.facing*46, WORLD_L+30, WORLD_R-30);
-      p.facing = s.x >= p.x ? 1 : -1;
-      addEffect('afterImage', p.x, p.y, 0.3, {color:'#d0ffe8', facing:p.facing});
-    }
-    addEffect('gateSlash', s.x, s.y-40, 0.6, {color:'#d0ffe8', scale:1.8});
-    for(let k=0;k<3;k++){
-      heroShot(p, s.x+rand(-180,180), s.y-350, s.x, s.y, A*40, 'fanWind',
-        ['#6fe0b0','#8ff0c8','#ffffff'], {speed:1320, w:28, hh:26, scale:1.8, life:0.9,
-          flight:{type:'spiral', amp:34, freq:11}});
-    }
-    heroBurst(s.x, s.y, '#6fe0b0', '#ffffff', 280);
-    meleeAoe(p, s.x, s.y, 295, A*62, {kb:400, launch:w===2});
-    stunFoes(p, s.x, s.y, 270, 0.9, '谪仙', '#d0ffe8');
-    skShake(19, 0.13, '#8ff0c8');
-    G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#d0ffe8';
-    fxHitstop(0.09);
+  const c = accBegin(5, '谪仙下凡', '#8ff0c8', false); if(!c) return;
+  const st = accSt(c.p, 'poet');
+  const poetry = st.n;
+  for(let i=0;i<6;i++) skAt(i*70, function(){ if(accAlive(c)) addEffect('afterImage', c.p.x + rand(-20,20), c.p.y - i*22, 0.32, {color:'#d0ffe8', facing:c.p.facing, scale:0.95}); });
+  for(let i=0;i<6;i++) skAt(180 + i*85, function(){ if(accAlive(c)){ const s=accSpot(c); addEffect('skyCrack', s.x + rand(-140,140), 110, 0.9, {width:220, color:'#8ff0c8'}); } });
+  skAt(760, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('skillSigil', s.x, s.y, 0.8, {kind:'fan', r:170, h:46, color:'#d0ffe8', color2:'#6fe0b0', color3:'#ffffff', spin:1.5});
+    const mult = 1.4 * (1 + Math.min(poetry, 10) * 0.13);   /* 保留上限：走正常预算池 */
+    poetBlast(c, s.x, s.y, 260, mult, {launch:true});
+    spawnText(s.x, s.y - 90, 170, '谪仙·诗意 ×' + poetry, '#d0ffe8', 20);
+    st.n = 0;
   });
 }
 
@@ -5303,110 +5332,107 @@ function castBomberNuke(){
 /* ================= ★★ v87 御风客（远程法术·高机动，青白风系） ================= */
 /* 1 风刃：青白弯月风刃破空切出，弧线飞行 */
 function castWindBlade(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 320);
-  skCastPose(p, 0.42, '风 刃', '#a8f0ff', 34);
-  skCastAura(p, 0.42, '#a8f0ff', 3);
-  skAt(160, ()=>{
-    for(let i=0;i<2;i++) skAt(i*70, ()=>{
-      heroShot(p, p.x+p.facing*36, p.y-58, tg.x+i*40*Math.sign(p.facing||1), tg.y, A*17, 'wind',
-        ['#a8f0ff','#dcfaff','#ffffff'], {speed:1200, w:26, hh:22, scale:1.5,
-          flight:{type:'wobble', amp:20, freq:7}});
+  const c = accBegin(0, '风刃', '#a8f0ff', false); if(!c) return;
+  skAt(150, function(){
+    if(!accAlive(c)) return;
+    for(let i=0;i<2;i++) skAt(i*80, function(){
+      const tg = c.tg;
+      heroShot(c.p, c.p.x + c.p.facing*36, c.p.y - 58, tg.x + i*40*Math.sign(c.p.facing||1), tg.y, c.A*c.dmg*0.85, 'wind', ['#a8f0ff','#dcfaff','#6fe0ff'], {flight:{type:'wobble', amp:18, freq:3}});
+    });
+    skAt(320, function(){
+      if(!accAlive(c)) return;
+      const s = accSpot(c);
+      windPull(c, s.x, s.y, 130);
+      accBlast(c, s.x, s.y, 140, 1.0, {acc:true, kb:160});
+      addEffect('slashArc', s.x, s.y - 40, 0.35, {color:'#a8f0ff', facing:c.p.facing, r:110});
     });
   });
-  skAt(520, ()=>{ const s = skSpot(p, tg, 110, 700); meleeAoe(p, s.x, s.y, 140, A*14, {kb:140}); skShake(6,0.03,'#a8f0ff'); });
 }
 /* 2 御风诀：气旋缠身，风缚敌人定身增伤（连招触发技） */
 function castWindArt(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 300);
-  skCastPose(p, 0.5, '御 风 诀', '#a8f0ff', 36);
-  skCastAura(p, 0.5, '#dcfaff', 4);
-  for(let w=0; w<2; w++) skAt(220+w*420, ()=>{
-    const s = skSpot(p, tg, 110, 680);
-    for(let k=0;k<4;k++){
-      heroShot(p, s.x+rand(-90,90), s.y-40, s.x, s.y, A*10, 'wind',
-        ['#a8f0ff','#dcfaff','#ffffff'], {speed:1000, w:18, hh:18, scale:1.1, life:0.8,
-          flight:{type:'spiral', amp:34, freq:10}});
-    }
-    meleeAoe(p, s.x, s.y, 180, A*22, {kb:120});
-    stunFoes(p, s.x, s.y, 170, 0.6, '风缚', '#dcfaff');
-    skShake(7, 0.04, '#a8f0ff');
+  const c = accBegin(1, '御风诀', '#a8f0ff', false); if(!c) return;
+  const st = accSt(c.p, 'wind');
+  addEffect('stormAura', c.p.x, c.p.y, 0.9, {color:'#a8f0ff', r:120});
+  for(let w=0; w<2; w++) skAt(240 + w*400, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    for(let i=0;i<3;i++) heroShot(c.p, s.x + rand(-90,90), s.y - 40, s.x, s.y, c.A*c.dmg*0.4, 'wind', ['#a8f0ff','#dcfaff','#6fe0ff'], {flight:{type:'spiral', amp:30, freq:4}});
+    skAt(240, function(){
+      if(!accAlive(c)) return;
+      windPull(c, s.x, s.y, 175);
+      st.n = Math.min(24, st.n + 1);
+      accBlast(c, s.x, s.y, 175, 0.95, {acc:true, kb:140});
+      addEffect('runeCircle', s.x, s.y, 0.6, {color:'#a8f0ff', color2:'#ffffff', r:120, n:6, speed:2.4});
+    });
   });
 }
 /* 3 风卷残云：漏斗龙卷卷向敌人，持续绞杀 */
 function castWindTornado(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 340);
-  skCastPose(p, 0.58, '风 卷 残 云', '#8fdfff', 40);
-  skCastAura(p, 0.58, '#a8f0ff', 4);
-  for(let w=0; w<3; w++) skAt(380+w*500, ()=>{
-    const s = skSpot(p, tg, 120, 720);
-    for(let k=0;k<3;k++){
-      heroShot(p, s.x+rand(-120,120), s.y-300, s.x, s.y, A*12, 'wind',
-        ['#8fdfff','#dcfaff','#ffffff'], {speed:1080, w:20, hh:20, scale:1.2, life:0.9,
-          flight:{type:'spiral', amp:40, freq:9}});
-    }
-    meleeAoe(p, s.x, s.y, 210, A*34, {kb:180});
-    stunFoes(p, s.x, s.y, 200, 0.5, '龙卷', '#dcfaff');
-    skShake(9, 0.05, '#8fdfff');
+  const c = accBegin(2, '风卷残云', '#a8f0ff', false); if(!c) return;
+  for(let w=0; w<3; w++) skAt(340 + w*460, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('stormAura', s.x, s.y, 0.7, {color:'#a8f0ff', r:100});
+    for(let i=0;i<2;i++) heroShot(c.p, s.x + rand(-120,120), s.y - 300, s.x, s.y, c.A*c.dmg*0.5, 'wind', ['#a8f0ff','#dcfaff','#6fe0ff'], {flight:{type:'spiral', amp:40, freq:5}});
+    skAt(300, function(){
+      if(!accAlive(c)) return;
+      windPull(c, s.x, s.y, 200);
+      accBlast(c, s.x, s.y, 205, 1.05, {acc:true, kb:200});
+    });
   });
 }
 /* 4 天罡风阵：回旋风刃阵首尾相连，环形绞杀 */
 function castWindArray(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 360);
-  skCastPose(p, 0.66, '天 罡 风 阵', '#a8f0ff', 42);
-  skCastAura(p, 0.66, '#dcfaff', 4);
-  const s0 = skSpot(p, tg, 120, 740);
-  addEffect('skillSigil', s0.x, s0.y, 1.2, {kind:'ice', r:180, h:50, color:'#a8f0ff', color2:'#dcfaff', color3:'#ffffff', spin:1.5});
-  for(let w=0; w<3; w++) skAt(520+w*480, ()=>{
-    const s = skSpot(p, tg, 120, 760);
-    for(let k=0;k<8;k++){
-      const ang = k/8*TAU + w*0.3;
-      heroShot(p, s.x+Math.cos(ang)*100, s.y-40, s.x+Math.cos(ang)*190, s.y+Math.sin(ang)*50, A*11, 'wind',
-        ['#a8f0ff','#dcfaff','#ffffff'], {speed:940, w:18, hh:18, scale:1.1, life:0.75});
-    }
-    meleeAoe(p, s.x, s.y, 225, A*40, {kb:200});
-    skShake(10, 0.05, '#a8f0ff');
+  const c = accBegin(3, '天罡风阵', '#a8f0ff', false); if(!c) return;
+  const st = accSt(c.p, 'wind');
+  for(let w=0; w<3; w++) skAt(420 + w*440, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('runeCircle', s.x, s.y, 0.8, {color:'#a8f0ff', color2:'#dcfaff', r:150, n:8, speed:2.6});
+    skAt(280, function(){
+      if(!accAlive(c)) return;
+      windPull(c, s.x, s.y, 235);
+      st.n = Math.min(24, st.n + 1);
+      accBlast(c, s.x, s.y, 225, 1.1, {acc:true, kb:220});
+    });
   });
 }
 /* 5 鹏翼九霄：大鹏展翅，青白风刃如羽倾泻 */
 function castWindPeng(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  skCastPose(p, 0.8, '鹏 翼 九 霄', '#bff0ff', 46);
-  skCastAura(p, 0.8, '#a8f0ff', 5);
-  for(let w=0; w<3; w++) skAt(560+w*500, ()=>{
-    const s = skSpot(p, tg, 130, 780);
-    for(let k=0;k<10;k++){
-      heroShot(p, s.x + (k-5)*36, s.y-300, s.x + (k-5)*22, s.y, A*13, 'wind',
-        ['#a8f0ff','#dcfaff','#ffffff'], {speed:1120, w:18, hh:22, scale:1.1, life:0.85,
-          flight:{type:'wobble', amp:16, freq:8}});
-    }
-    meleeAoe(p, s.x, s.y, 240, A*46, {kb:240});
-    skShake(11, 0.06, '#a8f0ff');
+  const c = accBegin(4, '鹏翼九霄', '#a8f0ff', false); if(!c) return;
+  addEffect('skyGlow', c.p.x, c.p.y - 40, 0.8, {color:'#a8f0ff', r:140});
+  for(let w=0; w<3; w++) skAt(480 + w*460, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    for(let k=0;k<3;k++) heroShot(c.p, s.x + (k-1)*70, s.y - 300, s.x + (k-1)*22, s.y, c.A*c.dmg*0.45, 'wind', ['#a8f0ff','#dcfaff','#6fe0ff'], {flight:{type:'arc', amp:22, freq:2}});
+    skAt(280, function(){
+      if(!accAlive(c)) return;
+      windPull(c, s.x, s.y, 240);
+      accBlast(c, s.x, s.y, 235, 1.12, {acc:true, kb:260});
+      addEffect('skyCrack', s.x, 120, 0.7, {width:160, color:'#dcfaff'});
+    });
   });
 }
 /* 6 扶摇·风灭苍穹：风眼撕开苍穹，灭世风暴吞噬（2+6大招） */
 function castWindApocalypse(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 420);
-  skCastPose(p, 1.0, '风 灭 苍 穹', '#8fdfff', 56);
-  skCastAura(p, 1.0, '#a8f0ff', 5);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'ice', r:190, h:52, color:'#a8f0ff', color2:'#ffffff', color3:'#dcfaff', spin:1.6});
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
-    const s = skSpot(p, tg, 130, 860);
-    for(let k=0;k<6;k++){
-      heroShot(p, s.x+rand(-180,180), s.y-320, s.x, s.y, A*24, 'wind',
-        ['#8fdfff','#dcfaff','#ffffff'], {speed:1200, w:22, hh:24, scale:1.4, life:0.95,
-          flight:{type:'spiral', amp:48, freq:9}});
-    }
-    meleeAoe(p, s.x, s.y, 290, A*58, {kb:380, launch:w===2});
-    stunFoes(p, s.x, s.y, 270, 0.7, '风灭', '#dcfaff');
-    skShake(17, 0.1, '#a8f0ff');
-    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#dcfaff';
+  const c = accBegin(5, '扶摇·风灭苍穹', '#a8f0ff', false); if(!c) return;
+  const st = accSt(c.p, 'wind');
+  addEffect('runeCircle', c.p.x, c.p.y, 1.0, {color:'#a8f0ff', color2:'#ffffff', r:180, n:8, speed:2.8});
+  skAt(620, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    const stack = st.n;
+    addEffect('stormAura', s.x, s.y, 1.2, {color:'#a8f0ff', r:200});
+    for(let i=0;i<4;i++) heroShot(c.p, s.x + rand(-200,200), s.y - 320, s.x, s.y, c.A*c.dmg*0.5, 'wind', ['#a8f0ff','#dcfaff','#6fe0ff'], {flight:{type:'spiral', amp:50, freq:6}});
+    skAt(360, function(){
+      if(!accAlive(c)) return;
+      windPull(c, s.x, s.y, 280);
+      const mult = 1.5 * (1 + Math.min(stack, 18) * 0.14);
+      accBlast(c, s.x, s.y, 290, mult, {acc:true, kb:380, launch:true});
+      spawnText(s.x, s.y - 90, 170, '风眼爆发·风势 ×' + stack, '#a8f0ff', 20);
+      st.n = 0;
+      addEffect('skyCrack', s.x, 110, 1.1, {width:280, color:'#dcfaff'});
+    });
   });
 }
 
@@ -5769,109 +5795,108 @@ function castJiangshiUndead(){
 /* ================= ★★ v87 鬼王（远程法术·幽冥控场，幽绿冥系） ================= */
 /* 1 鬼火引路：幽绿鬼火飘向敌人附体灼烧 */
 function castGhostFire(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 320);
-  skCastPose(p, 0.44, '鬼 火 引 路', '#39d9a0', 36);
-  skCastAura(p, 0.44, '#39d9a0', 3);
-  for(let i=0;i<3;i++) skAt(i*90, ()=>{
-    heroShot(p, p.x+p.facing*36, p.y-58, tg.x+rand(-40,40), tg.y, A*14, 'ghost',
-      ['#39d9a0','#8affe0','#e0fff4'], {speed:900, w:22, hh:24, scale:1.3,
-        flight:{type:'wobble', amp:26, freq:8}});
-  });
-  skAt(560, ()=>{
-    const s = skSpot(p, tg, 110, 700);
-    addEffect('poisonCloud', s.x, s.y, 0.9, {color:'#39d9a0', r:70});
-    meleeAoe(p, s.x, s.y, 140, A*16, {kb:100});
-    skShake(6, 0.03, '#39d9a0');
+  const c = accBegin(0, '鬼火引路', '#39d9a0', false); if(!c) return;
+  skAt(150, function(){
+    if(!accAlive(c)) return;
+    for(let i=0;i<3;i++) skAt(i*90, function(){
+      heroShot(c.p, c.p.x + c.p.facing*36, c.p.y - 58, c.tg.x + rand(-40,40), c.tg.y, c.A*c.dmg*0.5, 'ghost', ['#39d9a0','#8affe0','#1a6e52']);
+    });
+    skAt(330, function(){
+      if(!accAlive(c)) return;
+      const s = accSpot(c);
+      ghostPossess(c, s.x, s.y);
+      accBlast(c, s.x, s.y, 145, 1.0, {acc:true, kb:120});
+      addEffect('ghostHand', s.x, s.y, 0.5, {color:'#39d9a0', n:3, gap:40});
+      addEffect('poisonCloud', s.x, s.y, 0.8, {color:'#39d9a0', r:70});
+    });
   });
 }
 /* 2 勾魂索：锁魂链缚住敌人定身增伤（连招触发技） */
 function castGhostHook(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 300);
-  skCastPose(p, 0.54, '勾 魂 索', '#39d9a0', 40);
-  skCastAura(p, 0.54, '#8affe0', 4);
-  for(let w=0; w<2; w++) skAt(260+w*440, ()=>{
-    const s = skSpot(p, tg, 110, 680);
-    heroShot(p, p.x+p.facing*36, p.y-56, s.x, s.y, A*20, 'ghost',
-      ['#39d9a0','#8affe0','#e0fff4'], {speed:1200, w:20, hh:22, scale:1.3, life:0.9,
-        flight:{type:'spiral', amp:30, freq:9}});
-    meleeAoe(p, s.x, s.y, 185, A*22, {kb:120});
-    stunFoes(p, s.x, s.y, 175, 0.9, '勾魂', '#8affe0');
-    skShake(8, 0.04, '#39d9a0');
+  const c = accBegin(1, '勾魂索', '#39d9a0', false); if(!c) return;
+  for(let w=0; w<2; w++) skAt(240 + w*420, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    for(const e of accTargets(c.p)){
+      const dx = e.x - s.x, dy = (e.y - s.y)*2.2;
+      if(dx*dx+dy*dy < 210*210){ const d=Math.hypot(dx,dy)||1; e.x -= dx/d*40; if(e.y!==undefined) e.y -= dy/2.2/d*40; }
+    }
+    heroShot(c.p, c.p.x + c.p.facing*36, c.p.y - 56, s.x, s.y, c.A*c.dmg*0.75, 'ghost', ['#39d9a0','#8affe0','#1a6e52'], {flight:{type:'wobble', amp:22, freq:3}});
+    skAt(260, function(){
+      if(!accAlive(c)) return;
+      ghostPossess(c, s.x, s.y);
+      accBlast(c, s.x, s.y, 185, 0.95, {acc:true, kb:150});
+      addEffect('ghostHand', s.x, s.y, 0.55, {color:'#39d9a0', n:4, gap:46});
+    });
   });
 }
 /* 3 万鬼噬：地面鬼影钻出群鬼撕咬 */
 function castGhostDevour(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 340);
-  skCastPose(p, 0.64, '万 鬼 噬', '#2ac080', 42);
-  skCastAura(p, 0.64, '#39d9a0', 4);
-  for(let w=0; w<3; w++) skAt(360+w*480, ()=>{
-    const s = skSpot(p, tg, 120, 720);
-    for(let k=0;k<5;k++){
-      addEffect('afterImage', s.x+rand(-110,110), s.y, 0.45, {color:'#39d9a0', facing:p.facing});
+  const c = accBegin(2, '万鬼噬', '#39d9a0', false); if(!c) return;
+  const st = accSt(c.p, 'ghost');
+  for(let w=0; w<3; w++) skAt(340 + w*460, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    const n = 2 + Math.min(st.n, 6);
+    for(let i=0;i<n;i++){
+      addEffect('afterImage', s.x + rand(-110,110), s.y, 0.42, {color:'#39d9a0', facing:c.p.facing});
     }
-    addEffect('poisonCloud', s.x, s.y, 1.1, {color:'#2ac080', r:105});
-    meleeAoe(p, s.x, s.y, 205, A*36, {kb:160});
-    stunFoes(p, s.x, s.y, 195, 0.5, '鬼噬', '#8affe0');
-    skShake(10, 0.05, '#39d9a0');
+    addEffect('spiderSwarm', s.x, s.y, 0.9, {color:'#39d9a0', n:Math.min(5, 2+st.n)});
+    ghostPossess(c, s.x, s.y);
+    accBlast(c, s.x, s.y, 205, 1.05, {acc:true, kb:180});
   });
 }
 /* 4 鬼将协战：判官鬼将挥笔协战朱笔勾魂 */
 function castGhostGeneral(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 360);
-  skCastPose(p, 0.7, '鬼 将 协 战', '#39d9a0', 44);
-  skCastAura(p, 0.7, '#8affe0', 4);
-  const s0 = skSpot(p, tg, 120, 740);
-  addEffect('skillSigil', s0.x, s0.y, 1.2, {kind:'array', r:180, h:50, color:'#39d9a0', color2:'#8affe0', color3:'#e0fff4', spin:1.3});
-  for(let w=0; w<3; w++) skAt(480+w*470, ()=>{
-    const s = skSpot(p, tg, 120, 760);
-    for(let k=0;k<6;k++){
-      heroShot(p, s.x+rand(-150,150), s.y-260, s.x, s.y, A*12, 'ghost',
-        ['#39d9a0','#8affe0','#e0fff4'], {speed:1100, w:18, hh:22, scale:1.1, life:0.85});
-    }
-    meleeAoe(p, s.x, s.y, 220, A*42, {kb:200});
-    skShake(11, 0.06, '#39d9a0');
+  const c = accBegin(3, '鬼将协战', '#39d9a0', false); if(!c) return;
+  addEffect('skillSigil', c.p.x, c.p.y, 1.0, {kind:'array', r:170, h:48, color:'#39d9a0', color2:'#8affe0', color3:'#e0fff4', spin:1.3});
+  const st = accSt(c.p, 'ghost');
+  for(let w=0; w<3; w++) skAt(440 + w*440, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    addEffect('ghostSword', s.x, s.y - 40, 0.6, {color:'#8affe0', facing:c.p.facing, scale:1.1 + st.n*0.04});
+    heroShot(c.p, s.x + rand(-150,150), s.y - 260, s.x, s.y, c.A*c.dmg*0.5, 'ghost', ['#39d9a0','#8affe0','#1a6e52'], {flight:{type:'arc', amp:24, freq:2}});
+    skAt(260, function(){
+      if(!accAlive(c)) return;
+      ghostPossess(c, s.x, s.y);
+      accBlast(c, s.x, s.y, 220, 1.1, {acc:true, kb:210});
+    });
   });
 }
 /* 5 阴兵借道：阴兵列阵冲锋 */
 function castGhostArmy(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  skCastPose(p, 0.78, '阴 兵 借 道', '#2ac080', 46);
-  skCastAura(p, 0.78, '#39d9a0', 5);
-  for(let w=0; w<4; w++) skAt(400+w*420, ()=>{
-    const s = skSpot(p, tg, 130, 780);
-    for(let k=0;k<4;k++){
-      heroShot(p, p.x+p.facing*40, p.y-56+rand(-30,30), s.x+rand(-50,50), s.y, A*12, 'ghost',
-        ['#2ac080','#8affe0','#e0fff4'], {speed:1060, w:20, hh:24, scale:1.2, life:0.9});
-    }
-    meleeAoe(p, s.x, s.y, 225, A*44, {kb:220});
-    stunFoes(p, s.x, s.y, 210, 0.5, '阴兵', '#8affe0');
-    skShake(11, 0.06, '#2ac080');
+  const c = accBegin(4, '阴兵借道', '#39d9a0', false); if(!c) return;
+  const st = accSt(c.p, 'ghost');
+  for(let w=0; w<4; w++) skAt(380 + w*400, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    for(let i=0;i<3;i++) heroShot(c.p, c.p.x + c.p.facing*40, c.p.y - 56 + rand(-30,30), s.x + rand(-50,50), s.y, c.A*c.dmg*0.38, 'ghost', ['#39d9a0','#8affe0','#1a6e52']);
+    skAt(250, function(){
+      if(!accAlive(c)) return;
+      ghostPossess(c, s.x, s.y);
+      st.n = Math.min(12, st.n + 1);
+      accBlast(c, s.x, s.y, 225, 1.1, {acc:true, kb:230});
+      addEffect('poisonCloud', s.x, s.y, 0.9, {color:'#2ac080', r:100});
+    });
   });
 }
 /* 6 森罗殿·鬼王临世：鬼门洞开吞噬众生（2+6大招） */
 function castGhostKing(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 420);
-  skCastPose(p, 1.0, '鬼 王 临 世', '#2ac080', 56);
-  skCastAura(p, 1.0, '#39d9a0', 5);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'array', r:195, h:52, color:'#39d9a0', color2:'#8affe0', color3:'#e0fff4', spin:1.5});
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
-    const s = skSpot(p, tg, 130, 860);
-    addEffect('poisonCloud', s.x, s.y, 1.5, {color:'#2ac080', r:150});
-    for(let k=0;k<6;k++){
-      heroShot(p, s.x+rand(-190,190), s.y-290, s.x, s.y, A*23, 'ghost',
-        ['#2ac080','#8affe0','#e0fff4'], {speed:1180, w:22, hh:26, scale:1.4, life:0.95});
-    }
-    meleeAoe(p, s.x, s.y, 295, A*60, {kb:400, launch:w===2});
-    stunFoes(p, s.x, s.y, 275, 0.8, '鬼王', '#8affe0');
-    skShake(18, 0.1, '#39d9a0');
-    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#8affe0';
+  const c = accBegin(5, '森罗殿·鬼王临世', '#39d9a0', false); if(!c) return;
+  addEffect('skillSigil', c.p.x, c.p.y, 1.0, {kind:'array', r:190, h:52, color:'#39d9a0', color2:'#8affe0', color3:'#e0fff4', spin:1.5});
+  skAt(640, function(){
+    if(!accAlive(c)) return;
+    const s = accSpot(c);
+    const wraiths = ghostHarvest(c);
+    addEffect('spiritAvatar', s.x, s.y, 1.1, {color:'#39d9a0', kind:'demon', scale:1.35});
+    for(let i=0;i<4;i++) heroShot(c.p, s.x + rand(-190,190), s.y - 290, s.x, s.y, c.A*c.dmg*0.55, 'ghost', ['#39d9a0','#8affe0','#1a6e52']);
+    skAt(380, function(){
+      if(!accAlive(c)) return;
+      const mult = 1.5 * (1 + Math.min(wraiths, 10) * 0.2);
+      accBlast(c, s.x, s.y, 295, mult, {acc:true, kb:400, launch:true});
+      spawnText(s.x, s.y - 90, 170, '鬼王收割·附身 ×' + wraiths, '#8affe0', 20);
+      addEffect('poisonCloud', s.x, s.y, 1.4, {color:'#2ac080', r:150});
+    });
   });
 }
 
