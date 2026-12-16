@@ -1801,10 +1801,10 @@ function update(dt){
               const _nowT = G.t || 0;
               if((e.diceStunT || 0) <= _nowT){
                 e.diceStunT = _nowT + 15;
-                e.rootT = Math.max(e.rootT || 0, 2.0);
+                e.rootT = Math.max(e.rootT || 0, 3.0);
                 e.rootColor = '#c9a8ff';
                 e.hurtT = Math.max(e.hurtT || 0, 2.0);
-                spawnText(e.x, e.y - 60, 120, '眩晕·定身2秒', '#ffd700', 18);
+                spawnText(e.x, e.y - 60, 120, '眩晕·定身3秒', '#ffd700', 18);
               }
             }
             else if(pr.subKind !== 'devour') damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear'});
@@ -1827,10 +1827,10 @@ function update(dt){
                 const _nowT = G.t || 0;
                 if((t.diceStunT || 0) <= _nowT){
                   t.diceStunT = _nowT + 15;
-                  t.rootT = Math.max(t.rootT || 0, 2.0);
+                  t.rootT = Math.max(t.rootT || 0, 3.0);
                   t.rootColor = '#c9a8ff';
                   t.hurtT = Math.max(t.hurtT || 0, 2.0);
-                  spawnText(t.x, t.y - 60, 120, '眩晕·定身2秒', '#ffd700', 18);
+                  spawnText(t.x, t.y - 60, 120, '眩晕·定身3秒', '#ffd700', 18);
                   /* ★ 练习模式：骰子普攻击晕敌人时恢复30点内力 */
                   if(G.isPvp && projSrc && projSrc.maxMp){
                     projSrc.mp = Math.min(projSrc.maxMp, (projSrc.mp || 0) + 30);
