@@ -1860,7 +1860,13 @@ function update(dt){
   }
 
   for(let i=G.particles.length-1; i>=0; i--){
-    const pt = G.particles[i]; pt.life -= dt; if(pt.life <= 0){ G.particles.splice(i,1); continue; }
+    const pt = G.particles[i]; pt.life -= dt; if(pt.life <= 0){
+      /* ★ 回收到粒子对象池（池满则直接丢弃），供下次喷发复用 */
+      const pool = window.__partPool || (window.__partPool = []);
+      const poolCap = (window.PFX && window.PFX.cap) || 420;
+      if(pool.length < poolCap) pool.push(pt);
+      G.particles.splice(i,1); continue;
+    }
     pt.vy += pt.grav*dt; pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.h += pt.vh*dt;
     if(pt.h < 0){ if(pt.isBlood){ pt.life = 0; continue; } pt.h = 0; pt.vh *= -0.3; pt.vx *= 0.5; pt.vy *= 0.5; }
   }
