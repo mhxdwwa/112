@@ -1240,8 +1240,14 @@ function drawCharSelect(){
   
   ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = 'bold 34px "Microsoft YaHei"';
   ctx.fillText(title, VW/2, 52);
+  /* ★ v160：标题下金色装饰分隔线，两侧渐隐 */
+  const tg = ctx.createLinearGradient(VW/2-150, 0, VW/2+150, 0);
+  tg.addColorStop(0, 'rgba(255,209,102,0)');
+  tg.addColorStop(0.5, 'rgba(255,209,102,0.7)');
+  tg.addColorStop(1, 'rgba(255,209,102,0)');
+  ctx.fillStyle = tg; ctx.fillRect(VW/2-150, 62, 300, 1);
   ctx.fillStyle = '#7f93a8'; ctx.font = '13px "Microsoft YaHei"';
-  ctx.fillText(CHARACTERS.length + ' 位行者 · 滚轮或上下拖拽滑动查看更多', VW/2, 74);
+  ctx.fillText(CHARACTERS.length + ' 位行者 · 滚轮或上下拖拽滑动查看更多', VW/2, 78);
 
   if(isPvp && step===1){
     ctx.fillStyle = '#aaa'; ctx.font = '14px "Microsoft YaHei"';
@@ -1288,11 +1294,25 @@ function drawCharSelect(){
     if(cy > viewBottom || cy+cardH < viewTop) continue;   /* 可视区外不绘制、不可点 */
     const sel = charSelectState.selections[step] === i;
     
-    ctx.fillStyle = sel ? 'rgba(52,104,168,0.62)' : 'rgba(18,18,28,0.72)';
+    /* ★ v160：卡片玻璃质感竖向渐变 + 顶部角色色细条 */
+    const cardBg = ctx.createLinearGradient(cx, cy, cx, cy+cardH);
+    if(sel){
+      cardBg.addColorStop(0, hexA(char.color, 0.30));
+      cardBg.addColorStop(1, 'rgba(16,22,34,0.80)');
+    } else {
+      cardBg.addColorStop(0, 'rgba(26,31,44,0.72)');
+      cardBg.addColorStop(1, 'rgba(14,17,26,0.78)');
+    }
+    ctx.fillStyle = cardBg;
     ctx.beginPath(); ctx.roundRect(cx, cy, cardW, cardH, 10); ctx.fill();
-    ctx.strokeStyle = sel ? char.color : 'rgba(80,80,100,0.45)';
-    ctx.lineWidth = sel ? 3 : 1.4;
-    ctx.beginPath(); ctx.roundRect(cx, cy, cardW, cardH, 10); ctx.stroke();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(cx, cy, cardW, cardH, 10); ctx.clip();
+    ctx.fillStyle = sel ? char.color : hexA(char.color, 0.5);
+    ctx.fillRect(cx, cy, cardW, 4);
+    ctx.restore();
+    ctx.strokeStyle = sel ? char.color : 'rgba(120,140,160,0.35)';
+    ctx.lineWidth = sel ? 2.4 : 1.3;
+    ctx.beginPath(); ctx.roundRect(cx+0.5, cy+0.5, cardW-1, cardH-1, 10); ctx.stroke();
     if(sel){
       ctx.save();
       ctx.shadowColor = char.color; ctx.shadowBlur = 16;
@@ -1356,14 +1376,18 @@ function drawCharSelect(){
       const gx = cx + 10 + (si % 2) * colW;
       const gy = cy + 154 + Math.floor(si / 2) * 12;
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#7f93a5'; ctx.font = '9px "Microsoft YaHei"';
+      ctx.fillStyle = '#9fb3c4'; ctx.font = '9px "Microsoft YaHei"';
       ctx.fillText(label, gx, gy + 7);
-      ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.fillRect(gx + 22, gy + 1, barW, 5);
+      /* ★ v160：圆角槽 + 圆角填充条 */
+      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      ctx.beginPath(); ctx.roundRect(gx + 22, gy + 1, barW, 5, 2.5); ctx.fill();
       const grd = ctx.createLinearGradient(gx + 22, 0, gx + 22 + barW, 0);
       grd.addColorStop(0, color); grd.addColorStop(1, 'rgba(255,255,255,0.85)');
-      ctx.fillStyle = grd;
-      ctx.fillRect(gx + 22, gy + 1, barW * clamp(ratio, 0, 1), 5);
+      const fw = barW * clamp(ratio, 0, 1);
+      if(fw > 1){
+        ctx.fillStyle = grd;
+        ctx.beginPath(); ctx.roundRect(gx + 22, gy + 1, fw, 5, 2.5); ctx.fill();
+      }
     }
     
     charSelectClickRegions.push({id:'char', index:i, x:cx, y:cy, w:cardW, h:cardH});
