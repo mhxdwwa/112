@@ -3223,7 +3223,7 @@ function drawEffects(dt){
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
                       groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8, statusLock: 8,
-                      chainLightning: 6, magmaErupt: 6, iceNova: 6, waterFx: 8, fxSprite: 8 };
+                      chainLightning: 6, magmaErupt: 6, iceNova: 6, waterFx: 8, fxSprite: 8, skullRing: 4 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -4246,6 +4246,53 @@ function drawEffects(dt){
         }
         ctx.restore();
       }
+    }
+    else if(ef.type === 'skullRing'){
+      /* ★v169 森罗鬼杖：环绕目标的骷髅鬼卒，纯Canvas几何绘制的骷髅头，不依赖任何图片。
+         灰白颅骨 + 黑色眼窝 + 下颌齿列 + 幽绿鬼火，沿椭圆轨道公转并轻微浮动。 */
+      ctx.globalCompositeOperation = 'source-over';
+      const n = Math.max(1, Math.min(8, ef.n || 4));
+      const R = ef.r || 70;
+      const spin = (ef.spin || 1) * k * (ef.turns || 2) * Math.PI * 2;
+      const a = k < 0.12 ? k/0.12 : (k > 0.82 ? (1-k)/0.18 : 1);
+      ctx.globalAlpha = clamp(a, 0, 1) * 0.94;
+      const bone = ef.color || '#dff5e8', fire = ef.color2 || '#39d9a0';
+      for(let i=0;i<n;i++){
+        const ang = spin + i*(Math.PI*2/n);
+        const sx = ef.x + Math.cos(ang)*R;
+        const sy = ef.y - 54*sc + Math.sin(ang)*R*0.42 + Math.sin(k*10+i)*3;
+        const s = (0.86 + 0.10*Math.sin(ang*2)) * sc;
+        ctx.save();
+        ctx.translate(sx, sy); ctx.scale(s, s);
+        /* 幽绿鬼火背光 */
+        ctx.fillStyle = fire; ctx.globalAlpha = clamp(a,0,1)*0.32;
+        ctx.beginPath(); ctx.arc(0, -2, 20, 0, TAU); ctx.fill();
+        ctx.globalAlpha = clamp(a,0,1)*0.94;
+        /* 颅骨 */
+        ctx.fillStyle = bone;
+        ctx.beginPath();
+        ctx.moveTo(-12, 3);
+        ctx.quadraticCurveTo(-14, -12, -2, -14);
+        ctx.quadraticCurveTo(12, -15, 13, -2);
+        ctx.quadraticCurveTo(14, 4, 9, 7);
+        ctx.lineTo(8, 12); ctx.lineTo(-8, 12); ctx.lineTo(-9, 7);
+        ctx.quadraticCurveTo(-13, 5, -12, 3);
+        ctx.closePath(); ctx.fill();
+        /* 眼窝（幽绿点火） */
+        ctx.fillStyle = '#0a1410';
+        ctx.beginPath(); ctx.ellipse(-5, -3, 3.6, 4.2, 0.2, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(5.5, -3, 3.6, 4.2, -0.2, 0, TAU); ctx.fill();
+        ctx.fillStyle = fire;
+        ctx.beginPath(); ctx.arc(-5, -3, 1.5, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(5.5, -3, 1.5, 0, TAU); ctx.fill();
+        /* 鼻腔 + 齿列 */
+        ctx.fillStyle = '#0a1410';
+        ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(-2, 6); ctx.lineTo(2, 6); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#0a1410'; ctx.lineWidth = 1;
+        for(let t=-1;t<=1;t++){ ctx.beginPath(); ctx.moveTo(t*4, 9); ctx.lineTo(t*4, 12); ctx.stroke(); }
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
     }
     else if(ef.type === 'hitRing'){
       ctx.globalCompositeOperation = 'source-over';
@@ -6105,6 +6152,18 @@ function drawComboStatusBadges(ent, isPlayer){
   if(ent.linkActiveVisual && now < ent.linkActiveVisual.until){
     list.push({n:((ent.linkActiveVisual.name||'连携')+'·增伤'), c:ent.linkActiveVisual.color||'#ffcf5a',
                t:ent.linkActiveVisual.until-now, self:true});
+  }
+  /* ★★v169 三职业空间条件就绪牌：钉死就绪/风眼锁定/鬼门合围，达标时提示可放6技能秒杀 */
+  if(ent.archerEdgeUntil && now < ent.archerEdgeUntil){
+    const lo = WORLD_L + 190, hi = WORLD_R - 90;
+    if(ent.x >= hi || ent.x <= lo) list.push({n:'钉死就绪·贯穿', c:'#ffcf5a', t:ent.archerEdgeUntil-now, self:false});
+  }
+  if(ent.windEyeUntil && now < ent.windEyeUntil){
+    const _cx = (WORLD_L + WORLD_R) / 2;
+    if(entLane(ent) === 2 && Math.abs(ent.x-_cx) < 150) list.push({n:'风眼锁定·吞噬', c:'#a8f0ff', t:ent.windEyeUntil-now, self:false});
+  }
+  if(ent.ghostSiegeUntil && now < ent.ghostSiegeUntil){
+    list.push({n:'鬼门合围·吞噬', c:'#8affe0', t:ent.ghostSiegeUntil-now, self:false});
   }
   /* ★★v128 职业异常状态牌：技能流血/冰霜/丹火/束缚/禁技等都在这里分类显示。 */
   if(ent.roleFxList && ent.roleFxList.length){
