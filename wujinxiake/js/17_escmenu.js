@@ -690,7 +690,8 @@ function drawQuestToast(){
 
 /* ---- 任务 HUD ---- */
 /* 主线任务追踪（城镇左侧，可点击「−」收起 /「+」展开） */
-let questTrackerCollapsed = false;
+/* ★ v160：任务追踪默认收起（只留标题栏），避免遮挡城镇画面；玩家点「+」再手动展开 */
+let questTrackerCollapsed = true;
 /* ★ v44：主线全部做完后，追踪框默认自动收起（只留标题栏）；玩家手动展开后不再强收 */
 let questTrackerAutoDone = false;
 let questTrackerClickRegions = [];
