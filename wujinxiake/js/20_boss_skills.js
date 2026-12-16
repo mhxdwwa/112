@@ -1689,12 +1689,11 @@ function tryUseSkill(p, idx){
   }
   const w = WEAPONS[p.weaponIdx], sk = w.skills[idx];
   if(!sk || !SKILL_FUNCS[w.id] || !SKILL_FUNCS[w.id][idx]) return;
-  /* ★v182/v185 焦尾琴：1~5 弹奏五音（无伤/无蓝耗/无冷却），按完数字自动结算；6 技能改为重抽曲谱 */
+  /* ★v182/v186 焦尾琴：1~5 弹奏五音（无伤/无蓝耗/无冷却），按完数字自动结算；
+     按 6 或点头顶『弃』= 放弃本轮，代价是下一轮要等 10 秒 */
   if(w.id === 'zither'){
     if(idx < 5){ zitherPressNote(p, idx); return; }
-    if(p.cds[5] > 0) return;
-    p.cds[5] = 2;
-    if(typeof zitherReroll === 'function') zitherReroll(p);
+    if(typeof zitherGiveUp === 'function') zitherGiveUp(p);
     return;
   }
   /* ★ PK 模式：六招全开，不受等级与任务限制 */

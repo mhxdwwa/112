@@ -3029,10 +3029,11 @@ const ZITHER_SPEEDS = [1.0, 1.15, 1.3, 1.45];        /* 数字消失速度档：
 const ZITHER_SPEED_NAMES = ['慢', '中', '快', '极速'];
 const ZITHER_BASE_PER_NOTE = 0.82;                    /* 每音基础展示时长(秒)，展示总时长 = max(1.8, 音符数 × 0.82 ÷ 速度档) */
 const ZITHER_SHOW_MIN = 1.8;
+const ZITHER_GIVEUP_CD = 10;                          /* ★v186 放弃本轮后，下一轮需等待 10 秒 */
 function zitherEnsureState(p){
   if(!p.zither) p.zither = { seq:[], idx:0, hits:0, misses:0, combo:0, maxCombo:0,
     done:false, phase:'idle', title:'', showUntil:0, showDur:0, speed:1, speedIdx:0, len:0, demoIdx:0,
-    inputStartT:0, inputElapsed:null, lastElapsed:0, glowOn:false };
+    inputStartT:0, inputElapsed:null, lastElapsed:0, cooldownUntil:0, glowOn:false };
   return p.zither;
 }
 function zitherNewMelody(p){
@@ -3055,7 +3056,7 @@ function zitherNewMelody(p){
   st.showDur = Math.max(ZITHER_SHOW_MIN, len * ZITHER_BASE_PER_NOTE / st.speed);
   st.showUntil = now + st.showDur;
   st.phase = 'show'; st.demoIdx = 0;
-  st.inputStartT = 0; st.inputElapsed = null; st.lastElapsed = 0;
+  st.inputStartT = 0; st.inputElapsed = null; st.lastElapsed = 0; st.cooldownUntil = 0;
   st.idx = 0; st.hits = 0; st.misses = 0; st.combo = 0; st.maxCombo = 0; st.done = false;
   st.title = m.name;
   zitherRefreshGlow(p);
@@ -3083,6 +3084,11 @@ function zitherPressNote(p, idx){
   const now = G.t || 0;
   let st = zitherEnsureState(p);
   if(!st.seq || !st.seq.length || st.phase === 'idle') st = zitherNewMelody(p);
+  if(st.phase === 'cooldown'){
+    const left = Math.max(0, (st.cooldownUntil || 0) - now);
+    spawnText(p.x, p.y, 170, '重整曲谱中 · 还需 ' + left.toFixed(1) + ' 秒', '#ff9a8a', 18);
+    return;
+  }
   if(st.phase === 'show'){
     spawnText(p.x, p.y, 170, '先记住头顶数字！', '#cbb6ff', 18);
     return;
@@ -3165,6 +3171,10 @@ function updateZitherMelody(dt){
     }
     if(!st.seq || !st.seq.length || st.phase === 'idle'){ zitherNewMelody(p); continue; }
     const now = G.t || 0;
+    if(st.phase === 'cooldown'){
+      if(now >= (st.cooldownUntil || 0)) zitherNewMelody(p);
+      continue;
+    }
     if(st.phase === 'show'){
       /* 展示阶段：按节拍依次奏出每个音，帮助记忆也保证“听到的是音符声音” */
       const el = now - (st.showUntil - st.showDur);
@@ -3241,6 +3251,63 @@ function zitherReroll(p){
   playZitherNote(Math.floor(Math.random() * 5));
   zitherNewMelody(p);
 }
+
+/* ★v186 放弃本轮：点击头顶行末的『弃』按钮或按 6 触发；本轮直接作废，下一轮需等 10 秒 */
+function zitherGiveUp(p){
+  if(!G || !p) return;
+  const st = zitherEnsureState(p);
+  if(st.phase === 'cooldown'){
+    spawnText(p.x, p.y, 170, '已在重整曲谱中', '#ffb0a0', 18);
+    return;
+  }
+  if(st.phase === 'settling' || st.phase === 'idle' || st.done) return;
+  if(!st.seq || !st.seq.length) return;
+  const now = G.t || 0;
+  st.phase = 'cooldown';
+  st.done = false;
+  st.cooldownUntil = now + ZITHER_GIVEUP_CD;
+  st.glowOn = false;
+  zitherRefreshGlow(p);
+  spawnText(p.x, p.y - 160, 160, '放弃本轮 · 下一轮 ' + ZITHER_GIVEUP_CD + ' 秒后开始', '#ff9a8a', 20);
+  addEffect('hitRing', p.x, p.y - 40, 0.35, { color:'#ff6a6a', r:56 });
+  playSound('impact');
+}
+/* 画布点击『弃』按钮：世界坐标 = 画布坐标 + 摄像机偏移 */
+(function initZitherAbandonClick(){
+  try{
+    if(typeof document === 'undefined') return;
+    const _c = (typeof cvs !== 'undefined' && cvs) || document.getElementById('c');
+    if(!_c || _c._zitherAbandonBound) return;
+    _c._zitherAbandonBound = true;
+    _c.addEventListener('pointerdown', function(e){
+      try{
+        if(typeof gameState === 'undefined' || gameState !== 'playing' || !G) return;
+        const list = G._zitherAbandons;
+        if(!list || !list.length) return;
+        let pos;
+        if(typeof screenToCanvas === 'function') pos = screenToCanvas(e.clientX, e.clientY);
+        else {
+          const r = _c.getBoundingClientRect();
+          pos = { x:(e.clientX - r.left) * VW / r.width, y:(e.clientY - r.top) * VH / r.height };
+        }
+        const camX = (G.camera ? G.camera.x : 0);
+        const wx = pos.x + camX, wy = pos.y;
+        for(const ab of list){
+          if(!ab || !ab.p || ab.p.dead) continue;
+          if((ab.p.zither && (ab.p.zither.phase === 'cooldown' || ab.p.zither.phase === 'settling'))) continue;
+          const dx = wx - ab.x, dy = wy - ab.y;
+          const rr = ab.r || 26;
+          if(dx*dx + dy*dy <= rr*rr){
+            if(e.preventDefault) e.preventDefault();
+            if(e.stopPropagation) e.stopPropagation();
+            zitherGiveUp(ab.p);
+            break;
+          }
+        }
+      }catch(err){}
+    }, { passive:false });
+  }catch(err){}
+})();
 
 function castZitherMountWater(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
@@ -3417,8 +3484,7 @@ function castZitherHujia(){
 /* 6 广陵散：伤害改由 zitherSettleRound 在一轮数字按完时自动触发；这里保留为保险入口 */
 function castZitherGuangling(){
   const p = currentSkillCaster || G.player;
-  if(p && p.zither && p.zither.phase === 'input') zitherSettleRound(p);
-  else zitherReroll(p);
+  zitherGiveUp(p);
 }
 
 /* ================= 影刃（刺客 · 真隐身机制） ================= */

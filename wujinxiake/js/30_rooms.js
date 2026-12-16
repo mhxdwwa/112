@@ -6427,6 +6427,8 @@ function drawSwordQi(){
 /* ★v185 焦尾琴：头顶随机音符数字（展示→消失→凭记忆按顺序点技能1~5→按完自动结算，越快伤害越高） */
 function drawZitherMelody(){
   if(!G) return;
+  if(!G._zitherAbandons) G._zitherAbandons = [];
+  G._zitherAbandons.length = 0;
   const ents = [];
   if(G.player && !G.player.dead) ents.push(G.player);
   if(G.isPvp && G.player2 && !G.player2.dead) ents.push(G.player2);
@@ -6456,6 +6458,42 @@ function drawZitherMelody(){
 
     const gap = 30;
     const x0 = bx - (n - 1) * gap / 2;
+    if(st.phase === 'cooldown'){
+      /* 放弃后 10 秒冷却：头顶显示倒计时，不出现数字 */
+      const left = Math.max(0, (st.cooldownUntil || 0) - now);
+      const cw = 156;
+      ctx.fillStyle = 'rgba(30,10,14,0.88)';
+      ctx.beginPath(); ctx.roundRect(bx - cw / 2, by - 46, cw, 42, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,120,110,0.75)'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.font = 'bold 13px "Microsoft YaHei"';
+      ctx.fillStyle = '#ffb0a0';
+      ctx.fillText('已放弃本轮', bx, by - 31);
+      ctx.font = 'bold 15px "Microsoft YaHei"';
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillText('下一轮 ' + left.toFixed(1) + 's 后开始', bx, by - 13);
+      ctx.restore();
+      continue;
+    }
+    /* 行末『弃』按钮：点击放弃本轮，下一轮冷却10秒 */
+    if(st.phase === 'show' || (st.phase === 'input' && !st.done)){
+      const ax = x0 + (n - 1) * gap + 36, ay = by - 32;
+      const abg = ctx.createRadialGradient(ax, ay, 2, ax, ay, 24);
+      abg.addColorStop(0, 'rgba(255,110,100,0.22)');
+      abg.addColorStop(1, 'rgba(255,110,100,0)');
+      ctx.fillStyle = abg;
+      ctx.beginPath(); ctx.arc(ax, ay, 24, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(54,16,22,0.94)';
+      ctx.beginPath(); ctx.arc(ax, ay, 13, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,138,122,0.9)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(ax, ay, 13, 0, TAU); ctx.stroke();
+      ctx.font = 'bold 12px "Microsoft YaHei"';
+      ctx.fillStyle = '#ffd0c4';
+      ctx.fillText('弃', ax, ay + 1);
+      ctx.font = 'bold 9px "Microsoft YaHei"';
+      ctx.fillStyle = 'rgba(255,190,170,0.8)';
+      ctx.fillText('放弃', ax, ay + 23);
+      G._zitherAbandons.push({ p, x: ax, y: ay, r: 26 });
+    }
     if(st.phase === 'show' && now < (st.showUntil || 0)){
       const remain = Math.max(0, st.showUntil - now);
       const ratio = st.showDur > 0 ? Math.max(0, Math.min(1, remain / st.showDur)) : 0;
@@ -6484,7 +6522,7 @@ function drawZitherMelody(){
       ctx.beginPath(); ctx.roundRect(bx0, by - 8, Math.max(0, bw * ratio), 6, 3); ctx.fill();
       ctx.font = 'bold 12px "Microsoft YaHei"';
       ctx.fillStyle = ratio > 0.35 ? '#e6d9ff' : '#ff8a7a';
-      ctx.fillText('记住顺序！数字即将消失 ' + remain.toFixed(1) + 's', bx, by + 10);
+      ctx.fillText('记住顺序！数字即将消失 ' + remain.toFixed(1) + 's（记不住可点「弃」或按6，冷却10秒）', bx, by + 10);
     } else if(st.phase === 'input' && !st.done){
       /* 输入阶段：数字已消失，只显示进度点；显示输入计时 */
       for(let k = 0; k < n; k++){
@@ -6521,7 +6559,7 @@ function drawZitherMelody(){
       ctx.fillText('凭记忆按顺序点 1~5（已按 ' + st.idx + '/' + n + '  用时 ' + el.toFixed(1) + 's）', bx, by + 2);
       ctx.font = 'bold 11px "Microsoft YaHei"';
       ctx.fillStyle = 'rgba(230,217,255,0.8)';
-      ctx.fillText('按完自动结算 · 越快伤害越高', bx, by + 18);
+      ctx.fillText('按完自动结算 · 越快伤害越高 · 记不住点「弃」或按6放弃(冷却10秒)', bx, by + 18);
     } else if(st.done || st.phase === 'settling'){
       for(let k = 0; k < n; k++){
         const px = x0 + k * gap, py = by - 32;
