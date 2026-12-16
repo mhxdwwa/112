@@ -6424,7 +6424,7 @@ function drawSwordQi(){
   }
 }
 
-/* ★v182 焦尾琴：头顶一排 5 个音符数字（QQ炫舞式），按顺序点技能按钮 */
+/* ★v182/v183 焦尾琴：头顶随机音符数字（展示→消失→凭记忆按顺序点技能1~5→按6结算） */
 function drawZitherMelody(){
   if(!G) return;
   const ents = [];
@@ -6434,63 +6434,104 @@ function drawZitherMelody(){
     const w = WEAPONS[p.weaponIdx];
     if(!w || w.id !== 'zither') continue;
     const st = p.zither;
-    if(!st || !st.seq || !st.seq.length) continue;
+    if(!st || !st.seq || !st.seq.length || st.phase === 'idle') continue;
     const sc = depthScale(p.y) * (p.scale || 1);
     const now = G.t || 0;
     const pulse = 0.5 + 0.5 * Math.sin(now * 8);
-    const bx = p.x, by = p.y - (p.h || 0) - 150 * sc;
+    const bx = p.x, by = p.y - (p.h || 0) - 152 * sc;
     const n = st.seq.length;
+    const zres = (typeof zitherScore === 'function') ? zitherScore(p) : null;
+    const diff = zres ? zres.diff : 0.6;
+    const speedName = zres ? zres.speedName : '慢';
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    /* 曲名与连击 */
+    /* 曲名 + 难度信息 */
     ctx.font = 'bold 12px "Microsoft YaHei"';
-    const head = '《' + st.title + '》  连击 ' + st.combo;
+    const head = '《' + st.title + '》 ' + n + '音·' + speedName + '  难度×' + diff.toFixed(2);
     const hw = ctx.measureText(head).width + 18;
     ctx.fillStyle = 'rgba(20,10,34,0.84)';
-    ctx.beginPath(); ctx.roundRect(bx - hw / 2, by - 68, hw, 18, 5); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(bx - hw / 2, by - 72, hw, 18, 5); ctx.fill();
     ctx.strokeStyle = 'rgba(179,136,255,0.75)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = '#e6d9ff';
-    ctx.fillText(head, bx, by - 59);
-    /* 头顶 5 个数字牌：数字 = 技能键序号(1~5)；已点过=金色打勾，当前=放大高亮，未点=暗色 */
-    const gap = 32;
+    ctx.fillText(head, bx, by - 63);
+
+    const gap = 30;
     const x0 = bx - (n - 1) * gap / 2;
-    for(let k = 0; k < n; k++){
-      const num = (st.seq[k] || 0) + 1;
-      const px = x0 + k * gap;
-      const py = by - 30;
-      const isDone = k < st.idx;
-      const isCur = (!st.done && k === st.idx);
-      const r = isCur ? (16 + pulse * 2.8) : 14;
-      if(isCur){
-        const gr = ctx.createRadialGradient(px, py, 2, px, py, r * 2.1);
-        gr.addColorStop(0, 'rgba(255,233,168,' + (0.55 + pulse * 0.3) + ')');
+    if(st.phase === 'show' && now < (st.showUntil || 0)){
+      /* 展示阶段：头顶出现随机音符数字（1~5=技能键序号），下方倒计时条显示消失速度 */
+      const remain = Math.max(0, st.showUntil - now);
+      const ratio = st.showDur > 0 ? Math.max(0, Math.min(1, remain / st.showDur)) : 0;
+      for(let k = 0; k < n; k++){
+        const num = (st.seq[k] || 0) + 1;
+        const px = x0 + k * gap, py = by - 32;
+        const gr = ctx.createRadialGradient(px, py, 2, px, py, 28);
+        gr.addColorStop(0, 'rgba(255,233,168,' + (0.30 + pulse * 0.20) + ')');
         gr.addColorStop(1, 'rgba(255,233,168,0)');
         ctx.fillStyle = gr;
-        ctx.beginPath(); ctx.arc(px, py, r * 2.1, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(px, py, 28, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(44,26,10,0.94)';
+        ctx.beginPath(); ctx.arc(px, py, 15, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(px, py, 15, 0, TAU); ctx.stroke();
+        ctx.font = 'bold 18px "Microsoft YaHei"';
+        ctx.fillStyle = '#fff6c8';
+        ctx.fillText(String(num), px, py + 1);
       }
-      ctx.fillStyle = isDone ? 'rgba(70,42,20,0.9)' : (isCur ? 'rgba(52,30,8,0.96)' : 'rgba(26,16,46,0.88)');
-      ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
-      ctx.strokeStyle = isDone ? 'rgba(255,209,102,0.85)' : (isCur ? '#ffe9a8' : 'rgba(179,136,255,0.65)');
-      ctx.lineWidth = isCur ? (2.8 + pulse * 0.8) : 1.6;
-      ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.stroke();
-      ctx.font = 'bold ' + (isCur ? 19 : 16) + 'px "Microsoft YaHei"';
-      ctx.fillStyle = isDone ? 'rgba(255,209,102,0.55)' : (isCur ? '#fff6c8' : 'rgba(230,217,255,0.75)');
-      ctx.fillText(String(num), px, py + 1);
-      if(isDone){
-        /* 已弹过：数字下方打勾 */
-        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(px - 5, py + r + 5); ctx.lineTo(px - 1, py + r + 9); ctx.lineTo(px + 6, py + r + 1);
-        ctx.stroke();
+      /* 消失倒计时条 */
+      const bw = Math.max(90, n * gap);
+      const bx0 = bx - bw / 2;
+      ctx.fillStyle = 'rgba(10,6,20,0.75)';
+      ctx.beginPath(); ctx.roundRect(bx0, by - 8, bw, 6, 3); ctx.fill();
+      ctx.fillStyle = ratio > 0.35 ? '#ffd166' : '#ff6a5a';
+      ctx.beginPath(); ctx.roundRect(bx0, by - 8, Math.max(0, bw * ratio), 6, 3); ctx.fill();
+      ctx.font = 'bold 12px "Microsoft YaHei"';
+      ctx.fillStyle = ratio > 0.35 ? '#e6d9ff' : '#ff8a7a';
+      ctx.fillText('记住顺序！数字即将消失 ' + remain.toFixed(1) + 's', bx, by + 10);
+    } else if(st.phase === 'input' && !st.done){
+      /* 输入阶段：数字已消失，只显示进度点，凭记忆按 1~5 */
+      for(let k = 0; k < n; k++){
+        const px = x0 + k * gap, py = by - 32;
+        const isDone = k < st.idx;
+        const isCur = k === st.idx;
+        const rr = isCur ? (13 + pulse * 2.4) : 10;
+        if(isCur){
+          const gr = ctx.createRadialGradient(px, py, 2, px, py, rr * 2.2);
+          gr.addColorStop(0, 'rgba(255,233,168,' + (0.5 + pulse * 0.3) + ')');
+          gr.addColorStop(1, 'rgba(255,233,168,0)');
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(px, py, rr * 2.2, 0, TAU); ctx.fill();
+        }
+        ctx.fillStyle = isDone ? 'rgba(80,48,16,0.92)' : 'rgba(26,16,46,0.88)';
+        ctx.beginPath(); ctx.arc(px, py, rr, 0, TAU); ctx.fill();
+        ctx.strokeStyle = isDone ? '#ffd166' : (isCur ? '#ffe9a8' : 'rgba(179,136,255,0.6)');
+        ctx.lineWidth = isCur ? 2.4 : 1.5;
+        ctx.beginPath(); ctx.arc(px, py, rr, 0, TAU); ctx.stroke();
+        if(isDone){
+          ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(px - 4, py); ctx.lineTo(px - 1, py + 4); ctx.lineTo(px + 5, py - 4);
+          ctx.stroke();
+        } else if(isCur){
+          ctx.font = 'bold 14px "Microsoft YaHei"';
+          ctx.fillStyle = '#fff6c8';
+          ctx.fillText('?', px, py + 1);
+        }
       }
-    }
-    /* 当前应弹音名 + 操作提示 */
-    if(!st.done && st.idx < n){
-      const ni = st.seq[st.idx];
       ctx.font = 'bold 13px "Microsoft YaHei"';
       ctx.fillStyle = '#ffe9a8';
-      ctx.fillText('点技能 ' + (ni + 1) + '（' + (ZITHER_NOTE_NAMES[ni] || '宫') + '）', bx, by - 2);
+      ctx.fillText('凭记忆按顺序点击技能 1~5（已按 ' + st.idx + '/' + n + '）', bx, by + 2);
     } else if(st.done){
+      for(let k = 0; k < n; k++){
+        const px = x0 + k * gap, py = by - 32;
+        ctx.fillStyle = 'rgba(80,48,16,0.92)';
+        ctx.beginPath(); ctx.arc(px, py, 11, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(px, py, 11, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px - 4, py); ctx.lineTo(px - 1, py + 4); ctx.lineTo(px + 5, py - 4);
+        ctx.stroke();
+      }
       ctx.font = 'bold 15px "Microsoft YaHei"';
       ctx.fillStyle = '#ffd166';
       ctx.fillText('一轮终 · 按 6 结算', bx, by + 4);

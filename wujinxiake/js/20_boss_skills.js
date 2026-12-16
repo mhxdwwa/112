@@ -1792,8 +1792,12 @@ function tryUseSkill(p, idx){
   if(G && G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
     const rawFrac = PVP_SKILL_FRAC[idx] || 0.08;
-    /* ★v182 焦尾琴只靠6技能出伤：练习模式给专属单次预算额度(40%最大生命)，仍无法一击致死 */
-    let frac = (w.id === 'zither' && idx === 5) ? 0.40 : rawFrac;
+    /* ★v182/v183 焦尾琴只靠6技能出伤：练习模式预算随【音符数量×消失速度×准确度】浮动，最高40%最大生命 */
+    let frac = rawFrac;
+    if(w.id === 'zither' && idx === 5){
+      const _zr = (typeof zitherScore === 'function') ? zitherScore(p) : null;
+      frac = _zr ? _zr.pvpFrac : 0.04;
+    }
     /* ★v122 持续伤害补偿按六招均摊，避免第一招吃不完时补偿失效，也避免每招全额扣导致伤害过低 */
     const compFrac = (((typeof PVP_DOT_BUDGET_COMP !== 'undefined' && PVP_DOT_BUDGET_COMP[w.id]) || 0) / 6);
     if(compFrac > 0) frac = Math.max(0, frac - compFrac);
