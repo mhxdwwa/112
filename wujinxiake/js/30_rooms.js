@@ -6340,6 +6340,7 @@ function drawHerbFields(){
 function drawSwordQi(){
   if(!G || !G.swordQi || !G.swordQi.length) return;
   for(const q of G.swordQi){
+    if(q.delay > 0) continue;   /* ★v178 齐射延迟尚未出鞘的飞剑不绘制 */
     const sc = (typeof depthScale === 'function' ? depthScale(q.y) : 1);
     if(q.trail && q.trail.length){
       for(let k = 0; k < q.trail.length; k++){

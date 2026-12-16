@@ -6517,7 +6517,7 @@ function swordQiFoes(owner){
   return out;
 }
 function swordQiPos(q, t){
-  const tx = q.tg ? q.tg.x : q.fx, ty = q.tg ? (q.tg.y - 56) : q.fy;
+  const tx = q.tg ? (q.tg.x + (q.ox || 0)) : q.fx, ty = q.tg ? (q.tg.y - 56 + (q.oy || 0)) : q.fy;
   const u = 1 - t;
   const x = u*u*q.x0 + 2*u*t*q.cx + t*t*tx;
   const y = u*u*q.y0 + 2*u*t*q.cy + t*t*ty;
@@ -6525,6 +6525,9 @@ function swordQiPos(q, t){
   const dy = 2*u*(q.cy - q.y0) + 2*t*(ty - q.cy);
   return { x, y, rot: Math.atan2(dy, dx) };
 }
+/* ★v178 一次齐射 12 把剑气，12 把合计伤害 = 原单把伤害的 2 倍（每把约为原单把的 1/6） */
+const SWORD_QI_COUNT = 12;
+const SWORD_QI_TOTAL_MUL = 2;
 function swordQiLaunch(owner){
   if(!G || !owner || owner.dead) return;
   if(G.isPvp && G.skillSeal) return;
@@ -6533,17 +6536,40 @@ function swordQiLaunch(owner){
   let tg = foes[0], bd = Infinity;
   for(const f of foes){ const d = Math.abs(f.x - owner.x) + Math.abs(f.y - owner.y) * 0.6; if(d < bd){ bd = d; tg = f; } }
   if(!G.swordQi) G.swordQi = [];
-  while(G.swordQi.length >= 6) G.swordQi.shift();
+  while(G.swordQi.length >= 40) G.swordQi.shift();
   const face = (tg.x >= owner.x) ? 1 : -1;
-  const sx = owner.x - face * 16, sy = owner.y - 86;
-  const tx = tg.x, ty = tg.y - 56;
-  /* 二次贝塞尔大弧：控制点抬高并向反方向偏移，剑从身侧划出上扬弧线再俯冲目标 */
-  const cx = (sx + tx) / 2 - face * 140;
-  const cy = Math.min(sy, ty) - 190;
-  G.swordQi.push({ owner, tg, x0:sx, y0:sy, cx, cy, fx:tx, fy:ty, t:0, life:SWORD_QI_LIFE,
-    x:sx, y:sy, rot:(face > 0 ? -0.7 : Math.PI + 0.7), trail:[] });
+  const A = herbAtk(owner);
+  /* 旧版单把伤害，总伤害取其 2 倍后按整数分摊到 12 把（余数分给前几把，确保合计精确=2倍） */
+  let total;
+  let pvpNoBoost = false;
+  if(G.isPvp){
+    const oldRaw = Math.max(4, Math.round(A * 0.6));
+    total = Math.round(oldRaw * PVP_DAMAGE_BOOST * SWORD_QI_TOTAL_MUL);   /* 旧单把最终伤害 ×2 */
+    pvpNoBoost = true;
+  } else {
+    const oldRaw = Math.max(8, Math.round(A * 1.4));
+    total = oldRaw * SWORD_QI_TOTAL_MUL;
+  }
+  const baseDmg = Math.floor(total / SWORD_QI_COUNT);
+  const rem = total - baseDmg * SWORD_QI_COUNT;
+  for(let i = 0; i < SWORD_QI_COUNT; i++){
+    const ang = (i / SWORD_QI_COUNT) * TAU;
+    /* 从剑士周身一圈飞出 */
+    const sx = owner.x + Math.cos(ang) * 34;
+    const sy = owner.y - 66 + Math.sin(ang) * 30;
+    const ox = Math.cos(ang) * rand(8, 56);
+    const oy = Math.sin(ang) * rand(6, 40);
+    const tx = tg.x + ox, ty = tg.y - 56 + oy;
+    /* 二次贝塞尔大弧：每把剑控制点各有偏移，形成扇形弧线齐射 */
+    const cx = (sx + tx) / 2 - face * rand(95, 200) + Math.cos(ang) * 50;
+    const cy = Math.min(sy, ty) - rand(135, 245) + Math.sin(ang) * 26;
+    G.swordQi.push({ owner, tg, ox, oy, x0:sx, y0:sy, cx, cy, fx:tx, fy:ty,
+      t:0, delay:i * 0.028, life:SWORD_QI_LIFE + rand(-0.08, 0.12),
+      x:sx, y:sy, rot:(face > 0 ? -0.7 : Math.PI + 0.7), trail:[],
+      dmg: baseDmg + (i < rem ? 1 : 0), pvpNoBoost, idx:i });
+  }
   playSound('swordSwing');
-  addEffect('hitRing', owner.x, owner.y, 0.25, {color:'#9fe6ff', r:34});
+  addEffect('hitRing', owner.x, owner.y, 0.25, {color:'#9fe6ff', r:44});
 }
 function updateSwordQiPassive(dt){
   if(!G) return;
@@ -6567,30 +6593,32 @@ function updateSwordQiPassive(dt){
   for(let i = list.length - 1; i >= 0; i--){
     const q = list[i];
     if(!q.owner || q.owner.dead){ list.splice(i, 1); continue; }
-    if(q.tg && q.tg.dead){ q.fx = q.tg.x; q.fy = q.tg.y - 56; q.tg = null; }
+    if(q.delay > 0){ q.delay -= dt; continue; }
+    if(q.tg && q.tg.dead){ q.fx = q.tg.x + (q.ox || 0); q.fy = q.tg.y - 56 + (q.oy || 0); q.tg = null; }
     q.t += dt / (q.life || 1);
     const t = Math.min(1, q.t);
     const pos = swordQiPos(q, t);
     q.x = pos.x; q.y = pos.y; q.rot = pos.rot;
     q.trail.push({x:pos.x, y:pos.y, rot:pos.rot});
-    if(q.trail.length > 5) q.trail.shift();
+    if(q.trail.length > 4) q.trail.shift();
     if(q.t >= 1){
       const tg = q.tg;
       if(tg && !tg.dead && (tg.stealthT || 0) <= 0){
-        const A = herbAtk(q.owner);
         if(G.isPvp){
-          damagePvpPlayer(tg, Math.max(4, Math.round(A * 0.6)), q.owner, {kb:60, basic:true, noInvuln:true});
+          damagePvpPlayer(tg, q.dmg, q.owner, {kb:40, basic:true, noBoost:!!q.pvpNoBoost, noInvuln:true});
         } else if(tg.alive){
-          damageEnemy(tg, Math.max(8, Math.round(A * 1.4)), q.owner, {kb:60});
+          damageEnemy(tg, q.dmg, q.owner, {kb:40});
         }
-        addEffect('slashArc', pos.x, pos.y, 0.24, {color:'#9fe6ff', facing:(tg.x >= q.owner.x ? 1 : -1), r:54});
-        spawnParticles(pos.x, pos.y, 8, {color:'#bff0ff', spMin:60, spMax:220, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:4, grav:260});
+        if((q.idx || 0) % 3 === 0){
+          addEffect('slashArc', pos.x, pos.y, 0.2, {color:'#9fe6ff', facing:(tg.x >= q.owner.x ? 1 : -1), r:46});
+        }
+        spawnParticles(pos.x, pos.y, 4, {color:'#bff0ff', spMin:50, spMax:180, lifeMin:0.18, lifeMax:0.4, sizeMin:1.5, sizeMax:3.5, grav:240});
       }
       list.splice(i, 1);
       continue;
     }
-    if(Math.random() < 0.6){
-      spawnParticles(q.x, q.y, 1, {color:'#a8e4ff', spMin:10, spMax:60, lifeMin:0.18, lifeMax:0.4, sizeMin:1.5, sizeMax:3, grav:-20});
+    if(Math.random() < 0.4){
+      spawnParticles(q.x, q.y, 1, {color:'#a8e4ff', spMin:10, spMax:50, lifeMin:0.15, lifeMax:0.35, sizeMin:1.2, sizeMax:2.6, grav:-20});
     }
   }
 }
