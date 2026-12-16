@@ -1311,6 +1311,8 @@ function damagePlayer(dmg){
     spawnText(p.x, p.y - 168, 150, '濒 死 · 护 体', '#ffd166', 20);
   }
   if(p.hp <= 0){
+    /* ★v177 尸王血爪·不死尸变：第一次血量归零原地复活 */
+    if(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(p)) return;
     p.hp = 0; p.dead = true;
     if(!G.isPvp && !(window.REVIVE && REVIVE.ask())) gameState = 'gameover';
   }

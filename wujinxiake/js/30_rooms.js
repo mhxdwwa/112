@@ -6205,6 +6205,189 @@ function drawAllStatusAuras(){
     if(e && e.alive !== false && !e.dead) drawStatusAura(e);
   }
   drawGhostSkulls();   /* ★v171 森罗鬼杖：永久骷髅鬼卒常驻绘制 */
+  if(typeof drawHerbFields === 'function') drawHerbFields();   /* ★v177 百草药囊：地面药材场 */
+  if(typeof drawSwordQi === 'function') drawSwordQi();         /* ★v177 青锋剑：剑气虚影 */
+  if(typeof drawJiangshiRage === 'function') drawJiangshiRage(); /* ★v177 尸王血爪：狂暴血环 */
+}
+
+
+/* ★v177 百草药囊：地面药材场绘制（毒浆/藤蔓/药雾/药露/灼地/余烬毒云），纯Canvas几何 */
+function drawHerbFields(){
+  if(!G || !G.herbFields || !G.herbFields.length) return;
+  const now = G.t || 0;
+  for(const f of G.herbFields){
+    const sc = depthScale(f.y) * 1.0;
+    const left = (f.until || 0) - now;
+    const fade = Math.max(0, Math.min(1, left / 0.8));
+    const pulse = 0.5 + 0.5 * Math.sin(now * 3 + (f.phase || 0));
+    const rx = f.r * sc, ry = f.r * 0.58 * sc;
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.globalAlpha = fade;
+    if(f.kind === 'poison'){
+      /* 毒浆：暗紫绿沼泽 + 冒泡 */
+      const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+      gr.addColorStop(0, 'rgba(179,136,255,0.42)');
+      gr.addColorStop(0.65, 'rgba(126,217,87,0.26)');
+      gr.addColorStop(1, 'rgba(126,217,87,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(216,255,154,0.75)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.86, ry * 0.86, 0, 0, TAU); ctx.stroke();
+      for(let k = 0; k < 5; k++){
+        const a = now * 0.7 + k * 1.26 + (f.phase || 0);
+        const px = Math.cos(a) * rx * 0.55, py = Math.sin(a) * ry * 0.55;
+        const br = (2 + (k % 3) * 1.6 + pulse * 1.4) * sc;
+        ctx.strokeStyle = 'rgba(216,255,154,' + (0.35 + pulse * 0.4) + ')';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(px, py, br, 0, TAU); ctx.stroke();
+      }
+    } else if(f.kind === 'vine'){
+      /* 藤蔓：放射状缠绕藤条 + 紫/绿芽点 */
+      ctx.fillStyle = 'rgba(126,217,87,0.15)';
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.9, ry * 0.9, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(126,217,87,0.88)';
+      ctx.lineWidth = 3 * sc; ctx.lineCap = 'round';
+      for(let k = 0; k < 6; k++){
+        const a = (k / 6) * TAU + (f.phase || 0) + Math.sin(now * 1.5 + k) * 0.15;
+        const ex = Math.cos(a) * rx * 0.82, ey = Math.sin(a) * ry * 0.82;
+        const mx = Math.cos(a + 0.7) * rx * 0.45, my = Math.sin(a + 0.7) * ry * 0.45 - 8 * sc;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(mx, my, ex, ey);
+        ctx.stroke();
+        ctx.fillStyle = k % 2 ? 'rgba(179,136,255,0.9)' : 'rgba(216,255,154,0.9)';
+        ctx.beginPath(); ctx.arc(ex, ey, (3 + pulse * 1.5) * sc, 0, TAU); ctx.fill();
+      }
+    } else if(f.kind === 'mist'){
+      /* 药雾：紫绿半透明雾团 + 虚线范围圈 */
+      for(let k = 0; k < 4; k++){
+        const ox = Math.sin(now * 0.8 + k * 1.7 + (f.phase || 0)) * rx * 0.45;
+        const oy = Math.cos(now * 0.6 + k * 2.1) * ry * 0.3;
+        const rr = rx * (0.55 + 0.12 * Math.sin(now * 1.3 + k));
+        const gr = ctx.createRadialGradient(ox, oy, 2, ox, oy, rr);
+        gr.addColorStop(0, 'rgba(179,136,255,0.22)');
+        gr.addColorStop(0.7, 'rgba(126,217,87,0.12)');
+        gr.addColorStop(1, 'rgba(179,136,255,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.ellipse(ox, oy, rr, rr * 0.55, 0, 0, TAU); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(179,136,255,0.45)';
+      ctx.setLineDash([6 * sc, 5 * sc]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.9, ry * 0.9, 0, 0, TAU); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if(f.kind === 'dew'){
+      /* 药露：金绿光晕 + 环绕露珠 */
+      const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+      gr.addColorStop(0, 'rgba(255,233,168,0.35)');
+      gr.addColorStop(0.7, 'rgba(126,217,87,0.18)');
+      gr.addColorStop(1, 'rgba(126,217,87,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,233,168,0.8)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, TAU); ctx.stroke();
+      for(let k = 0; k < 6; k++){
+        const a = (k / 6) * TAU + now * 0.6;
+        const px = Math.cos(a) * rx * 0.55, py = Math.sin(a) * ry * 0.55 - 2 * sc;
+        ctx.fillStyle = 'rgba(255,246,200,' + (0.55 + pulse * 0.35) + ')';
+        ctx.beginPath(); ctx.arc(px, py, (2.6 + pulse) * sc, 0, TAU); ctx.fill();
+      }
+    } else if(f.kind === 'scorch'){
+      /* 灼地：焦黑地面 + 橙色裂纹 + 火星 */
+      const gr = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+      gr.addColorStop(0, 'rgba(60,22,10,0.62)');
+      gr.addColorStop(0.75, 'rgba(90,30,10,0.42)');
+      gr.addColorStop(1, 'rgba(90,30,10,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,138,58,' + (0.55 + pulse * 0.4) + ')';
+      ctx.lineWidth = 2 * sc;
+      for(let k = 0; k < 5; k++){
+        const a = (k / 5) * TAU + (f.phase || 0);
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * rx * 0.2, Math.sin(a) * ry * 0.2);
+        ctx.lineTo(Math.cos(a + 0.3) * rx * 0.55, Math.sin(a + 0.3) * ry * 0.55);
+        ctx.lineTo(Math.cos(a - 0.12) * rx * 0.85, Math.sin(a - 0.12) * ry * 0.85);
+        ctx.stroke();
+      }
+      for(let k = 0; k < 4; k++){
+        const a = now * 1.2 + k * 1.7;
+        const px = Math.cos(a) * rx * 0.5, py = -Math.abs(Math.sin(now * 2 + k)) * 20 * sc;
+        ctx.fillStyle = 'rgba(255,176,74,' + (0.4 + pulse * 0.4) + ')';
+        ctx.beginPath(); ctx.arc(px, py, (2 + (k % 2) * 1.5) * sc, 0, TAU); ctx.fill();
+      }
+    } else if(f.kind === 'ember'){
+      /* 余烬毒云：橙紫旋转云团 + 火环 */
+      for(let k = 0; k < 4; k++){
+        const a = now * 1.1 + k * TAU / 4 + (f.phase || 0);
+        const ox = Math.cos(a) * rx * 0.35, oy = Math.sin(a) * ry * 0.3;
+        const rr = rx * 0.6;
+        const gr = ctx.createRadialGradient(ox, oy, 2, ox, oy, rr);
+        gr.addColorStop(0, 'rgba(255,138,58,0.22)');
+        gr.addColorStop(0.6, 'rgba(179,136,255,0.14)');
+        gr.addColorStop(1, 'rgba(255,138,58,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.ellipse(ox, oy, rr, rr * 0.55, 0, 0, TAU); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(255,176,74,0.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.85, ry * 0.85, 0, 0, TAU); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+/* ★v177 青锋剑：剑气虚影（真实剑模型 + 拖尾幻影 + 灵光） */
+function drawSwordQi(){
+  if(!G || !G.swordQi || !G.swordQi.length) return;
+  for(const q of G.swordQi){
+    const sc = (typeof depthScale === 'function' ? depthScale(q.y) : 1);
+    if(q.trail && q.trail.length){
+      for(let k = 0; k < q.trail.length; k++){
+        const tr = q.trail[k];
+        const a = 0.08 + 0.14 * (k / Math.max(1, q.trail.length - 1));
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(tr.x, tr.y); ctx.rotate(tr.rot); ctx.scale(1.0 * sc, 1.0 * sc);
+        drawWeapon('sword', 0, 0, 0);
+        ctx.restore();
+      }
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const gr = ctx.createRadialGradient(q.x, q.y, 2, q.x, q.y, 46 * sc);
+    gr.addColorStop(0, 'rgba(159,230,255,0.36)');
+    gr.addColorStop(1, 'rgba(159,230,255,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(q.x, q.y, 46 * sc, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(1.15 * sc, 1.15 * sc);
+    ctx.globalAlpha = 0.86;
+    drawWeapon('sword', 0, 0, 0);
+    ctx.restore();
+  }
+}
+
+/* ★v177 尸王血爪：狂暴状态脚底血环与周身血气 */
+function drawJiangshiRage(){
+  if(!G) return;
+  const list = [];
+  if(G.player && !G.player.dead && G.player.jiangshiRage) list.push(G.player);
+  if(G.isPvp && G.player2 && !G.player2.dead && G.player2.jiangshiRage) list.push(G.player2);
+  if(!list.length) return;
+  const now = G.t || 0;
+  for(const p of list){
+    const sc = depthScale(p.y) * (p.scale || 1);
+    const pulse = 0.5 + 0.5 * Math.sin(now * 5);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(255,74,90,' + (0.35 + pulse * 0.35) + ')';
+    ctx.lineWidth = (2 + pulse * 1.5) * sc;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, (46 + pulse * 8) * sc, (14 + pulse * 2) * sc, 0, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(200,30,50,' + (0.10 + pulse * 0.08) + ')';
+    ctx.beginPath(); ctx.arc(p.x, p.y - (p.h || 0) - 62 * sc, (52 + pulse * 6) * sc, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
 }
 
 /* ★v171 森罗鬼杖：永久骷髅头（追咬敌人直到敌人死亡），纯Canvas几何绘制 */
@@ -6283,6 +6466,9 @@ function drawComboStatusBadges(ent, isPlayer){
   }
   if(ent.ghostSiegeUntil && now < ent.ghostSiegeUntil){
     list.push({n:'鬼门合围', c:'#8affe0', t:ent.ghostSiegeUntil-now, self:false});
+  }
+  if(ent.jiangshiRevived && ent.jiangshiRage){
+    list.push({n:'不死尸变·攻+20%', c:'#ff4a5a', t:999, perm:true, self:true});
   }
   /* ★v171 新特色状态：风势·技能伤害×2 / 风口浮空 / 鬼卒数量 */
   if(ent.skillDmgX2Until && now < ent.skillDmgX2Until){

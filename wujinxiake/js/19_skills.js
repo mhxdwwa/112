@@ -1933,6 +1933,7 @@ function castHerbPouch(){
   }
   skAt(270, ()=>{
     const tx = clamp(tg.x, WORLD_L + 60, WORLD_R - 60);
+    herbDeposit(p, 'poison', tx, tg.y, 100, 7, 0);   /* ★v177 留下毒浆场 */
     /* 药囊炸开：毒浆四溅 + 一圈绿色冲击 */
     addEffect('explosion', tx, tg.y, 0.5, {color:'#7ed957', r:79});
     addEffect('emberBurst', tx, tg.y - 22, 0.55, {color:'#7ed957', r:170, n:18, rot:rand(0, TAU)});
@@ -1965,6 +1966,7 @@ function castHerbVines(){
     skAt(80 + i * 62, ()=>{
       const s = skSpot(p, tg, 90 + i * 56, 640);
       const vx = clamp(s.x, WORLD_L + 40, WORLD_R - 40);
+      if(i === 1 || i === 3 || i === 5) herbDeposit(p, 'vine', vx, s.y, i === 5 ? 95 : 68, i === 5 ? 7.5 : 6, 1);   /* ★v177 沿途留下藤蔓场 */
       if(s.far) skTravel(p, vx, s.y, '#7ed957', 3);
       addEffect('vine', vx, s.y + 4, 0.75, {color:'#7ed957', color2:'#d8ff9a', h:110 + i * 8, n:3});
       addEffect('hitRing', vx, s.y, 0.3, {color:'#d8ff9a', r:38});
@@ -1979,6 +1981,7 @@ function castHerbVines(){
   skAt(470, ()=>{
     /* ★ 缠绕判定以目标实时位置为准 */
     const cx = tg.x, cy = tg.y;
+    herbDeposit(p, 'vine', cx, cy, 108, 8, 1);   /* ★v177 落点大藤蔓场 */
     for(let e of G.enemies){
       if(!e.alive) continue;
       if(Math.abs(e.x - cx) < 300 && Math.abs(e.y - cy) < 70){
@@ -2020,6 +2023,7 @@ function castHerbLifeDeath(){
   skAt(1000, ()=>{
     /* 七毒齐爆：毒雾化作骨蚀之环 */
     const cx = clamp(tg.x, WORLD_L + 60, WORLD_R - 60), cy = tg.y;
+    herbDeposit(p, 'fire', cx, cy, 120, 6, 2);   /* ★v177 毒火落地：引爆毒浆/藤蔓并留灼地 */
     meleeAoe(p, cx, cy, 130, A * 34, {kb:60});
     addEffect('emberBurst', cx, cy - 26, 0.9, {color:'#b388ff', r:270, n:24, rot:rand(0, TAU)});
     addEffect('shockWave', cx, cy + 2, 0.8, {facing:p.facing, r:340, color:'#8a5ad9'});
@@ -2053,6 +2057,7 @@ function castHerbDew(){
     });
   }
   skAt(300, ()=>{
+    herbDeposit(p, 'dew', p.x, p.y, 95, 8, 3);   /* ★v177 药露留地：遇藤开回血花 */
     if(G.isPvp){
       /* ★ PK：九花玉露转为「吸取」——自愈少量气血，同时抽走对手的气血 */
       const foe = (p === G.player) ? G.player2 : G.player;
@@ -2098,6 +2103,7 @@ function castHerbSpider(){
   skCastPose(p, 1.0, '千 蛛 万 毒', '#b388ff', 40);
   skCastAura(p, 1.0, '#b388ff', 4);
   const _cx = () => clamp(tg.x, WORLD_L + 80, WORLD_R - 80);
+  herbDeposit(p, 'poison', _cx(), tg.y, 105, 7, 4);   /* ★v177 蛛毒落地点留下毒浆 */
   addEffect('hitRing', _cx(), tg.y, 1.0, {color:'#b388ff', r:128});
   /* ★ 毒蛛自地底成群爬出，扑向目标 */
   addEffect('spiderSwarm', p.x, p.y, 1.0, {facing:p.facing, n:7, reach:300, size:17, color:'#b388ff', color2:'#7ed957'});
@@ -2152,6 +2158,8 @@ function castHerbShennong(){
     });
   }
   skAt(900, ()=>{
+    herbDeposit(p, 'fire', p.x, p.y, 230, 8, 5);   /* ★v177 归毒之火：范围内毒浆/藤蔓全部反应 */
+    herbDeposit(p, 'poison', p.x, p.y, 180, 8, 5);
     meleeAoe(p, p.x, p.y, 520, A * 200, {kb:420, launch:true});
     if(G.isPvp){
       /* ★ PK：神农百草同样走「吸取」——少量自愈 + 抽血 */
@@ -6265,6 +6273,328 @@ function triggerSwordQiBarrage(p, basicDmg){
         slow缓速 / blind致盲 / silence禁技 / chaos混乱 / lane吹换轨 / self自身增益
    ★★v119 元素放大：新增 slow 字段=该职业连击附带的常驻减速系数(越小越慢)，
         elem=元素标签(ice/fire/thunder/poison/wind/earth/shadow)，让各职业属性特色有存在感。 */
+/* ==================== ★★★ v177 三职业特色：百草药囊·药性相生 / 尸王血爪·不死尸变 / 青锋剑·剑气被动 ==================== */
+
+/* ---------- 一、百草药囊：场地化学反应 ----------
+   技能在地面留下药材场：毒浆 poison / 药雾 mist / 藤蔓 vine / 药露 dew / 灼地 scorch；
+   不同药材落在一起触发反应：
+     毒浆 + 火  → 爆燃毒云（大范围伤害 + 残留余烬毒云）
+     藤蔓 + 火  → 烧成灰烬 + 大片灼地
+     藤蔓 + 毒  → 毒藤蔓延（向两侧长出毒藤，缠住并伤害）
+     药露 + 藤  → 回血花（绽放并治疗施法者）
+   火来自 3 技能「七毒噬骨」的毒火与 6 技能「神农百草」的归毒之火。 */
+const HERB_FIELD_MAX = 12;
+function herbAtk(owner){
+  const w = WEAPONS[owner && owner.weaponIdx];
+  return (owner && owner.atk ? owner.atk : 20) * (w ? w.atkMul : 1);
+}
+function herbFieldList(){ if(!G.herbFields) G.herbFields = []; return G.herbFields; }
+function herbFoes(owner){
+  const out = [];
+  if(!G || !owner) return out;
+  if(G.isPvp){ const t = (owner === G.player) ? G.player2 : G.player; if(t && !t.dead) out.push(t); }
+  else { for(const e of G.enemies) if(e.alive) out.push(e); }
+  return out;
+}
+function herbHit(owner, x, y, R, dmg, opt){
+  opt = opt || {};
+  if(!G || !owner) return;
+  for(const t of herbFoes(owner)){
+    const dx = t.x - x, dy = (t.y - y) * 2.2;
+    if(dx*dx + dy*dy > (R + 30) * (R + 30)) continue;
+    if(G.isPvp){
+      damagePvpPlayer(t, dmg, owner, Object.assign({ kb: 0, noInvuln: true }, opt));
+    } else if(t.alive){
+      damageEnemy(t, Math.round(dmg), owner, Object.assign({ kb: 0 }, opt));
+    }
+  }
+}
+function herbRemoveField(f){
+  const list = herbFieldList();
+  const i = list.indexOf(f);
+  if(i >= 0) list.splice(i, 1);
+}
+function herbAddField(owner, kind, x, y, r, dur){
+  const list = herbFieldList();
+  const now = G.t || 0;
+  const f = { kind, x: clamp(x, WORLD_L + 30, WORLD_R - 30), y, r, until: now + dur, owner, tick: 0.25, phase: rand(0, TAU), born: now };
+  list.push(f);
+  while(list.length > HERB_FIELD_MAX) list.shift();
+  return f;
+}
+/* 毒浆遇火：爆燃毒云 */
+function herbBlastCloud(owner, f){
+  herbRemoveField(f);
+  const A = herbAtk(owner);
+  addEffect('explosion', f.x, f.y, 0.7, {color:'#ff8a3a', r:190});
+  addEffect('emberBurst', f.x, f.y - 24, 0.75, {color:'#ffb04a', r:260, n:22, rot:rand(0, TAU)});
+  addEffect('poisonCloud', f.x, f.y, 1.3, {color:'#9be86a', r:150});
+  addEffect('shockWave', f.x, f.y + 2, 0.6, {facing:(owner && owner.facing) || 1, r:250, color:'#ffb86a'});
+  spawnText(f.x, f.y - 110, 180, '爆燃毒云', '#ffb04a', 24);
+  herbHit(owner, f.x, f.y, 200, A * 42, {kb:200});
+  addEffect('hitRing', f.x, f.y, 0.5, {color:'#ffb86a', r:120});
+  herbAddField(owner, 'ember', f.x, f.y, 150, 4.5);
+  spawnParticles(f.x, f.y - 30, 18, {color:'#ffb04a', spMin:120, spMax:420, lifeMin:0.3, lifeMax:0.7, sizeMin:3, sizeMax:7, grav:240});
+  if(G){ G.shake = Math.max(G.shake || 0, 15); G.flash = Math.max(G.flash || 0, 0.16); G.hitFlashColor = '#ffb04a'; }
+}
+/* 藤蔓遇火：烧成灰烬并留下大片灼地 */
+function herbBurnVine(owner, f){
+  herbRemoveField(f);
+  const A = herbAtk(owner);
+  addEffect('emberBurst', f.x, f.y - 20, 0.8, {color:'#ff8a3a', r:240, n:20, rot:rand(0, TAU)});
+  addEffect('poisonCloud', f.x, f.y, 1.2, {color:'#ff9a3e', r:140});
+  addEffect('groundCrack', f.x, f.y, 1.2, {angle:rand(0, TAU), color:'#ffcf8a'});
+  spawnText(f.x, f.y - 110, 180, '灰烬灼地', '#ff8a3a', 24);
+  herbHit(owner, f.x, f.y, f.r + 50, A * 26, {kb:120});
+  herbAddField(owner, 'scorch', f.x, f.y, f.r + 60, 7.5);
+  spawnParticles(f.x, f.y - 30, 16, {color:'#ff7a2a', spMin:80, spMax:300, lifeMin:0.4, lifeMax:0.9, sizeMin:3, sizeMax:6, grav:-80});
+  if(G) G.shake = Math.max(G.shake || 0, 10);
+}
+/* 藤蔓遇毒：毒藤蔓延，向两侧长出新的毒藤并缠住敌人 */
+function herbSpreadVine(owner, f){
+  const A = herbAtk(owner);
+  const now = G.t || 0;
+  const list = herbFieldList();
+  spawnText(f.x, f.y - 108, 170, '毒藤蔓延', '#b6ff5a', 22);
+  addEffect('hitRing', f.x, f.y, 0.4, {color:'#b6ff5a', r:90});
+  list.push({ kind:'vine', x: clamp(f.x, WORLD_L + 30, WORLD_R - 30), y: f.y, r: Math.min(140, f.r + 18), until: now + 6, owner, tick: 0.3, phase: rand(0, TAU), born: now });
+  for(let s = -1; s <= 1; s += 2){
+    const nx = clamp(f.x + s * rand(110, 160), WORLD_L + 40, WORLD_R - 40);
+    if(list.some(o => o.kind === 'vine' && Math.abs(o.x - nx) < 70)) continue;
+    list.push({ kind:'vine', x: nx, y: f.y, r: 78, until: now + 5.5, owner, tick: 0.35, phase: rand(0, TAU), born: now });
+    addEffect('vine', nx, f.y + 4, 0.8, {color:'#7ed957', color2:'#b388ff', h:100, n:3});
+    spawnParticles(nx, f.y - 10, 6, {color:'#b388ff', angle:-Math.PI/2, spread:1.1, spMin:60, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:200});
+  }
+  while(list.length > HERB_FIELD_MAX) list.shift();
+  herbHit(owner, f.x, f.y, f.r + 55, A * 18, {kb:60});
+  for(const t of herbFoes(owner)){
+    const dx = t.x - f.x, dy = (t.y - f.y) * 2.2;
+    if(dx*dx + dy*dy < (f.r + 60) * (f.r + 60)) t.rootT = Math.max(t.rootT || 0, 0.9);
+  }
+  spawnParticles(f.x, f.y - 20, 14, {color:'#b6ff5a', spMin:80, spMax:260, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:160});
+}
+/* 药露遇藤：开出回血花，治疗施法者 */
+function herbHealBloom(owner, f){
+  herbRemoveField(f);
+  const A = herbAtk(owner);
+  const amount = (owner.maxHp || 1000) * 0.05 + A * 6;
+  const healed = pvpHeal(owner, amount);
+  addEffect('lotusBurst', f.x, f.y - 10, 1.2, {colors:['#ffd6e8','#7ed957','#fff6c8','#ff9ec4','#d8ff9a'], r:170, rotateSpeed:2.0});
+  addEffect('hitRing', f.x, f.y, 0.5, {color:'#ffb8d8', r:90});
+  addEffect('dharmaWheel', f.x, f.y, 1.1, {color:'#ffd6e8', r:130});
+  spawnText(f.x, f.y - 112, 175, '回血花', '#ff9ec4', 22);
+  if(healed > 0) spawnText(owner.x, owner.y, 190, '+' + Math.round(healed), '#7ed957', 28);
+  spawnParticles(f.x, f.y - 40, 12, {color:'#ffb8d8', angle:-Math.PI/2, spread:1.2, spMin:40, spMax:160, lifeMin:0.4, lifeMax:0.9, sizeMin:2, sizeMax:5, grav:-90});
+}
+/* 技能落地投药：先与范围内既有药材反应，再留下自己的药材。
+   kind: poison(毒浆) / mist(药雾) / vine(藤蔓) / dew(药露) / fire(毒火·只触发反应并留灼地) */
+function herbDeposit(owner, kind, x, y, r, dur, idx){
+  if(!G || !owner) return;
+  if(G.isPvp && G.skillSeal) return;
+  x = clamp(x, WORLD_L + 30, WORLD_R - 30);
+  const list = herbFieldList();
+  const near = (f) => Math.abs(f.x - x) <= (r * 0.9 + f.r * 0.6) && Math.abs(f.y - y) <= 78;
+  if(kind === 'fire'){
+    let reacted = false;
+    for(let i = list.length - 1; i >= 0; i--){
+      const f = list[i];
+      if(!near(f)) continue;
+      if(f.kind === 'poison' || f.kind === 'ember'){ herbBlastCloud(owner, f); reacted = true; }
+      else if(f.kind === 'vine'){ herbBurnVine(owner, f); reacted = true; }
+    }
+    if(!reacted) herbAddField(owner, 'scorch', x, y, Math.max(80, r * 0.8), Math.max(4, dur * 0.75));
+    return;
+  }
+  if(kind === 'poison' || kind === 'mist'){
+    for(let i = list.length - 1; i >= 0; i--){
+      const f = list[i];
+      if(f.kind !== 'vine' || !near(f)) continue;
+      herbSpreadVine(owner, f);
+    }
+  } else if(kind === 'vine'){
+    for(let i = list.length - 1; i >= 0; i--){
+      const f = list[i];
+      if(f.kind !== 'dew' || !near(f)) continue;
+      herbHealBloom(owner, f);
+    }
+  }
+  herbAddField(owner, kind, x, y, r, dur);
+}
+function updateHerbFields(dt){
+  if(!G) return;
+  if(G.isPvp && G.skillSeal){ if(G.herbFields) G.herbFields.length = 0; return; }
+  const list = G.herbFields;
+  if(!list || !list.length) return;
+  const now = G.t || 0;
+  for(let i = list.length - 1; i >= 0; i--){
+    const f = list[i];
+    if(!f.owner || f.owner.dead || now >= f.until){ list.splice(i, 1); continue; }
+    if(f.kind === 'dew') continue;   /* 药露只参与反应，不做周期伤害 */
+    f.tick = (f.tick === undefined ? 0.25 : f.tick) - dt;
+    if(f.tick > 0) continue;
+    f.tick = (f.kind === 'vine') ? 0.95 : 0.72;
+    const A = herbAtk(f.owner);
+    for(const t of herbFoes(f.owner)){
+      if((t.stealthT || 0) > 0) continue;
+      const dx = t.x - f.x, dy = (t.y - f.y) * 2.2;
+      if(dx*dx + dy*dy > (f.r + 20) * (f.r + 20)) continue;
+      if(G.isPvp){
+        const mul = (f.kind === 'scorch' || f.kind === 'ember') ? 0.5 : 0.35;
+        damagePvpPlayer(t, Math.max(2, Math.round(A * mul)), f.owner, {kb:0, basic:true, noInvuln:true});
+      } else if(t.alive){
+        const mul = (f.kind === 'scorch' || f.kind === 'ember') ? 1.6 : 1.0;
+        damageEnemy(t, Math.max(4, Math.round(A * mul)), f.owner, {kb:0});
+      }
+      if(f.kind === 'vine') t.rootT = Math.max(t.rootT || 0, 0.45);
+    }
+    /* 少量飘散粒子，强化场地存在感 */
+    if(f.kind === 'scorch' && Math.random() < 0.6){
+      spawnParticles(f.x + rand(-f.r*0.7, f.r*0.7), f.y - rand(0, 12), 1, {color:'#ff8a3a', angle:-Math.PI/2, spread:0.6, spMin:20, spMax:70, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:4, grav:-60});
+    } else if((f.kind === 'poison' || f.kind === 'ember') && Math.random() < 0.5){
+      spawnParticles(f.x + rand(-f.r*0.6, f.r*0.6), f.y - rand(0, 10), 1, {color: f.kind === 'ember' ? '#ffb04a' : '#b6ff8a', angle:-Math.PI/2, spread:0.6, spMin:15, spMax:55, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:4, grav:-50});
+    }
+  }
+}
+
+/* ---------- 二、尸王血爪：不死尸变（每条命仅触发一次的濒死二段） ----------
+   第一次血量归零时原地复活：恢复最大生命 20%，瞬间吸取对方最大生命 5%，攻击力永久 +20%。 */
+function jiangshiTryRevive(p){
+  if(!G || !p) return false;
+  const w = WEAPONS[p.weaponIdx];
+  if(!w || w.id !== 'jiangshi') return false;
+  if(p.jiangshiRevived) return false;
+  if(G.isPvp && G.skillSeal) return false;
+  p.jiangshiRevived = true;
+  p.jiangshiRage = true;
+  p.dead = false;
+  p.hp = Math.max(1, Math.round((p.maxHp || 1000) * 0.20));
+  p.invuln = Math.max(p.invuln || 0, 1.2);
+  p.hitFlash = 0.12;
+  p.atk = Math.round((p.atk || 10) * 1.2);
+  /* 选择吸取对象：练习模式为对方玩家；刷图为最近的存活敌人 */
+  let foe = null;
+  if(G.isPvp){
+    foe = (p === G.player) ? G.player2 : G.player;
+  } else {
+    let bd = Infinity;
+    for(const e of G.enemies){
+      if(!e.alive) continue;
+      const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y) * 0.6;
+      if(d < bd){ bd = d; foe = e; }
+    }
+  }
+  if(foe && !foe.dead && (G.isPvp || foe.alive)){
+    const drain = Math.max(1, Math.round((foe.maxHp || 0) * 0.05));
+    if(G.isPvp){
+      damagePvpPlayer(foe, drain, p, {kb:0, basic:true, noBoost:true, noInvuln:true});
+    } else {
+      damageEnemy(foe, drain, p, {kb:0});
+    }
+    spawnText(foe.x, foe.y, 185, '汲取生命 -' + drain, '#ff4a5a', 22);
+    addEffect('hitRing', foe.x, foe.y, 0.4, {color:'#ff4a5a', r:90});
+    spawnParticles(foe.x, foe.y - 50, 12, {color:'#c8324a', spMin:60, spMax:220, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:5, grav:-40});
+  }
+  spawnText(p.x, p.y, 225, '不 死 尸 变', '#ff3b4e', 36);
+  spawnText(p.x, p.y, 180, '攻 +20%', '#ffd166', 24);
+  addEffect('explosion', p.x, p.y, 0.7, {color:'#c8324a', r:170});
+  addEffect('shockWave', p.x, p.y + 2, 0.7, {facing:p.facing || 1, r:260, color:'#8b1a2b'});
+  addEffect('emberBurst', p.x, p.y - 30, 0.8, {color:'#ff4a5a', r:230, n:22, rot:rand(0, TAU)});
+  addEffect('poisonCloud', p.x, p.y, 1.2, {color:'#8b1a2b', r:140});
+  spawnParticles(p.x, p.y - 50, 22, {color:'#c8324a', spMin:100, spMax:360, lifeMin:0.35, lifeMax:0.8, sizeMin:2, sizeMax:6, grav:200, isBlood:true});
+  if(G){ G.shake = Math.max(G.shake || 0, 16); G.flash = Math.max(G.flash || 0, 0.2); G.hitFlashColor = '#ff3b4e'; }
+  return true;
+}
+
+/* ---------- 三、青锋剑：剑气被动 ----------
+   每隔数秒，从剑士身侧主动飞出一柄手中剑模型的虚影，划出一道优雅大弧斩向敌人，造成少量伤害。 */
+const SWORD_QI_INTERVAL = 3.4;
+const SWORD_QI_LIFE = 0.95;
+function swordQiFoes(owner){
+  const out = [];
+  if(!G || !owner) return out;
+  if(G.isPvp){ const t = (owner === G.player) ? G.player2 : G.player; if(t && !t.dead) out.push(t); }
+  else { for(const e of G.enemies) if(e.alive) out.push(e); }
+  return out;
+}
+function swordQiPos(q, t){
+  const tx = q.tg ? q.tg.x : q.fx, ty = q.tg ? (q.tg.y - 56) : q.fy;
+  const u = 1 - t;
+  const x = u*u*q.x0 + 2*u*t*q.cx + t*t*tx;
+  const y = u*u*q.y0 + 2*u*t*q.cy + t*t*ty;
+  const dx = 2*u*(q.cx - q.x0) + 2*t*(tx - q.cx);
+  const dy = 2*u*(q.cy - q.y0) + 2*t*(ty - q.cy);
+  return { x, y, rot: Math.atan2(dy, dx) };
+}
+function swordQiLaunch(owner){
+  if(!G || !owner || owner.dead) return;
+  if(G.isPvp && G.skillSeal) return;
+  const foes = swordQiFoes(owner);
+  if(!foes.length) return;
+  let tg = foes[0], bd = Infinity;
+  for(const f of foes){ const d = Math.abs(f.x - owner.x) + Math.abs(f.y - owner.y) * 0.6; if(d < bd){ bd = d; tg = f; } }
+  if(!G.swordQi) G.swordQi = [];
+  while(G.swordQi.length >= 6) G.swordQi.shift();
+  const face = (tg.x >= owner.x) ? 1 : -1;
+  const sx = owner.x - face * 16, sy = owner.y - 86;
+  const tx = tg.x, ty = tg.y - 56;
+  /* 二次贝塞尔大弧：控制点抬高并向反方向偏移，剑从身侧划出上扬弧线再俯冲目标 */
+  const cx = (sx + tx) / 2 - face * 140;
+  const cy = Math.min(sy, ty) - 190;
+  G.swordQi.push({ owner, tg, x0:sx, y0:sy, cx, cy, fx:tx, fy:ty, t:0, life:SWORD_QI_LIFE,
+    x:sx, y:sy, rot:(face > 0 ? -0.7 : Math.PI + 0.7), trail:[] });
+  playSound('swordSwing');
+  addEffect('hitRing', owner.x, owner.y, 0.25, {color:'#9fe6ff', r:34});
+}
+function updateSwordQiPassive(dt){
+  if(!G) return;
+  if(G.isPvp && G.skillSeal){ if(G.swordQi) G.swordQi.length = 0; return; }
+  const playing = (typeof gameState === 'undefined') || gameState === 'playing';
+  const owners = [];
+  if(G.player && !G.player.dead) owners.push(G.player);
+  if(G.isPvp && G.player2 && !G.player2.dead) owners.push(G.player2);
+  for(const p of owners){
+    const w = WEAPONS[p.weaponIdx];
+    if(!w || w.id !== 'sword') continue;
+    if(p.swordQiCd === undefined) p.swordQiCd = 1.6;
+    p.swordQiCd -= dt;
+    if(p.swordQiCd <= 0){
+      p.swordQiCd = SWORD_QI_INTERVAL;
+      if(playing) swordQiLaunch(p);
+    }
+  }
+  const list = G.swordQi;
+  if(!list || !list.length) return;
+  for(let i = list.length - 1; i >= 0; i--){
+    const q = list[i];
+    if(!q.owner || q.owner.dead){ list.splice(i, 1); continue; }
+    if(q.tg && q.tg.dead){ q.fx = q.tg.x; q.fy = q.tg.y - 56; q.tg = null; }
+    q.t += dt / (q.life || 1);
+    const t = Math.min(1, q.t);
+    const pos = swordQiPos(q, t);
+    q.x = pos.x; q.y = pos.y; q.rot = pos.rot;
+    q.trail.push({x:pos.x, y:pos.y, rot:pos.rot});
+    if(q.trail.length > 5) q.trail.shift();
+    if(q.t >= 1){
+      const tg = q.tg;
+      if(tg && !tg.dead && (tg.stealthT || 0) <= 0){
+        const A = herbAtk(q.owner);
+        if(G.isPvp){
+          damagePvpPlayer(tg, Math.max(4, Math.round(A * 0.6)), q.owner, {kb:60, basic:true, noInvuln:true});
+        } else if(tg.alive){
+          damageEnemy(tg, Math.max(8, Math.round(A * 1.4)), q.owner, {kb:60});
+        }
+        addEffect('slashArc', pos.x, pos.y, 0.24, {color:'#9fe6ff', facing:(tg.x >= q.owner.x ? 1 : -1), r:54});
+        spawnParticles(pos.x, pos.y, 8, {color:'#bff0ff', spMin:60, spMax:220, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:4, grav:260});
+      }
+      list.splice(i, 1);
+      continue;
+    }
+    if(Math.random() < 0.6){
+      spawnParticles(q.x, q.y, 1, {color:'#a8e4ff', spMin:10, spMax:60, lifeMin:0.18, lifeMax:0.4, sizeMin:1.5, sizeMax:3, grav:-20});
+    }
+  }
+}
+
 const BASIC_COMBO_CFG = {
   /* —— 近战：高倍率 + 强状态 —— */
   blade:      {need:10, mul:3.5, name:'血怒连斩', st:'dot',    stName:'流血',     stDur:5,   stVal:0.018, elem:'blood', color:'#ff3355', shape:'blade'},
