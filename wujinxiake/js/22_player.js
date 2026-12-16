@@ -172,9 +172,28 @@ function updatePlayer(p, dt){
 
     const hMoving = !!(mx || my);
     const sp = (keys['ShiftLeft']||keys['ShiftRight'])?1.5:1;
-    if(hMoving){
-      const len = Math.hypot(mx,my)||1;
-      p.x += (mx/len)*moveSpeed*sp*dt;
+    if(p.isAI){
+      /* PK AI 寻路保持原直接速度，不受惯性影响，保证追人精度 */
+      if(hMoving){
+        const len = Math.hypot(mx,my)||1;
+        p.x += (mx/len)*moveSpeed*sp*dt;
+        if(mx !== 0) p.facing = mx>0?1:-1;
+      }
+    } else {
+      /* ★ 横向惯性：加速度起步、摩擦减速，取消生硬启停（手感参照 Celeste）。
+         纵向身位轨道仍由 glideLaneY 弹簧跟随，不进 vx。 */
+      const targetVx = mx !== 0 ? Math.sign(mx)*moveSpeed*sp : 0;
+      const curVx = p.vx || 0;
+      const ACC = 2800, FRIC = 2200;
+      if(targetVx !== 0){
+        const dv = targetVx - curVx;
+        const step = ACC*dt;
+        p.vx = curVx + clamp(dv, -step, step);
+      } else {
+        const dec = FRIC*dt;
+        p.vx = Math.abs(curVx) <= dec ? 0 : curVx - Math.sign(curVx)*dec;
+      }
+      p.x += p.vx*dt;
       if(mx !== 0) p.facing = mx>0?1:-1;
     }
     /* ★ 篮球终结者：脚本跑位到投篮线，到位后清除并由出手回调接管 */
@@ -216,19 +235,25 @@ function updatePlayer(p, dt){
   /* ★ v86：玩家用恒速滑行，速度曲线平直；PK AI 仍用弹簧（一次对齐多轨需要更快收敛） */
   if(p.isAI) approachLaneY(p, dt, 26); else glideLaneY(p, dt, LANE_GLIDE_SPEED);
 
+  /* ★ 土狼时间：贴地时持续刷新宽限；离地后 0.1s 内仍可起跳 */
+  if(p.h <= 0 && p.jumpT <= 0 && p.landingT <= 0) p.coyoteT = 0.1;
+  else p.coyoteT = Math.max(0, (p.coyoteT || 0) - dt);
+  /* ★ 跳跃输入缓冲：落地前 0.12s 内按跳也会被接住，避免贴地按跳没反应 */
+  if((p.jumpBufT || 0) > 0) p.jumpBufT -= dt;
+  const jumpPressed = p.playerNum === 2 ? pressed['Numpad0'] : (pressed['Space'] || pressed['KeyK']);
+  if(jumpPressed) p.jumpBufT = 0.12;
+
   if(p.landingT > 0){
     p.landingT -= dt;
     const t = 1-(p.landingT/0.4);
     p.h = (p.landingStartH||100)*(1-easeOutQuad(clamp(t,0,1)));
     p.vy = 0;
     if(p.landingT <= 0){ p.h=0; p.landingT=0; p.state='idle'; spawnParticles(p.x, p.y, 10, {color:'#aaa', angle:-Math.PI/2, spread:1.0, spMin:40, spMax:120, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5}); }
-  } else {
-    const jumpPressed = p.playerNum === 2 ? pressed['Numpad0'] : (pressed['Space'] || pressed['KeyK']);
-    if(jumpPressed && p.h <= 0 && !p.jumpT && !p.action){
-      p.jumpT = 0.55; p.state = 'jump';
-      spawnParticles(p.x, p.y, 12, {color:'#fff', angle:-Math.PI/2, spread:0.8, spMin:80, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:6});
-      playSound('jump');
-    }
+  } else if((p.jumpBufT||0) > 0 && (p.h <= 0 || (p.coyoteT||0) > 0) && !p.jumpT && !p.action){
+    p.jumpBufT = 0;
+    p.jumpT = 0.55; p.state = 'jump';
+    spawnParticles(p.x, p.y, 12, {color:'#fff', angle:-Math.PI/2, spread:0.8, spMin:80, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:6});
+    playSound('jump');
   }
 
   /* ★ 闪避翻滚机制 + 格挡窗口 */
