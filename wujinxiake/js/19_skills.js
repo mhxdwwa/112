@@ -4265,7 +4265,7 @@ function updateGhostSkulls(dt){
         if((tg.stealthT || 0) <= 0 && !tg.dead){
           /* 走 basic 通道：不吃技能预算池，但受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束；
              ★v172 单只伤害按 1/3.5 缩放（总伤害不变），noInvuln 防止多只同时咬被 0.3s 无敌帧吞掉 */
-          damagePvpPlayer(tg, Math.max(1, Math.round(A * 0.55 * GHOST_BITE_SCALE * GHOST_BITE_MUL)), owner, { kb: 0, basic: true, noInvuln: true });
+          damagePvpPlayer(tg, 3, owner, { kb: 0, basic: true, noInvuln: true, noBoost: true });   /* ★v176 练习模式单只骷髅固定3点伤害 */
         }
       } else if(tg.alive){
         const dmg = Math.max(3, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE));   /* ★v175 刷图不降 */

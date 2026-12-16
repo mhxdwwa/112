@@ -990,7 +990,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ v92 炸弹引爆：伤害已由叠层倍率公式算好，不吃 3.2 倍技能放大，
      也不吃 8 秒技能预算池 — 这是炸弹专家唯一的秒杀通道。 */
   /* ★v168 积累型职业(彤弓/风鸣羽扇/森罗鬼杖)：伤害已由贴记/风势/附身层数算足，不吃3.2倍放大、不吃百分比预算池 */
-  if(!opt.bombBlast && !opt.devourBurst && !opt.accBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
+  if(!opt.noBoost && !opt.bombBlast && !opt.devourBurst && !opt.accBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中；骰子真实伤害必中，豁免） */
   if(!(opt.diceBurst||opt.hoopsBurst) && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击（★v171 支持 opt.forceCrit：彤弓追魂十箭必暴） */
@@ -1007,7 +1007,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   const _comboCrit = (src && src.cbSelf && src.cbSelf.kind === 'fan') ? (src.cbSelf.val||0) : 0;
   const critChance = 0.10 + (src && src.critBonus ? src.critBonus : 0) + _comboCrit;
   /* ★v92 炸弹引爆走固定叠层伤害，不吃暴击随机，数字稳定可预期 */
-  const isCrit = !opt.bombBlast && (forcedP || (!budgeted && Math.random() < critChance));
+  const isCrit = !opt.noBoost && !opt.bombBlast && (forcedP || (!budgeted && Math.random() < critChance));
   /* ★ v57：影刃破隐后的强化暴击窗口 */
   const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
   /* ★★ v64 状态连携增伤（PK 同步）：目标处于连携状态时后续技能额外增伤 */
