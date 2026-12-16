@@ -6592,13 +6592,18 @@ function swordQiFoes(owner){
   return out;
 }
 function swordQiPos(q, t){
-  const tx = q.tg ? (q.tg.x + (q.ox || 0)) : q.fx, ty = q.tg ? (q.tg.y - 56 + (q.oy || 0)) : q.fy;
+  const tx = q.tg ? (q.tg.x + (q.ox || 0)) : q.fx;
+  const ty = q.tg ? (q.tg.y - 56 + (q.oy || 0)) : q.fy;
   const u = 1 - t;
-  const x = u*u*q.x0 + 2*u*t*q.cx + t*t*tx;
-  const y = u*u*q.y0 + 2*u*t*q.cy + t*t*ty;
-  const dx = 2*u*(q.cx - q.x0) + 2*t*(tx - q.cx);
-  const dy = 2*u*(q.cy - q.y0) + 2*t*(ty - q.cy);
-  return { x, y, rot: Math.atan2(dy, dx) };
+  /* ★v180 三次贝塞尔 S 形大弧：先向外侧甩开上扬，再回旋俯冲扎向目标 */
+  const b0 = u*u*u, b1 = 3*u*u*t, b2 = 3*u*t*t, b3 = t*t*t;
+  const x = b0*q.x0 + b1*q.x1 + b2*q.x2 + b3*tx;
+  const y = b0*q.y0 + b1*q.y1 + b2*q.y2 + b3*ty;
+  const dx = 3*u*u*(q.x1 - q.x0) + 6*u*t*(q.x2 - q.x1) + 3*t*t*(tx - q.x2);
+  const dy = 3*u*u*(q.y1 - q.y0) + 6*u*t*(q.y2 - q.y1) + 3*t*t*(ty - q.y2);
+  /* 飞行中带一丝优雅的剑身摆动（越接近目标越收直，便于最后凌厉地扎入） */
+  const wob = Math.sin(t * Math.PI * 2 + (q.phase || 0)) * 0.12 * (1 - t * 0.6);
+  return { x, y, rot: Math.atan2(dy, dx) + wob };
 }
 /* ★v178 一次齐射 12 把剑气，12 把合计伤害 = 原单把伤害的 2 倍（每把约为原单把的 1/6） */
 const SWORD_QI_COUNT = 12;
@@ -6619,7 +6624,7 @@ function swordQiLaunch(owner){
   let pvpNoBoost = false;
   if(G.isPvp){
     const oldRaw = Math.max(4, Math.round(A * 0.6));
-    total = Math.round(oldRaw * PVP_DAMAGE_BOOST * SWORD_QI_TOTAL_MUL);   /* 旧单把最终伤害 ×2 */
+    total = Math.round(oldRaw * PVP_DAMAGE_BOOST * SWORD_QI_TOTAL_MUL);
     pvpNoBoost = true;
   } else {
     const oldRaw = Math.max(8, Math.round(A * 1.4));
@@ -6627,28 +6632,47 @@ function swordQiLaunch(owner){
   }
   const baseDmg = Math.floor(total / SWORD_QI_COUNT);
   const rem = total - baseDmg * SWORD_QI_COUNT;
+  /* 起手整体旋转角：让 12 把剑像剑轮一样依次绽放，而不是同一平面摊开 */
+  const spinBase = (face > 0 ? -0.35 : Math.PI + 0.35) + rand(-0.12, 0.12);
   for(let i = 0; i < SWORD_QI_COUNT; i++){
     const ang = (i / SWORD_QI_COUNT) * TAU;
     /* 从剑士周身一圈飞出 */
-    const sx = owner.x + Math.cos(ang) * 34;
-    const sy = owner.y - 66 + Math.sin(ang) * 30;
-    const ox = Math.cos(ang) * rand(8, 56);
-    const oy = Math.sin(ang) * rand(6, 40);
-    const tx = tg.x + ox, ty = tg.y - 56 + oy;
-    /* 二次贝塞尔大弧：每把剑控制点各有偏移，形成扇形弧线齐射 */
-    const cx = (sx + tx) / 2 - face * rand(95, 200) + Math.cos(ang) * 50;
-    const cy = Math.min(sy, ty) - rand(135, 245) + Math.sin(ang) * 26;
-    G.swordQi.push({ owner, tg, ox, oy, x0:sx, y0:sy, cx, cy, fx:tx, fy:ty,
-      t:0, delay:i * 0.028, life:SWORD_QI_LIFE + rand(-0.08, 0.12),
+    const sx = owner.x + Math.cos(ang) * 38;
+    const sy = owner.y - 66 + Math.sin(ang) * 32;
+    /* 每把剑从目标四周不同方位汇入：形成向心花瓣式合围 */
+    const phi = spinBase + ang;
+    const rIn = rand(16, 60);
+    const txOff = Math.cos(phi) * rIn;
+    const tyOff = Math.sin(phi) * rIn * 0.55;
+    const tx = tg.x + txOff, ty = tg.y - 56 + tyOff;
+    /* ★v180 圆弧形大弧：把起止弦向量分别朝同侧旋转 θ 作为两端控制手柄 →
+       每把剑都划出一道饱满的弯月弧线，末段顺势斜着扎入目标（θ 交替 ± 形成剑轮花瓣） */
+    const ddx = tx - sx, ddy = ty - sy;
+    /* 全部向上鼓出（屏幕 y 向下，按目标方向取反号）：偶数把走低平弯月、奇数把走高扬大弧，
+       剑群从上方不同陡度斜刺入体，不会出现往地下钻的弧线 */
+    const mag = (i % 2 === 0) ? rand(0.50, 0.64) : rand(0.92, 1.15);
+    const bend = -Math.sign(ddx || 1) * mag;
+    const cs = Math.cos(bend), sn = Math.sin(bend);
+    /* 两端手柄朝相反方向旋转：整条曲线向同一侧鼓出成饱满弯月弧 */
+    const rx1 = (ddx * cs - ddy * sn) / 3, ry1 = (ddx * sn + ddy * cs) / 3;
+    const rx2 = (ddx * cs + ddy * sn) / 3, ry2 = (-ddx * sn + ddy * cs) / 3;
+    const x1 = sx + rx1, y1 = sy + ry1 - rand(25, 70);
+    const x2 = tx - rx2, y2 = ty - ry2 - rand(15, 45);
+    G.swordQi.push({ owner, tg, ox:txOff, oy:tyOff,
+      x0:sx, y0:sy, x1, y1, x2, y2, fx:tx, fy:ty,
+      t:0, delay:i * 0.03, life:SWORD_QI_LIFE + rand(-0.08, 0.12),
       x:sx, y:sy, rot:(face > 0 ? -0.7 : Math.PI + 0.7), trail:[],
-      dmg: baseDmg + (i < rem ? 1 : 0), pvpNoBoost, idx:i });
+      phase:rand(0, TAU), col:(i % 3 === 0 ? '#d6f6ff' : (i % 3 === 1 ? '#9fe6ff' : '#7fd8ff')),
+      dmg: baseDmg + (i < rem ? 1 : 0), pvpNoBoost, idx:i, phi });
   }
   playSound('swordSwing');
-  addEffect('hitRing', owner.x, owner.y, 0.25, {color:'#9fe6ff', r:44});
+  addEffect('hitRing', owner.x, owner.y - 30, 0.3, {color:'#9fe6ff', r:56});
+  addEffect('hitRing', owner.x, owner.y - 30, 0.45, {color:'#d6f6ff', r:26});
+  spawnParticles(owner.x, owner.y - 60, 10, {color:'#bff0ff', angle:rand(0, TAU), spread:2.4, spMin:40, spMax:160, lifeMin:0.2, lifeMax:0.45, sizeMin:1.5, sizeMax:3.5, grav:0});
 }
 function updateSwordQiPassive(dt){
   if(!G) return;
-  if(G.isPvp && G.skillSeal){ if(G.swordQi) G.swordQi.length = 0; return; }
+  if(G.isPvp && G.skillSeal){ if(G.swordQi) G.swordQi.length = 0; if(G.swordQiHits) G.swordQiHits.length = 0; return; }
   const playing = (typeof gameState === 'undefined') || gameState === 'playing';
   const owners = [];
   if(G.player && !G.player.dead) owners.push(G.player);
@@ -6663,6 +6687,14 @@ function updateSwordQiPassive(dt){
       if(playing) swordQiLaunch(p);
     }
   }
+  /* ★v180 命中瞬间的斜刺爆闪（沿攻角方向拉出凌厉剑芒） */
+  if(G.swordQiHits && G.swordQiHits.length){
+    for(let i = G.swordQiHits.length - 1; i >= 0; i--){
+      const hb = G.swordQiHits[i];
+      hb.t += dt;
+      if(hb.t >= hb.life) G.swordQiHits.splice(i, 1);
+    }
+  }
   const list = G.swordQi;
   if(!list || !list.length) return;
   for(let i = list.length - 1; i >= 0; i--){
@@ -6675,7 +6707,7 @@ function updateSwordQiPassive(dt){
     const pos = swordQiPos(q, t);
     q.x = pos.x; q.y = pos.y; q.rot = pos.rot;
     q.trail.push({x:pos.x, y:pos.y, rot:pos.rot});
-    if(q.trail.length > 4) q.trail.shift();
+    if(q.trail.length > 9) q.trail.shift();
     if(q.t >= 1){
       const tg = q.tg;
       if(tg && !tg.dead && (tg.stealthT || 0) <= 0){
@@ -6684,16 +6716,20 @@ function updateSwordQiPassive(dt){
         } else if(tg.alive){
           damageEnemy(tg, q.dmg, q.owner, {kb:40});
         }
+        /* 记录命中爆闪：沿剑的攻角方向刺入 */
+        if(!G.swordQiHits) G.swordQiHits = [];
+        if(G.swordQiHits.length > 24) G.swordQiHits.shift();
+        G.swordQiHits.push({x:pos.x, y:pos.y, rot:q.rot, t:0, life:0.34, col:q.col || '#9fe6ff', big:(q.idx || 0) % 4 === 0});
         if((q.idx || 0) % 3 === 0){
-          addEffect('slashArc', pos.x, pos.y, 0.2, {color:'#9fe6ff', facing:(tg.x >= q.owner.x ? 1 : -1), r:46});
+          addEffect('slashArc', pos.x, pos.y, 0.22, {color:q.col || '#9fe6ff', facing:(tg.x >= q.owner.x ? 1 : -1), r:46});
         }
-        spawnParticles(pos.x, pos.y, 4, {color:'#bff0ff', spMin:50, spMax:180, lifeMin:0.18, lifeMax:0.4, sizeMin:1.5, sizeMax:3.5, grav:240});
+        spawnParticles(pos.x, pos.y, 5, {color:q.col || '#bff0ff', angle:q.rot, spread:0.5, spMin:80, spMax:240, lifeMin:0.18, lifeMax:0.42, sizeMin:1.5, sizeMax:3.5, grav:200});
       }
       list.splice(i, 1);
       continue;
     }
-    if(Math.random() < 0.4){
-      spawnParticles(q.x, q.y, 1, {color:'#a8e4ff', spMin:10, spMax:50, lifeMin:0.15, lifeMax:0.35, sizeMin:1.2, sizeMax:2.6, grav:-20});
+    if(Math.random() < 0.5){
+      spawnParticles(q.x, q.y, 1, {color:q.col || '#a8e4ff', spMin:10, spMax:50, lifeMin:0.15, lifeMax:0.35, sizeMin:1.2, sizeMax:2.6, grav:-20});
     }
   }
 }

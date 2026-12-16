@@ -6337,88 +6337,88 @@ function drawHerbFields(){
   }
 }
 
-/* ★v177 青锋剑：剑气虚影（真实剑模型 + 拖尾幻影 + 灵光） */
+/* ★v177/v180 青锋剑：剑气虚影（真实剑模型 + 流光飘带拖尾 + 剑尖寒芒 + 命中斜刺爆闪） */
 function drawSwordQi(){
-  if(!G || !G.swordQi || !G.swordQi.length) return;
-  for(const q of G.swordQi){
-    if(q.delay > 0) continue;   /* ★v178 齐射延迟尚未出鞘的飞剑不绘制 */
-    const sc = (typeof depthScale === 'function' ? depthScale(q.y) : 1);
-    if(q.trail && q.trail.length){
-      for(let k = 0; k < q.trail.length; k++){
-        const tr = q.trail[k];
-        const a = 0.08 + 0.14 * (k / Math.max(1, q.trail.length - 1));
-        ctx.save();
-        ctx.globalAlpha = a;
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.translate(tr.x, tr.y); ctx.rotate(tr.rot); ctx.scale(1.0 * sc, 1.0 * sc);
-        drawWeapon('sword', 0, 0, 0);
-        ctx.restore();
+  if(!G) return;
+  /* 命中爆闪：沿攻角方向刺入的剑气剑芒 */
+  if(G.swordQiHits && G.swordQiHits.length){
+    for(const hb of G.swordQiHits){
+      const k = Math.min(1, hb.t / hb.life), inv = 1 - k;
+      const len = (hb.big ? 82 : 58) * (0.6 + k * 0.7);
+      ctx.save();
+      ctx.translate(hb.x, hb.y); ctx.rotate(hb.rot);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = inv * 0.95;
+      ctx.fillStyle = 'rgba(120,220,255,0.35)';
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.55, 0);
+      ctx.quadraticCurveTo(0, -7 - k * 4, len, 0);
+      ctx.quadraticCurveTo(0, 7 + k * 4, -len * 0.55, 0);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(235,252,255,0.95)';
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.45, 0);
+      ctx.quadraticCurveTo(0, -2.2 - k * 1.6, len * 1.05, 0);
+      ctx.quadraticCurveTo(0, 2.2 + k * 1.6, -len * 0.45, 0);
+      ctx.fill();
+      if(hb.big){
+        ctx.strokeStyle = 'rgba(220,248,255,' + (inv * 0.85) + ')';
+        ctx.lineWidth = 1.6;
+        const rw = 12 + k * 28;
+        ctx.beginPath(); ctx.moveTo(0, -rw * 0.55); ctx.lineTo(0, rw * 0.55); ctx.stroke();
       }
+      ctx.restore();
     }
+  }
+  if(!G.swordQi || !G.swordQi.length) return;
+  for(const q of G.swordQi){
+    if(q.delay > 0) continue;
+    const sc = (typeof depthScale === 'function' ? depthScale(q.y) : 1);
+    const col = q.col || '#9fe6ff';
+    /* 流光飘带拖尾：由尾到头逐渐加宽、加亮，叠加发光 */
+    if(q.trail && q.trail.length >= 2){
+      const tr = q.trail, n = tr.length;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for(let pass = 0; pass < 2; pass++){
+        for(let i = 0; i < n - 1; i++){
+          const p0 = tr[i], p1 = tr[i + 1];
+          const f = (i + 1) / (n - 1);
+          ctx.strokeStyle = pass === 0 ? hexA(col, 0.10 + f * 0.16) : 'rgba(232,250,255,' + (0.10 + f * 0.55) + ')';
+          ctx.lineWidth = (pass === 0 ? (2 + f * 10) : (0.8 + f * 3.2)) * sc;
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        }
+      }
+      const tail = tr[0];
+      ctx.fillStyle = hexA(col, 0.5);
+      ctx.beginPath(); ctx.arc(tail.x, tail.y, 2.2 * sc, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    /* 剑身灵光 */
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    const gr = ctx.createRadialGradient(q.x, q.y, 2, q.x, q.y, 46 * sc);
-    gr.addColorStop(0, 'rgba(159,230,255,0.36)');
-    gr.addColorStop(1, 'rgba(159,230,255,0)');
-    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(q.x, q.y, 46 * sc, 0, TAU); ctx.fill();
+    const gr = ctx.createRadialGradient(q.x, q.y, 2, q.x, q.y, 52 * sc);
+    gr.addColorStop(0, 'rgba(190,242,255,0.42)');
+    gr.addColorStop(0.45, 'rgba(120,215,255,0.16)');
+    gr.addColorStop(1, 'rgba(120,215,255,0)');
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(q.x, q.y, 52 * sc, 0, TAU); ctx.fill();
     ctx.restore();
+    /* 剑模型虚影 */
     ctx.save();
-    ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(1.15 * sc, 1.15 * sc);
-    ctx.globalAlpha = 0.86;
+    ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(1.22 * sc, 1.22 * sc);
+    ctx.globalAlpha = 0.92;
     drawWeapon('sword', 0, 0, 0);
     ctx.restore();
-  }
-}
-
-/* ★v179 尸王血爪：不死尸变演出期间的持续特效（倒地血泊 / 怒吼震荡 / 起身血气） */
-function drawJiangshiReviveFx(){
-  if(!G) return;
-  const list = [];
-  if(G.player && G.player.jiangshiReviveStage > 0) list.push(G.player);
-  if(G.isPvp && G.player2 && G.player2.jiangshiReviveStage > 0) list.push(G.player2);
-  if(!list.length) return;
-  const now = G.t || 0;
-  for(const p of list){
-    const sc = depthScale(p.y) * (p.scale || 1);
-    const stage = p.jiangshiReviveStage;
-    const pulse = 0.5 + 0.5 * Math.sin(now * 8);
+    /* 剑尖寒芒 */
     ctx.save();
-    if(stage === 1){
-      /* 倒地：身下暗红血泊扩散 + 尘土轻扬 */
-      const gr = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 78 * sc);
-      gr.addColorStop(0, 'rgba(160,20,40,0.5)');
-      gr.addColorStop(0.6, 'rgba(110,14,28,0.3)');
-      gr.addColorStop(1, 'rgba(110,14,28,0)');
-      ctx.fillStyle = gr;
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 76 * sc, 22 * sc, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,90,100,' + (0.25 + pulse * 0.2) + ')';
-      ctx.lineWidth = 1.8 * sc;
-      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, (52 + pulse * 6) * sc, (15 + pulse * 2) * sc, 0, 0, TAU); ctx.stroke();
-      if(Math.random() < 0.35){
-        spawnParticles(p.x + rand(-30, 30), p.y - rand(0, 8), 1, {color:'#8a7a70', angle:-Math.PI/2, spread:0.8, spMin:10, spMax:40, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:4, grav:120});
-      }
-    } else if(stage === 2){
-      /* 怒吼：一层层向外扩散的红色声浪环 */
-      const el = 1.1 - (p.jiangshiReviveT || 0);
-      for(let k = 0; k < 3; k++){
-        const ph = ((el * 1.6 + k / 3) % 1);
-        const rr = (40 + ph * 160) * sc;
-        ctx.strokeStyle = 'rgba(255,74,90,' + (0.55 * (1 - ph)) + ')';
-        ctx.lineWidth = (3.2 - ph * 2) * sc;
-        ctx.beginPath(); ctx.ellipse(p.x, p.y - (p.h || 0) - 70 * sc, rr, rr * 0.66, 0, 0, TAU); ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(200,30,50,' + (0.10 + pulse * 0.10) + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y - (p.h || 0) - 62 * sc, (58 + pulse * 10) * sc, 0, TAU); ctx.fill();
-    } else if(stage === 3){
-      /* 起身：周身红色血焰上升 */
-      for(let k = 0; k < 8; k++){
-        const a = now * 3 + k * TAU / 8;
-        const rx = p.x + Math.cos(a) * 34 * sc;
-        const ry = p.y - 20 * sc - ((k * 23 + Math.floor(now * 30)) % 60) * sc * 0.8;
-        ctx.fillStyle = 'rgba(255,74,90,' + (0.35 + pulse * 0.3) + ')';
-        ctx.beginPath(); ctx.ellipse(rx, ry, 3.2 * sc, 7.5 * sc, 0, 0, TAU); ctx.fill();
-      }
-    }
+    ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+    ctx.globalCompositeOperation = 'lighter';
+    const tip = 42 * sc;
+    const tg2 = ctx.createRadialGradient(tip, 0, 0, tip, 0, 16 * sc);
+    tg2.addColorStop(0, 'rgba(255,255,255,0.85)');
+    tg2.addColorStop(1, 'rgba(160,235,255,0)');
+    ctx.fillStyle = tg2; ctx.beginPath(); ctx.arc(tip, 0, 16 * sc, 0, TAU); ctx.fill();
     ctx.restore();
   }
 }
