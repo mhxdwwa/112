@@ -284,7 +284,7 @@ const WEAPONS = [
       {name:'后土·镇岳封天',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'后土娘娘',desc:'地脉巨掌破土擎天，镇岳封天'}
     ] },
   /* 将臣：暗红血系，近战物理吸血持久 */
-  { id:'jiangshi', name:'尸王血爪', color:'#c8324a', atkMul:1.15, dmgType:'phys',
+  { id:'jiangshi', name:'尸王血爪', color:'#c8324a', atkMul:1.035, dmgType:'phys',  /* ★v181 整体攻击力下调10%（原1.15→1.035） */
     combo:[ {type:'thrust',dmg:1.0,reach:205,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.07,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.11,strike:0.09,recover:0.20,kb:280,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.16,strike:0.11,recover:0.32,kb:460,launch:true,sound:'swordSwing'} ],
     skills:[
       {name:'血爪',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'尸王·血',desc:'暗红血爪撕裂，汲取鲜血续航'},
