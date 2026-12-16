@@ -166,11 +166,11 @@
   -webkit-tap-highlight-color:transparent; touch-action:manipulation;
   transition:transform .1s, filter .15s;
 }
-#mTownBtns .mtb i{display:flex; width:calc(var(--s,46px) * .52); height:calc(var(--s,46px) * .52);}
+#mTownBtns .mtb i{display:flex; width:calc(var(--s,46px) * .60); height:calc(var(--s,46px) * .60);}
 #mTownBtns .mtb i svg{width:100%; height:100%;}
 #mTownBtns .mtb b{
   position:absolute; left:calc(100% + 6px); top:50%; transform:translateY(-50%);
-  font-size:10.5px; font-weight:500; letter-spacing:.06em; color:#a9bccf; white-space:nowrap;
+  font-size:7px; font-weight:500; letter-spacing:.02em; color:#a9bccf; white-space:nowrap;
   text-shadow:0 1px 3px rgba(0,0,0,.9);
 }
 #mTownBtns .mtb em{
@@ -184,16 +184,16 @@
 #mTownBtns.hz .mtb{border-radius:10px;}
 #mTownBtns.hz .mtb b{
   left:50%; top:calc(100% + 1px); transform:translateX(-50%);
-  font-size:9px; letter-spacing:0; color:#9fb3c6;
+  font-size:6px; letter-spacing:0; color:#9fb3c6;
 }
 #mTownBtns.hz .mtb em{display:none;}
 
 /* ★ 技能点提醒：红色感叹号角标 */
 .sp-badge{
   position:absolute; top:-4px; right:-4px;
-  width:16px; height:16px; border-radius:50%;
+  width:10px; height:10px; border-radius:50%;
   background:#ff3333; color:#fff;
-  font-size:12px; font-weight:bold; font-style:normal;
+  font-size:8px; font-weight:bold; font-style:normal;
   display:flex; align-items:center; justify-content:center;
   border:1.5px solid #fff;
   box-shadow:0 2px 6px rgba(255,50,50,0.6);
@@ -218,3 +218,10 @@
 #touchControls.town-mode .glide-btn{
   display:none;
 }
+/* v163：城镇模式进一步缩掉计数角标和按钮字，避免挡住街景 */
+#touchControls.town-mode .attack-btn .sword-qi-count{
+  top:-6px; min-width:16px; width:16px; height:10px; padding:0;
+  font-size:6px; line-height:9px; border-width:1px;
+}
+#touchControls.town-mode .skill-btn .slot-num{font-size:9px;}
+#touchControls.town-mode .joystick-base{border-width:1.5px;}

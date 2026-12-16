@@ -79,9 +79,9 @@
     if(!r || r.width < 24){ bar.classList.remove('on'); return; }
 
     /* ★ 功能按钮和摇杆在同一行，紧挨着摇杆右侧 */
-    var gap = 8;
-    var joySize = r.width || 110;
-    var btnSize = Math.round(Math.max(38, Math.min(48, joySize * 0.42)));
+    var gap = 5;
+    var joySize = r.width || 64;
+    var btnSize = Math.round(Math.max(20, Math.min(26, joySize * 0.40)));
     
     if(!bar.classList.contains('hz')) bar.classList.add('hz');
     bar.style.setProperty('--gap', gap + 'px');

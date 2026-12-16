@@ -75,12 +75,16 @@ function clearBtnPos(el){
 
 /* 电脑排布：原弧形坐标（与历史版本一致，一名一数都没改） */
 function layoutArc(){
+  const tc = document.getElementById('touchControls');
+  const townScale = (tc && tc.classList.contains('town-mode')) ? 0.58 : 1;
+  const areaSize = Math.round(260 * townScale);
+  const joySize = Math.round(110 * townScale);
   [1, 2].forEach(function(n){
     const area = document.querySelector('.p' + n + '-area');
     if(!area) return;
     area.style.position = 'fixed';
-    area.style.top = 'auto'; area.style.bottom = '10px';
-    area.style.width = '260px'; area.style.height = '260px';
+    area.style.top = 'auto'; area.style.bottom = (townScale < 1 ? 6 : 10) + 'px';
+    area.style.width = areaSize + 'px'; area.style.height = areaSize + 'px';
     if(n === 1){ area.style.left = '10px'; area.style.right = 'auto'; }
     else { area.style.right = '10px'; area.style.left = 'auto'; }
 
@@ -88,7 +92,7 @@ function layoutArc(){
     if(joy){
       joy.style.position = 'absolute';
       joy.style.top = 'auto'; joy.style.bottom = '0px';
-      joy.style.width = '110px'; joy.style.height = '110px';
+      joy.style.width = joySize + 'px'; joy.style.height = joySize + 'px';
       if(n === 1){ joy.style.left = '0px'; joy.style.right = 'auto'; }
       else { joy.style.right = '0px'; joy.style.left = 'auto'; }
     }
@@ -98,8 +102,8 @@ function layoutArc(){
     area.querySelectorAll('.skill-btn').forEach(function(btn){
       const a = ARC_BTN[btn.dataset.action];
       if(!a) return;
-      const o = { bottom: a[1], width: a[2], height: a[3] };
-      if(n === 1) o.left = a[0]; else o.right = a[0];
+      const o = { bottom: Math.round(a[1] * townScale), width: Math.round(a[2] * townScale), height: Math.round(a[3] * townScale) };
+      if(n === 1) o.left = Math.round(a[0] * townScale); else o.right = Math.round(a[0] * townScale);
       placeBtn(btn, o);
     });
   });
@@ -115,7 +119,7 @@ function layoutPhone(){
   const joy = f.joy || 90;
   const gap = Math.max(4, Math.round(H * 0.012));
   const edge = Math.max(6, Math.round(Math.min(H, W) * 0.022));
-  const tk = Math.round(tb * 1.30), tj = Math.round(tb * 1.06);
+  const tk = f.tk || Math.round(tb * 1.30), tj = f.tj || Math.round(tb * 1.06);
 
   const area = document.querySelector('.p1-area');
   if(!area) return;
@@ -259,12 +263,17 @@ function applyMobileFrame(){
     if(!(w > 240)) w = Math.round(window.innerWidth || 360);
   }
 
-  const tb  = Math.max(36, Math.min(54, Math.round(h * 0.112)));
-  const joy = Math.max(72, Math.min(108, Math.round(h * 0.225)));
+  /* v163：城镇里只保留摇杆和交互键，把尺寸压到约原来一半，给街景让出画面 */
+  const townSmall = tc.classList.contains('town-mode') || (typeof gameState !== 'undefined' && gameState === 'town');
+  const uiScale = townSmall ? 0.55 : 1;
+  const tb  = Math.max(townSmall ? 20 : 36, Math.min(townSmall ? 26 : 54, Math.round(h * 0.112 * uiScale)));
+  const joy = Math.max(townSmall ? 48 : 72, Math.min(townSmall ? 62 : 108, Math.round(h * 0.225 * uiScale)));
+  const tk  = Math.round(tb * (townSmall ? 1.16 : 1.30));
+  const tj  = Math.round(tb * (townSmall ? 0.96 : 1.06));
   const gap = Math.max(4, Math.min(8, Math.round(h * 0.012)));
   const edge = Math.max(6, Math.round(Math.min(h, w) * 0.022));
 
-  const key = [x, y, w, h, tb, joy, src].join('|');
+  const key = [x, y, w, h, tb, tk, joy, src, townSmall].join('|');
   if(key === _frameKey) return;
   _frameKey = key;
 
@@ -272,12 +281,12 @@ function applyMobileFrame(){
   tc.style.right = 'auto'; tc.style.bottom = 'auto';
   tc.style.width = w + 'px'; tc.style.height = h + 'px';
   tc.style.setProperty('--tb', tb + 'px');
-  tc.style.setProperty('--tk', Math.round(tb * 1.30) + 'px');
-  tc.style.setProperty('--tj', Math.round(tb * 1.06) + 'px');
+  tc.style.setProperty('--tk', tk + 'px');
+  tc.style.setProperty('--tj', tj + 'px');
   tc.style.setProperty('--joy', joy + 'px');
   tc.style.setProperty('--gap', gap + 'px');
   tc.style.setProperty('--edge', edge + 'px');
-  window.__uiFrame = { x: Math.round(x), y: Math.round(y), w: w, h: h, tb: tb, joy: joy, src: src, dpr: window.devicePixelRatio || 1 };
+  window.__uiFrame = { x: Math.round(x), y: Math.round(y), w: w, h: h, tb: tb, tk: tk, tj: tj, joy: joy, src: src, dpr: window.devicePixelRatio || 1 };
   /* 量完尺寸立刻按像素摆键，避免任何 CSS 层叠/缓存导致的错位 */
   if(typeof layoutTouch === 'function') layoutTouch();
 }
@@ -428,6 +437,9 @@ function syncTouchMode(){
   if(mode === lastTouchMode) return;
   lastTouchMode = mode;
   tc.classList.toggle('town-mode', mode === 'town');
+  /* v163：尺寸随城镇/战斗模式切换，切回城镇要立刻重新排一遍 */
+  if(typeof applyMobileFrame === 'function') applyMobileFrame();
+  if(typeof layoutTouch === 'function') layoutTouch();
 }
 
 function getTouchInput(n){ const k=n===1?'p1':'p2'; const s=touchState[k]; return s.active?{mx:s.x,my:s.y}:{mx:0,my:0}; }

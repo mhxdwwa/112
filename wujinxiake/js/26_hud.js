@@ -1141,40 +1141,113 @@ function drawNPC(npc){
   ctx.ellipse(x, y, shR, shY, 0, 0, TAU);
   ctx.fill();
 
-  // 用图片绘制NPC（带呼吸动作）；传送门用专属漩涡绘制
+  // 用图片绘制 NPC；传送门改成大型落地拱门，避免小漩涡在街景里不显眼
   if(npc.type === 'portal'){
     const t2 = (G ? G.t : performance.now() * 0.001);
-    const breathe = Math.sin(t2 * 2.2 + npc.x * 0.01) * 5;
-    const gy2 = y - 88 * ds;
     const gateStyle = townStyle({ key:npc.target });
     const gateColor = gateStyle.gate || '#7fd0ff';
-    /* 传送门：渐变漩涡 + 双环 + 目的城镇主题色 */
-    const pg = ctx.createRadialGradient(x, gy2, 4, x, gy2, 66);
-    pg.addColorStop(0, hexA(gateColor, 0.88));
-    pg.addColorStop(0.45, hexA(gateColor, 0.42));
-    pg.addColorStop(1, hexA(gateColor, 0));
-    ctx.fillStyle = pg;
-    ctx.beginPath(); ctx.ellipse(x, gy2, 36, 54 + breathe, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = hexA(gateColor, 0.82); ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.ellipse(x, gy2, 30, 50 + breathe, 0, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2;
-    for(let k = 0; k < 3; k++){
-      const ph = t2 * 1.6 + k * 2.1;
-      ctx.beginPath(); ctx.ellipse(x, gy2, 10 + k * 9, 16 + k * 13, Math.sin(ph) * 0.6, 0, TAU); ctx.stroke();
-    }
-    for(let k = 0; k < 5; k++){
-      const a = t2 * 1.8 + k * TAU / 5;
-      ctx.fillStyle = hexA(gateColor, 0.92);
+    const dirText = DIR_NAME[npc.dir] || '门';
+    const gw = 92 * ds, gh = 196 * ds;
+    const top = y - gh;
+    const openW = gw * 0.62, openTop = top + 46 * ds;
+    ctx.save();
+
+    /* 地面法阵：先画在脚底，门框压在上面形成落地感 */
+    ctx.save();
+    ctx.translate(x, y - 4 * ds);
+    ctx.scale(1, 0.34);
+    const rg = ctx.createRadialGradient(0, 0, 4, 0, 0, gw * 1.35);
+    rg.addColorStop(0, hexA(gateColor, 0.55));
+    rg.addColorStop(0.6, hexA(gateColor, 0.18));
+    rg.addColorStop(1, hexA(gateColor, 0));
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(0, 0, gw * 1.35, 0, TAU); ctx.fill();
+    ctx.strokeStyle = hexA(gateColor, 0.75); ctx.lineWidth = 2 * ds;
+    ctx.beginPath(); ctx.arc(0, 0, gw * 1.02, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.arc(0, 0, gw * 0.76, t2 * 0.4, t2 * 0.4 + Math.PI * 1.4); ctx.stroke();
+    ctx.restore();
+
+    /* 外门框：石质拱形剪影 + 金属描边 */
+    ctx.beginPath();
+    ctx.moveTo(x - gw, y);
+    ctx.lineTo(x - gw, openTop);
+    ctx.quadraticCurveTo(x - gw, top, x, top);
+    ctx.quadraticCurveTo(x + gw, top, x + gw, openTop);
+    ctx.lineTo(x + gw, y);
+    ctx.closePath();
+    const frameG = ctx.createLinearGradient(x - gw, top, x + gw, y);
+    frameG.addColorStop(0, '#202838'); frameG.addColorStop(0.45, '#4b5668'); frameG.addColorStop(1, '#151b28');
+    ctx.fillStyle = frameG; ctx.fill();
+    ctx.strokeStyle = 'rgba(214,182,96,0.75)'; ctx.lineWidth = 2.2 * ds; ctx.stroke();
+
+    /* 门内光幕：目的城镇主题色，裁在拱形开口里 */
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x - openW, y - 6 * ds);
+    ctx.lineTo(x - openW, openTop + 8 * ds);
+    ctx.quadraticCurveTo(x - openW, top + 34 * ds, x, top + 34 * ds);
+    ctx.quadraticCurveTo(x + openW, top + 34 * ds, x + openW, openTop + 8 * ds);
+    ctx.lineTo(x + openW, y - 6 * ds);
+    ctx.closePath();
+    ctx.clip();
+    const innerG = ctx.createLinearGradient(0, top, 0, y);
+    innerG.addColorStop(0, hexA(gateColor, 0.92));
+    innerG.addColorStop(0.45, hexA(gateColor, 0.52));
+    innerG.addColorStop(1, 'rgba(8,14,28,0.86)');
+    ctx.fillStyle = innerG; ctx.fillRect(x - openW, top, openW * 2, gh);
+    ctx.globalCompositeOperation = 'lighter';
+    for(let k = 0; k < 4; k++){
+      const ph = (t2 * 0.35 + k * 0.25) % 1;
+      ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.42;
+      ctx.strokeStyle = k % 2 ? '#ffffff' : gateColor;
+      ctx.lineWidth = (2.4 - ph) * ds;
       ctx.beginPath();
-      ctx.arc(x + Math.cos(a) * 40, gy2 + Math.sin(a) * (58 + breathe), 2.2, 0, TAU);
+      ctx.ellipse(x, y - 52 * ds - ph * 96 * ds, openW * (0.34 + ph * 0.72), 28 * ds * (0.4 + ph), -t2 * 0.6, 0, TAU);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 门内描边与两根立柱高光 */
+    ctx.strokeStyle = hexA(gateColor, 0.9); ctx.lineWidth = 2 * ds;
+    ctx.beginPath();
+    ctx.moveTo(x - openW, y - 6 * ds);
+    ctx.lineTo(x - openW, openTop + 8 * ds);
+    ctx.quadraticCurveTo(x - openW, top + 34 * ds, x, top + 34 * ds);
+    ctx.quadraticCurveTo(x + openW, top + 34 * ds, x + openW, openTop + 8 * ds);
+    ctx.lineTo(x + openW, y - 6 * ds);
+    ctx.stroke();
+    for(const sx of [x - gw * 0.78, x + gw * 0.78]){
+      const pg2 = ctx.createLinearGradient(sx - 10 * ds, 0, sx + 10 * ds, 0);
+      pg2.addColorStop(0, '#151b28'); pg2.addColorStop(0.5, '#6b7890'); pg2.addColorStop(1, '#1b2230');
+      ctx.fillStyle = pg2;
+      ctx.beginPath(); ctx.roundRect(sx - 10 * ds, openTop, 20 * ds, y - openTop, 4 * ds); ctx.fill();
+      ctx.fillStyle = hexA(gateColor, 0.75);
+      ctx.beginPath(); ctx.roundRect(sx - 2 * ds, openTop + 18 * ds, 4 * ds, 36 * ds, 2 * ds); ctx.fill();
+    }
+
+    /* 门楣方向徽记 */
+    ctx.save();
+    ctx.translate(x, top + 8 * ds);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = '#c9a84c';
+    ctx.fillRect(-13 * ds, -13 * ds, 26 * ds, 26 * ds);
+    ctx.restore();
+    ctx.font = 'bold ' + Math.round(15 * ds) + 'px "Microsoft YaHei"';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+    ctx.strokeText(dirText, x, top + 13 * ds);
+    ctx.fillStyle = '#1a1204';
+    ctx.fillText(dirText, x, top + 13 * ds);
+
+    for(let k = 0; k < 6; k++){
+      const a = t2 * 0.8 + k * TAU / 6;
+      ctx.fillStyle = hexA(gateColor, 0.65 + 0.25 * Math.sin(t2 * 2 + k));
+      ctx.beginPath();
+      ctx.arc(x + Math.cos(a) * openW * 0.82, y - 46 * ds - ((t2 * 26 + k * 24) % 120) * ds, 2 * ds, 0, TAU);
       ctx.fill();
     }
-    ctx.font = 'bold 15px "Microsoft YaHei"';
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
-    ctx.strokeText(DIR_NAME[npc.dir] || '门', x, gy2 + 5);
-    ctx.fillStyle = '#fff';
-    ctx.fillText(DIR_NAME[npc.dir] || '门', x, gy2 + 5);
+    ctx.restore();
   } else {
     const img = npcImages[npc.id];
     if(img && img.complete && img.naturalWidth > 0){
@@ -1198,7 +1271,7 @@ function drawNPC(npc){
   ctx.font = 'bold 17px "Microsoft YaHei"';
   const nameW = ctx.measureText(npc.name).width;
   const boxW = nameW + 22, boxH = 24 * ds;
-  let npcBandY = y - 190 * ds;
+  let npcBandY = y - (npc.type === 'portal' ? 244 : 190) * ds;
   /* 与已登记名牌重叠时向上错开，最多叠三层，避免挤成一团 */
   for(let tier = 0; tier < 3; tier++){
     const bx = x - boxW/2, by = npcBandY - tier * (boxH + 4);
@@ -1275,7 +1348,7 @@ function drawNPC(npc){
     const tw = ctx.measureText(verb).width;
     ctx.font = 'bold 12px "Consolas", "Microsoft YaHei", monospace';
     const kw = Math.max(20, ctx.measureText(keyTxt).width + 12);
-    const cw = Math.round(kw + tw + 20), ch = 28, cy = y - (150 * ds + 26);
+    const cw = Math.round(kw + tw + 20), ch = 28, cy = y - ((npc.type === 'portal' ? 250 : 150) * ds + 26);
     ctx.globalAlpha = pulse;
     ctx.fillStyle = 'rgba(10,12,24,0.90)';
     ctx.beginPath();

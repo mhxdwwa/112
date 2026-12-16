@@ -37,8 +37,8 @@ const TOWN_REGION_GEO = [
   { x:2600, y:1050, w:1000, h:1110 }
 ];
 /* 传送门方位（镇内相对坐标）：南北门对齐中央大道(x=1500)，东西门对齐主横街(y=840) */
-/* 南北门沿中央大道左右错开，避免 2.5D 纵深压缩后两个名牌叠在同一处 */
-const PORTAL_SPOTS = { n:{x:1320,y:330}, e:{x:3260,y:840}, s:{x:1680,y:1860}, w:{x:340,y:840} };
+/* 四门沿镇子四缘尽量分开：南北门在中央大道左右大幅错开，避免名牌叠在一起 */
+const PORTAL_SPOTS = { n:{x:1000,y:330}, e:{x:3260,y:840}, s:{x:2400,y:1860}, w:{x:340,y:840} };
 const TOWN_SHORT = { center:'中央主城', east:'东港·青鸾镇', south:'南岭·朱明镇', west:'西麓·白泽镇', north:'北境·玄冥镇' };
 const TOWN_FULL = { center:'云隐 · 中央主城', east:'青鸾 · 东港商镇', south:'朱明 · 南岭炎镇', west:'白泽 · 西麓古镇', north:'玄冥 · 北境冥镇' };
 const DIR_NAME = { n:'北', e:'东', s:'南', w:'西' };
@@ -63,20 +63,20 @@ const TOWN_STYLE = {
 /* 固定站位点：功能 NPC 与四向门分开落位，避免同轨贴脸。坐标为镇内相对坐标，y 会归到最近的横轨。 */
 const TOWN_STATION_PLAN = {
   center: {
-    questmaster:{ x:760,  y:460  }, blacksmith:{ x:420,  y:1200 },
-    merchant:{   x:1900, y:1200 }, healer:    { x:2760, y:1620 }
+    questmaster:{ x:200,  y:460  }, blacksmith:{ x:420,  y:1200 },
+    merchant:{   x:1900, y:1200 }, healer:    { x:3220, y:1620 }
   },
   east: {
-    gate_east:{ x:2100, y:1200 }, grocer:    { x:620,  y:460  },
-    wanderer:{  x:2500, y:460  }, urchin:    { x:980,  y:1620 }
+    gate_east:{ x:2100, y:1200 }, grocer:    { x:200,  y:460  },
+    wanderer:{  x:2800, y:460  }, urchin:    { x:400,  y:1200 }
   },
   south: {
     gate_south:{ x:2100, y:1200 }, stash:    { x:600,  y:1620 },
-    recycler:{   x:2600, y:1620 }, watchman: { x:2200, y:460  }
+    recycler:{   x:3220, y:1620 }, watchman: { x:2200, y:460  }
   },
   west: {
     gate_west:{ x:2100, y:1200 }, reforger:  { x:700,  y:1620 },
-    teaminer:{  x:2500, y:460  }, painter:   { x:2900, y:1620 }
+    teaminer:{  x:2500, y:460  }, painter:   { x:3240, y:1620 }
   },
   north: {
     porter:    { x:2100, y:1200 }, gatekeeper:{ x:2900, y:460 },
@@ -368,7 +368,7 @@ for(const def of TOWN_DEFS){
 
 /* ★ 最终防重叠：传送门固定在地图边缘，功能 NPC 自动避开四门与同轨邻居 */
 (function(){
-  const MIN_GAP = 420, PORTAL_GAP = 520;
+  const MIN_GAP = 760, PORTAL_GAP = 820;
   const byTown = {};
   for(const n of NPCS){ (byTown[n.townKey] = byTown[n.townKey] || []).push(n); }
   for(const key in byTown){
@@ -439,7 +439,7 @@ function townDefAt(x, y){
   }
   return TOWN_DEFS[0];
 }
-const TOWN_FAR_Y = 0.813 * VH, TOWN_NEAR_Y = 0.91 * VH;
+const TOWN_FAR_Y = 0.70 * VH, TOWN_NEAR_Y = 0.90 * VH;
 function townScreenY(wy, wx){
   const def = townDefAt(wx == null ? wy : wx, wy);
   const ry = clamp((wy - def.oy) / TOWN_ZONE_H, 0, 1);
@@ -449,7 +449,7 @@ function townDepth(wy, wx){
   const sy = townScreenY(wy, wx);
   return clamp((sy - TOWN_FAR_Y) / (TOWN_NEAR_Y - TOWN_FAR_Y), 0, 1);
 }
-function townDepthScale(wy, wx){ return 0.78 + 0.26 * townDepth(wy, wx); }
+function townDepthScale(wy, wx){ return 0.72 + 0.32 * townDepth(wy, wx); }
 
 /* 建筑碰撞：玩家不能穿墙（低矮物 stall/well/altar/pier/tree/peach 与拱门 gate 可穿过） */
 const TOWN_SOLID_KINDS = { shop:1, house:1, tower:1, mansion:1 };
