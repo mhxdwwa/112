@@ -2331,9 +2331,10 @@ function drawFxSprite(ef, k){
       const aspect=img.naturalWidth/img.naturalHeight;
       const iw=Rf*sizeMul*scl, ih=iw/aspect;
       const cx=tx, cy=ty-(ay-0.5)*ih+(ef.revealY||0);
-      let alpha = Math.min(1, ge*1.5);
-      /* ★ 后加 9 角色特效图透明度偏高、会盖住本体，图片层整体降一档（光球/光晕不受影响） */
-      if(/^(judge|chess|mirror|forge|ball|wealth|devour|spin|mole)/.test(key||'')) alpha *= 0.72;
+      /* ★ v167：技能图片层整体提高透明度（调淡），避免显化图过亮盖住本体；光球/光晕不受影响 */
+      let alpha = Math.min(0.82, ge*1.25);
+      /* ★ 后加 9 角色特效图透明度偏高，在通用基础上再降一档 */
+      if(/^(judge|chess|mirror|forge|ball|wealth|devour|spin|mole)/.test(key||'')) alpha *= 0.62;
       if(rp>0.82) alpha *= Math.max(0,1-(rp-0.82)/0.18);
       ctx.globalAlpha=alpha;
       if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
@@ -3779,23 +3780,39 @@ function drawEffects(dt){
       const cy = (owner ? owner.y : ef.y) - 188;
       const fade = Math.min(1, Math.min(k, (1 - k) * 3 + 0.2));
       const grow = Math.min(1, k * 3 + 0.3);
-      const s = 66 * grow;
+      const s = 72 * grow;
       const settled = k >= 0.85;
       /* 转动中按时间快速翻到随机面，落定后回正不再旋转 */
       const rollFace = 1 + (Math.floor((ef.t || 0) / 0.09) % 6);
       const pt = settled ? (ef.point || 5) : rollFace;
       const rot = settled ? 0 : k * TAU * 2.5;
       ctx.save();
-      ctx.globalAlpha = Math.min(1, fade * 1.1);
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 1.5);
-      g.addColorStop(0, 'rgba(201,168,255,0.35)');
+      ctx.globalAlpha = Math.min(1, fade * 1.2);
+      /* 淡紫氛围光收敛，让实体骰子成为主视觉 */
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * 1.1);
+      g.addColorStop(0, 'rgba(201,168,255,0.20)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(cx, cy, s * 1.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, s * 1.1, 0, TAU); ctx.fill();
       ctx.translate(cx, cy); ctx.rotate(rot);
-      ctx.fillStyle = '#f8f6fc';
-      ctx.strokeStyle = '#7a5aa8'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(-s/2, -s/2, s, s, 10); ctx.fill(); ctx.stroke();
+      const R = s/2, rr = s*0.16;
+      /* 骰子投影：偏移实心暗块，制造离地与厚度 */
+      ctx.fillStyle = 'rgba(60,36,96,0.55)';
+      ctx.beginPath(); ctx.roundRect(-R+5, -R+7, s, s, rr); ctx.fill();
+      /* 侧面厚度：底部一条深色带 */
+      ctx.fillStyle = '#c9b8e2';
+      ctx.beginPath(); ctx.roundRect(-R, -R+5, s, s, rr); ctx.fill();
+      /* 正面瓷面：上亮下暗的渐变 */
+      const face = ctx.createLinearGradient(-R, -R, R, R);
+      face.addColorStop(0, '#ffffff');
+      face.addColorStop(0.55, '#f6f2fc');
+      face.addColorStop(1, '#e2d6f2');
+      ctx.fillStyle = face;
+      ctx.strokeStyle = '#6d4a9c'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.roundRect(-R, -R, s, s, rr); ctx.fill(); ctx.stroke();
+      /* 顶部高光：强化瓷面反光 */
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath(); ctx.roundRect(-R+6, -R+5, s-12, s*0.20, rr*0.6); ctx.fill();
       const o = s * 0.22;
       let dots;
       if(pt === 1) dots = [[0,0]];
@@ -3804,10 +3821,14 @@ function drawEffects(dt){
       else if(pt === 4) dots = [[-o,-o],[o,-o],[-o,o],[o,o]];
       else if(pt === 5) dots = [[-o,-o],[o,-o],[0,0],[-o,o],[o,o]];
       else dots = [[-o,-o],[-o,0],[-o,o],[o,-o],[o,0],[o,o]];
-      /* 转动中点数半透明，落定后全亮 */
-      if(!settled) ctx.globalAlpha = Math.min(1, fade * 1.1 * 0.45);
-      ctx.fillStyle = '#5a3f8a';
-      for(const q of dots){ ctx.beginPath(); ctx.arc(q[0], q[1], s*0.085, 0, TAU); ctx.fill(); }
+      /* 转动中点数略淡但仍为实心，落定后全亮；凹点高光增强立体 */
+      if(!settled) ctx.globalAlpha = Math.min(1, fade * 1.2 * 0.88);
+      for(const q of dots){
+        ctx.fillStyle = '#4b2f7a';
+        ctx.beginPath(); ctx.arc(q[0], q[1], s*0.082, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
+        ctx.beginPath(); ctx.arc(q[0]-s*0.02, q[1]-s*0.02, s*0.025, 0, TAU); ctx.fill();
+      }
       ctx.restore();
     }
     else if(ef.type === 'vine'){
