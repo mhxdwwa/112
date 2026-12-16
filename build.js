@@ -152,7 +152,7 @@ async function main() {
   } catch (e) { console.warn(`  ! ${cssFile} 缺失，跳过`); }
 
   // Copy HTML files
-  for (const html of ['index.html', 'login.html', 'happy-run-game.html', 'pdf-viewer.html', 'qr-scan.html', 'qr-verify.html', 'test-api.html', 'home.html', 'jiangmoji.html', 'starrollcall.html', 'test-seewo.html', 'aoyoutiandi.html', 'bahe.html', 'damaoxian.html', 'jiangyaoji.html', 'mengdaxia.html', 'shendouluo.html', 'wulinzhengba.html', 'shuxuezuotu.html', 'zhandouluo.html', 'zhenjiadasheng.html', 'xueqinguanjia.html', 'deskboard.html', 'kaoshijishiqi.html', 'chuangge-yingshi.html', 'dianming-xingkong.html', 'dianming-shipin.html']) {
+  for (const html of ['index.html', 'login.html', 'happy-run-game.html', 'pdf-viewer.html', 'qr-scan.html', 'qr-verify.html', 'test-api.html', 'home.html', 'jiangmoji.html', 'starrollcall.html', 'test-seewo.html', 'aoyoutiandi.html', 'bahe.html', 'damaoxian.html', 'jiangyaoji.html', 'mengdaxia.html', 'shendouluo.html', 'wulinzhengba.html', 'shuxuezuotu.html', 'zhandouluo.html', 'zhenjiadasheng.html', 'xueqinguanjia.html', 'deskboard.html', 'kaoshijishiqi.html', 'chuangge-yingshi.html', 'dianming-xingkong.html', 'dianming-shipin.html', 'jiuzhong.html']) {
     const src = resolve(__dirname, html);
     try {
       copyFileSync(src, join(DIST, html));
@@ -182,7 +182,7 @@ async function main() {
   }
 
   // Copy image directories
-  for (const dir of ['战斗兽宠文件夹', '战斗机器人', 'images', 'audio', 'jiangyaoji-audio', 'jiangyaoji-images', 'mengdaxia-audio', 'shendouluo-images', 'zhandouluo-images', 'zhenjiadasheng-images', 'zhenjiadasheng-audio', 'home-cards']) {
+  for (const dir of ['战斗兽宠文件夹', '战斗机器人', 'images', 'audio', 'jiangyaoji-audio', 'jiangyaoji-images', 'mengdaxia-audio', 'shendouluo-images', 'zhandouluo-images', 'zhenjiadasheng-images', 'zhenjiadasheng-audio', 'jiuzhong-assets', 'home-cards']) {
     try {
       const srcDir = resolve(__dirname, dir);
       const distDir = join(DIST, dir);
