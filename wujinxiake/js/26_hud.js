@@ -9,6 +9,49 @@
 const JOB_NAMES = ['剑士','剑客','枪手','格斗家','炼药师','撼山者','符咒师','丹道师','琴师','影刃','驭兽师','玄冰使','神弓手','伏魔僧','卧龙','丹青客','诗剑仙','水灵仙'];
 const JOB_TITLE = ['剑士（宝剑）','剑客（大刀）','枪手（长枪）','格斗家（手套）','炼药师（药草）','撼山者（大斧）','符咒师（符咒）','丹道师（药鼎）','琴师（焦尾琴）','影刃（双影匕）','驭兽师（兽魂铃）','玄冰使（冰魄杖）','神弓手（彤弓）','伏魔僧（禅杖）','卧龙（羽扇）','丹青客（毛笔）','诗剑仙（折扇）','水灵仙（油纸伞）'];
 let townSideBtnRegions = [];
+/* ★ v161 NPC 名牌避让：每帧清空，drawNPC 依次登记，重叠则上移一层 */
+let townNameplateBoxes = [];
+
+/* ============================================================
+   ★ v161 城镇实景背景系统
+   五座城镇各用一张实景街道图，整图铺满屏幕（不做横向拼接，避免竖缝）。
+   图片在 00_loader 已预热浏览器缓存，这里用同 URL 的 Image 取回即可。
+   ============================================================ */
+const TOWN_SCENE_IMG = {
+  center: (function(){ const im=new Image(); im.ok=false; im.onload=function(){im.ok=true;}; im.onerror=function(){im.ok=false;}; im.src='assets/bg/bg_town_scene.webp'; return im; })(),
+  east:   (function(){ const im=new Image(); im.ok=false; im.onload=function(){im.ok=true;}; im.onerror=function(){im.ok=false;}; im.src='assets/bg/bg_town_scene2.webp'; return im; })(),
+  south:  (function(){ const im=new Image(); im.ok=false; im.onload=function(){im.ok=true;}; im.onerror=function(){im.ok=false;}; im.src='assets/bg/bg_town_scene3.webp'; return im; })(),
+  west:   (function(){ const im=new Image(); im.ok=false; im.onload=function(){im.ok=true;}; im.onerror=function(){im.ok=false;}; im.src='assets/bg/bg_town_street.webp'; return im; })(),
+  north:  (function(){ const im=new Image(); im.ok=false; im.onload=function(){im.ok=true;}; im.onerror=function(){im.ok=false;}; im.src='assets/bg/bg_town.webp'; return im; })()
+};
+function townSceneImage(key){ const im = TOWN_SCENE_IMG[key]; return (im && im.ok && im.naturalWidth>0) ? im : null; }
+
+/* 把实景街道图铺满屏幕：cover 裁切，轻微横向视差；返回是否真的画了实景 */
+function drawTownSceneBg(def, camX, t){
+  if(!def) return false;
+  const im = townSceneImage(def.key);
+  if(!im) return false;
+  /* 视差：镜头横向移动时背景做极小幅反向偏移，营造纵深但不露边 */
+  const maxShift = 26;
+  const shift = clamp((camX - (def.ox + 1800)) / 140, -1, 1) * maxShift;
+  const iw = im.naturalWidth, ih = im.naturalHeight;
+  const scale = Math.max(VW / iw, VH / ih);
+  const dw = iw * scale, dh = ih * scale;
+  const dx = (VW - dw) / 2 - shift, dy = (VH - dh) / 2;
+  ctx.save();
+  ctx.drawImage(im, dx, dy, dw, dh);
+  /* 顶部与底部压暗：让 HUD 文字可读、并和街道人物衔接 */
+  const topG = ctx.createLinearGradient(0, 0, 0, VH * 0.20);
+  topG.addColorStop(0, 'rgba(6,10,18,0.55)');
+  topG.addColorStop(1, 'rgba(6,10,18,0)');
+  ctx.fillStyle = topG; ctx.fillRect(0, 0, VW, VH * 0.20);
+  const botG = ctx.createLinearGradient(0, VH * 0.72, 0, VH);
+  botG.addColorStop(0, 'rgba(6,10,18,0)');
+  botG.addColorStop(1, 'rgba(6,10,18,0.42)');
+  ctx.fillStyle = botG; ctx.fillRect(0, VH * 0.72, VW, VH * 0.28);
+  ctx.restore();
+  return true;
+}
 
 /* 通用状态条 */
 function hudBar(x, y, w, h, ratio, c1, c2, label){
@@ -318,6 +361,64 @@ function drawBagWarning(){
   ctx.restore();
 }
 
+/* ★ v161 城镇顶部区域横幅：DNF 式哑光金边卷轴，居中外侧尖角 */
+function drawTownBanner(area, def){
+  const name = def ? def.name : area.name;
+  const sub = area.sub || '';
+  ctx.save();
+  ctx.font = 'bold 19px "Microsoft YaHei"';
+  const nameW = ctx.measureText(name).width;
+  const W = Math.max(320, nameW + 150), H = 52;
+  const x = VW/2 - W/2, y = 16;
+  /* 卷轴主体：深色玻璃 + 金色描边 */
+  const g = ctx.createLinearGradient(0, y, 0, y + H);
+  g.addColorStop(0, 'rgba(14,18,30,0.86)');
+  g.addColorStop(0.5, 'rgba(24,26,42,0.78)');
+  g.addColorStop(1, 'rgba(10,14,24,0.88)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(x + 16, y);
+  ctx.lineTo(x + W - 16, y);
+  ctx.lineTo(x + W, y + H/2);
+  ctx.lineTo(x + W - 16, y + H);
+  ctx.lineTo(x + 16, y + H);
+  ctx.lineTo(x, y + H/2);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(201,168,76,0.72)'; ctx.lineWidth = 1.4;
+  ctx.stroke();
+  /* 内描边 */
+  ctx.strokeStyle = 'rgba(201,168,76,0.28)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x + 20, y + 4); ctx.lineTo(x + W - 20, y + 4);
+  ctx.lineTo(x + W - 5, y + H/2); ctx.lineTo(x + W - 20, y + H - 4);
+  ctx.lineTo(x + 20, y + H - 4); ctx.lineTo(x + 5, y + H/2);
+  ctx.closePath(); ctx.stroke();
+  /* 两端菱形金饰 */
+  ctx.fillStyle = '#c9a84c';
+  for(const dx of [x + 8, x + W - 8]){
+    ctx.beginPath();
+    ctx.moveTo(dx, y + H/2 - 6); ctx.lineTo(dx + 5, y + H/2);
+    ctx.lineTo(dx, y + H/2 + 6); ctx.lineTo(dx - 5, y + H/2);
+    ctx.closePath(); ctx.fill();
+  }
+  /* 中央城镇名 */
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 19px "Microsoft YaHei"';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+  ctx.strokeText(name, VW/2, y + 25);
+  const ng = ctx.createLinearGradient(0, y + 8, 0, y + 27);
+  ng.addColorStop(0, '#fff3c4'); ng.addColorStop(1, '#e0b24c');
+  ctx.fillStyle = ng;
+  ctx.fillText(name, VW/2, y + 25);
+  /* 氛围副标题 */
+  if(sub){
+    ctx.font = '11px "Microsoft YaHei"';
+    ctx.fillStyle = 'rgba(190,205,220,0.72)';
+    ctx.fillText(sub, VW/2, y + 42);
+  }
+  ctx.restore();
+}
+
 /* ★ 城镇小地图（十字方位：中心主城 + 四向邻镇） */
 function drawTownMinimap(){
   if(!townPlayer || !TOWN_DEFS) return;
@@ -575,104 +676,115 @@ function drawTownHud(){
 
 function drawTown(){
   if(!townPlayer) return;   /* 城镇玩家还没初始化时不要空转（避免整帧异常） */
+  townNameplateBoxes = [];
   const area = townRegionAt(townPlayer.x, townPlayer.y);
-  /* 城镇背景回退为纯程序绘制卷轴：不引用任何实景 webp，避免照片拼贴的竖缝与色温割裂；
-     townBg 置 null 后，世界层的云海 / 岛裁剪 / 地砖 / 街道 / 盒子建筑与简笔树会自动恢复。 */
-  const townBg = null, farImg = null, midImg = null, sceneImg = null;
+  const townDef = townDefAt(townPlayer.x, townPlayer.y);
+  /* ★ v161：启用实景街道图。场景图加载完成后铺满全屏，未加载时保留程序化卷轴做回退。 */
+  const sceneReady = !!townSceneImage(townDef.key);
+  const townBg = sceneReady ? townSceneImage(townDef.key) : null;
+  const farImg = null, midImg = null, sceneImg = null;
   const cx = townCam.x;
-  /* ① 天空渐变（屏幕固定，随坊区换色；下半留给世界层街面） */
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, GY_TOP);
-  skyGrad.addColorStop(0, area.sky[0]);
-  skyGrad.addColorStop(0.7, area.sky[1]);
-  skyGrad.addColorStop(1, area.sky[2]);
-  ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, VW, GY_TOP);
-
-  const HORIZON = GY_BOTTOM - 100;
   const bgT = G ? G.t : performance.now() * 0.001;
 
-  /* ② 远景山脊：最慢视差，循环三角山影 */
-  {
-    const off = cx * 0.12, sp = 230, baseY = 372;
-    const i0 = Math.floor(off / sp) - 2;
-    ctx.save();
-    ctx.globalAlpha = 0.40;
-    ctx.fillStyle = shadeColor(area.bld, -10);
-    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
-      const bx = i * sp - off;
-      const bh = 70 + hash01(i * 3.7 + 1) * 64;
-      ctx.beginPath();
-      ctx.moveTo(bx - sp * 0.5, baseY + 30);
-      ctx.lineTo(bx, baseY - bh);
-      ctx.lineTo(bx + sp * 0.5, baseY + 30);
-      ctx.closePath(); ctx.fill();
-    }
-    ctx.restore();
+  /* ① 底图：实景就绪时铺满整屏；否则用程序化天空渐变 */
+  if(townBg){
+    drawTownSceneBg(townDef, cx, bgT);
+  } else {
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, GY_TOP);
+    skyGrad.addColorStop(0, area.sky[0]);
+    skyGrad.addColorStop(0.7, area.sky[1]);
+    skyGrad.addColorStop(1, area.sky[2]);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, VW, GY_TOP);
   }
 
-  /* ③ 两侧屋脊中景：贴左右带的坡屋顶轮廓（街心留空），中速视差 */
-  {
-    const off = cx * 0.34, sp = 210, baseY = HORIZON + 14;
-    const i0 = Math.floor(off / sp) - 2;
-    ctx.save();
-    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
-      const bx = i * sp - off;
-      const inLeft = bx < VW * 0.36, inRight = bx > VW * 0.64;
-      if(!inLeft && !inRight) continue;
-      const bw = 180, bh = 66 + hash01(i * 5.3 + 2) * 34;
-      ctx.globalAlpha = 0.50;
-      ctx.fillStyle = shadeColor(area.bld, -6);
-      ctx.fillRect(bx, baseY - bh, bw, bh);
-      ctx.fillStyle = shadeColor(area.bld, -22);
-      ctx.beginPath();
-      ctx.moveTo(bx - 8, baseY - bh);
-      ctx.lineTo(bx + bw / 2, baseY - bh - 30);
-      ctx.lineTo(bx + bw + 8, baseY - bh);
-      ctx.closePath(); ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(bx - 8, baseY - bh); ctx.lineTo(bx - 18, baseY - bh - 10); ctx.lineTo(bx + 4, baseY - bh - 4);
-      ctx.moveTo(bx + bw + 8, baseY - bh); ctx.lineTo(bx + bw + 18, baseY - bh - 10); ctx.lineTo(bx + bw - 4, baseY - bh - 4);
-      ctx.fill();
-      if(hash01(i * 7.1 + 3) > 0.45){
-        ctx.globalAlpha = 0.30;
-        ctx.fillStyle = 'rgba(255,196,110,0.5)';
-        ctx.fillRect(bx + bw * 0.32, baseY - bh + 18, 12, 14);
+  const HORIZON = GY_BOTTOM - 100;
+
+  /* 程序化远景仅在实景图未就绪时绘制，避免盖住实景街道 */
+  if(!townBg){
+    /* ② 远景山脊：最慢视差，循环三角山影 */
+    {
+      const off = cx * 0.12, sp = 230, baseY = 372;
+      const i0 = Math.floor(off / sp) - 2;
+      ctx.save();
+      ctx.globalAlpha = 0.40;
+      ctx.fillStyle = shadeColor(area.bld, -10);
+      for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+        const bx = i * sp - off;
+        const bh = 70 + hash01(i * 3.7 + 1) * 64;
+        ctx.beginPath();
+        ctx.moveTo(bx - sp * 0.5, baseY + 30);
+        ctx.lineTo(bx, baseY - bh);
+        ctx.lineTo(bx + sp * 0.5, baseY + 30);
+        ctx.closePath(); ctx.fill();
       }
+      ctx.restore();
     }
-    ctx.restore();
-  }
 
-  /* ④ 檐下灯笼：较快视差，沿左右两侧悬挂，呼吸明灭 */
-  {
-    const off = cx * 0.55, sp = 150;
-    const i0 = Math.floor(off / sp) - 2;
-    ctx.save();
-    for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
-      const lx = i * sp - off;
-      const inLeft = lx < VW * 0.32, inRight = lx > VW * 0.68;
-      if(!inLeft && !inRight) continue;
-      const ly = 250 + hash01(i * 2.9) * 120;
-      const lp = 0.55 + 0.25 * Math.sin(bgT * 2 + i);
-      const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 26);
-      lg.addColorStop(0, hexA('#ff6a4a', 0.55 * lp + 0.15));
-      lg.addColorStop(1, 'rgba(255,90,50,0)');
-      ctx.fillStyle = lg;
-      ctx.beginPath(); ctx.arc(lx, ly, 26, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,120,70,0.9)';
-      ctx.beginPath(); ctx.ellipse(lx, ly, 9, 12, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(255,214,140,0.9)';
-      ctx.beginPath(); ctx.arc(lx, ly, 2.6, 0, TAU); ctx.fill();
+    /* ③ 两侧屋脊中景：贴左右带的坡屋顶轮廓（街心留空），中速视差 */
+    {
+      const off = cx * 0.34, sp = 210, baseY = HORIZON + 14;
+      const i0 = Math.floor(off / sp) - 2;
+      ctx.save();
+      for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+        const bx = i * sp - off;
+        const inLeft = bx < VW * 0.36, inRight = bx > VW * 0.64;
+        if(!inLeft && !inRight) continue;
+        const bw = 180, bh = 66 + hash01(i * 5.3 + 2) * 34;
+        ctx.globalAlpha = 0.50;
+        ctx.fillStyle = shadeColor(area.bld, -6);
+        ctx.fillRect(bx, baseY - bh, bw, bh);
+        ctx.fillStyle = shadeColor(area.bld, -22);
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, baseY - bh);
+        ctx.lineTo(bx + bw / 2, baseY - bh - 30);
+        ctx.lineTo(bx + bw + 8, baseY - bh);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(bx - 8, baseY - bh); ctx.lineTo(bx - 18, baseY - bh - 10); ctx.lineTo(bx + 4, baseY - bh - 4);
+        ctx.moveTo(bx + bw + 8, baseY - bh); ctx.lineTo(bx + bw + 18, baseY - bh - 10); ctx.lineTo(bx + bw - 4, baseY - bh - 4);
+        ctx.fill();
+        if(hash01(i * 7.1 + 3) > 0.45){
+          ctx.globalAlpha = 0.30;
+          ctx.fillStyle = 'rgba(255,196,110,0.5)';
+          ctx.fillRect(bx + bw * 0.32, baseY - bh + 18, 12, 14);
+        }
+      }
+      ctx.restore();
     }
-    ctx.restore();
-  }
 
-  /* 地平线轻雾（屏幕固定，柔化远景与街面衔接） */
-  {
-    const fog = ctx.createLinearGradient(0, HORIZON - 30, 0, HORIZON + 14);
-    fog.addColorStop(0, 'rgba(120,110,170,0)');
-    fog.addColorStop(0.6, 'rgba(120,110,170,0.16)');
-    fog.addColorStop(1, 'rgba(70,64,110,0)');
-    ctx.fillStyle = fog; ctx.fillRect(0, HORIZON - 30, VW, 44);
+    /* ④ 檐下灯笼：较快视差，沿左右两侧悬挂，呼吸明灭 */
+    {
+      const off = cx * 0.55, sp = 150;
+      const i0 = Math.floor(off / sp) - 2;
+      ctx.save();
+      for(let i = i0; i < i0 + Math.ceil(VW / sp) + 4; i++){
+        const lx = i * sp - off;
+        const inLeft = lx < VW * 0.32, inRight = lx > VW * 0.68;
+        if(!inLeft && !inRight) continue;
+        const ly = 250 + hash01(i * 2.9) * 120;
+        const lp = 0.55 + 0.25 * Math.sin(bgT * 2 + i);
+        const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 26);
+        lg.addColorStop(0, hexA('#ff6a4a', 0.55 * lp + 0.15));
+        lg.addColorStop(1, 'rgba(255,90,50,0)');
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.arc(lx, ly, 26, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,120,70,0.9)';
+        ctx.beginPath(); ctx.ellipse(lx, ly, 9, 12, 0, 0, TAU); ctx.fill();
+        ctx.fillStyle = 'rgba(255,214,140,0.9)';
+        ctx.beginPath(); ctx.arc(lx, ly, 2.6, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* 地平线轻雾（屏幕固定，柔化远景与街面衔接） */
+    {
+      const fog = ctx.createLinearGradient(0, HORIZON - 30, 0, HORIZON + 14);
+      fog.addColorStop(0, 'rgba(120,110,170,0)');
+      fog.addColorStop(0.6, 'rgba(120,110,170,0.16)');
+      fog.addColorStop(1, 'rgba(70,64,110,0)');
+      ctx.fillStyle = fog; ctx.fillRect(0, HORIZON - 30, VW, 44);
+    }
   }
 
   /* ══════════ 世界层（随镜头滚动；横向跟随，纵向不滚，街面纵深走映射） ══════════ */
@@ -872,14 +984,8 @@ function drawTown(){
   /* ★ 主线任务追踪 HUD（左侧功能按钮下方，可收起） */
   drawQuestTracker(18, 412);
 
-  /* 当前坊区名（顶部中央） */
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 17px "Microsoft YaHei"';
-  ctx.fillStyle = 'rgba(255,255,255,0.50)';
-  ctx.fillText(area.name, VW/2, 40);
-  ctx.font = '11px "Microsoft YaHei"';
-  ctx.fillStyle = 'rgba(170,190,210,0.38)';
-  ctx.fillText(area.sub, VW/2, 58);
+  /* ★ v161 城镇顶部区域横幅（DNF 式哑光金边卷轴，居中偏上，避开左右 HUD） */
+  drawTownBanner(area, townDef);
 
   /* ══════════ DNF 风格城镇 HUD（统一入口，避免文字堆叠） ══════════ */
   drawTownHud();
@@ -995,20 +1101,32 @@ function drawNPC(npc){
     }
   }
 
-  /* ---- 名牌：深色底带 + 描边字，DNF 风格（纵向偏移随纵深缩放） ---- */
+  /* ---- 名牌：深色底带 + 描边字，DNF 风格（带重叠避让） ---- */
   ctx.textAlign = 'center';
   ctx.font = 'bold 17px "Microsoft YaHei"';
   const nameW = ctx.measureText(npc.name).width;
-  const npcNameY = y - 172 * ds, npcBandY = y - 190 * ds;
-  ctx.fillStyle = 'rgba(8,10,20,0.62)';
+  const boxW = nameW + 22, boxH = 24 * ds;
+  let npcBandY = y - 190 * ds;
+  /* 与已登记名牌重叠时向上错开，最多叠三层，避免挤成一团 */
+  for(let tier = 0; tier < 3; tier++){
+    const bx = x - boxW/2, by = npcBandY - tier * (boxH + 4);
+    const clash = townNameplateBoxes.some(function(b){
+      return !(bx + boxW < b.x || bx > b.x + b.w || by + boxH < b.y || by > b.y + b.h);
+    });
+    if(!clash){ npcBandY = by; break; }
+    if(tier === 2) npcBandY = by;
+  }
+  townNameplateBoxes.push({ x:x - boxW/2, y:npcBandY, w:boxW, h:boxH });
+  const npcNameY = npcBandY + 18 * ds;
+  ctx.fillStyle = 'rgba(8,10,20,0.72)';
   ctx.beginPath();
-  ctx.roundRect(x - nameW/2 - 10, npcBandY, nameW + 20, 24 * ds, 8);
+  ctx.roundRect(x - nameW/2 - 10, npcBandY, nameW + 20, boxH, 8);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,214,120,0.35)';
+  ctx.strokeStyle = 'rgba(255,214,120,0.42)';
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.lineWidth = 3;
-  ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+  ctx.strokeStyle = 'rgba(0,0,0,0.75)';
   ctx.strokeText(npc.name, x, npcNameY);
   ctx.fillStyle = '#ffe9b0';
   ctx.fillText(npc.name, x, npcNameY);
