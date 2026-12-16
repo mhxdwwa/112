@@ -4200,6 +4200,8 @@ function poetBlast(c, x, y, R, mult, opt){
 const GHOST_SKULL_MAX = 30;          /* 同屏上限：防止长时间叠加过多影响性能 */
 /* ★v172 每次技能召出 2~5 只（均值 3.5），总撕咬伤害与旧版（0~2 只、均值 1）保持一致 → 单只伤害 = 旧值 / 3.5 */
 const GHOST_BITE_SCALE = 1 / 3.5;
+/* ★v174 单只骷髅撕咬伤害再降低20% */
+const GHOST_BITE_MUL = 0.8;
 function ghostSkullFoes(owner){
   const out = [];
   if(!G || !owner) return out;
@@ -4263,10 +4265,10 @@ function updateGhostSkulls(dt){
         if((tg.stealthT || 0) <= 0 && !tg.dead){
           /* 走 basic 通道：不吃技能预算池，但受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束；
              ★v172 单只伤害按 1/3.5 缩放（总伤害不变），noInvuln 防止多只同时咬被 0.3s 无敌帧吞掉 */
-          damagePvpPlayer(tg, Math.max(2, Math.round(A * 0.55 * GHOST_BITE_SCALE)), owner, { kb: 0, basic: true, noInvuln: true });
+          damagePvpPlayer(tg, Math.max(1, Math.round(A * 0.55 * GHOST_BITE_SCALE * GHOST_BITE_MUL)), owner, { kb: 0, basic: true, noInvuln: true });
         }
       } else if(tg.alive){
-        const dmg = Math.max(3, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE));
+        const dmg = Math.max(2, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE * GHOST_BITE_MUL));
         damageEnemy(tg, dmg, owner, { kb: 0 });
       }
       addEffect('slashArc', tg.x, tg.y - 30, 0.18, {facing: s.side, color:'#8affe0', r: 44});
