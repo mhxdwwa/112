@@ -6458,19 +6458,60 @@ function updateHerbFields(dt){
 
 /* ---------- 二、尸王血爪：不死尸变（每条命仅触发一次的濒死二段） ----------
    第一次血量归零时原地复活：恢复最大生命 20%，瞬间吸取对方最大生命 5%，攻击力永久 +20%。 */
+/* ★v179 不死尸变改为三段演出：先倒地 → 愤怒怒吼 → 站起来，起身时才结算复活与增益 */
+const JIANGSHI_DOWN_DUR = 1.0;    /* 倒地动画时长 */
+const JIANGSHI_ROAR_DUR = 1.1;    /* 怒吼时长 */
+const JIANGSHI_RISE_DUR = 0.45;   /* 起身时长 */
+function jiangshiReviveTotal(){ return JIANGSHI_DOWN_DUR + JIANGSHI_ROAR_DUR + JIANGSHI_RISE_DUR; }
 function jiangshiTryRevive(p){
   if(!G || !p) return false;
   const w = WEAPONS[p.weaponIdx];
   if(!w || w.id !== 'jiangshi') return false;
+  if((p.jiangshiReviveStage || 0) > 0) return true;   /* 演出进行中：拦截后续死亡判定 */
   if(p.jiangshiRevived) return false;
   if(G.isPvp && G.skillSeal) return false;
   p.jiangshiRevived = true;
+  p.jiangshiReviveStage = 1;             /* 1=倒地 2=怒吼 3=起身 */
+  p.jiangshiReviveT = JIANGSHI_DOWN_DUR;
+  p.hp = 0;
+  p.dead = false;
+  const total = jiangshiReviveTotal();
+  p.invuln = Math.max(p.invuln || 0, total + 0.6);
+  p.rootT = Math.max(p.rootT || 0, total);
+  p.rootColor = '#ff3b4e';
+  p.action = null; p.attackBuffer = 0; p.kx = 0; p.dodgeT = 0; p.jumpT = 0; p.h = 0; p.vy = 0; p.launchT = 0;
+  /* 倒地撞击：地面血渍 + 尘土 + 震地 */
+  addEffect('hitRing', p.x, p.y, 0.5, {color:'#8b1a2b', r:80});
+  addEffect('bloodStain', p.x, p.y, 2.6, {size:22});
+  spawnParticles(p.x, p.y, 16, {color:'#7a655c', angle:-Math.PI/2, spread:1.5, spMin:40, spMax:190, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:5, grav:420});
+  spawnText(p.x, p.y, 170, '倒 地', '#ff6a6a', 24);
+  if(G) G.shake = Math.max(G.shake || 0, 8);
+  return true;
+}
+/* 愤怒的吼声：雷声低吼 + 红色声浪 + 冲击波 + 怒吼文字 */
+function jiangshiRoarFx(p){
+  playSound('thunder');
+  spawnText(p.x, p.y, 270, '吼 —— ！！', '#ff3b4e', 46);
+  addEffect('explosion', p.x, p.y, 0.6, {color:'#c8324a', r:150});
+  addEffect('shockWave', p.x, p.y + 2, 0.7, {facing:p.facing || 1, r:260, color:'#ff3b4e'});
+  addEffect('shockWave', p.x, p.y + 2, 0.9, {facing:-(p.facing || 1), r:330, color:'#8b1a2b'});
+  addEffect('emberBurst', p.x, p.y - 30, 0.8, {color:'#ff4a5a', r:240, n:24, rot:rand(0, TAU)});
+  addEffect('hitRing', p.x, p.y, 0.6, {color:'#ff6a6a', r:110});
+  for(let k = 0; k < 18; k++){
+    const a = k / 18 * TAU;
+    spawnParticles(p.x, p.y - 50, 1, {color: k % 2 ? '#ff4a5a' : '#8b1a2b', angle:a, spread:0.35, spMin:120, spMax:340, lifeMin:0.35, lifeMax:0.75, sizeMin:2, sizeMax:6, grav:60});
+  }
+  if(G){ G.shake = Math.max(G.shake || 0, 20); G.flash = Math.max(G.flash || 0, 0.22); G.hitFlashColor = '#ff3b4e'; }
+}
+/* 站起来的瞬间结算：回 20% 最大生命、吸对方 5% 最大生命、攻击 +20%、移速 +30% */
+function jiangshiApplyReviveBonus(p){
   p.jiangshiRage = true;
   p.dead = false;
   p.hp = Math.max(1, Math.round((p.maxHp || 1000) * 0.20));
-  p.invuln = Math.max(p.invuln || 0, 1.2);
   p.hitFlash = 0.12;
   p.atk = Math.round((p.atk || 10) * 1.2);
+  p.moveSpeed = Math.round((p.moveSpeed || 300) * 1.3);
+  p.invuln = Math.max(p.invuln || 0, 1.2);
   /* 选择吸取对象：练习模式为对方玩家；刷图为最近的存活敌人 */
   let foe = null;
   if(G.isPvp){
@@ -6495,14 +6536,48 @@ function jiangshiTryRevive(p){
     spawnParticles(foe.x, foe.y - 50, 12, {color:'#c8324a', spMin:60, spMax:220, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:5, grav:-40});
   }
   spawnText(p.x, p.y, 225, '不 死 尸 变', '#ff3b4e', 36);
-  spawnText(p.x, p.y, 180, '攻 +20%', '#ffd166', 24);
+  spawnText(p.x, p.y, 180, '攻 +20% · 移速 +30%', '#ffd166', 24);
   addEffect('explosion', p.x, p.y, 0.7, {color:'#c8324a', r:170});
   addEffect('shockWave', p.x, p.y + 2, 0.7, {facing:p.facing || 1, r:260, color:'#8b1a2b'});
   addEffect('emberBurst', p.x, p.y - 30, 0.8, {color:'#ff4a5a', r:230, n:22, rot:rand(0, TAU)});
   addEffect('poisonCloud', p.x, p.y, 1.2, {color:'#8b1a2b', r:140});
   spawnParticles(p.x, p.y - 50, 22, {color:'#c8324a', spMin:100, spMax:360, lifeMin:0.35, lifeMax:0.8, sizeMin:2, sizeMax:6, grav:200, isBlood:true});
   if(G){ G.shake = Math.max(G.shake || 0, 16); G.flash = Math.max(G.flash || 0, 0.2); G.hitFlashColor = '#ff3b4e'; }
-  return true;
+}
+function updateJiangshiRevive(dt){
+  if(!G) return;
+  if(G.isPvp && G.skillSeal) return;
+  const ents = [G.player];
+  if(G.isPvp && G.player2) ents.push(G.player2);
+  for(const p of ents){
+    if(!p) continue;
+    const stage = p.jiangshiReviveStage || 0;
+    if(!stage) continue;
+    /* 演出期间全程锁操作、免打断 */
+    const leftAll = (p.jiangshiReviveT || 0) +
+      ((stage === 1) ? (JIANGSHI_ROAR_DUR + JIANGSHI_RISE_DUR) : ((stage === 2) ? JIANGSHI_RISE_DUR : 0));
+    p.rootT = Math.max(p.rootT || 0, leftAll + 0.05);
+    p.invuln = Math.max(p.invuln || 0, leftAll + 0.1);
+    p.action = null; p.attackBuffer = 0; p.kx = 0;
+    p.jiangshiReviveT -= dt;
+    if(p.jiangshiReviveT > 0) continue;
+    if(stage === 1){
+      /* 倒地结束 → 发出愤怒的吼声 */
+      p.jiangshiReviveStage = 2;
+      p.jiangshiReviveT = JIANGSHI_ROAR_DUR;
+      jiangshiRoarFx(p);
+    } else if(stage === 2){
+      /* 怒吼结束 → 站起来并结算复活增益 */
+      p.jiangshiReviveStage = 3;
+      p.jiangshiReviveT = JIANGSHI_RISE_DUR;
+      jiangshiApplyReviveBonus(p);
+    } else {
+      p.jiangshiReviveStage = 0;
+      p.jiangshiReviveT = 0;
+      p.rootT = 0;
+      p.invuln = Math.max(p.invuln || 0, 0.6);
+    }
+  }
 }
 
 /* ---------- 三、青锋剑：剑气被动 ----------

@@ -197,6 +197,17 @@ function atlasOf(weaponIdx){
 
 /* 战斗状态 -> 动作名 + 进度(0~1) */
 function fighterAnimFor(p){
+  /* ★v179 尸王血爪·不死尸变演出：1=倒地躺尸帧 2=怒吼(技能帧上扬) 3=起身(技能帧收势) */
+  const _jrs = p.jiangshiReviveStage || 0;
+  if(_jrs === 1) return { name:'death', t:0.5 };
+  if(_jrs === 2){
+    const el = 1.1 - (p.jiangshiReviveT || 0);
+    return { name:'skill', t: clamp(0.15 + (el / 1.1) * 0.75, 0, 1) };
+  }
+  if(_jrs === 3){
+    const el = 0.45 - (p.jiangshiReviveT || 0);
+    return { name:'skill', t: clamp(0.6 + (el / 0.45) * 0.4, 0, 1) };
+  }
   /* ★ 死亡：定格倒地帧（不播碎裂碎片），角色保持躺地上 */
   if(p.dead) return { name:'death', t:0 };
   const a = p.action;

@@ -541,6 +541,7 @@ function update(dt){
   if(typeof updateGhostSkulls === 'function') updateGhostSkulls(dt);  /* ★v171 森罗鬼杖：永久骷髅头追咬 */
   if(typeof updateHerbFields === 'function') updateHerbFields(dt);  /* ★v177 百草药囊：场地药材与反应 */
   if(typeof updateSwordQiPassive === 'function') updateSwordQiPassive(dt);  /* ★v177 青锋剑：剑气被动 */
+  if(typeof updateJiangshiRevive === 'function') updateJiangshiRevive(dt);  /* ★v179 尸王血爪：倒地→怒吼→起身演出 */
   if(typeof updateHoopsCourt === 'function') updateHoopsCourt(dt);  /* ★ 篮球场：飞球回手/窗口到期清场 */
   if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }

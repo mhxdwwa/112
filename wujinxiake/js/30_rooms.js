@@ -6208,6 +6208,7 @@ function drawAllStatusAuras(){
   if(typeof drawHerbFields === 'function') drawHerbFields();   /* ★v177 百草药囊：地面药材场 */
   if(typeof drawSwordQi === 'function') drawSwordQi();         /* ★v177 青锋剑：剑气虚影 */
   if(typeof drawJiangshiRage === 'function') drawJiangshiRage(); /* ★v177 尸王血爪：狂暴血环 */
+  if(typeof drawJiangshiReviveFx === 'function') drawJiangshiReviveFx(); /* ★v179 尸王血爪：复活演出持续特效 */
 }
 
 
@@ -6365,6 +6366,59 @@ function drawSwordQi(){
     ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.scale(1.15 * sc, 1.15 * sc);
     ctx.globalAlpha = 0.86;
     drawWeapon('sword', 0, 0, 0);
+    ctx.restore();
+  }
+}
+
+/* ★v179 尸王血爪：不死尸变演出期间的持续特效（倒地血泊 / 怒吼震荡 / 起身血气） */
+function drawJiangshiReviveFx(){
+  if(!G) return;
+  const list = [];
+  if(G.player && G.player.jiangshiReviveStage > 0) list.push(G.player);
+  if(G.isPvp && G.player2 && G.player2.jiangshiReviveStage > 0) list.push(G.player2);
+  if(!list.length) return;
+  const now = G.t || 0;
+  for(const p of list){
+    const sc = depthScale(p.y) * (p.scale || 1);
+    const stage = p.jiangshiReviveStage;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 8);
+    ctx.save();
+    if(stage === 1){
+      /* 倒地：身下暗红血泊扩散 + 尘土轻扬 */
+      const gr = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 78 * sc);
+      gr.addColorStop(0, 'rgba(160,20,40,0.5)');
+      gr.addColorStop(0.6, 'rgba(110,14,28,0.3)');
+      gr.addColorStop(1, 'rgba(110,14,28,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, 76 * sc, 22 * sc, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,90,100,' + (0.25 + pulse * 0.2) + ')';
+      ctx.lineWidth = 1.8 * sc;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, (52 + pulse * 6) * sc, (15 + pulse * 2) * sc, 0, 0, TAU); ctx.stroke();
+      if(Math.random() < 0.35){
+        spawnParticles(p.x + rand(-30, 30), p.y - rand(0, 8), 1, {color:'#8a7a70', angle:-Math.PI/2, spread:0.8, spMin:10, spMax:40, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:4, grav:120});
+      }
+    } else if(stage === 2){
+      /* 怒吼：一层层向外扩散的红色声浪环 */
+      const el = 1.1 - (p.jiangshiReviveT || 0);
+      for(let k = 0; k < 3; k++){
+        const ph = ((el * 1.6 + k / 3) % 1);
+        const rr = (40 + ph * 160) * sc;
+        ctx.strokeStyle = 'rgba(255,74,90,' + (0.55 * (1 - ph)) + ')';
+        ctx.lineWidth = (3.2 - ph * 2) * sc;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y - (p.h || 0) - 70 * sc, rr, rr * 0.66, 0, 0, TAU); ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(200,30,50,' + (0.10 + pulse * 0.10) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y - (p.h || 0) - 62 * sc, (58 + pulse * 10) * sc, 0, TAU); ctx.fill();
+    } else if(stage === 3){
+      /* 起身：周身红色血焰上升 */
+      for(let k = 0; k < 8; k++){
+        const a = now * 3 + k * TAU / 8;
+        const rx = p.x + Math.cos(a) * 34 * sc;
+        const ry = p.y - 20 * sc - ((k * 23 + Math.floor(now * 30)) % 60) * sc * 0.8;
+        ctx.fillStyle = 'rgba(255,74,90,' + (0.35 + pulse * 0.3) + ')';
+        ctx.beginPath(); ctx.ellipse(rx, ry, 3.2 * sc, 7.5 * sc, 0, 0, TAU); ctx.fill();
+      }
+    }
     ctx.restore();
   }
 }
