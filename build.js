@@ -182,7 +182,7 @@ async function main() {
   }
 
   // Copy image directories
-  for (const dir of ['战斗兽宠文件夹', '战斗机器人', 'images', 'audio', 'jiangyaoji-audio', 'jiangyaoji-images', 'mengdaxia-audio', 'shendouluo-images', 'zhandouluo-images', 'zhenjiadasheng-images', 'zhenjiadasheng-audio', 'jiuzhong-assets', 'home-cards']) {
+  for (const dir of ['战斗兽宠文件夹', '战斗机器人', 'images', 'audio', 'jiangyaoji-audio', 'jiangyaoji-images', 'mengdaxia-audio', 'shendouluo-images', 'zhandouluo-images', 'zhenjiadasheng-images', 'zhenjiadasheng-audio', 'home-cards']) {
     try {
       const srcDir = resolve(__dirname, dir);
       const distDir = join(DIST, dir);
@@ -228,6 +228,16 @@ async function main() {
     console.log('  ✓ wujinxiake/: 无尽侠客 game directory copied');
   } catch (e) {
     console.error(`  ✗ wujinxiake/: ${e.message}`);
+  }
+
+  // v187: Copy jiuzhong-assets (九中趣游 · 嵌套立绘与背景，需递归拷贝)
+  try {
+    const jzSrc = resolve(__dirname, 'jiuzhong-assets');
+    const jzDist = join(DIST, 'jiuzhong-assets');
+    copyDirRecursive(jzSrc, jzDist);
+    console.log('  ✓ jiuzhong-assets/: 九中趣游 assets copied');
+  } catch (e) {
+    console.error(`  ✗ jiuzhong-assets/: ${e.message}`);
   }
 
   // Copy root images
