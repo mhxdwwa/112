@@ -3025,12 +3025,14 @@ function playZitherNote(idx){
 }
 const ZITHER_LEN_MIN = 3;
 const ZITHER_LEN_MAX = 7;
-const ZITHER_SPEEDS = [1.0, 1.25, 1.6, 1.9];          /* 数字消失速度档：慢 / 中 / 快 / 极速 */
+const ZITHER_SPEEDS = [1.0, 1.15, 1.3, 1.45];        /* 数字消失速度档：慢 / 中 / 快 / 极速（差距温和保证能记住） */
 const ZITHER_SPEED_NAMES = ['慢', '中', '快', '极速'];
-const ZITHER_BASE_PER_NOTE = 0.80;                    /* 每音基础展示时长(秒)，展示总时长 = 音符数 × 0.80 ÷ 速度档 */
+const ZITHER_BASE_PER_NOTE = 0.82;                    /* 每音基础展示时长(秒)，展示总时长 = max(1.8, 音符数 × 0.82 ÷ 速度档) */
+const ZITHER_SHOW_MIN = 1.8;
 function zitherEnsureState(p){
   if(!p.zither) p.zither = { seq:[], idx:0, hits:0, misses:0, combo:0, maxCombo:0,
-    done:false, phase:'idle', title:'', showUntil:0, showDur:0, speed:1, speedIdx:0, len:0, demoIdx:0, glowOn:false };
+    done:false, phase:'idle', title:'', showUntil:0, showDur:0, speed:1, speedIdx:0, len:0, demoIdx:0,
+    inputStartT:0, inputElapsed:null, lastElapsed:0, glowOn:false };
   return p.zither;
 }
 function zitherNewMelody(p){
@@ -3050,9 +3052,10 @@ function zitherNewMelody(p){
   if(len >= 6 && si === 3 && Math.random() < 0.5) si = 2;
   st.speedIdx = si; st.speed = ZITHER_SPEEDS[si];
   st.len = len;
-  st.showDur = Math.max(1.0, len * ZITHER_BASE_PER_NOTE / st.speed);
+  st.showDur = Math.max(ZITHER_SHOW_MIN, len * ZITHER_BASE_PER_NOTE / st.speed);
   st.showUntil = now + st.showDur;
   st.phase = 'show'; st.demoIdx = 0;
+  st.inputStartT = 0; st.inputElapsed = null; st.lastElapsed = 0;
   st.idx = 0; st.hits = 0; st.misses = 0; st.combo = 0; st.maxCombo = 0; st.done = false;
   st.title = m.name;
   zitherRefreshGlow(p);
@@ -3084,12 +3087,15 @@ function zitherPressNote(p, idx){
     spawnText(p.x, p.y, 170, '先记住头顶数字！', '#cbb6ff', 18);
     return;
   }
-  playZitherNote(idx);
-  if(st.done || st.phase === 'done'){
-    spawnText(p.x, p.y, 170, '本轮已终 · 按6结算', '#ffe9a8', 18);
+  if(st.phase === 'settling'){
+    spawnText(p.x, p.y, 170, '结算中…', '#e6d9ff', 18);
     return;
   }
-  /* 输入阶段：按记忆中的顺序点击 1~5 */
+  playZitherNote(idx);
+  if(st.done || st.phase === 'done'){
+    return;
+  }
+  /* 输入阶段：按记忆中的顺序点击 1~5；全部按完立即自动结算（不需要按6） */
   const need = st.seq[st.idx];
   if(idx === need){
     st.hits++; st.combo++; st.maxCombo = Math.max(st.maxCombo, st.combo); st.idx++;
@@ -3097,11 +3103,10 @@ function zitherPressNote(p, idx){
     addEffect('hitRing', p.x, p.y - 40, 0.25, {color:'#e6d9ff', r:44});
     spawnParticles(p.x, p.y - 74, 5, {color: idx % 2 ? '#e6d9ff' : '#b388ff', angle:-Math.PI/2, spread:0.9, spMin:40, spMax:150, lifeMin:0.25, lifeMax:0.55, sizeMin:2, sizeMax:4, grav:-40});
     if(st.idx >= (st.len || st.seq.length)){
-      st.done = true; st.phase = 'done';
-      spawnText(p.x, p.y - 150, 170, '完成！按 6 结算《' + st.title + '》', '#ffd166', 22);
-      addEffect('hitRing', p.x, p.y - 50, 0.5, {color:'#ffd166', r:90});
+      zitherSettleRound(p);   /* 自动出伤，越快伤害越高 */
+    } else {
+      zitherRefreshGlow(p);
     }
-    zitherRefreshGlow(p);
   } else {
     st.misses++; st.combo = 0;
     spawnText(p.x, p.y, 180, '走音', '#ff8a7a', 18);
@@ -3112,30 +3117,38 @@ function zitherPressNote(p, idx){
 function zitherScore(p){
   const st = p && p.zither;
   if(!st || !st.seq || !st.seq.length){
-    return { score:0, accuracy:0, completion:0, diff:0.6, mult:0.30, pvpFrac:0.04, tier:'走音', color:'#9fb4c7',
-      title:'', hits:0, total:0, misses:0, maxCombo:0, len:0, speedName:'慢' };
+    return { score:0, accuracy:0, completion:0, mult:0.30, pvpFrac:0.06, tier:'走音', color:'#9fb4c7',
+      title:'', hits:0, total:0, misses:0, maxCombo:0, len:0, speedName:'慢', elapsed:0, avg:0, speedScore:0.25 };
   }
+  const now = G ? (G.t || 0) : 0;
   const len = st.len || st.seq.length;
-  const speed = st.speed || 1;
-  /* 难度系数：音符越多越难，数字消失越快越难（3音慢≈0.60，7音极速≈1.725） */
-  const diff = 0.60 + 0.18 * (len - 3) + 0.45 * (speed - 1);
+  /* 输入用时：从数字消失开始到按完最后一个音 */
+  let elapsed;
+  if(st.inputElapsed !== null && st.inputElapsed !== undefined) elapsed = st.inputElapsed;
+  else if(st.phase === 'input') elapsed = Math.max(0, now - (st.inputStartT || now));
+  else elapsed = st.lastElapsed || 0;
+  const avg = len > 0 ? elapsed / len : 0;
+  /* 节拍/手速评分：平均每音 ≤0.35s 满速 1.0，≥1.4s 降到 0.25 */
+  const speedScore = Math.max(0.25, Math.min(1.0, 1.0 - (avg - 0.35) * (0.75 / 1.05)));
   const completion = Math.min(1, (st.hits || 0) / len);
-  /* 失误惩罚：每按错一次 -8% 准确度，最低保底 40% */
-  const missFactor = Math.max(0.4, 1 - 0.08 * (st.misses || 0));
+  const missFactor = Math.max(0.5, 1 - 0.08 * (st.misses || 0));
+  /* 1) 数字个数越多基础越高：3音0.50 → 7音1.14 */
+  const lenFactor = 0.50 + 0.16 * (len - 3);
+  /* 2) 输入越快倍率越高：神速1.35 → 拖沓0.64 */
+  const speedMul = 0.40 + 0.95 * speedScore * missFactor;
+  const mult = lenFactor * speedMul * (st.hits >= len ? 1 : Math.max(0.35, completion));
   const accuracy = Math.max(0, Math.min(1, completion * missFactor));
-  /* 最终伤害倍率：保底 0.30，难度×准确度越高伤害越高（极限约 2.11 倍） */
-  const mult = 0.30 + 1.05 * diff * accuracy;
-  /* ★v184 练习模式 6 技能预算比例：按难度×准确度浮动，最高 70% 最大生命（仍不致死，需至少两轮）；
-     0命中保底6%，与其它职业一套 54.5%~65% 的爆发节奏对齐，琴师不会再打不过别人 */
-  const pvpFrac = Math.min(0.70, 0.06 + 0.64 * (diff / 1.725) * accuracy);
+  /* 练习模式预算：随最终倍率浮动，上限70%最大生命（仍至少两轮才能击杀） */
+  const pvpFrac = Math.min(0.70, 0.06 + 0.42 * mult);
+  const quality = speedScore * missFactor;
   let tier = '走音', color = '#9fb4c7';
-  if(accuracy >= 0.95){ tier = '天籁'; color = '#ffe9a8'; }
-  else if(accuracy >= 0.75){ tier = '绕梁'; color = '#d9c2ff'; }
-  else if(accuracy >= 0.55){ tier = '悦耳'; color = '#b388ff'; }
-  else if(accuracy >= 0.30){ tier = '入耳'; color = '#8fb8d8'; }
-  return { score:accuracy, accuracy, completion, diff, mult, pvpFrac, tier, color, title:st.title,
+  if(st.hits >= len && quality >= 0.92){ tier = '天籁'; color = '#ffe9a8'; }
+  else if(st.hits >= len && quality >= 0.75){ tier = '绕梁'; color = '#d9c2ff'; }
+  else if(st.hits >= len && quality >= 0.55){ tier = '悦耳'; color = '#b388ff'; }
+  else if(st.hits >= len && quality >= 0.35){ tier = '入耳'; color = '#8fb8d8'; }
+  return { score:accuracy, accuracy, completion, mult, pvpFrac, tier, color, title:st.title,
     hits:st.hits || 0, total:len, misses:st.misses || 0, maxCombo:st.maxCombo || 0, len,
-    speedName:ZITHER_SPEED_NAMES[st.speedIdx] || '慢' };
+    speedName:ZITHER_SPEED_NAMES[st.speedIdx] || '慢', elapsed, avg, speedScore };
 }
 function updateZitherMelody(dt){
   if(!G) return;
@@ -3162,11 +3175,71 @@ function updateZitherMelody(dt){
       }
       if(now >= st.showUntil){
         st.phase = 'input';
-        spawnText(p.x, p.y - 160, 150, '数字消失！凭记忆按顺序点击', '#ffd166', 20);
+        st.inputStartT = now;
+        st.inputElapsed = null;
+        spawnText(p.x, p.y - 160, 150, '数字消失！凭记忆按顺序点击（越快伤害越高）', '#ffd166', 20);
         addEffect('hitRing', p.x, p.y - 40, 0.3, {color:'#b388ff', r:50});
       }
     }
   }
+}
+
+/* ★v185 一轮输入完成：自动结算伤害（不再需要按6），输入越快伤害越高 */
+function zitherSettleRound(p){
+  if(!G || !p) return;
+  const now = G.t || 0;
+  const st = zitherEnsureState(p);
+  if(st.phase !== 'input' && st.phase !== 'done') return;
+  st.inputElapsed = Math.max(0, now - (st.inputStartT || now));
+  st.lastElapsed = st.inputElapsed;
+  st.done = true; st.phase = 'settling';
+  const res = zitherScore(p);
+  const A = (typeof skillAtkValFor === 'function') ? skillAtkValFor(p, 5) : skillAtkVal(p);
+  const tg = skAim(p, 260);
+  /* 练习模式：写入本轮专属预算（随音符数×手速浮动，最高70%最大生命） */
+  if(G.isPvp){
+    const tgt = (p === G.player) ? G.player2 : G.player;
+    const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
+    const bud = budHp * res.pvpFrac;
+    p.pvpBudget = { left: bud, until: now + 8, max: bud, burstUntil: now + 3 };
+  }
+  const s = skSpot(p, tg, 170, 800);
+  /* 演出：曲终绝响 */
+  addEffect('skillSigil', p.x, p.y, 0.9, {kind:'note', r:160, h:48, color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.25});
+  ripple(p.x, p.y, 0.9, {r:240, rings:3, gap:0.10, color:'#b388ff', h:66});
+  ripple(s.x, s.y, 1.1, {r:400, rings:4, gap:0.08, color:'#e6d9ff', h:16, flat:0.34});
+  addEffect('lightBloom', s.x, s.y - 50, 0.3, {r:150, rays:14, color:res.color || '#e6d9ff'});
+  addEffect('explosion', s.x, s.y, 0.7, {color:res.color || '#e6d9ff', r:260});
+  addEffect('shockWave', s.x, s.y + 2, 0.6, {facing:p.facing || 1, r:320, color:'#b388ff'});
+  addEffect('skyCrack', s.x, s.y - 200, 0.9, {width:210, color:'#d9c2ff'});
+  addEffect('groundCrack', s.x, s.y, 0.9, {color:'#b388ff'});
+  spawnText(s.x, s.y - 170, 150, '曲 终 · 绝 响', res.color || '#e6d9ff', 30);
+  spawnText(p.x, p.y - 200, 155, res.tier + ' · 《' + res.title + '》', res.color || '#e6d9ff', 30);
+  spawnText(p.x, p.y - 150, 105,
+    res.total + '音  用时 ' + res.elapsed.toFixed(2) + 's  手速 ' + Math.round(res.speedScore * 100) + '%  失误 ' + res.misses,
+    '#e6d9ff', 18);
+  const _zBase = (G && G.isPvp) ? 200 : 420;
+  const dmg = A * _zBase * res.mult;
+  meleeAoe(p, s.x, s.y, 280, dmg, {kb:360, launch:true});
+  stunFoes(p, s.x, s.y, 300, 1.1, '曲终', res.color || '#e6d9ff');
+  skShake(16, 0.1, res.color || '#e6d9ff');
+  G.flash = Math.max(G.flash || 0, 0.20); G.hitFlashColor = res.color || '#e6d9ff';
+  playSound('explosion');
+  if(typeof fxHitstop === 'function') fxHitstop(0.05);
+  zitherRefreshGlow(p);
+  /* 短暂间隔后自动进入下一轮曲谱 */
+  skAt(820, ()=>{
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const w = WEAPONS[p.weaponIdx];
+    if(w && w.id === 'zither' && p.zither && p.zither.phase === 'settling') zitherNewMelody(p);
+  });
+}
+/* 6 技能改为「重抽曲谱」：放弃当前这一轮，立即换一组头顶数字（不造成伤害） */
+function zitherReroll(p){
+  if(!G || !p) return;
+  spawnText(p.x, p.y, 170, '重抽曲谱', '#cbb6ff', 18);
+  playZitherNote(Math.floor(Math.random() * 5));
+  zitherNewMelody(p);
 }
 
 function castZitherMountWater(){
@@ -3341,61 +3414,11 @@ function castZitherHujia(){
     });
   }
 }
-/* 6 广陵散（终极）：提交当前曲谱，按完成度/节拍/连击结算伤害 */
+/* 6 广陵散：伤害改由 zitherSettleRound 在一轮数字按完时自动触发；这里保留为保险入口 */
 function castZitherGuangling(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p);
-  const tg = skAim(p, 260);
-  const res = zitherScore(p);
-  /* 提交后立即开始下一首曲子（上一首的评分已在 res 中） */
-  zitherNewMelody(p);
-  skCastPose(p, 1.3, '广 陵 散', '#e6d9ff', 44);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'note', r:170, h:52,
-    color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.25});
-  skCastAura(p, 1.3, res.color || '#e6d9ff', 6);
-  addEffect('skillSigil', p.x, p.y, 1.6, {kind:'note', r:150, h:40, color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.3});
-  ripple(p.x, p.y, 1.4, {r:220, rings:3, gap:0.12, color:'#b388ff', h:66});
-  addEffect('asuraAvatar', p.x - p.facing * 42, p.y, 1.2, {facing:p.facing, color:'#b388ff', spriteKey:'zither', anim:'skill', ghostH:126});
-  /* 四道音罡（纯视觉涟漪推进） */
-  for(let w = 0; w < 4; w++){
-    skAt(260 + w * 220, ()=>{
-      if(!G || gameState !== 'playing') return;
-      const s = skSpot(p, tg, 160 + w * 22, 800);
-      ripple(s.x, s.y, 0.7, {r:210 + w * 20, rings:2, gap:0.10, color:'#b388ff', h:12, flat:0.36});
-      addEffect('lightBloom', s.x, s.y - 50, 0.32, {r:110, rays:10, color:'#e6d9ff'});
-      skShake(6, 0.03, '#b388ff');
-    });
-  }
-  /* 曲终结算：一次集中爆发，伤害倍率由本首曲子演奏评分决定 */
-  skAt(1180, ()=>{
-    if(!G || gameState !== 'playing') return;
-    const s = skSpot(p, tg, 170, 800);
-    /* ★v184 刷图：琴师1~5不再出伤，6技能为唯一输出，刷图基数上调到 420 倍用于清怪；
-       练习模式维持 200 倍并由 PVP 专属预算(最高70%最大生命)封顶 */
-    const _zBase = (G && G.isPvp) ? 200 : 420;
-    const dmg = A * _zBase * res.mult;
-    spawnText(s.x, s.y - 170, 150, '曲 终 · 绝 响', res.color || '#e6d9ff', 32);
-    spawnText(p.x, p.y - 200, 155, res.tier + ' · 《' + res.title + '》', res.color || '#e6d9ff', 30);
-    spawnText(p.x, p.y - 150, 105,
-      '完成 ' + Math.round((res.accuracy || 0) * 100) + '%  难度 ×' + (res.diff || 0.6).toFixed(2) + '  ' + (res.total || 0) + '音·' + (res.speedName || ''),
-      '#e6d9ff', 18);
-    ripple(s.x, s.y, 1.5, {r:480, rings:4, gap:0.08, color:'#e6d9ff', h:16, flat:0.34});
-    ripple(p.x, p.y, 1.2, {r:400, rings:3, gap:0.10, color:'#b388ff', h:70});
-    addEffect('explosion', s.x, s.y, 0.8, {color:'#e6d9ff', r:280});
-    addEffect('explosion', s.x, s.y, 0.6, {color:'#fff', r:200});
-    addEffect('skyCrack', s.x, s.y - 200, 1.0, {width:230, color:'#d9c2ff'});
-    for(let i = 0; i < 6; i++){
-      skAt(i * 40, ()=>{
-        addEffect('groundCrack', s.x + (i - 2.5) * 44, s.y, 0.9, {color:'#b388ff'});
-      });
-    }
-    meleeAoe(p, s.x, s.y, 280, dmg, {kb:380, launch:true});
-    stunFoes(p, s.x, s.y, 300, 1.4, '曲终', '#e6d9ff');
-    skBloom(s.x, s.y - 40 - ((s.ref && s.ref.h) || 0), 260, res.color || '#e6d9ff', 20);
-    skShake(20, 0.13, '#e6d9ff');
-    G.flash = Math.max(G.flash || 0, 0.26); G.hitFlashColor = res.color || '#e6d9ff';
-    fxHitstop(0.12);
-  });
+  const p = currentSkillCaster || G.player;
+  if(p && p.zither && p.zither.phase === 'input') zitherSettleRound(p);
+  else zitherReroll(p);
 }
 
 /* ================= 影刃（刺客 · 真隐身机制） ================= */

@@ -6424,7 +6424,7 @@ function drawSwordQi(){
   }
 }
 
-/* ★v182/v183 焦尾琴：头顶随机音符数字（展示→消失→凭记忆按顺序点技能1~5→按6结算） */
+/* ★v185 焦尾琴：头顶随机音符数字（展示→消失→凭记忆按顺序点技能1~5→按完自动结算，越快伤害越高） */
 function drawZitherMelody(){
   if(!G) return;
   const ents = [];
@@ -6441,13 +6441,12 @@ function drawZitherMelody(){
     const bx = p.x, by = p.y - (p.h || 0) - 152 * sc;
     const n = st.seq.length;
     const zres = (typeof zitherScore === 'function') ? zitherScore(p) : null;
-    const diff = zres ? zres.diff : 0.6;
-    const speedName = zres ? zres.speedName : '慢';
+    const speedName = zres ? zres.speedName : (typeof ZITHER_SPEED_NAMES !== 'undefined' && ZITHER_SPEED_NAMES[st.speedIdx]) || '慢';
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    /* 曲名 + 难度信息 */
+    /* 曲名 + 音符数 */
     ctx.font = 'bold 12px "Microsoft YaHei"';
-    const head = '《' + st.title + '》 ' + n + '音·' + speedName + '  难度×' + diff.toFixed(2);
+    const head = '《' + st.title + '》 ' + n + '音·' + speedName;
     const hw = ctx.measureText(head).width + 18;
     ctx.fillStyle = 'rgba(20,10,34,0.84)';
     ctx.beginPath(); ctx.roundRect(bx - hw / 2, by - 72, hw, 18, 5); ctx.fill();
@@ -6458,7 +6457,6 @@ function drawZitherMelody(){
     const gap = 30;
     const x0 = bx - (n - 1) * gap / 2;
     if(st.phase === 'show' && now < (st.showUntil || 0)){
-      /* 展示阶段：头顶出现随机音符数字（1~5=技能键序号），下方倒计时条显示消失速度 */
       const remain = Math.max(0, st.showUntil - now);
       const ratio = st.showDur > 0 ? Math.max(0, Math.min(1, remain / st.showDur)) : 0;
       for(let k = 0; k < n; k++){
@@ -6488,7 +6486,7 @@ function drawZitherMelody(){
       ctx.fillStyle = ratio > 0.35 ? '#e6d9ff' : '#ff8a7a';
       ctx.fillText('记住顺序！数字即将消失 ' + remain.toFixed(1) + 's', bx, by + 10);
     } else if(st.phase === 'input' && !st.done){
-      /* 输入阶段：数字已消失，只显示进度点，凭记忆按 1~5 */
+      /* 输入阶段：数字已消失，只显示进度点；显示输入计时 */
       for(let k = 0; k < n; k++){
         const px = x0 + k * gap, py = by - 32;
         const isDone = k < st.idx;
@@ -6517,10 +6515,14 @@ function drawZitherMelody(){
           ctx.fillText('?', px, py + 1);
         }
       }
+      const el = Math.max(0, now - (st.inputStartT || now));
       ctx.font = 'bold 13px "Microsoft YaHei"';
       ctx.fillStyle = '#ffe9a8';
-      ctx.fillText('凭记忆按顺序点击技能 1~5（已按 ' + st.idx + '/' + n + '）', bx, by + 2);
-    } else if(st.done){
+      ctx.fillText('凭记忆按顺序点 1~5（已按 ' + st.idx + '/' + n + '  用时 ' + el.toFixed(1) + 's）', bx, by + 2);
+      ctx.font = 'bold 11px "Microsoft YaHei"';
+      ctx.fillStyle = 'rgba(230,217,255,0.8)';
+      ctx.fillText('按完自动结算 · 越快伤害越高', bx, by + 18);
+    } else if(st.done || st.phase === 'settling'){
       for(let k = 0; k < n; k++){
         const px = x0 + k * gap, py = by - 32;
         ctx.fillStyle = 'rgba(80,48,16,0.92)';
@@ -6534,7 +6536,7 @@ function drawZitherMelody(){
       }
       ctx.font = 'bold 15px "Microsoft YaHei"';
       ctx.fillStyle = '#ffd166';
-      ctx.fillText('一轮终 · 按 6 结算', bx, by + 4);
+      ctx.fillText('曲终！自动结算中…', bx, by + 4);
     }
     ctx.restore();
   }
