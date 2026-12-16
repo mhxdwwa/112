@@ -1977,10 +1977,10 @@ function fireBasicProjectile(p, c){
         const _nowT = G.t || 0;
         if((e.diceStunT || 0) <= _nowT){
           e.diceStunT = _nowT + 15;
-          e.rootT = Math.max(e.rootT || 0, 2.0);
+          e.rootT = Math.max(e.rootT || 0, 3.0);
           e.rootColor = '#c9a8ff';
           e.hurtT = Math.max(e.hurtT || 0, 2.0);
-          spawnText(e.x, e.y - 60, 120, '眩晕·定身2秒', '#ffd700', 18);
+          spawnText(e.x, e.y - 60, 120, '眩晕·定身3秒', '#ffd700', 18);
         }
       }
       else if(!isDevour) damageEnemy(e, atkVal, p, {kb:200});
