@@ -584,23 +584,28 @@ body.qfont-xl .opt span{font-size:clamp(16px,1.5vw,21px)}
 .mFoot{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid rgba(255,255,255,.09);flex:0 0 auto;flex-wrap:wrap}
 
 /* 设置行 */
-.setRow{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.setRow{display:flex;align-items:center;gap:14px 16px;padding:11px 0;border-bottom:1px dashed rgba(255,255,255,.08);flex-wrap:wrap}
 .setRow:last-child{border-bottom:none}
-.setRow .sl{flex:0 0 clamp(84px,10vw,130px)}
+.setRow .sl{flex:0 0 128px;min-width:0}
 .setRow .sl b{display:block;font-size:12px;color:#e8ddff;font-weight:600;letter-spacing:.06em}
-.setRow .sl span{font-size:10px;color:#8f84ae}
-.seg{display:flex;gap:4px;flex-wrap:wrap;background:rgba(255,255,255,.04);padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
-.seg button{font-size:11px;padding:.38em .95em;border-radius:999px;color:#b3a8cf;transition:.14s}
+.setRow .sl span{display:block;font-size:10px;line-height:1.45;color:#8f84ae;margin-top:2px}
+.seg{flex:1 1 auto;min-width:0;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;background:rgba(255,255,255,.04);padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
+.seg button{white-space:nowrap;font-size:11px;padding:.38em .95em;border-radius:999px;color:#b3a8cf;transition:.14s}
 .seg button.on{background:linear-gradient(180deg,#cfe6ff,#5fb8ff);color:#0b1626;font-weight:700;box-shadow:0 3px 12px rgba(95,184,255,.35)}
-.numAdj{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
+.numAdj{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,.08)}
 .numAdj button{width:30px;height:30px;border-radius:50%;font-size:16px;line-height:1;color:#cfe6ff;background:rgba(95,184,255,.14);border:1px solid rgba(95,184,255,.35);transition:.14s}
 .numAdj button:hover{background:rgba(95,184,255,.3)}
 .numAdj input{width:56px;text-align:center;background:transparent;border:none;color:#fff;font-size:15px;font-weight:700;outline:none}
 .numAdj input::-webkit-inner-spin-button,.numAdj input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.scopeSel{display:flex;gap:8px;flex-wrap:wrap;flex:1}
-.scopeSel select{flex:1;min-width:118px;padding:8px 11px;border-radius:9px;font-size:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#ece3d0;outline:none}
+.scopeSel{flex:1 1 auto;min-width:0;display:flex;gap:8px;flex-wrap:wrap}
+.scopeSel select{flex:1 1 130px;min-width:120px;padding:8px 11px;border-radius:9px;font-size:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#ece3d0;outline:none}
 .scopeSel select:focus{border-color:rgba(95,184,255,.6)}
 .setRow.scopeRow{align-items:flex-start}
+/* 原生下拉弹层深色方案，避免白底浅字看不清 */
+.mCard, .mCard select{color-scheme:dark}
+select option{background:#1b2433;color:#ece3d0}
+select option:hover{background:#33506b;color:#fff}
+select option:checked{background:#2f6f9f;color:#fff}
 .qBar{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
 .qList{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto;padding-right:4px}
 .qItem{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 11px}
