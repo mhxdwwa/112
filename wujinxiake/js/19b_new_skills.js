@@ -1226,7 +1226,7 @@ function castDiceRoll(){
   addEffect('diceRoll', p.x, p.y - 188, 2.0, { owner: p, color:'#c9a8ff', point: idx + 1 });
   fx137Orbit(p.x, p.y - 170, 52, 'die', '#c9a8ff', 6,
     { spMin:50, spMax:150, grav:120, spin:5, sizeMin:5, sizeMax:10 });
-  /* 落定演出后才飘点数并全屏结算：全屏怪生效，Boss 仅 1/3 效果；百分比直伤，不吃防御减伤/PVP预算池/随机暴击 */
+  /* 落定演出后才飘点数并全屏结算：全屏怪按点数百分比生效，Boss 满额；百分比直伤，不吃防御减伤/PVP预算池/随机暴击 */
   setTimeout(()=>{
     if(!p || p.dead) return;
     spawnText(p.x, p.y - 232, 150, '摇出 ' + (idx + 1) + ' 点', '#c9a8ff', 26);
@@ -1247,9 +1247,8 @@ function castDiceRoll(){
     const foes = diceEnemies();
     for(const e of foes){
       const maxHp = e.maxHp || e.hp || 1;
+      /* ★ 刷图对 Boss 不再折算：直接按技能点数百分比（5/7/9/11/15/50%）结算满额直伤 */
       let dmg = maxHp * pct;
-      const isBoss = (e.def && e.def.boss) || e.isBoss || e.boss;
-      if(isBoss) dmg = dmg / 3;
       dmg = Math.max(1, Math.round(dmg));
       meleeAoe(p, e.x, e.y, 9999, dmg, { kb:260, ignoreDef:true, noCrit:true, diceBurst:true });
       spawnParticles(e.x, e.y - 40, 8, { color: idx >= 4 ? '#ffd24a' : '#c9a8ff', shape:'die',
