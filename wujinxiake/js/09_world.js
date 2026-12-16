@@ -158,7 +158,7 @@ const WEAPONS = [
       {name:'十面埋伏',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'琵琶古曲《十面埋伏》· 垓下之围',desc:'四面楚歌，杀机四伏——八方伏兵虚影合围，音刃三波齐落'},
       {name:'阳春白雪',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.3,src:'古曲《阳春白雪》· 师旷',desc:'阳春煦雪涤尘——荡退群敌并回复自身两成半气血'},
       {name:'胡笳十八拍',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《胡笳十八拍》· 蔡文姬',desc:'十八拍声声泣血——音刃连闪十八拍，音浪六重叠涌拍碎敌阵'},
-      {name:'广陵散',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《晋书》· 嵇康绝响',desc:'临刑索琴，曲终绝响——四道音罡横扫天地俱寂，绝响震慑全场'}
+      {name:'广陵散',key:'6',cost:0,cd:10.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《晋书》· 嵇康绝响',desc:'临刑索琴，曲终绝响——四道音罡横扫天地俱寂，绝响震慑全场'}
     ] },
   { id:'shadow', name:'双影匕', color:'#ff5fa2', atkMul:1.30, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.85,reach:105,windup:0.04,strike:0.04,recover:0.08,kb:100,sound:'swordSwing'},{type:'sweep',dmg:0.90,reach:110,windup:0.05,strike:0.05,recover:0.09,kb:120,sound:'swordSwing'},{type:'thrust',dmg:1.00,reach:112,windup:0.06,strike:0.05,recover:0.11,kb:140,sound:'swordSwing'},{type:'sweep',dmg:1.25,reach:118,windup:0.08,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.70,reach:130,windup:0.14,strike:0.09,recover:0.26,kb:400,launch:true,sound:'swordSwing'} ],

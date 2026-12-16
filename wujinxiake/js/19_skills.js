@@ -3125,8 +3125,9 @@ function zitherScore(p){
   const accuracy = Math.max(0, Math.min(1, completion * missFactor));
   /* 最终伤害倍率：保底 0.30，难度×准确度越高伤害越高（极限约 2.11 倍） */
   const mult = 0.30 + 1.05 * diff * accuracy;
-  /* 练习模式 6 技能预算比例：按难度×准确度浮动，最高 40% 最大生命（不致死） */
-  const pvpFrac = Math.min(0.40, 0.04 + 0.36 * (diff / 1.725) * accuracy);
+  /* ★v184 练习模式 6 技能预算比例：按难度×准确度浮动，最高 70% 最大生命（仍不致死，需至少两轮）；
+     0命中保底6%，与其它职业一套 54.5%~65% 的爆发节奏对齐，琴师不会再打不过别人 */
+  const pvpFrac = Math.min(0.70, 0.06 + 0.64 * (diff / 1.725) * accuracy);
   let tier = '走音', color = '#9fb4c7';
   if(accuracy >= 0.95){ tier = '天籁'; color = '#ffe9a8'; }
   else if(accuracy >= 0.75){ tier = '绕梁'; color = '#d9c2ff'; }
@@ -3369,7 +3370,10 @@ function castZitherGuangling(){
   skAt(1180, ()=>{
     if(!G || gameState !== 'playing') return;
     const s = skSpot(p, tg, 170, 800);
-    const dmg = A * 200 * res.mult;
+    /* ★v184 刷图：琴师1~5不再出伤，6技能为唯一输出，刷图基数上调到 420 倍用于清怪；
+       练习模式维持 200 倍并由 PVP 专属预算(最高70%最大生命)封顶 */
+    const _zBase = (G && G.isPvp) ? 200 : 420;
+    const dmg = A * _zBase * res.mult;
     spawnText(s.x, s.y - 170, 150, '曲 终 · 绝 响', res.color || '#e6d9ff', 32);
     spawnText(p.x, p.y - 200, 155, res.tier + ' · 《' + res.title + '》', res.color || '#e6d9ff', 30);
     spawnText(p.x, p.y - 150, 105,
