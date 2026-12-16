@@ -227,10 +227,10 @@ function drawTownSideButtons(){
      没有锚点（手机 / 触控未启用）就退回左侧竖排 */
   const anchor = window.__hudIconAnchor;
   const horiz = !!(anchor && anchor.x > 0);
-  const S = 52;
+  const S = 28;
   const x0 = horiz ? Math.round(anchor.x) : 84;
   const y0 = horiz ? Math.round(anchor.y - S / 2) : 158;
-  const step = horiz ? S + 10 : 62;
+  const step = horiz ? S + 7 : 34;
 
   /* ★ 检查是否有未使用的技能点 */
   const hasSkillPoints = G && G.player && (G.player.skillPoints || 0) > 0;
@@ -250,24 +250,29 @@ function drawTownSideButtons(){
     ctx.strokeStyle = hover ? it.color : hexA(it.color, 0.42);
     ctx.lineWidth = hover ? 2 : 1.3;
     ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, S - 1, S - 1, 7); ctx.stroke();
-    drawTownBtnIcon(it.id, x + S/2, y + S/2 - 3, it.color);
+    /* 图标按按钮尺寸等比缩放，避免大图标配小底板仍然显得臃肿 */
+    ctx.save();
+    ctx.translate(x + S / 2, y + S / 2 - 2);
+    ctx.scale(S / 52, S / 52);
+    drawTownBtnIcon(it.id, 0, 0, it.color);
+    ctx.restore();
     /* 快捷键角标 */
     ctx.fillStyle = 'rgba(0,0,0,0.82)';
-    ctx.beginPath(); ctx.roundRect(x + 3, y + S - 14, 13, 12, 2); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(x + 2, y + S - 10, 9, 8, 2); ctx.fill();
     ctx.textAlign = 'center';
-    ctx.font = 'bold 9px "Microsoft YaHei"';
+    ctx.font = 'bold 7px "Microsoft YaHei"';
     ctx.fillStyle = hexA(it.color, 0.95);
-    ctx.fillText(it.key, x + 9.5, y + S - 5);
+    ctx.fillText(it.key, x + 6.5, y + S - 3);
     /* 名称：竖排写在右边，横排写在下面 */
     ctx.fillStyle = hover ? '#ffffff' : 'rgba(180,196,212,0.85)';
-    ctx.font = '11px "Microsoft YaHei"';
+    ctx.font = '8px "Microsoft YaHei"';
     if(horiz){
       ctx.textAlign = 'center';
-      ctx.fillText(it.label, x + S / 2, y + S + 13);
+      ctx.fillText(it.label, x + S / 2, y + S + 10);
       ctx.textAlign = 'left';
     } else {
       ctx.textAlign = 'left';
-      ctx.fillText(it.label, x + S + 6, y + S/2 + 3);
+      ctx.fillText(it.label, x + S + 5, y + S/2 + 3);
     }
     /* ★ 技能按钮：有未使用技能点时显示红色感叹号 */
     if(it.id === 'skillMenu' && hasSkillPoints){
@@ -276,15 +281,15 @@ function drawTownSideButtons(){
       ctx.globalAlpha = pulse;
       /* 红色圆圈 */
       ctx.fillStyle = '#ff3333';
-      ctx.beginPath(); ctx.arc(x + S - 6, y + 6, 9, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + S - 4, y + 4, 6, 0, TAU); ctx.fill();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1;
       ctx.stroke();
       /* 白色感叹号 */
       ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 12px "Microsoft YaHei"';
+      ctx.font = 'bold 9px "Microsoft YaHei"';
       ctx.textAlign = 'center';
-      ctx.fillText('!', x + S - 6, y + 10);
+      ctx.fillText('!', x + S - 4, y + 7);
       ctx.restore();
     }
     townSideBtnRegions.push({ id: it.id, x: x, y: y, w: S, h: S });
@@ -711,7 +716,7 @@ function drawTownHud(){
       const entry = getSkillIconImage(w.id, i);
       if(skillIconReady(entry)){
         ctx.save();
-        ctx.globalAlpha = lit ? 0.82 : 0.22;
+        ctx.globalAlpha = lit ? 0.58 : 0.18;
         ctx.drawImage(entry.img, x + 6, sy + 6, SS - 12, SS - 12);
         ctx.restore();
       } else {

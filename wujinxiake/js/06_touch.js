@@ -51,9 +51,11 @@ function shouldShowTouch(){
    原因：浏览器/Cloudflare 可能缓存到旧版 touch.css，出现「摇杆在左下、按键却叠在旁边」
    这种只在部分机器上复现的错位。坐标与原来 CSS 里的数值完全一致，视觉不变。 */
 const ARC_BTN = {
-  attack:[124,6,70,70], jump:[196,20,50,50], glide:[230,132,50,50],
-  skill1:[196,76,52,52], skill2:[148,114,52,52], skill3:[72,124,52,52],
-  skill4:[20,108,46,46], skill5:[68,202,46,46], skill6:[138,218,46,46]
+  /* v164：改成靠外侧的三列紧凑布局，技能与位移键不再散落在圆弧上。
+     大普攻键仍在最顺手的外侧下角，1-6 按两列三行排列，拇指移动距离更短。 */
+  attack:[116,4,68,68], jump:[72,122,42,42], glide:[72,176,42,42],
+  skill1:[190,8,44,44], skill2:[190,60,44,44], skill3:[190,112,44,44],
+  skill4:[128,82,44,44], skill5:[128,134,44,44], skill6:[128,186,44,44]
 };
 
 function placeBtn(el, o){
@@ -419,7 +421,7 @@ function setupTouchControls(){
   window.hideTouchControls = ()=>{
     touchControls.classList.remove('active');
     document.querySelectorAll('.skill-btn').forEach(btn=>{
-      btn.classList.remove('on-cd'); btn.style.opacity='1';
+      btn.classList.remove('on-cd'); btn.style.opacity='0.58';
       const o = btn.querySelector('.cd-overlay'); if(o) o.remove();
     });
   };
@@ -462,9 +464,9 @@ function updateSkillButtonCD(){
         btn.appendChild(ov);
       } else if(p.mp < mpCost){ 
         btn.classList.add('on-cd'); 
-        btn.style.opacity='0.6';
+        btn.style.opacity='0.38';
       }
-      else { btn.classList.remove('on-cd'); btn.style.opacity='1'; }
+      else { btn.classList.remove('on-cd'); btn.style.opacity='0.58'; }
     }
   };
   upd(1, G.player);

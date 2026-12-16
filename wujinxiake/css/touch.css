@@ -20,9 +20,9 @@
 /* 行容器只做分组用，不参与布局 */
 .pad-row{display:contents;}
 
-.skill-btn{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;color:#fff;user-select:none;pointer-events:auto;cursor:pointer;opacity:0.84;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:transform 0.1s, opacity 0.2s, filter 0.2s;-webkit-tap-highlight-color:transparent;touch-action:none;}
-.skill-btn:active{transform:scale(0.85);opacity:0.8;}
-.skill-btn.on-cd{filter:grayscale(0.8) brightness(0.5);opacity:0.6;cursor:not-allowed;pointer-events:none;}
+.skill-btn{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;color:#fff;user-select:none;pointer-events:auto;cursor:pointer;opacity:0.58;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:transform 0.1s, opacity 0.2s, filter 0.2s;-webkit-tap-highlight-color:transparent;touch-action:none;}
+.skill-btn:active{transform:scale(0.85);opacity:0.48;}
+.skill-btn.on-cd{filter:grayscale(0.8) brightness(0.5);opacity:0.38;cursor:not-allowed;pointer-events:none;}
 .skill-btn .cd-overlay{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8);pointer-events:none;}
 /* ★ 技能伤害数值显示（底部） */
 .skill-btn .skill-dmg{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:bold;color:#ffd700;text-shadow:0 1px 3px rgba(0,0,0,0.95),0 0 6px rgba(255,215,0,0.6);pointer-events:none;white-space:nowrap;line-height:1;letter-spacing:0.5px;}

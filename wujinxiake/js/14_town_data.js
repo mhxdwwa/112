@@ -439,7 +439,7 @@ function townDefAt(x, y){
   }
   return TOWN_DEFS[0];
 }
-const TOWN_FAR_Y = 0.70 * VH, TOWN_NEAR_Y = 0.90 * VH;
+const TOWN_FAR_Y = 0.78 * VH, TOWN_NEAR_Y = 0.97 * VH;
 function townScreenY(wy, wx){
   const def = townDefAt(wx == null ? wy : wx, wy);
   const ry = clamp((wy - def.oy) / TOWN_ZONE_H, 0, 1);
