@@ -869,6 +869,7 @@ table.tbl tr.is-today td.seq { color: var(--accent); font-weight: 700; }
         <button class="nav-i" data-tab="look"><i>06</i>外观与行为</button>
         <button class="nav-i" data-tab="exam"><i>07</i>考试模式</button>
         <button class="nav-i" data-tab="transfer"><i>08</i>传输网址</button>
+        <button class="nav-i" data-tab="games"><i>09</i>课堂小游戏</button>
       </nav>
 
       <div class="side-f">
@@ -2846,6 +2847,35 @@ table.tbl tr.is-today td.seq { color: var(--accent); font-weight: 700; }
       return rpc('openUrl', { url: String(url || '') }, 8000).then(function (d) {
         return (d && typeof d === 'object') ? d : { ok: true };
       });
+    },
+
+    /* 九中趣游：同源地址，自动带上班级 / 任课教师，供游戏读取名单与回写积分 */
+    jzGameUrl: function () {
+      let src = 'https://wscls.cn/jiuzhong.html';
+      try {
+        if (location.protocol !== 'file:') src = new URL('jiuzhong.html', document.baseURI || location.href).href;
+      } catch (e) { /* ignore */ }
+      const cls = (remoteInfo && remoteInfo.className) || '';
+      const teacher = chatTeacher() || '';
+      try {
+        const u = new URL(src);
+        if (cls) u.searchParams.set('cls', cls);
+        if (teacher) u.searchParams.set('teacher', teacher);
+        return u.href;
+      } catch (e2) { return src; }
+    },
+
+    /* 受控网页窗口：列表 / 关闭单个 / 全部关闭（与传输网址同一套 popup 协议） */
+    popupList: function () {
+      return rpc('popupList', {}, 8000).then(function (d) {
+        return (d && Array.isArray(d.list)) ? d.list : [];
+      });
+    },
+    popupClose: function (id) {
+      return rpc('popupClose', { popupId: String(id || '') }, 8000);
+    },
+    popupCloseAll: function () {
+      return rpc('popupCloseAll', {}, 8000);
     },
 
     saveConfig: function (next) {
@@ -5802,6 +5832,51 @@ const TABS = {
         · 需要电脑装 1.2.15 及以上版本的 DeskBoard，旧版本会提示「本机版本不支持打开网址」</p>
       </div>`;
     }
+  },
+
+  /* ---------------- 课堂小游戏 ---------------- */
+  games: {
+    t: '课堂小游戏',
+    s: '把课堂互动小游戏发送到教室电脑，可远程关闭',
+    render() {
+      const cls = (INFO && INFO.className) || '';
+      const teacher = xqLinksTeacher() || '';
+      const sync = (INFO && INFO.sync) || null;
+      const statusHtml = sync
+        ? `<div class="kv" style="margin-bottom:12px">${sync.connected
+          ? '<b>已连接</b><span>教室电脑在线，可以直接发送' + (cls ? ' · ' + esc(cls) : '') + '</span>'
+          : '<b>未连接</b><span>先在右上角连上教室电脑的连接码，再发送</span>'}</div>`
+        : `<div class="kv" style="margin-bottom:12px"><b>${cls ? esc(cls) : '本地模式'}</b><span>${teacher ? '任课教师：' + esc(teacher) : '未登录学勤管家'}</span></div>`;
+
+      return `
+      <div class="card">
+        <h2>课堂小游戏</h2>
+        <p class="hint">下面是可以在课堂上直接投屏互动的小游戏。点「发送到电脑」，教室电脑会弹出对应游戏窗口；上完课点「关闭」即可收回。</p>
+        ${statusHtml}
+
+        <div class="game-tool" style="display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card);margin-top:6px">
+          <div style="flex:0 0 168px;border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:#151233">
+            <img src="home-cards/jiuzhong.jpg" alt="九中趣游" style="width:100%;height:100%;object-fit:cover;display:block">
+          </div>
+          <div style="flex:1;min-width:0">
+            <h3 style="margin:0 0 6px;font-size:16px">九中趣游</h3>
+            <p class="hint" style="margin:0 0 10px">双人答题对战：选学科、抽两位同学上场，答对出招、累计答对放大招；按学科记录课堂积分，积分榜可回看。</p>
+            <div class="row-inline" style="gap:10px;flex-wrap:wrap">
+              <button class="btn" data-act="jz-send">发送 九中趣游到电脑</button>
+              <button class="btn ghost" data-act="jz-close">关闭 九中趣游</button>
+            </div>
+            <p class="hint" id="jzTip" style="margin-top:8px"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>说明</h2>
+        <p class="hint">· 发送时会自动带上当前班级与任课教师，游戏打开后读取本班名单并按科目保存积分<br>
+        · 「关闭」只收回九中趣游窗口；若教室端版本较旧找不到窗口，可在教室电脑上直接关标签页<br>
+        · 游戏与本控制台同源，离线教室请先确保教室电脑能访问 wscls.cn</p>
+      </div>`;
+    }
   }
 };
 
@@ -6658,6 +6733,56 @@ function bindEvents() {
         toast('发送失败：' + ((e && e.message) || e));
       } finally {
         if (btn) btn.disabled = false;
+      }
+      return;
+    }
+
+    /* ---- 课堂小游戏 · 九中趣游 ---- */
+    if (act === 'jz-send') {
+      if (!window.deskboard || typeof window.deskboard.openUrl !== 'function') {
+        toast('当前控制端不支持打开网址');
+        return;
+      }
+      const url = window.deskboard.jzGameUrl();
+      const btn = b;
+      if (btn) btn.disabled = true;
+      const tip = $('jzTip');
+      if (tip) tip.textContent = '正在发送：九中趣游…';
+      try {
+        const r = await rpc('openUrl', { url: url, title: '九中趣游' }, 8000);
+        if (r && r.ok === false) { toast((r && r.err) || '发送失败'); if (tip) tip.textContent = '发送失败'; }
+        else { toast('已发送，教室电脑正在打开九中趣游'); if (tip) tip.textContent = '已发送到教室电脑'; }
+      } catch (e) {
+        toast('发送失败：' + ((e && e.message) || e));
+        if (tip) tip.textContent = '发送失败：' + ((e && e.message) || e);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      return;
+    }
+
+    if (act === 'jz-close') {
+      if (!window.deskboard || typeof window.deskboard.popupClose !== 'function') {
+        toast('当前控制端不支持关闭窗口');
+        return;
+      }
+      const tip = $('jzTip');
+      if (tip) tip.textContent = '正在查找九中趣游窗口…';
+      try {
+        const list = await window.deskboard.popupList();
+        const hit = (list || []).find(x => /jiuzhong|九中趣游/i.test((x.url || '') + ' ' + (x.title || '')));
+        if (hit) {
+          await window.deskboard.popupClose(hit.id);
+          toast('已关闭九中趣游');
+          if (tip) tip.textContent = '已关闭九中趣游窗口';
+        } else {
+          const r = await window.deskboard.popupCloseAll();
+          toast('没找到九中趣游窗口，已收回其它受控网页');
+          if (tip) tip.textContent = '未找到九中趣游窗口';
+        }
+      } catch (e) {
+        toast('关闭失败：' + ((e && e.message) || e));
+        if (tip) tip.textContent = '关闭失败：' + ((e && e.message) || e);
       }
       return;
     }

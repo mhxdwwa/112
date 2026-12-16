@@ -165,7 +165,9 @@ function createSync(h) {
           reply(id, true, { list: h.popupList ? h.popupList() : [] });
           return;
         case 'popupClose': {
-          const ok = h.popupClose ? h.popupClose(msg.id) : false;
+          // popupId 与 rpc 请求 id 分开传，避免覆盖回执匹配用的 msg.id
+          const target = msg.popupId || msg.id;
+          const ok = h.popupClose ? h.popupClose(target) : false;
           reply(id, true, { ok: ok });
           publishPopupList();
           return;

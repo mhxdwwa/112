@@ -50,7 +50,7 @@ input,textarea{font-family:inherit;color:inherit}
 
 /* ============ 封面 ============ */
 #view-home{justify-content:center;align-items:center;isolation:isolate}
-.homeBg{position:absolute;inset:0;background-image:url("jiuzhong-assets/bg/cover.png");
+.homeBg{position:absolute;inset:0;background-image:url("jiuzhong-assets/bg/cover.webp");
   background-size:cover;background-position:center;opacity:.5;transform:scale(1.04);z-index:-3}
 .homeVeil{position:absolute;inset:0;z-index:-2;
   background:radial-gradient(circle at 50% 42%,rgba(11,22,38,.05) 0%,rgba(10,20,32,.72) 58%,rgba(6,13,24,.96) 100%),
@@ -231,8 +231,8 @@ input,textarea{font-family:inherit;color:inherit}
 .stage{position:relative;flex:1 1 auto;min-height:0;border-radius:16px;overflow:hidden;border:1px solid rgba(95,184,255,.2);
   background:#0b1626;box-shadow:inset 0 0 80px rgba(0,0,0,.8)}
 .stage .bg{position:absolute;inset:0;background-size:cover;background-position:center 55%;transition:.4s}
-.stage.arena .bg{background-image:url("jiuzhong-assets/bg/stage.png");opacity:.95}
-.stage.art .bg{background-image:url("jiuzhong-assets/bg/cover.png");opacity:.55}
+.stage.arena .bg{background-image:url("jiuzhong-assets/bg/stage.webp");opacity:.95}
+.stage.art .bg{background-image:url("jiuzhong-assets/bg/cover.webp");opacity:.55}
 .stage.full .bg{background-image:none;background:radial-gradient(80% 90% at 20% 100%,rgba(150,30,40,.5),transparent 60%),radial-gradient(80% 90% at 80% 100%,rgba(70,50,190,.5),transparent 60%),#080413}
 .stage .vig{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 50%,transparent 40%,rgba(4,2,10,.72) 100%);pointer-events:none}
 .stage .ground{position:absolute;left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,transparent,rgba(4,2,10,.55));pointer-events:none}
@@ -685,6 +685,33 @@ body.qfont-xl .opt span{font-size:clamp(16px,1.5vw,21px)}
 .demoTag{position:absolute;top:12px;right:14px;z-index:9;font-size:10px;letter-spacing:.2em;color:#cfe6ff;
   background:rgba(9,18,30,.7);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
 
+/* 对战学生选择 */
+.stuPick{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(13,22,34,.6)}
+.spHead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.spTitle{font-size:12px;color:#8fa6bf;letter-spacing:.1em}
+.spSlots{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.spSlot{display:flex;align-items:center;gap:8px;flex:1;min-width:190px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.04);cursor:pointer}
+.spSlot.on{border-color:var(--accent,#5fb8ff);box-shadow:0 0 0 1px var(--accent,#5fb8ff) inset}
+.spTag{font-family:"Noto Serif SC",serif;font-weight:700;letter-spacing:.08em}
+.spSlot.l .spTag{color:#ffb9c2}
+.spSlot.r .spTag{color:#cfe6ff}
+.spName{color:#eaf2ff;font-size:14px}
+.spName.empty{color:#71839c;font-size:12px}
+.spChips{display:flex;flex-wrap:wrap;gap:6px;max-height:92px;overflow:auto}
+.spChip{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dce8f5;cursor:pointer}
+.spChip.on{background:linear-gradient(135deg,#3a6ea8,#5fb8ff);color:#fff;border-color:transparent}
+.spChip.leave{opacity:.35;pointer-events:none;text-decoration:line-through}
+
+/* 积分榜 */
+.bdHead,.bdRow{display:grid;grid-template-columns:64px 1fr 70px 60px 60px 80px;gap:8px;align-items:center;padding:8px 10px;font-size:13px}
+.bdHead{color:#8fa6bf;font-size:11px;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+.bdRow{border-bottom:1px solid rgba(255,255,255,.06);color:#dce8f5}
+.bdRow.top{color:#ffe9b0}
+.bdRank{font-weight:700}
+.bdName{color:#eaf2ff}
+.bdRow span{text-align:right}
+.bdRow .bdRank,.bdRow .bdName{text-align:left}
+
 @media (max-width:900px){
   .modeGrid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(4,1fr);overflow:auto}
   .selWrap{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;grid-template-areas:"lm" "lc" "rm" "rc";gap:10px}
@@ -755,6 +782,7 @@ body.qfont-xl .opt span{font-size:clamp(16px,1.5vw,21px)}
       <button class="btnGhost" id="btnQuick"><span>⚡ 教师快开</span></button>
       <button class="btnGhost" id="btnDemo"><span>🔥 演武场</span></button>
       <button class="btnGhost" id="btnGallery"><span>🛡 英雄图鉴</span></button>
+      <button class="btnGhost" id="btnBoard"><span>🏆 积分排行</span></button>
       <button class="btnGhost" id="btnGuide"><span>📖 玩法说明</span></button>
     </div>
   </div>
@@ -799,6 +827,7 @@ body.qfont-xl .opt span{font-size:clamp(16px,1.5vw,21px)}
         <button class="btnGhost" id="selQuiz"><span>题库 · 导入</span></button>
       </div>
     </div>
+    <div class="stuPick" id="stuPick"></div>
     <div class="selWrap">
       <div class="roster left" id="rosterL"></div>
       <div class="heroMain" id="heroMainL"></div>
@@ -881,6 +910,18 @@ body.qfont-xl .opt span{font-size:clamp(16px,1.5vw,21px)}
       <button class="btnGhost" id="galSetR"><span>设为封面右</span></button>
       <button class="btnGold" data-close><span>完成</span></button>
     </div>
+  </div>
+</div>
+
+<!-- ================= 弹窗：积分排行 ================= -->
+<div class="modal" id="mBoard">
+  <div class="mCard" style="width:min(720px,96vw)">
+    <div class="mHead"><h3 class="goldText">积分排行</h3><span class="selInfo" id="boardSub"></span><button class="x" data-close>✕</button></div>
+    <div class="mBody">
+      <div class="spChips" id="boardTabs" style="max-height:none;margin-bottom:10px"></div>
+      <div id="boardBody"></div>
+    </div>
+    <div class="mFoot"><button class="btnGhost" id="boardRefresh"><span>🔄 刷新</span></button><button class="btnGold" data-close><span>完成</span></button></div>
   </div>
 </div>
 
@@ -986,10 +1027,11 @@ body.qfont-xl .opt span{font-size:clamp(16px,1.5vw,21px)}
    ============================================================ */
 const $ = (s,r=document)=>r.querySelector(s);
 const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const ART = {
-  cover:'jiuzhong-assets/bg/cover.png',
-  stage:'jiuzhong-assets/bg/stage.png'
+  cover:'jiuzhong-assets/bg/cover.webp',
+  stage:'jiuzhong-assets/bg/stage.webp'
 };
 const SHEETS = {
   xian:'',
@@ -999,52 +1041,52 @@ const SHEETS = {
 };
 const MODEL_PNG = {
   xian:[
-    'jiuzhong-assets/figs/cut/xian_0.png',
-    'jiuzhong-assets/figs/cut/xian_1.png',
-    'jiuzhong-assets/figs/cut/xian_2.png',
-    'jiuzhong-assets/figs/cut/xian_3.png',
-    'jiuzhong-assets/figs/cut/xian_4.png',
-    'jiuzhong-assets/figs/cut/xian_5.png',
-    'jiuzhong-assets/figs/cut/xian_6.png',
-    'jiuzhong-assets/figs/cut/xian_7.png',
-    'jiuzhong-assets/figs/cut/xian_8.png',
-    'jiuzhong-assets/figs/cut/xian_9.png'
+    'jiuzhong-assets/figs/cut/xian_0.webp',
+    'jiuzhong-assets/figs/cut/xian_1.webp',
+    'jiuzhong-assets/figs/cut/xian_2.webp',
+    'jiuzhong-assets/figs/cut/xian_3.webp',
+    'jiuzhong-assets/figs/cut/xian_4.webp',
+    'jiuzhong-assets/figs/cut/xian_5.webp',
+    'jiuzhong-assets/figs/cut/xian_6.webp',
+    'jiuzhong-assets/figs/cut/xian_7.webp',
+    'jiuzhong-assets/figs/cut/xian_8.webp',
+    'jiuzhong-assets/figs/cut/xian_9.webp'
   ],
   mo:[
-    'jiuzhong-assets/figs/cut/mo_0.png',
-    'jiuzhong-assets/figs/cut/mo_1.png',
-    'jiuzhong-assets/figs/cut/mo_2.png',
-    'jiuzhong-assets/figs/cut/mo_3.png',
-    'jiuzhong-assets/figs/cut/mo_4.png',
-    'jiuzhong-assets/figs/cut/mo_5.png',
-    'jiuzhong-assets/figs/cut/mo_6.png',
-    'jiuzhong-assets/figs/cut/mo_7.png',
-    'jiuzhong-assets/figs/cut/mo_8.png',
-    'jiuzhong-assets/figs/cut/mo_9.png'
+    'jiuzhong-assets/figs/cut/mo_0.webp',
+    'jiuzhong-assets/figs/cut/mo_1.webp',
+    'jiuzhong-assets/figs/cut/mo_2.webp',
+    'jiuzhong-assets/figs/cut/mo_3.webp',
+    'jiuzhong-assets/figs/cut/mo_4.webp',
+    'jiuzhong-assets/figs/cut/mo_5.webp',
+    'jiuzhong-assets/figs/cut/mo_6.webp',
+    'jiuzhong-assets/figs/cut/mo_7.webp',
+    'jiuzhong-assets/figs/cut/mo_8.webp',
+    'jiuzhong-assets/figs/cut/mo_9.webp'
   ],
   ling:[
-    'jiuzhong-assets/figs/cut/ling_0.png',
-    'jiuzhong-assets/figs/cut/ling_1.png',
-    'jiuzhong-assets/figs/cut/ling_2.png',
-    'jiuzhong-assets/figs/cut/ling_3.png',
-    'jiuzhong-assets/figs/cut/ling_4.png',
-    'jiuzhong-assets/figs/cut/ling_5.png',
-    'jiuzhong-assets/figs/cut/ling_6.png',
-    'jiuzhong-assets/figs/cut/ling_7.png',
-    'jiuzhong-assets/figs/cut/ling_8.png',
-    'jiuzhong-assets/figs/cut/ling_9.png'
+    'jiuzhong-assets/figs/cut/ling_0.webp',
+    'jiuzhong-assets/figs/cut/ling_1.webp',
+    'jiuzhong-assets/figs/cut/ling_2.webp',
+    'jiuzhong-assets/figs/cut/ling_3.webp',
+    'jiuzhong-assets/figs/cut/ling_4.webp',
+    'jiuzhong-assets/figs/cut/ling_5.webp',
+    'jiuzhong-assets/figs/cut/ling_6.webp',
+    'jiuzhong-assets/figs/cut/ling_7.webp',
+    'jiuzhong-assets/figs/cut/ling_8.webp',
+    'jiuzhong-assets/figs/cut/ling_9.webp'
   ],
   king:[
-    'jiuzhong-assets/figs/cut/king_0.png',
-    'jiuzhong-assets/figs/cut/king_1.png',
-    'jiuzhong-assets/figs/cut/king_2.png',
-    'jiuzhong-assets/figs/cut/king_3.png',
-    'jiuzhong-assets/figs/cut/king_4.png',
-    'jiuzhong-assets/figs/cut/king_5.png',
-    'jiuzhong-assets/figs/cut/king_6.png',
-    'jiuzhong-assets/figs/cut/king_7.png',
-    'jiuzhong-assets/figs/cut/king_8.png',
-    'jiuzhong-assets/figs/cut/king_9.png'
+    'jiuzhong-assets/figs/cut/king_0.webp',
+    'jiuzhong-assets/figs/cut/king_1.webp',
+    'jiuzhong-assets/figs/cut/king_2.webp',
+    'jiuzhong-assets/figs/cut/king_3.webp',
+    'jiuzhong-assets/figs/cut/king_4.webp',
+    'jiuzhong-assets/figs/cut/king_5.webp',
+    'jiuzhong-assets/figs/cut/king_6.webp',
+    'jiuzhong-assets/figs/cut/king_7.webp',
+    'jiuzhong-assets/figs/cut/king_8.webp',
+    'jiuzhong-assets/figs/cut/king_9.webp'
   ]
 };
 
@@ -1146,52 +1188,52 @@ const byId = id => HEROES.find(h=>h.id===id);
 /* ---------- 朝向：L=原图朝左，R=原图朝右，F=正面 ---------- */
 const FACE = {
   xian:[
-    'jiuzhong-assets/figs/cut/xian_0.png',
-    'jiuzhong-assets/figs/cut/xian_1.png',
-    'jiuzhong-assets/figs/cut/xian_2.png',
-    'jiuzhong-assets/figs/cut/xian_3.png',
-    'jiuzhong-assets/figs/cut/xian_4.png',
-    'jiuzhong-assets/figs/cut/xian_5.png',
-    'jiuzhong-assets/figs/cut/xian_6.png',
-    'jiuzhong-assets/figs/cut/xian_7.png',
-    'jiuzhong-assets/figs/cut/xian_8.png',
-    'jiuzhong-assets/figs/cut/xian_9.png'
+    'jiuzhong-assets/figs/cut/xian_0.webp',
+    'jiuzhong-assets/figs/cut/xian_1.webp',
+    'jiuzhong-assets/figs/cut/xian_2.webp',
+    'jiuzhong-assets/figs/cut/xian_3.webp',
+    'jiuzhong-assets/figs/cut/xian_4.webp',
+    'jiuzhong-assets/figs/cut/xian_5.webp',
+    'jiuzhong-assets/figs/cut/xian_6.webp',
+    'jiuzhong-assets/figs/cut/xian_7.webp',
+    'jiuzhong-assets/figs/cut/xian_8.webp',
+    'jiuzhong-assets/figs/cut/xian_9.webp'
   ],
   mo:[
-    'jiuzhong-assets/figs/cut/mo_0.png',
-    'jiuzhong-assets/figs/cut/mo_1.png',
-    'jiuzhong-assets/figs/cut/mo_2.png',
-    'jiuzhong-assets/figs/cut/mo_3.png',
-    'jiuzhong-assets/figs/cut/mo_4.png',
-    'jiuzhong-assets/figs/cut/mo_5.png',
-    'jiuzhong-assets/figs/cut/mo_6.png',
-    'jiuzhong-assets/figs/cut/mo_7.png',
-    'jiuzhong-assets/figs/cut/mo_8.png',
-    'jiuzhong-assets/figs/cut/mo_9.png'
+    'jiuzhong-assets/figs/cut/mo_0.webp',
+    'jiuzhong-assets/figs/cut/mo_1.webp',
+    'jiuzhong-assets/figs/cut/mo_2.webp',
+    'jiuzhong-assets/figs/cut/mo_3.webp',
+    'jiuzhong-assets/figs/cut/mo_4.webp',
+    'jiuzhong-assets/figs/cut/mo_5.webp',
+    'jiuzhong-assets/figs/cut/mo_6.webp',
+    'jiuzhong-assets/figs/cut/mo_7.webp',
+    'jiuzhong-assets/figs/cut/mo_8.webp',
+    'jiuzhong-assets/figs/cut/mo_9.webp'
   ],
   ling:[
-    'jiuzhong-assets/figs/cut/ling_0.png',
-    'jiuzhong-assets/figs/cut/ling_1.png',
-    'jiuzhong-assets/figs/cut/ling_2.png',
-    'jiuzhong-assets/figs/cut/ling_3.png',
-    'jiuzhong-assets/figs/cut/ling_4.png',
-    'jiuzhong-assets/figs/cut/ling_5.png',
-    'jiuzhong-assets/figs/cut/ling_6.png',
-    'jiuzhong-assets/figs/cut/ling_7.png',
-    'jiuzhong-assets/figs/cut/ling_8.png',
-    'jiuzhong-assets/figs/cut/ling_9.png'
+    'jiuzhong-assets/figs/cut/ling_0.webp',
+    'jiuzhong-assets/figs/cut/ling_1.webp',
+    'jiuzhong-assets/figs/cut/ling_2.webp',
+    'jiuzhong-assets/figs/cut/ling_3.webp',
+    'jiuzhong-assets/figs/cut/ling_4.webp',
+    'jiuzhong-assets/figs/cut/ling_5.webp',
+    'jiuzhong-assets/figs/cut/ling_6.webp',
+    'jiuzhong-assets/figs/cut/ling_7.webp',
+    'jiuzhong-assets/figs/cut/ling_8.webp',
+    'jiuzhong-assets/figs/cut/ling_9.webp'
   ],
   king:[
-    'jiuzhong-assets/figs/cut/king_0.png',
-    'jiuzhong-assets/figs/cut/king_1.png',
-    'jiuzhong-assets/figs/cut/king_2.png',
-    'jiuzhong-assets/figs/cut/king_3.png',
-    'jiuzhong-assets/figs/cut/king_4.png',
-    'jiuzhong-assets/figs/cut/king_5.png',
-    'jiuzhong-assets/figs/cut/king_6.png',
-    'jiuzhong-assets/figs/cut/king_7.png',
-    'jiuzhong-assets/figs/cut/king_8.png',
-    'jiuzhong-assets/figs/cut/king_9.png'
+    'jiuzhong-assets/figs/cut/king_0.webp',
+    'jiuzhong-assets/figs/cut/king_1.webp',
+    'jiuzhong-assets/figs/cut/king_2.webp',
+    'jiuzhong-assets/figs/cut/king_3.webp',
+    'jiuzhong-assets/figs/cut/king_4.webp',
+    'jiuzhong-assets/figs/cut/king_5.webp',
+    'jiuzhong-assets/figs/cut/king_6.webp',
+    'jiuzhong-assets/figs/cut/king_7.webp',
+    'jiuzhong-assets/figs/cut/king_8.webp',
+    'jiuzhong-assets/figs/cut/king_9.webp'
   ]
 };
 function heroFace(h){ return (FACE[h.sheet]||[])[h.mcell]||'F'; }
@@ -1261,6 +1303,7 @@ const AudioKit = (()=>{
 })();
 
 /* ---------- 全局状态 ---------- */
+const QP = new URLSearchParams(location.search);
 const S = {
   screen:'home',
   subject:'math',
@@ -1269,12 +1312,92 @@ const S = {
   locked:[false,false],
   roster:[],
   className:'五年级二班',
+  /* 云端接入：当前班级 / 任课教师（由桌面控制台发送游戏时带在地址上） */
+  cls: QP.get('cls') || '',
+  teacher: QP.get('teacher') || '',
+  /* 云名单：[{name,status}]，status='leave' 为请假，不参与抽人 */
+  cloudRoster:[],
+  /* 已选上场学生：[左, 右]，名字用于冠名与回写积分 */
+  members:['',''],
+  /* 云端积分缓存：{ [subject]: { [name]: {score,wins,plays,best} } } */
+  scoreMap:{},
   demo:false,
   tab:[HEROES[0].faction,HEROES[10].faction],
   intense:true, bgm:false, sfx:true,
   settings:{ duration:90, qcount:8, stay:'standard', rotate:'free', view:'arena', ultCam:true, fx:'shock', qfont:'std', scope:{grade:'全部',unit:'全部',section:'全部'} },
   gallery:{faction:'昆仑仙宗', hero:HEROES[0]}
 };
+
+/* ============================================================
+   云端：班级名单 + 分科积分榜（/api/xq/config，与学勤管家同一份配置）
+   ============================================================ */
+const CLOUD = {
+  async api(action, body) {
+    const resp = await fetch('/api/xq/config', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ teacherName: S.teacher || '' }, body))
+    });
+    if (!resp.ok) throw new Error('config http ' + resp.status);
+    return resp.json();
+  },
+  async getConfig() { const r = await this.api('get', { action: 'get' }); return (r && r.config) || {}; },
+  async setConfig(key, data) { const r = await this.api('set', { action: 'set', configKey: key, configData: data }); return !!(r && r.ok); }
+};
+
+/* 拉取本班名单：students_<班级> = { students:[{name,status,...}] }；status='leave' 为请假 */
+async function loadCloudRoster() {
+  S.cloudRoster = [];
+  if (!S.cls) return;
+  try {
+    const cfg = await CLOUD.getConfig();
+    const rec = cfg['students_' + S.cls];
+    const list = (rec && rec.data && rec.data.students) || (rec && rec.students) || [];
+    S.cloudRoster = list.filter(x => x && x.name).map(x => ({
+      name: String(x.name).trim(), status: x.status || 'present', leaveReason: x.leaveReason || ''
+    }));
+    /* 兼容旧的本机随机抽人：请假者不进本机名单；云端为空时保留本机已录入名单 */
+    if (S.cloudRoster.length) S.roster = activeRoster().map(x => x.name);
+  } catch (e) { console.warn('名单读取失败', e); }
+}
+const activeRoster = () => S.cloudRoster.filter(x => x.status !== 'leave');
+
+/* 积分：jiuzhong_scores = { [班级]: { [科目]: { [姓名]: {score,wins,plays,best} } } } */
+async function loadCloudScores() {
+  S.scoreMap = {};
+  if (!S.cls) return;
+  try {
+    const cfg = await CLOUD.getConfig();
+    const rec = cfg['jiuzhong_scores'];
+    const all = (rec && rec.data) || (rec && rec.configData) || {};
+    S.scoreMap = (all[S.cls] && typeof all[S.cls] === 'object') ? all[S.cls] : {};
+  } catch (e) { console.warn('积分榜读取失败', e); }
+}
+const subjectBoard = subj => S.scoreMap[subj] || {};
+
+/* 一局结束回写：按学生 + 科目累加积分 / 胜场 / 对局 / 最高答对 */
+async function saveBattleScores(winner) {
+  if (!S.cls || B.demo) return;
+  const subj = S.subject;
+  let cfg;
+  try { cfg = await CLOUD.getConfig(); } catch (e) { console.warn('读取积分失败', e); return; }
+  const rec = cfg['jiuzhong_scores'];
+  const all = (rec && rec.data) || (rec && rec.configData) || {};
+  if (!all[S.cls] || typeof all[S.cls] !== 'object') all[S.cls] = {};
+  if (!all[S.cls][subj] || typeof all[S.cls][subj] !== 'object') all[S.cls][subj] = {};
+  const board = all[S.cls][subj];
+  B.teams.forEach(t => {
+    if (!t.member || t.ai) return;
+    const cur = board[t.member] || { score: 0, wins: 0, plays: 0, best: 0 };
+    cur.plays = (cur.plays || 0) + 1;
+    cur.score = (cur.score || 0) + (t.score || 0);
+    cur.best = Math.max(cur.best || 0, t.correct || 0);
+    if (winner && t === winner) cur.wins = (cur.wins || 0) + 1;
+    board[t.member] = cur;
+  });
+  try { await CLOUD.setConfig('jiuzhong_scores', all); } catch (e) { console.warn('积分保存失败', e); }
+  S.scoreMap[subj] = board;
+}
 
 /* ============================================================
    题库
@@ -2003,7 +2126,7 @@ function renderModes(){
     </button>`).join('');
   $$('#modeGrid .modeCard').forEach(b=>b.onclick=()=>{
     S.mode=b.dataset.mode;
-    if(S.mode==='random' && !S.roster.length){ toast('先录入学生名单，再随机抽人'); openRoster(); return; }
+    S.members=['','']; spSlot=0;
     AudioKit.click();
     resetPick(); renderSelect(); go('select');
   });
@@ -2098,11 +2221,55 @@ function renderHeroMain(side){
       </div>
     </div>`;
 }
+/* 上场学生选择：云端名单（请假自动排除）→ 点选 / 随机抽，写入 S.members */
+let spSlot = 0;
+function renderStuPick(){
+  const el=$('#stuPick'); if(!el) return;
+  const needRight = S.mode!=='solo';
+  const roster = activeRoster().length ? activeRoster() : S.roster.map(n=>({name:n,status:'present'}));
+  const names = roster.map(x=>x.name);
+  const slotIds=needRight?[0,1]:[0];
+  const slots=slotIds.map(i=>({i,label:i===0?'灵霄盟':'幽冥殿',member:S.members[i]||''}));
+  el.innerHTML=`
+    <div class="spHead">
+      <span class="spTitle">选择上场学生${S.cls?' · '+esc(S.cls):''}${names.length?` · 共 ${names.length} 人`:' · 未读取到云端名单，可离线自由对战'}</span>
+      ${names.length?`<button class="btnGhost" id="spRand"><span>🎲 随机抽人</span></button>`:''}
+    </div>
+    <div class="spSlots">
+      ${slots.map(s=>`
+        <div class="spSlot ${s.i===0?'l':'r'} ${spSlot===s.i?'on':''}" data-slot="${s.i}">
+          <span class="spTag">${s.label}</span>
+          <span class="spName ${s.member?'':'empty'}">${s.member||'点选下方学生'}</span>
+        </div>`).join('')}
+    </div>
+    ${names.length?`<div class="spChips">${roster.map(x=>{
+      const on=S.members.includes(x.name);
+      const leave=x.status==='leave';
+      return `<button class="spChip ${on?'on':''} ${leave?'leave':''}" data-name="${esc(x.name)}">${esc(x.name)}</button>`;
+    }).join('')}</div>`:'<div class="spChips"><span class="spName empty">名单为空：可在「名单·抽人」里粘贴或导入学生</span></div>'}
+  `;
+  $$('.spSlot',el).forEach(b=>b.onclick=()=>{spSlot=+b.dataset.slot;renderStuPick();AudioKit.click();});
+  $$('.spChip',el).forEach(b=>b.onclick=()=>{
+    const nm=b.dataset.name;
+    const existing=S.members.indexOf(nm);
+    if(existing>=0){ S.members[existing]=''; }
+    else { S.members[spSlot]=nm; spSlot=needRight?(spSlot===0?1:0):0; }
+    renderStuPick(); AudioKit.click();
+  });
+  const rand=$('#spRand');
+  if(rand) rand.onclick=()=>{
+    const pool=shuffle(names.filter(n=>!S.members.includes(n)));
+    if(needRight){ S.members[0]=pool[0]||''; S.members[1]=pool[1]||''; }
+    else { S.members[0]=pool[0]||''; }
+    renderStuPick(); AudioKit.click();
+  };
+}
 function renderSelect(){
   $('#selInfo').textContent='玩法：'+(MODES.find(m=>m.id===S.mode)||{name:'经典对决'}).name;
   $('#selInfo2').textContent=scopeLabel();
   const d=S.settings.duration; const dtxt = d===0?'不限时': d%60===0? (d/60)+' 分钟' : d+' 秒';
   $('#selInfo3').textContent=`对局设置：每人 ${S.settings.qcount||8} 题 · ${dtxt}`;
+  renderStuPick();
   renderRoster(0); renderRoster(1); renderHeroMain(0); renderHeroMain(1);
   syncLockBtns();
 }
@@ -2117,6 +2284,8 @@ $('#lockL').onclick=()=>toggleLock(0);
 $('#lockR').onclick=()=>toggleLock(1);
 function toggleLock(i){
   if(S.mode==='solo' && i===1){ toast('单人对战只需锁定左侧'); return; }
+  const hasRoster = activeRoster().length>0 || S.roster.length>0;
+  if(hasRoster && !S.members[i]){ toast('请先在上方选择上场学生'); renderStuPick(); return; }
   S.locked[i]=!S.locked[i]; syncLockBtns(); AudioKit.click();
   const need = S.mode==='solo'?[0]:[0,1];
   if(need.every(k=>S.locked[k])) startFlow();
@@ -2451,6 +2620,43 @@ $('#galUlt').onclick=()=>{ closeModal('mGallery'); demoUlt(S.gallery.hero); };
 $('#galSetL').onclick=()=>{ S.pick[0]=S.gallery.hero; syncCover(); toast(`封面左侧已设为 ${S.gallery.hero.name}`); };
 $('#galSetR').onclick=()=>{ S.pick[1]=S.gallery.hero; syncCover(); toast(`封面右侧已设为 ${S.gallery.hero.name}`); };
 
+/* ---------- 积分排行榜：总览跨科目聚合，可切单科 ---------- */
+let boardSubj='all';
+function renderBoard(){
+  $('#boardSub').textContent = S.cls ? S.cls : '本地模式';
+  const subs=SUBJECTS.map(s=>s.id);
+  $('#boardTabs').innerHTML =
+    `<button class="spChip ${boardSubj==='all'?'on':''}" data-s="all">总览</button>` +
+    SUBJECTS.map(s=>`<button class="spChip ${boardSubj===s.id?'on':''}" data-s="${s.id}">${s.name}</button>`).join('');
+  $$('#boardTabs button').forEach(b=>b.onclick=()=>{boardSubj=b.dataset.s;renderBoard();AudioKit.click();});
+  let rows=[];
+  if(boardSubj==='all'){
+    const agg={};
+    subs.forEach(s=>{ const b=subjectBoard(s); Object.entries(b).forEach(([n,v])=>{
+      const a=agg[n]||(agg[n]={score:0,wins:0,plays:0,best:0});
+      a.score+=v.score||0; a.wins+=v.wins||0; a.plays+=v.plays||0; a.best=Math.max(a.best,v.best||0);
+    });});
+    rows=Object.entries(agg);
+  } else {
+    rows=Object.entries(subjectBoard(boardSubj));
+  }
+  rows.sort((a,b)=>b[1].score-a[1].score);
+  const el=$('#boardBody');
+  if(!rows.length){ el.innerHTML='<div class="spName empty" style="padding:24px;text-align:center">暂无积分记录 · 完成一局对战后自动上榜</div>'; return; }
+  el.innerHTML=`<div class="bdHead"><span>名次</span><span>姓名</span><span>积分</span><span>胜场</span><span>对局</span><span>最高答对</span></div>`+
+    rows.slice(0,50).map(([n,v],i)=>`
+    <div class="bdRow ${i===0?'top':''}">
+      <span class="bdRank">${i<3?['🥇','🥈','🥉'][i]:(i+1)}</span>
+      <span class="bdName">${esc(n)}</span>
+      <span>${v.score||0}</span><span>${v.wins||0}</span><span>${v.plays||0}</span><span>${v.best||0}</span>
+    </div>`).join('');
+}
+$('#btnBoard').onclick=async()=>{
+  if(S.cls){ await loadCloudScores(); }
+  renderBoard(); openModal('mBoard');
+};
+$('#boardRefresh').onclick=async()=>{ await loadCloudScores(); renderBoard(); AudioKit.click(); };
+
 /* ============================================================
    对战引擎
    ============================================================ */
@@ -2469,7 +2675,7 @@ function mkTeam(i){
   else if(S.roster.length) member=S.roster[i%S.roster.length];
   return {
     id:i, hero, baseName:names[i], member,
-    name: member? `${member}` : names[i],
+    name: member ? `${names[i]}.${member}` : names[i],
     score:0, streak:0, best:0, correct:0, wrong:0, answered:0,
     lastCorrectAt:0, lastPtsLabel:'',
     curQ:null, locked:false, ai:(S.mode==='solo'&&i===1)||S.demo,
@@ -3203,6 +3409,7 @@ function endBattle(reason){
   else if(b.score>a.score){ title=`${b.name} 获胜`; }
   const winner = a.score===b.score? null : (a.score>b.score?a:b);
   if(winner && !B.demo) AudioKit.win();
+  if(!B.demo) saveBattleScores(winner);
   const acc = t=> (t.correct+t.wrong)? Math.round(t.correct/(t.correct+t.wrong)*100):0;
   $('#resultWrap').innerHTML=`
     <div class="resultCard">
@@ -3323,7 +3530,10 @@ function demoUlt(hero){
 /* ============================================================
    入口事件绑定
    ============================================================ */
-$('#btnEnter').onclick=()=>{ go('subject'); };
+$('#btnEnter').onclick=async()=>{
+  if(S.cls){ toast('正在读取班级名单与积分…'); await Promise.all([loadCloudRoster(), loadCloudScores()]); }
+  go('subject');
+};
 $('#modeBack').onclick=()=>go('subject');
 $('#subjectBack').onclick=()=>go('home');
 $('#modeGuide').onclick=()=>openModal('mGuide');
@@ -3350,6 +3560,7 @@ $('#btnQuick').onclick=()=>{
   $('#selInfo2').textContent=scopeLabel();
   renderSettings();
   applyQfont();
+  if(S.cls){ loadCloudRoster(); loadCloudScores(); }
   $('#btnSfx').classList.toggle('on',S.sfx);
   // 首次点击解锁音频
   const unlock=()=>{ try{ new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} document.removeEventListener('pointerdown',unlock); };
