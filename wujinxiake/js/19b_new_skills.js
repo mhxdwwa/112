@@ -780,6 +780,118 @@ function castForgeDivine(){
   });
 }
 
+/* ===== v166 四职业专属机制 · 公共辅助（重做） ===== */
+function nxCaster(){ return (typeof currentSkillCaster!=='undefined' && currentSkillCaster) ? currentSkillCaster : G.player; }
+
+function nxState(p, key){
+  if(!p) return {};
+  if(!p._nxState) p._nxState = {};
+  if(!p._nxState[key]) p._nxState[key] = {};
+  return p._nxState[key];
+}
+
+function nxTargets(p){
+  const out = [];
+  if(G.isPvp){ const t = (p===G.player)?G.player2:G.player; if(t && !t.dead) out.push(t); }
+  else { for(const e of G.enemies) if(e.alive) out.push(e); }
+  return out;
+}
+
+function nxBegin(idx, label, color, melee){ return v137Begin(idx, label, color, melee); }
+
+function nxSpot(c){ return v137Spot(c); }
+
+function nxBlast(c, x, y, R, mult, opt){
+  opt = opt || {};
+  const dmg = c.A * c.dmg * (mult===undefined?1:mult);
+  meleeAoe(c.p, x, y, R, dmg, Object.assign({ kb:110+c.idx*38, launch:!!opt.launch }, opt.hitOpt||{}));
+}
+
+function nxBallBounce(c, waves, R, color){
+  const p = c.p, st = nxState(p, 'ball');
+  st.bounces = 0; st.maxBounce = st.maxBounce || waves;
+  const n = Math.min(st.maxBounce, waves);
+  for(let i=0;i<n;i++){
+    skAt(i*360, function(){
+      if(!G || gameState!=='playing' || !p || p.dead) return;
+      const s = nxSpot(c);
+      st.bounces++;
+      const rr = R + st.bounces*7;
+      nxBlast(c, s.x, s.y, rr, 1/n, {launch: i===n-1});
+      addEffect('shockWave', s.x, s.y, 0.42, {facing:p.facing, r:66+st.bounces*15, color:color});
+      fx137Orbit(s.x, s.y-26, 28+st.bounces*4, 'ball', '#ff3d36', 3+Math.min(3,st.bounces),
+        {spMin:70, spMax:210, grav:470, spin:7, sizeMin:8, sizeMax:14});
+      fx137Burst(s.x, s.y-10, 'ball', '#ff6fae', 3, {spMin:90, spMax:240, grav:700, sizeMin:7, sizeMax:13, spin:7});
+    });
+  }
+  return st;
+}
+
+function pAlive(p){ return !!(p && !p.dead); }
+
+function nxMoleMark(c, x, y, R){
+  const p = c.p;
+  for(const e of nxTargets(p)){
+    const dx = e.x-x, dy = (e.y-y)*2.2, er = e.radius||26;
+    if(dx*dx+dy*dy < (R+er)*(R+er)){
+      e.moleMark = (G.t||0) + 5;
+      spawnText(e.x, e.y-92, 120, '土印', '#e8c890', 16);
+      fx137Burst(e.x, e.y-6, 'rock', '#b58a55', 4, {spMin:60, spMax:180, grav:880, sizeMin:4, sizeMax:9, spin:6});
+    }
+  }
+}
+
+function nxMoleBreakBonus(c, x, y, R){
+  const p = c.p; let bonus = 0, hit = 0;
+  for(const e of nxTargets(p)){
+    const dx = e.x-x, dy = (e.y-y)*2.2, er = e.radius||26;
+    if(dx*dx+dy*dy < (R+er)*(R+er) && e.moleMark && (G.t||0) < e.moleMark){
+      e.moleMark = 0; hit++; bonus += 0.35;
+      spawnText(e.x, e.y-120, 140, '破印!', '#ffe0b0', 20);
+      addEffect('groundCrack', e.x, e.y, 0.5, {color:'#ffe0b0', n:4});
+    }
+  }
+  return Math.min(1.2, bonus);
+}
+
+function nxSpinState(c){
+  const p = c.p, st = nxState(p, 'spin');
+  if(!st.tier) st.tier = 0;
+  if(!st.tierUntil || (G.t||0) > st.tierUntil){ st.tier = 0; st.tierUntil = 0; }
+  return st;
+}
+
+function nxSpinUp(p, delta){
+  const st = nxState(p, 'spin');
+  st.tier = Math.min(3, (st.tier||0) + delta);
+  st.tierUntil = (G.t||0) + 12;
+  return st.tier;
+}
+
+function nxSpinFx(c, tier){
+  const p = c.p;
+  addEffect('afterImage', p.x, p.y, 0.38, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.55, color:'#3fe0c0'});
+  fx137Orbit(p.x, p.y-44, 32+tier*10, 'top', c.color, 4+tier, {spMin:60, spMax:190, grav:130, spin:10, sizeMin:7, sizeMax:13});
+}
+
+function nxWealthTier(p){
+  const st = nxState(p, 'wealth');
+  const fromBills = Math.min(4, Math.floor((p.wealthBills||0)/8));
+  return Math.min(8, (st.tier||0) + fromBills);
+}
+
+function nxWealthUp(p, delta){
+  const st = nxState(p, 'wealth');
+  st.tier = Math.min(6, nxWealthTier(p) + delta);
+  return st.tier;
+}
+
+function nxWealthFx(x, y, tier){
+  fx137Orbit(x, y-42, 38+tier*8, 'bill', '#ffd166', 4+Math.min(4,tier),
+    {spMin:60, spMax:200, grav:120, spin:5, sizeMin:5, sizeMax:10});
+  addEffect('runeCircle', x, y-14, 0.44, {color:'#ffd166', n:3, r:60+tier*10});
+}
+
 /* ---------------- 皮球妖：丢出去的只能是手中红色皮球 ---------------- */
 function ballImpact(c, s, w){
   const j = c.idx;
@@ -795,40 +907,67 @@ function ballCast(c){
 }
 
 function castBallShoot(){
-  return v137Cast(v137Begin(0, '弹 球 射 击', '#ff6fae', false), {
-    shape:'ball', shots:2, delay:280, impact:ballImpact, onCast:ballCast,
-    color:'#ff3d36', hit:{ radius:142 }
-  });
+  const c = nxBegin(0, '弹 射', '#ff6fae', false);
+  nxBallBounce(c, 3, 124, '#ff6fae');
 }
 function castBallCharge(){
-  return v137Cast(v137Begin(1, '蓄 力 弹 幕', '#ff6fae', false), {
-    shape:'ball', shots:3, delay:300, impact:ballImpact, onCast:ballCast,
-    color:'#ff3d36', hit:{ radius:152, stun:0.9, stunColor:'#ff6fae' }
-  });
+  const c = nxBegin(1, '蓄 力 弹 幕', '#ff6fae', false);
+  const p = c.p, st = nxState(p, 'ball');
+  st.maxBounce = 6;                       /* 蓄力提升弹跳上限 */
+  p.castReduceUntil = (G.t||0) + 0.7;     /* 蓄力期受技能伤害 -10%（复用现有温和霸体） */
+  spawnText(p.x, p.y-150, 150, '蓄力·弹跳上限提升', '#ff8ec0', 18);
+  addEffect('runeCircle', p.x, p.y-20, 0.66, {color:'#ff6fae', n:4, r:76});
+  fx137Orbit(p.x, p.y-70, 40, 'ball', '#ff3d36', 5, {spMin:20, spMax:90, grav:-40, spin:7, sizeMin:9, sizeMax:15});
+  nxBallBounce(c, 5, 134, '#ff8ec0');
 }
 function castBallCombo(){
-  return v137Cast(v137Begin(2, '连 珠 弹', '#ff7ab6', false), {
-    shape:'ball', shots:4, delay:310, waves:2, gap:390, impact:ballImpact, onCast:ballCast,
-    color:'#ff3d36', hit:{ radius:164 }
+  const c = nxBegin(2, '连 珠 弹', '#ff7ab6', false);
+  const st = nxBallBounce(c, 4, 132, '#ff7ab6');
+  skAt(300, function(){
+    if(!G || !pAlive(c.p)) return;
+    const s = nxSpot(c);
+    fx137Rain(s.x, s.y-160, 70, 'ball', '#ff3d36', 8, {grav:560, spin:7, sizeMin:7, sizeMax:13});
   });
 }
 function castBallSlam(){
-  return v137Cast(v137Begin(3, '重 磅 砸 落', '#f562a4', true), {
-    shape:'ball', shots:4, delay:300, waves:2, gap:360, impact:ballImpact, onCast:ballCast,
-    color:'#ff3d36', hit:{ radius:176, shake:true }
+  const c = nxBegin(3, '重 磅 砸 落', '#f562a4', true);
+  const p = c.p, st = nxState(p, 'ball');
+  skAt(280, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    st.bounces = 0;
+    nxBlast(c, s.x, s.y, 178, 1.25, {launch:true, hitOpt:{kb:260}});
+    addEffect('explosion', s.x, s.y-20, 0.55, {color:'#ff6fae', r:120});
+    addEffect('shockWave', s.x, s.y, 0.5, {facing:p.facing, r:150, color:'#ff3d36'});
+    fx137Burst(s.x, s.y-10, 'ball', '#ff3d36', 10, {spMin:120, spMax:360, grav:720, sizeMin:8, sizeMax:15, spin:8});
+    skShake(12, 0.04, '#ff6fae');
   });
 }
 function castBallRain(){
-  return v137Cast(v137Begin(4, '漫 天 球 雨', '#ff6fae', false), {
-    shape:'ball', shots:6, delay:300, waves:2, gap:350, impact:ballImpact, onCast:ballCast,
-    color:'#ff3d36', hit:{ radius:188, shake:true }
+  const c = nxBegin(4, '漫 天 球 雨', '#ff6fae', false);
+  const p = c.p;
+  for(let w=0; w<4; w++) skAt(240+w*330, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 150, 0.27, {});
+    addEffect('shockWave', s.x, s.y, 0.36, {facing:p.facing, r:82, color:'#ff6fae'});
+    fx137Rain(s.x, s.y-170, 96, 'ball', '#ff3d36', 6, {grav:580, spin:7, sizeMin:7, sizeMax:12});
+    skShake(4, 0, '#ff6fae');
   });
 }
 function castBallLimit(){
-  return v137Cast(v137Begin(5, '极 限 弹 跳', '#ff8ec0', false), {
-    shape:'ball', shots:7, delay:340, waves:3, gap:360, impact:ballImpact, onCast:ballCast,
-    color:'#ff3d36', hit:{ radius:202, stun:1.0, stunColor:'#ff8ec0', launch:true, flash:true }
+  const c = nxBegin(5, '极 限 弹 跳', '#ff8ec0', false);
+  const p = c.p, st = nxState(p, 'ball');
+  const n = 5, bonus = Math.min(0.5, (st.bounces||0)*0.06);  /* 读取已积攒弹跳次数加成 */
+  for(let i=0;i<n;i++) skAt(i*330, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 158+i*12, (1/n)*(1+bonus), {launch:i===n-1, hitOpt:{kb:200}});
+    addEffect('shockWave', s.x, s.y, 0.44, {facing:p.facing, r:90+i*16, color:'#ff8ec0'});
+    fx137Orbit(s.x, s.y-28, 34+i*5, 'ball', '#ff3d36', 4+i, {spMin:80, spMax:260, grav:500, spin:8, sizeMin:8, sizeMax:15});
+    if(i===n-1){ addEffect('explosion', s.x, s.y-20, 0.6, {color:'#ff8ec0', r:160}); skShake(18, 0.05, '#ff8ec0'); }
   });
+  st.bounces = 0;
 }
 
 /* ---------------- 财神：丢出去的只能是红色纸币 ---------------- */
@@ -855,42 +994,91 @@ function wealthCast(c){
 }
 
 function castWealthCoin(){
-  return v137Cast(v137Begin(0, '纸 币 飞 镖', '#ff5a4e', false), {
-    shape:'bill', shots:3, delay:280, impact:wealthImpact, onCast:wealthCast,
-    color:'#e8443a', hit:{ radius:142 }
+  const c = nxBegin(0, '纸 币 飞 镖', '#ff5a4e', false);
+  const p = c.p, tier = nxWealthTier(p);
+  skAt(220, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 136, 0.6, {});
+    nxWealthFx(s.x, s.y, tier);
+    if(typeof scatterWealthBills==='function') scatterWealthBills(p, 3);
+  });
+  skAt(560, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 136, 0.6, {});
+    nxWealthFx(s.x, s.y, tier);
   });
 }
 function castWealthLucky(){
-  const p0 = currentSkillCaster || G.player;
-  if(p0 && p0.maxMp) p0.mp = Math.min(p0.maxMp, p0.mp + Math.round(p0.maxMp * 0.12));
-  if(p0) spawnText(p0.x, p0.y - 150, 120, '招财进宝·回蓝', '#ffd166', 20);
-  return v137Cast(v137Begin(1, '招 财 进 宝', '#ff5a4e', false), {
-    shape:'bill', shots:4, delay:300, impact:wealthImpact, onCast:wealthCast,
-    color:'#e8443a', hit:{ radius:152, stun:0.9, stunColor:'#ffd166' }
+  const c = nxBegin(1, '招 财 进 宝', '#ff5a4e', false);
+  const p = c.p, tier = nxWealthUp(p, 1);
+  if(p.maxMp) p.mp = Math.min(p.maxMp, p.mp + Math.round(p.maxMp*0.14));
+  spawnText(p.x, p.y-150, 150, '招财进宝·财运 '+tier, '#ffd166', 20);
+  addEffect('runeCircle', p.x, p.y-20, 0.8, {color:'#ffd166', n:5, r:88});
+  fx137Orbit(p.x, p.y-60, 44, 'bill', '#e8443a', 6, {spMin:30, spMax:120, grav:-30, spin:5, sizeMin:6, sizeMax:11});
+  if(typeof scatterWealthBills==='function') scatterWealthBills(p, 6);
+  skAt(280, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 140, 0.95, {});
+    nxWealthFx(s.x, s.y, tier);
   });
 }
 function castWealthIngot(){
-  return v137Cast(v137Begin(2, '厚 钞 砸 落', '#ff5a4e', false), {
-    shape:'bill', shots:4, delay:310, impact:wealthImpact, onCast:wealthCast,
-    color:'#e8443a', hit:{ radius:164 }
+  const c = nxBegin(2, '厚 钞 砸 落', '#ff5a4e', false);
+  const p = c.p, tier = nxWealthTier(p);
+  skAt(260, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 150+tier*10, 1.0+tier*0.11, {launch:tier>=3, hitOpt:{kb:200}});
+    addEffect('shockWave', s.x, s.y, 0.48, {facing:p.facing, r:120+tier*10, color:'#ffd166'});
+    fx137Rain(s.x, s.y-180, 56, 'bill', '#e8443a', 8+tier, {grav:560, spin:5, sizeMin:5, sizeMax:10});
+    skShake(8+tier, 0, '#ffd166');
   });
 }
 function castWealthString(){
-  return v137Cast(v137Begin(3, '钞 卷 横 扫', '#ff6a55', false), {
-    shape:'bill', shots:5, delay:300, waves:2, gap:360, impact:wealthImpact, onCast:wealthCast,
-    color:'#e8443a', hit:{ radius:176, shake:true }
+  const c = nxBegin(3, '钞 卷 横 扫', '#ff6a55', false);
+  const p = c.p, tier = nxWealthTier(p);
+  for(let i=0;i<3;i++) skAt(220+i*300, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 124, 0.4, {hitOpt:{kb:150}});
+    stunFoes(p, s.x, s.y, 124, 0.35, '钞卷·缠', '#ffd166');
+    addEffect('runeCircle', s.x, s.y-18, 0.42, {color:'#ffd166', n:4, r:84, spin:8});
+    fx137Vortex(s.x, s.y-44, 64, '#ffd166', 8, {turns:1.4, spin:8, grav:80, sizeMin:5, sizeMax:10});
   });
 }
 function castWealthScatter(){
-  return v137Cast(v137Begin(4, '散 财 满 地', '#ff5a4e', false), {
-    shape:'bill', shots:6, delay:300, waves:2, gap:350, impact:wealthImpact, onCast:wealthCast,
-    color:'#e8443a', hit:{ radius:188, shake:true }
+  const c = nxBegin(4, '散 财 满 地', '#ff5a4e', false);
+  const p = c.p, tier = nxWealthTier(p);
+  skAt(260, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c), R = 180+tier*12;
+    const maxHp = p.maxHp||p.hp||1;
+    p.hp = Math.min(maxHp, p.hp + Math.round(maxHp*(0.03+tier*0.008)));
+    nxBlast(c, s.x, s.y, R, 1.0, {});
+    stunFoes(p, s.x, s.y, R, 0.4, '财气·缠', '#ffd166');
+    addEffect('runeCircle', s.x, s.y-14, 0.8, {color:'#ffd166', n:6, r:R});
+    fx137Rain(s.x, s.y-190, R*0.8, 'bill', '#e8443a', 12+tier, {grav:540, spin:5, sizeMin:5, sizeMax:10});
+    if(typeof scatterWealthBills==='function') scatterWealthBills(p, 8);
+    spawnText(p.x, p.y-150, 150, '散财·回血', '#ffd166', 18);
   });
 }
 function castWealthRich(){
-  return v137Cast(v137Begin(5, '富 甲 天 下', '#ffd166', false), {
-    shape:'bill', shots:8, delay:340, waves:3, gap:360, impact:wealthImpact, onCast:wealthCast,
-    color:'#e8443a', hit:{ radius:202, stun:1.0, stunColor:'#ffd166', launch:true, flash:true }
+  const c = nxBegin(5, '富 甲 天 下', '#ffd166', false);
+  const p = c.p, tier = nxWealthTier(p);
+  skAt(440, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c), R = 220+tier*18;
+    for(let i=0;i<5;i++) fx137Vortex(p.x, p.y-48, 90+i*36, '#ffd166', 10, {turns:2, spin:8, grav:-40, sizeMin:6, sizeMax:12});
+    nxBlast(c, s.x, s.y, R, 1.3+tier*0.18, {launch:true, hitOpt:{kb:320}});
+    addEffect('explosion', s.x, s.y-20, 0.7, {color:'#ffd166', r:180});
+    addEffect('shockWave', s.x, s.y, 0.6, {facing:p.facing, r:R, color:'#ffd166'});
+    fx137Rain(s.x, s.y-230, R*0.85, 'bill', '#e8443a', 16+tier, {grav:580, spin:6, sizeMin:6, sizeMax:12});
+    spawnText(p.x, p.y-180, 180, '富甲天下·财运 '+tier, '#ffd166', 22);
+    skShake(20, 0.07, '#ffd166');
+    nxState(p, 'wealth').tier = 0;   /* 消耗财运爆发 */
   });
 }
 
@@ -1079,22 +1267,77 @@ function spinPounce(c){
 }
 
 function castSpinTop(){
-  const c = v137Begin(0, '陀 螺 击', '#3fe0c0', true); spinPounce(c);
+  const c = nxBegin(0, '陀 螺 击', '#3fe0c0', true);
+  const st = nxSpinState(c);
+  c.dmg = Math.round(c.dmg * (1 + st.tier*0.16));
+  spinPounce(c);
+  nxSpinFx(c, st.tier);
 }
 function castSpinAccel(){
-  const c = v137Begin(1, '旋 力 加 速', '#3fe0c0', true); spinPounce(c);
+  const c = nxBegin(1, '旋 力 加 速', '#3fe0c0', true);
+  const p = c.p, tier = nxSpinUp(p, 1);
+  spawnText(p.x, p.y-150, 150, '转速 '+tier+' 档', '#5ff0d0', 20);
+  addEffect('runeCircle', p.x, p.y-20, 0.8, {color:'#3fe0c0', n:5, r:80+tier*18, spin:11});
+  fx137Vortex(p.x, p.y-48, 70, '#3fe0c0', 9, {turns:1.8, spin:12, grav:-30, sizeMin:6, sizeMax:12});
+  /* 升档同时给一记小范围风刃，避免纯增益无伤害 */
+  skAt(240, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 112, 0.6, {});
+    fx137Orbit(s.x, s.y-40, 50, 'top', '#5ff0d0', 6, {spMin:80, spMax:220, grav:120, spin:12, sizeMin:7, sizeMax:13});
+  });
 }
 function castSpinSlash(){
-  const c = v137Begin(2, '旋 风 斩', '#45e8c4', true); spinPounce(c);
+  const c = nxBegin(2, '旋 风 斩', '#45e8c4', true);
+  const p = c.p, st = nxSpinState(c), rings = 2 + st.tier;
+  for(let i=0;i<rings;i++) skAt(220+i*300, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const a = (i/rings)*TAU;
+    nxBlast(c, p.x+Math.cos(a)*46, p.y-40, 128, 1/rings, {launch:i===rings-1});
+    addEffect('runeCircle', p.x, p.y-20, 0.4, {color:'#45e8c4', n:4, r:96, spin:12});
+    fx137Orbit(p.x, p.y-44, 48, 'top', '#3fe0c0', 6, {spMin:80, spMax:230, grav:120, spin:12, sizeMin:7, sizeMax:13});
+  });
+  skShake(8, 0, '#45e8c4');
 }
 function castSpinRush(){
-  const c = v137Begin(3, '陀 螺 突 进', '#35d8b8', true); spinPounce(c);
+  const c = nxBegin(3, '陀 螺 突 进', '#35d8b8', true);
+  const p = c.p, st = nxSpinState(c);
+  c.dmg = Math.round(c.dmg * (1 + st.tier*0.16));
+  spinPounce(c);
+  nxSpinFx(c, st.tier);
+  skAt(160, function(){
+    if(!G || !p || p.dead) return;
+    fx137Vortex(p.x, p.y-48, 70, '#35d8b8', 10, {turns:2, spin:13, grav:-30, sizeMin:6, sizeMax:13});
+    skShake(10, 0, '#35d8b8');
+  });
 }
 function castSpinEye(){
-  const c = v137Begin(4, '风  眼', '#3fe0c0', true); spinPounce(c);
+  const c = nxBegin(4, '风 眼', '#3fe0c0', true);
+  const p = c.p, st = nxSpinState(c), pulls = 3 + st.tier;
+  for(let i=0;i<pulls;i++) skAt(200+i*320, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 96, 0.8/pulls, {hitOpt:{kb:-90}});   /* 负击退=吸附 */
+    addEffect('runeCircle', s.x, s.y-20, 0.5, {color:'#3fe0c0', n:4, r:70, spin:-13});
+    fx137Vortex(s.x, s.y-46, 72, '#5ff0d0', 9, {turns:2.2, spin:14, grav:-30, sizeMin:5, sizeMax:11});
+  });
 }
 function castSpinHeaven(){
-  const c = v137Begin(5, '天 旋 地 转', '#5ff0d0', true); spinPounce(c);
+  const c = nxBegin(5, '天 旋 地 转', '#5ff0d0', true);
+  const p = c.p, st = nxSpinState(c), tier = st.tier;
+  skAt(420, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    const R = 200 + tier*44;
+    nxBlast(c, s.x, s.y, R, 1.2+tier*0.2, {launch:true, hitOpt:{kb:300}});
+    for(let i=0;i<4;i++){
+      addEffect('runeCircle', p.x, p.y-20, 0.8+i*0.1, {color:'#5ff0d0', n:6, r:80+i*46, spin:14});
+      fx137Vortex(p.x, p.y-48, 96+i*36, '#3fe0c0', 11, {turns:2.2, spin:15, grav:-40, sizeMin:6, sizeMax:13});
+    }
+    spawnText(p.x, p.y-170, 170, '天旋地转 · '+tier+' 档', '#5ff0d0', 22);
+    skShake(22, 0.07, '#5ff0d0');
+    st.tier = 0;
+  });
 }
 
 /* ---------------- 地鼠锤：石锤砸地 + 碎石冲击 ---------------- */
@@ -1134,39 +1377,94 @@ function molePounce(c){
 }
 
 function castMoleHammer(){
-  return v137Cast(v137Begin(0, '锤 击', '#c89a5a', true), {
-    shape:'hammer', shots:2, delay:280, impact:moleImpact, onCast:molePounce,
-    color:'#c89a5a', hit:{ radius:146 }
+  const c = nxBegin(0, '锤 击', '#c89a5a', true);
+  const p = c.p;
+  skAt(240, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 146, 1.0);
+    nxMoleMark(c, s.x, s.y, 146);
+    addEffect('groundCrack', s.x, s.y, 0.5, {color:'#c89a5a', n:4});
+    fx137Burst(s.x, s.y-8, 'rock', '#b58a55', 8, {spMin:100, spMax:300, grav:880, sizeMin:5, sizeMax:11, spin:6});
+    skShake(7, 0, '#c89a5a');
   });
 }
 function castMoleDig(){
-  return v137Cast(v137Begin(1, '钻 地 蓄 势', '#c89a5a', true), {
-    shape:'hammer', shots:3, delay:300, impact:moleImpact, onCast:molePounce,
-    color:'#e8c890', hit:{ radius:156, stun:0.9, stunColor:'#c89a5a' }
+  const c = nxBegin(1, '钻 地 蓄 势', '#c89a5a', true);
+  const p = c.p;
+  p.stealthT = Math.max(p.stealthT||0, 1.2);   /* 钻地不可被选中（复用隐身免疫） */
+  spawnText(p.x, p.y-150, 150, '钻地·不可选中', '#e8c890', 18);
+  fx137Burst(p.x, p.y-6, 'rock', '#b58a55', 8, {spMin:80, spMax:240, grav:860, sizeMin:4, sizeMax:10, spin:6});
+  skAt(900, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    p.stealthT = 0;                             /* 破土现身 */
+    p.x = clamp(s.x - p.facing*44, WORLD_L+30, WORLD_R-30);
+    nxBlast(c, s.x, s.y, 158, 1.15, {launch:true});
+    nxMoleMark(c, s.x, s.y, 158);
+    addEffect('explosion', s.x, s.y-16, 0.5, {color:'#e8c890', r:110});
+    fx137Burst(s.x, s.y-8, 'rock', '#c89a5a', 12, {spMin:120, spMax:360, grav:900, sizeMin:6, sizeMax:12, spin:7});
+    skShake(12, 0.04, '#c89a5a');
   });
 }
 function castMoleSpike(){
-  return v137Cast(v137Begin(2, '土 刺 破 地', '#c89a5a', true), {
-    shape:'rock', shots:4, delay:310, waves:2, gap:380, impact:moleImpact, onCast:molePounce,
-    color:'#e8c890', hit:{ radius:168 }
+  const c = nxBegin(2, '土 刺', '#c89a5a', true);
+  const p = c.p;
+  for(let i=0;i<3;i++) skAt(220+i*330, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 132, 1/3, {launch:true});
+    fx137Burst(s.x, s.y-30, 'rock', '#c89a5a', 7, {spMin:90, spMax:250, grav:-260, sizeMin:6, sizeMax:13, spin:5});
+    addEffect('groundCrack', s.x, s.y, 0.42, {color:'#e8c890', n:3});
   });
 }
 function castMoleRush(){
-  return v137Cast(v137Begin(3, '穿 山 突', '#be9050', true), {
-    shape:'hammer', shots:4, delay:300, waves:2, gap:360, impact:moleImpact, onCast:molePounce,
-    color:'#e8c890', hit:{ radius:180, shake:true }
+  const c = nxBegin(3, '穿 山 突', '#be9050', true);
+  const p = c.p;
+  skAt(160, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    let tx = s.x;
+    for(const e of nxTargets(p)){
+      if(e.moleMark && (G.t||0) < e.moleMark){ tx = e.x; e.moleMark = 0;
+        spawnText(e.x, e.y-120, 140, '破印突袭!', '#ffe0b0', 20); break; }
+    }
+    addEffect('afterImage', p.x, p.y, 0.4, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#c89a5a'});
+    p.x = clamp(tx - p.facing*44, WORLD_L+30, WORLD_R-30);
+    const bonus = nxMoleBreakBonus(c, tx, s.y, 150);
+    nxBlast(c, tx, s.y, 170, 1.2+bonus, {launch:true, hitOpt:{kb:300}});
+    addEffect('groundCrack', tx, s.y, 0.6, {color:'#ffe0b0', n:6});
+    fx137Burst(tx, s.y-8, 'rock', '#c89a5a', 14, {spMin:130, spMax:400, grav:900, sizeMin:6, sizeMax:13, spin:7});
+    skShake(14, 0.05, '#c89a5a');
   });
 }
 function castMoleQuake(){
-  return v137Cast(v137Begin(4, '震 荡 锤', '#c89a5a', true), {
-    shape:'hammer', shots:5, delay:300, waves:3, gap:350, impact:moleImpact, onCast:molePounce,
-    color:'#f0d0a0', hit:{ radius:192, shake:true }
+  const c = nxBegin(4, '震 荡 锤', '#c89a5a', true);
+  const p = c.p;
+  for(let i=0;i<3;i++) skAt(220+i*360, function(){
+    if(!G || gameState!=='playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    const R = 140+i*26;
+    const bonus = nxMoleBreakBonus(c, s.x, s.y, R);
+    nxBlast(c, s.x, s.y, R, 0.75+bonus*0.5, {launch:i===2});
+    nxMoleMark(c, s.x, s.y, R);
+    addEffect('shockWave', s.x, s.y, 0.46, {facing:p.facing, r:100+i*30, color:'#e8c890'});
+    fx137Burst(s.x, s.y-8, 'rock', '#b58a55', 8+i*2, {spMin:110, spMax:320, grav:880, sizeMin:5, sizeMax:11, spin:6});
+    skShake(9+i*4, 0, '#c89a5a');
   });
 }
 function castMoleShake(){
-  return v137Cast(v137Begin(5, '地 动 山 摇', '#d8a868', true), {
-    shape:'hammer', shots:6, delay:340, waves:3, gap:360, impact:moleImpact, onCast:molePounce,
-    color:'#ffe0b0', hit:{ radius:206, stun:1.0, stunColor:'#ffe0b0', launch:true, flash:true }
+  const c = nxBegin(5, '地 动 山 摇', '#d8a868', true);
+  const p = c.p;
+  skAt(620, function(){
+    if(!G || !p || p.dead) return;
+    const s = nxSpot(c);
+    const bonus = nxMoleBreakBonus(c, s.x, s.y, 9999);
+    nxBlast(c, s.x, s.y, 260, 1.3+bonus, {launch:true, hitOpt:{kb:340}});
+    for(let i=0;i<5;i++) addEffect('groundCrack', s.x+rand(-160,160), s.y, 0.8, {color:'#ffe0b0', n:6});
+    addEffect('explosion', s.x, s.y-20, 0.7, {color:'#ffe0b0', r:200});
+    fx137Rain(s.x, s.y-220, 220, 'rock', '#b58a55', 16, {grav:900, spin:7, sizeMin:6, sizeMax:14});
+    skShake(24, 0.08, '#d8a868');
   });
 }
 
