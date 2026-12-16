@@ -6209,6 +6209,7 @@ function drawAllStatusAuras(){
   if(typeof drawSwordQi === 'function') drawSwordQi();         /* ★v177 青锋剑：剑气虚影 */
   if(typeof drawJiangshiRage === 'function') drawJiangshiRage(); /* ★v177 尸王血爪：狂暴血环 */
   if(typeof drawJiangshiReviveFx === 'function') drawJiangshiReviveFx(); /* ★v179 尸王血爪：复活演出持续特效 */
+  if(typeof drawZitherMelody === 'function') drawZitherMelody(); /* ★v182 焦尾琴：曲谱与当前点亮音符提示 */
 }
 
 
@@ -6419,6 +6420,81 @@ function drawSwordQi(){
     tg2.addColorStop(0, 'rgba(255,255,255,0.85)');
     tg2.addColorStop(1, 'rgba(160,235,255,0)');
     ctx.fillStyle = tg2; ctx.beginPath(); ctx.arc(tip, 0, 16 * sc, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ★v182 焦尾琴：头顶一排 5 个音符数字（QQ炫舞式），按顺序点技能按钮 */
+function drawZitherMelody(){
+  if(!G) return;
+  const ents = [];
+  if(G.player && !G.player.dead) ents.push(G.player);
+  if(G.isPvp && G.player2 && !G.player2.dead) ents.push(G.player2);
+  for(const p of ents){
+    const w = WEAPONS[p.weaponIdx];
+    if(!w || w.id !== 'zither') continue;
+    const st = p.zither;
+    if(!st || !st.seq || !st.seq.length) continue;
+    const sc = depthScale(p.y) * (p.scale || 1);
+    const now = G.t || 0;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 8);
+    const bx = p.x, by = p.y - (p.h || 0) - 150 * sc;
+    const n = st.seq.length;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    /* 曲名与连击 */
+    ctx.font = 'bold 12px "Microsoft YaHei"';
+    const head = '《' + st.title + '》  连击 ' + st.combo;
+    const hw = ctx.measureText(head).width + 18;
+    ctx.fillStyle = 'rgba(20,10,34,0.84)';
+    ctx.beginPath(); ctx.roundRect(bx - hw / 2, by - 68, hw, 18, 5); ctx.fill();
+    ctx.strokeStyle = 'rgba(179,136,255,0.75)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = '#e6d9ff';
+    ctx.fillText(head, bx, by - 59);
+    /* 头顶 5 个数字牌：数字 = 技能键序号(1~5)；已点过=金色打勾，当前=放大高亮，未点=暗色 */
+    const gap = 32;
+    const x0 = bx - (n - 1) * gap / 2;
+    for(let k = 0; k < n; k++){
+      const num = (st.seq[k] || 0) + 1;
+      const px = x0 + k * gap;
+      const py = by - 30;
+      const isDone = k < st.idx;
+      const isCur = (!st.done && k === st.idx);
+      const r = isCur ? (16 + pulse * 2.8) : 14;
+      if(isCur){
+        const gr = ctx.createRadialGradient(px, py, 2, px, py, r * 2.1);
+        gr.addColorStop(0, 'rgba(255,233,168,' + (0.55 + pulse * 0.3) + ')');
+        gr.addColorStop(1, 'rgba(255,233,168,0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(px, py, r * 2.1, 0, TAU); ctx.fill();
+      }
+      ctx.fillStyle = isDone ? 'rgba(70,42,20,0.9)' : (isCur ? 'rgba(52,30,8,0.96)' : 'rgba(26,16,46,0.88)');
+      ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.fill();
+      ctx.strokeStyle = isDone ? 'rgba(255,209,102,0.85)' : (isCur ? '#ffe9a8' : 'rgba(179,136,255,0.65)');
+      ctx.lineWidth = isCur ? (2.8 + pulse * 0.8) : 1.6;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, TAU); ctx.stroke();
+      ctx.font = 'bold ' + (isCur ? 19 : 16) + 'px "Microsoft YaHei"';
+      ctx.fillStyle = isDone ? 'rgba(255,209,102,0.55)' : (isCur ? '#fff6c8' : 'rgba(230,217,255,0.75)');
+      ctx.fillText(String(num), px, py + 1);
+      if(isDone){
+        /* 已弹过：数字下方打勾 */
+        ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(px - 5, py + r + 5); ctx.lineTo(px - 1, py + r + 9); ctx.lineTo(px + 6, py + r + 1);
+        ctx.stroke();
+      }
+    }
+    /* 当前应弹音名 + 操作提示 */
+    if(!st.done && st.idx < n){
+      const ni = st.seq[st.idx];
+      ctx.font = 'bold 13px "Microsoft YaHei"';
+      ctx.fillStyle = '#ffe9a8';
+      ctx.fillText('点技能 ' + (ni + 1) + '（' + (ZITHER_NOTE_NAMES[ni] || '宫') + '）', bx, by - 2);
+    } else if(st.done){
+      ctx.font = 'bold 15px "Microsoft YaHei"';
+      ctx.fillStyle = '#ffd166';
+      ctx.fillText('一轮终 · 按 6 结算', bx, by + 4);
+    }
     ctx.restore();
   }
 }

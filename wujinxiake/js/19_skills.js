@@ -2985,6 +2985,161 @@ function stunFoes(p, cx, cy, R, dur, label, color){
 /* 音波涟漪：琴师核心视觉 */
 function ripple(x, y, dur, o){ addEffect('soundRipple', x, y, dur, o || {}); }
 /* 1 高山流水：《列子·汤问》伯牙子期——两道音波先后而至 */
+/* ==================== ★★★ v182 焦尾琴：按谱演奏（五音曲谱 + 一步一亮 + 节拍评分） ====================
+   1~5 技能不再直接伤害：分别对应宫商角徵羽五个音（无伤害/无蓝耗/无冷却）；
+   每局/每次提交后随机抽取传统曲目片段作为曲谱，系统按顺序逐个点亮应弹的音符技能，
+   玩家跟着亮起的技能按钮点击；按 6 技能提交，按完成度+节拍度+连击计算伤害倍率。 */
+const ZITHER_NOTE_NAMES = ['宫', '商', '角', '徵', '羽'];
+const ZITHER_NOTE_FREQS = [261.63, 293.66, 329.63, 392.00, 440.00];
+/* 曲库：五声音阶简谱映射 1→宫(0) 2→商(1) 3→角(2) 5→徵(3) 6→羽(4)，片段长度 8~12 音 */
+const ZITHER_MELODIES = [
+  { name:'沧海一声笑', notes:[2,1,0,1,2,3,4,3, 2,1,0,1,2,3,2,1, 0,1,2,3,4,4,3,2, 1,2,3,2,1,0] },
+  { name:'茉莉花',     notes:[2,2,3,4,0,0,4,3, 2,1,2,0, 3,4,4,3,2,1,2] },
+  { name:'康定情歌',   notes:[4,3,2,0,1,2,3,2, 1,0,1,2,0, 3,2,1,2,3,4,3,2] },
+  { name:'阳关三叠',   notes:[0,1,2,1,0, 1,2,3,2,1, 0,1,2,3,4,3,2,1,0, 2,1,0] },
+  { name:'梅花三弄',   notes:[2,3,4,3,2, 1,0,1,2, 3,4,3,2,1,0,1,2,3,2, 1,0] },
+  { name:'平沙落雁',   notes:[4,3,2,3,4,2,1,0, 1,2,1,0, 2,3,4,3,2,1,0,1,2,1,0] },
+  { name:'高山流水',   notes:[0,1,2,3,4,3,2,1, 0,1,2,3,4,4,3,2, 1,2,3,2,1,0,0,1,2] },
+  { name:'紫竹调',     notes:[2,2,3,4,3,2,1,2, 3,2,1,0,1,2, 3,4,3,2,1,2,3,2,1,0] }
+];
+function playZitherNote(idx){
+  try{
+    if(typeof audioCtx === 'undefined' || !audioCtx || audioCtx.state === 'suspended') return;
+    const f = ZITHER_NOTE_FREQS[idx] || 261.63;
+    const t0 = audioCtx.currentTime;
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.exponentialRampToValueAtTime(0.30, t0 + 0.012);
+    master.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.15);
+    master.connect(audioCtx.destination);
+    /* 拨弦质感：三角波基音 + 低八度暖音 + 二倍/三倍泛音 */
+    [[1, 0.55, 'triangle'], [2, 0.20, 'sine'], [3, 0.07, 'sine'], [0.5, 0.20, 'sine']].forEach(([mul, vol, type], k)=>{
+      const osc = audioCtx.createOscillator(); osc.type = type; osc.frequency.value = f * mul;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + (k === 0 ? 1.1 : 0.55));
+      osc.connect(g); g.connect(master);
+      osc.start(t0); osc.stop(t0 + 1.18);
+    });
+  }catch(e){}
+}
+function zitherEnsureState(p){
+  if(!p.zither) p.zither = { seq:[], idx:0, hits:0, perfect:0, good:0, misses:0, combo:0, maxCombo:0,
+    qualitySum:0, noteStartT:0, done:false, title:'', glowOn:false };
+  return p.zither;
+}
+function zitherNewMelody(p){
+  const st = zitherEnsureState(p);
+  const m = ZITHER_MELODIES[Math.floor(Math.random() * ZITHER_MELODIES.length)];
+  /* ★v182 一轮 = 5 个音符（类似 QQ 炫舞）：从曲目里随机取连续的 5 音片段显示在头顶 */
+  const len = 5;
+  const off = Math.floor(Math.random() * (m.notes.length - len + 1));
+  st.seq = m.notes.slice(off, off + len);
+  st.idx = 0; st.hits = 0; st.perfect = 0; st.good = 0; st.misses = 0;
+  st.combo = 0; st.maxCombo = 0; st.qualitySum = 0; st.done = false;
+  st.title = m.name; st.noteStartT = G ? (G.t || 0) : 0;
+  zitherRefreshGlow(p);
+  spawnText(p.x, p.y - 185, 150, '新曲《' + m.name + '》 按头顶数字点击对应技能', '#e6d9ff', 20);
+  return st;
+}
+function zitherRefreshGlow(p){
+  if(typeof document === 'undefined' || !G) return;
+  const st = p.zither;
+  if(!st) return;
+  const num = (p === G.player) ? 1 : 2;
+  const lit = (!st.done && st.seq && st.seq.length && st.idx < st.seq.length) ? st.seq[st.idx] : -1;
+  const key = lit;
+  if(st._glowKey === key && st.glowOn !== undefined){ /* 同状态不重复操作DOM */ }
+  st._glowKey = key;
+  st.glowOn = lit >= 0;
+  for(let i = 0; i < 5; i++){
+    const btn = document.getElementById('p' + num + 'skill' + (i + 1));
+    if(!btn) continue;
+    if(i === lit) btn.classList.add('zither-glow');
+    else btn.classList.remove('zither-glow');
+  }
+  const b6 = document.getElementById('p' + num + 'skill6');
+  if(b6){
+    if(st.done) b6.classList.add('zither-submit-ready');
+    else b6.classList.remove('zither-submit-ready');
+  }
+}
+function zitherPressNote(p, idx){
+  if(!G || !p) return;
+  const now = G.t || 0;
+  let st = zitherEnsureState(p);
+  if(!st.seq || !st.seq.length) st = zitherNewMelody(p);
+  playZitherNote(idx);
+  if(st.done){
+    spawnText(p.x, p.y, 170, '本轮已终 · 按6提交', '#ffe9a8', 18);
+    return;
+  }
+  const need = st.seq[st.idx];
+  if(idx === need){
+    const dt = Math.max(0, now - (st.noteStartT || now));
+    let q, label;
+    if(dt <= 0.45){ q = 1.0; label = '完美'; }
+    else if(dt <= 0.85){ q = 0.8; label = '良好'; }
+    else if(dt <= 1.5){ q = 0.55; label = '尚可'; }
+    else { q = 0.3; label = '拖拍'; }
+    st.hits++; st.qualitySum += q; st.combo++;
+    st.maxCombo = Math.max(st.maxCombo, st.combo);
+    if(q === 1.0) st.perfect++; else if(q === 0.8) st.good++;
+    st.idx++;
+    st.noteStartT = now;
+    const noteChar = ZITHER_NOTE_NAMES[idx] || '宫';
+    spawnText(p.x, p.y, 190, noteChar + ' · ' + label, q >= 0.8 ? '#ffe9a8' : '#cbb6ff', 20);
+    addEffect('hitRing', p.x, p.y - 40, 0.25, {color:'#e6d9ff', r:44});
+    spawnParticles(p.x, p.y - 74, 5, {color: idx % 2 ? '#e6d9ff' : '#b388ff', angle:-Math.PI/2, spread:0.9, spMin:40, spMax:150, lifeMin:0.25, lifeMax:0.55, sizeMin:2, sizeMax:4, grav:-40});
+    if(st.idx >= st.seq.length){
+      st.done = true;
+      spawnText(p.x, p.y - 150, 170, '一轮终 · 按6提交《' + st.title + '》', '#ffd166', 22);
+      addEffect('hitRing', p.x, p.y - 50, 0.5, {color:'#ffd166', r:90});
+    }
+    zitherRefreshGlow(p);
+  } else {
+    st.misses++; st.combo = 0;
+    spawnText(p.x, p.y, 180, '走音', '#ff8a7a', 18);
+    addEffect('hitRing', p.x, p.y - 40, 0.2, {color:'#ff6a6a', r:30});
+    zitherRefreshGlow(p);
+  }
+}
+function zitherScore(p){
+  const st = p && p.zither;
+  if(!st || !st.seq || !st.seq.length){
+    return { score:0, completion:0, timing:0, comboRatio:0, tier:'走音', color:'#9fb4c7', mult:0.5, title:'', hits:0, total:0, misses:0, maxCombo:0 };
+  }
+  const total = st.seq.length;
+  const completion = Math.min(1, st.hits / total);
+  const timing = st.hits > 0 ? st.qualitySum / st.hits : 0;
+  const comboRatio = st.maxCombo / total;
+  const raw = completion * (0.35 + 0.65 * timing) * (1 + 0.10 * comboRatio);
+  const score = Math.max(0, Math.min(1, raw));
+  let tier = '走音', color = '#9fb4c7';
+  if(score >= 0.95){ tier = '天籁'; color = '#ffe9a8'; }
+  else if(score >= 0.75){ tier = '绕梁'; color = '#d9c2ff'; }
+  else if(score >= 0.55){ tier = '悦耳'; color = '#b388ff'; }
+  else if(score >= 0.30){ tier = '入耳'; color = '#8fb8d8'; }
+  const mult = 0.5 + 1.7 * score;
+  return { score, completion, timing, comboRatio, tier, color, mult, title: st.title, hits: st.hits, total, misses: st.misses, maxCombo: st.maxCombo };
+}
+function updateZitherMelody(dt){
+  if(!G) return;
+  const ents = [G.player];
+  if(G.isPvp && G.player2) ents.push(G.player2);
+  for(const p of ents){
+    if(!p) continue;
+    const w = WEAPONS[p.weaponIdx];
+    if(!w || w.id !== 'zither') continue;
+    const st = zitherEnsureState(p);
+    if(!st.seq || !st.seq.length){
+      if(!(p.dead || (G.isPvp && G.skillSeal))) zitherNewMelody(p);
+    } else if(p.dead || (G.isPvp && G.skillSeal)){
+      if(st.glowOn !== false){ st.glowOn = false; zitherRefreshGlow(p); }
+    }
+  }
+}
+
 function castZitherMountWater(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
@@ -3157,39 +3312,41 @@ function castZitherHujia(){
     });
   }
 }
-/* 6 广陵散（终极）：《晋书》· 嵇康绝响——音罡四扫，曲终天地俱寂 */
+/* 6 广陵散（终极）：提交当前曲谱，按完成度/节拍/连击结算伤害 */
 function castZitherGuangling(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
   const tg = skAim(p, 260);
+  const res = zitherScore(p);
+  /* 提交后立即开始下一首曲子（上一首的评分已在 res 中） */
+  zitherNewMelody(p);
   skCastPose(p, 1.3, '广 陵 散', '#e6d9ff', 44);
-  /* ★ v56 职业签名阵：zither · note */
   addEffect('skillSigil', p.x, p.y, 1.0, {kind:'note', r:170, h:52,
     color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.25});
-  skCastAura(p, 1.3, '#e6d9ff', 6);
+  skCastAura(p, 1.3, res.color || '#e6d9ff', 6);
   addEffect('skillSigil', p.x, p.y, 1.6, {kind:'note', r:150, h:40, color:'#b388ff', color2:'#8fd0ff', color3:'#f0e6ff', spin:1.3});
   ripple(p.x, p.y, 1.4, {r:220, rings:3, gap:0.12, color:'#b388ff', h:66});
-  /* 本命琴灵虚影 */
   addEffect('asuraAvatar', p.x - p.facing * 42, p.y, 1.2, {facing:p.facing, color:'#b388ff', spriteKey:'zither', anim:'skill', ghostH:126});
-  /* 四道音罡：巨型涟漪层层推进 */
+  /* 四道音罡（纯视觉涟漪推进） */
   for(let w = 0; w < 4; w++){
-    skAt(950 + w * 480, ()=>{
+    skAt(260 + w * 220, ()=>{
+      if(!G || gameState !== 'playing') return;
       const s = skSpot(p, tg, 160 + w * 22, 800);
-      ripple(s.x, s.y, 0.8, {r:240 + w * 20, rings:2, gap:0.10, color:'#b388ff', h:12, flat:0.36});
-      addEffect('lightBloom', s.x, s.y - 50, 0.35, {r:130, rays:12, color:'#e6d9ff'});
-      for(let i = 0; i < 3; i++){
-        skAt(i * 45, ()=>{
-          zitherShot(p, p.x + p.facing * 26, p.y - 58 + rand(-30, 30), s.x, s.y - 40 - ((s.ref && s.ref.h) || 0), A * 6.4, {pierce:2, speed:980, scale:1.6});
-        });
-      }
-      meleeAoe(p, s.x, s.y, 175, A * 70.4, {kb:210});
-      skShake(10, 0.05, '#b388ff');
+      ripple(s.x, s.y, 0.7, {r:210 + w * 20, rings:2, gap:0.10, color:'#b388ff', h:12, flat:0.36});
+      addEffect('lightBloom', s.x, s.y - 50, 0.32, {r:110, rays:10, color:'#e6d9ff'});
+      skShake(6, 0.03, '#b388ff');
     });
   }
-  /* 曲终绝响：天地俱寂的大涟漪 */
-  skAt(2900, ()=>{
+  /* 曲终结算：一次集中爆发，伤害倍率由本首曲子演奏评分决定 */
+  skAt(1180, ()=>{
+    if(!G || gameState !== 'playing') return;
     const s = skSpot(p, tg, 170, 800);
-    spawnText(s.x, s.y - 170, 150, '曲 终 · 绝 响', '#e6d9ff', 32);
+    const dmg = A * 200 * res.mult;
+    spawnText(s.x, s.y - 170, 150, '曲 终 · 绝 响', res.color || '#e6d9ff', 32);
+    spawnText(p.x, p.y - 200, 155, res.tier + ' · 《' + res.title + '》', res.color || '#e6d9ff', 30);
+    spawnText(p.x, p.y - 150, 105,
+      '完成 ' + Math.round(res.completion * 100) + '%  节拍 ' + Math.round(res.timing * 100) + '%  连击 ' + res.maxCombo,
+      '#e6d9ff', 18);
     ripple(s.x, s.y, 1.5, {r:480, rings:4, gap:0.08, color:'#e6d9ff', h:16, flat:0.34});
     ripple(p.x, p.y, 1.2, {r:400, rings:3, gap:0.10, color:'#b388ff', h:70});
     addEffect('explosion', s.x, s.y, 0.8, {color:'#e6d9ff', r:280});
@@ -3200,11 +3357,11 @@ function castZitherGuangling(){
         addEffect('groundCrack', s.x + (i - 2.5) * 44, s.y, 0.9, {color:'#b388ff'});
       });
     }
-    meleeAoe(p, s.x, s.y, 280, A * 224, {kb:380, launch:true});
-    stunFoes(p, s.x, s.y, 300, 1.5, '无声', '#e6d9ff');
-    skBloom(s.x, s.y - 40 - ((s.ref && s.ref.h) || 0), 260, '#e6d9ff', 20);
+    meleeAoe(p, s.x, s.y, 280, dmg, {kb:380, launch:true});
+    stunFoes(p, s.x, s.y, 300, 1.4, '曲终', '#e6d9ff');
+    skBloom(s.x, s.y - 40 - ((s.ref && s.ref.h) || 0), 260, res.color || '#e6d9ff', 20);
     skShake(20, 0.13, '#e6d9ff');
-    G.flash = Math.max(G.flash || 0, 0.26); G.hitFlashColor = '#e6d9ff';
+    G.flash = Math.max(G.flash || 0, 0.26); G.hitFlashColor = res.color || '#e6d9ff';
     fxHitstop(0.12);
   });
 }

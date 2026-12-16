@@ -8,7 +8,7 @@
 (function () {
   /* 和 wujinxiake/version.json 的 v 保持一致：一致就不重载，
      避免每次打开都整页重载（会重下 7MB 资源，老机器直接卡死）。 */
-  var MY = '181';
+  var MY = '182';
   /* 重载时必须带上的参数：扫码票据、性能模式、来源应用 —— 以前重载会把它们全冲掉，
      导致手机扫码后取不到 token（提示二维码无效）、?perf=low 也失效。 */
   function keepParams() {
@@ -73,6 +73,25 @@
 .boot-info b{color:#9fe6ff;font-weight:600;font-variant-numeric:tabular-nums;}
 #bootSkip{margin-left:8px;padding:4px 10px;border-radius:99px;border:1px solid rgba(120,220,255,.45);
   background:transparent;color:#9fe6ff;font-size:12px;cursor:pointer;font-family:inherit;}
+</style>
+<style>
+/* ★v182 焦尾琴五音曲谱：当前应弹音符按钮高亮 / 可提交提示 */
+.skill-btn.zither-glow{
+  opacity:1 !important;
+  box-shadow:0 0 20px 7px rgba(255,220,130,.95), inset 0 0 14px rgba(255,246,200,.85) !important;
+  border-color:#ffe9a8 !important;
+  outline:2px solid rgba(255,233,168,.95);
+  transform:scale(1.10);
+  z-index:6;
+  animation:zitherGlowPulse .55s ease-in-out infinite alternate;
+}
+.skill-btn.zither-submit-ready{
+  box-shadow:0 0 16px 5px rgba(255,209,102,.9), inset 0 0 10px rgba(255,233,168,.7) !important;
+  border-color:#ffd166 !important;
+  opacity:1 !important;
+  animation:zitherGlowPulse .55s ease-in-out infinite alternate;
+}
+@keyframes zitherGlowPulse{from{filter:brightness(1);}to{filter:brightness(1.35);}}
 </style>
 </head>
 <body>
@@ -318,9 +337,9 @@
 <script defer src="js/17_escmenu.js?v=45"></script>
 <script defer src="js/18_jobs.js?v=177"></script>
 <script defer src="js/19b_new_skills.js?v=159"></script>
-<script defer src="js/19_skills.js?v=180"></script>
-<script defer src="js/20_boss_skills.js?v=140"></script>
-<script defer src="js/21_combat.js?v=179"></script>
+<script defer src="js/19_skills.js?v=182"></script>
+<script defer src="js/20_boss_skills.js?v=182"></script>
+<script defer src="js/21_combat.js?v=182"></script>
 <script defer src="js/22_player.js?v=173"></script>
 <script defer src="js/23_town_sys.js?v=118"></script>
 <script defer src="js/24_enhance_ui.js?v=162"></script>
@@ -329,7 +348,7 @@
 <script defer src="js/27_level_select.js?v=42"></script>
 <script defer src="js/28_shop.js?v=40"></script>
 <script defer src="js/29_render_world.js?v=40"></script>
-<script defer src="js/30_rooms.js?v=180"></script>
+<script defer src="js/30_rooms.js?v=182"></script>
 <script defer src="js/31_portal_minimap.js?v=132"></script>
 <script defer src="js/32_naming.js?v=109"></script>
 <script defer src="js/33_main_loop.js?v=141"></script>

@@ -1689,6 +1689,8 @@ function tryUseSkill(p, idx){
   }
   const w = WEAPONS[p.weaponIdx], sk = w.skills[idx];
   if(!sk || !SKILL_FUNCS[w.id] || !SKILL_FUNCS[w.id][idx]) return;
+  /* ★v182 焦尾琴：1~5 技能改为弹奏五音（无伤害/无蓝耗/无冷却）；仅 6 技能提交乐曲结算伤害 */
+  if(w.id === 'zither' && idx < 5){ zitherPressNote(p, idx); return; }
   /* ★ PK 模式：六招全开，不受等级与任务限制 */
   if(!p.pvpAllSkills){
     if(p.skillsUnlocked && !p.skillsUnlocked[idx]){
@@ -1730,7 +1732,7 @@ function tryUseSkill(p, idx){
   const baseCd = isDevourUlt ? ((G && G.isPvp) ? 20 : sk.cd) : ((w.id === 'dice' && G && G.isPvp) ? 30 : sk.cd);
   p.cds[idx] = baseCd * cdMul;
   /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。（吞吞兽/骰灵童/篮球终结者除外，走自身注册CD：篮球终结者5、6招均15秒） */
-  if(G && G.isPvp && idx === 5 && w.id !== 'devour' && w.id !== 'dice' && w.id !== 'hoops' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
+  if(G && G.isPvp && idx === 5 && w.id !== 'devour' && w.id !== 'dice' && w.id !== 'hoops' && w.id !== 'zither' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
@@ -1790,7 +1792,8 @@ function tryUseSkill(p, idx){
   if(G && G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
     const rawFrac = PVP_SKILL_FRAC[idx] || 0.08;
-    let frac = rawFrac;
+    /* ★v182 焦尾琴只靠6技能出伤：练习模式给专属单次预算额度(40%最大生命)，仍无法一击致死 */
+    let frac = (w.id === 'zither' && idx === 5) ? 0.40 : rawFrac;
     /* ★v122 持续伤害补偿按六招均摊，避免第一招吃不完时补偿失效，也避免每招全额扣导致伤害过低 */
     const compFrac = (((typeof PVP_DOT_BUDGET_COMP !== 'undefined' && PVP_DOT_BUDGET_COMP[w.id]) || 0) / 6);
     if(compFrac > 0) frac = Math.max(0, frac - compFrac);
@@ -1810,6 +1813,8 @@ function tryUseSkill(p, idx){
         addEffect('hitRing', p.x, p.y, 0.32, {color:comboCfg ? comboCfg.color : '#ffd166', r:80});
       }
     }
+    /* ★v182 琴师6技能按单个大招结算：解除单次命中26%上限（27%→0.26*maxHp），让评分倍率完整兑现，仍受40%专属预算封顶 */
+    if(w.id === 'zither' && idx === 5) burst = true;
     const budHp = (tgt && tgt.maxHp ? tgt.maxHp : 3000);
     const add = budHp * frac;
     const now = G.t || 0;
