@@ -4200,7 +4200,7 @@ function poetBlast(c, x, y, R, mult, opt){
 const GHOST_SKULL_MAX = 30;          /* 同屏上限：防止长时间叠加过多影响性能 */
 /* ★v172 每次技能召出 2~5 只（均值 3.5），总撕咬伤害与旧版（0~2 只、均值 1）保持一致 → 单只伤害 = 旧值 / 3.5 */
 const GHOST_BITE_SCALE = 1 / 3.5;
-/* ★v174 单只骷髅撕咬伤害再降低20% */
+/* ★v175 仅练习模式(PVP)单只骷髅撕咬伤害再降低20%；刷图(PVE)不降 */
 const GHOST_BITE_MUL = 0.8;
 function ghostSkullFoes(owner){
   const out = [];
@@ -4268,7 +4268,7 @@ function updateGhostSkulls(dt){
           damagePvpPlayer(tg, Math.max(1, Math.round(A * 0.55 * GHOST_BITE_SCALE * GHOST_BITE_MUL)), owner, { kb: 0, basic: true, noInvuln: true });
         }
       } else if(tg.alive){
-        const dmg = Math.max(2, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE * GHOST_BITE_MUL));
+        const dmg = Math.max(3, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE));   /* ★v175 刷图不降 */
         damageEnemy(tg, dmg, owner, { kb: 0 });
       }
       addEffect('slashArc', tg.x, tg.y - 30, 0.18, {facing: s.side, color:'#8affe0', r: 44});
