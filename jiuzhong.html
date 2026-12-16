@@ -2392,6 +2392,32 @@ $('#setOk').onclick=()=>{closeModal('mSettings'); toast('对战设置已更新')
    名单
    ============================================================ */
 let parsedRoster=[];
+/* ---- 文件编码识别：BOM → 严格 UTF-8 → GB18030 兜底，并修复 UTF-8 被按 Latin-1/CP1252 误读的乱码 ---- */
+function extOf(name){ return (name||'').split('.').pop().toLowerCase(); }
+function decodeTextBuf(buf){
+  let bytes=new Uint8Array(buf);
+  if(bytes.length>=3&&bytes[0]===0xEF&&bytes[1]===0xBB&&bytes[2]===0xBF) bytes=bytes.slice(3);
+  else if(bytes.length>=2&&bytes[0]===0xFF&&bytes[1]===0xFE) return new TextDecoder('utf-16le').decode(bytes.slice(2));
+  else if(bytes.length>=2&&bytes[0]===0xFE&&bytes[1]===0xFF) return new TextDecoder('utf-16be').decode(bytes.slice(2));
+  let text;
+  try{ text=new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+  catch(e){ try{ text=new TextDecoder('gb18030').decode(bytes); }catch(e2){ text=new TextDecoder('utf-8').decode(bytes); } }
+  return repairCp1252(text);
+}
+function repairCp1252(text){
+  if(!text||!/[\u0080-\u024F]/.test(text)) return text;
+  const rev={0x20AC:0x80,0x201A:0x82,0x0192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x02C6:0x88,0x2030:0x89,0x0160:0x8A,0x2039:0x8B,0x0152:0x8C,0x017D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x02DC:0x98,0x2122:0x99,0x0161:0x9A,0x203A:0x9B,0x0153:0x9C,0x017E:0x9E,0x0178:0x9F};
+  const out=new Uint8Array(text.length);
+  for(let i=0;i<text.length;i++){
+    const c=text.charCodeAt(i);
+    out[i]= rev[c]!=null?rev[c] : (c<0x100?c:0x3F);
+  }
+  try{
+    const fixed=new TextDecoder('utf-8').decode(out);
+    if(/[一-鿿]/.test(fixed) && fixed.indexOf('�')<0) return fixed;
+  }catch(e){}
+  return text;
+}
 function openRoster(){
   $('#rosterClass').value=S.className;
   $('#rosterText').value = S.roster.length? S.roster.join('\n') : '';
@@ -2429,28 +2455,37 @@ let lastSheet=null;
 $('#rosterFile').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
-  r.onload=()=>{ lastSheet=r.result; importSheet(r.result); };
+  r.onload=()=>{ lastSheet={buf:r.result,name:f.name}; importSheet(lastSheet); };
   r.readAsArrayBuffer(f);
 });
-function importSheet(buf){
+function rosterTextLines(txt){
+  const from=Math.max(0,(+$('#rosterFrom').value||2)-1);
+  return txt.split(/[\n\r]+/).slice(from).map(s=>s.trim()).filter(Boolean);
+}
+function importSheet(sheet){
+  const buf=sheet.buf, fname=sheet.name||'';
   try{
     if(!window.XLSX) throw new Error('no xlsx');
-    const wb=XLSX.read(buf,{type:'array'});
-    const ws=wb.Sheets[wb.SheetNames[0]];
-    const rows=XLSX.utils.sheet_to_json(ws,{header:1,blankrows:false});
-    const from=Math.max(1,(+$('#rosterFrom').value||2)-1);
-    const col=(+$('#rosterCol').value||1)-1;
-    const lines=rows.slice(from).map(r=>{
-      const name=(r[col]||'').toString().trim();
-      const no=(r[0]||'').toString().trim();
-      return name? (no?`${no},${name}`:name):'';
-    }).filter(Boolean);
+    let lines;
+    if(extOf(fname)==='xlsx'||extOf(fname)==='xls'){
+      const wb=XLSX.read(buf,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{header:1,blankrows:false});
+      const from=Math.max(1,(+$('#rosterFrom').value||2)-1);
+      const col=(+$('#rosterCol').value||1)-1;
+      lines=rows.slice(from).map(r=>{
+        const nm=(r[col]||'').toString().trim();
+        const no=(r[0]||'').toString().trim();
+        return nm? (no?`${no},${nm}`:nm):'';
+      }).filter(Boolean);
+    } else {
+      lines=rosterTextLines(decodeTextBuf(buf));
+    }
     $('#rosterText').value=lines.join('\n'); parseRoster();
     toast(`已从表格读入 ${lines.length} 人`);
   }catch(err){
-    const txt=new TextDecoder('utf-8').decode(buf);
-    $('#rosterText').value=txt.split(/\n/).slice(Math.max(0,(+$('#rosterFrom').value||2)-1)).join('\n');
-    parseRoster(); toast('已按文本方式读入');
+    const lines=rosterTextLines(decodeTextBuf(buf));
+    $('#rosterText').value=lines.join('\n'); parseRoster(); toast('已按文本方式读入');
   }
 }
 $('#rosterSave').onclick=()=>{
@@ -2548,16 +2583,22 @@ $('#quizFile').addEventListener('change',e=>{
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader();
   r.onload=()=>{
+    const buf=r.result, fname=f.name;
     try{
       if(!window.XLSX) throw new Error('no xlsx');
-      const wb=XLSX.read(r.result,{type:'array'});
-      const ws=wb.Sheets[wb.SheetNames[0]];
-      const rows=XLSX.utils.sheet_to_json(ws,{header:1,blankrows:false});
-      const lines=rows.map(r=>r.map(c=>(c==null?'':String(c))).join(',')).filter(Boolean);
+      let lines;
+      if(extOf(fname)==='xlsx'||extOf(fname)==='xls'){
+        const wb=XLSX.read(buf,{type:'array'});
+        const ws=wb.Sheets[wb.SheetNames[0]];
+        const rows=XLSX.utils.sheet_to_json(ws,{header:1,blankrows:false});
+        lines=rows.map(r=>r.map(c=>(c==null?'':String(c))).join(',')).filter(Boolean);
+      } else {
+        lines=decodeTextBuf(buf).split(/[\n\r]+/).map(s=>s.trim()).filter(Boolean);
+      }
       $('#quizText').value=(($('#quizText').value.trim()+'\n')+lines.join('\n')).trim();
       toast(`已从表格读入 ${lines.length} 行`);
     }catch(err){
-      const txt=new TextDecoder('utf-8').decode(r.result);
+      const txt=decodeTextBuf(buf);
       $('#quizText').value=(($('#quizText').value.trim()+'\n')+txt.trim()).trim();
       toast('已按文本方式读入');
     }
