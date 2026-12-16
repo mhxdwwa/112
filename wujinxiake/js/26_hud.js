@@ -25,6 +25,86 @@ const TOWN_SCENE_IMG = {
   north:  (function(){ const im=new Image(); im.ok=false; im.onload=function(){im.ok=true;}; im.onerror=function(){im.ok=false;}; im.src='assets/bg/bg_town.webp'; return im; })()
 };
 function townSceneImage(key){ const im = TOWN_SCENE_IMG[key]; return (im && im.ok && im.naturalWidth>0) ? im : null; }
+function townStyle(def){
+  if(typeof TOWN_STYLE === 'undefined') return { motif:'star', accent:'#c9a84c', gate:'#7fd0ff', sky:['#1a1a3e','#3a2a5e','#6a4a7e'], label:'星轨', landmark:'引灯亭' };
+  return (def && TOWN_STYLE[def.key]) ? TOWN_STYLE[def.key] : TOWN_STYLE.center;
+}
+
+/* 五城风格层：正式图片到位后作为主题滤镜叠加；图片未到位时作为程序化风格底图。
+   center=星轨金紫，east=海潮青绿，south=炭火赤橙，west=竹墨青灰，north=霜魂紫蓝。 */
+function drawTownStyleLayer(def, camX, t, strong){
+  if(!def) return;
+  const st = townStyle(def);
+  const a = strong ? 0.58 : 0.20;
+  ctx.save();
+  const wash = ctx.createLinearGradient(0, 0, 0, VH);
+  wash.addColorStop(0, hexA(st.sky[0], a * 0.92));
+  wash.addColorStop(0.55, hexA(st.sky[1], a * 0.34));
+  wash.addColorStop(1, hexA(st.sky[2], a * 0.72));
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, VW, VH);
+  ctx.globalAlpha = strong ? 0.36 : 0.16;
+  ctx.strokeStyle = st.accent;
+  ctx.fillStyle = st.accent;
+  const off = ((camX * 0.18) % 260 + 260) % 260;
+  if(st.motif === 'star'){
+    ctx.lineWidth = 1.1;
+    for(let i = 0; i < 5; i++){
+      const bx = i * 260 - off + 40, by = 96 + (i % 2) * 46;
+      ctx.beginPath();
+      ctx.moveTo(bx, by); ctx.lineTo(bx + 96, by - 30);
+      ctx.lineTo(bx + 178, by + 26); ctx.lineTo(bx + 250, by - 12);
+      ctx.stroke();
+      for(const px of [bx, bx + 96, bx + 178, bx + 250]) ctx.fillRect(px - 2, by - 2, 4, 4);
+    }
+  } else if(st.motif === 'wave'){
+    ctx.lineWidth = 1.6;
+    for(let row = 0; row < 4; row++){
+      const base = 120 + row * 42;
+      ctx.beginPath();
+      for(let x = -40; x <= VW + 40; x += 12){
+        const y = base + Math.sin((x + off) * 0.018 + row) * 9;
+        if(x === -40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+  } else if(st.motif === 'ember'){
+    for(let i = 0; i < 28; i++){
+      const px = (i * 97 + Math.sin(t * 0.7 + i) * 22) % (VW + 40) - 20;
+      const py = (VH - ((t * (34 + i % 5 * 9) + i * 83) % (VH + 60)));
+      ctx.globalAlpha = (strong ? 0.34 : 0.14) * (0.5 + 0.5 * Math.sin(t * 2 + i));
+      ctx.beginPath(); ctx.arc(px, py, 1.6 + (i % 3), 0, TAU); ctx.fill();
+    }
+  } else if(st.motif === 'bamboo'){
+    ctx.lineWidth = 5;
+    for(let i = 0; i < 9; i++){
+      const bx = i * 180 - off + 30;
+      ctx.beginPath(); ctx.moveTo(bx, 90); ctx.lineTo(bx + 8, GY_BOTTOM - 90); ctx.stroke();
+      ctx.lineWidth = 1.6;
+      for(let k = 0; k < 4; k++){
+        const ly = 150 + k * 74;
+        ctx.beginPath(); ctx.ellipse(bx + 26, ly, 26, 7, -0.5, 0, TAU); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(bx - 26, ly + 30, 24, 6, 0.5, 0, TAU); ctx.stroke();
+      }
+      ctx.lineWidth = 5;
+    }
+  } else if(st.motif === 'frost'){
+    ctx.lineWidth = 1.2;
+    for(let i = 0; i < 16; i++){
+      const px = (i * 137 - off + 30) % (VW + 60) - 30;
+      const py = 70 + ((i * 83) % 220);
+      const r = 8 + (i % 3) * 3;
+      for(let k = 0; k < 6; k++){
+        const a = k * Math.PI / 3;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(a) * r, py + Math.sin(a) * r);
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
 
 /* 把实景街道图铺满屏幕：cover 裁切，轻微横向视差；返回是否真的画了实景 */
 function drawTownSceneBg(def, camX, t){
@@ -697,6 +777,8 @@ function drawTown(){
     ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, VW, GY_TOP);
   }
+  /* v162：五城主题层。实景图到位时作为统一滤镜，未到位时直接充当风格底图。 */
+  drawTownStyleLayer(townDef, cx, bgT, !townBg);
 
   const HORIZON = GY_BOTTOM - 100;
 
@@ -940,6 +1022,8 @@ function drawTown(){
     drawables.push({ y:b.y, fn:()=>drawBuilding(b) });
   }
   for(const npc of NPCS){
+    /* v162：只画当前城镇的 NPC。五城在世界坐标里相邻，旧写法会把邻镇人物也画进同一屏。 */
+    if(npc.townKey && townDef && npc.townKey !== townDef.key) continue;
     if(Math.abs(npc.x - camCx) > VW * 0.9) continue;
     drawables.push({ y:townScreenY(npc.y, npc.x), fn:()=>drawNPC(npc) });
   }
@@ -1062,14 +1146,16 @@ function drawNPC(npc){
     const t2 = (G ? G.t : performance.now() * 0.001);
     const breathe = Math.sin(t2 * 2.2 + npc.x * 0.01) * 5;
     const gy2 = y - 88 * ds;
-    /* 传送门：渐变漩涡 + 双环 + 环绕光点 */
+    const gateStyle = townStyle({ key:npc.target });
+    const gateColor = gateStyle.gate || '#7fd0ff';
+    /* 传送门：渐变漩涡 + 双环 + 目的城镇主题色 */
     const pg = ctx.createRadialGradient(x, gy2, 4, x, gy2, 66);
-    pg.addColorStop(0, 'rgba(150,235,255,0.85)');
-    pg.addColorStop(0.45, 'rgba(90,140,255,0.40)');
-    pg.addColorStop(1, 'rgba(60,80,200,0)');
+    pg.addColorStop(0, hexA(gateColor, 0.88));
+    pg.addColorStop(0.45, hexA(gateColor, 0.42));
+    pg.addColorStop(1, hexA(gateColor, 0));
     ctx.fillStyle = pg;
     ctx.beginPath(); ctx.ellipse(x, gy2, 36, 54 + breathe, 0, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(160,240,255,0.75)'; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = hexA(gateColor, 0.82); ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.ellipse(x, gy2, 30, 50 + breathe, 0, 0, TAU); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2;
     for(let k = 0; k < 3; k++){
@@ -1078,11 +1164,17 @@ function drawNPC(npc){
     }
     for(let k = 0; k < 5; k++){
       const a = t2 * 1.8 + k * TAU / 5;
-      ctx.fillStyle = 'rgba(190,245,255,0.9)';
+      ctx.fillStyle = hexA(gateColor, 0.92);
       ctx.beginPath();
       ctx.arc(x + Math.cos(a) * 40, gy2 + Math.sin(a) * (58 + breathe), 2.2, 0, TAU);
       ctx.fill();
     }
+    ctx.font = 'bold 15px "Microsoft YaHei"';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+    ctx.strokeText(DIR_NAME[npc.dir] || '门', x, gy2 + 5);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(DIR_NAME[npc.dir] || '门', x, gy2 + 5);
   } else {
     const img = npcImages[npc.id];
     if(img && img.complete && img.naturalWidth > 0){

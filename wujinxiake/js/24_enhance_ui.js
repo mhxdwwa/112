@@ -850,8 +850,11 @@ function updateTown(dt){
 /* 就近 NPC：80px 内可交互 */
 function townNearestNpc(){
   if(!townPlayer) return null;
+  const curDef = townDefAt(townPlayer.x, townPlayer.y);
   let best = null, bestD = 1e9;
   for(const npc of NPCS){
+    /* v162：交互只认当前城镇，避免隔城误触邻镇 NPC 或传送门 */
+    if(curDef && npc.townKey && npc.townKey !== curDef.key) continue;
     const d = Math.hypot(townPlayer.x - npc.x, (townPlayer.y - npc.y) * 1.6);
     if(d < 110 && d < bestD){ bestD = d; best = npc; }
   }

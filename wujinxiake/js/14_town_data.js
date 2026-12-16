@@ -37,16 +37,56 @@ const TOWN_REGION_GEO = [
   { x:2600, y:1050, w:1000, h:1110 }
 ];
 /* 传送门方位（镇内相对坐标）：南北门对齐中央大道(x=1500)，东西门对齐主横街(y=840) */
-const PORTAL_SPOTS = { n:{x:1500,y:330}, e:{x:3260,y:840}, s:{x:1500,y:1860}, w:{x:340,y:840} };
+/* 南北门沿中央大道左右错开，避免 2.5D 纵深压缩后两个名牌叠在同一处 */
+const PORTAL_SPOTS = { n:{x:1320,y:330}, e:{x:3260,y:840}, s:{x:1680,y:1860}, w:{x:340,y:840} };
 const TOWN_SHORT = { center:'中央主城', east:'东港·青鸾镇', south:'南岭·朱明镇', west:'西麓·白泽镇', north:'北境·玄冥镇' };
-/* 传送门指向：主城四向通四境；四境镇只留一扇回主城的门，斜向邻镇由主城中转，避免绕路与重复门 */
+const TOWN_FULL = { center:'云隐 · 中央主城', east:'青鸾 · 东港商镇', south:'朱明 · 南岭炎镇', west:'白泽 · 西麓古镇', north:'玄冥 · 北境冥镇' };
+const DIR_NAME = { n:'北', e:'东', s:'南', w:'西' };
+const OPPOSITE_DIR = { n:'s', e:'w', s:'n', w:'e' };
+/* 传送门指向：五座城都有北东南西四门。
+   朝向主城的门回主城，朝外的门接同侧或环线邻镇，保证四向都能切换。 */
 const DIR_NEIGHBOR = {
   center:{ n:'north', e:'east', s:'south', w:'west' },
-  north: { s:'center' },
-  east:  { w:'center' },
-  south: { n:'center' },
-  west:  { e:'center' }
+  north: { n:'south', e:'east', s:'center', w:'west' },
+  east:  { n:'north', e:'west', s:'south', w:'center' },
+  south: { n:'center', e:'east', s:'north', w:'west' },
+  west:  { n:'north', e:'center', s:'south', w:'east' }
 };
+/* 五城风格配置：后续替换正式图片时，只要保留 def.key，下面的配色和门类标识仍可复用 */
+const TOWN_STYLE = {
+  center: { motif:'star',   accent:'#c9a84c', gate:'#7fd0ff', sky:['#1a1a3e','#3a2a5e','#6a4a7e'], label:'星轨', landmark:'引灯亭' },
+  east:   { motif:'wave',   accent:'#5fe0c0', gate:'#7ff0d0', sky:['#0e2a30','#1e4a4e','#3e6a66'], label:'潮纹', landmark:'东港灯塔' },
+  south:  { motif:'ember',  accent:'#ff8a4a', gate:'#ffb066', sky:['#2e1410','#4e2418','#6e3a20'], label:'火纹', landmark:'长明火坛' },
+  west:   { motif:'bamboo', accent:'#b7d8a8', gate:'#d8f0b0', sky:['#1a2030','#343e54','#5a5a70'], label:'竹影', landmark:'白泽书院' },
+  north:  { motif:'frost',  accent:'#b18bff', gate:'#b8c8ff', sky:['#0e0a20','#241a3e','#3a2a56'], label:'霜纹', landmark:'第九灯柱' }
+};
+/* 固定站位点：功能 NPC 与四向门分开落位，避免同轨贴脸。坐标为镇内相对坐标，y 会归到最近的横轨。 */
+const TOWN_STATION_PLAN = {
+  center: {
+    questmaster:{ x:760,  y:460  }, blacksmith:{ x:420,  y:1200 },
+    merchant:{   x:1900, y:1200 }, healer:    { x:2760, y:1620 }
+  },
+  east: {
+    gate_east:{ x:2100, y:1200 }, grocer:    { x:620,  y:460  },
+    wanderer:{  x:2500, y:460  }, urchin:    { x:980,  y:1620 }
+  },
+  south: {
+    gate_south:{ x:2100, y:1200 }, stash:    { x:600,  y:1620 },
+    recycler:{   x:2600, y:1620 }, watchman: { x:2200, y:460  }
+  },
+  west: {
+    gate_west:{ x:2100, y:1200 }, reforger:  { x:700,  y:1620 },
+    teaminer:{  x:2500, y:460  }, painter:   { x:2900, y:1620 }
+  },
+  north: {
+    porter:    { x:2100, y:1200 }, gatekeeper:{ x:2900, y:460 },
+    ferry:     { x:700,  y:1620 }
+  }
+};
+function townStation(defKey, id, fallback){
+  const plan = TOWN_STATION_PLAN[defKey] && TOWN_STATION_PLAN[defKey][id];
+  return plan || { x:fallback.x, y:fallback.y };
+}
 
 /* ── 横轨制：镇内相对 y 的四条横轨（远/中/近/南），NPC 与玩家就近归轨 ──
    横版街观感：角色沿轨左右走，上下在相邻轨之间切换；轨位对齐几条主横街与南北门。 */
@@ -65,6 +105,21 @@ function townPortalLane(dir){
   if(dir === 'n') return TOWN_LANES[0];
   if(dir === 's') return TOWN_LANES[TOWN_LANES.length - 1];
   return TOWN_LANES[1];
+}
+/* 落地轨：从北门进城落到上中轨，从南门进城落到下中轨，东西门落到中轨。
+   这样玩家不会直接压在传送门 NPC 身上，也能立刻判断自己从哪一侧进了城。 */
+function townArrivalLane(dir){
+  if(dir === 'n') return 1;
+  if(dir === 's') return 2;
+  return 1;
+}
+function townArrivalSpot(def, dir){
+  const p = PORTAL_SPOTS[dir] || PORTAL_SPOTS.s;
+  let x = def.ox + p.x;
+  if(dir === 'e') x -= 280;
+  if(dir === 'w') x += 280;
+  const lane = townArrivalLane(dir);
+  return { x:x, y:def.oy + TOWN_LANES[lane], lane:lane };
 }
 
 /* ── 五城镇定义（坐标为镇内相对坐标，加载时偏移到世界坐标） ──
@@ -232,17 +287,20 @@ for(const def of TOWN_DEFS){
       name:def.name + ' · ' + def.regs[i].suf, sub:def.regs[i].sub,
       sky:def.sky, bld:def.bld, lamp:def.lamp, ground:def.ground });
   });
-  /* 建筑：NPC 店铺 + 传送阵 + 装饰 */
+  /* 建筑：NPC 店铺 + 传送阵 + 装饰；店铺跟随固定站位，避免店铺和人分开 */
   let bi = 0;
   for(const n of def.npcs){
+    const st = townStation(def.key, n.id, n);
     if(n.home) TOWN_BUILDINGS.push(Object.assign({}, n.home, {
-      id:def.key + '_' + (n.home.name || ('h' + (bi++))), x:def.ox + n.home.x, y:def.oy + townLaneRelY(n.home.y) }));
+      id:def.key + '_' + (n.home.name || ('h' + (bi++))), x:def.ox + st.x, y:def.oy + townLaneRelY(st.y) }));
   }
   for(const dir in PORTAL_SPOTS){
-    if(!DIR_NEIGHBOR[def.key][dir]) continue;
+    const target = DIR_NEIGHBOR[def.key][dir];
+    if(!target) continue;
     const p = PORTAL_SPOTS[dir];
+    const style = TOWN_STYLE[target] || TOWN_STYLE.center;
     TOWN_BUILDINGS.push({ id:def.key + '_p_' + dir, x:def.ox + p.x, y:def.oy + townPortalLane(dir) - 40,
-      w:180, h:60, kind:'altar', name:'传送阵', color:'#2a3a4e', roof:'#263a48', accent:'#5ee0ff' });
+      w:180, h:60, kind:'altar', name:'传送阵', color:'#2a3a4e', roof:'#263a48', accent:style.gate });
   }
   for(const b of (def.deco || [])){
     TOWN_BUILDINGS.push(Object.assign({}, b, { id:def.key + '_d' + (bi++), x:def.ox + b.x, y:def.oy + b.y }));
@@ -279,7 +337,8 @@ for(const def of TOWN_DEFS){
     }
     if(bad) continue;
     for(const n2 of def.npcs){
-      if(Math.hypot(tx - (def.ox + n2.x), ty - (def.oy + n2.y)) < 90){ bad = true; break; }
+      const st2 = townStation(def.key, n2.id, n2);
+      if(Math.hypot(tx - (def.ox + st2.x), ty - (def.oy + townLaneRelY(st2.y))) < 90){ bad = true; break; }
     }
     if(bad) continue;
     const isPeach = hash01(guard * 13.37 + def.ox * 0.11) < peachy;
@@ -288,41 +347,57 @@ for(const def of TOWN_DEFS){
       w:isPeach ? 92 : 84, h:Math.round(tall), kind:isPeach ? 'peach' : 'tree', name:'' });
     placed++;
   }
-  /* NPC 实例化 */
+  /* NPC 实例化：全部读取固定站位点 */
   for(const n of def.npcs){
-    NPCS.push({ id:n.id, name:n.name, x:def.ox + n.x, y:def.oy + townLaneRelY(n.y), townKey:def.key, type:n.type, gate:n.gate, desc:n.desc });
+    const st = townStation(def.key, n.id, n);
+    NPCS.push({ id:n.id, name:n.name, x:def.ox + st.x, y:def.oy + townLaneRelY(st.y), townKey:def.key,
+      type:n.type, gate:n.gate, desc:n.desc });
   }
-  /* 传送门 NPC：只生成邻镇关系表里存在的方向门，指向对应城镇 */
+  /* 传送门 NPC：五座城全部生成北东南西四门，名称直接标出方向和目的城镇 */
   for(const dir in PORTAL_SPOTS){
     const target = DIR_NEIGHBOR[def.key][dir];
     if(!target) continue;
     const p = PORTAL_SPOTS[dir];
-    NPCS.push({ id:'portal_' + def.key + '_' + dir, name:'传送门 · ' + TOWN_SHORT[target],
-      type:'portal', target:target, townKey:def.key, x:def.ox + p.x, y:def.oy + townPortalLane(dir), desc:'传送到' + TOWN_SHORT[target] });
+    const ring = DIR_NEIGHBOR[target] && DIR_NEIGHBOR[target][OPPOSITE_DIR[dir]] !== def.key;
+    NPCS.push({ id:'portal_' + def.key + '_' + dir, name:DIR_NAME[dir] + '门 · ' + TOWN_SHORT[target],
+      type:'portal', target:target, townKey:def.key, dir:dir,
+      x:def.ox + p.x, y:def.oy + townPortalLane(dir),
+      desc:(ring ? '环线前往' : '前往') + TOWN_FULL[target] });
   }
 }
 
-/* ★ 同轨 NPC 最小间距推挤：同一横轨上左右贴脸的 NPC 互相推开，避免叠在一起 */
+/* ★ 最终防重叠：传送门固定在地图边缘，功能 NPC 自动避开四门与同轨邻居 */
 (function(){
-  const MIN_GAP = 340;
+  const MIN_GAP = 420, PORTAL_GAP = 520;
   const byTown = {};
   for(const n of NPCS){ (byTown[n.townKey] = byTown[n.townKey] || []).push(n); }
   for(const key in byTown){
+    const def = TOWN_DEFS_BY_KEY[key];
     const list = byTown[key];
+    const portals = list.filter(function(n){ return n.type === 'portal'; });
     const byLane = {};
-    for(const n of list){ (byLane[n.y] = byLane[n.y] || []).push(n); }
+    for(const n of list){
+      if(n.type === 'portal') continue;
+      (byLane[n.y] = byLane[n.y] || []).push(n);
+    }
     for(const lane in byLane){
-      const arr = byLane[lane].slice().sort((a,b)=>a.x-b.x);
-      for(let i=1;i<arr.length;i++){
-        if(arr[i].x < arr[i-1].x + MIN_GAP) arr[i].x = arr[i-1].x + MIN_GAP;
-      }
-      for(let i=arr.length-2;i>=0;i--){
-        if(arr[i].x > arr[i+1].x - MIN_GAP) arr[i].x = arr[i+1].x - MIN_GAP;
-      }
-      /* 夹回镇界内 */
-      const def = TOWN_DEFS_BY_KEY[key];
-      for(const n of arr){
-        n.x = Math.max(def.ox + 120, Math.min(def.ox + TOWN_ZONE_W - 120, n.x));
+      const arr = byLane[lane].slice().sort(function(a,b){ return a.x - b.x; });
+      for(let pass = 0; pass < 4; pass++){
+        for(const n of arr){
+          for(const p of portals){
+            if(p.y !== n.y) continue;
+            if(Math.abs(n.x - p.x) < PORTAL_GAP) n.x = p.x + (n.x >= p.x ? PORTAL_GAP : -PORTAL_GAP);
+          }
+        }
+        for(let i = 1; i < arr.length; i++){
+          if(arr[i].x < arr[i-1].x + MIN_GAP) arr[i].x = arr[i-1].x + MIN_GAP;
+        }
+        for(let i = arr.length - 2; i >= 0; i--){
+          if(arr[i].x > arr[i+1].x - MIN_GAP) arr[i].x = arr[i+1].x - MIN_GAP;
+        }
+        for(const n of arr){
+          n.x = Math.max(def.ox + 120, Math.min(def.ox + TOWN_ZONE_W - 120, n.x));
+        }
       }
     }
   }
@@ -1050,22 +1125,20 @@ function triggerNpc(npc){
       levelSelectFilter = npc.gate;
       gameState = 'levelSelect'; break;
     case 'portal': {
-      /* ★ 镇间传送门：传送到目标城镇的到达点 */
+      /* ★ 镇间传送门：按进入方向落到目标城镇对应一侧，不再统一丢到出生点 */
       const tdef = TOWN_DEFS_BY_KEY[npc.target];
       if(tdef && townPlayer){
-        townPlayer.x = tdef.spawn.x;
-        {
-          const _rY = tdef.spawn.y - tdef.oy;
-          townPlayer.lane = townLaneIndex(_rY);
-          townPlayer.y = tdef.oy + TOWN_LANES[townPlayer.lane];
-        }
+        const arriveDir = OPPOSITE_DIR[npc.dir] || 's';
+        const spot = townArrivalSpot(tdef, arriveDir);
+        townPlayer.x = spot.x;
+        townPlayer.lane = spot.lane;
+        townPlayer.y = spot.y;
         const _lx0 = tdef.ox, _lx1 = tdef.ox + TOWN_ZONE_W;
         townCam.x = clamp(townPlayer.x - VW/2, _lx0, Math.max(_lx0, _lx1 - VW));
         townCam.y = 0;
         townCam.bgVy = 0;
-        questToastMsg('传送门', '穿过传送门，抵达「' + tdef.name + '」', '#7fd0ff');
+        questToastMsg('传送门', '从' + DIR_NAME[arriveDir] + '门抵达「' + tdef.name + '」', '#7fd0ff');
         playSound('portal');
-        /* ★ v47 落地反馈：抵达点脚下起一圈传送余波，玩家一眼知道自己被传到哪 */
         townPortalFx = { x: townPlayer.x, y: townPlayer.y, t: 0, dur: 0.9 };
       }
       break;
