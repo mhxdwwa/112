@@ -1,5 +1,5 @@
 {
-  "v": "196",
-  "t": "2026-12-17 12:20",
-  "note": "v196 修复捶地鼠HUD不显示/位置不对：原锚点只认 window.IS_MOBILE_UI，而触屏技能按钮在电脑端也常驻显示（PvP时P1按钮在左、P2在右），导致HUD没出现在玩家自己技能按钮上方。现改为每400ms扫描 #touchControls .p1-area/.p2-area 的 .skill-btn 实际包围盒，换算成画布坐标，把数字圆钮/黑洞/老鼠/状态胶囊锚定在各玩家自己技能按钮组正上方（P1、P2分别锚定），无按钮时才回退底部技能栏上方；同时钳制 x 不超出屏幕、y 不低于顶部。"
+  "v": "197",
+  "t": "2026-12-17 12:25",
+  "note": "v197 修复狼毫笔临摹面板铺满全屏遮挡战斗：base.css 全局 canvas{width:100vw;height:100vh;position:fixed;top:0;left:0;z-index:1} 把手写画布 #ppCanvas 撑成整屏固定画布并盖住面板标题/按钮与敌人。现为 #ppCanvas 显式重置 position:relative/top/left/z-index 与尺寸，并缩小面板（min(260px,34vw,44vh)，最小190px），只占顶部一小块、不挡双方技能与走位；pointer-events 仍只在卡片内接收书写。"
 }

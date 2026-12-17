@@ -8,7 +8,7 @@
 (function () {
   /* 和 wujinxiake/version.json 的 v 保持一致：一致就不重载，
      避免每次打开都整页重载（会重下 7MB 资源，老机器直接卡死）。 */
-  var MY = '196';
+  var MY = '197';
   /* 重载时必须带上的参数：扫码票据、性能模式、来源应用 —— 以前重载会把它们全冲掉，
      导致手机扫码后取不到 token（提示二维码无效）、?perf=low 也失效。 */
   function keepParams() {
@@ -124,12 +124,12 @@
 /* ★v194 狼毫笔（丹青客）临摹手写面板：仅按下技能时出现，支持手指/触屏手写与鼠标左键书写 */
 #painterPad{
   display:none; position:fixed; left:0; right:0; top:0; bottom:0; z-index:80;
-  justify-content:center; align-items:flex-start; padding-top:max(10px, 5vh);
+  justify-content:center; align-items:flex-start; padding-top:max(8px, 3vh);
   pointer-events:none; font-family:"Microsoft YaHei", Arial, sans-serif;
 }
 #painterPad.on{ display:flex; }
 #painterPad .pp-card{
-  pointer-events:auto; width:min(320px, calc(100vw - 20px));
+  pointer-events:auto; width:min(260px, 34vw, 44vh); min-width:190px;
   background:linear-gradient(180deg, rgba(46,20,26,0.97), rgba(24,10,14,0.97));
   border:1.6px solid #ff8fa6; border-radius:14px;
   box-shadow:0 8px 34px rgba(0,0,0,.6), 0 0 22px rgba(255,122,138,.35);
@@ -145,8 +145,12 @@
   background:#f7efe0; box-shadow:inset 0 0 12px rgba(120,60,50,.25);
   display:flex; align-items:center; justify-content:center;
 }
+/* ★v197 关键修复：base.css 里有全局 `canvas{width:100vw;height:100vh;position:fixed;top:0;left:0;z-index:1}`
+   会把手写画布撑成整屏盖住战斗画面（敌人/按钮全被遮住）。这里必须把固定定位与尺寸重置回卡片内部。 */
 #painterPad #ppCanvas{
-  width:100%; height:100%; display:block; touch-action:none; cursor:crosshair;
+  position:relative; top:auto; left:auto; right:auto; bottom:auto; z-index:auto;
+  width:100%; height:100%; max-width:100%; max-height:100%;
+  display:block; touch-action:none; cursor:crosshair;
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 }
 #painterPad .pp-tip{
