@@ -412,8 +412,8 @@ input,textarea{font-family:inherit;color:inherit}
 .wpn.shield .body:before{content:"";width:100%;height:100%;background:linear-gradient(160deg,#f2f7ff,var(--elc,#fff3c8) 45%,#7a8aa0);clip-path:polygon(50% 0,100% 16%,100% 62%,50% 100%,0 62%,0 16%);box-shadow:0 0 22px var(--elc)}
 
 /* ===== 实体灵魄冲锋（替代光球弹道） ===== */
-.spirit{position:absolute;z-index:5;pointer-events:none;will-change:left,top,opacity,transform;transition:opacity .22s ease,transform .22s ease;filter:drop-shadow(0 0 16px var(--elc,#5fb8ff))}
-.spirit.land{opacity:0!important;transform:scale(1.32)!important}
+.spirit{position:absolute;z-index:5;pointer-events:none;will-change:left,top,opacity,transform;transform:translate(-50%,-50%);transition:opacity .22s ease,transform .22s ease;filter:drop-shadow(0 0 16px var(--elc,#5fb8ff))}
+.spirit.land{opacity:0!important;transform:translate(-50%,-50%) scale(1.32)!important}
 .spirit .s-head{position:relative;width:100%;height:100%}
 .spirit .wake{position:absolute;top:26%;bottom:26%;right:56%;width:74%;filter:blur(7px);
   background:linear-gradient(90deg,transparent,var(--elc,#5fb8ff))}
@@ -453,7 +453,7 @@ input,textarea{font-family:inherit;color:inherit}
 @keyframes gatherIn{0%{opacity:.95;transform:translate(var(--sx),var(--sy)) scale(1)}100%{opacity:0;transform:translate(0,0) scale(.3)}}
 
 /* ===== 专属大招：巨型实体（按元素原型） ===== */
-.ultEnt{position:absolute;z-index:6;pointer-events:none;will-change:left,top,opacity,transform;
+.ultEnt{position:absolute;z-index:6;pointer-events:none;will-change:left,top,opacity,transform;transform:translate(-50%,-50%);
   transition:left .34s cubic-bezier(.3,.7,.4,1),opacity .25s ease,transform .25s ease;filter:drop-shadow(0 0 18px var(--elc,#5fb8ff))}
 .ultEnt .u-body{position:relative;width:100%;height:100%;opacity:.92}
 .ultEnt.rev .u-body{transform:scaleX(-1)}
@@ -514,7 +514,7 @@ input,textarea{font-family:inherit;color:inherit}
 @keyframes debris{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(170deg) scale(.3)}}
 .impactFlash{position:absolute;width:150px;height:150px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0%,var(--ela,#cfe6ff) 30%,transparent 65%);opacity:.9;z-index:4;pointer-events:none;animation:flashOut .34s ease-out forwards}
 @keyframes flashOut{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.3)}}
-.clash{position:absolute;left:50%;top:46%;width:min(46%,420px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:6;pointer-events:none;
+.clash{position:absolute;left:50%;top:38%;width:min(46%,420px);aspect-ratio:1;transform:translate(-50%,-50%);z-index:6;pointer-events:none;
   background:radial-gradient(circle,#fff 0%,rgba(230,244,255,.95) 18%,rgba(95,184,255,.5) 42%,rgba(95,184,255,.28) 62%,transparent 74%);
   filter:drop-shadow(0 0 46px rgba(95,184,255,.95));animation:clash .9s ease-out forwards}
 .clash::before{content:"";position:absolute;inset:-18%;border-radius:50%;
@@ -3518,12 +3518,12 @@ function spawnSpirit(x0,x1,y,tid,hero){
   const s=document.createElement('div');
   s.className='spirit'+(tid===1?' rev':'');
   s.style.setProperty('--elc',el.c); s.style.setProperty('--ela',el.alt);
-  s.style.width='22%'; s.style.aspectRatio='1';
-  s.style.left=x0+'%'; s.style.top=(y-12)+'%'; s.style.opacity='0';
+  s.style.width='20%'; s.style.aspectRatio='1';
+  s.style.left=x0+'%'; s.style.top=y+'%'; s.style.opacity='0';
   s.innerHTML='<div class="wake"></div><div class="s-head"><i class="horn hl"></i><i class="horn hr"></i><div class="core"></div><i class="eye el"></i><i class="eye er"></i><div class="mouth"></div><div class="jaw"></div></div>';
   fx.appendChild(s);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    s.style.left=x1+'%'; s.style.opacity='1'; s.style.transform='scale(1.08)';
+    s.style.left=x1+'%'; s.style.opacity='1'; s.style.transform='translate(-50%,-50%) scale(1.08)';
   }));
   setTimeout(()=>s.classList.add('land'),210);
   setTimeout(()=>s.remove(),440);
@@ -3583,8 +3583,8 @@ function spawnUltEntity(x0,x1,y,tid,hero,arch){
   const s=document.createElement('div');
   s.className='ultEnt arch-'+arch+(ultFlip(arch,tid)?' rev':'');
   s.style.setProperty('--elc',el.c); s.style.setProperty('--ela',el.alt);
-  s.style.width='34%'; s.style.aspectRatio='1';
-  s.style.left=x0+'%'; s.style.top=(y-18)+'%'; s.style.opacity='0';
+  s.style.height='66%'; s.style.aspectRatio='1';
+  s.style.left=x0+'%'; s.style.top=y+'%'; s.style.opacity='0';
   let shape='';
   if(arch==='drake') shape='<i class="u-horn hl"></i><i class="u-horn hr"></i><div class="u-core"></div><i class="u-eye el"></i><i class="u-eye er"></i><div class="u-jaw"></div>';
   else if(arch==='serpent') shape='<i class="u-tail"></i><div class="u-core"></div><i class="u-eye el"></i>';
@@ -3599,9 +3599,9 @@ function spawnUltEntity(x0,x1,y,tid,hero,arch){
   img.onerror=()=>{ img.style.display='none'; fb.style.display=''; };
   fx.appendChild(s);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
-    s.style.left=x1+'%'; s.style.opacity='1'; s.style.transform='scale(1.12)';
+    s.style.left=x1+'%'; s.style.opacity='1'; s.style.transform='translate(-50%,-50%) scale(1.12)';
   }));
-  setTimeout(()=>{ s.style.opacity='0'; s.style.transform='scale(1.28)'; },500);
+  setTimeout(()=>{ s.style.opacity='0'; s.style.transform='translate(-50%,-50%) scale(1.28)'; },500);
   setTimeout(()=>s.remove(),820);
 }
 /* 大招命中地面辉光 */
@@ -3658,7 +3658,7 @@ function attack(tid,opt={}){
   const hero=B.teams[tid].hero;
   const atk=$('#fig'+tid), def=$('#fig'+(1-tid));
   const stage=$('#stage');
-  const ax = tid===0?24:76, dx = tid===0?72:28, y=46;
+  const ax = tid===0?24:76, dx = tid===0?72:28, y=38, gy=48;
   AudioKit.hit();
   atk.classList.remove('dashR','dashL','lungeR','lungeL'); void atk.offsetWidth;
   atk.classList.add(tid===0?'dashR':'dashL');
@@ -3670,7 +3670,7 @@ function attack(tid,opt={}){
     def.classList.remove('hit'); void def.offsetWidth; def.classList.add('hit');
     spawnSlash(dx,y,tid,hero);
     spawnImpact(dx,y,tid,hero,opt.streak>=3);
-    spawnEruption(dx,y,tid,hero,opt.streak>=3);
+    spawnEruption(dx,gy,tid,hero,opt.streak>=3);
     spawnBurst(dx,y,tid,hero);
     spawnDamage(dx,36,opt.pts||10,tid);
     if(opt.streak) spawnBadge(tid,opt.streak);
@@ -3687,16 +3687,16 @@ function dualUlt(){
     const atk=$('#fig'+i), hero=B.teams[i].hero;
     atk.classList.remove('dashR','dashL'); void atk.offsetWidth;
     atk.classList.add(i===0?'dashR':'dashL');
-    spawnWeapon(i===0?24:76, 50, 46, i, hero);
+    spawnWeapon(i===0?24:76, 50, 38, i, hero);
     setTimeout(()=>atk.classList.remove('dashR','dashL'),820);
   });
   setTimeout(()=>{
     const c=document.createElement('div'); c.className='clash';
     c.innerHTML='<i class="beam l"></i><i class="beam r"></i>';
     fx.appendChild(c);
-    spawnGather(50,46,0,B.teams[0].hero);
+    spawnGather(50,38,0,B.teams[0].hero);
     setTimeout(()=>c.remove(),950);
-    B.teams.forEach(t=>spawnImpact(50,46,t.id,t.hero,true));
+    B.teams.forEach(t=>spawnImpact(50,38,t.id,t.hero,true));
     if(S.intense){ $('#stage').classList.add('shake'); setTimeout(()=>$('#stage').classList.remove('shake'),420); }
     B.teams.forEach(t=>{ if(t.streak) spawnBadge(t.id,t.streak); });
     const cb=$('#comboBig');
@@ -3750,14 +3750,14 @@ function ultSequence(tid,opt){
   const bn=$('#skillBanner');
   bn.textContent=hero.skill;
   bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
-  const ax=tid===0?24:76, dx=tid===0?74:26, y=46;
+  const ax=tid===0?24:76, dx=tid===0?74:26, y=38, gy=48;
   spawnGather(ax,y,tid,hero);
   setTimeout(()=>spawnUltEntity(ax,dx,y,tid,hero,arch),260);
   setTimeout(()=>{
     spawnSlash(dx,y,tid,hero);
     spawnImpact(dx,y,tid,hero,true);
-    spawnEruption(dx,y,tid,hero,true);
-    spawnUltBurst(dx,y,el);
+    spawnEruption(dx,gy,tid,hero,true);
+    spawnUltBurst(dx,gy,el);
     spawnDamage(dx,36,30,tid);
     const cb=$('#comboBig');
     cb.innerHTML=killWord(opt.streak||3)+'<small>'+hero.skill+'</small>';
