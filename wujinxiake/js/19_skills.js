@@ -7208,10 +7208,13 @@ const SKILL_FUNCS = {
    ===================================================================== */
 const POET_CD = 20;                     /* 每个题键独立冷却（秒） */
 const POET_WRONG_LOCK = 5;              /* 答错后全部题键停手时间（秒） */
-const POET_PVE_CORRECT = 48;            /* 刷图答对伤害 = A × 48 */
-const POET_PVE_WRONG = 3;               /* 刷图答错伤害 = A × 3（微量） */
-const POET_PVP_CORRECT_FRAC = 0.12;     /* 练习模式答对：对方最大生命 12% */
-const POET_PVP_WRONG_FRAC = 0.012;      /* 练习模式答错：对方最大生命 1.2%（微量） */
+/* ★v188 伤害改为按「目标最大生命百分比」结算（刷图/练习统一口径，不再看攻击力与防御） */
+const POET_PVE_CORRECT_FRAC = 0.50;     /* 刷图·答对·普通怪：最大生命 50%（2下击杀） */
+const POET_PVE_ELITE_FRAC = 0.35;       /* 刷图·答对·精英/副将：最大生命 35%（3下击杀） */
+const POET_PVE_BOSS_FRAC = 0.20;        /* 刷图·答对·Boss：最大生命 20%（5下击杀） */
+const POET_PVE_WRONG_FRAC = 0.02;       /* 刷图·答错：最大生命 2%（微量） */
+const POET_PVP_CORRECT_FRAC = 0.25;     /* 练习模式·答对：对方最大生命 25%（4下击杀，四题连对可直接带走满血对手） */
+const POET_PVP_WRONG_FRAC = 0.02;       /* 练习模式·答错：对方最大生命 2%（微量） */
 const POET_POEMS = [
   {f:"床前明月光",s:"疑是地上霜",t:"静夜思",a:"李白"},
   {f:"举头望明月",s:"低头思故乡",t:"静夜思",a:"李白"},
@@ -7626,29 +7629,39 @@ function poetPickQuestion(){
     wrongId: did
   };
 }
-/* 作答后的伤害结算与演出：答对高伤，答错微量 */
+/* 作答后的伤害结算与演出：答对按目标最大生命百分比重创，答错仅微量（2%） */
 function poetStrike(p, correct, rev){
   if(!G || !p) return;
-  const w = WEAPONS[p.weaponIdx];
-  let A = 0;
-  for(let i = 0; i < 4; i++){
-    A += (typeof skillAtkValFor === 'function') ? skillAtkValFor(p, i) : ((p.atk || 10) * (w ? (w.atkMul || 1) : 1));
-  }
-  A /= 4;
-  if(!(A > 0)) A = (p.atk || 10);
   const now = G.t || 0;
   const tg = skAim(p, 300);
   const s = skSpot(p, tg, 180, 900);
   const tx = s.x, ty = s.y;
   if(G.isPvp){
+    /* 练习模式：写入本轮专属预算 = 对方最大生命 × 百分比；传入足够大的基数让预算精确截断成该百分比 */
     const tgt = (p === G.player) ? G.player2 : G.player;
     const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
     const bud = budHp * (correct ? POET_PVP_CORRECT_FRAC : POET_PVP_WRONG_FRAC);
     p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
+    meleeAoe(p, tx, ty, correct ? 280 : 140, Math.max(1, bud * 5), { kb: correct ? 300 : 30, launch: correct });
+  } else {
+    /* 刷图：对范围内每只敌人按自身最大生命百分比扣血（普通50% / 精英35% / Boss20%；答错2%），无视防御与等级修正 */
+    const R = correct ? 280 : 140;
+    for(const e of G.enemies){
+      if(!e || !e.alive) continue;
+      const dx = e.x - tx, dy = (e.y - ty) * 2.2;
+      const rr = R + (e.radius || 26);
+      if(dx * dx + dy * dy >= rr * rr) continue;
+      let frac;
+      if(!correct) frac = POET_PVE_WRONG_FRAC;
+      else if(e.def && e.def.boss) frac = POET_PVE_BOSS_FRAC;
+      else if(e.elite) frac = POET_PVE_ELITE_FRAC;
+      else frac = POET_PVE_CORRECT_FRAC;
+      const hpMax = Math.max(1, e.maxHp || e.hp || 1);
+      const dmg = Math.max(1, Math.round(hpMax * frac));
+      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, kb: correct ? 240 : 30, launch: correct });
+    }
   }
-  const dmg = A * (correct ? POET_PVE_CORRECT : POET_PVE_WRONG);
   if(correct){
-    meleeAoe(p, tx, ty, 280, dmg, { kb: 300, launch: true });
     addEffect('skillSigil', tx, ty, 0.9, { kind:'fan', r:180, h:48, color:'#8ff0c8', color2:'#d0ffe8', color3:'#ffffff', spin:1.4 });
     addEffect('inkStroke', tx, ty - 20, 0.65, { color:'#12342c', color2:'#8ff0c8', w:300, h:70, angle:rand(-0.35, 0.35) });
     addEffect('explosion', tx, ty, 0.7, { color:'#d0ffe8', r:260 });
@@ -7663,7 +7676,6 @@ function poetStrike(p, correct, rev){
     if(typeof playSound === 'function') playSound('explosion');
     if(typeof fxHitstop === 'function') fxHitstop(0.05);
   } else {
-    meleeAoe(p, tx, ty, 140, dmg, { kb: 30 });
     addEffect('hitRing', tx, ty, 0.3, { color:'#9aa4ad', r:46 });
     addEffect('inkStroke', tx, ty, 0.45, { color:'#2a2a2a', color2:'#8a93a8', w:150, h:36, angle:rand(-0.5, 0.5) });
     spawnText(tx, ty - 170, 160, '答错！', '#ff9a8a', 28);
