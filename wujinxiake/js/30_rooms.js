@@ -7020,31 +7020,46 @@ function drawPoetQuiz(){
    - 顶部状态胶囊「打地鼠 · 连击 X · 下一击 Y% / 下一击必杀」+ 反馈提示
    - 命中时按下的键位在世界内释放对应招式特效（1锤击/2钻地/3土刺/4穿山/5震荡/6地动），
      同时此处画出金锤砸鼠与星芒 */
-let _moleHudAnchor = { t:0, y:0 };
-function moleHudAnchorY(){
+let _moleHudAnchor = { t:0, p1:null, p2:null };
+/* 读取触屏技能按钮（始终显示的 .skill-btn）实际位置，换算成画布逻辑坐标：
+   把打地鼠HUD锚在每个玩家自己技能按钮组的正上方（P1 左/右下，P2 右/左下，随布局自适应） */
+function moleHudScanPad(sel){
+  const btns = document.querySelectorAll(sel);
+  if(!btns || !btns.length) return null;
+  const cvEl = document.getElementById('c');
+  const cr = cvEl ? cvEl.getBoundingClientRect() : null;
+  if(!cr || cr.width <= 0 || cr.height <= 0) return null;
+  let minTop = 1e9, minLeft = 1e9, maxRight = -1e9, any = false;
+  for(let i = 0; i < btns.length; i++){
+    const rc = btns[i].getBoundingClientRect();
+    if(rc.width <= 0 || rc.height <= 0) continue;
+    if(rc.top < cr.top - 2 || rc.top > cr.bottom) continue;
+    any = true;
+    if(rc.top < minTop) minTop = rc.top;
+    if(rc.left < minLeft) minLeft = rc.left;
+    if(rc.right > maxRight) maxRight = rc.right;
+  }
+  if(!any) return null;
+  const cx = (((minLeft + maxRight) / 2) - cr.left) / cr.width * VW;
+  const y = ((minTop - cr.top) / cr.height) * VH - 16;
+  return { x:cx, y:y };
+}
+function moleHudAnchorFor(who){
   const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-  if(nowMs - _moleHudAnchor.t < 400 && _moleHudAnchor.y > 0) return _moleHudAnchor.y;
-  let y = 0;
-  try{
-    if(window.IS_MOBILE_UI && typeof document !== 'undefined'){
-      const btns = document.querySelectorAll('#touchControls .p1-area .skill-btn');
-      const cvEl = document.getElementById('c');
-      if(btns && btns.length && cvEl){
-        const cr = cvEl.getBoundingClientRect();
-        let minTop = 1e9;
-        for(let bi = 0; bi < btns.length; bi++){
-          const br = btns[bi].getBoundingClientRect();
-          if(br.height > 0 && br.width > 0 && br.top < minTop) minTop = br.top;
-        }
-        if(minTop < 1e8 && cr.height > 0){
-          y = ((minTop - cr.top) / cr.height) * VH - 14;
-        }
+  if(nowMs - _moleHudAnchor.t > 400){
+    _moleHudAnchor.t = nowMs;
+    _moleHudAnchor.p1 = null; _moleHudAnchor.p2 = null;
+    try{
+      if(typeof document !== 'undefined'){
+        _moleHudAnchor.p1 = moleHudScanPad('#touchControls .p1-area .skill-btn');
+        if(G && G.isPvp) _moleHudAnchor.p2 = moleHudScanPad('#touchControls .p2-area .skill-btn');
       }
-    }
-  }catch(err){ y = 0; }
-  if(!(y > 0)) y = VH - 52 - 34;      /* 桌面：底部面板(52)之上、技能栏(60)之上 */
-  _moleHudAnchor = { t:nowMs, y:y };
-  return y;
+    }catch(err){}
+  }
+  const hit = (who === 2) ? _moleHudAnchor.p2 : _moleHudAnchor.p1;
+  if(hit && hit.y > 100) return hit;
+  /* 兜底：底部技能栏正上方（没有触屏按钮时） */
+  return { x:(who === 2 ? VW - 170 : VW / 2), y: VH - 52 - 34 };
 }
 function drawMoleHud(){
   if(!G || typeof VW === 'undefined' || typeof VH === 'undefined') return;
@@ -7059,8 +7074,9 @@ function drawMoleHud(){
     const st = p.moleGame;
     if(!st || st._G !== G) continue;
     if(p.dead) continue;
-    const cx = (who === 1) ? VW / 2 : (VW - 170);
-    const numY = moleHudAnchorY();
+    const _anchor = moleHudAnchorFor(who);
+    const cx = Math.max(112, Math.min(VW - 112, _anchor.x));
+    const numY = Math.max(120, _anchor.y);
     const gap = 30;
     const x0 = cx - gap * (MOLE_HOLES - 1) / 2;
     const holeY = numY - 36;
