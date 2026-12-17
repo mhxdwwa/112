@@ -7639,7 +7639,9 @@ function poetStrike(p, correct, rev){
     ? ((rev && typeof rev.frac === 'number') ? rev.frac : POET_COMBO_FRACS[0])
     : POET_WRONG_FRAC;
   const pct = Math.round(frac * 100);
-  const tg = skAim(p, 300);
+  /* 练习模式：直接锁定对手活坐标（隐身也照打，保证真实伤害不会因为免锁定而打空）；刷图：自动瞄准最近敌人 */
+  const pvpTgt = G.isPvp ? ((p === G.player) ? G.player2 : G.player) : null;
+  const tg = (pvpTgt && !pvpTgt.dead) ? { x:pvpTgt.x, y:pvpTgt.y, has:true } : skAim(p, 300);
   const s = skSpot(p, tg, 180, 900);
   const tx = s.x, ty = s.y;
   const comboNow = (rev && rev.combo) ? rev.combo : 1;
@@ -7651,7 +7653,8 @@ function poetStrike(p, correct, rev){
     const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
     const bud = budHp * frac;
     p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
-    meleeAoe(p, tx, ty, correct ? 280 : 140, Math.max(1, bud * 5), { kb: correct ? 300 : 30, launch: correct });
+    /* ★v191 真实伤害：noInvuln 穿过受击无敌帧(快速连答不再被吞)；trueHit 穿透闪避/替身/致盲/隐身 */
+    meleeAoe(p, tx, ty, correct ? 280 : 140, Math.max(1, bud * 5), { kb: correct ? 300 : 30, launch: correct, noInvuln:true, trueHit:true });
     desc = correct ? ('连对×' + comboNow + ' · 扣除 ' + pct + '% 最大生命') : (badBase + ' · 仅扣 ' + pct + '% 最大生命');
   } else {
     /* 刷图：范围内逐只结算（无视防御/等级/随机暴击/格挡，保证规则确定） */
@@ -7668,7 +7671,7 @@ function poetStrike(p, correct, rev){
       else f = correct ? 1.0 : 0.5;                     /* 小怪：答对秒杀 / 答错半血 */
       const hpMax = Math.max(1, e.maxHp || e.hp || 1);
       const dmg = Math.max(1, Math.round(hpMax * f));
-      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, kb: correct ? 240 : 30, launch: correct });
+      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, trueHit: true, kb: correct ? 240 : 30, launch: correct });
       if(isBoss) hitBoss++; else hitMob++;
     }
     if(correct){

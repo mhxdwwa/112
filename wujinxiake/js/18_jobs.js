@@ -948,7 +948,8 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
     for(const e of G.enemies){ if(!e.alive) continue; const dx=e.x-cx, dy=(e.y-cy)*2.2; if(dx*dx+dy*dy < (R+e.radius)*(R+e.radius)) damageEnemy(e,dmg,src,opt); }
     if(G.isPvp){
       const t = src===G.player?G.player2:G.player;
-      if(t && !t.dead && t.invuln<=0){ const dx=t.x-cx, dy=(t.y-cy)*2.2; if(dx*dx+dy*dy < (R+30)*(R+30)) damagePvpPlayer(t,dmg,src,opt); }
+      /* ★v191：opt.noInvuln（折扇答题真实伤害）可穿过受击无敌帧，避免快速连答时被 0.3s 无敌吞掉 */
+      if(t && !t.dead && (t.invuln<=0 || opt.noInvuln)){ const dx=t.x-cx, dy=(t.y-cy)*2.2; if(dx*dx+dy*dy < (R+30)*(R+30)) damagePvpPlayer(t,dmg,src,opt); }
     }
   } else {
     const t = G.player;
@@ -970,7 +971,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ 吞吞兽硬兜底：仅6技能(带 devourBurst 标记)可造成伤害；1~5辅助招与普攻一律归零 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
   /* ★ v138 折影替身：残影迷惑，35% 概率打空（骰子真实伤害必中，豁免） */
-  if(!(opt.diceBurst||opt.hoopsBurst) && target.decoyUntil && (G.t||0) < target.decoyUntil && Math.random() < 0.35){
+  if(!(opt.diceBurst||opt.hoopsBurst) && !opt.trueHit && target.decoyUntil && (G.t||0) < target.decoyUntil && Math.random() < 0.35){
     spawnText(target.x, target.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
   }
   /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20%（普攻不减免） */
@@ -979,7 +980,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(target.castReduceUntil && (G.t||0) < target.castReduceUntil) dmg *= 0.9;
   /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
-  if(!opt.bombBlast && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
+  if(!opt.bombBlast && !opt.trueHit && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
     spawnText(target.x, target.y-50, 130, '致盲·落空', src.cbState.color||'#ff5fa2', 16); return;
   }
   /* ★★ v82 降攻状态：攻击方若被挂 weaken（缠绕/封穴/虎威等），伤害按比例下降 */
@@ -992,13 +993,13 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★v168 积累型职业(彤弓/风鸣羽扇/森罗鬼杖)：伤害已由贴记/风势/附身层数算足，不吃3.2倍放大、不吃百分比预算池 */
   if(!opt.noBoost && !opt.bombBlast && !opt.devourBurst && !opt.accBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中；骰子真实伤害必中，豁免） */
-  if(!(opt.diceBurst||opt.hoopsBurst) && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
+  if(!(opt.diceBurst||opt.hoopsBurst) && !opt.trueHit && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击（★v171 支持 opt.forceCrit：彤弓追魂十箭必暴） */
   const forcedP = !!(src && src.forceCrit) || !!opt.forceCrit;
   if(forcedP && src && src.forceCrit) src.forceCrit = false;
   let budgeted = false;
   /* ★v66 回避率：被攻击方按 dodgeRate 概率闪避（隐身/被连携控住时不可闪） */
-  if(!forcedP && !opt.bombBlast && !(opt.diceBurst||opt.hoopsBurst) && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
+  if(!forcedP && !opt.bombBlast && !(opt.diceBurst||opt.hoopsBurst) && !opt.trueHit && target.pvpDodge && !(target.rootT>0) && Math.random() < target.pvpDodge){
     spawnText(target.x, target.y - 60, 130, '闪避', '#9fe8ff', 18);
     addEffect('afterImage', target.x, target.y, 0.22, {color:'#9fe8ff', facing:target.facing||1});
     return;
@@ -1070,7 +1071,7 @@ function damageEnemy(e,dmg,src,opt){
      即使有遗漏的追踪弹/被动通道也不会再对敌人掉血。 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
   /* ★ v138 折影替身：目标身侧残影迷惑，35% 概率打空 */
-  if(e.decoyUntil && (G.t||0) < e.decoyUntil && Math.random() < 0.35){
+  if(!opt.trueHit && e.decoyUntil && (G.t||0) < e.decoyUntil && Math.random() < 0.35){
     spawnText(e.x, e.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
   }
   /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
