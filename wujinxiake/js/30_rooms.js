@@ -6908,8 +6908,9 @@ function drawPoetQuiz(){
       const _cNow = Math.max(0, st.combo || 0);
       const _comboArr = (typeof POET_COMBO_FRACS !== 'undefined') ? POET_COMBO_FRACS : [0.20, 0.22, 0.25, 0.30];
       const _pctNext = Math.round(_comboArr[Math.min(_cNow, _comboArr.length - 1)] * 100);
+      const _dName = ['', '易', '中', '难'][q.d] || '中';
       ctx.font = 'bold 11px "Microsoft YaHei"';
-      const tag = (_cNow > 0 ? ('诗 词 问 答 · 连对 ' + _cNow + ' · 本击 ' + _pctNext + '%') : ('诗 词 问 答 · 首题 ' + _pctNext + '%'));
+      const tag = (_cNow > 0 ? ('诗 词 问 答 · ' + _dName + ' · 连对 ' + _cNow + ' · 本击 ' + _pctNext + '%') : ('诗 词 问 答 · ' + _dName + ' · 首题 ' + _pctNext + '%'));
       const tw0 = ctx.measureText(tag).width + 26;
       ctx.fillStyle = 'rgba(10,36,30,0.86)';
       ctx.beginPath(); ctx.roundRect(bx - tw0 / 2, by - 106, tw0, 18, 9); ctx.fill();
