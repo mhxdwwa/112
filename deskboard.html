@@ -5198,7 +5198,20 @@ function onXqgjMessage(e) {
   }
   if (d.type !== 'db-xqgj-data') return;
   xqgjData = (d.payload) || {};
+  /* 数据载荷里带着当前登录教师：xq-user 消息漏掉时用它兜底，
+     把账号名补进 XQ_LINKS，小游戏徽标 / 常用网址 / 积分归属才能认出已登录。 */
+  try {
+    const cu = xqgjData && xqgjData.currentUser;
+    const cuName = cu && cu.teacherName ? String(cu.teacherName).trim() : '';
+    if (cuName && (!XQ_LINKS || !XQ_LINKS.name)) {
+      XQ_LINKS.name = cuName;
+      XQ_LINKS.loaded = false;
+      if (typeof xqLinksLoad === 'function' && document.getElementById('xqLinksBox')) xqLinksLoad(true);
+    }
+  } catch (e) { /* ignore */ }
   applyXqgjData();
+  /* 教师身份是晚到的：若正停在「课堂小游戏」分栏，重绘一次让徽标从“未登录”刷新成任课教师 */
+  try { if (tab === 'games' && typeof render === 'function') render(); } catch (e) { /* ignore */ }
 }
 
 /* 把学勤管家推来的作息落到配置上。
@@ -6213,16 +6226,39 @@ var XQ_LINKS = { list: [], loaded: false, loading: false, name: '', styleReady: 
 window.__xqLinks = XQ_LINKS;
 
 function xqLinksTeacher() {
-  /* 同页（将来内嵌到别的页面）时也能拿到 */
+  /* ① 父页 postMessage({type:'xq-user'}) 写入的账号名（同源 iframe 读不到 let 声明的 xqCurrentUser） */
   try {
-    if (window.xqCurrentUser && window.xqCurrentUser.teacherName) return String(window.xqCurrentUser.teacherName);
+    if (XQ_LINKS && XQ_LINKS.name) return String(XQ_LINKS.name).trim();
+  } catch (e) { /* ignore */ }
+  /* ② 同页 / 父页直接挂在 window 上的当前用户 */
+  try {
+    if (window.xqCurrentUser && window.xqCurrentUser.teacherName) return String(window.xqCurrentUser.teacherName).trim();
   } catch (e) { /* ignore */ }
   try {
     var p = window.parent;
     if (p && p !== window && p.xqCurrentUser && p.xqCurrentUser.teacherName) {
-      return String(p.xqCurrentUser.teacherName);
+      return String(p.xqCurrentUser.teacherName).trim();
     }
   } catch (e) { /* 跨域就算了 */ }
+  /* ③ 父页随 db-xqgj-data 数据载荷带过来的当前用户（xq-user 消息漏掉时的兜底） */
+  try {
+    if (xqgjData && xqgjData.currentUser && xqgjData.currentUser.teacherName) {
+      return String(xqgjData.currentUser.teacherName).trim();
+    }
+  } catch (e) { /* ignore */ }
+  /* ④ 消息监听缓存的教师名 */
+  try {
+    if (typeof window.__XQ_TEACHER_GET === 'function' && window.__XQ_TEACHER_GET()) {
+      return String(window.__XQ_TEACHER_GET()).trim();
+    }
+  } catch (e) { /* ignore */ }
+  /* ⑤ 同源本机缓存的登录会话（消息 / 载荷都没送到时的最后兜底），与名单缓存同一来源 */
+  try {
+    var sess = JSON.parse(localStorage.getItem('xq_session') || 'null');
+    if (sess && sess.user && sess.user.teacherName) return String(sess.user.teacherName).trim();
+    var cu = JSON.parse(localStorage.getItem('xq_current_user') || 'null');
+    if (cu && cu.teacherName) return String(cu.teacherName).trim();
+  } catch (e) { /* ignore */ }
   return '';
 }
 
@@ -6363,6 +6399,8 @@ window.addEventListener('message', function (e) {
   XQ_LINKS.name = name2;
   XQ_LINKS.loaded = false;
   if (document.getElementById('xqLinksBox')) xqLinksLoad(true);
+  /* 账号名晚到：若正停在「课堂小游戏」，重绘徽标 */
+  try { if (tab === 'games' && typeof render === 'function') render(); } catch (e) { /* ignore */ }
 });
 
 window.__xqLinksReload = function () { XQ_LINKS.loaded = false; xqLinksLoad(true); };
