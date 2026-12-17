@@ -1987,14 +1987,14 @@ const GEN=[
  {g:"七年级上册",u:"第二章 有理数的运算",s:"2.2 乘除法",make(){const b=ri(1,9),a=b*ri(-5,5);return{q:`(${a})÷(${b}) = ？`,opts:numOpts(a/b),ans:0};}},
  {g:"七年级上册",u:"第二章 有理数的运算",s:"2.3 乘方与科学记数法",make(){const base=rpick([-3,-2,-1,2,3]),exp=rpick([2,2,3]);return{q:`(${base})${exp===2?'²':'³'} = ？`,opts:numOpts(base**exp,6),ans:0};}},
  {g:"七年级上册",u:"第三章 代数式",s:"3.2 代数式的值",make(){const x=ri(-3,5),k=ri(1,5),b=ri(-5,5);const val=k*x+b;return{q:`当 x=${x} 时，${k}x${b<0?('−'+(-b)):'+'+b} 的值是？`,opts:numOpts(val),ans:0};}},
- {g:"七年级上册",u:"第四章 整式的加减",s:"4.2 合并同类项与去括号",make(){const a=ri(1,6),b=ri(1,6);return{q:`合并同类项：${a}x+${b}x = ？`,opts:numOpts(a+b),ans:0};}},
+ {g:"七年级上册",u:"第四章 整式的加减",s:"4.2 合并同类项与去括号",make(){const a=ri(1,6),b=ri(1,6),c=a+b;return{q:`合并同类项：${a}x+${b}x = ？`,opts:[`${c}x`,`${c}`,`${c-1}x`,`${c+1}x`],ans:0};}},
  {g:"七年级上册",u:"第五章 一元一次方程",s:"5.2 解一元一次方程",make(){const x=ri(-4,4),a=ri(1,5),b=-a*x;return{q:`解方程 ${a}x${b<0?(''+b):'+'+b}=0，得 x = ？`,opts:numOpts(x),ans:0};}},
  {g:"七年级下册",u:"第八章 实数",s:"8.1 平方根",make(){const n=ri(2,12);return{q:`${n*n} 的算术平方根是？`,opts:four(n,[n*n,n-1,n+1]),ans:0};}},
  {g:"七年级下册",u:"第八章 实数",s:"8.2 立方根",make(){const n=ri(2,6);return{q:`${n**3} 的立方根是？`,opts:four(n,[n**3,n-1,n+1]),ans:0};}},
  {g:"七年级下册",u:"第九章 平面直角坐标系",s:"9.2 坐标表示平移",make(){const x=ri(-5,5),y=ri(-5,5),dx=ri(1,4),dy=ri(1,4);return{q:`点 (${x},${y}) 向右平移 ${dx}、向上平移 ${dy} 后坐标是？`,opts:[`(${x+dx},${y+dy})`,`(${x-dx},${y})`,`(${x},${y-dy})`,`(${x+dx},${y-dy})`],ans:0};}},
  {g:"七年级下册",u:"第十章 二元一次方程组",s:"10.2 代入与加减消元",make(){const x=ri(-3,5),y=rpick([ri(-3,5),ri(-3,5)]);const a=x+y,b=x-y;return{q:`方程组 x+y=${a}, x-y=${b}，则 x = ？`,opts:four(x,[y,a,b]),ans:0};}},
  {g:"七年级下册",u:"第十一章 不等式与不等式组",s:"11.2 一元一次不等式",make(){const x=ri(-4,4),a=ri(1,5),b=a*x;return{q:`解不等式 ${a}x > ${b}，得？`,opts:[`x>${x}`,`x<${x}`,`x>${x+1}`,`x<${x-1}`],ans:0};}},
- {g:"八年级上册",u:"第十六章 整式的乘法",s:"16.1 幂的运算",make(){const m=ri(1,4),n=ri(1,4);return{q:`a^${m}·a^${n} = ？`,opts:[`a^${m+n}`,`a^${m*n}`,`a^${m-n}`,`a^${m}`],ans:0};}},
+ {g:"八年级上册",u:"第十六章 整式的乘法",s:"16.1 幂的运算",make(){const m=ri(1,4),n=ri(1,4);const exps=[m+n,m*n,Math.max(0,m-n),m+n+1,Math.max(1,m-1),n];const opts=[`a^${exps[0]}`];const seen=new Set([exps[0]]);for(let i=1;i<exps.length&&opts.length<4;i++){if(!seen.has(exps[i])){seen.add(exps[i]);opts.push(`a^${exps[i]}`);}}let k=2;while(opts.length<4){const e=m+n+k;if(!seen.has(e)){seen.add(e);opts.push(`a^${e}`);}k++;}return{q:`a^${m}·a^${n} = ？`,opts,ans:0};}},
  {g:"八年级上册",u:"第十六章 整式的乘法",s:"16.2 整式乘法",make(){const c=ri(2,6);return{q:`${c}x·x = ？`,opts:[`${c}x²`,`${c}x`,`${c*c}x²`,`${c}x³`],ans:0};}},
  {g:"八年级上册",u:"第十六章 整式的乘法",s:"16.3 乘法公式",make(){const a=ri(2,5);return{q:`(x+${a})(x-${a}) = ？`,opts:[`x²-${a*a}`,`x²+${a*a}`,`(x-${a})²`,`x²-${2*a}x`],ans:0};}},
  {g:"八年级上册",u:"第十七章 因式分解",s:"17.1 提公因式法",make(){const k=ri(2,5);return{q:`分解 ${k}x+${k}c = ？`,opts:[`${k}(x+c)`,`${k+1}(x+c)`,`${k}x+c`,`(x+c)`],ans:0};}},
@@ -2037,14 +2037,15 @@ function makeQuestion(){
   const gens=(S.subject==='math')?GEN.filter(g=>genMatch(g,scope)):[];
   let item;
   if(gens.length && Math.random()<0.5){
-    const g=pick(gens); const v=g.make();
+    let g,v,tries=0;
+    do{ g=pick(gens); v=g.make(); tries++; }while(usedQ.has(v.q)&&tries<15);
     item={grade:g.g,unit:g.u,section:g.s,q:v.q,opts:v.opts,ans:v.ans};
   }else{
     const avail=pool.filter(it=>!usedQ.has(it.q));
     item=(avail.length?pick(avail):pick(pool));
-    usedQ.add(item.q);
-    if(usedQ.size>80) usedQ.clear();
   }
+  usedQ.add(item.q);
+  if(usedQ.size>80) usedQ.clear();
   const order=shuffle([0,1,2,3]);
   return {s:subjectById(S.subject).name, q:item.q, o:order.map(i=>item.opts[i]), a:order.indexOf(item.ans), key:item.q, section:item.section};
 }
