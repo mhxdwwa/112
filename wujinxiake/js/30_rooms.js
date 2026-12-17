@@ -7090,11 +7090,15 @@ function drawMoleHud(){
     const pillY = -78;
     const combo = st.combo || 0;
     const nextN = combo + 1;
-    const nextPct = Math.round(moleFracFor(nextN) * 100);
-    /* ★v195 下一击说明：练习=12连必杀；刷图=小怪3连起秒杀 / Boss按百分比 */
+    const nextPct = Math.round(moleFracFor(nextN, G.isPvp) * 100);
+    /* ★v195 下一击说明；★v200 练习=20连必杀（前19击 2%起每连击+0.3%）；刷图=小怪3连起秒杀 / Boss按百分比 */
     let nextTxt;
     if(G.isPvp){
-      nextTxt = (nextN >= MOLE_KILL_COMBO) ? '下一击必杀' : ('下一击 ' + nextPct + '%');
+      if(nextN >= MOLE_KILL_COMBO) nextTxt = '下一击必杀';
+      else {
+        const pf = moleFracFor(nextN, true);
+        nextTxt = '下一击 ' + ((typeof molePctText === 'function') ? molePctText(pf) : String(Math.round(pf * 100))) + '%';
+      }
     } else {
       let hasMob = false, hasBoss = false;
       for(const e of (G.enemies || [])){

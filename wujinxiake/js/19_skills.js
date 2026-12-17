@@ -8155,9 +8155,10 @@ if(typeof setInterval === 'function') setInterval(poetRestoreDOM, 400);
    ★★★ v193 捶地鼠（mole）· 打地鼠反应玩法
    · 1~6 技能全部是敲击键（无蓝耗、无冷却）：头顶六个黑洞标 1~6，
      随机黑洞冒出老鼠头，按对应数字键敲中即可。
-   · 每敲中一次：按目标最大生命扣 %（第1击4%，每连击+1%，封顶12%）；
+   · 每敲中一次：按目标最大生命扣 %（刷图：第1击4%，每连击+1%，封顶12%；
+     ★v200 练习模式：第1击2%，每连击+0.3%，封顶10%——前 19 击累计约 89%）；
      冒头窗口与出现间隔都会随连击变短（越打越快）；
-     连击达到 12 时本击直接消灭范围内的敌人（十二连必杀）。
+     ★v200 练习模式连击达到 20 次本击才直接消灭目标（二十连必杀）。
    · 失败（敲错洞 / 没鼠时空锤 / 地鼠超时溜走）：连击清零、重新计数，
      之前已经扣掉的血量不返还（按已打中的次数结算）。
    ===================================================================== */
@@ -8165,7 +8166,10 @@ const MOLE_HOLES = 6;
 const MOLE_BASE_FRAC = 0.04;        /* 第 1 击：目标最大生命 4% */
 const MOLE_STEP_FRAC = 0.01;        /* 每多 1 连击 +1% */
 const MOLE_CAP_FRAC = 0.12;         /* 单次封顶 12% */
-const MOLE_KILL_COMBO = 12;         /* 12 连击：练习模式直接消灭目标 */
+const MOLE_KILL_COMBO = 20;         /* ★v200 练习模式：连击达到 20 次本击才必杀 */
+const MOLE_PVP_BASE_FRAC = 0.02;    /* ★v200 练习第 1 击：2% 最大生命（原 4%） */
+const MOLE_PVP_STEP_FRAC = 0.003;   /* ★v200 练习每多 1 连击 +0.3%（原 +1%）：19 连累计 89.3%，第 20 击必杀 */
+const MOLE_PVP_CAP_FRAC = 0.10;     /* ★v200 练习单次封顶 10%（第 19 击 7.4%） */
 const MOLE_MOB_KILL_COMBO = 3;      /* ★v195 刷图：3 连击起小怪直接秒杀（Boss 仍按百分比扣血） */
 const MOLE_WINDOW_BASE = 1.35;      /* 初始冒头停留时间(秒) */
 const MOLE_WINDOW_STEP = 0.05;      /* 每连击缩短 0.05s */
@@ -8185,7 +8189,17 @@ function moleGameState(p){
 }
 function moleWindow(combo){ return Math.max(MOLE_WINDOW_MIN, MOLE_WINDOW_BASE - MOLE_WINDOW_STEP * Math.max(0, combo | 0)); }
 function moleGap(combo){ return Math.max(MOLE_GAP_MIN, MOLE_GAP_BASE - MOLE_GAP_STEP * Math.max(0, combo | 0)); }
-function moleFracFor(n){ return Math.min(MOLE_CAP_FRAC, MOLE_BASE_FRAC + MOLE_STEP_FRAC * Math.max(0, n - 1)); }
+/* ★v200 按模式取每击百分比：练习模式（PvP）独立曲线 2%起每连击+0.3%，刷图保持 4%起每连击+1% */
+function moleFracFor(n, isPvp){
+  if(isPvp) return Math.min(MOLE_PVP_CAP_FRAC, MOLE_PVP_BASE_FRAC + MOLE_PVP_STEP_FRAC * Math.max(0, n - 1));
+  return Math.min(MOLE_CAP_FRAC, MOLE_BASE_FRAC + MOLE_STEP_FRAC * Math.max(0, n - 1));
+}
+/* ★v200 百分比文本：整数就不带小数（刷图 4%/5%…），练习模式 2.3%/2.6% 这类保留一位小数，让每一击递增看得见 */
+function molePctText(frac){
+  if(typeof frac !== 'number' || !isFinite(frac)) return '0';
+  const v = Math.round(frac * 1000) / 10;
+  return (Math.abs(v - Math.round(v)) < 1e-9) ? String(Math.round(v)) : v.toFixed(1);
+}
 function molePlayerList(){
   const out = [];
   if(!G) return out;
@@ -8254,7 +8268,7 @@ function moleSwingPose(p, dur){
     p.upperArmAng = 0.42; p.foreArmAng = -0.28; p.weaponAng = 0.55;
   });
 }
-/* 敲中结算：按目标最大生命百分比真实伤害（刷图/PVP 同规则）；十二连直接消灭 */
+/* 敲中结算：按目标最大生命百分比真实伤害（刷图/PVP 同规则）；练习模式二十连直接消灭 */
 function moleStrike(p, frac, killExec, tx, ty){
   if(!G || !p) return;
   const now = G.t || 0;
@@ -8393,7 +8407,7 @@ function molePress(p, idx){
     const holeIdx = st.hole;
     const n = (st.combo || 0) + 1;
     const killExec = (n === MOLE_KILL_COMBO);
-    const frac = moleFracFor(n);
+    const frac = moleFracFor(n, G.isPvp);
     const pct = Math.round(frac * 100);
     st.combo = n; st.maxCombo = Math.max(st.maxCombo || 0, n); st.hits = (st.hits || 0) + 1;
     st.mouseUp = false; st.hole = -1;
@@ -8413,13 +8427,13 @@ function molePress(p, idx){
     addEffect('explosion', hp0.x, hp0.y - 22, 0.30, { color:'#ffd166', r: killExec ? 100 : 72 });
     moleKeyFx(p, idx, killExec, hp0);
     /* ④ 结算与分身跃击：
-       练习模式 → 单体：每击 4%→12%，12 连本击直接消灭（100%）
+       练习模式 → 单体：每击 2% 起每连击 +0.3%（前 19 击累计 89.3%），20 连本击直接消灭（100%）
        刷图 → 全图：分身跃到每个敌人头顶锤它的老鼠虚影；小怪 3 连起直接秒杀，Boss 始终按百分比扣血 */
     if(G.isPvp){
       const tgt = (p === G.player) ? G.player2 : G.player;
       if(tgt && !tgt.dead) moleLeapClones(p, [{ ent:tgt, head:molePlayerHead(tgt) }], killExec, now, idx);
       moleStrike(p, frac, killExec, tx, ty);
-      st.feedback = killExec ? ('十二连击 · 直接消灭！') : ('连击×' + n + ' · 扣除 ' + pct + '% 最大生命');
+      st.feedback = killExec ? ('二十连击 · 直接消灭！') : ('连击×' + n + ' · 扣除 ' + molePctText(frac) + '% 最大生命');
       st.fbColor = killExec ? '#ffd166' : '#ffe9a8';
     } else {
       const alive = [];
