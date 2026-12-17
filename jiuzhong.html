@@ -1005,7 +1005,7 @@ select option:checked{background:#2f6f9f;color:#fff}
     <div class="mHead"><h3 class="goldText">玩法说明</h3><span class="selInfo">九中趣游 · 课堂对战</span><button class="x" data-close>✕</button></div>
     <div class="mBody guide">
       <h4>基本规则</h4>
-      <p>两名同学各守一侧，题目独立出现。答对即出招，答得越快加分越多；连续答对 3 题释放大招，比分高者获胜。</p>
+      <p>两名同学各守一侧，题目独立出现。答对即出招，作答越快加分越多；答对题数相同时，用时更短者排名更高。连续答对 3 题释放大招演出。</p>
       <h4>键位</h4>
       <p>左侧：<span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="key">F</span> ／ 右侧：<span class="key">J</span><span class="key">K</span><span class="key">L</span><span class="key">I</span>，也可以直接点击选项。</p>
       <h4>八种玩法</h4>
@@ -1018,7 +1018,7 @@ select option:checked{background:#2f6f9f;color:#fff}
       <div class="mrow"><b>灵霄连线</b><span>词条与释义两栏，连对一对即出招，全部消完者胜。</span></div>
       <div class="mrow"><b>知识消消乐</b><span>同色知识块相连 ≥3 即可消除，消得越多出招越猛。</span></div>
       <h4>加分规则</h4>
-      <p>答对基础 10 分 + 速度加分（最高 +10）+ 连对加成；每连续答对 3 题触发大招，额外 +20 分。答错不扣分，但连对清零。</p>
+      <p>答对基础 10 分；按真实作答用时给速度加分（最快 +10，6 秒后不计）。排名先比答对题数，题数相同比总用时（用时短者胜），再平才看总分。连对与大招仅作演出参考，不额外加分；答错不扣分。</p>
     </div>
     <div class="mFoot"><button class="btnGold" data-close><span>知道了</span></button></div>
   </div>
@@ -1160,7 +1160,17 @@ const MODEL_PNG = {
     'jiuzhong-assets/figs/cut/king_6.webp',
     'jiuzhong-assets/figs/cut/king_7.webp',
     'jiuzhong-assets/figs/cut/king_8.webp',
-    'jiuzhong-assets/figs/cut/king_9.webp'
+    'jiuzhong-assets/figs/cut/king_9.webp',
+    'jiuzhong-assets/figs/cut/king_10.webp',
+    'jiuzhong-assets/figs/cut/king_11.webp',
+    'jiuzhong-assets/figs/cut/king_12.webp',
+    'jiuzhong-assets/figs/cut/king_13.webp',
+    'jiuzhong-assets/figs/cut/king_14.webp',
+    'jiuzhong-assets/figs/cut/king_15.webp',
+    'jiuzhong-assets/figs/cut/king_16.webp',
+    'jiuzhong-assets/figs/cut/king_17.webp',
+    'jiuzhong-assets/figs/cut/king_18.webp',
+    'jiuzhong-assets/figs/cut/king_19.webp'
   ]
 };
 
@@ -1237,7 +1247,7 @@ const RAW = [
     {name:'墨渊',en:'MOYUAN',title:'墨灵书生',skill:'墨浪翻涌',en2:'INK WAVE',element:'墨',color:'#9aa4c8',desc:'袖中墨浪翻起，浓墨如潮漫过战场。'},
     {name:'涛伯',en:'TAOBO',title:'老龙伯',skill:'怒涛龙吟',en2:'DRAGON TIDE',element:'涛',color:'#3fb6c9',desc:'龙吟一声，江海倒卷，万涛齐奔向对岸。'}
   ]},
-  { faction:'峡谷英豪', sheet:'king', cells:[0,1,2,3,4,5,6,7,8,9], list:[
+  { faction:'峡谷英豪', sheet:'king', cells:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19], list:[
     {name:'李白',en:'LIBAI',title:'青莲剑仙',skill:'青莲出鞘',en2:'SWORD ELIXIR',element:'风',color:'#bfefff',wpn:'blade',desc:'青莲剑仙一剑西来，剑光如练，直取对手要害。'},
     {name:'韩信',en:'HANXIN',title:'国士无双',skill:'寒枪破阵',en2:'LANCE SURGE',element:'影',color:'#8b6bd6',wpn:'spear',desc:'长枪斜刺而出，寒芒破阵，来去如电不留痕。'},
     {name:'赵云',en:'ZHAOYUN',title:'龙胆银枪',skill:'破阵龙胆',en2:'DRAGON LANCE',element:'雷',color:'#ffe95a',wpn:'spear',desc:'银枪抖出百点寒星，如龙入阵，挡者披靡。'},
@@ -1247,7 +1257,17 @@ const RAW = [
     {name:'孙悟空',en:'WUKONG',title:'齐天大圣',skill:'如意金箍',en2:'ROD MASTER',element:'火',color:'#ff7a3c',wpn:'staff',desc:'金箍棒一抡直砸而下，棍风呼啸势大力沉。'},
     {name:'诸葛亮',en:'ZHUGELIANG',title:'卧龙军师',skill:'星轨雷阵',en2:'STAR ARRAY',element:'星',color:'#cdb8ff',wpn:'arrow',desc:'羽扇一挥，星矢破空而出，循着轨迹直落敌阵。'},
     {name:'花木兰',en:'HUAMULAN',title:'巾帼猛将',skill:'苍锋破阵',en2:'FROST BLADE',element:'林',color:'#7ee08a',wpn:'blade',desc:'双刀交错劈出，苍劲锋刃连斩而入阵中。'},
-    {name:'亚瑟',en:'ARTHUR',title:'圣光骑士',skill:'圣剑裁决',en2:'HOLY JUDGE',element:'光',color:'#fff3c8',wpn:'shield',desc:'圣剑高举落下，圣光护体，一击裁决轰然落阵。'}
+    {name:'亚瑟',en:'ARTHUR',title:'圣光骑士',skill:'圣剑裁决',en2:'HOLY JUDGE',element:'光',color:'#fff3c8',wpn:'shield',desc:'圣剑高举落下，圣光护体，一击裁决轰然落阵。'},
+    {name:'铠',en:'KAI',title:'破灭刀锋',skill:'魔铠裂斩',en2:'DARK BLADE',element:'焰',color:'#ff8a3c',wpn:'blade',desc:'魔铠缠身，巨剑裂地斩落，黑焰裹挟刀锋直劈敌阵。'},
+    {name:'露娜',en:'LUNA',title:'月光之女',skill:'月光连刃',en2:'MOON BLADE',element:'霜',color:'#9ad0ff',wpn:'blade',desc:'月色凝作弯刃，身法飘逸连斩而出，银蓝月辉铺满擂台。'},
+    {name:'孙尚香',en:'SUNSHANGXIANG',title:'千金重弩',skill:'烈焰重弩',en2:'FLAME CROSSBOW',element:'火',color:'#ffd25a',wpn:'arrow',desc:'重弩端平蓄力，火矢破空连发，金红焰雨直落对面阵地。'},
+    {name:'鲁班七号',en:'LUBAN',title:'机关造物',skill:'机关重炮',en2:'MECHA CANNON',element:'雷',color:'#7ee0ff',wpn:'arrow',desc:'机关炮台轰鸣，重炮轰出电光弹体，轰鸣震得擂台尘土飞扬。'},
+    {name:'后羿',en:'HOUYI',title:'精灵之弓',skill:'落日神箭',en2:'SUN ARROW',element:'光',color:'#ffe95a',wpn:'arrow',desc:'长弓满月，神箭贯日而出，金色光矢撕开长空直射敌阵。'},
+    {name:'安琪拉',en:'ANQILA',title:'魔法之炉',skill:'混沌火球',en2:'CHAOS FIREBALL',element:'焰',color:'#ff7ac8',wpn:'flame',desc:'魔法书翻飞，混沌火球呼啸凝聚，粉红火舌翻滚扑向对手。'},
+    {name:'周瑜',en:'ZHOUYU',title:'铁血都督',skill:'天火连环',en2:'FIRE WALL',element:'火',color:'#ff5a3c',wpn:'flame',desc:'羽扇一挥，烈火连成一线席卷而出，赤红火浪压向对面。'},
+    {name:'宫本武藏',en:'MIYAMOTO',title:'剑道家',skill:'二天一流',en2:'TWIN SWORD',element:'影',color:'#c9c9d6',wpn:'blade',desc:'双刀交错蓄势，影迹一闪连斩而来，凌厉剑风横贯擂台。'},
+    {name:'杨戬',en:'YANGJIAN',title:'二郎显圣',skill:'三尖两刃',en2:'TRIDENT BLADE',element:'雷',color:'#9fd0ff',wpn:'glaive',desc:'三尖两刃戟斜挑而出，雷芒缠绕戟锋，凛然威势直压敌将。'},
+    {name:'夏侯惇',en:'XIAHOUDUN',title:'不羁之风',skill:'疾风断刃',en2:'WIND BLADE',element:'冰',color:'#8bb8ff',wpn:'blade',desc:'独眼猛将长刀横扫，疾风裹着冰蓝刃气劈落，一往无前。'}
   ]}
 ];
 
@@ -1265,7 +1285,7 @@ const FACE = {
   xian:['R','R','F','L','L','R','L','R','F','F'],
   mo:['L','L','F','L','R','L','F','L','L','L'],
   ling:['L','F','L','F','L','F','F','R','R','L'],
-  king:['R','L','F','L','L','L','L','R','L','L']
+  king:['R','L','F','L','L','L','L','R','L','L','R','R','L','R','L','R','L','R','L','R']
 };
 function heroFace(h){ return (FACE[h.sheet]||[])[h.mcell]||'F'; }
 /* 左侧(0)应朝右、右侧(1)应朝左；返回是否需要水平翻转 */
@@ -2925,7 +2945,7 @@ function mkTeam(i){
     id:i, hero, baseName:names[i], member,
     name: member ? `${names[i]}.${member}` : names[i],
     score:0, streak:0, best:0, correct:0, wrong:0, answered:0,
-    lastCorrectAt:0, lastPtsLabel:'',
+    timeMs:0, qAt:0, lastCorrectAt:0, lastPtsLabel:'',
     curQ:null, locked:false, ai:(S.mode==='solo'&&i===1)||S.demo,
     penaltyUntil:0, aiTimer:null,
     members: (S.mode==='team'? shuffle(S.roster.length?S.roster:['队员一','队员二','队员三','队员四']).slice(0,6):[]),
@@ -2951,7 +2971,7 @@ function beginBattle(demo){
   if(demo){ B.teams.forEach(t=>{t.ai=true;t.name=t.name+'（演示）';}); }
   if(S.mode==='solo'){ B.teams[1].ai=true; B.teams[1].name='系统守卫'; B.teams[1].member='AI'; }
   if(S.mode==='duel'||S.mode==='solo'||S.mode==='team'||S.mode==='random'){
-    B.teams.forEach(t=>{ t.curQ=makeQuestion(); });
+    B.teams.forEach(t=>{ t.curQ=makeQuestion(); t.qAt=Date.now(); });
   }
   if(isShared()){ B.shared={q:makeQuestion(), locked:false}; }
   if(S.mode==='link'){ B.teams.forEach(t=>t.board=makeLinkBoard()); }
@@ -2979,7 +2999,7 @@ function runCountdown(done){
   const modeName=(MODES.find(m=>m.id===S.mode)||{name:'经典对决'}).name;
   host.innerHTML=`
     <div class="cdTag goldText">${modeName}</div>
-    <div class="cdSub">左右独立答题 · 答对三题放大招，分高者胜</div>
+    <div class="cdSub">左右独立答题 · 越快得分越高，同题数用时短者胜</div>
     <div class="cdTeams">
       <div class="cdTeam"><div class="cav" style="${avatarCSS(t0.hero)}">${avatarInner(t0.hero)}</div><b>${t0.name}</b><span>${t0.hero.name} · ${t0.hero.skill}</span></div>
       <div class="cdVs">VS</div>
@@ -3070,7 +3090,7 @@ function panelHTML(t){
     <div class="panelTop">
       <span class="subj">${q.s}</span>
       <span>第 ${n} / ${lim} 题</span>
-      <span class="pts">${t.lastPtsLabel||('+'+(10+t.streak*2))}</span>
+      <span class="pts">${t.lastPtsLabel||('+10')}</span>
       <span class="qidx">${t.member||t.baseName}</span>
     </div>
     <div class="qtext">${q.q}</div>
@@ -3149,6 +3169,18 @@ function bindPanelEvents(){
 }
 function stayDelay(){ return S.settings.stay==='fast'?520:S.settings.stay==='slow'?2000:1050; }
 function qLimit(){ const n=+S.settings.qcount; if(!Number.isFinite(n)) return 8; return Math.max(1,Math.min(30,Math.floor(n))); }
+/* 速度加分：按真实作答用时折算，越快越高，6 秒及以上不再加分；连对/攻速条仅作参考，不计入分数 */
+function speedBonus(elapsedMs){
+  const sec=(elapsedMs||0)/1000;
+  return Math.max(0, Math.min(10, Math.round(10*(1-sec/6))));
+}
+/* 胜负判定：先比答对题数，题数相同比总用时（用时短者胜），再平才看总分 */
+function resolveWinner(a,b){
+  if(a.correct!==b.correct) return a.correct>b.correct?a:b;
+  const ta=a.timeMs||0, tb=b.timeMs||0;
+  if(ta!==tb) return ta<tb?a:b;
+  return a.score>b.score?a:(a.score===b.score?null:b);
+}
 
 /* ---------- 答题：双人 ---------- */
 function answerDuel(tid, idx){
@@ -3160,14 +3192,14 @@ function answerDuel(tid, idx){
   markOptions(tid,idx,q.a,ok);
   if(ok){
     t.correct++; t.answered++;
-    const speedBonus=Math.round(rnd(3,10));
-    const streakBonus=Math.max(0,(t.streak))*2;
-    let pts=10+speedBonus+streakBonus;
+    const el = t.qAt ? Date.now()-t.qAt : 0;
+    t.timeMs += el;
+    const bonus = speedBonus(el);
+    const pts = 10 + bonus;
     t.streak++; t.best=Math.max(t.best,t.streak);
-    const ult = t.streak%3===0;
-    if(ult) pts+=20;
-    t.score+=pts;
-    t.lastPtsLabel = ult? ('大招爆发 +20') : ('+'+pts);
+    const ult = t.streak%3===0;   // 大招仅作演出，不额外加分
+    t.score += pts;
+    t.lastPtsLabel = ult ? ('大招 · +'+pts) : ('+'+pts);
     AudioKit.right();
     noteDual(tid);
     attack(tid,{ult,pts,streak:t.streak});
@@ -3182,6 +3214,7 @@ function answerDuel(tid, idx){
     if(!B||B.ended) return;
     t.locked=false;
     t.curQ=makeQuestion();
+    t.qAt=Date.now();
     if(t.members&&t.members.length) t.mi=(t.mi+1)%t.members.length;
     renderPanels(); paint();
     if(t.ai) scheduleAI(t);
@@ -3733,28 +3766,28 @@ function endBattle(reason){
   clearTimeout(B.teams[0].aiTimer); clearTimeout(B.teams[1].aiTimer);
   if(B._demoTimer) clearTimeout(B._demoTimer);
   const [a,b]=B.teams;
+  const winner = B.demo? null : resolveWinner(a,b);
   let title='平局', cls='';
   if(B.demo){ title='演武场 · 演出结束'; }
-  else if(a.score>b.score){ title=`${a.name} 获胜`; }
-  else if(b.score>a.score){ title=`${b.name} 获胜`; }
-  const winner = a.score===b.score? null : (a.score>b.score?a:b);
+  else if(winner){ title=`${winner.name} 获胜`; }
   if(winner && !B.demo) AudioKit.win();
   if(!B.demo) saveBattleScores(winner);
   const acc = t=> (t.correct+t.wrong)? Math.round(t.correct/(t.correct+t.wrong)*100):0;
+  const avgTime = t=> t.correct? (t.timeMs/t.correct/1000).toFixed(1)+' 秒' : '—';
   $('#resultWrap').innerHTML=`
     <div class="resultCard">
       <div class="rHead">${B.demo?'DEMO BATTLE':'BATTLE RESULT'}</div>
       <h2 class="goldText">${B.demo?title:(winner?`${winner.name} 胜利`:'平局')}</h2>
       <div class="rScore">
-        <div class="rSide"><b>${a.score}</b><span>${a.name} · 正确率 ${acc(a)}%</span></div>
+        <div class="rSide"><b>${a.score}</b><span>${a.name} · 正确率 ${acc(a)}% · 平均用时 ${avgTime(a)}</span></div>
         <div class="rVs">VS</div>
-        <div class="rSide r"><b>${b.score}</b><span>${b.name} · 正确率 ${acc(b)}%</span></div>
+        <div class="rSide r"><b>${b.score}</b><span>${b.name} · 正确率 ${acc(b)}% · 平均用时 ${avgTime(b)}</span></div>
       </div>
       <div class="rStats">
         <div class="rStat"><span>${a.name} 答对</span><b>${a.correct} 题</b></div>
         <div class="rStat"><span>${b.name} 答对</span><b>${b.correct} 题</b></div>
-        <div class="rStat"><span>${a.name} 最高连对</span><b>${a.best} 题</b></div>
-        <div class="rStat"><span>${b.name} 最高连对</span><b>${b.best} 题</b></div>
+        <div class="rStat"><span>${a.name} 平均用时</span><b>${avgTime(a)}</b></div>
+        <div class="rStat"><span>${b.name} 平均用时</span><b>${avgTime(b)}</b></div>
       </div>
       <div class="rBtns">
         <button class="btnGold" id="rAgain"><span>再战一局</span></button>
