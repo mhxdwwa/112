@@ -452,6 +452,60 @@ input,textarea{font-family:inherit;color:inherit}
   background:var(--elc,#5fb8ff);box-shadow:0 0 10px var(--elc,#5fb8ff);animation:gatherIn .5s ease-out forwards}
 @keyframes gatherIn{0%{opacity:.95;transform:translate(var(--sx),var(--sy)) scale(1)}100%{opacity:0;transform:translate(0,0) scale(.3)}}
 
+/* ===== 专属大招：巨型实体（按元素原型） ===== */
+.ultEnt{position:absolute;z-index:6;pointer-events:none;will-change:left,top,opacity,transform;
+  transition:left .34s cubic-bezier(.3,.7,.4,1),opacity .25s ease,transform .25s ease;filter:drop-shadow(0 0 18px var(--elc,#5fb8ff))}
+.ultEnt .u-body{position:relative;width:100%;height:100%;opacity:.92}
+.ultEnt.rev .u-body{transform:scaleX(-1)}
+.ultEnt .u-aura{position:absolute;inset:6% 10%;border-radius:50%;background:radial-gradient(circle,var(--elc,#5fb8ff) 0%,transparent 70%);opacity:.45;filter:blur(8px)}
+.ultEnt .u-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 16px var(--elc,#5fb8ff))}
+.ultEnt .u-fallback{position:absolute;inset:0}
+.ultEnt .u-core{position:absolute;inset:24% 18% 24% 22%;border-radius:50% 50% 46% 46%/54% 54% 42% 42%;
+  background:radial-gradient(circle at 42% 32%,var(--elc,#5fb8ff) 0%,var(--elc,#5fb8ff) 52%,rgba(6,4,14,.6) 96%);
+  box-shadow:inset 0 -10px 18px rgba(6,4,14,.5)}
+.ultEnt .u-horn{position:absolute;top:6%;width:16%;height:30%;background:linear-gradient(180deg,var(--elc,#5fb8ff),rgba(6,4,14,.5));clip-path:polygon(50% 0,100% 100%,0 100%)}
+.ultEnt .u-horn.hl{left:20%;transform:rotate(-28deg)}
+.ultEnt .u-horn.hr{right:20%;transform:rotate(28deg)}
+.ultEnt .u-eye{position:absolute;top:42%;width:7%;height:8%;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff}
+.ultEnt .u-eye.el{left:32%}.ultEnt .u-eye.er{right:32%}
+.ultEnt .u-jaw{position:absolute;left:30%;right:30%;bottom:22%;height:16%;border-radius:0 0 50% 50%;background:rgba(6,4,14,.7)}
+/* 灵蛇：头在朝向前方，细长尾身拖在身后 */
+.ultEnt.arch-serpent .u-core{inset:20% 8% 20% 36%;border-radius:55% 45% 50% 50%/52% 52% 48% 48%}
+.ultEnt.arch-serpent .u-tail{position:absolute;left:0;top:40%;width:42%;height:24%;border-radius:60% 10% 60% 10%;
+  background:linear-gradient(90deg,transparent,var(--elc) 62%,rgba(6,4,14,.5));opacity:.7;filter:blur(1px)}
+.ultEnt.arch-serpent .u-eye.el{left:46%}.ultEnt.arch-serpent .u-eye.er{display:none}
+/* 羽翼：双翼上扬展开 */
+.ultEnt.arch-bird .u-wing{position:absolute;top:12%;width:42%;height:56%;border-radius:70% 30% 60% 40%;
+  background:linear-gradient(150deg,var(--elc) 0%,var(--elc) 55%,rgba(6,4,14,.5) 96%);opacity:.78}
+.ultEnt.arch-bird .u-wing.wl{left:-4%;transform:rotate(-26deg)}
+.ultEnt.arch-bird .u-wing.wr{right:-4%;transform:rotate(26deg) scaleX(-1)}
+.ultEnt.arch-bird .u-core{inset:36% 32% 30% 32%;border-radius:50%}
+/* 巨剑：窄刃 + 护手 + 剑柄，斜劈而下 */
+.ultEnt.arch-blade .u-blade{position:absolute;left:50%;top:8%;width:12%;height:70%;transform:translateX(-50%) rotate(-12deg);
+  background:linear-gradient(180deg,rgba(255,255,255,.9),var(--elc) 30%,var(--elc) 72%,#2a3348);border-radius:8px 8px 3px 3px;
+  box-shadow:0 0 18px var(--elc)}
+.ultEnt.arch-blade .u-blade::after{content:'';position:absolute;left:50%;top:6%;bottom:6%;width:2px;transform:translateX(-50%);background:rgba(255,255,255,.7)}
+.ultEnt.arch-blade .u-guard{position:absolute;left:50%;top:66%;width:56%;height:7%;transform:translateX(-50%) rotate(-12deg);
+  background:linear-gradient(90deg,rgba(6,4,14,.6),var(--elc),rgba(6,4,14,.6));border-radius:99px}
+.ultEnt.arch-blade .u-core{display:none}
+/* 花灵：五瓣绽开 */
+.ultEnt.arch-bloom .u-petal{position:absolute;left:50%;top:50%;width:38%;height:60%;transform-origin:50% 100%;
+  background:radial-gradient(circle at 50% 32%,var(--elc) 60%,rgba(6,4,14,.5) 92%);border-radius:50% 50% 0 50%;opacity:.82}
+.ultEnt.arch-bloom .u-petal.p1{transform:translate(-50%,-100%) rotate(0deg)}
+.ultEnt.arch-bloom .u-petal.p2{transform:translate(-50%,-100%) rotate(72deg)}
+.ultEnt.arch-bloom .u-petal.p3{transform:translate(-50%,-100%) rotate(144deg)}
+.ultEnt.arch-bloom .u-petal.p4{transform:translate(-50%,-100%) rotate(216deg)}
+.ultEnt.arch-bloom .u-petal.p5{transform:translate(-50%,-100%) rotate(288deg)}
+.ultEnt.arch-bloom .u-core{inset:36% 36% 36% 36%;border-radius:50%}
+/* 大招命中地面的专属辉光 */
+.ultBurst{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-50%)}
+.ultBurst .ub-ring{position:absolute;left:50%;top:50%;width:150%;height:80%;transform:translate(-50%,-50%);border:4px solid var(--elc);border-radius:50%;
+  box-shadow:0 0 40px var(--elc);animation:ubRing .7s ease-out forwards}
+.ultBurst .ub-flash{position:absolute;left:50%;top:50%;width:70%;height:70%;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,var(--ela) 28%,var(--elc) 58%,transparent 78%);animation:ubFlash .5s ease-out forwards}
+@keyframes ubRing{0%{opacity:.95;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.9)}}
+@keyframes ubFlash{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+
 /* 命中冲击环 / 碎屑 / 受击闪光 */
 .ring{position:absolute;width:110px;height:110px;border:3px solid var(--elc,#5fb8ff);border-radius:50%;transform:translate(-50%,-50%) scale(.25);opacity:.9;z-index:5;pointer-events:none;box-shadow:0 0 22px var(--elc,#5fb8ff),inset 0 0 18px rgba(255,255,255,.4);animation:ringOut .5s ease-out forwards}
 .ring.heavy{width:150px;height:150px;border-width:4px}
@@ -497,26 +551,6 @@ input,textarea{font-family:inherit;color:inherit}
 .ultBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7a3c,#cfe6ff);transition:width .3s}
 .ultBar.blue i{background:linear-gradient(90deg,#4d9bff,#cfe6ff)}
 
-.ultCam{position:absolute;inset:0;z-index:8;display:none;overflow:hidden;
-  background:radial-gradient(circle at 38% 50%,rgba(24,38,30,.97),rgba(6,12,10,.995) 72%);backdrop-filter:blur(5px)}
-.ultCam.on{display:block;animation:ultFade 1.1s ease-out forwards}
-@keyframes ultFade{0%{opacity:0}10%{opacity:1}84%{opacity:1}100%{opacity:0}}
-.ultCam .rays{position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg,rgba(255,205,130,.14) 0deg 1.6deg,transparent 1.6deg 13deg);
-  filter:blur(2px);animation:spin 9s linear infinite;opacity:.55}
-@keyframes spin{to{transform:rotate(360deg)}}
-.ultCam .ulayout{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,64px);padding:0 6%}
-.ultCam .uframe{position:relative;height:74%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;
-  background-size:500% 200%;background-repeat:no-repeat;border:1px solid rgba(255,200,120,.5);
-  box-shadow:0 0 70px rgba(255,150,60,.55),inset 0 0 40px rgba(0,0,0,.5);animation:ultZoom 1.05s cubic-bezier(.2,1.2,.4,1)}
-.ultCam.blue .uframe{border-color:rgba(140,190,255,.55);box-shadow:0 0 70px rgba(110,170,255,.55),inset 0 0 40px rgba(0,0,0,.5)}
-.ultCam .uframe img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
-@keyframes ultZoom{0%{transform:scale(1.18);opacity:.15;filter:blur(8px)}30%{opacity:1;filter:blur(0)}100%{transform:scale(1)}}
-.ultCam .utext{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;z-index:2}
-.ultCam .utext i{font-style:normal;font-size:clamp(9px,.95vw,14px);letter-spacing:.42em;color:#cfe6ff;margin-bottom:10px}
-.ultCam .utext b{font-family:"Noto Serif SC",serif;font-size:clamp(28px,4.6vw,68px);letter-spacing:.1em;line-height:1.08;
-  background:linear-gradient(180deg,#fff,#bfe0ff 58%,#ff7a4d);-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 0 30px rgba(255,150,60,.9))}
-.ultCam.blue .utext b{background:linear-gradient(180deg,#fff,#cfe6ff 58%,#6aa8ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(110,170,255,.9))}
 .panels{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.2vw,18px);margin-top:clamp(6px,1vh,12px);height:clamp(190px,35vh,320px)}
 .panel{position:relative;border-radius:14px;padding:clamp(9px,1.1vw,16px);display:flex;flex-direction:column;min-height:0;
   background:linear-gradient(160deg,rgba(22,34,28,.94),rgba(8,14,12,.96));border:1px solid rgba(255,255,255,.1);
@@ -917,12 +951,6 @@ select option:checked{background:#2f6f9f;color:#fff}
       <div class="demoVs" id="demoVs" style="display:none"></div>
       <div class="ropeWrap" id="ropeWrap" style="display:none"><div class="ropeMark" id="ropeMark"></div></div>
       <div class="demoTag" id="demoTag" style="display:none">演武场 · 双人大招</div>
-      <div class="ultCam" id="ultCam"><div class="rays"></div>
-        <div class="ulayout">
-          <div class="uframe" id="ultFrame"></div>
-          <div class="utext"><i id="ultEn"></i><b id="ultName"></b></div>
-        </div>
-      </div>
     </div>
     <div class="panels" id="panels"></div>
     <div class="battleBar">
@@ -1327,7 +1355,7 @@ const S = {
   demo:false,
   tab:[HEROES[0].faction,HEROES[10].faction],
   intense:true, bgm:false, sfx:true,
-  settings:{ duration:90, qcount:8, stay:'standard', rotate:'free', view:'arena', ultCam:true, fx:'shock', qfont:'std', scope:{grade:'全部',unit:'全部',section:'全部'} },
+  settings:{ duration:90, qcount:8, stay:'standard', rotate:'free', view:'arena', fx:'shock', qfont:'std', scope:{grade:'全部',unit:'全部',section:'全部'} },
   gallery:{faction:'昆仑仙宗', hero:HEROES[0]}
 };
 
@@ -2312,7 +2340,6 @@ const SET_DEF = [
   {k:'stay',name:'答案停留',sub:'调慢可留出讲解时间',opts:[['fast','快速'],['standard','标准'],['slow','慢速']]},
   {k:'rotate',name:'队员轮换',sub:'按名单顺序轮换答题',opts:[['free','自由答题'],['turn','一人一题']]},
   {k:'view',name:'对战画面',sub:'两人擂台上方为格斗场',opts:[['arena','格斗场'],['art','原画'],['full','全身']]},
-  {k:'ultCam',name:'大招特写',sub:'双人对战覆盖擂台，多人模式只占个人分栏',opts:[[true,'开'],[false,'关']]},
   {k:'fx',name:'动画特效',sub:'调低可减少闪烁',opts:[['shock','震撼'],['normal','标准']]},
   {k:'qfont',name:'题目字号',sub:'放大或缩小题干与选项文字',opts:[['sm','小'],['std','标准'],['lg','大'],['xl','特大']]}
 ];
@@ -3329,6 +3356,51 @@ function spawnEruption(x,y,tid,hero,heavy){
   e.innerHTML='<div class="e-ring"></div><div class="e-beast"></div>'+shards+copies;
   fx.appendChild(e); setTimeout(()=>e.remove(),700);
 }
+/* 大招原型：按元素归入 兽首/灵蛇/羽翼/巨剑/花灵 */
+const ULT_ARCH={
+  '雷':'drake','火':'drake','焰':'drake','血':'drake','毒':'drake','影':'drake','沙':'drake','魇':'drake','骨':'drake',
+  '水':'serpent','汐':'serpent','浪':'serpent','潮':'serpent','涛':'serpent','冰':'serpent','墨':'serpent','雾':'serpent','瘴':'serpent',
+  '风':'bird','云':'bird','魅':'bird','星':'bird',
+  '光':'blade','霜':'blade','雨':'blade','林':'blade',
+  '莲':'bloom','珠':'bloom','雪':'bloom','露':'bloom'
+};
+function ultArch(hero){ return ULT_ARCH[hero.element]||'drake'; }
+/* 大招巨型实体：从攻方召唤扑向守方 */
+function spawnUltEntity(x0,x1,y,tid,hero,arch){
+  const fx=$('#fx'), el=hero?elOf(hero):ELEMENTS.光;
+  const s=document.createElement('div');
+  s.className='ultEnt arch-'+arch+(tid===1?' rev':'');
+  s.style.setProperty('--elc',el.c); s.style.setProperty('--ela',el.alt);
+  s.style.width='34%'; s.style.aspectRatio='1';
+  s.style.left=x0+'%'; s.style.top=(y-18)+'%'; s.style.opacity='0';
+  let shape='';
+  if(arch==='drake') shape='<i class="u-horn hl"></i><i class="u-horn hr"></i><div class="u-core"></div><i class="u-eye el"></i><i class="u-eye er"></i><div class="u-jaw"></div>';
+  else if(arch==='serpent') shape='<i class="u-tail"></i><div class="u-core"></div><i class="u-eye el"></i>';
+  else if(arch==='bird') shape='<i class="u-wing wl"></i><i class="u-wing wr"></i><div class="u-core"></div><i class="u-eye el"></i><i class="u-eye er"></i>';
+  else if(arch==='blade') shape='<i class="u-blade"></i><i class="u-guard"></i>';
+  else if(arch==='bloom') shape='<i class="u-petal p1"></i><i class="u-petal p2"></i><i class="u-petal p3"></i><i class="u-petal p4"></i><i class="u-petal p5"></i><div class="u-core"></div>';
+  s.innerHTML='<div class="u-body"><i class="u-aura"></i>'+
+    '<img class="u-img" src="jiuzhong-assets/ult/'+arch+'.webp" alt="">'+
+    '<div class="u-fallback">'+shape+'</div></div>';
+  const img=s.querySelector('.u-img'), fb=s.querySelector('.u-fallback');
+  img.onload=()=>{ fb.style.display='none'; };
+  img.onerror=()=>{ img.style.display='none'; fb.style.display=''; };
+  fx.appendChild(s);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    s.style.left=x1+'%'; s.style.opacity='1'; s.style.transform='scale(1.12)';
+  }));
+  setTimeout(()=>{ s.style.opacity='0'; s.style.transform='scale(1.28)'; },500);
+  setTimeout(()=>s.remove(),820);
+}
+/* 大招命中地面辉光 */
+function spawnUltBurst(x,y,el){
+  const fx=$('#fx');
+  const b=document.createElement('div'); b.className='ultBurst';
+  b.style.left=x+'%'; b.style.top=y+'%';
+  b.style.setProperty('--elc',el.c); b.style.setProperty('--ela',el.alt);
+  b.innerHTML='<div class="ub-ring"></div><div class="ub-flash"></div>';
+  fx.appendChild(b); setTimeout(()=>b.remove(),720);
+}
 function showRibbon(text,blue){
   if(B&&B.demo) return;
   const r=$('#comboRibbon');
@@ -3459,45 +3531,27 @@ function spawnDamage(x,y,pts,tid){
 }
 function ultSequence(tid,opt){
   if(!B) return;
-  const t=B.teams[tid], hero=t.hero;
-  const cam=$('#ultCam'), frame=$('#ultFrame');
-  $('#ultName').textContent=hero.skill;
-  $('#ultEn').textContent=hero.en2||hero.en;
-  if(hero.art && ART[hero.art]){
-    frame.style.backgroundImage='none';
-    frame.innerHTML='<img src="'+ART[hero.art]+'" alt="">';
-  } else {
-    frame.style.backgroundImage='none';
-    frame.innerHTML='<img src="'+modelURL(hero)+'" alt="">';
-  }
-  cam.classList.toggle('blue',tid===1);
+  const t=B.teams[tid], hero=t.hero, el=elOf(hero);
+  const arch=ultArch(hero);
   AudioKit.ult();
-  const withCam=S.settings.ultCam;
-  if(withCam){
-    cam.classList.remove('on'); void cam.offsetWidth; cam.classList.add('on');
-    setTimeout(()=>cam.classList.remove('on'),1080);
-  } else {
-    const bn=$('#skillBanner');
-    bn.textContent=hero.skill;
-    bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
-  }
+  // 招式名直接打在擂台上，不再弹出英雄图片卡片
+  const bn=$('#skillBanner');
+  bn.textContent=hero.skill;
+  bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
+  const ax=tid===0?24:76, dx=tid===0?74:26, y=46;
+  spawnGather(ax,y,tid,hero);
+  setTimeout(()=>spawnUltEntity(ax,dx,y,tid,hero,arch),260);
   setTimeout(()=>{
+    spawnSlash(dx,y,tid,hero);
+    spawnImpact(dx,y,tid,hero,true);
+    spawnEruption(dx,y,tid,hero,true);
+    spawnUltBurst(dx,y,el);
+    spawnDamage(dx,36,30,tid);
     const cb=$('#comboBig');
-    const label = killWord(opt.streak||3);
-    cb.innerHTML=label+'<small>连对 '+(opt.streak||3)+' 题</small>';
+    cb.innerHTML=killWord(opt.streak||3)+'<small>'+hero.skill+'</small>';
     cb.classList.remove('show'); void cb.offsetWidth; cb.classList.add('show');
-  }, withCam?1000:180);
-  setTimeout(()=>{
-    const x = tid===0? 74:26;
-    spawnWeapon(tid===0?24:76, x, 46, tid, hero);
-    spawnSpirit(tid===0?24:76, x, 46, tid, hero);
-    spawnGather(x,46,tid,hero);
-    spawnSlash(x,46,tid,hero);
-    spawnImpact(x,46,tid,hero,true);
-    spawnEruption(x,46,tid,hero,true);
-    spawnDamage(x,36,30,tid);
-    if(S.intense){ $('#stage').classList.add('shake'); setTimeout(()=>$('#stage').classList.remove('shake'),340); }
-  }, withCam?900:420);
+    if(S.intense){ $('#stage').classList.add('shake'); setTimeout(()=>$('#stage').classList.remove('shake'),420); }
+  },620);
 }
 
 /* ---------- 结算 ---------- */
@@ -3600,13 +3654,16 @@ function clashOnly(){
 }
 function demoShowcase(){
   if(!B) return;
+  if(B._demoTimer){ clearTimeout(B._demoTimer); B._demoTimer=null; }
   B.showIdx=0;
   const pairs=[];
   for(let k=0;k<5;k++){ pairs.push([HEROES[k*2], HEROES[k*2+1]||HEROES[0]]); }
   const tag=$('#demoTag');
   const step=()=>{
     if(!B||B.ended) return;
-    const [a,b]=pairs[B.showIdx];
+    const pair=pairs[B.showIdx];
+    if(!pair) return;
+    const [a,b]=pair;
     B.teams[0].hero=a; B.teams[1].hero=b;
     buildBattle();
     showDemoVs();
@@ -3651,6 +3708,9 @@ $('#btnQuick').onclick=()=>{
   beginBattle(false);
   toast('教师快开：经典对决，90 秒');
 };
+
+/* 预加载大招实体素材 */
+['drake','serpent','bird','blade','bloom'].forEach(a=>{ const i=new Image(); i.src='jiuzhong-assets/ult/'+a+'.webp'; });
 
 /* ---------- 初始化 ---------- */
 (function init(){
