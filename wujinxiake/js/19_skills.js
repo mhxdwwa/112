@@ -8506,17 +8506,19 @@ function molePress(p, idx){
    · 按下任意键：弹出宣纸米字格手写区（仅此职业出现），格中淡红字帖为范字，
      鼠标左键或手指在格内摹写，点「完成」或倒计时结束自动评分
    · 评分 = 覆盖度 × 准确度 调和平均 × 墨量约束（乱涂超墨会打折），按像的程度分四档
-     扣目标最大生命：神似 28% / 形似 18% / 尚可 9% / 走形 2%（狂草 ×1.35，封顶 40%）
-   · ★v201 评分收紧：容差 2.2、权重 cov^0.6×prec^0.4 再乘 1.3 次幂惩罚；档位阈值 0.92/0.80/0.60，只有与字帖几乎完全重合才拿神似高分
+     ★v203 伤害上调：神似 34% / 形似 22% / 尚可 10% / 走形 2.5%（狂草 ×1.35，封顶 40%）；练习模式再 ×0.42
+   · ★v203 评分防刷分：准确度权重 0.55 高于覆盖度 0.45，墨量超过范字 1.5 倍或占格超过 50% 重罚；神似 92/形似 80/尚可 60
    · 刷图与练习模式同一规则，百分比真实伤害（穿透无敌帧/闪避/替身/格挡）
    · 书写期间「凝神」：自身受到的伤害 -60%（damagePlayer / damagePvpPlayer 接 painterFocusUntil）
    ===================================================================== */
 const PAINTER_BOX = 300;                 /* 手写区逻辑尺寸 */
 const PAINTER_GRID = 64;                 /* 评分栅格边长 */
 const PAINTER_INK_TOL = 2.2;             /* ★v201 覆盖/准确判定容差收紧（原 2.6）：只有贴合字帖才算覆盖/准确 */
+const PAINTER_INK_RATIO_LIMIT = 1.5;     /* ★v203 玩家墨量相对范字超过 1.5 倍开始扣分，堵住涂满格子刷分 */
+const PAINTER_FILL_LIMIT = 0.50;         /* ★v203 玩家墨迹占整格超过 50% 直接重罚 */
 const PAINTER_BRUSH = 11;                /* 笔画粗细（逻辑尺寸） */
 const PAINTER_FRAC_CAP = 0.40;           /* 单次扣血上限（草书神似） */
-const PAINTER_PVP_FRAC_MULT = 0.50;      /* ★v201 练习模式（PvP）每字临摹伤害 ×0.5：神似14%/形似9%/尚可4.5%/走形1%，草书神似18.9%；6 个字体各写一次全神似合计约 91.7%，写完 6 字对手仍余约 8% 血 */
+const PAINTER_PVP_FRAC_MULT = 0.42;      /* ★v203 练习模式（PvP）伤害 ×0.42：神似约14%/形似9%/尚可4%/走形1%，狂草封顶约17%；六字全神似合计约91%，仍留约9%血 */
 const PAINTER_STYLES = [
   { id:'kai',  name:'楷书', cd:12, mult:1.00, time:6.5, bold:false, tf:{ sx:1.00, sy:1.00, skew:0,     rot:0 },
     font:'"KaiTi","STKaiti","Kaiti SC","楷体","BiauKai","SimSun",serif' },
@@ -8533,10 +8535,10 @@ const PAINTER_STYLES = [
 ];
 const PAINTER_GRADES = [
   /* ★v201 评分收紧：神似需 92 分（几乎和字帖完全重合）、形似 80 分、尚可 60 分，普通临摹多为尚可/形似 */
-  { min:0.92, name:'神似', frac:0.28, color:'#ffd166' },
-  { min:0.80, name:'形似', frac:0.18, color:'#ffb0c8' },
-  { min:0.60, name:'尚可', frac:0.09, color:'#8fd0ff' },
-  { min:0.00, name:'走形', frac:0.02, color:'#9fb4c7' }
+  { min:0.92, name:'神似', frac:0.34, color:'#ffd166' },
+  { min:0.80, name:'形似', frac:0.22, color:'#ffb0c8' },
+  { min:0.60, name:'尚可', frac:0.10, color:'#8fd0ff' },
+  { min:0.00, name:'走形', frac:0.025, color:'#9fb4c7' }
 ];
 /* 题库：常用、笔画适中的汉字（同一局内尽量不重复） */
 const PAINTER_CHARS = [
@@ -8721,14 +8723,16 @@ function painterCompareMasks(T, P, w){
   }
   const cov = covHit / tInk;
   const prec = precHit / pInk;
-  /* ★v201 评分收紧：覆盖/准确权重更均衡（漏笔画/乱写出界都会明显掉分），再乘墨量约束 */
-  const base = (cov > 0 && prec > 0) ? (Math.pow(cov, 0.60) * Math.pow(prec, 0.40)) : 0;
-  /* 墨量约束：忠实临摹墨量约为范字 0.5~2.8 倍；乱涂填满格子会超墨，按比例打折 */
+  /* ★v203 反“涂满格子”：准确度权重高于覆盖度，覆盖字帖但乱涂其他地方不再拿高分 */
+  const base = (cov > 0 && prec > 0) ? (Math.pow(cov, 0.45) * Math.pow(prec, 0.55)) : 0;
+  /* 墨量约束：真实临摹墨量不应超过范字 1.5 倍，超出按比例扣分 */
   const ratio = pInk / tInk;
-  const amount = ratio <= 2.8 ? 1 : Math.max(0.30, 2.8 / ratio);
-  /* ★v201 1.3 次幂：中低分被压低，只有 cov/prec 都约 0.95+ 才进入 0.92+ 的神似区间 */
-  const score = Math.max(0, Math.min(1, Math.pow(base * amount, 1.30)));
-  return { score:score, cov:cov, prec:prec, amount:amount, tInk:tInk, pInk:pInk };
+  const amount = ratio <= PAINTER_INK_RATIO_LIMIT ? 1 : Math.max(0.15, PAINTER_INK_RATIO_LIMIT / ratio);
+  /* ★v203 满格惩罚：墨迹占整格超过 50% 时继续压低，随手擦满整格必为走形 */
+  const fill = pInk / N;
+  const fillPenalty = fill <= PAINTER_FILL_LIMIT ? 1 : Math.max(0.15, PAINTER_FILL_LIMIT / fill);
+  const score = Math.max(0, Math.min(1, Math.pow(base * amount * fillPenalty, 1.35)));
+  return { score:score, cov:cov, prec:prec, amount:amount, fill:fill, fillPenalty:fillPenalty, tInk:tInk, pInk:pInk };
 }
 function painterGradeFor(score, styleIdx){
   let g = PAINTER_GRADES[PAINTER_GRADES.length - 1];
