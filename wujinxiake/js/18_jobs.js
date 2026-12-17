@@ -172,7 +172,7 @@ const CHARACTERS = [
   },
   {
     id:'jiangshi', name:'将臣', title:'尸王始祖', weaponIdx:21, weaponType:'jiangshi',
-    desc:'血爪狂化，吸血续航，尸变复生',
+    desc:'练习模式首次尸变起身后，技能与普攻吸血30%',
     pal:{skin:'#c8d0c0', cloth:'#4a0e18', cloth2:'#2a0810', belt:'#8b1a2b', hat:'#1a0a10', pants:'#2a1810'},
     hp:5900, mp:60, atk:13, spd:225, crit:5,
     color:'#c8324a',
@@ -451,6 +451,12 @@ function startGatekeeperPvp(){
   G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
   G.player.hp = G.player.maxHp; // 满血进入PK
   G.player.dead = false;
+  /* ★v202 守门人试炼复用当前角色对象：重置尸变状态，避免上一场的 30% 吸血延续到新一局 */
+  G.player.jiangshiRevived = false;
+  G.player.jiangshiRage = false;
+  G.player.jiangshiReviveStage = 0;
+  G.player.jiangshiReviveT = 0;
+  G.player.jiangshiLifestealUnlocked = false;
   G.player.state = 'idle';
   G.player.action = null;
   G.player.invuln = 0;
@@ -965,6 +971,23 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
 /* ★v77/v127 PK伤害增强：放大实际伤害后，再由 PVP_SKILL_FRAC 预算截断。
    v127 基础六招54.5%，2技能后下一招追加该招基础额度的50%；2+6最高65%，至少剩35%。 */
 const PVP_DAMAGE_BOOST = 3.2;
+/* ★v202 练习模式·将臣尸变吸血：只有第一次血条清零、起身恢复 20% 最大生命之后，
+   将臣的技能与普攻才按【本次实际伤害】的 30% 回血；吸魂一击自身不重复吸血。 */
+const JIANGSHI_PVP_LIFESTEAL = 0.30;
+function jiangshiPvpLifesteal(src, final, opt){
+  if(!(G && G.isPvp) || !src || src.dead || !src.isPlayer || src.hp === undefined || src.maxHp === undefined) return 0;
+  if(opt && opt.noLifesteal) return 0;
+  const w = (typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) || null;
+  if(src.charId !== 'jiangshi' && (!w || w.id !== 'jiangshi')) return 0;
+  if(!src.jiangshiLifestealUnlocked || src.jiangshiReviveStage > 0) return 0;
+  const heal = Math.round(final * JIANGSHI_PVP_LIFESTEAL);
+  if(heal <= 0) return 0;
+  const before = src.hp;
+  src.hp = Math.min(src.maxHp, src.hp + heal);
+  const real = Math.round(src.hp - before);
+  if(real > 0 && typeof spawnText === 'function') spawnText(src.x, src.y - 100, 110, '吸血 +' + real, '#ff6a8a', 15);
+  return real;
+}
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || (target.invuln>0 && !opt.noInvuln)) return;
@@ -1041,6 +1064,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(final <= 0) return;
   /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
   if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
+  /* ★v202 将臣起身后的技能/普攻吸血（按最终结算伤害 final 的 30%） */
+  if(typeof jiangshiPvpLifesteal === 'function') jiangshiPvpLifesteal(src, final, opt);
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; if(!opt.noInvuln) target.invuln = 0.3;
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);

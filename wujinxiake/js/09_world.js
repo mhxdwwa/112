@@ -283,16 +283,16 @@ const WEAPONS = [
       {name:'万岩囚笼',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万岩囚笼',desc:'万岩合围成笼，困锁碾杀'},
       {name:'后土·镇岳封天',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'后土娘娘',desc:'地脉巨掌破土擎天，镇岳封天'}
     ] },
-  /* 将臣：暗红血系，近战物理吸血持久 */
+  /* 将臣：暗红血系；★v202 练习模式首次倒地起身恢复20%生命后，技能与普攻按伤害30%吸血 */
   { id:'jiangshi', name:'尸王血爪', color:'#c8324a', atkMul:1.035, dmgType:'phys',  /* ★v181 整体攻击力下调10%（原1.15→1.035） */
     combo:[ {type:'thrust',dmg:1.0,reach:205,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.07,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.11,strike:0.09,recover:0.20,kb:280,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.16,strike:0.11,recover:0.32,kb:460,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'血爪',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'尸王·血',desc:'暗红血爪撕裂，汲取鲜血续航'},
+      {name:'血爪',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'尸王·血',desc:'暗红血爪撕裂；练习模式首次尸变倒地并起身恢复20%生命后，技能与普攻按实际伤害30%吸血'},
       {name:'尸气缠身',key:'2',cost:20,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'尸气',desc:'尸气侵蚀削弱敌人，强化下一招'},
       {name:'僵身冲撞',key:'3',cost:34,cd:11.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'僵尸扑跃',desc:'僵身直扑猛撞，击飞前方'},
       {name:'百尸夜行',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'百尸夜行',desc:'唤来尸群四散扑咬'},
       {name:'血月尸海',key:'5',cost:44,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'血月',desc:'血月当空，尸海翻涌吞没'},
-      {name:'将臣·不死身',key:'6',cost:68,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'尸王将臣',desc:'尸王真身显现，不死之躯碾压一切'}
+      {name:'将臣·不死身',key:'6',cost:68,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'尸王将臣',desc:'尸王真身显现，不死之躯碾压一切；首次血条清零后起身恢复20%生命，此后技能与普攻在练习模式吸血30%'}
     ] },
   /* 鬼王：幽绿冥系，远程法术控场 */
   { id:'ghost', name:'森罗鬼杖', color:'#39d9a0', atkMul:1.02, dmgType:'magic',

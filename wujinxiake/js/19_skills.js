@@ -6101,6 +6101,12 @@ function castEarthSeal(){
 }
 
 /* ================= ★★ v87 将臣（近战物理·吸血坦克，暗红血系） ================= */
+/* ★v202 练习模式：将臣技能不再走旧的固定回血；刷图沿用原 pvpHeal 回血。
+   练习模式起身后的统一 30% 伤害吸血由 damagePvpPlayer 内的 jiangshiPvpLifesteal 处理。 */
+function jiangshiSkillHeal(p, amount){
+  if(G && G.isPvp) return 0;
+  return pvpHeal(p, amount);
+}
 /* 1 血爪：暗红血爪撕裂并吸血续航 */
 function castJiangshiClaw(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
@@ -6111,7 +6117,7 @@ function castJiangshiClaw(){
     const s = skSpot(p, tg, 100, 560);
     for(let i=-1;i<=1;i++) addEffect('slashArc', s.x, s.y-30, 0.32, {color:'#c8324a', facing:p.facing, rot:i*0.4, r:70});
     const dealt = meleeAoe(p, s.x, s.y, 135, A*32, {kb:140});
-    pvpHeal(p, p.maxHp*0.025);
+    jiangshiSkillHeal(p, p.maxHp*0.025);
     skShake(7, 0.04, '#c8324a');
   });
 }
@@ -6127,7 +6133,7 @@ function castJiangshiAura(){
     const s = skSpot(p, tg, 110, 620);
     meleeAoe(p, s.x, s.y, 180, A*24, {kb:120});
     stunFoes(p, s.x, s.y, 170, 0.5, '尸气', '#c8324a');
-    pvpHeal(p, p.maxHp*0.03);
+    jiangshiSkillHeal(p, p.maxHp*0.03);
     skShake(8, 0.04, '#8b1a2b');
   });
 }
@@ -6144,7 +6150,7 @@ function castJiangshiRush(){
     for(let i=0;i<5;i++) spawnParticles(s.x+(i-2)*30, s.y, 3,
       {color:'#c8324a', angle:-Math.PI/2, spread:0.8, spMin:90, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:300});
     meleeAoe(p, s.x, s.y, 190, A*40, {kb:320, launch:true});
-    pvpHeal(p, p.maxHp*0.03);
+    jiangshiSkillHeal(p, p.maxHp*0.03);
     skShake(12, 0.06, '#c8324a');
   });
 }
@@ -6162,7 +6168,7 @@ function castJiangshiHorde(){
           flight:{type:'wobble', amp:24, freq:8}});
     }
     meleeAoe(p, s.x, s.y, 210, A*42, {kb:180});
-    pvpHeal(p, p.maxHp*0.025);
+    jiangshiSkillHeal(p, p.maxHp*0.025);
     skShake(10, 0.05, '#a8192f');
   });
 }
@@ -6183,7 +6189,7 @@ function castJiangshiBloodMoon(){
     }
     meleeAoe(p, s.x, s.y, 235, A*48, {kb:220});
     stunFoes(p, s.x, s.y, 220, 0.6, '血月', '#c8324a');
-    pvpHeal(p, p.maxHp*0.035);
+    jiangshiSkillHeal(p, p.maxHp*0.035);
     skShake(13, 0.07, '#c8324a');
   });
 }
@@ -6204,7 +6210,7 @@ function castJiangshiUndead(){
     }
     meleeAoe(p, s.x, s.y, 295, A*60, {kb:400, launch:w===2});
     stunFoes(p, s.x, s.y, 275, 0.7, '不死身', '#c8324a');
-    pvpHeal(p, p.maxHp*0.045);
+    jiangshiSkillHeal(p, p.maxHp*0.045);
     skShake(18, 0.1, '#c8324a');
     G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#ff8090';
   });
@@ -6786,6 +6792,8 @@ function jiangshiApplyReviveBonus(p){
   p.jiangshiRage = true;
   p.dead = false;
   p.hp = Math.max(1, Math.round((p.maxHp || 1000) * 0.20));
+  /* ★v202 就在「站起来并恢复 20% 生命」这一刻解锁练习模式 30% 吸血 */
+  p.jiangshiLifestealUnlocked = true;
   p.hitFlash = 0.12;
   p.atk = Math.round((p.atk || 10) * 1.2);
   p.moveSpeed = Math.round((p.moveSpeed || 300) * 1.3);
@@ -6805,7 +6813,7 @@ function jiangshiApplyReviveBonus(p){
   if(foe && !foe.dead && (G.isPvp || foe.alive)){
     const drain = Math.max(1, Math.round((foe.maxHp || 0) * 0.05));
     if(G.isPvp){
-      damagePvpPlayer(foe, drain, p, {kb:0, basic:true, noBoost:true, noInvuln:true});
+      damagePvpPlayer(foe, drain, p, {kb:0, basic:true, noBoost:true, noInvuln:true, noLifesteal:true});
     } else {
       damageEnemy(foe, drain, p, {kb:0});
     }
