@@ -3570,11 +3570,18 @@ const ULT_ARCH={
   '莲':'bloom','珠':'bloom','雪':'bloom','露':'bloom'
 };
 function ultArch(hero){ return ULT_ARCH[hero.element]||'drake'; }
+/* 各原型图本体朝向：R=朝画面右，L=朝画面左，F=对称无朝向 */
+const ARCH_FACE={drake:'R',bird:'L',serpent:'L',blade:'F',bloom:'F'};
+/* 左侧(0)应朝右、右侧(1)应朝左；按原图朝向计算是否需要水平翻转 */
+function ultFlip(arch,tid){
+  const f=ARCH_FACE[arch]||'R', need=tid===0?'R':'L';
+  return f!==need;
+}
 /* 大招巨型实体：从攻方召唤扑向守方 */
 function spawnUltEntity(x0,x1,y,tid,hero,arch){
   const fx=$('#fx'), el=hero?elOf(hero):ELEMENTS.光;
   const s=document.createElement('div');
-  s.className='ultEnt arch-'+arch+(tid===1?' rev':'');
+  s.className='ultEnt arch-'+arch+(ultFlip(arch,tid)?' rev':'');
   s.style.setProperty('--elc',el.c); s.style.setProperty('--ela',el.alt);
   s.style.width='34%'; s.style.aspectRatio='1';
   s.style.left=x0+'%'; s.style.top=(y-18)+'%'; s.style.opacity='0';
