@@ -1,5 +1,5 @@
 {
-  "v": "197",
+  "v": "198",
   "t": "2026-12-17 12:25",
-  "note": "v197 修复狼毫笔临摹面板铺满全屏遮挡战斗：base.css 全局 canvas{width:100vw;height:100vh;position:fixed;top:0;left:0;z-index:1} 把手写画布 #ppCanvas 撑成整屏固定画布并盖住面板标题/按钮与敌人。现为 #ppCanvas 显式重置 position:relative/top/left/z-index 与尺寸，并缩小面板（min(260px,34vw,44vh)，最小190px），只占顶部一小块、不挡双方技能与走位；pointer-events 仍只在卡片内接收书写。"
+  "note": "v198 ① 修复捶地鼠HUD在PvP/练习模式完全看不到：根因是 v164 兼容层 47_v164_ui.js 在 PvP 时直接 return 跳过 drawBottomUI，末尾的 drawMoleHud 从未执行；现改由 33_main_loop 在屏幕坐标独立调用（31 移除旧调用），并按画布逻辑宽/屏幕CSS宽补偿放大数字孔、黑洞、地鼠与文字，锚点仍在各自触屏技能按钮组正上方，PvP 状态胶囊带 P1/P2 前缀。② 狼毫笔临摹面板收小并贴到「技能1键」旁：PainterPad.placeCard 按 #p1skill1/#p2skill1 实际位置定位（P1 右侧、P2 镜像左侧，底边与1键齐平，放不下退到1键正上方），卡片宽度 clamp(138px,24vh,186px)，头部/提示/按钮同步收紧，不再顶在屏幕正上方挡视野，全屏与手机横屏都够得着写。"
 }

@@ -745,8 +745,7 @@ function drawBottomUI(){
       ctx.fillText(_slotTxt, sx+10, panelY+panelH-12);
     }
   }
-  /* ★v194 捶地鼠（打地鼠）HUD：数字圆钮与冒头老鼠画在技能按钮上方（屏幕坐标） */
-  if(typeof drawMoleHud === 'function') drawMoleHud();
+  /* ★v198 捶地鼠HUD 已移到 33_main_loop 主循环统一绘制（避免 PvP 时被 v164 兼容层跳过） */
 }
 function drawPvpSideUI(pl, w, side, panelY, panelH){
   const isLeft = side==='left';

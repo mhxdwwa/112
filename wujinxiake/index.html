@@ -121,46 +121,45 @@
   display:block; font-size:9px; font-weight:700; color:#f2fffb; line-height:1.08;
   word-break:break-all; text-align:center; pointer-events:none;
 }
-/* ★v194 狼毫笔（丹青客）临摹手写面板：仅按下技能时出现，支持手指/触屏手写与鼠标左键书写 */
+/* ★v198 狼毫笔（丹青客）临摹手写面板：收成一张小卡片，位置由 JS（19_skills.js PainterPad.placeCard）
+   贴到「技能1键」旁边（P1 在1键右侧 / P2 镜像在左侧），不再顶在屏幕正上方挡视野，全屏也够得着好写 */
 #painterPad{
   display:none; position:fixed; left:0; right:0; top:0; bottom:0; z-index:80;
-  justify-content:center; align-items:flex-start; padding-top:max(8px, 3vh);
   pointer-events:none; font-family:"Microsoft YaHei", Arial, sans-serif;
 }
-#painterPad.on{ display:flex; }
+#painterPad.on{ display:block; }
 #painterPad .pp-card{
-  pointer-events:auto; width:min(260px, 34vw, 44vh); min-width:190px;
+  pointer-events:auto; position:fixed; left:14px; top:auto; bottom:96px;
+  width:clamp(138px, 24vh, 186px);
   background:linear-gradient(180deg, rgba(46,20,26,0.97), rgba(24,10,14,0.97));
-  border:1.6px solid #ff8fa6; border-radius:14px;
-  box-shadow:0 8px 34px rgba(0,0,0,.6), 0 0 22px rgba(255,122,138,.35);
-  padding:9px 11px 11px; color:#ffe8ea; user-select:none; -webkit-user-select:none;
+  border:1.5px solid #ff8fa6; border-radius:12px;
+  box-shadow:0 6px 24px rgba(0,0,0,.6), 0 0 16px rgba(255,122,138,.32);
+  padding:5px 6px 6px; color:#ffe8ea; user-select:none; -webkit-user-select:none;
 }
-#painterPad .pp-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
-#painterPad .pp-title{ font-size:14px; font-weight:800; letter-spacing:1px; color:#ffd9e0; }
+#painterPad .pp-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; padding:0 2px; }
+#painterPad .pp-title{ font-size:12px; font-weight:800; letter-spacing:.4px; color:#ffd9e0; white-space:nowrap; }
 #painterPad .pp-title b{ color:#ffd166; }
-#painterPad .pp-timer{ font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; color:#ffe8ea; }
+#painterPad .pp-timer{ font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; color:#ffe8ea; }
 #painterPad .pp-stage{
-  width:100%; aspect-ratio:1/1; max-height:min(64vw, 44vh);
-  border-radius:8px; overflow:hidden; border:1px solid rgba(255,170,185,.55);
-  background:#f7efe0; box-shadow:inset 0 0 12px rgba(120,60,50,.25);
+  width:100%; aspect-ratio:1/1;
+  border-radius:7px; overflow:hidden; border:1px solid rgba(255,170,185,.55);
+  background:#f7efe0; box-shadow:inset 0 0 10px rgba(120,60,50,.25);
   display:flex; align-items:center; justify-content:center;
 }
-/* ★v197 关键修复：base.css 里有全局 `canvas{width:100vw;height:100vh;position:fixed;top:0;left:0;z-index:1}`
-   会把手写画布撑成整屏盖住战斗画面（敌人/按钮全被遮住）。这里必须把固定定位与尺寸重置回卡片内部。 */
+/* ★v197 关键修复保留：base.css 里有全局 `canvas{width:100vw;height:100vh;position:fixed;top:0;left:0;z-index:1}`
+   会把手写画布撑成整屏盖住战斗画面。这里必须把固定定位与尺寸重置回卡片内部。 */
 #painterPad #ppCanvas{
   position:relative; top:auto; left:auto; right:auto; bottom:auto; z-index:auto;
   width:100%; height:100%; max-width:100%; max-height:100%;
   display:block; touch-action:none; cursor:crosshair;
   -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
 }
-#painterPad .pp-tip{
-  margin-top:6px; font-size:11px; line-height:1.35; color:rgba(255,225,230,.82); text-align:center;
-}
-#painterPad .pp-btns{ display:flex; gap:7px; margin-top:8px; }
+#painterPad .pp-tip{ margin-top:3px; font-size:10px; line-height:1.25; color:rgba(255,225,230,.82); text-align:center; }
+#painterPad .pp-btns{ display:flex; gap:5px; margin-top:5px; }
 #painterPad .pp-btns button{
-  flex:1; height:34px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer;
+  flex:1; height:28px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer;
   border:1px solid rgba(255,160,180,.6); background:rgba(70,30,38,.9); color:#ffe0e6;
-  font-family:inherit; touch-action:manipulation;
+  font-family:inherit; touch-action:manipulation; padding:0 2px;
 }
 #painterPad .pp-btns button:active{ transform:translateY(1px); }
 #painterPad #ppDone{
@@ -412,7 +411,7 @@
 <script defer src="js/17_escmenu.js?v=45"></script>
 <script defer src="js/18_jobs.js?v=195"></script>
 <script defer src="js/19b_new_skills.js?v=159"></script>
-<script defer src="js/19_skills.js?v=195"></script>
+<script defer src="js/19_skills.js?v=198"></script>
 <script defer src="js/20_boss_skills.js?v=194"></script>
 <script defer src="js/21_combat.js?v=194"></script>
 <script defer src="js/22_player.js?v=173"></script>
@@ -423,10 +422,10 @@
 <script defer src="js/27_level_select.js?v=42"></script>
 <script defer src="js/28_shop.js?v=40"></script>
 <script defer src="js/29_render_world.js?v=40"></script>
-<script defer src="js/30_rooms.js?v=196"></script>
-<script defer src="js/31_portal_minimap.js?v=194"></script>
+<script defer src="js/30_rooms.js?v=198"></script>
+<script defer src="js/31_portal_minimap.js?v=198"></script>
 <script defer src="js/32_naming.js?v=109"></script>
-<script defer src="js/33_main_loop.js?v=141"></script>
+<script defer src="js/33_main_loop.js?v=198"></script>
 <script defer src="js/34_dev_debug.js?v=41"></script>
 <script defer src="js/35_cloud_save.js?v=44"></script>
 <script defer src="js/36_online.js?v=44"></script>

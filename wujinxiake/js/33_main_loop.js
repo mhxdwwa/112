@@ -596,6 +596,8 @@ function loopBody(now){
     /* ★ 组队刷图：左上角小队面板（名字 + 血条） */
     if(window.ONLINE && window.ONLINE.drawTeamHud) window.ONLINE.drawTeamHud();
     drawBottomUI();
+    /* ★v198 捶地鼠HUD：PvP/练习模式下 v164 兼容层（47_v164_ui.js）会跳过 drawBottomUI，这里独立绘制在屏幕坐标上 */
+    if(typeof drawMoleHud === 'function') drawMoleHud();
     /* ★ 背包容量警告（战斗中也要显示） */
     if(typeof drawBagWarning === 'function') drawBagWarning();
     drawRoomMinimap();

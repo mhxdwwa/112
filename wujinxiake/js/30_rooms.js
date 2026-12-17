@@ -7067,6 +7067,13 @@ function drawMoleHud(){
   if(G.player) ents.push([G.player, 1]);
   if(G.isPvp && G.player2 && !G.player2.isAI) ents.push([G.player2, 2]);
   const now = G.t || 0;
+  /* ★v198 画布逻辑高度固定 720、宽度随屏幕比例变化：按（逻辑宽 / 屏幕 CSS 宽）补偿缩放，
+     让数字圆钮 / 黑洞 / 老鼠在手机横屏与电脑全屏都保持与触屏按钮相称的清晰大小 */
+  let K = 1;
+  try{
+    if(typeof window !== 'undefined' && window.innerWidth > 0) K = VW / window.innerWidth;
+  }catch(err){}
+  K = Math.max(1, Math.min(1.9, K));
   for(const pair of ents){
     const p = pair[0], who = pair[1];
     const w = WEAPONS[p.weaponIdx];
@@ -7075,13 +7082,12 @@ function drawMoleHud(){
     if(!st || st._G !== G) continue;
     if(p.dead) continue;
     const _anchor = moleHudAnchorFor(who);
-    const cx = Math.max(112, Math.min(VW - 112, _anchor.x));
-    const numY = Math.max(120, _anchor.y);
+    const cx = Math.max(110 * K, Math.min(VW - 110 * K, _anchor.x));
+    const numY = Math.max(90 + 88 * K, _anchor.y);
     const gap = 30;
-    const x0 = cx - gap * (MOLE_HOLES - 1) / 2;
-    const holeY = numY - 36;
-    const fbY = holeY - 18;
-    const pillY = holeY - 42;
+    const holeY = -36;          /* 以下均为以数字行原点为 (0,0) 的局部坐标，整体随 K 缩放 */
+    const fbY = -54;
+    const pillY = -78;
     const combo = st.combo || 0;
     const nextN = combo + 1;
     const nextPct = Math.round(moleFracFor(nextN) * 100);
@@ -7102,29 +7108,31 @@ function drawMoleHud(){
       else nextTxt = '下一击 ' + nextPct + '%';
     }
     ctx.save();
+    ctx.translate(cx, numY);
+    ctx.scale(K, K);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    /* 顶部状态胶囊 */
-    const head = '打 地 鼠 · 连击 ' + combo + ' · ' + nextTxt;
+    /* 顶部状态胶囊（PvP 时带 P1/P2 前缀，左右各一份不会认错） */
+    const head = (G.isPvp ? ('P' + who + ' · ') : '') + '打 地 鼠 · 连击 ' + combo + ' · ' + nextTxt;
     ctx.font = 'bold 12px "Microsoft YaHei"';
     const hw = ctx.measureText(head).width + 26;
     ctx.fillStyle = 'rgba(24,16,10,0.90)';
-    ctx.beginPath(); ctx.roundRect(cx - hw / 2, pillY - 10, hw, 20, 10); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-hw / 2, pillY - 10, hw, 20, 10); ctx.fill();
     ctx.strokeStyle = 'rgba(255,180,90,0.8)'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.roundRect(cx - hw / 2 + 0.55, pillY - 9.45, hw - 1.1, 18.9, 10); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(-hw / 2 + 0.55, pillY - 9.45, hw - 1.1, 18.9, 10); ctx.stroke();
     ctx.fillStyle = '#ffd9a8';
-    ctx.fillText(head, cx, pillY + 0.6);
+    ctx.fillText(head, 0, pillY + 0.6);
     /* 反馈提示（命中 / 失误 / 断连） */
     ctx.font = 'bold 12px "Microsoft YaHei"';
     if(st.feedback && now < (st.fbUntil || 0)){
       ctx.fillStyle = st.fbColor || '#ffe9a8';
-      ctx.fillText(st.feedback, cx, fbY);
+      ctx.fillText(st.feedback, 0, fbY);
     } else {
       ctx.fillStyle = 'rgba(232,212,184,0.72)';
-      ctx.fillText('按对应数字键 / 按钮敲鼠', cx, fbY);
+      ctx.fillText('按对应数字键 / 按钮敲鼠', 0, fbY);
     }
     /* 六个槽位：黑洞在上、数字圆钮在下，老鼠从黑洞里向上钻出 */
     for(let i = 0; i < MOLE_HOLES; i++){
-      const hx = x0 + i * gap;
+      const hx = -gap * (MOLE_HOLES - 1) / 2 + i * gap;
       const isHot = !!(st.mouseUp && st.hole === i);
       if(isHot){
         const tRise = Math.max(0, Math.min(1, (now - (st.upAt || now)) / 0.09));
@@ -7132,7 +7140,7 @@ function drawMoleHud(){
         const hy = holeY - 2 - 14 * tRise + bob;
         ctx.save();
         ctx.beginPath();
-        ctx.rect(hx - 22, holeY - 60, 44, 60);
+        ctx.rect(hx - 22, holeY - 62, 44, 62);
         ctx.clip();
         /* 耳朵 */
         ctx.fillStyle = '#8f6a48';
@@ -7173,13 +7181,13 @@ function drawMoleHud(){
       }
       /* 数字圆钮 */
       ctx.fillStyle = isHot ? '#ffd166' : 'rgba(18,22,28,0.92)';
-      ctx.beginPath(); ctx.arc(hx, numY, 10.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(hx, 0, 10.5, 0, TAU); ctx.fill();
       ctx.strokeStyle = isHot ? '#fff2c8' : 'rgba(160,130,96,0.75)';
       ctx.lineWidth = isHot ? 1.8 : 1.2;
-      ctx.beginPath(); ctx.arc(hx, numY, 10.5, 0, TAU); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx, 0, 10.5, 0, TAU); ctx.stroke();
       ctx.font = 'bold 12px Arial, Helvetica, sans-serif';
       ctx.fillStyle = isHot ? '#3a2410' : '#e8d4b8';
-      ctx.fillText(String(i + 1), hx, numY + 1);
+      ctx.fillText(String(i + 1), hx, 1);
       /* 落锤砸鼠（命中瞬间） */
       if(st.hammerAt && st.hammerHole === i && (now - st.hammerAt) < 0.30){
         const hk = Math.max(0, Math.min(1, (now - st.hammerAt) / 0.30));
@@ -7219,8 +7227,8 @@ function drawMoleHud(){
       const dur = Math.max(0.05, (st.upUntil || now) - (st.upAt || now));
       const ratio = Math.max(0, Math.min(1, ((st.upUntil || now) - now) / dur));
       const barW = gap * (MOLE_HOLES - 1) + 30;
-      const bx0 = cx - barW / 2;
-      const byy = numY + 16;
+      const bx0 = -barW / 2;
+      const byy = 16;
       ctx.fillStyle = 'rgba(10,8,6,0.8)';
       ctx.beginPath(); ctx.roundRect(bx0, byy, barW, 4.5, 2.2); ctx.fill();
       ctx.fillStyle = ratio > 0.55 ? '#8ff0c8' : (ratio > 0.28 ? '#ffd166' : '#ff7a6a');

@@ -8845,7 +8845,7 @@ const PainterPad = (function(){
       '<div class="pp-card">' +
         '<div class="pp-head"><span class="pp-title">丹青临摹 · <b id="ppStyle">楷书</b></span><span class="pp-timer" id="ppTimer">6.5s</span></div>' +
         '<div class="pp-stage"><canvas id="ppCanvas" width="300" height="300"></canvas></div>' +
-        '<div class="pp-tip" id="ppTip">用鼠标左键或手指在米字格内摹写淡红字帖，写完点「完成」</div>' +
+        '<div class="pp-tip" id="ppTip">左键/手指摹写 · 写完点「完成」</div>' +
         '<div class="pp-btns">' +
           '<button type="button" id="ppUndo">撤销一笔</button>' +
           '<button type="button" id="ppClear">清空</button>' +
@@ -8881,7 +8881,50 @@ const PainterPad = (function(){
     cv.addEventListener('pointerup', onUp);
     cv.addEventListener('pointercancel', onUp);
     cv.addEventListener('lostpointercapture', function(e){ if(drawingId === e.pointerId) endStroke(e); });
+    if(typeof window !== 'undefined' && window.addEventListener){
+      window.addEventListener('resize', function(){
+        if(root && root.classList.contains('on') && curP){ try{ placeCard(curP); }catch(err){} }
+      });
+    }
     return true;
+  }
+  /* ★v198 把面板卡片定位到「技能1键」旁边（P1 放 1 键右侧、P2 镜像放左侧，底边与 1 键底部齐平；
+     旁边空间不够就退到 1 键正上方；找不到按钮时退回自己一侧的屏幕底部）。全屏 / 手机 / 双人同屏都贴手。 */
+  function placeCard(p){
+    if(!root) return;
+    const card = root.querySelector('.pp-card');
+    if(!card) return;
+    const who = (typeof G !== 'undefined' && G && G.player2 && p === G.player2) ? 2 : 1;
+    const vw = (typeof window !== 'undefined' && window.innerWidth) || 1280;
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || 720;
+    let r = null;
+    try{
+      const btn = document.getElementById(who === 2 ? 'p2skill1' : 'p1skill1');
+      if(btn){
+        const b = btn.getBoundingClientRect();
+        if(b.width > 0 && b.height > 0) r = b;
+      }
+    }catch(err){}
+    const cw = card.offsetWidth || 150, ch = card.offsetHeight || 210;
+    let left, top;
+    if(!r){
+      left = (who === 2) ? (vw - cw - 14) : 14;
+      top = vh - ch - 96;
+    } else if(who === 2){
+      left = r.left - cw - 8;
+      if(left < 8){ left = r.left + r.width / 2 - cw / 2; top = r.top - ch - 6; }
+      else top = r.bottom - ch;
+    } else {
+      left = r.right + 8;
+      if(left + cw > vw - 8){ left = r.left + r.width / 2 - cw / 2; top = r.top - ch - 6; }
+      else top = r.bottom - ch;
+    }
+    top = Math.max(8, Math.min(vh - ch - 8, top));
+    left = Math.max(8, Math.min(vw - cw - 8, left));
+    card.style.position = 'fixed';
+    card.style.bottom = 'auto';
+    card.style.left = Math.round(left) + 'px';
+    card.style.top = Math.round(top) + 'px';
   }
   function evPt(e){
     const r = cv.getBoundingClientRect();
@@ -8995,11 +9038,12 @@ const PainterPad = (function(){
     if(!ensure()) return;
     curP = p; drawingId = null; lastPt = null; lastTimerTxt = '';
     root.classList.add('on');
+    try{ placeCard(p); }catch(err){}
     const st = painterState(p);
     if(titleEl) titleEl.textContent = (st && st.styleName) || '';
     if(tipEl) tipEl.textContent = (st && st.styleIdx === 5)
-      ? '草书临摹：笔画连绵、最难摹写（伤害×1.35）· 鼠标左键 / 手指在格内书写'
-      : '用鼠标左键或手指在米字格内摹写淡红字帖，写完点「完成」';
+      ? '草书最连绵难摹（伤害×1.35）· 写完点「完成」'
+      : '左键/手指摹写 · 写完点「完成」';
     if(timeEl){ timeEl.textContent = ((st && st.deadline ? Math.max(0, st.deadline - (G.t || 0)) : 0).toFixed(1)) + 's'; timeEl.style.color = '#ffe8ea'; }
     redraw();
     if(typeof requestAnimationFrame === 'function'){
