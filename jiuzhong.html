@@ -1344,8 +1344,10 @@ const S = {
   roster:[],
   className:'五年级二班',
   /* 云端接入：当前班级 / 任课教师（由桌面控制台发送游戏时带在地址上） */
-  cls: QP.get('cls') || '',
+  cls: QP.get('cls') || QP.get('class') || '',
   teacher: QP.get('teacher') || '',
+  /* 外部注入名单（与点名工具同一套契约：URL ?roster=base64 或父页 postMessage） */
+  rosterInjected:null,
   /* 云名单：[{name,status}]，status='leave' 为请假，不参与抽人 */
   cloudRoster:[],
   /* 已选上场学生：[左, 右]，名字用于冠名与回写积分 */
@@ -1376,19 +1378,82 @@ const CLOUD = {
   async setConfig(key, data) { const r = await this.api('set', { action: 'set', configKey: key, configData: data }); return !!(r && r.ok); }
 };
 
-/* 拉取本班名单：students_<班级> = { students:[{name,status,...}] }；status='leave' 为请假 */
+/* 名单条目归一化：兼容字符串 / 对象，请假标记兼容多种写法 */
+function normalizeStudent(x){
+  if(!x) return null;
+  const name = typeof x === 'string' ? x : String(x.name || '');
+  const n = String(name).trim(); if(!n) return null;
+  const leave = x.status === 'leave' || x.leave === true || x.leave === 1 || x.leave === '1';
+  return { name:n, status: leave ? 'leave' : 'present', leaveReason: x.leaveReason || x.leaveNote || '' };
+}
+/* 班级名归一化匹配：兼容「25班」「258」「25-7」等写法，与学勤管家/请假名单同一套规则 */
+function matchClassKey(raw, keys){
+  raw = String(raw == null ? '' : raw).trim();
+  if(!raw || !keys || !keys.length) return '';
+  if(keys.indexOf(raw) >= 0) return raw;
+  const noBan = raw.replace(/班$/,'').trim();
+  if(noBan && keys.indexOf(noBan) >= 0) return noBan;
+  const digits = raw.replace(/\D/g,'');
+  if(digits){
+    const hit = keys.find(k => String(k).replace(/\D/g,'') === digits);
+    if(hit) return hit;
+    const m = /^(\d{2})(\d{1,2})$/.exec(digits);
+    if(m){ const alt = m[1]+'-'+Number(m[2]); if(keys.indexOf(alt) >= 0) return alt; }
+  }
+  return '';
+}
+/* 学勤管家写在本机的名单缓存：{ 班级: [{name,status,...}] } */
+function readLocalRosterObj(){
+  try{ const d = JSON.parse(localStorage.getItem('xq_students') || 'null');
+    return (d && typeof d === 'object' && !Array.isArray(d)) ? d : null; }
+  catch(e){ return null; }
+}
+/* 解析 URL ?roster=<base64(json)>：json 可为数组，或 {students:[...], className} */
+function decodeRosterParam(b){
+  try{
+    const json = decodeURIComponent(escape(atob(b)));
+    const data = JSON.parse(json);
+    const arr = Array.isArray(data) ? data : data.students;
+    if(Array.isArray(arr)) return { students: arr, className: data.className || '' };
+  }catch(e){ console.warn('roster 参数解析失败', e); }
+  return null;
+}
+
+/* 拉取本班名单：优先级 = 外部注入 > 云端 students_<班级>（归一化匹配）> 本机 xq_students 缓存 */
 async function loadCloudRoster() {
+  /* 1) 外部注入名单优先（点名工具同契约） */
+  const inj = S.rosterInjected;
+  if(inj && Array.isArray(inj.students) && inj.students.length){
+    S.cloudRoster = inj.students.map(normalizeStudent).filter(Boolean);
+    if(inj.className && !S.cls) S.cls = inj.className;
+    if(S.cloudRoster.length) S.roster = activeRoster().map(x => x.name);
+    return;
+  }
   S.cloudRoster = [];
-  if (!S.cls) return;
   try {
     const cfg = await CLOUD.getConfig();
-    const rec = cfg['students_' + S.cls];
-    const list = (rec && rec.data && rec.data.students) || (rec && rec.students) || [];
-    S.cloudRoster = list.filter(x => x && x.name).map(x => ({
-      name: String(x.name).trim(), status: x.status || 'present', leaveReason: x.leaveReason || ''
-    }));
-    /* 兼容旧的本机随机抽人：请假者不进本机名单；云端为空时保留本机已录入名单 */
-    if (S.cloudRoster.length) S.roster = activeRoster().map(x => x.name);
+    const cloudKeys = Object.keys(cfg).filter(k => /^students_/.test(k)).map(k => k.slice(9));
+    let list = [];
+    const clsKey = matchClassKey(S.cls, cloudKeys);
+    if(clsKey){
+      const rec = cfg['students_' + clsKey];
+      list = (rec && rec.data && rec.data.students) || (rec && rec.students) || [];
+      S.cls = clsKey; /* 落到规范键名，积分回写与名单保持一致 */
+    }
+    S.cloudRoster = list.map(normalizeStudent).filter(Boolean);
+
+    /* 2) 云端为空时，退回本机学勤管家名单缓存兜底 */
+    if(!S.cloudRoster.length){
+      const loc = readLocalRosterObj();
+      if(loc){
+        const lkeys = Object.keys(loc).filter(k => k && k.charAt(0) !== '_');
+        const lk = matchClassKey(S.cls, lkeys);
+        const arr = lk ? (loc[lk] || []) : (lkeys.length === 1 ? loc[lkeys[0]] : []);
+        S.cloudRoster = (arr || []).map(normalizeStudent).filter(Boolean);
+        if(lk) S.cls = lk;
+      }
+    }
+    if(S.cloudRoster.length) S.roster = activeRoster().map(x => x.name);
   } catch (e) { console.warn('名单读取失败', e); }
 }
 const activeRoster = () => S.cloudRoster.filter(x => x.status !== 'leave');
@@ -3799,7 +3864,9 @@ function demoUlt(hero){
    入口事件绑定
    ============================================================ */
 $('#btnEnter').onclick=async()=>{
-  if(S.cls){ toast('正在读取班级名单与积分…'); await Promise.all([loadCloudRoster(), loadCloudScores()]); }
+  toast('正在读取班级名单与积分…');
+  await loadCloudRoster();
+  if(S.cls) await loadCloudScores();
   go('subject');
 };
 $('#modeBack').onclick=()=>go('subject');
@@ -3825,13 +3892,29 @@ $('#btnQuick').onclick=()=>{
     const saved=JSON.parse(localStorage.getItem('star_roster')||'null');
     if(saved&&saved.r){ S.roster=saved.r; S.className=saved.c||S.className; }
   }catch(e){}
+  /* 外部注入名单：URL ?roster=<base64(json)>（与点名工具同一套契约） */
+  try{
+    const rb=QP.get('roster');
+    if(rb){ const r=decodeRosterParam(rb); if(r) S.rosterInjected=r; }
+  }catch(e){}
+  /* 父页 postMessage 注入名单（嵌在控制台/弹窗内时使用） */
+  window.addEventListener('message',(e)=>{
+    const d=e.data||{};
+    if(d.type==='xq-rollcall-roster' && Array.isArray(d.students)){
+      S.rosterInjected={ students:d.students, className:d.className||'' };
+      loadCloudRoster();
+      if(S.screen==='select' && typeof renderStuPick==='function') renderStuPick();
+    }
+  });
   S.pick=[HEROES[0],HEROES[10]];
   try{ const sj=localStorage.getItem('star_subject'); if(sj && SUBJECTS.find(x=>x.id===sj)) S.subject=sj; }catch(e){}
   syncCover(); syncToggles(); renderModes(); renderSubject();
   $('#selInfo2').textContent=scopeLabel();
   renderSettings();
   applyQfont();
-  if(S.cls){ loadCloudRoster(); loadCloudScores(); }
+  /* 名单始终尝试读取（注入 / 云端 / 本机缓存多级兜底）；积分仅在有班级标识时读取 */
+  loadCloudRoster();
+  if(S.cls) loadCloudScores();
   $('#btnSfx').classList.toggle('on',S.sfx);
   // 首次点击解锁音频
   const unlock=()=>{ try{ new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} document.removeEventListener('pointerdown',unlock); };
