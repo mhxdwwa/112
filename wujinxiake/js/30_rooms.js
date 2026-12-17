@@ -6211,6 +6211,7 @@ function drawAllStatusAuras(){
   if(typeof drawJiangshiReviveFx === 'function') drawJiangshiReviveFx(); /* ★v179 尸王血爪：复活演出持续特效 */
   if(typeof drawZitherMelody === 'function') drawZitherMelody(); /* ★v182 焦尾琴：曲谱与当前点亮音符提示 */
   if(typeof drawPoetQuiz === 'function') drawPoetQuiz();         /* ★v187 折扇（诗客）：头顶诗词问答与 5/6 选项 */
+  if(typeof drawMolePhantoms === 'function') drawMolePhantoms(); /* ★v195 捶地鼠：敌方头顶常驻老鼠虚影 */
   if(typeof drawPainterResult === 'function') drawPainterResult(); /* ★v194 狼毫笔：临摹中状态与评分结果卡 */
 }
 
@@ -7068,11 +7069,26 @@ function drawMoleHud(){
     const combo = st.combo || 0;
     const nextN = combo + 1;
     const nextPct = Math.round(moleFracFor(nextN) * 100);
-    const killNext = (nextN >= MOLE_KILL_COMBO);
+    /* ★v195 下一击说明：练习=12连必杀；刷图=小怪3连起秒杀 / Boss按百分比 */
+    let nextTxt;
+    if(G.isPvp){
+      nextTxt = (nextN >= MOLE_KILL_COMBO) ? '下一击必杀' : ('下一击 ' + nextPct + '%');
+    } else {
+      let hasMob = false, hasBoss = false;
+      for(const e of (G.enemies || [])){
+        if(e && e.alive){
+          if(e.def && e.def.boss) hasBoss = true; else hasMob = true;
+        }
+      }
+      const mobKillN = (typeof MOLE_MOB_KILL_COMBO !== 'undefined') ? MOLE_MOB_KILL_COMBO : 3;
+      if(hasMob && nextN >= mobKillN) nextTxt = '下一击秒杀小怪';
+      else if(hasBoss) nextTxt = '下一击 Boss ' + nextPct + '%';
+      else nextTxt = '下一击 ' + nextPct + '%';
+    }
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     /* 顶部状态胶囊 */
-    const head = '打 地 鼠 · 连击 ' + combo + ' · ' + (killNext ? '下一击必杀' : ('下一击 ' + nextPct + '%'));
+    const head = '打 地 鼠 · 连击 ' + combo + ' · ' + nextTxt;
     ctx.font = 'bold 12px "Microsoft YaHei"';
     const hw = ctx.measureText(head).width + 26;
     ctx.fillStyle = 'rgba(24,16,10,0.90)';
@@ -7258,6 +7274,109 @@ function drawPainterResult(){
     ctx.fillText(line3, bx, cy0 + 69);
     ctx.fillStyle = 'rgba(255,220,228,0.78)'; ctx.font = 'bold 11px "Microsoft YaHei"';
     ctx.fillText(line4, bx, cy0 + 88);
+    ctx.restore();
+  }
+}
+
+/* ★v195 捶地鼠：只要场上有存活的捶地鼠角色，他的每个敌人头顶都会常驻一只老鼠虚影；
+   正确敲中时由 moleLeapClones 把分身跃到敌人头顶锤它（_moleHitAt 控制虚影挤压/闪白/"< >"表情） */
+function molePhantomTargets(){
+  const out = [];
+  if(!G) return out;
+  const isMole = (pl)=> !!(pl && WEAPONS[pl.weaponIdx] && WEAPONS[pl.weaponIdx].id === 'mole');
+  const p1 = G.player, p2 = G.player2;
+  const m1 = !!(p1 && !p1.dead && isMole(p1));
+  const m2 = !!(G.isPvp && p2 && !p2.dead && isMole(p2));
+  if(!m1 && !m2) return out;
+  if(G.isPvp){
+    if(m1 && p2 && !p2.dead) out.push({ ent:p2, isPlayer:true });
+    if(m2 && p1 && !p1.dead) out.push({ ent:p1, isPlayer:true });
+  } else {
+    for(const e of G.enemies){
+      if(e && e.alive && !e.dead) out.push({ ent:e, isPlayer:false });
+    }
+  }
+  return out;
+}
+function molePhantomHead(it){
+  const e = it.ent;
+  const sc = depthScale(e.y) * (e.scale || 1);
+  if(it.isPlayer) return { x:e.x, y:(e.y || 0) - (e.h || 0) - 176 * sc, sc:sc };
+  let headH = 160;
+  try{
+    if(typeof monsterAtlasOf === 'function'){
+      const m = monsterAtlasOf(e.typeKey);
+      if(m && m.ready) headH = m.bodyWorld + 20;
+    }
+  }catch(err){}
+  return { x:e.x, y:(e.y || 0) - (e.h || 0) - headH * sc, sc:sc };
+}
+function drawMolePhantoms(){
+  const list = molePhantomTargets();
+  if(!list.length) return;
+  const now = G.t || 0;
+  for(const it of list){
+    const e = it.ent;
+    const hd = molePhantomHead(it);
+    const hitAt = e._moleHitAt || -99;
+    const hitK = Math.max(0, Math.min(1, (now - hitAt) / 0.34));
+    const isHit = hitK < 1;
+    const px = hd.x, py = hd.y - 24 + Math.sin(now * 2.1 + px * 0.03) * 3.5;
+    const baseA = isHit ? (0.72 + (1 - hitK) * 0.24) : (0.44 + 0.08 * Math.sin(now * 2.6 + px * 0.05));
+    const squash = isHit ? (1 - Math.sin(hitK * Math.PI) * 0.38) : 1;
+    const stretch = isHit ? (1 + Math.sin(hitK * Math.PI) * 0.16) : 1;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.globalAlpha = baseA;
+    /* 幽幽灵光 */
+    let gr = null;
+    try{
+      gr = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+      gr.addColorStop(0, isHit ? 'rgba(255,233,168,0.55)' : 'rgba(150,200,255,0.30)');
+      gr.addColorStop(1, 'rgba(150,200,255,0)');
+    }catch(err){}
+    if(gr){ ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 32, 0, TAU); ctx.fill(); }
+    ctx.scale(stretch, squash);
+    /* 幽灵尾巴（飘动） */
+    ctx.strokeStyle = isHit ? '#ffe9a8' : '#bfe0ff';
+    ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-2, 8);
+    ctx.quadraticCurveTo(-12 + Math.sin(now * 5) * 3, 15, -6 + Math.sin(now * 5 + 1) * 4, 23);
+    ctx.stroke();
+    /* 耳朵 */
+    ctx.fillStyle = isHit ? '#efc57f' : '#9fb8dc';
+    ctx.beginPath(); ctx.arc(-7, -9, 4.2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(7, -9, 4.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = isHit ? '#ffe2a8' : '#d8b9c0';
+    ctx.beginPath(); ctx.arc(-7, -9, 2.1, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(7, -9, 2.1, 0, TAU); ctx.fill();
+    /* 头 */
+    ctx.fillStyle = isHit ? '#ffe4a6' : '#cfe2f7';
+    ctx.beginPath(); ctx.ellipse(0, 0, 10, 9, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = isHit ? 'rgba(255,233,168,0.95)' : 'rgba(140,180,230,0.85)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(0, 0, 10, 9, 0, 0, TAU); ctx.stroke();
+    /* 眼睛：常驻「• •」，被锤时变「> <」 */
+    ctx.fillStyle = '#22344a';
+    if(isHit){
+      ctx.strokeStyle = '#22344a'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-6, -3.4); ctx.lineTo(-2, -1.2); ctx.moveTo(-6, 1.0); ctx.lineTo(-2, -1.2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(6, -3.4); ctx.lineTo(2, -1.2); ctx.moveTo(6, 1.0); ctx.lineTo(2, -1.2); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(-3.6, -1.4, 1.5, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(3.6, -1.4, 1.5, 0, TAU); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,170,180,0.9)';
+    ctx.beginPath(); ctx.arc(0, 2.6, 1.5, 0, TAU); ctx.fill();
+    /* 胡须 */
+    ctx.strokeStyle = 'rgba(235,245,255,0.7)'; ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(-5, 3); ctx.lineTo(-12, 1.6);
+    ctx.moveTo(-5, 4.4); ctx.lineTo(-12, 6);
+    ctx.moveTo(5, 3); ctx.lineTo(12, 1.6);
+    ctx.moveTo(5, 4.4); ctx.lineTo(12, 6);
+    ctx.stroke();
     ctx.restore();
   }
 }

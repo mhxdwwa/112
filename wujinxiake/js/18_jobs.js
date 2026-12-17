@@ -261,7 +261,7 @@ const CHARACTERS = [
   },
   {
     id:'mole', name:'捶地鼠', title:'穿山力士', weaponIdx:32, weaponType:'mole',
-    desc:'打地鼠拼手速，连击递增，十二连必杀',
+    desc:'打地鼠拼手速，分身锤鼠，三连秒小怪',
     pal:{skin:'#d8b48a', cloth:'#4a3a22', cloth2:'#2e2413', belt:'#c89a5a', hat:'#2e2413', pants:'#2e2413'},
     hp:5500, mp:82, atk:13, spd:218, crit:4,
     color:'#c89a5a',

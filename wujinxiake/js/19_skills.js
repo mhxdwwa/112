@@ -8165,7 +8165,8 @@ const MOLE_HOLES = 6;
 const MOLE_BASE_FRAC = 0.04;        /* 第 1 击：目标最大生命 4% */
 const MOLE_STEP_FRAC = 0.01;        /* 每多 1 连击 +1% */
 const MOLE_CAP_FRAC = 0.12;         /* 单次封顶 12% */
-const MOLE_KILL_COMBO = 12;         /* 12 连击：直接消灭目标 */
+const MOLE_KILL_COMBO = 12;         /* 12 连击：练习模式直接消灭目标 */
+const MOLE_MOB_KILL_COMBO = 3;      /* ★v195 刷图：3 连击起小怪直接秒杀（Boss 仍按百分比扣血） */
 const MOLE_WINDOW_BASE = 1.35;      /* 初始冒头停留时间(秒) */
 const MOLE_WINDOW_STEP = 0.05;      /* 每连击缩短 0.05s */
 const MOLE_WINDOW_MIN = 0.45;       /* 最短停留 0.45s */
@@ -8281,66 +8282,102 @@ function moleStrike(p, frac, killExec, tx, ty){
     }
   }
 }
-/* ★v194 命中时按下的键位各自释放对应招式特效（1锤击/2钻地/3土刺/4穿山/5震荡/6地动） */
+/* ★v195 分身跃击：正确敲中时捶地鼠分身跳到每个敌人头顶，锤它头上的老鼠虚影；
+   原先砸在敌人身上的大爆炸改成「分身落头顶 + 头顶虚影受击 + 该键招式的小型化表现」 */
+function moleEnemyHead(e){
+  const sc = (typeof depthScale === 'function' ? depthScale(e.y) : 1) * (e.scale || 1);
+  let headH = 160;
+  try{
+    if(typeof monsterAtlasOf === 'function'){
+      const m = monsterAtlasOf(e.typeKey);
+      if(m && m.ready) headH = m.bodyWorld + 20;
+    }
+  }catch(err){}
+  return { x:e.x, y:(e.y || 0) - (e.h || 0) - headH * sc, sc:sc };
+}
+function molePlayerHead(t){
+  const sc = (typeof depthScale === 'function' ? depthScale(t.y) : 1) * (t.scale || 1);
+  return { x:t.x, y:(t.y || 0) - (t.h || 0) - 176 * sc, sc:sc };
+}
+/* 分身锤中头顶地鼠虚影：通用金锤星芒 + 按下的键位的小型招式表现（落在头顶） */
+function moleHeadSmashFx(keyIdx, it, big, now){
+  if(!it || !it.ent || !it.head) return;
+  const hd = it.head, ent = it.ent;
+  const bigR = big ? 1.25 : 1.0;
+  ent._moleHitAt = now;
+  ent._moleHitBig = !!big;
+  addEffect('hitRing', hd.x, hd.y, 0.28, { color:'#ffe9a8', r: 46 * bigR });
+  addEffect('lightBloom', hd.x, hd.y - 6, 0.26, { r: 64 * bigR, rays:10, color:'#ffe9a8' });
+  spawnParticles(hd.x, hd.y, big ? 12 : 7, { color:'#ffd166', spMin:80, spMax: big ? 300 : 210, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:620, angle:-Math.PI / 2, spread:1.25 });
+  if(keyIdx === 0){
+    /* 1 锤击·一洞：头顶直接一记重锤（小爆） */
+    addEffect('explosion', hd.x, hd.y, 0.34, { color:'#ffd166', r: 84 * bigR });
+  } else if(keyIdx === 1){
+    /* 2 钻地·二洞：砸中后沿敌人身侧崩出碎土 */
+    addEffect('explosion', hd.x, hd.y, 0.30, { color:'#ffb04a', r: 70 * bigR });
+    if(ent.y !== undefined) addEffect('groundCrack', ent.x, ent.y, 0.42, { color:'#c89a5a', angle: (hd.x >= 0 ? 0.2 : Math.PI - 0.2) });
+  } else if(keyIdx === 2){
+    /* 3 土刺·三洞：头顶锤出小土刺 + 碎石 */
+    addEffect('explosion', hd.x, hd.y, 0.32, { color:'#c89a5a', r: 76 * bigR });
+    addEffect('skyPillar', hd.x, hd.y + 10, 0.30, { color:'#c89a5a', r: 20, height: 96 });
+    spawnParticles(hd.x, hd.y + 4, 6, { color:'#c89a5a', shape:'rock', spMin:100, spMax:260, lifeMin:0.3, lifeMax:0.55, sizeMin:2.5, sizeMax:5, grav:900, angle:-Math.PI / 2, spread:0.9 });
+  } else if(keyIdx === 3){
+    /* 4 穿山·四洞：头顶一道贯穿斩 */
+    addEffect('slashArc', hd.x, hd.y - 10, 0.24, { color:'#ffd166', facing: (hd.x >= (it.refX || 0) ? 1 : -1), r: 70, size: big ? 1.25 : 1.0 });
+    addEffect('explosion', hd.x, hd.y, 0.28, { color:'#ffe9a8', r: 64 * bigR });
+  } else if(keyIdx === 4){
+    /* 5 震荡·五洞：头顶一圈震荡波 */
+    if(typeof ripple === 'function') ripple(hd.x, hd.y, 0.42, { r: 86 * bigR, rings: 2, gap: 0.16, color:'#ffd166', h: 0, flat: 0.55 });
+    addEffect('explosion', hd.x, hd.y, 0.30, { color:'#ffb04a', r: 70 * bigR });
+  } else {
+    /* 6 地动·六洞：头顶小裂空 + 地震 */
+    addEffect('explosion', hd.x, hd.y, 0.38, { color:'#ffd166', r: 96 * bigR });
+    addEffect('skyCrack', hd.x, hd.y - 70, 0.42, { width: big ? 120 : 84, color:'#ffe9a8' });
+  }
+}
+function moleLeapClones(p, targets, big, now, keyIdx){
+  if(!G || !p || !targets || !targets.length) return 0;
+  const wid = (WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].id) || 'mole';
+  let cnt = 0;
+  for(const it of targets){
+    if(!it || !it.ent || !it.head) continue;
+    if(cnt >= 10) break;
+    const hd = it.head;
+    const fdir = (hd.x >= p.x) ? 1 : -1;
+    it.refX = p.x;
+    /* 起跳半程残影（弧线） + 落在敌人头顶的分身（踩在虚影上方挥锤） */
+    const midX = p.x + (hd.x - p.x) * 0.55, midY = p.y + (hd.y - p.y) * 0.55 - 52;
+    addEffect('afterImage', midX, midY, 0.26, { color:'#ffe9a8', facing:fdir, spriteKey:wid, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.5 });
+    addEffect('afterImage', hd.x, hd.y + 14, 0.38, { color:'#ffd166', facing:fdir, spriteKey:wid, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.82 });
+    moleHeadSmashFx(keyIdx || 0, it, big, now);
+    cnt++;
+  }
+  return cnt;
+}
+
+/* ★v195 按键命中：角色侧/黑洞侧演出（招式名 + 脚下冲击 + 少量键位专属动作）；
+   对敌特效改为「分身跃到敌人头顶锤老鼠虚影」由 moleLeapClones / moleHeadSmashFx 负责 */
 const MOLE_KEY_NAMES = ['锤击·一洞', '钻地·二洞', '土刺·三洞', '穿山·四洞', '震荡·五洞', '地动·六洞'];
-function moleKeyFx(p, keyIdx, tx, ty, killExec, hp0){
+function moleKeyFx(p, keyIdx, killExec, hp0){
   if(!G || !p) return;
   const f = p.facing || 1;
-  const R0 = killExec ? 250 : 170;
-  /* 通用底：目标处金爆 + 光爆 + 碎金粒子 + 角色脚下尘土 + 黑洞落锤环 */
-  addEffect('explosion', tx, ty - 26, killExec ? 0.55 : 0.42, { color:'#ffd166', r:R0 });
-  addEffect('shockWave', tx, ty + 2, 0.42, { facing:f, r:R0 + 30, color:'#ffb04a' });
-  addEffect('lightBloom', tx, ty - 50, killExec ? 0.34 : 0.26, { r: killExec ? 150 : 96, rays:12, color:'#ffe9a8' });
-  spawnParticles(tx, ty - 44, killExec ? 22 : 10, { color:'#ffd166', spMin:90, spMax:killExec ? 420 : 260, lifeMin:0.22, lifeMax:0.55, sizeMin:2, sizeMax:6, grav:620, angle:-Math.PI / 2, spread:1.15 });
+  /* 招式名（释放的是哪一招） */
   spawnText(p.x, p.y - 150, 140, MOLE_KEY_NAMES[keyIdx] || '锤击', '#ffd9a8', 20);
-  if(keyIdx === 0){
-    /* 1 锤击·一洞：单点重锤裂地 */
-    addEffect('groundCrack', tx, ty, 0.5, { color:'#ffb04a', angle: rand(-0.35, 0.35) });
-  } else if(keyIdx === 1){
-    /* 2 钻地·二洞：沿地面钻行破土 → 落点再裂 */
-    addEffect('afterImage', p.x, p.y, 0.26, { color:'#ffb04a', facing:f });
-    for(let k = 1; k <= 3; k++){
-      const t = k / 4;
-      const gx = p.x + (tx - p.x) * t, gy = p.y + (ty - p.y) * t;
-      addEffect('groundCrack', gx, gy, 0.42, { color:'#ffb04a', angle: f > 0 ? 0.15 : Math.PI - 0.15 });
-      addEffect('hitRing', gx, gy, 0.26, { color:'#ffe9a8', r: 38 });
-      spawnParticles(gx, gy - 6, 4, { color:'#c89a5a', spMin:60, spMax:200, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:5, grav:620 });
-    }
-    addEffect('groundCrack', tx, ty, 0.55, { color:'#ffd166', angle: rand(-0.3, 0.3) });
-  } else if(keyIdx === 2){
-    /* 3 土刺·三洞：目标脚下土石尖刺破土 + 碎石飞溅 */
-    for(let k = 0; k < 3; k++){
-      addEffect('skyPillar', tx + rand(-46, 46), ty - 20, 0.42, { color:'#c89a5a', r: killExec ? 44 : 34, height: killExec ? 300 : 230 });
-    }
-    spawnParticles(tx, ty - 10, 12, { color:'#c89a5a', shape:'rock', spMin:120, spMax:340, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7, grav:900, angle:-Math.PI / 2, spread:0.9 });
-    addEffect('groundCrack', tx, ty, 0.5, { color:'#c89a5a', angle: 0.2 });
-  } else if(keyIdx === 3){
-    /* 4 穿山·四洞：直线贯穿斩击 */
-    for(let k = 0; k < 4; k++){
-      const t = k / 4;
-      const gx = p.x + (tx - p.x) * t, gy = p.y - 40 + (ty - p.y) * t;
-      addEffect('slashArc', gx, gy - 20, 0.24, { color:'#ffd166', facing:f, r:78, size:1.0 });
-    }
-    addEffect('slashArc', tx, ty - 60, 0.3, { color:'#fff2c8', facing:f, r:120, size: killExec ? 1.5 : 1.2 });
-    addEffect('shockWave', tx, ty + 2, 0.36, { facing:f, r: killExec ? 300 : 220, color:'#ffe9a8' });
-  } else if(keyIdx === 4){
-    /* 5 震荡·五洞：环形震荡波（角色脚下 + 目标多重音浪） */
-    addEffect('shockWave', p.x, p.y + 2, 0.36, { facing:f, r: 130, color:'#ffd166' });
-    if(typeof ripple === 'function') ripple(tx, ty, 0.55, { r: killExec ? 260 : 200, rings: 3, gap: 0.12, color:'#ffd166', h: 40 });
-    addEffect('shockWave', tx, ty + 2, 0.5, { facing:-f, r: (killExec ? 280 : 210) + 20, color:'#ffb04a' });
-  } else {
-    /* 6 地动·六洞：地裂山摇（多向地裂 + 天裂 + 强震） */
-    for(let k = 0; k < 4; k++){
-      addEffect('groundCrack', tx, ty, 0.6, { color: k % 2 ? '#ffd166' : '#c89a5a', angle: k * (Math.PI / 4) + rand(-0.2, 0.2) });
-    }
-    addEffect('skyCrack', tx, ty - 180, 0.6, { width: killExec ? 200 : 150, color:'#ffe9a8' });
-    if(typeof skShake === 'function') skShake(killExec ? 18 : 11, 0.12, '#ffd166');
-    if(typeof fxHitstop === 'function') fxHitstop(killExec ? 0.09 : 0.045);
-    G.flash = Math.max(G.flash || 0, killExec ? 0.2 : 0.1); G.hitFlashColor = '#ffd166';
-  }
-  addEffect('shockWave', p.x, p.y + 2, 0.26, { facing:f, r: keyIdx === 4 ? 100 : 92, color:'#ffd166' });
+  /* 角色脚下尘土 */
+  addEffect('shockWave', p.x, p.y + 2, 0.26, { facing:f, r: keyIdx === 4 ? 104 : 92, color:'#ffd166' });
+  /* 黑洞落锤环 + 碎金 */
   addEffect('hitRing', hp0.x, hp0.y - 24, 0.26, { color:'#ffe9a8', r: killExec ? 62 : 50 });
-  spawnParticles(hp0.x, hp0.y - 28, killExec ? 14 : 8, { color:'#ffd166', spMin:80, spMax:killExec ? 340 : 240, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:560 });
+  spawnParticles(hp0.x, hp0.y - 28, killExec ? 14 : 8, { color:'#ffd166', spMin:80, spMax: killExec ? 340 : 240, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:560 });
+  /* 键位专属的“起手”小动作（只作用在角色自己/脚下，不再在敌人身上乱炸） */
+  if(keyIdx === 1){
+    addEffect('afterImage', p.x, p.y, 0.26, { color:'#ffb04a', facing:f });   /* 钻地：起手瞬影 */
+  } else if(keyIdx === 3){
+    addEffect('slashArc', p.x + f * 34, p.y - 54, 0.22, { color:'#ffd166', facing:f, r: 70, size: 1.0 }); /* 穿山：起手斩 */
+  } else if(keyIdx === 4){
+    if(typeof ripple === 'function') ripple(p.x, p.y, 0.40, { r: 120, rings: 2, gap: 0.16, color:'#ffd166', h: 0, flat: 0.5 }); /* 震荡：脚下震荡波 */
+  } else if(keyIdx === 5){
+    if(typeof skShake === 'function'){ skShake(killExec ? 16 : 8, 0.1, '#ffd166'); }  /* 地动：轻微震屏 */
+  }
   if(typeof playSound === 'function') playSound(keyIdx >= 4 || killExec ? 'explosion' : 'impact');
 }
 
@@ -8357,10 +8394,9 @@ function molePress(p, idx){
     const n = (st.combo || 0) + 1;
     const killExec = (n === MOLE_KILL_COMBO);
     const frac = moleFracFor(n);
+    const pct = Math.round(frac * 100);
     st.combo = n; st.maxCombo = Math.max(st.maxCombo || 0, n); st.hits = (st.hits || 0) + 1;
     st.mouseUp = false; st.hole = -1;
-    st.feedback = killExec ? ('十二连击 · 直接消灭！') : ('连击×' + n + ' · 扣除 ' + Math.round(frac * 100) + '% 最大生命');
-    st.fbUntil = now + 0.85; st.fbColor = killExec ? '#ffd166' : '#ffe9a8';
     st.nextAt = now + moleGap(n);
     /* ① 角色动作：转向目标、抬臂落锤 + 残影 + 脚下冲击（让“人”真的在打） */
     const tg = moleTargetOf(p);
@@ -8375,12 +8411,50 @@ function molePress(p, idx){
     /* ② 黑洞落锤 + ③ 按下的键位释放对应招式特效（1锤击/2钻地/3土刺/4穿山/5震荡/6地动） */
     const hp0 = moleHolePos(p, holeIdx);
     addEffect('explosion', hp0.x, hp0.y - 22, 0.30, { color:'#ffd166', r: killExec ? 100 : 72 });
-    moleKeyFx(p, idx, tx, ty, killExec, hp0);
-    if(typeof skShake === 'function') skShake(killExec ? 12 : 5, killExec ? 0.1 : 0.05, '#ffd166');
-    G.flash = Math.max(G.flash || 0, killExec ? 0.16 : 0.05); G.hitFlashColor = '#ffe9a8';
-    spawnText(p.x, p.y - 172, 160, killExec ? ('敲中×' + n + ' · 必杀！') : ('敲中！连击×' + n), killExec ? '#ffd166' : '#ffe9a8', 22);
-    if(typeof fxHitstop === 'function' && killExec) fxHitstop(0.06);
-    moleStrike(p, frac, killExec, tx, ty);
+    moleKeyFx(p, idx, killExec, hp0);
+    /* ④ 结算与分身跃击：
+       练习模式 → 单体：每击 4%→12%，12 连本击直接消灭（100%）
+       刷图 → 全图：分身跃到每个敌人头顶锤它的老鼠虚影；小怪 3 连起直接秒杀，Boss 始终按百分比扣血 */
+    if(G.isPvp){
+      const tgt = (p === G.player) ? G.player2 : G.player;
+      if(tgt && !tgt.dead) moleLeapClones(p, [{ ent:tgt, head:molePlayerHead(tgt) }], killExec, now, idx);
+      moleStrike(p, frac, killExec, tx, ty);
+      st.feedback = killExec ? ('十二连击 · 直接消灭！') : ('连击×' + n + ' · 扣除 ' + pct + '% 最大生命');
+      st.fbColor = killExec ? '#ffd166' : '#ffe9a8';
+    } else {
+      const alive = [];
+      let anyMob = false, anyBoss = false;
+      for(const e of G.enemies){
+        if(!e || !e.alive) continue;
+        const isBoss = !!(e.def && e.def.boss);
+        if(isBoss) anyBoss = true; else anyMob = true;
+        alive.push({ e:e, isBoss:isBoss, hd:moleEnemyHead(e), f:(!isBoss && n >= MOLE_MOB_KILL_COMBO) ? 1.0 : frac });
+      }
+      moleLeapClones(p, alive.map(o => ({ ent:o.e, head:o.hd })), n >= MOLE_MOB_KILL_COMBO, now, idx);
+      for(const o of alive){
+        const hpMax = Math.max(1, o.e.maxHp || o.e.hp || 1);
+        const lethal = o.f >= 1;
+        const dmg = Math.max(1, Math.round(hpMax * o.f));
+        damageEnemy(o.e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, trueHit: true, kb: lethal ? 240 : 80, launch: lethal });
+      }
+      if(anyMob && n >= MOLE_MOB_KILL_COMBO){
+        st.feedback = '连击×' + n + ' · 秒杀小怪！' + (anyBoss ? (' Boss -' + pct + '%') : '');
+        st.fbColor = '#ffd166';
+      } else if(anyBoss && !anyMob){
+        st.feedback = '连击×' + n + ' · Boss 扣除 ' + pct + '% 最大生命';
+        st.fbColor = '#ffe9a8';
+      } else {
+        st.feedback = '连击×' + n + ' · 扣除 ' + pct + '% 最大生命';
+        st.fbColor = '#ffe9a8';
+      }
+    }
+    st.fbUntil = now + 0.85;
+    const bigFirstMobKill = (!G.isPvp && n === MOLE_MOB_KILL_COMBO && (st.feedback || '').indexOf('秒杀小怪') >= 0);
+    const bigHit = killExec || bigFirstMobKill;
+    if(typeof skShake === 'function') skShake(bigHit ? 12 : 5, bigHit ? 0.1 : 0.05, '#ffd166');
+    G.flash = Math.max(G.flash || 0, bigHit ? 0.16 : 0.05); G.hitFlashColor = '#ffe9a8';
+    spawnText(p.x, p.y - 172, 160, bigHit ? ('敲中×' + n + ' · ' + (killExec ? '必杀！' : '秒杀小怪！')) : ('敲中！连击×' + n), bigHit ? '#ffd166' : '#ffe9a8', 22);
+    if(typeof fxHitstop === 'function' && bigHit) fxHitstop(0.06);
   } else {
     /* 失败：敲错洞 / 空锤 → 连击清零，重新计数（已扣血量保留） */
     const wasUp = !!(st.mouseUp && idx !== st.hole);
