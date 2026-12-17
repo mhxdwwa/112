@@ -8493,6 +8493,7 @@ const PAINTER_GRID = 64;                 /* 评分栅格边长 */
 const PAINTER_INK_TOL = 2.6;             /* 覆盖/准确判定容差（栅格格数） */
 const PAINTER_BRUSH = 11;                /* 笔画粗细（逻辑尺寸） */
 const PAINTER_FRAC_CAP = 0.40;           /* 单次扣血上限（草书神似） */
+const PAINTER_PVP_FRAC_MULT = 0.60;      /* ★v199 练习模式（PvP）每字临摹伤害下调为 60%：神似17%/形似11%/尚可5%/走形1%，草书最高24% */
 const PAINTER_STYLES = [
   { id:'kai',  name:'楷书', cd:12, mult:1.00, time:6.5, bold:false, tf:{ sx:1.00, sy:1.00, skew:0,     rot:0 },
     font:'"KaiTi","STKaiti","Kaiti SC","楷体","BiauKai","SimSun",serif' },
@@ -8687,7 +8688,9 @@ function painterGradeFor(score, styleIdx){
   let g = PAINTER_GRADES[PAINTER_GRADES.length - 1];
   for(const x of PAINTER_GRADES){ if(score >= x.min){ g = x; break; } }
   const style = PAINTER_STYLES[styleIdx] || PAINTER_STYLES[0];
-  const frac = Math.min(PAINTER_FRAC_CAP, g.frac * (style.mult || 1));
+  /* ★v199 练习模式（PvP）每字伤害下调：刷图保持原百分比，练习模式整体 ×0.6 */
+  const modeMul = (typeof G !== 'undefined' && G && G.isPvp) ? PAINTER_PVP_FRAC_MULT : 1;
+  const frac = Math.min(PAINTER_FRAC_CAP * modeMul, g.frac * (style.mult || 1) * modeMul);
   return { name:g.name, frac:frac, color:g.color, score:score };
 }
 function painterScore(p, st){
