@@ -1084,7 +1084,7 @@ function damageEnemy(e,dmg,src,opt){
   }
   /* ★ 敌人格挡机制 */
   let blocked = false;
-  if(e.blocking && e.blocking > 0){
+  if(e.blocking && e.blocking > 0 && !opt.ignoreBlock){   /* ★v190 opt.ignoreBlock：折扇答题伤害不吃格挡减伤 */
     blocked = true;
     dmg *= 0.2; /* 格挡减少80%伤害 */
     spawnText(e.x, e.y, 120+e.h, '格挡!', '#88ccff', 24);

@@ -7627,7 +7627,11 @@ function poetPickQuestion(){
     wrongId: did
   };
 }
-/* 作答后的伤害结算与演出：按 rev.frac（连对递增后的百分比）扣目标最大生命；答错固定 5% */
+/* 作答后的伤害结算与演出
+   · 练习模式：连对递增 20/22/25/30%，答错 5%（由 PVP 预算精确截断）
+   · 刷图小怪（含精英/副将）：答对直接秒杀（100%），答错扣 50%
+   · 刷图 Boss：走连对表 20/22/25/30%，答错 5%
+   答错一律中断连对（下次答对从 20% 重新起算） */
 function poetStrike(p, correct, rev){
   if(!G || !p) return;
   const now = G.t || 0;
@@ -7638,6 +7642,9 @@ function poetStrike(p, correct, rev){
   const tg = skAim(p, 300);
   const s = skSpot(p, tg, 180, 900);
   const tx = s.x, ty = s.y;
+  const comboNow = (rev && rev.combo) ? rev.combo : 1;
+  const badBase = (rev && rev.comboBefore > 0) ? ('连对×' + rev.comboBefore + ' 中断') : '连对中断';
+  let desc = '';
   if(G.isPvp){
     /* 练习模式：写入本轮专属预算 = 对方最大生命 × 百分比；传入足够大的基数让预算精确截断成该百分比 */
     const tgt = (p === G.player) ? G.player2 : G.player;
@@ -7645,19 +7652,38 @@ function poetStrike(p, correct, rev){
     const bud = budHp * frac;
     p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
     meleeAoe(p, tx, ty, correct ? 280 : 140, Math.max(1, bud * 5), { kb: correct ? 300 : 30, launch: correct });
+    desc = correct ? ('连对×' + comboNow + ' · 扣除 ' + pct + '% 最大生命') : (badBase + ' · 仅扣 ' + pct + '% 最大生命');
   } else {
-    /* 刷图：对范围内每只敌人按自身最大生命百分比扣血（无视防御与等级修正） */
+    /* 刷图：范围内逐只结算（无视防御/等级/随机暴击/格挡，保证规则确定） */
     const R = correct ? 280 : 140;
+    let hitMob = 0, hitBoss = 0;
     for(const e of G.enemies){
       if(!e || !e.alive) continue;
       const dx = e.x - tx, dy = (e.y - ty) * 2.2;
       const rr = R + (e.radius || 26);
       if(dx * dx + dy * dy >= rr * rr) continue;
+      const isBoss = !!(e.def && e.def.boss);
+      let f;
+      if(isBoss) f = correct ? frac : POET_WRONG_FRAC;   /* Boss：连对表 / 答错5% */
+      else f = correct ? 1.0 : 0.5;                     /* 小怪：答对秒杀 / 答错半血 */
       const hpMax = Math.max(1, e.maxHp || e.hp || 1);
-      const dmg = Math.max(1, Math.round(hpMax * frac));
-      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, kb: correct ? 240 : 30, launch: correct });
+      const dmg = Math.max(1, Math.round(hpMax * f));
+      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, kb: correct ? 240 : 30, launch: correct });
+      if(isBoss) hitBoss++; else hitMob++;
+    }
+    if(correct){
+      if(hitMob && hitBoss) desc = '秒杀小怪 · Boss 扣 ' + pct + '% 最大生命';
+      else if(hitMob) desc = '秒杀小怪！';
+      else if(hitBoss) desc = '连对×' + comboNow + ' · Boss 扣除 ' + pct + '% 最大生命';
+      else desc = '连对×' + comboNow + ' · 扣除 ' + pct + '% 最大生命';
+    } else {
+      const parts = [];
+      if(hitMob) parts.push('小怪 -50%');
+      if(hitBoss) parts.push('Boss -' + pct + '%');
+      desc = badBase + (parts.length ? (' · ' + parts.join(' · ')) : '');
     }
   }
+  if(rev) rev.desc = desc;
   if(correct){
     addEffect('skillSigil', tx, ty, 0.9, { kind:'fan', r:180, h:48, color:'#8ff0c8', color2:'#d0ffe8', color3:'#ffffff', spin:1.4 });
     addEffect('inkStroke', tx, ty - 20, 0.65, { color:'#12342c', color2:'#8ff0c8', w:300, h:70, angle:rand(-0.35, 0.35) });
@@ -7668,7 +7694,7 @@ function poetStrike(p, correct, rev){
     if(typeof ripple === 'function') ripple(tx, ty, 0.9, { r:260, rings:3, gap:0.1, color:'#8ff0c8', h:66 });
     spawnText(tx, ty - 170, 160, '答对！', '#ffe9a8', 32);
     spawnText(tx, ty - 132, 140, rev.f + '，' + rev.s, '#d9fff0', 24);
-    spawnText(tx, ty - 100, 130, (rev && rev.combo ? ('连对×' + rev.combo + ' · ') : '') + '扣除 ' + pct + '% 最大生命', '#ffe9a8', 20);
+    spawnText(tx, ty - 100, 130, desc, '#ffe9a8', 20);
     if(typeof skShake === 'function') skShake(16, 0.1, '#8ff0c8');
     G.flash = Math.max(G.flash || 0, 0.20); G.hitFlashColor = '#d0ffe8';
     if(typeof playSound === 'function') playSound('explosion');
@@ -7676,8 +7702,9 @@ function poetStrike(p, correct, rev){
   } else {
     addEffect('hitRing', tx, ty, 0.3, { color:'#9aa4ad', r:46 });
     addEffect('inkStroke', tx, ty, 0.45, { color:'#2a2a2a', color2:'#8a93a8', w:150, h:36, angle:rand(-0.5, 0.5) });
-    spawnText(tx, ty - 170, 160, '答错！连对中断', '#ff9a8a', 28);
-    spawnText(tx, ty - 132, 130, '正确答案：' + rev.correctKey + '. ' + rev.s + ' · 仅扣 ' + pct + '%', '#ffd0c4', 22);
+    spawnText(tx, ty - 170, 160, '答错！' + badBase, '#ff9a8a', 28);
+    spawnText(tx, ty - 132, 130, '正确答案：' + rev.correctKey + '. ' + rev.s, '#ffd0c4', 22);
+    spawnText(tx, ty - 100, 130, desc, '#ffb0a0', 20);
     if(typeof skShake === 'function') skShake(6, 0.06, '#ff9a8a');
     G.flash = Math.max(G.flash || 0, 0.08); G.hitFlashColor = '#ff9a8a';
     if(typeof playSound === 'function') playSound('impact');

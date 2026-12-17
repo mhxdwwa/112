@@ -6952,7 +6952,7 @@ function drawPoetQuiz(){
       const line2 = '正确答案：' + (rv.correctKey || 5) + ' · ' + (rv.s || '');
       const line3 = (rv.f || '') + '，' + (rv.s || '');
       const line4 = '—— ' + (rv.a || '') + '《' + (rv.t || '') + '》';
-      const lineC = (rv.comboBefore > 0 ? ('连对×' + rv.comboBefore + ' 中断 · ') : '') + '仅扣 5% 最大生命';
+      const lineC = rv.desc || '连对中断';
       ctx.font = 'bold 17px "Microsoft YaHei"'; const w2 = ctx.measureText(line2).width;
       ctx.font = 'bold 14px "Microsoft YaHei"'; const w3 = ctx.measureText(line3).width;
       ctx.font = 'bold 12px "Microsoft YaHei"'; const w4 = ctx.measureText(line4).width;
@@ -6985,7 +6985,7 @@ function drawPoetQuiz(){
       const rv = st.reveal;
       const line2 = (rv.f || '') + '，' + (rv.s || '');
       const line3 = '—— ' + (rv.a || '') + '《' + (rv.t || '') + '》';
-      const lineC = '连对×' + (rv.combo || 1) + ' · 扣除 ' + Math.round((rv.frac || 0) * 100) + '% 最大生命';
+      const lineC = rv.desc || ('连对×' + (rv.combo || 1) + ' · 扣除 ' + Math.round((rv.frac || 0) * 100) + '% 最大生命');
       ctx.font = 'bold 17px "Microsoft YaHei"'; const w2 = ctx.measureText(line2).width;
       ctx.font = 'bold 13px "Microsoft YaHei"'; const w3 = ctx.measureText(line3).width;
       ctx.font = 'bold 15px "Microsoft YaHei"'; const wc = ctx.measureText(lineC).width;
