@@ -400,12 +400,12 @@ const WEAPONS = [
   { id:'mole', name:'捶地鼠', color:'#c89a5a', atkMul:1.15, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:200,windup:0.08,strike:0.07,recover:0.14,kb:190,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.09,strike:0.07,recover:0.16,kb:225,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.11,strike:0.08,recover:0.18,kb:255,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.13,strike:0.09,recover:0.22,kb:315,sound:'bladeSwing'},{type:'slam',dmg:2.9,reach:240,windup:0.18,strike:0.11,recover:0.34,kb:510,launch:true,sound:'bladeSwing'} ],
     skills:[
-      {name:'锤击',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'地鼠·锤击',desc:'巨锤追踪砸落，力量沉猛'},
-      {name:'钻地·蓄势',key:'2',cost:21,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'地鼠·钻地',desc:'钻入地下蓄势，破土强化下一招'},
-      {name:'土刺',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'地底·土刺',desc:'地面窜出土刺，戳穿敌人'},
-      {name:'穿山突',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'穿山突',desc:'穿山而行自敌脚下破土突袭'},
-      {name:'震荡锤',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'震荡锤',desc:'重锤连砸，震得地动山摇'},
-      {name:'地动山摇',key:'6',cost:70,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'穿山力士',desc:'巨锤擎天砸落，大地崩裂山摇地动'}
+      {name:'锤击·一洞',key:'1',cost:0,cd:0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'打地鼠',desc:'打地鼠：按 1~6 敲击头顶对应数字黑洞里冒出的老鼠；连击越高伤害越高(每击4%起递增至12%最大生命)且地鼠冒头越来越快，12连击直接消灭目标；敲错洞/打空/地鼠逃走会断连重计。无蓝耗、无冷却。'},
+      {name:'钻地·二洞',key:'2',cost:0,cd:0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'打地鼠',desc:'打地鼠：按 1~6 敲击头顶对应数字黑洞里冒出的老鼠；连击越高伤害越高(每击4%起递增至12%最大生命)且地鼠冒头越来越快，12连击直接消灭目标；敲错洞/打空/地鼠逃走会断连重计。无蓝耗、无冷却。'},
+      {name:'土刺·三洞',key:'3',cost:0,cd:0,unlock:1,plannedUnlock:1,maxLv:12,spCost:8,spStep:1,power:4.2,src:'打地鼠',desc:'打地鼠：按 1~6 敲击头顶对应数字黑洞里冒出的老鼠；连击越高伤害越高(每击4%起递增至12%最大生命)且地鼠冒头越来越快，12连击直接消灭目标；敲错洞/打空/地鼠逃走会断连重计。无蓝耗、无冷却。'},
+      {name:'穿山·四洞',key:'4',cost:0,cd:0,unlock:1,plannedUnlock:1,maxLv:15,spCost:10,spStep:2,power:5.9,src:'打地鼠',desc:'打地鼠：按 1~6 敲击头顶对应数字黑洞里冒出的老鼠；连击越高伤害越高(每击4%起递增至12%最大生命)且地鼠冒头越来越快，12连击直接消灭目标；敲错洞/打空/地鼠逃走会断连重计。无蓝耗、无冷却。'},
+      {name:'震荡·五洞',key:'5',cost:0,cd:0,unlock:1,plannedUnlock:1,maxLv:12,spCost:14,spStep:2,power:11.2,src:'打地鼠',desc:'打地鼠：按 1~6 敲击头顶对应数字黑洞里冒出的老鼠；连击越高伤害越高(每击4%起递增至12%最大生命)且地鼠冒头越来越快，12连击直接消灭目标；敲错洞/打空/地鼠逃走会断连重计。无蓝耗、无冷却。'},
+      {name:'地动·六洞',key:'6',cost:0,cd:0,unlock:1,plannedUnlock:1,maxLv:10,spCost:18,spStep:2,power:18.2,src:'打地鼠',desc:'打地鼠：按 1~6 敲击头顶对应数字黑洞里冒出的老鼠；连击越高伤害越高(每击4%起递增至12%最大生命)且地鼠冒头越来越快，12连击直接消灭目标；敲错洞/打空/地鼠逃走会断连重计。无蓝耗、无冷却。'}
     ] },
   { id:'dice', name:'骰盅', color:'#c9a8ff', atkMul:1.0, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.4,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:0.45,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:0.5,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:0.55,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:220,sound:'swordSwing'},{type:'slam',dmg:0.8,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:320,launch:true,sound:'swordSwing'} ],

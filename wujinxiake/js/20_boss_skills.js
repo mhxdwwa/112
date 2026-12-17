@@ -1702,6 +1702,12 @@ function tryUseSkill(p, idx){
     if(typeof poetPress === 'function') poetPress(p, idx);
     return;
   }
+  /* ★v193 捶地鼠（打地鼠）：1~6 全是敲击键（无蓝耗/无冷却），按头顶黑洞数字敲冒头老鼠；
+     连击递增真实伤害、越打越快，12 连击直接消灭；敲错/空锤/溜走断连重计（全在 molePress 处理） */
+  if(w.id === 'mole'){
+    if(typeof molePress === 'function') molePress(p, idx);
+    return;
+  }
   /* ★ PK 模式：六招全开，不受等级与任务限制 */
   if(!p.pvpAllSkills){
     if(p.skillsUnlocked && !p.skillsUnlocked[idx]){

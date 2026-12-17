@@ -268,13 +268,14 @@ const SKILL_ICONS = {
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>`,
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4 h4 l-2 12 Z"/><circle cx="12" cy="12" r="8" opacity=".35"/></svg>`
   ],
+  /* ★v193 捶地鼠（打地鼠）：图标重做为「圆圈+醒目大数字 1~6」，对应头顶六个黑洞 */
   mole: [
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 h8 v5 h-8 Z"/><path d="M12 9 L12 19" stroke-width="2.4"/><path d="M7 18 L9 16 M17 18 L15 16" opacity=".6"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17 Q12 9 18 17 Z"/><path d="M12 13 v3" opacity=".6"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19 L10 8 L12 19 Z M13 19 L15 10 L17 19 Z" opacity=".85"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 Q10 10 16 14 L20 18" opacity=".7"/><path d="M12 12 L12 8" opacity=".6"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19 Q12 15 19 19 M8 21 Q12 18 16 21" opacity=".7"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3 h10 v7 H7 Z"/><path d="M12 10 L12 21" stroke-width="2.6"/><path d="M6 18 L8 16 M18 18 L16 16" opacity=".6"/></svg>`
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><ellipse cx="12" cy="20" rx="9.6" ry="2.6" fill="currentColor" fill-opacity="0.30"/><circle cx="12" cy="11.2" r="9.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><text x="12" y="16.4" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">1</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><ellipse cx="12" cy="20" rx="9.6" ry="2.6" fill="currentColor" fill-opacity="0.30"/><circle cx="12" cy="11.2" r="9.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><text x="12" y="16.4" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">2</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><ellipse cx="12" cy="20" rx="9.6" ry="2.6" fill="currentColor" fill-opacity="0.30"/><circle cx="12" cy="11.2" r="9.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><text x="12" y="16.4" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">3</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><ellipse cx="12" cy="20" rx="9.6" ry="2.6" fill="currentColor" fill-opacity="0.30"/><circle cx="12" cy="11.2" r="9.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><text x="12" y="16.4" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">4</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><ellipse cx="12" cy="20" rx="9.6" ry="2.6" fill="currentColor" fill-opacity="0.30"/><circle cx="12" cy="11.2" r="9.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><text x="12" y="16.4" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">5</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><ellipse cx="12" cy="20" rx="9.6" ry="2.6" fill="currentColor" fill-opacity="0.30"/><circle cx="12" cy="11.2" r="9.2" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><text x="12" y="16.4" text-anchor="middle" font-size="14" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">6</text></svg>`
   ],
   dice: [
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7 L19 7 L16.5 19 L7.5 19 Z" fill="#c9a8ff" stroke="#7a5aa8"/><path d="M4 7 L20 7" stroke="#7a5aa8"/><circle cx="12" cy="13" r="1.5" fill="#3a2a5a" stroke="none"/></svg>`,
@@ -463,7 +464,7 @@ function updateSkillDamageDisplay(){
   for(const [num, p] of pairs){
     if(!p) continue;
     const prefix = num === 1 ? 'p1' : 'p2';
-    const _isPoet = !!(WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].id === 'poet');
+    const _isSpecial = !!(WEAPONS[p.weaponIdx] && (WEAPONS[p.weaponIdx].id === 'poet' || WEAPONS[p.weaponIdx].id === 'mole'));
     for(let i = 0; i < 6; i++){
       const el = document.getElementById(prefix + 'skill' + (i + 1));
       if(!el) continue;
@@ -472,7 +473,7 @@ function updateSkillDamageDisplay(){
       if(oldDmg) oldDmg.remove();
       const oldLv = el.querySelector('.skill-lv');
       if(oldLv) oldLv.remove();
-      if(_isPoet) continue;   /* ★v187 折扇：图标中心要看大数字，不叠伤害/等级 */
+      if(_isSpecial) continue;   /* ★v187/v193 折扇/捶地鼠：图标中心要看大数字，不叠伤害/等级 */
       /* 检查技能是否已解锁 */
       let locked = false;
       if(!p.pvpAllSkills && !G.isPvp){
@@ -508,12 +509,12 @@ function refreshSkillLockUI(){
   for(const [num, p] of pairs){
     if(!p) continue;
     const prefix = num === 1 ? 'p1' : 'p2';
-    const _isPoet = !!(WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].id === 'poet');
+    const _isSpecial = !!(WEAPONS[p.weaponIdx] && (WEAPONS[p.weaponIdx].id === 'poet' || WEAPONS[p.weaponIdx].id === 'mole'));
     for(let i = 0; i < 6; i++){
       const el = document.getElementById(prefix + 'skill' + (i + 1));
       if(!el) continue;
       let locked = false;
-      if(!p.pvpAllSkills && !G.isPvp && !_isPoet){
+      if(!p.pvpAllSkills && !G.isPvp && !_isSpecial){
         locked = !(p.skillsUnlocked && p.skillsUnlocked[i]);
       }
       /* 隐藏而非灰显：未学习的技能不占视觉，学会后再出现 */

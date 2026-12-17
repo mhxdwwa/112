@@ -8150,3 +8150,134 @@ function poetRestoreDOM(){
   }catch(e){}
 }
 if(typeof setInterval === 'function') setInterval(poetRestoreDOM, 400);
+
+/* =====================================================================
+   ★★★ v193 捶地鼠（mole）· 打地鼠反应玩法
+   · 1~6 技能全部是敲击键（无蓝耗、无冷却）：头顶六个黑洞标 1~6，
+     随机黑洞冒出老鼠头，按对应数字键敲中即可。
+   · 每敲中一次：按目标最大生命扣 %（第1击4%，每连击+1%，封顶12%）；
+     冒头窗口与出现间隔都会随连击变短（越打越快）；
+     连击达到 12 时本击直接消灭范围内的敌人（十二连必杀）。
+   · 失败（敲错洞 / 没鼠时空锤 / 地鼠超时溜走）：连击清零、重新计数，
+     之前已经扣掉的血量不返还（按已打中的次数结算）。
+   ===================================================================== */
+const MOLE_HOLES = 6;
+const MOLE_BASE_FRAC = 0.04;        /* 第 1 击：目标最大生命 4% */
+const MOLE_STEP_FRAC = 0.01;        /* 每多 1 连击 +1% */
+const MOLE_CAP_FRAC = 0.12;         /* 单次封顶 12% */
+const MOLE_KILL_COMBO = 12;         /* 12 连击：直接消灭目标 */
+const MOLE_WINDOW_BASE = 1.35;      /* 初始冒头停留时间(秒) */
+const MOLE_WINDOW_STEP = 0.05;      /* 每连击缩短 0.05s */
+const MOLE_WINDOW_MIN = 0.45;       /* 最短停留 0.45s */
+const MOLE_GAP_BASE = 0.55;         /* 初始下一只出现间隔(秒) */
+const MOLE_GAP_STEP = 0.03;         /* 每连击缩短 0.03s */
+const MOLE_GAP_MIN = 0.18;          /* 最短间隔 0.18s */
+
+function moleGameState(p){
+  if(!p) return null;
+  if(!p.moleGame || p.moleGame._G !== G){
+    p.moleGame = { _G:G, nextAt:(G.t || 0) + 1.0, mouseUp:false, hole:-1, lastHole:-1, upAt:0, upUntil:0,
+      combo:0, maxCombo:0, hits:0, misses:0, whiffUntil:0, feedback:'', fbUntil:0, fbColor:'#ffe9a8' };
+  }
+  return p.moleGame;
+}
+function moleWindow(combo){ return Math.max(MOLE_WINDOW_MIN, MOLE_WINDOW_BASE - MOLE_WINDOW_STEP * Math.max(0, combo | 0)); }
+function moleGap(combo){ return Math.max(MOLE_GAP_MIN, MOLE_GAP_BASE - MOLE_GAP_STEP * Math.max(0, combo | 0)); }
+function moleFracFor(n){ return Math.min(MOLE_CAP_FRAC, MOLE_BASE_FRAC + MOLE_STEP_FRAC * Math.max(0, n - 1)); }
+function molePlayerList(){
+  const out = [];
+  if(!G) return out;
+  if(G.player && !G.player.dead) out.push(G.player);
+  if(G.isPvp && G.player2 && !G.player2.dead) out.push(G.player2);
+  return out;
+}
+/* 每帧推进：超时判负、到点冒新鼠（由 21_combat 每帧调用） */
+function updateMoleGame(dt){
+  if(!G) return;
+  const now = G.t || 0;
+  for(const p of molePlayerList()){
+    const w = WEAPONS[p.weaponIdx];
+    if(!w || w.id !== 'mole') continue;
+    const st = moleGameState(p);
+    if(!st) continue;
+    if(st.mouseUp && now >= (st.upUntil || 0)){
+      /* 地鼠溜走：连击中断（已造成的伤害保留） */
+      const prev = st.combo || 0;
+      st.mouseUp = false; st.hole = -1;
+      st.misses = (st.misses || 0) + 1;
+      st.combo = 0;
+      st.feedback = prev > 0 ? ('地鼠溜走！连击×' + prev + ' 中断') : '地鼠溜走！';
+      st.fbUntil = now + 1.0; st.fbColor = '#ff9a8a';
+      st.nextAt = now + moleGap(0);
+      if(typeof playSound === 'function') playSound('impact');
+    }
+    if(!st.mouseUp && now >= (st.nextAt || 0)){
+      let h = Math.floor(Math.random() * MOLE_HOLES);
+      if(MOLE_HOLES > 1 && h === st.lastHole) h = (h + 1 + Math.floor(Math.random() * (MOLE_HOLES - 1))) % MOLE_HOLES;
+      st.hole = h; st.lastHole = h; st.mouseUp = true; st.upAt = now;
+      st.upUntil = now + moleWindow(st.combo || 0);
+    }
+  }
+}
+/* 敲中结算：按目标最大生命百分比真实伤害（刷图/PVP 同规则）；十二连直接消灭 */
+function moleStrike(p, frac, n, killExec){
+  if(!G || !p) return;
+  const now = G.t || 0;
+  const tg = skAim(p, 300);
+  const s = skSpot(p, tg, 180, 900);
+  const tx = s.x, ty = s.y;
+  const f = killExec ? 1.0 : frac;
+  if(G.isPvp){
+    const tgt = (p === G.player) ? G.player2 : G.player;
+    const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
+    const bud = budHp * f;
+    p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
+    meleeAoe(p, tx, ty, 280, Math.max(1, bud * 5), { kb: 40, noInvuln:true, trueHit:true });
+  } else {
+    for(const e of G.enemies){
+      if(!e || !e.alive) continue;
+      const dx = e.x - tx, dy = (e.y - ty) * 2.2;
+      const rr = 280 + (e.radius || 26);
+      if(dx * dx + dy * dy >= rr * rr) continue;
+      const hpMax = Math.max(1, e.maxHp || e.hp || 1);
+      const dmg = Math.max(1, Math.round(hpMax * f));
+      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, trueHit: true, kb: 80 });
+    }
+  }
+}
+/* 1~6 号键统一入口 */
+function molePress(p, idx){
+  if(!G || !p || p.dead) return;
+  const st = moleGameState(p);
+  if(!st) return;
+  const now = G.t || 0;
+  if(now < (st.whiffUntil || 0)) return;           /* 空锤硬直 */
+  if(st.mouseUp && idx === st.hole){
+    /* 敲中 */
+    const n = (st.combo || 0) + 1;
+    const killExec = (n === MOLE_KILL_COMBO);
+    const frac = moleFracFor(n);
+    st.combo = n; st.maxCombo = Math.max(st.maxCombo || 0, n); st.hits = (st.hits || 0) + 1;
+    st.mouseUp = false; st.hole = -1;
+    st.feedback = killExec ? ('十二连击 · 直接消灭！') : ('连击×' + n + ' · 扣除 ' + Math.round(frac * 100) + '% 最大生命');
+    st.fbUntil = now + 0.85; st.fbColor = killExec ? '#ffd166' : '#ffe9a8';
+    st.nextAt = now + moleGap(n);
+    addEffect('hitRing', p.x, p.y - 110, 0.22, { color:'#ffd166', r:44 });
+    spawnText(p.x, p.y - 172, 160, killExec ? ('敲中×' + n + ' · 必杀！') : ('敲中！连击×' + n), killExec ? '#ffd166' : '#ffe9a8', 22);
+    if(typeof playSound === 'function') playSound('impact');
+    moleStrike(p, frac, n, killExec);
+  } else {
+    /* 失败：敲错洞 / 空锤 → 连击清零，重新计数（已扣血量保留） */
+    const wasUp = !!(st.mouseUp && idx !== st.hole);
+    const prev = st.combo || 0;
+    st.combo = 0; st.misses = (st.misses || 0) + 1;
+    st.mouseUp = false; st.hole = -1;
+    st.whiffUntil = now + 0.3;
+    st.feedback = wasUp ? '敲错洞了！连击中断' : (prev > 0 ? ('打空了！连击×' + prev + ' 中断') : '打空了！');
+    st.fbUntil = now + 0.9; st.fbColor = '#ff9a8a';
+    st.nextAt = now + moleGap(0);
+    addEffect('hitRing', p.x, p.y - 110, 0.25, { color:'#9aa4ad', r:34 });
+    spawnText(p.x, p.y - 172, 150, st.feedback, '#ff9a8a', 20);
+    if(typeof playSound === 'function') playSound('impact');
+  }
+}

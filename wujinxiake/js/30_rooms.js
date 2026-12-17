@@ -6211,6 +6211,7 @@ function drawAllStatusAuras(){
   if(typeof drawJiangshiReviveFx === 'function') drawJiangshiReviveFx(); /* ★v179 尸王血爪：复活演出持续特效 */
   if(typeof drawZitherMelody === 'function') drawZitherMelody(); /* ★v182 焦尾琴：曲谱与当前点亮音符提示 */
   if(typeof drawPoetQuiz === 'function') drawPoetQuiz();         /* ★v187 折扇（诗客）：头顶诗词问答与 5/6 选项 */
+  if(typeof drawMoleGame === 'function') drawMoleGame();         /* ★v193 捶地鼠：头顶六个黑洞与冒头老鼠 */
 }
 
 
@@ -7008,6 +7009,115 @@ function drawPoetQuiz(){
       ctx.fillStyle = 'rgba(208,255,232,0.85)';
       ctx.font = 'bold 13px "Microsoft YaHei"';
       ctx.fillText(line3, bx, cy0 + 93);
+    }
+    ctx.restore();
+  }
+}
+
+/* ★v193 捶地鼠（打地鼠）：头顶六个黑洞（标 1~6，对应六个技能键），随机冒鼠头
+   - 鼠头从洞里冒出，窗口倒计时条由绿变红；
+   - 顶部显示连击数/下一击百分比/十二连必杀；底部反馈命中或失误文字。 */
+function drawMoleGame(){
+  if(!G) return;
+  const ents = [];
+  if(G.player) ents.push(G.player);
+  if(G.isPvp && G.player2) ents.push(G.player2);
+  const now = G.t || 0;
+  for(const p of ents){
+    const w = WEAPONS[p.weaponIdx];
+    if(!w || w.id !== 'mole' || p.dead) continue;
+    const st = p.moleGame;
+    if(!st || st._G !== G) continue;
+    const sc = depthScale(p.y) * (p.scale || 1);
+    const bx = p.x, by = p.y - (p.h || 0) - 150 * sc;
+    const gap = 30;
+    const x0 = bx - gap * (MOLE_HOLES - 1) / 2;
+    const combo = st.combo || 0;
+    const nextN = combo + 1;
+    const nextPct = Math.round(moleFracFor(nextN) * 100);
+    const killNext = (nextN >= MOLE_KILL_COMBO);
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    /* 顶部状态条 */
+    const head = '打 地 鼠 · 连击 ' + combo + ' · ' + (killNext ? '下一击必杀' : ('下一击 ' + nextPct + '%'));
+    ctx.font = 'bold 11px "Microsoft YaHei"';
+    const hw = ctx.measureText(head).width + 24;
+    ctx.fillStyle = 'rgba(24,16,10,0.86)';
+    ctx.beginPath(); ctx.roundRect(bx - hw / 2, by - 64, hw, 18, 9); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,180,90,0.7)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(bx - hw / 2 + 0.5, by - 63.5, hw - 1, 17, 9); ctx.stroke();
+    ctx.fillStyle = '#ffd9a8';
+    ctx.fillText(head, bx, by - 54.5);
+    /* 六个黑洞 + 数字 */
+    for(let i = 0; i < MOLE_HOLES; i++){
+      const hx = x0 + i * gap;
+      const isHot = !!(st.mouseUp && st.hole === i);
+      ctx.fillStyle = 'rgba(6,8,12,0.92)';
+      ctx.beginPath(); ctx.ellipse(hx, by, 11, 6.5, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = isHot ? '#ffd166' : 'rgba(170,130,86,0.75)';
+      ctx.lineWidth = isHot ? 1.8 : 1.1;
+      ctx.beginPath(); ctx.ellipse(hx, by, 11, 6.5, 0, 0, TAU); ctx.stroke();
+      if(isHot){
+        const tRise = Math.max(0, Math.min(1, (now - (st.upAt || now)) / 0.09));
+        const bob = Math.sin(now * 22) * 1.2;
+        const hy = by - 4 - 12 * tRise + bob;
+        /* 耳朵 */
+        ctx.fillStyle = '#8f6a48';
+        ctx.beginPath(); ctx.arc(hx - 7.5, hy - 8, 4.2, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + 7.5, hy - 8, 4.2, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#d9a37c';
+        ctx.beginPath(); ctx.arc(hx - 7.5, hy - 8, 2.2, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + 7.5, hy - 8, 2.2, 0, TAU); ctx.fill();
+        /* 鼠头 */
+        ctx.fillStyle = '#a87c52';
+        ctx.beginPath(); ctx.ellipse(hx, hy, 10, 9, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(40,24,12,0.8)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.ellipse(hx, hy, 10, 9, 0, 0, TAU); ctx.stroke();
+        /* 眼睛与鼻子 */
+        ctx.fillStyle = '#1a1008';
+        ctx.beginPath(); ctx.arc(hx - 3.8, hy - 1.6, 1.6, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + 3.8, hy - 1.6, 1.6, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#ffb0a8';
+        ctx.beginPath(); ctx.arc(hx, hy + 2.6, 1.5, 0, TAU); ctx.fill();
+        /* 胡须 */
+        ctx.strokeStyle = 'rgba(240,230,220,0.75)'; ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(hx - 5, hy + 3); ctx.lineTo(hx - 12, hy + 1.5);
+        ctx.moveTo(hx - 5, hy + 4.5); ctx.lineTo(hx - 12, hy + 6);
+        ctx.moveTo(hx + 5, hy + 3); ctx.lineTo(hx + 12, hy + 1.5);
+        ctx.moveTo(hx + 5, hy + 4.5); ctx.lineTo(hx + 12, hy + 6);
+        ctx.stroke();
+      }
+      /* 数字标 */
+      ctx.fillStyle = isHot ? '#ffd166' : 'rgba(20,24,30,0.86)';
+      ctx.beginPath(); ctx.arc(hx, by - 20, 8, 0, TAU); ctx.fill();
+      ctx.strokeStyle = isHot ? 'rgba(255,233,168,0.95)' : 'rgba(150,120,90,0.65)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(hx, by - 20, 8, 0, TAU); ctx.stroke();
+      ctx.font = 'bold 10px Arial, Helvetica, sans-serif';
+      ctx.fillStyle = isHot ? '#3a2410' : '#e8d4b8';
+      ctx.fillText(String(i + 1), hx, by - 19.4);
+    }
+    /* 冒头窗口倒计时条 */
+    const barW = gap * (MOLE_HOLES - 1) + 30;
+    const bx0 = bx - barW / 2;
+    if(st.mouseUp){
+      const dur = Math.max(0.05, (st.upUntil || now) - (st.upAt || now));
+      const ratio = Math.max(0, Math.min(1, ((st.upUntil || now) - now) / dur));
+      ctx.fillStyle = 'rgba(10,8,6,0.8)';
+      ctx.beginPath(); ctx.roundRect(bx0, by + 13, barW, 5, 2.5); ctx.fill();
+      ctx.fillStyle = ratio > 0.55 ? '#8ff0c8' : (ratio > 0.28 ? '#ffd166' : '#ff7a6a');
+      ctx.beginPath(); ctx.roundRect(bx0, by + 13, Math.max(0, barW * ratio), 5, 2.5); ctx.fill();
+    }
+    /* 反馈文字 */
+    if(st.feedback && now < (st.fbUntil || 0)){
+      ctx.font = 'bold 13px "Microsoft YaHei"';
+      ctx.fillStyle = st.fbColor || '#ffe9a8';
+      ctx.fillText(st.feedback, bx, by + 31);
+    } else {
+      ctx.font = 'bold 11px "Microsoft YaHei"';
+      ctx.fillStyle = 'rgba(232,212,184,0.72)';
+      ctx.fillText('按对应数字敲头 · 敲错或地鼠溜走会断连', bx, by + 31);
     }
     ctx.restore();
   }

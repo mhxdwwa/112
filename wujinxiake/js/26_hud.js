@@ -767,7 +767,7 @@ function drawTownHud(){
       const sk = w.skills[i] || {};
       const x = sx + i * (SS + SG);
       let unl = !!(p.skillsUnlocked && p.skillsUnlocked[i]);
-      if(w.id === 'poet') unl = true;   /* ★v187 折扇：四题键与两择答键开局即可用 */
+      if(w.id === 'poet' || w.id === 'mole') unl = true;   /* ★v187/v193 折扇、捶地鼠：全部按键开局即可用 */
       const hoopsLocked = (w.id === 'hoops' && !unl);   /* 篮球终结者：未解锁槽灰显，不隐藏 */
       if(!unl && !hoopsLocked) continue;   /* ★ 只显示已领悟的技能槽 */
       const lvOk = (p.level || 1) >= (sk.unlock || 1);

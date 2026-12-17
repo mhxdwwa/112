@@ -11,11 +11,11 @@ const CHARACTERS = [
   },
   {
     id:'swordsman', name:'剑士', title:'宝剑宗师', weaponIdx:0, weaponType:'sword',
-    desc:'宝剑精通，攻守兼备，近战均衡型',
+    desc:'十连剑气，普攻化剑齐发，近战均衡',
     pal:{skin:'#f0d9b8', cloth:'#1e3a5f', cloth2:'#122438', belt:'#ffd166', hat:'#0d1b2e', pants:'#122438'},
     hp:5000, mp:70, atk:10, spd:250, crit:3,
     color:'#9fe6ff',
-    skillDesc:['拔刀斩', '月华斩', '翔空斩']
+    skillDesc:['剑开天门', '剑二十三', '万剑归宗', '独孤九剑', '诛仙剑阵', '剑来']
   },
   {
     id:'blademaster', name:'剑客', title:'大刀达人', weaponIdx:1, weaponType:'blade',
@@ -35,11 +35,11 @@ const CHARACTERS = [
   },
   {
     id:'alchemist', name:'炼药师', title:'百草行者', weaponIdx:4, weaponType:'herb',
-    desc:'药草随身，毒愈两全，持续消耗型',
+    desc:'药露留地，毒火灼场，持续消耗',
     pal:{skin:'#f0d9b8', cloth:'#2a4a2a', cloth2:'#16301a', belt:'#7ed957', hat:'#1e3a20', pants:'#16301a'},
     hp:5000, mp:95, atk:9, spd:258, crit:4,
     color:'#7ed957',
-    skillDesc:['青囊一掷', '百草缠身', '生死符', '九花玉露', '千蛛万毒手', '神农百草']
+    skillDesc:['青囊掷露', '藤缠百草', '七毒噬骨', '九花玉露丸', '千蛛万毒手', '神农百草·万物归毒']
   },
   {
     id:'mountaineer', name:'撼山者', title:'开山力士', weaponIdx:5, weaponType:'axe',
@@ -59,27 +59,27 @@ const CHARACTERS = [
   },
   {
     id:'danmaster', name:'丹道师', title:'炉火真君', weaponIdx:7, weaponType:'cauldron',
-    desc:'药鼎炼火，攻守自如，均衡破坏型',
+    desc:'丹火灼敌，连击化烈火，攻守自如',
     pal:{skin:'#f0d9b8', cloth:'#6a2a1a', cloth2:'#3a1208', belt:'#ff7a4a', hat:'#2e1208', pants:'#3a1208'},
     hp:5000, mp:88, atk:12, spd:230, crit:3,
     color:'#ff7a4a',
-    skillDesc:['丹火', '鼎镇压', '三昧真火', '九转金丹', '九龙神火罩', '八卦炉·炼天']
+    skillDesc:['掷鼎', '鼎镇山河', '三昧金丹', '九转金丹', '九丹神火罩', '八卦炉·炼天煮海']
   },
   {
     id:'zither', name:'琴师', title:'弦上仙音', weaponIdx:8, weaponType:'zither',
-    desc:'琴音化刃，音波控场，远程削弱型',
+    desc:'记谱弹音，按完结算，按错可弃谱',
     pal:{skin:'#f0d9b8', cloth:'#5a3a7a', cloth2:'#3a2454', belt:'#c9a2ff', hat:'#2e1a3e', pants:'#3a2454'},
     hp:5000, mp:105, atk:10, spd:255, crit:4,
     color:'#b388ff',
-    skillDesc:['裂弦音刃', '广陵散', '十面埋伏', '高山流水', '胡笳十八拍', '大音希声']
+    skillDesc:['高山流水', '余音绕梁', '十面埋伏', '阳春白雪', '胡笳十八拍', '广陵散']
   },
   {
     id:'shadow', name:'影刃', title:'暗影猎手', weaponIdx:9, weaponType:'shadow',
-    desc:'双匕嗜血，来去无踪，超高暴击型',
+    desc:'潜行隐身，破隐必暴，暴击收割',
     pal:{skin:'#e8c8a0', cloth:'#2a2438', cloth2:'#1a1624', belt:'#ff5fa2', hat:'#16121e', pants:'#1a1624'},
     hp:4800, mp:75, atk:13, spd:300, crit:8,
     color:'#ff5fa2',
-    skillDesc:['影袭', '影分身', '影缚千缠', '血影突', '千影绝杀', '影遁·无声绝杀']
+    skillDesc:['图穷匕见', '藏形匿影', '见血封喉', '以血还血', '鱼肠匕现', '白虹贯日']
   },
   {
     id:'beast', name:'驭兽师', title:'万兽灵官', weaponIdx:10, weaponType:'beast',
@@ -99,7 +99,7 @@ const CHARACTERS = [
   },
   {
     id:'archer', name:'神弓手', title:'百步穿杨', weaponIdx:12, weaponType:'archer',
-    desc:'彤弓劲箭，一击必中，远程精准爆发型',
+    desc:'贯射钉敌，落日连珠，远程精准',
     pal:{skin:'#e8c8a0', cloth:'#7a2418', cloth2:'#4a1408', belt:'#ffd166', hat:'#3a0e08', pants:'#4a1408'},
     hp:4800, mp:100, atk:12, spd:262, crit:7,
     color:'#ffcf5a',
@@ -131,11 +131,11 @@ const CHARACTERS = [
   },
   {
     id:'poet', name:'诗剑仙', title:'青莲居士', weaponIdx:16, weaponType:'poet',
-    desc:'诗酒风流，墨气纵横，近战飘逸爆发型',
+    desc:'诗词问答，连对递增，答错断连',
     pal:{skin:'#f0d9b8', cloth:'#e8f4ee', cloth2:'#a8d8c0', belt:'#7fd4b0', hat:'#cfe8da', pants:'#a8d8c0'},
     hp:4900, mp:95, atk:12, spd:278, crit:6,
     color:'#8ff0c8',
-    skillDesc:['将进酒', '举杯邀月', '青莲扇舞', '十步杀一人', '墨气纵横', '谪仙下凡']
+    skillDesc:['将进酒·出题', '举杯邀月·出题', '青莲扇舞·出题', '十步杀一人·出题', '墨气纵横·择句', '谪仙下凡·择句']
   },
   {
     id:'serpent', name:'水灵仙', title:'白蛇仙子', weaponIdx:17, weaponType:'serpent',
@@ -148,15 +148,15 @@ const CHARACTERS = [
   /* ★★ v87 新增6职业 */
   {
     id:'bomber', name:'炸弹专家', title:'机关爆破师', weaponIdx:18, weaponType:'bomber',
-    desc:'火器机关，抛物线轰炸，远程爆破型',
+    desc:'埋雷叠炸，引爆清场，远程爆破',
     pal:{skin:'#d8b48a', cloth:'#6a3410', cloth2:'#3a1e08', belt:'#ff8a3d', hat:'#2e1a0a', pants:'#3a2408'},
     hp:4700, mp:95, atk:12, spd:250, crit:8,
     color:'#ff8a3d',
-    skillDesc:['投掷炸弹', '散弹喷射', '烟雾弹', '集束炸弹', '回旋链爆', '天火焚城']
+    skillDesc:['引爆', '燃烧弹', '霰弹', '穿甲弹', '集束弹', '核弹']
   },
   {
     id:'wind', name:'御风客', title:'扶摇游侠', weaponIdx:19, weaponType:'wind',
-    desc:'身法如风，青刃回旋，高机动远程型',
+    desc:'御风推拉，风口吸敌，风势增伤',
     pal:{skin:'#f0d9b8', cloth:'#cfeef5', cloth2:'#8fc4d6', belt:'#a8f0ff', hat:'#dff6ff', pants:'#b8dde8'},
     hp:4400, mp:105, atk:10, spd:290, crit:7,
     color:'#a8f0ff',
@@ -172,7 +172,7 @@ const CHARACTERS = [
   },
   {
     id:'jiangshi', name:'将臣', title:'尸王始祖', weaponIdx:21, weaponType:'jiangshi',
-    desc:'吸血续航，残血狂暴，近战持久型',
+    desc:'血爪狂化，吸血续航，尸变复生',
     pal:{skin:'#c8d0c0', cloth:'#4a0e18', cloth2:'#2a0810', belt:'#8b1a2b', hat:'#1a0a10', pants:'#2a1810'},
     hp:5900, mp:60, atk:13, spd:225, crit:5,
     color:'#c8324a',
@@ -180,7 +180,7 @@ const CHARACTERS = [
   },
   {
     id:'ghost', name:'鬼王', title:'森罗之主', weaponIdx:22, weaponType:'ghost',
-    desc:'勾魂束缚，鬼将协战，幽冥控场型',
+    desc:'鬼火勾魂，骷髅鬼卒，群鬼噬敌',
     pal:{skin:'#b8c8b0', cloth:'#123a30', cloth2:'#08201a', belt:'#39d9a0', hat:'#0a1814', pants:'#0e2a22'},
     hp:4600, mp:115, atk:10, spd:252, crit:6,
     color:'#39d9a0',
@@ -261,11 +261,11 @@ const CHARACTERS = [
   },
   {
     id:'mole', name:'捶地鼠', title:'穿山力士', weaponIdx:32, weaponType:'mole',
-    desc:'钻地突袭，重锤撼地，近战爆发型',
+    desc:'打地鼠拼手速，连击递增，十二连必杀',
     pal:{skin:'#d8b48a', cloth:'#4a3a22', cloth2:'#2e2413', belt:'#c89a5a', hat:'#2e2413', pants:'#2e2413'},
     hp:5500, mp:82, atk:13, spd:218, crit:4,
     color:'#c89a5a',
-    skillDesc:['锤击', '钻地·蓄势', '土刺', '穿山突', '震荡锤', '地动山摇']
+    skillDesc:['锤击·一洞', '钻地·二洞', '土刺·三洞', '穿山·四洞', '震荡·五洞', '地动·六洞']
   },
   {
     id:'dice', name:'骰灵童', title:'天命骰仙', weaponIdx:33, weaponType:'dice',
