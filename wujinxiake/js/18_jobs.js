@@ -51,7 +51,7 @@ const CHARACTERS = [
   },
   {
     id:'talismanist', name:'符咒师', title:'黄符道人', weaponIdx:6, weaponType:'talisman',
-    desc:'符纸引雷；练习模式技能克制将臣、鬼王、妖圣，伤害+30%',
+    desc:'符纸引雷；练习模式技能克制将臣、鬼王、妖圣，伤害+20%',
     pal:{skin:'#e8c8a0', cloth:'#3a3a5a', cloth2:'#20203a', belt:'#ffe066', hat:'#1a1a2e', pants:'#20203a'},
     hp:5000, mp:100, atk:11, spd:262, crit:5,
     color:'#ffe066',
@@ -974,8 +974,8 @@ const PVP_DAMAGE_BOOST = 3.2;
 /* ★v202 练习模式·将臣尸变吸血：只有第一次血条清零、起身恢复 20% 最大生命之后，
    将臣的技能与普攻才按【本次实际伤害】的 30% 回血；吸魂一击自身不重复吸血。 */
 const JIANGSHI_PVP_LIFESTEAL = 0.30;
-/* ★v203 练习模式天生克制：符咒师的【技能】对将臣/鬼王/妖圣最终伤害 +30%，普攻不参与。 */
-const TALISMAN_PVP_COUNTER_MUL = 1.30;
+/* ★v203 练习模式天生克制：符咒师的【技能】对将臣/鬼王/妖圣最终伤害 +20%，普攻不参与；★v205 由 +30% 下调为 +20%。 */
+const TALISMAN_PVP_COUNTER_MUL = 1.20;   /* ★v205 原 1.30 → 1.20（+30% → +20%） */
 function pvpTalismanCounterMul(src, target, opt){
   if(!(G && G.isPvp) || !src || !target || !src.isPlayer) return 1;
   if(opt && (opt.basic || opt.noBoost && opt.bombBlast)) return 1;
@@ -984,7 +984,7 @@ function pvpTalismanCounterMul(src, target, opt){
   const tw = (typeof WEAPONS !== 'undefined' && WEAPONS[target.weaponIdx]) || null;
   const tid = target.charId || (tw && tw.id);
   if(tid !== 'jiangshi' && tid !== 'ghost' && tid !== 'demon') return 1;
-  if(typeof spawnText === 'function') spawnText(target.x, target.y - 70, 100, '天生克制 +30%', '#ffe066', 15);
+  if(typeof spawnText === 'function') spawnText(target.x, target.y - 70, 100, '天生克制 +20%', '#ffe066', 15);
   return TALISMAN_PVP_COUNTER_MUL;
 }
 function jiangshiPvpLifesteal(src, final, opt){
@@ -1075,7 +1075,7 @@ function damagePvpPlayer(target,dmg,src,opt){
     budgeted = true;
   }
   if(final <= 0) return;
-  /* ★v203 符咒师技能对将臣/鬼王/妖圣天生克制 +30%（放在预算截断之后，确保实际伤害真的增加） */
+  /* ★v205 符咒师技能对将臣/鬼王/妖圣天生克制 +20%（放在预算截断之后，确保实际伤害真的增加） */
   final = Math.round(final * pvpTalismanCounterMul(src, target, opt));
   /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
   if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);

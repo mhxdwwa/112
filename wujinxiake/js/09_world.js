@@ -130,7 +130,7 @@ const WEAPONS = [
       {name:'刑天舞干戚',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《山海经》· 刑天',desc:'无头亦舞干戚，战意不灭，越战越勇'},
       {name:'盘古开天·混沌初判',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《三五历纪》· 盘古',desc:'一斧分天地，清浊自此判——混沌初开，万物始生'}
     ] },
-  { id:'talisman', name:'黄符', color:'#ffe066', atkMul:1.02, dmgType:'magic',  /* ★v203 练习模式技能对将臣/鬼王/妖圣 +30% */
+  { id:'talisman', name:'黄符', color:'#ffe066', atkMul:1.02, dmgType:'magic',  /* ★v205 练习模式技能对将臣/鬼王/妖圣 +20%（原 +30%） */
     combo:[ {type:'thrust',dmg:0.80,reach:122,windup:0.05,strike:0.04,recover:0.09,kb:110,sound:'swordSwing'},{type:'sweep',dmg:0.85,reach:128,windup:0.06,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'thrust',dmg:0.95,reach:132,windup:0.07,strike:0.05,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.20,reach:138,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:148,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
     skills:[
       {name:'定身符',key:'1',cost:12,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.4,src:'基础符法',desc:'一符贴上，敌人定在原地动弹不得'},
