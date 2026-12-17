@@ -1232,55 +1232,12 @@ RAW.forEach(g=>{
 const byId = id => HEROES.find(h=>h.id===id);
 
 /* ---------- 朝向：L=原图朝左，R=原图朝右，F=正面 ---------- */
+/* 本体朝向：R=源图朝画面右，L=源图朝画面左，F=正面；按逐张源图标注 */
 const FACE = {
-  xian:[
-    'jiuzhong-assets/figs/cut/xian_0.webp',
-    'jiuzhong-assets/figs/cut/xian_1.webp',
-    'jiuzhong-assets/figs/cut/xian_2.webp',
-    'jiuzhong-assets/figs/cut/xian_3.webp',
-    'jiuzhong-assets/figs/cut/xian_4.webp',
-    'jiuzhong-assets/figs/cut/xian_5.webp',
-    'jiuzhong-assets/figs/cut/xian_6.webp',
-    'jiuzhong-assets/figs/cut/xian_7.webp',
-    'jiuzhong-assets/figs/cut/xian_8.webp',
-    'jiuzhong-assets/figs/cut/xian_9.webp'
-  ],
-  mo:[
-    'jiuzhong-assets/figs/cut/mo_0.webp',
-    'jiuzhong-assets/figs/cut/mo_1.webp',
-    'jiuzhong-assets/figs/cut/mo_2.webp',
-    'jiuzhong-assets/figs/cut/mo_3.webp',
-    'jiuzhong-assets/figs/cut/mo_4.webp',
-    'jiuzhong-assets/figs/cut/mo_5.webp',
-    'jiuzhong-assets/figs/cut/mo_6.webp',
-    'jiuzhong-assets/figs/cut/mo_7.webp',
-    'jiuzhong-assets/figs/cut/mo_8.webp',
-    'jiuzhong-assets/figs/cut/mo_9.webp'
-  ],
-  ling:[
-    'jiuzhong-assets/figs/cut/ling_0.webp',
-    'jiuzhong-assets/figs/cut/ling_1.webp',
-    'jiuzhong-assets/figs/cut/ling_2.webp',
-    'jiuzhong-assets/figs/cut/ling_3.webp',
-    'jiuzhong-assets/figs/cut/ling_4.webp',
-    'jiuzhong-assets/figs/cut/ling_5.webp',
-    'jiuzhong-assets/figs/cut/ling_6.webp',
-    'jiuzhong-assets/figs/cut/ling_7.webp',
-    'jiuzhong-assets/figs/cut/ling_8.webp',
-    'jiuzhong-assets/figs/cut/ling_9.webp'
-  ],
-  king:[
-    'jiuzhong-assets/figs/cut/king_0.webp',
-    'jiuzhong-assets/figs/cut/king_1.webp',
-    'jiuzhong-assets/figs/cut/king_2.webp',
-    'jiuzhong-assets/figs/cut/king_3.webp',
-    'jiuzhong-assets/figs/cut/king_4.webp',
-    'jiuzhong-assets/figs/cut/king_5.webp',
-    'jiuzhong-assets/figs/cut/king_6.webp',
-    'jiuzhong-assets/figs/cut/king_7.webp',
-    'jiuzhong-assets/figs/cut/king_8.webp',
-    'jiuzhong-assets/figs/cut/king_9.webp'
-  ]
+  xian:['R','R','F','L','L','R','L','R','F','F'],
+  mo:['L','L','F','L','R','L','F','L','L','L'],
+  ling:['L','F','L','F','L','F','F','R','R','L'],
+  king:['R','L','F','L','L','L','L','R','L','L']
 };
 function heroFace(h){ return (FACE[h.sheet]||[])[h.mcell]||'F'; }
 /* 左侧(0)应朝右、右侧(1)应朝左；返回是否需要水平翻转 */
