@@ -7208,13 +7208,11 @@ const SKILL_FUNCS = {
    ===================================================================== */
 const POET_CD = 20;                     /* 每个题键独立冷却（秒） */
 const POET_WRONG_LOCK = 5;              /* 答错后全部题键停手时间（秒） */
-/* ★v188 伤害改为按「目标最大生命百分比」结算（刷图/练习统一口径，不再看攻击力与防御） */
-const POET_PVE_CORRECT_FRAC = 0.50;     /* 刷图·答对·普通怪：最大生命 50%（2下击杀） */
-const POET_PVE_ELITE_FRAC = 0.35;       /* 刷图·答对·精英/副将：最大生命 35%（3下击杀） */
-const POET_PVE_BOSS_FRAC = 0.20;        /* 刷图·答对·Boss：最大生命 20%（5下击杀） */
-const POET_PVE_WRONG_FRAC = 0.02;       /* 刷图·答错：最大生命 2%（微量） */
-const POET_PVP_CORRECT_FRAC = 0.25;     /* 练习模式·答对：对方最大生命 25%（4下击杀，四题连对可直接带走满血对手） */
-const POET_PVP_WRONG_FRAC = 0.02;       /* 练习模式·答错：对方最大生命 2%（微量） */
+/* ★v189 连对递增伤害（刷图/练习统一口径，按目标最大生命百分比，不看攻击力与防御）
+   连对第 1 道：20%  第 2 道：22%（累计42%）  第 3 道：25%（累计67%）  第 4 道及以后：30%（累计97%）
+   答错：无论连对几道都只扣 5%，且连对清零 —— 下次答对重新从 20% 起算 */
+const POET_COMBO_FRACS = [0.20, 0.22, 0.25, 0.30];
+const POET_WRONG_FRAC = 0.05;
 const POET_POEMS = [
   {f:"床前明月光",s:"疑是地上霜",t:"静夜思",a:"李白"},
   {f:"举头望明月",s:"低头思故乡",t:"静夜思",a:"李白"},
@@ -7539,7 +7537,7 @@ function poetState(p){
   if(!p.cds) p.cds = [0, 0, 0, 0, 0, 0];
   if(!p.poetQuiz){
     p.poetQuiz = { phase:'idle', q:null, opt5:null, opt6:null, correctKey:5, askedSkill:-1, askedAt:0,
-      lockUntil:0, reveal:null, revealUntil:0, stats:{ right:0, wrong:0 } };
+      lockUntil:0, reveal:null, revealUntil:0, combo:0, maxCombo:0, stats:{ right:0, wrong:0 } };
   }
   return p.poetQuiz;
 }
@@ -7629,10 +7627,14 @@ function poetPickQuestion(){
     wrongId: did
   };
 }
-/* 作答后的伤害结算与演出：答对按目标最大生命百分比重创，答错仅微量（2%） */
+/* 作答后的伤害结算与演出：按 rev.frac（连对递增后的百分比）扣目标最大生命；答错固定 5% */
 function poetStrike(p, correct, rev){
   if(!G || !p) return;
   const now = G.t || 0;
+  const frac = correct
+    ? ((rev && typeof rev.frac === 'number') ? rev.frac : POET_COMBO_FRACS[0])
+    : POET_WRONG_FRAC;
+  const pct = Math.round(frac * 100);
   const tg = skAim(p, 300);
   const s = skSpot(p, tg, 180, 900);
   const tx = s.x, ty = s.y;
@@ -7640,22 +7642,17 @@ function poetStrike(p, correct, rev){
     /* 练习模式：写入本轮专属预算 = 对方最大生命 × 百分比；传入足够大的基数让预算精确截断成该百分比 */
     const tgt = (p === G.player) ? G.player2 : G.player;
     const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
-    const bud = budHp * (correct ? POET_PVP_CORRECT_FRAC : POET_PVP_WRONG_FRAC);
+    const bud = budHp * frac;
     p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
     meleeAoe(p, tx, ty, correct ? 280 : 140, Math.max(1, bud * 5), { kb: correct ? 300 : 30, launch: correct });
   } else {
-    /* 刷图：对范围内每只敌人按自身最大生命百分比扣血（普通50% / 精英35% / Boss20%；答错2%），无视防御与等级修正 */
+    /* 刷图：对范围内每只敌人按自身最大生命百分比扣血（无视防御与等级修正） */
     const R = correct ? 280 : 140;
     for(const e of G.enemies){
       if(!e || !e.alive) continue;
       const dx = e.x - tx, dy = (e.y - ty) * 2.2;
       const rr = R + (e.radius || 26);
       if(dx * dx + dy * dy >= rr * rr) continue;
-      let frac;
-      if(!correct) frac = POET_PVE_WRONG_FRAC;
-      else if(e.def && e.def.boss) frac = POET_PVE_BOSS_FRAC;
-      else if(e.elite) frac = POET_PVE_ELITE_FRAC;
-      else frac = POET_PVE_CORRECT_FRAC;
       const hpMax = Math.max(1, e.maxHp || e.hp || 1);
       const dmg = Math.max(1, Math.round(hpMax * frac));
       damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, kb: correct ? 240 : 30, launch: correct });
@@ -7670,7 +7667,8 @@ function poetStrike(p, correct, rev){
     addEffect('soundRipple', tx, ty - 60, 0.6, { color:'#d0ffe8', r:190, rings:3, flat:0.3 });
     if(typeof ripple === 'function') ripple(tx, ty, 0.9, { r:260, rings:3, gap:0.1, color:'#8ff0c8', h:66 });
     spawnText(tx, ty - 170, 160, '答对！', '#ffe9a8', 32);
-    spawnText(tx, ty - 130, 140, rev.f + '，' + rev.s, '#d9fff0', 24);
+    spawnText(tx, ty - 132, 140, rev.f + '，' + rev.s, '#d9fff0', 24);
+    spawnText(tx, ty - 100, 130, (rev && rev.combo ? ('连对×' + rev.combo + ' · ') : '') + '扣除 ' + pct + '% 最大生命', '#ffe9a8', 20);
     if(typeof skShake === 'function') skShake(16, 0.1, '#8ff0c8');
     G.flash = Math.max(G.flash || 0, 0.20); G.hitFlashColor = '#d0ffe8';
     if(typeof playSound === 'function') playSound('explosion');
@@ -7678,8 +7676,8 @@ function poetStrike(p, correct, rev){
   } else {
     addEffect('hitRing', tx, ty, 0.3, { color:'#9aa4ad', r:46 });
     addEffect('inkStroke', tx, ty, 0.45, { color:'#2a2a2a', color2:'#8a93a8', w:150, h:36, angle:rand(-0.5, 0.5) });
-    spawnText(tx, ty - 170, 160, '答错！', '#ff9a8a', 28);
-    spawnText(tx, ty - 130, 130, '正确答案：' + rev.correctKey + '. ' + rev.s, '#ffd0c4', 22);
+    spawnText(tx, ty - 170, 160, '答错！连对中断', '#ff9a8a', 28);
+    spawnText(tx, ty - 132, 130, '正确答案：' + rev.correctKey + '. ' + rev.s + ' · 仅扣 ' + pct + '%', '#ffd0c4', 22);
     if(typeof skShake === 'function') skShake(6, 0.06, '#ff9a8a');
     G.flash = Math.max(G.flash || 0, 0.08); G.hitFlashColor = '#ff9a8a';
     if(typeof playSound === 'function') playSound('impact');
@@ -7725,15 +7723,27 @@ function poetPress(p, idx){
   }
   const key = idx + 1;                 /* 5 或 6 */
   const ok = (key === st.correctKey);
-  const rv = { f: st.q.f, s: st.q.s, t: st.q.t, a: st.q.a, ok: ok, correctKey: st.correctKey };
   if(!st.stats) st.stats = { right:0, wrong:0 };
+  const comboBefore = Math.max(0, st.combo || 0);
+  const rv = { f: st.q.f, s: st.q.s, t: st.q.t, a: st.q.a, ok: ok, correctKey: st.correctKey,
+    comboBefore: comboBefore, combo: 0, frac: 0 };
   st.q = null; st.opt5 = null; st.opt6 = null; st.reveal = rv;
   if(ok){
+    /* 连对递增：第1道20% → 第2道22% → 第3道25% → 第4道及以后30% */
+    const ci = Math.min(comboBefore, POET_COMBO_FRACS.length - 1);
+    st.combo = comboBefore + 1;
+    st.maxCombo = Math.max(st.maxCombo || 0, st.combo);
+    rv.combo = st.combo;
+    rv.frac = POET_COMBO_FRACS[ci];
     st.stats.right++;
     st.phase = 'idle';
     st.revealUntil = now + 2.4;
     poetStrike(p, true, rv);
   } else {
+    /* 答错：连对清零（下次答对重新从20%起算），固定扣5% */
+    st.combo = 0;
+    rv.combo = 0;
+    rv.frac = POET_WRONG_FRAC;
     st.stats.wrong++;
     st.phase = 'locked';
     st.lockUntil = now + POET_WRONG_LOCK;
