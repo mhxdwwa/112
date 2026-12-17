@@ -8494,20 +8494,21 @@ function molePress(p, idx){
 /* =====================================================================
    ★★★ v194 狼毫笔（painter）· 丹青临摹（书法手写临摹玩法）
    · 1~5 技能 = 楷书 / 隶书 / 行书 / 魏碑 / 圆体 五种字体的随机汉字临摹；
-     6 技能 = 草书临摹（最难，伤害 ×1.35，冷却 20 秒）
+     6 技能 = 狂草临摹（最难，伤害 ×1.35，冷却 20 秒；★v201 狂草字形：重斜 + 飞动扭曲）
    · 按下任意键：弹出宣纸米字格手写区（仅此职业出现），格中淡红字帖为范字，
      鼠标左键或手指在格内摹写，点「完成」或倒计时结束自动评分
    · 评分 = 覆盖度 × 准确度 调和平均 × 墨量约束（乱涂超墨会打折），按像的程度分四档
-     扣目标最大生命：神似 28% / 形似 18% / 尚可 9% / 走形 2%（草书 ×1.35，封顶 40%）
+     扣目标最大生命：神似 28% / 形似 18% / 尚可 9% / 走形 2%（狂草 ×1.35，封顶 40%）
+   · ★v201 评分收紧：容差 2.2、权重 cov^0.6×prec^0.4 再乘 1.3 次幂惩罚；档位阈值 0.92/0.80/0.60，只有与字帖几乎完全重合才拿神似高分
    · 刷图与练习模式同一规则，百分比真实伤害（穿透无敌帧/闪避/替身/格挡）
    · 书写期间「凝神」：自身受到的伤害 -60%（damagePlayer / damagePvpPlayer 接 painterFocusUntil）
    ===================================================================== */
 const PAINTER_BOX = 300;                 /* 手写区逻辑尺寸 */
 const PAINTER_GRID = 64;                 /* 评分栅格边长 */
-const PAINTER_INK_TOL = 2.6;             /* 覆盖/准确判定容差（栅格格数） */
+const PAINTER_INK_TOL = 2.2;             /* ★v201 覆盖/准确判定容差收紧（原 2.6）：只有贴合字帖才算覆盖/准确 */
 const PAINTER_BRUSH = 11;                /* 笔画粗细（逻辑尺寸） */
 const PAINTER_FRAC_CAP = 0.40;           /* 单次扣血上限（草书神似） */
-const PAINTER_PVP_FRAC_MULT = 0.60;      /* ★v199 练习模式（PvP）每字临摹伤害下调为 60%：神似17%/形似11%/尚可5%/走形1%，草书最高24% */
+const PAINTER_PVP_FRAC_MULT = 0.50;      /* ★v201 练习模式（PvP）每字临摹伤害 ×0.5：神似14%/形似9%/尚可4.5%/走形1%，草书神似18.9%；6 个字体各写一次全神似合计约 91.7%，写完 6 字对手仍余约 8% 血 */
 const PAINTER_STYLES = [
   { id:'kai',  name:'楷书', cd:12, mult:1.00, time:6.5, bold:false, tf:{ sx:1.00, sy:1.00, skew:0,     rot:0 },
     font:'"KaiTi","STKaiti","Kaiti SC","楷体","BiauKai","SimSun",serif' },
@@ -8519,13 +8520,14 @@ const PAINTER_STYLES = [
     font:'"STXinwei","Weibei SC","华文新魏","SimHei","Microsoft YaHei",sans-serif' },
   { id:'yuan', name:'圆体', cd:12, mult:1.00, time:6.5, bold:false, tf:{ sx:0.98, sy:0.98, skew:0,     rot:0 },
     font:'"YouYuan","Yuanti SC","幼圆","PingFang SC","Microsoft YaHei",sans-serif' },
-  { id:'cao',  name:'草书', cd:20, mult:1.35, time:7.5, bold:false, tf:{ sx:1.08, sy:0.92, skew:-0.30, rot:-0.06 },
-    font:'"STXingkai","Xingkai SC","华文行楷","Hannotate SC","HanziPen SC","KaiTi",serif' }
+  { id:'cao',  name:'狂草', cd:20, mult:1.35, time:7.5, bold:false, kuangcao:true, tf:{ sx:1.22, sy:0.80, skew:-0.46, rot:-0.10 },
+    font:'"STXingkai","Xingkai SC","华文行楷","FZShuTi","方正舒体","Hannotate SC","HanziPen SC","KaiTi",serif' }
 ];
 const PAINTER_GRADES = [
-  { min:0.86, name:'神似', frac:0.28, color:'#ffd166' },
-  { min:0.70, name:'形似', frac:0.18, color:'#ffb0c8' },
-  { min:0.52, name:'尚可', frac:0.09, color:'#8fd0ff' },
+  /* ★v201 评分收紧：神似需 92 分（几乎和字帖完全重合）、形似 80 分、尚可 60 分，普通临摹多为尚可/形似 */
+  { min:0.92, name:'神似', frac:0.28, color:'#ffd166' },
+  { min:0.80, name:'形似', frac:0.18, color:'#ffb0c8' },
+  { min:0.60, name:'尚可', frac:0.09, color:'#8fd0ff' },
   { min:0.00, name:'走形', frac:0.02, color:'#9fb4c7' }
 ];
 /* 题库：常用、笔画适中的汉字（同一局内尽量不重复） */
@@ -8576,6 +8578,26 @@ function painterPickChar(){
   return all[id];
 }
 /* 生成范字（同字+同字体缓存）：big 用于字帖显示，mask/ink 用于评分 */
+/* ★v201 狂草字形：把已绘好的范字按水平条带做"波浪错位 + 左低右高斜向拉伸"，
+   让字形笔势奔放连绵、大小错落，区别于行书/楷书（字帖与评分掩码共用同一结果） */
+function painterKuangcaoWarp(cv, N){
+  try{
+    const tmp = document.createElement('canvas'); tmp.width = N; tmp.height = N;
+    const tc = tmp.getContext('2d');
+    tc.drawImage(cv, 0, 0);
+    const c2 = cv.getContext('2d');
+    c2.clearRect(0, 0, N, N);
+    const band = Math.max(2, Math.round(N / 48));
+    for(let y = 0; y < N; y += band){
+      const h = Math.min(band, N - y);
+      const u = y / N;
+      const dx = Math.sin(u * Math.PI * 2.4 + 0.5) * (N * 0.040)
+               + Math.sin(u * Math.PI * 6.1) * (N * 0.015)
+               - (u - 0.5) * (N * 0.085);
+      c2.drawImage(tmp, 0, y, N, h, dx, y, N, h);
+    }
+  }catch(err){}
+}
 function painterBuildTemplate(char, styleIdx){
   const style = PAINTER_STYLES[styleIdx] || PAINTER_STYLES[0];
   const N = PAINTER_BOX;
@@ -8599,6 +8621,7 @@ function painterBuildTemplate(char, styleIdx){
     c.strokeText(char, 0, fs * 0.02);
   }
   c.restore();
+  if(style.kuangcao) painterKuangcaoWarp(big, N);
   /* 降采样到 64 栅格提取墨迹掩码 */
   const W = PAINTER_GRID;
   const sm = document.createElement('canvas'); sm.width = W; sm.height = W;
@@ -8690,19 +8713,20 @@ function painterCompareMasks(T, P, w){
   }
   const cov = covHit / tInk;
   const prec = precHit / pInk;
-  /* 综合分：覆盖度权重更高（漏笔画应明显掉档），准确度做约束；再乘墨量约束 */
-  const base = (cov > 0 && prec > 0) ? (Math.pow(cov, 0.68) * Math.pow(prec, 0.32)) : 0;
+  /* ★v201 评分收紧：覆盖/准确权重更均衡（漏笔画/乱写出界都会明显掉分），再乘墨量约束 */
+  const base = (cov > 0 && prec > 0) ? (Math.pow(cov, 0.60) * Math.pow(prec, 0.40)) : 0;
   /* 墨量约束：忠实临摹墨量约为范字 0.5~2.8 倍；乱涂填满格子会超墨，按比例打折 */
   const ratio = pInk / tInk;
   const amount = ratio <= 2.8 ? 1 : Math.max(0.30, 2.8 / ratio);
-  const score = Math.max(0, Math.min(1, base * amount));
+  /* ★v201 1.3 次幂：中低分被压低，只有 cov/prec 都约 0.95+ 才进入 0.92+ 的神似区间 */
+  const score = Math.max(0, Math.min(1, Math.pow(base * amount, 1.30)));
   return { score:score, cov:cov, prec:prec, amount:amount, tInk:tInk, pInk:pInk };
 }
 function painterGradeFor(score, styleIdx){
   let g = PAINTER_GRADES[PAINTER_GRADES.length - 1];
   for(const x of PAINTER_GRADES){ if(score >= x.min){ g = x; break; } }
   const style = PAINTER_STYLES[styleIdx] || PAINTER_STYLES[0];
-  /* ★v199 练习模式（PvP）每字伤害下调：刷图保持原百分比，练习模式整体 ×0.6 */
+  /* ★v199 练习模式（PvP）每字伤害下调；★v201 再降为 ×0.5（6 字全神似合计约 92%，不会 6 字直接打死满血对手） */
   const modeMul = (typeof G !== 'undefined' && G && G.isPvp) ? PAINTER_PVP_FRAC_MULT : 1;
   const frac = Math.min(PAINTER_FRAC_CAP * modeMul, g.frac * (style.mult || 1) * modeMul);
   return { name:g.name, frac:frac, color:g.color, score:score };
@@ -9059,7 +9083,7 @@ const PainterPad = (function(){
     const st = painterState(p);
     if(titleEl) titleEl.textContent = (st && st.styleName) || '';
     if(tipEl) tipEl.textContent = (st && st.styleIdx === 5)
-      ? '草书最连绵难摹（伤害×1.35）· 写完点「完成」'
+      ? '狂草最奔放难摹（伤害×1.35）· 写完点「完成」'
       : '左键/手指摹写 · 写完点「完成」';
     if(timeEl){ timeEl.textContent = ((st && st.deadline ? Math.max(0, st.deadline - (G.t || 0)) : 0).toFixed(1)) + 's'; timeEl.style.color = '#ffe8ea'; }
     redraw();

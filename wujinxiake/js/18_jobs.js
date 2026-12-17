@@ -123,11 +123,11 @@ const CHARACTERS = [
   },
   {
     id:'painter', name:'丹青客', title:'画圣', weaponIdx:15, weaponType:'painter',
-    desc:'丹青临摹，按像扣血，草书最狠',
+    desc:'丹青临摹，按像扣血，狂草最狠',
     pal:{skin:'#f0d9b8', cloth:'#20242e', cloth2:'#12151c', belt:'#ff5a6e', hat:'#0e1016', pants:'#12151c'},
     hp:4700, mp:115, atk:11, spd:256, crit:5,
     color:'#ff7a8a',
-    skillDesc:['楷书临摹', '隶书临摹', '行书临摹', '魏碑临摹', '圆体临摹', '草书临摹']
+    skillDesc:['楷书临摹', '隶书临摹', '行书临摹', '魏碑临摹', '圆体临摹', '狂草临摹']
   },
   {
     id:'poet', name:'诗剑仙', title:'青莲居士', weaponIdx:16, weaponType:'poet',
