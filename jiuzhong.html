@@ -411,6 +411,47 @@ input,textarea{font-family:inherit;color:inherit}
 .wpn.shield .body{width:62px;height:74px}
 .wpn.shield .body:before{content:"";width:100%;height:100%;background:linear-gradient(160deg,#f2f7ff,var(--elc,#fff3c8) 45%,#7a8aa0);clip-path:polygon(50% 0,100% 16%,100% 62%,50% 100%,0 62%,0 16%);box-shadow:0 0 22px var(--elc)}
 
+/* ===== 实体灵魄冲锋（替代光球弹道） ===== */
+.spirit{position:absolute;z-index:5;pointer-events:none;will-change:left,top,opacity,transform;transition:opacity .22s ease,transform .22s ease;filter:drop-shadow(0 0 16px var(--elc,#5fb8ff))}
+.spirit.land{opacity:0!important;transform:scale(1.32)!important}
+.spirit .s-head{position:relative;width:100%;height:100%}
+.spirit .wake{position:absolute;top:26%;bottom:26%;right:56%;width:74%;filter:blur(7px);
+  background:linear-gradient(90deg,transparent,var(--elc,#5fb8ff))}
+.spirit .core{position:absolute;inset:16% 10% 16% 20%;border-radius:48% 52% 50% 50%/52% 50% 46% 44%;
+  background:radial-gradient(circle at 40% 30%,var(--ela,#cfe6ff) 0%,var(--elc,#5fb8ff) 46%,rgba(15,8,26,.5) 94%)}
+.spirit .mouth{position:absolute;left:30%;right:30%;bottom:20%;height:18%;border-radius:0 0 50% 50%;background:rgba(10,6,18,.72)}
+.spirit .horn{position:absolute;top:-4%;width:22%;height:44%;background:linear-gradient(180deg,var(--ela,#fff),var(--elc,#5fb8ff));clip-path:polygon(50% 0,100% 100%,0 100%)}
+.spirit .horn.hl{left:13%;transform:rotate(-22deg)}
+.spirit .horn.hr{right:13%;transform:rotate(22deg)}
+.spirit .eye{position:absolute;top:38%;width:12%;height:12%;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+.spirit .eye.el{left:27%}.spirit .eye.er{right:27%}
+.spirit .jaw{position:absolute;left:24%;right:24%;bottom:16%;height:16%;border-radius:0 0 50% 50%;background:var(--elc,#5fb8ff);opacity:.7}
+.spirit.rev .core,.spirit.rev .s-head{transform:scaleX(-1)}
+
+/* 命中实体喷涌（巨兽现身 + 震地 + 碎块） */
+.erupt{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-50%)}
+.erupt .e-ring{position:absolute;left:50%;top:50%;width:120%;height:60%;transform:translate(-50%,-50%);border:3px solid var(--elc,#5fb8ff);border-radius:50%;
+  box-shadow:0 0 24px var(--elc,#5fb8ff);animation:eruptRing .55s ease-out forwards}
+.erupt .e-beast{position:absolute;left:50%;bottom:8%;width:46%;height:72%;transform:translateX(-50%);opacity:0;
+  background:radial-gradient(circle at 50% 30%,var(--ela,#fff),var(--elc,#5fb8ff) 60%,transparent 82%);filter:blur(1px);border-radius:50% 50% 40% 40%;
+  animation:eruptRise .62s ease-out forwards}
+.erupt .e-shard{position:absolute;left:50%;top:50%;width:10px;height:18%;background:var(--ela,#fff);border-radius:2px;box-shadow:0 0 8px var(--elc,#5fb8ff);animation:eruptShard .6s ease-out forwards}
+@keyframes eruptRing{0%{opacity:.9;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.7)}}
+@keyframes eruptRise{0%{opacity:0;transform:translateX(-50%) translateY(40%) scale(.6)}30%{opacity:.9}100%{opacity:0;transform:translateX(-50%) translateY(-32%) scale(1.05)}}
+@keyframes eruptShard{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) rotate(160deg)}}
+
+/* 命中后灵魄复制飞散 */
+.erupt .e-copy{position:absolute;left:50%;top:50%;width:15%;aspect-ratio:1;border-radius:46%;
+  background:radial-gradient(circle at 40% 35%,var(--ela,#fff),var(--elc,#5fb8ff) 60%,transparent 82%);
+  box-shadow:0 0 10px var(--elc,#5fb8ff);animation:copyScatter .55s ease-out forwards}
+@keyframes copyScatter{0%{opacity:.9;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.25)}}
+
+/* 大招反向聚拢：四周光点收成一点再爆开 */
+.gather{position:absolute;z-index:5;pointer-events:none;transform:translate(-50%,-50%)}
+.gather .g-mote{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;
+  background:var(--elc,#5fb8ff);box-shadow:0 0 10px var(--elc,#5fb8ff);animation:gatherIn .5s ease-out forwards}
+@keyframes gatherIn{0%{opacity:.95;transform:translate(var(--sx),var(--sy)) scale(1)}100%{opacity:0;transform:translate(0,0) scale(.3)}}
+
 /* 命中冲击环 / 碎屑 / 受击闪光 */
 .ring{position:absolute;width:110px;height:110px;border:3px solid var(--elc,#5fb8ff);border-radius:50%;transform:translate(-50%,-50%) scale(.25);opacity:.9;z-index:5;pointer-events:none;box-shadow:0 0 22px var(--elc,#5fb8ff),inset 0 0 18px rgba(255,255,255,.4);animation:ringOut .5s ease-out forwards}
 .ring.heavy{width:150px;height:150px;border-width:4px}
@@ -3282,6 +3323,55 @@ function spawnImpact(x,y,tid,hero,heavy){
     fx.appendChild(d); setTimeout(()=>d.remove(),600);
   }
 }
+/* 实体灵魄冲锋：一头元素灵魄从攻方扑向守方 */
+function spawnSpirit(x0,x1,y,tid,hero){
+  const fx=$('#fx'), el=hero?elOf(hero):ELEMENTS.光;
+  const s=document.createElement('div');
+  s.className='spirit'+(tid===1?' rev':'');
+  s.style.setProperty('--elc',el.c); s.style.setProperty('--ela',el.alt);
+  s.style.width='22%'; s.style.aspectRatio='1';
+  s.style.left=x0+'%'; s.style.top=(y-12)+'%'; s.style.opacity='0';
+  s.innerHTML='<div class="wake"></div><div class="s-head"><i class="horn hl"></i><i class="horn hr"></i><div class="core"></div><i class="eye el"></i><i class="eye er"></i><div class="mouth"></div><div class="jaw"></div></div>';
+  fx.appendChild(s);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    s.style.left=x1+'%'; s.style.opacity='1'; s.style.transform='scale(1.08)';
+  }));
+  setTimeout(()=>s.classList.add('land'),210);
+  setTimeout(()=>s.remove(),440);
+}
+/* 反向聚拢：四周光点向命中点收成一点 */
+function spawnGather(x,y,tid,hero){
+  const fx=$('#fx'), el=hero?elOf(hero):ELEMENTS.光;
+  const g=document.createElement('div'); g.className='gather';
+  g.style.left=x+'%'; g.style.top=y+'%';
+  g.style.setProperty('--elc',el.c); g.style.setProperty('--ela',el.alt);
+  let motes='';
+  for(let i=0;i<14;i++){
+    const ang=(i/14)*Math.PI*2, r=rnd(120,170);
+    const sx=(Math.cos(ang)*r).toFixed(0), sy=(Math.sin(ang)*r).toFixed(0);
+    motes+=`<i class="g-mote" style="--sx:${sx}px;--sy:${sy}px"></i>`;
+  }
+  g.innerHTML=motes;
+  fx.appendChild(g); setTimeout(()=>g.remove(),560);
+}
+/* 命中实体喷涌：巨兽现身 + 震地环 + 碎块 */
+function spawnEruption(x,y,tid,hero,heavy){
+  const fx=$('#fx'), el=hero?elOf(hero):ELEMENTS.光;
+  const e=document.createElement('div'); e.className='erupt';
+  e.style.left=x+'%'; e.style.top=y+'%';
+  e.style.setProperty('--elc',el.c); e.style.setProperty('--ela',el.alt);
+  let shards='', copies='';
+  const n=heavy?12:8;
+  for(let i=0;i<n;i++){
+    shards+=`<i class="e-shard" style="--tx:${rnd(-140,140)}px;--ty:${rnd(-120,40)}px"></i>`;
+  }
+  const cn=heavy?10:6;
+  for(let i=0;i<cn;i++){
+    copies+=`<i class="e-copy" style="--tx:${rnd(-150,150)}px;--ty:${rnd(-130,50)}px"></i>`;
+  }
+  e.innerHTML='<div class="e-ring"></div><div class="e-beast"></div>'+shards+copies;
+  fx.appendChild(e); setTimeout(()=>e.remove(),700);
+}
 function showRibbon(text,blue){
   if(B&&B.demo) return;
   const r=$('#comboRibbon');
@@ -3333,11 +3423,13 @@ function attack(tid,opt={}){
   atk.classList.add(tid===0?'dashR':'dashL');
   spawnSpeedLines(tid);
   spawnWeapon(ax,dx,y,tid,hero);
+  spawnSpirit(ax,dx,y,tid,hero);
   if(opt.streak>=2) showRibbon('连击播报',tid===1);
   setTimeout(()=>{
     def.classList.remove('hit'); void def.offsetWidth; def.classList.add('hit');
     spawnSlash(dx,y,tid,hero);
     spawnImpact(dx,y,tid,hero,opt.streak>=3);
+    spawnEruption(dx,y,tid,hero,opt.streak>=3);
     spawnBurst(dx,y,tid,hero);
     spawnDamage(dx,36,opt.pts||10,tid);
     if(opt.streak) spawnBadge(tid,opt.streak);
@@ -3361,6 +3453,7 @@ function dualUlt(){
     const c=document.createElement('div'); c.className='clash';
     c.innerHTML='<i class="beam l"></i><i class="beam r"></i>';
     fx.appendChild(c);
+    spawnGather(50,46,0,B.teams[0].hero);
     setTimeout(()=>c.remove(),950);
     B.teams.forEach(t=>spawnImpact(50,46,t.id,t.hero,true));
     if(S.intense){ $('#stage').classList.add('shake'); setTimeout(()=>$('#stage').classList.remove('shake'),420); }
@@ -3440,8 +3533,11 @@ function ultSequence(tid,opt){
   setTimeout(()=>{
     const x = tid===0? 74:26;
     spawnWeapon(tid===0?24:76, x, 46, tid, hero);
+    spawnSpirit(tid===0?24:76, x, 46, tid, hero);
+    spawnGather(x,46,tid,hero);
     spawnSlash(x,46,tid,hero);
     spawnImpact(x,46,tid,hero,true);
+    spawnEruption(x,46,tid,hero,true);
     spawnDamage(x,36,30,tid);
     if(S.intense){ $('#stage').classList.add('shake'); setTimeout(()=>$('#stage').classList.remove('shake'),340); }
   }, withCam?900:420);
