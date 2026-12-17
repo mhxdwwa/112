@@ -1367,7 +1367,7 @@ async function loadCloudRoster() {
 }
 const activeRoster = () => S.cloudRoster.filter(x => x.status !== 'leave');
 
-/* 积分：jiuzhong_scores = { [班级]: { [科目]: { [姓名]: {score,wins,plays,best} } } } */
+/* 积分：jiuzhong_scores 新结构 = { [老师]: { [班级]: { [科目]: { [姓名]: {score,wins,plays,best} } } } }；兼容旧结构 { [班级]: { [科目]: ... } } */
 async function loadCloudScores() {
   S.scoreMap = {};
   if (!S.cls) return;
@@ -1375,7 +1375,10 @@ async function loadCloudScores() {
     const cfg = await CLOUD.getConfig();
     const rec = cfg['jiuzhong_scores'];
     const all = (rec && rec.data) || (rec && rec.configData) || {};
-    S.scoreMap = (all[S.cls] && typeof all[S.cls] === 'object') ? all[S.cls] : {};
+    let bucket = {};
+    if (S.teacher && all[S.teacher] && typeof all[S.teacher] === 'object') bucket = all[S.teacher][S.cls] || {};
+    else if (all[S.cls] && typeof all[S.cls] === 'object') bucket = all[S.cls];
+    S.scoreMap = bucket;
   } catch (e) { console.warn('积分榜读取失败', e); }
 }
 const subjectBoard = subj => S.scoreMap[subj] || {};
@@ -1388,9 +1391,10 @@ async function saveBattleScores(winner) {
   try { cfg = await CLOUD.getConfig(); } catch (e) { console.warn('读取积分失败', e); return; }
   const rec = cfg['jiuzhong_scores'];
   const all = (rec && rec.data) || (rec && rec.configData) || {};
-  if (!all[S.cls] || typeof all[S.cls] !== 'object') all[S.cls] = {};
-  if (!all[S.cls][subj] || typeof all[S.cls][subj] !== 'object') all[S.cls][subj] = {};
-  const board = all[S.cls][subj];
+  if (!all[S.teacher] || typeof all[S.teacher] !== 'object') all[S.teacher] = {};
+  if (!all[S.teacher][S.cls] || typeof all[S.teacher][S.cls] !== 'object') all[S.teacher][S.cls] = {};
+  if (!all[S.teacher][S.cls][subj] || typeof all[S.teacher][S.cls][subj] !== 'object') all[S.teacher][S.cls][subj] = {};
+  const board = all[S.teacher][S.cls][subj];
   B.teams.forEach(t => {
     if (!t.member || t.ai) return;
     const cur = board[t.member] || { score: 0, wins: 0, plays: 0, best: 0 };
