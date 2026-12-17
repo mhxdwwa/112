@@ -223,12 +223,12 @@ const WEAPONS = [
   { id:'painter', name:'狼毫笔', color:'#ff7a8a', atkMul:1.02, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:100,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:130,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:160,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:380,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'妙笔生花',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《西京杂记》· 董仲舒',desc:'笔锋落处，繁花绽放化刃'},
-      {name:'画龙点睛',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《历代名画记》· 张僧繇',desc:'一笔点晴，画龙破壁而出'},
-      {name:'墨分五色',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'中国画论· 墨分五色',desc:'焦浓重淡清，五色墨浪层层染敌'},
-      {name:'画地为牢',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《西游记》· 画地为牢',desc:'一笔圈地成牢，困敌其中'},
-      {name:'山河社稷图',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《封神演义》· 女娲',desc:'画卷展开，山河压顶吞敌'},
-      {name:'吴带当风',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《历代名画记》· 吴道子',desc:'吴带当风，天衣飞扬——满卷仙神破画而出'}
+      {name:'楷书临摹',key:'1',cost:0,cd:12,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'丹青临摹',desc:'临摹：按此键弹出宣纸米字格，随机汉字的楷书字帖供摹写（鼠标左键/手指）；按像的程度扣目标最大生命：神似28%/形似18%/尚可9%/走形2%；书写时凝神减伤60%。无蓝耗，冷却12秒。'},
+      {name:'隶书临摹',key:'2',cost:0,cd:12,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'丹青临摹',desc:'临摹·隶书：扁平隶意字帖，评分同上（神似28%/形似18%/尚可9%/走形2%），隶书×1.05；无蓝耗，冷却12秒。'},
+      {name:'行书临摹',key:'3',cost:0,cd:12,unlock:1,plannedUnlock:1,maxLv:12,spCost:8,spStep:1,power:4.2,src:'丹青临摹',desc:'临摹·行书：斜势连笔字帖，评分同上，行书×1.10；无蓝耗，冷却12秒。'},
+      {name:'魏碑临摹',key:'4',cost:0,cd:12,unlock:1,plannedUnlock:1,maxLv:15,spCost:10,spStep:2,power:5.6,src:'丹青临摹',desc:'临摹·魏碑：方硬厚重字帖，评分同上，魏碑×1.05；无蓝耗，冷却12秒。'},
+      {name:'圆体临摹',key:'5',cost:0,cd:12,unlock:1,plannedUnlock:1,maxLv:12,spCost:14,spStep:2,power:11.0,src:'丹青临摹',desc:'临摹·圆体：圆润幼圆字帖，评分同上（神似28%/形似18%/尚可9%/走形2%）；无蓝耗，冷却12秒。'},
+      {name:'草书临摹',key:'6',cost:0,cd:20,unlock:1,plannedUnlock:1,maxLv:10,spCost:18,spStep:2,power:18.0,src:'丹青临摹',desc:'临摹·草书：笔画连绵、最难摹写；评分同上但伤害×1.35（神似最高40%最大生命）；书写时间7.5秒，冷却20秒。'}
     ] },
   { id:'poet', name:'折扇', color:'#8ff0c8', atkMul:1.10, dmgType:'phys',
     combo:[ {type:'thrust',dmg:1.0,reach:120,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:115,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:125,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:130,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:140,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'swordSwing'} ],

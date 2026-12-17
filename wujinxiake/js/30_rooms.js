@@ -6211,7 +6211,7 @@ function drawAllStatusAuras(){
   if(typeof drawJiangshiReviveFx === 'function') drawJiangshiReviveFx(); /* ★v179 尸王血爪：复活演出持续特效 */
   if(typeof drawZitherMelody === 'function') drawZitherMelody(); /* ★v182 焦尾琴：曲谱与当前点亮音符提示 */
   if(typeof drawPoetQuiz === 'function') drawPoetQuiz();         /* ★v187 折扇（诗客）：头顶诗词问答与 5/6 选项 */
-  if(typeof drawMoleGame === 'function') drawMoleGame();         /* ★v193 捶地鼠：头顶六个黑洞与冒头老鼠 */
+  if(typeof drawPainterResult === 'function') drawPainterResult(); /* ★v194 狼毫笔：临摹中状态与评分结果卡 */
 }
 
 
@@ -7014,53 +7014,94 @@ function drawPoetQuiz(){
   }
 }
 
-/* ★v193 捶地鼠（打地鼠）：头顶六个黑洞（标 1~6，对应六个技能键），随机冒鼠头
-   - 鼠头从洞里冒出，窗口倒计时条由绿变红；
-   - 顶部显示连击数/下一击百分比/十二连必杀；底部反馈命中或失误文字。 */
-function drawMoleGame(){
-  if(!G) return;
+/* ★v194 捶地鼠（打地鼠）HUD：画在技能按钮上方（屏幕坐标，仅此职业）
+   - 每个槽位：数字圆钮在下、黑洞在数字上方，老鼠从黑洞里向上钻出（被黑洞遮住下半身）
+   - 顶部状态胶囊「打地鼠 · 连击 X · 下一击 Y% / 下一击必杀」+ 反馈提示
+   - 命中时按下的键位在世界内释放对应招式特效（1锤击/2钻地/3土刺/4穿山/5震荡/6地动），
+     同时此处画出金锤砸鼠与星芒 */
+let _moleHudAnchor = { t:0, y:0 };
+function moleHudAnchorY(){
+  const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  if(nowMs - _moleHudAnchor.t < 400 && _moleHudAnchor.y > 0) return _moleHudAnchor.y;
+  let y = 0;
+  try{
+    if(window.IS_MOBILE_UI && typeof document !== 'undefined'){
+      const btns = document.querySelectorAll('#touchControls .p1-area .skill-btn');
+      const cvEl = document.getElementById('c');
+      if(btns && btns.length && cvEl){
+        const cr = cvEl.getBoundingClientRect();
+        let minTop = 1e9;
+        for(let bi = 0; bi < btns.length; bi++){
+          const br = btns[bi].getBoundingClientRect();
+          if(br.height > 0 && br.width > 0 && br.top < minTop) minTop = br.top;
+        }
+        if(minTop < 1e8 && cr.height > 0){
+          y = ((minTop - cr.top) / cr.height) * VH - 14;
+        }
+      }
+    }
+  }catch(err){ y = 0; }
+  if(!(y > 0)) y = VH - 52 - 34;      /* 桌面：底部面板(52)之上、技能栏(60)之上 */
+  _moleHudAnchor = { t:nowMs, y:y };
+  return y;
+}
+function drawMoleHud(){
+  if(!G || typeof VW === 'undefined' || typeof VH === 'undefined') return;
   const ents = [];
-  if(G.player) ents.push(G.player);
-  if(G.isPvp && G.player2) ents.push(G.player2);
+  if(G.player) ents.push([G.player, 1]);
+  if(G.isPvp && G.player2 && !G.player2.isAI) ents.push([G.player2, 2]);
   const now = G.t || 0;
-  for(const p of ents){
+  for(const pair of ents){
+    const p = pair[0], who = pair[1];
     const w = WEAPONS[p.weaponIdx];
-    if(!w || w.id !== 'mole' || p.dead) continue;
+    if(!w || w.id !== 'mole') continue;
     const st = p.moleGame;
     if(!st || st._G !== G) continue;
-    const sc = depthScale(p.y) * (p.scale || 1);
-    const bx = p.x, by = p.y - (p.h || 0) - 150 * sc;
+    if(p.dead) continue;
+    const cx = (who === 1) ? VW / 2 : (VW - 170);
+    const numY = moleHudAnchorY();
     const gap = 30;
-    const x0 = bx - gap * (MOLE_HOLES - 1) / 2;
+    const x0 = cx - gap * (MOLE_HOLES - 1) / 2;
+    const holeY = numY - 36;
+    const fbY = holeY - 18;
+    const pillY = holeY - 42;
     const combo = st.combo || 0;
     const nextN = combo + 1;
     const nextPct = Math.round(moleFracFor(nextN) * 100);
     const killNext = (nextN >= MOLE_KILL_COMBO);
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    /* 顶部状态条 */
+    /* 顶部状态胶囊 */
     const head = '打 地 鼠 · 连击 ' + combo + ' · ' + (killNext ? '下一击必杀' : ('下一击 ' + nextPct + '%'));
-    ctx.font = 'bold 11px "Microsoft YaHei"';
-    const hw = ctx.measureText(head).width + 24;
-    ctx.fillStyle = 'rgba(24,16,10,0.86)';
-    ctx.beginPath(); ctx.roundRect(bx - hw / 2, by - 64, hw, 18, 9); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,180,90,0.7)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(bx - hw / 2 + 0.5, by - 63.5, hw - 1, 17, 9); ctx.stroke();
+    ctx.font = 'bold 12px "Microsoft YaHei"';
+    const hw = ctx.measureText(head).width + 26;
+    ctx.fillStyle = 'rgba(24,16,10,0.90)';
+    ctx.beginPath(); ctx.roundRect(cx - hw / 2, pillY - 10, hw, 20, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,180,90,0.8)'; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.roundRect(cx - hw / 2 + 0.55, pillY - 9.45, hw - 1.1, 18.9, 10); ctx.stroke();
     ctx.fillStyle = '#ffd9a8';
-    ctx.fillText(head, bx, by - 54.5);
-    /* 六个黑洞 + 数字 */
+    ctx.fillText(head, cx, pillY + 0.6);
+    /* 反馈提示（命中 / 失误 / 断连） */
+    ctx.font = 'bold 12px "Microsoft YaHei"';
+    if(st.feedback && now < (st.fbUntil || 0)){
+      ctx.fillStyle = st.fbColor || '#ffe9a8';
+      ctx.fillText(st.feedback, cx, fbY);
+    } else {
+      ctx.fillStyle = 'rgba(232,212,184,0.72)';
+      ctx.fillText('按对应数字键 / 按钮敲鼠', cx, fbY);
+    }
+    /* 六个槽位：黑洞在上、数字圆钮在下，老鼠从黑洞里向上钻出 */
     for(let i = 0; i < MOLE_HOLES; i++){
       const hx = x0 + i * gap;
       const isHot = !!(st.mouseUp && st.hole === i);
-      ctx.fillStyle = 'rgba(6,8,12,0.92)';
-      ctx.beginPath(); ctx.ellipse(hx, by, 11, 6.5, 0, 0, TAU); ctx.fill();
-      ctx.strokeStyle = isHot ? '#ffd166' : 'rgba(170,130,86,0.75)';
-      ctx.lineWidth = isHot ? 1.8 : 1.1;
-      ctx.beginPath(); ctx.ellipse(hx, by, 11, 6.5, 0, 0, TAU); ctx.stroke();
       if(isHot){
         const tRise = Math.max(0, Math.min(1, (now - (st.upAt || now)) / 0.09));
-        const bob = Math.sin(now * 22) * 1.2;
-        const hy = by - 4 - 12 * tRise + bob;
+        const bob = Math.sin(now * 22) * 1.0;
+        const hy = holeY - 2 - 14 * tRise + bob;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(hx - 22, holeY - 60, 44, 60);
+        ctx.clip();
         /* 耳朵 */
         ctx.fillStyle = '#8f6a48';
         ctx.beginPath(); ctx.arc(hx - 7.5, hy - 8, 4.2, 0, TAU); ctx.fill();
@@ -7073,13 +7114,12 @@ function drawMoleGame(){
         ctx.beginPath(); ctx.ellipse(hx, hy, 10, 9, 0, 0, TAU); ctx.fill();
         ctx.strokeStyle = 'rgba(40,24,12,0.8)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.ellipse(hx, hy, 10, 9, 0, 0, TAU); ctx.stroke();
-        /* 眼睛与鼻子 */
+        /* 眼睛、鼻子、胡须 */
         ctx.fillStyle = '#1a1008';
         ctx.beginPath(); ctx.arc(hx - 3.8, hy - 1.6, 1.6, 0, TAU); ctx.fill();
         ctx.beginPath(); ctx.arc(hx + 3.8, hy - 1.6, 1.6, 0, TAU); ctx.fill();
         ctx.fillStyle = '#ffb0a8';
         ctx.beginPath(); ctx.arc(hx, hy + 2.6, 1.5, 0, TAU); ctx.fill();
-        /* 胡须 */
         ctx.strokeStyle = 'rgba(240,230,220,0.75)'; ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.moveTo(hx - 5, hy + 3); ctx.lineTo(hx - 12, hy + 1.5);
@@ -7087,38 +7127,137 @@ function drawMoleGame(){
         ctx.moveTo(hx + 5, hy + 3); ctx.lineTo(hx + 12, hy + 1.5);
         ctx.moveTo(hx + 5, hy + 4.5); ctx.lineTo(hx + 12, hy + 6);
         ctx.stroke();
+        ctx.restore();
       }
-      /* 数字标 */
-      ctx.fillStyle = isHot ? '#ffd166' : 'rgba(20,24,30,0.86)';
-      ctx.beginPath(); ctx.arc(hx, by - 20, 8, 0, TAU); ctx.fill();
-      ctx.strokeStyle = isHot ? 'rgba(255,233,168,0.95)' : 'rgba(150,120,90,0.65)';
-      ctx.lineWidth = 1.1;
-      ctx.beginPath(); ctx.arc(hx, by - 20, 8, 0, TAU); ctx.stroke();
-      ctx.font = 'bold 10px Arial, Helvetica, sans-serif';
+      /* 黑洞盖在老鼠下方，形成“从洞里钻出”的遮挡 */
+      ctx.fillStyle = 'rgba(4,6,10,0.95)';
+      ctx.beginPath(); ctx.ellipse(hx, holeY, 12.5, 7, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = isHot ? '#ffd166' : 'rgba(170,130,86,0.75)';
+      ctx.lineWidth = isHot ? 1.8 : 1.1;
+      ctx.beginPath(); ctx.ellipse(hx, holeY, 12.5, 7, 0, 0, TAU); ctx.stroke();
+      if(isHot){
+        ctx.fillStyle = 'rgba(255,209,102,0.22)';
+        ctx.beginPath(); ctx.ellipse(hx, holeY, 10, 4.6, 0, 0, TAU); ctx.fill();
+      }
+      /* 数字圆钮 */
+      ctx.fillStyle = isHot ? '#ffd166' : 'rgba(18,22,28,0.92)';
+      ctx.beginPath(); ctx.arc(hx, numY, 10.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = isHot ? '#fff2c8' : 'rgba(160,130,96,0.75)';
+      ctx.lineWidth = isHot ? 1.8 : 1.2;
+      ctx.beginPath(); ctx.arc(hx, numY, 10.5, 0, TAU); ctx.stroke();
+      ctx.font = 'bold 12px Arial, Helvetica, sans-serif';
       ctx.fillStyle = isHot ? '#3a2410' : '#e8d4b8';
-      ctx.fillText(String(i + 1), hx, by - 19.4);
+      ctx.fillText(String(i + 1), hx, numY + 1);
+      /* 落锤砸鼠（命中瞬间） */
+      if(st.hammerAt && st.hammerHole === i && (now - st.hammerAt) < 0.30){
+        const hk = Math.max(0, Math.min(1, (now - st.hammerAt) / 0.30));
+        const drop = 1 - Math.pow(1 - Math.min(1, hk / 0.38), 3);
+        const fade = hk < 0.62 ? 1 : Math.max(0, 1 - (hk - 0.62) / 0.38);
+        const hs = st.swingKill ? 1.3 : 0.95;
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(hx, holeY - 16 - 26 * (1 - drop));
+        ctx.scale(hs, hs);
+        ctx.strokeStyle = '#8b5a2b'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.lineTo(0, -38); ctx.stroke();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.roundRect(-11, -17, 22, 13, 3); ctx.fill();
+        ctx.strokeStyle = '#7a4a12'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(-11, -17, 22, 13, 3); ctx.stroke();
+        if(hk > 0.3){
+          const sk = Math.min(1, (hk - 0.3) / 0.7);
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = st.swingKill ? '#ffd166' : '#ffe9a8';
+          ctx.lineWidth = 1.8 * (1 - sk * 0.6);
+          const rr = (st.swingKill ? 20 : 14) + sk * (st.swingKill ? 18 : 12);
+          for(let a = 0; a < 8; a++){
+            const ang = a * Math.PI / 4 + 0.25;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * rr * 0.55, -8 + Math.sin(ang) * rr * 0.4);
+            ctx.lineTo(Math.cos(ang) * rr, -8 + Math.sin(ang) * rr * 0.7);
+            ctx.stroke();
+          }
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        ctx.restore();
+      }
     }
-    /* 冒头窗口倒计时条 */
-    const barW = gap * (MOLE_HOLES - 1) + 30;
-    const bx0 = bx - barW / 2;
+    /* 冒头窗口倒计时条（数字行下方、按钮上方） */
     if(st.mouseUp){
       const dur = Math.max(0.05, (st.upUntil || now) - (st.upAt || now));
       const ratio = Math.max(0, Math.min(1, ((st.upUntil || now) - now) / dur));
+      const barW = gap * (MOLE_HOLES - 1) + 30;
+      const bx0 = cx - barW / 2;
+      const byy = numY + 16;
       ctx.fillStyle = 'rgba(10,8,6,0.8)';
-      ctx.beginPath(); ctx.roundRect(bx0, by + 13, barW, 5, 2.5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(bx0, byy, barW, 4.5, 2.2); ctx.fill();
       ctx.fillStyle = ratio > 0.55 ? '#8ff0c8' : (ratio > 0.28 ? '#ffd166' : '#ff7a6a');
-      ctx.beginPath(); ctx.roundRect(bx0, by + 13, Math.max(0, barW * ratio), 5, 2.5); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(bx0, byy, Math.max(0, barW * ratio), 4.5, 2.2); ctx.fill();
     }
-    /* 反馈文字 */
-    if(st.feedback && now < (st.fbUntil || 0)){
-      ctx.font = 'bold 13px "Microsoft YaHei"';
-      ctx.fillStyle = st.fbColor || '#ffe9a8';
-      ctx.fillText(st.feedback, bx, by + 31);
-    } else {
-      ctx.font = 'bold 11px "Microsoft YaHei"';
-      ctx.fillStyle = 'rgba(232,212,184,0.72)';
-      ctx.fillText('按对应数字敲头 · 敲错或地鼠溜走会断连', bx, by + 31);
+    ctx.restore();
+  }
+}
+
+/* ★v194 狼毫笔（丹青客）：临摹中头顶标签 + 临摹完成后的评分结果卡
+   - 书写中：头顶显示「丹青临摹 · 楷书「火」· 6.2s」
+   - 出分后：2.6 秒结果卡：神似 92分 / 临摹·楷书「火」/ 扣 28% 最大生命 / 覆盖 88% 准确 91% */
+function drawPainterResult(){
+  if(!G) return;
+  const ents = [];
+  if(G.player) ents.push(G.player);
+  if(G.isPvp && G.player2) ents.push(G.player2);
+  const now = G.t || 0;
+  for(const p of ents){
+    const w = WEAPONS[p.weaponIdx];
+    if(!w || w.id !== 'painter') continue;
+    const st = p.painterQuiz;
+    if(!st || st._G !== G) continue;
+    const sc = depthScale(p.y) * (p.scale || 1);
+    const bx = p.x, by = p.y - (p.h || 0) - 158 * sc;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if(st.phase === 'drawing'){
+      const left = Math.max(0, (st.deadline || 0) - now);
+      const pulse = 0.55 + 0.35 * Math.sin(now * 5);
+      const tag = '丹青临摹 · ' + (st.styleName || '') + '「' + (st.char || '') + '」 ' + left.toFixed(1) + 's';
+      ctx.font = 'bold 12px "Microsoft YaHei"';
+      const tw = ctx.measureText(tag).width + 26;
+      ctx.fillStyle = 'rgba(34,14,20,0.88)';
+      ctx.beginPath(); ctx.roundRect(bx - tw / 2, by - 44, tw, 20, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,160,180,' + pulse.toFixed(2) + ')'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.roundRect(bx - tw / 2 + 0.6, by - 43.4, tw - 1.2, 18.8, 10); ctx.stroke();
+      ctx.fillStyle = '#ffe0e6';
+      ctx.fillText(tag, bx, by - 33.6);
+      ctx.restore();
+      continue;
     }
+    if(!st.result || now >= (st.resultUntil || 0)){ ctx.restore(); continue; }
+    const res = st.result;
+    const fade = Math.min(1, Math.max(0, (st.resultUntil - now) / 0.35));
+    ctx.globalAlpha = fade;
+    const col = res.color || '#ffb0c8';
+    const line1 = res.name + ' · ' + Math.round((res.score || 0) * 100) + '分';
+    const line2 = '临摹 · ' + (res.styleName || '') + '「' + (res.char || '') + '」';
+    const line3 = '扣除 ' + Math.round((res.frac || 0) * 100) + '% 最大生命';
+    const line4 = '覆盖 ' + Math.round((res.cov || 0) * 100) + '% · 准确 ' + Math.round((res.prec || 0) * 100) + '%';
+    ctx.font = 'bold 20px "Microsoft YaHei"'; const w1 = ctx.measureText(line1).width;
+    ctx.font = 'bold 14px "Microsoft YaHei"'; const w2 = ctx.measureText(line2).width;
+    ctx.font = 'bold 14px "Microsoft YaHei"'; const w3 = ctx.measureText(line3).width;
+    ctx.font = 'bold 11px "Microsoft YaHei"'; const w4 = ctx.measureText(line4).width;
+    const cw = Math.min(460, Math.max(210, Math.max(w1, w2, w3, w4) + 44)), ch = 104;
+    const cx0 = bx - cw / 2, cy0 = by - 100;
+    ctx.fillStyle = 'rgba(30,12,18,0.92)';
+    ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 11); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.roundRect(cx0 + 0.9, cy0 + 0.9, cw - 1.8, ch - 1.8, 11); ctx.stroke();
+    ctx.fillStyle = col; ctx.font = 'bold 20px "Microsoft YaHei"';
+    ctx.fillText(line1, bx, cy0 + 22);
+    ctx.fillStyle = '#ffe8ea'; ctx.font = 'bold 14px "Microsoft YaHei"';
+    ctx.fillText(line2, bx, cy0 + 48);
+    ctx.fillStyle = col; ctx.font = 'bold 14px "Microsoft YaHei"';
+    ctx.fillText(line3, bx, cy0 + 69);
+    ctx.fillStyle = 'rgba(255,220,228,0.78)'; ctx.font = 'bold 11px "Microsoft YaHei"';
+    ctx.fillText(line4, bx, cy0 + 88);
     ctx.restore();
   }
 }

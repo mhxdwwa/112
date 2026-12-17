@@ -123,11 +123,11 @@ const CHARACTERS = [
   },
   {
     id:'painter', name:'丹青客', title:'画圣', weaponIdx:15, weaponType:'painter',
-    desc:'妙笔生花，画龙点睛，远程水墨幻术型',
+    desc:'丹青临摹，按像扣血，草书最狠',
     pal:{skin:'#f0d9b8', cloth:'#20242e', cloth2:'#12151c', belt:'#ff5a6e', hat:'#0e1016', pants:'#12151c'},
     hp:4700, mp:115, atk:11, spd:256, crit:5,
     color:'#ff7a8a',
-    skillDesc:['妙笔生花', '画龙点睛', '墨分五色', '画地为牢', '山河社稷图', '吴带当风']
+    skillDesc:['楷书临摹', '隶书临摹', '行书临摹', '魏碑临摹', '圆体临摹', '草书临摹']
   },
   {
     id:'poet', name:'诗剑仙', title:'青莲居士', weaponIdx:16, weaponType:'poet',
@@ -978,6 +978,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(target.devourShieldUntil && (G.t||0) < target.devourShieldUntil && !opt.basic) dmg *= 0.8;
   /* ★ 篮球终结者1技能施法期间：10%伤害减免（霸体站桩，非无敌） */
   if(target.castReduceUntil && (G.t||0) < target.castReduceUntil) dmg *= 0.9;
+  /* ★v194 狼毫笔临摹「凝神」：书写期间受到伤害 -60% */
+  if(target.painterFocusUntil && (G.t||0) < target.painterFocusUntil) dmg *= 0.4;
   /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
   if(!opt.bombBlast && !opt.trueHit && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
@@ -1287,7 +1289,9 @@ function damagePlayer(dmg){
   const shieldMul = (p.devourShieldUntil && (G.t||0) < p.devourShieldUntil) ? 0.8 : 1;
   /* ★ 篮球终结者1技能施法期间：10%伤害减免（霸体站桩，非无敌） */
   const castMul = (p.castReduceUntil && (G.t||0) < p.castReduceUntil) ? 0.9 : 1;
-  let finalDmg = Math.max(1, Math.round(dmg * shieldMul * castMul * (1 - dmgReduction) * (1 - defRed)));
+  /* ★v194 狼毫笔临摹「凝神」：在米字格书写期间受到伤害 -60% */
+  const paintMul = (p.painterFocusUntil && (G.t||0) < p.painterFocusUntil) ? 0.4 : 1;
+  let finalDmg = Math.max(1, Math.round(dmg * shieldMul * castMul * paintMul * (1 - dmgReduction) * (1 - defRed)));
   /* ★ v47 防秒杀护栏 —— 单次受击最多打掉 50% 生命上限
      为什么必须加：秘境 Boss 的攻击基数是普通关的十余倍
      （如鲲鹏 445 × bossAtkMul 21.5 × 难度倍率），再乘技能倍率（最高 ×4.5）

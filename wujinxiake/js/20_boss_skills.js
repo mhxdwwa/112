@@ -1708,6 +1708,13 @@ function tryUseSkill(p, idx){
     if(typeof molePress === 'function') molePress(p, idx);
     return;
   }
+  /* ★v194 狼毫笔（丹青客）· 丹青临摹：1~5 楷/隶/行/魏碑/圆体临摹，6 草书临摹；
+     按下即弹出宣纸米字格手写区，临摹评分后按像的程度扣目标最大生命百分比
+     （独立冷却/无蓝耗，不走通用冷却与蓝耗，全在 painterPress 处理） */
+  if(w.id === 'painter'){
+    if(typeof painterPress === 'function') painterPress(p, idx);
+    return;
+  }
   /* ★ PK 模式：六招全开，不受等级与任务限制 */
   if(!p.pvpAllSkills){
     if(p.skillsUnlocked && !p.skillsUnlocked[idx]){

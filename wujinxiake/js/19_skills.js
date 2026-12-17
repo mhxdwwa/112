@@ -8177,7 +8177,8 @@ function moleGameState(p){
   if(!p) return null;
   if(!p.moleGame || p.moleGame._G !== G){
     p.moleGame = { _G:G, nextAt:(G.t || 0) + 1.0, mouseUp:false, hole:-1, lastHole:-1, upAt:0, upUntil:0,
-      combo:0, maxCombo:0, hits:0, misses:0, whiffUntil:0, feedback:'', fbUntil:0, fbColor:'#ffe9a8' };
+      combo:0, maxCombo:0, hits:0, misses:0, whiffUntil:0, feedback:'', fbUntil:0, fbColor:'#ffe9a8',
+      swingAt:0, swingHit:false, swingKill:false, swingFacing:1, hammerHole:-1, hammerAt:0 };
   }
   return p.moleGame;
 }
@@ -8219,20 +8220,55 @@ function updateMoleGame(dt){
     }
   }
 }
+/* ★v194 敲击演出：黑洞位置 / 目标落点 / 转身挥锤姿态（解决“按了数字没任何动作、敌人自己掉血”） */
+function moleHolePos(p, idx){
+  const sc = (typeof depthScale === 'function' ? depthScale(p.y) : 1) * (p.scale || 1);
+  const gap = 30;
+  const bx = p.x - gap * (MOLE_HOLES - 1) / 2;
+  return { x: bx + idx * gap, y: (p.y || 0) - (p.h || 0) - 150 * sc };
+}
+function moleTargetOf(p){
+  if(!G) return { x:(p.x || 0) + (p.facing || 1) * 180, y:p.y || 0, has:false };
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t && !t.dead) return { x:t.x, y:t.y, has:true };
+    return { x:p.x + (p.facing || 1) * 180, y:p.y, has:false };
+  }
+  let best = null, bd = 1e9;
+  for(const e of G.enemies){
+    if(!e || !e.alive) continue;
+    const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y) * 0.5;
+    if(d < bd){ bd = d; best = e; }
+  }
+  if(best) return { x:best.x, y:best.y, has:true };
+  return { x:p.x + (p.facing || 1) * 180, y:p.y, has:false };
+}
+/* 抬臂→落锤的施法姿态（短促，不长时间锁移动） */
+function moleSwingPose(p, dur){
+  if(!p) return;
+  p.action = { type:'cast', dur: dur || 0.19, t:0 };
+  p.upperArmAng = 2.45; p.foreArmAng = -0.55; p.weaponAng = -0.25;
+  skAt(85, ()=>{
+    if(!G || !p || p.dead) return;
+    p.upperArmAng = 0.42; p.foreArmAng = -0.28; p.weaponAng = 0.55;
+  });
+}
 /* 敲中结算：按目标最大生命百分比真实伤害（刷图/PVP 同规则）；十二连直接消灭 */
-function moleStrike(p, frac, n, killExec){
+function moleStrike(p, frac, killExec, tx, ty){
   if(!G || !p) return;
   const now = G.t || 0;
-  const tg = skAim(p, 300);
-  const s = skSpot(p, tg, 180, 900);
-  const tx = s.x, ty = s.y;
+  if(tx === undefined || ty === undefined){
+    const tg = skAim(p, 300);
+    const s = skSpot(p, tg, 180, 900);
+    tx = s.x; ty = s.y;
+  }
   const f = killExec ? 1.0 : frac;
   if(G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
     const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
     const bud = budHp * f;
     p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
-    meleeAoe(p, tx, ty, 280, Math.max(1, bud * 5), { kb: 40, noInvuln:true, trueHit:true });
+    meleeAoe(p, tx, ty, 280, Math.max(1, bud * 5), { kb: killExec ? 260 : 40, launch: killExec, noInvuln:true, trueHit:true });
   } else {
     for(const e of G.enemies){
       if(!e || !e.alive) continue;
@@ -8241,10 +8277,73 @@ function moleStrike(p, frac, n, killExec){
       if(dx * dx + dy * dy >= rr * rr) continue;
       const hpMax = Math.max(1, e.maxHp || e.hp || 1);
       const dmg = Math.max(1, Math.round(hpMax * f));
-      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, trueHit: true, kb: 80 });
+      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, trueHit: true, kb: killExec ? 260 : 80, launch: killExec });
     }
   }
 }
+/* ★v194 命中时按下的键位各自释放对应招式特效（1锤击/2钻地/3土刺/4穿山/5震荡/6地动） */
+const MOLE_KEY_NAMES = ['锤击·一洞', '钻地·二洞', '土刺·三洞', '穿山·四洞', '震荡·五洞', '地动·六洞'];
+function moleKeyFx(p, keyIdx, tx, ty, killExec, hp0){
+  if(!G || !p) return;
+  const f = p.facing || 1;
+  const R0 = killExec ? 250 : 170;
+  /* 通用底：目标处金爆 + 光爆 + 碎金粒子 + 角色脚下尘土 + 黑洞落锤环 */
+  addEffect('explosion', tx, ty - 26, killExec ? 0.55 : 0.42, { color:'#ffd166', r:R0 });
+  addEffect('shockWave', tx, ty + 2, 0.42, { facing:f, r:R0 + 30, color:'#ffb04a' });
+  addEffect('lightBloom', tx, ty - 50, killExec ? 0.34 : 0.26, { r: killExec ? 150 : 96, rays:12, color:'#ffe9a8' });
+  spawnParticles(tx, ty - 44, killExec ? 22 : 10, { color:'#ffd166', spMin:90, spMax:killExec ? 420 : 260, lifeMin:0.22, lifeMax:0.55, sizeMin:2, sizeMax:6, grav:620, angle:-Math.PI / 2, spread:1.15 });
+  spawnText(p.x, p.y - 150, 140, MOLE_KEY_NAMES[keyIdx] || '锤击', '#ffd9a8', 20);
+  if(keyIdx === 0){
+    /* 1 锤击·一洞：单点重锤裂地 */
+    addEffect('groundCrack', tx, ty, 0.5, { color:'#ffb04a', angle: rand(-0.35, 0.35) });
+  } else if(keyIdx === 1){
+    /* 2 钻地·二洞：沿地面钻行破土 → 落点再裂 */
+    addEffect('afterImage', p.x, p.y, 0.26, { color:'#ffb04a', facing:f });
+    for(let k = 1; k <= 3; k++){
+      const t = k / 4;
+      const gx = p.x + (tx - p.x) * t, gy = p.y + (ty - p.y) * t;
+      addEffect('groundCrack', gx, gy, 0.42, { color:'#ffb04a', angle: f > 0 ? 0.15 : Math.PI - 0.15 });
+      addEffect('hitRing', gx, gy, 0.26, { color:'#ffe9a8', r: 38 });
+      spawnParticles(gx, gy - 6, 4, { color:'#c89a5a', spMin:60, spMax:200, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:5, grav:620 });
+    }
+    addEffect('groundCrack', tx, ty, 0.55, { color:'#ffd166', angle: rand(-0.3, 0.3) });
+  } else if(keyIdx === 2){
+    /* 3 土刺·三洞：目标脚下土石尖刺破土 + 碎石飞溅 */
+    for(let k = 0; k < 3; k++){
+      addEffect('skyPillar', tx + rand(-46, 46), ty - 20, 0.42, { color:'#c89a5a', r: killExec ? 44 : 34, height: killExec ? 300 : 230 });
+    }
+    spawnParticles(tx, ty - 10, 12, { color:'#c89a5a', shape:'rock', spMin:120, spMax:340, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7, grav:900, angle:-Math.PI / 2, spread:0.9 });
+    addEffect('groundCrack', tx, ty, 0.5, { color:'#c89a5a', angle: 0.2 });
+  } else if(keyIdx === 3){
+    /* 4 穿山·四洞：直线贯穿斩击 */
+    for(let k = 0; k < 4; k++){
+      const t = k / 4;
+      const gx = p.x + (tx - p.x) * t, gy = p.y - 40 + (ty - p.y) * t;
+      addEffect('slashArc', gx, gy - 20, 0.24, { color:'#ffd166', facing:f, r:78, size:1.0 });
+    }
+    addEffect('slashArc', tx, ty - 60, 0.3, { color:'#fff2c8', facing:f, r:120, size: killExec ? 1.5 : 1.2 });
+    addEffect('shockWave', tx, ty + 2, 0.36, { facing:f, r: killExec ? 300 : 220, color:'#ffe9a8' });
+  } else if(keyIdx === 4){
+    /* 5 震荡·五洞：环形震荡波（角色脚下 + 目标多重音浪） */
+    addEffect('shockWave', p.x, p.y + 2, 0.36, { facing:f, r: 130, color:'#ffd166' });
+    if(typeof ripple === 'function') ripple(tx, ty, 0.55, { r: killExec ? 260 : 200, rings: 3, gap: 0.12, color:'#ffd166', h: 40 });
+    addEffect('shockWave', tx, ty + 2, 0.5, { facing:-f, r: (killExec ? 280 : 210) + 20, color:'#ffb04a' });
+  } else {
+    /* 6 地动·六洞：地裂山摇（多向地裂 + 天裂 + 强震） */
+    for(let k = 0; k < 4; k++){
+      addEffect('groundCrack', tx, ty, 0.6, { color: k % 2 ? '#ffd166' : '#c89a5a', angle: k * (Math.PI / 4) + rand(-0.2, 0.2) });
+    }
+    addEffect('skyCrack', tx, ty - 180, 0.6, { width: killExec ? 200 : 150, color:'#ffe9a8' });
+    if(typeof skShake === 'function') skShake(killExec ? 18 : 11, 0.12, '#ffd166');
+    if(typeof fxHitstop === 'function') fxHitstop(killExec ? 0.09 : 0.045);
+    G.flash = Math.max(G.flash || 0, killExec ? 0.2 : 0.1); G.hitFlashColor = '#ffd166';
+  }
+  addEffect('shockWave', p.x, p.y + 2, 0.26, { facing:f, r: keyIdx === 4 ? 100 : 92, color:'#ffd166' });
+  addEffect('hitRing', hp0.x, hp0.y - 24, 0.26, { color:'#ffe9a8', r: killExec ? 62 : 50 });
+  spawnParticles(hp0.x, hp0.y - 28, killExec ? 14 : 8, { color:'#ffd166', spMin:80, spMax:killExec ? 340 : 240, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:560 });
+  if(typeof playSound === 'function') playSound(keyIdx >= 4 || killExec ? 'explosion' : 'impact');
+}
+
 /* 1~6 号键统一入口 */
 function molePress(p, idx){
   if(!G || !p || p.dead) return;
@@ -8254,6 +8353,7 @@ function molePress(p, idx){
   if(now < (st.whiffUntil || 0)) return;           /* 空锤硬直 */
   if(st.mouseUp && idx === st.hole){
     /* 敲中 */
+    const holeIdx = st.hole;
     const n = (st.combo || 0) + 1;
     const killExec = (n === MOLE_KILL_COMBO);
     const frac = moleFracFor(n);
@@ -8262,10 +8362,25 @@ function molePress(p, idx){
     st.feedback = killExec ? ('十二连击 · 直接消灭！') : ('连击×' + n + ' · 扣除 ' + Math.round(frac * 100) + '% 最大生命');
     st.fbUntil = now + 0.85; st.fbColor = killExec ? '#ffd166' : '#ffe9a8';
     st.nextAt = now + moleGap(n);
-    addEffect('hitRing', p.x, p.y - 110, 0.22, { color:'#ffd166', r:44 });
+    /* ① 角色动作：转向目标、抬臂落锤 + 残影 + 脚下冲击（让“人”真的在打） */
+    const tg = moleTargetOf(p);
+    const tx = tg.x, ty = tg.y;
+    p.facing = (tx >= p.x) ? 1 : -1;
+    st.swingAt = now; st.swingHit = true; st.swingKill = killExec; st.swingFacing = p.facing;
+    st.hammerHole = holeIdx; st.hammerAt = now;
+    moleSwingPose(p, 0.19);
+    addEffect('afterImage', p.x, p.y, 0.22, { color:'#ffd166', facing:p.facing });
+    addEffect('shockWave', p.x, p.y + 2, 0.26, { facing:p.facing, r: killExec ? 135 : 95, color:'#ffd166' });
+    if(typeof playSound === 'function') playSound('swordSwing');
+    /* ② 黑洞落锤 + ③ 按下的键位释放对应招式特效（1锤击/2钻地/3土刺/4穿山/5震荡/6地动） */
+    const hp0 = moleHolePos(p, holeIdx);
+    addEffect('explosion', hp0.x, hp0.y - 22, 0.30, { color:'#ffd166', r: killExec ? 100 : 72 });
+    moleKeyFx(p, idx, tx, ty, killExec, hp0);
+    if(typeof skShake === 'function') skShake(killExec ? 12 : 5, killExec ? 0.1 : 0.05, '#ffd166');
+    G.flash = Math.max(G.flash || 0, killExec ? 0.16 : 0.05); G.hitFlashColor = '#ffe9a8';
     spawnText(p.x, p.y - 172, 160, killExec ? ('敲中×' + n + ' · 必杀！') : ('敲中！连击×' + n), killExec ? '#ffd166' : '#ffe9a8', 22);
-    if(typeof playSound === 'function') playSound('impact');
-    moleStrike(p, frac, n, killExec);
+    if(typeof fxHitstop === 'function' && killExec) fxHitstop(0.06);
+    moleStrike(p, frac, killExec, tx, ty);
   } else {
     /* 失败：敲错洞 / 空锤 → 连击清零，重新计数（已扣血量保留） */
     const wasUp = !!(st.mouseUp && idx !== st.hole);
@@ -8276,8 +8391,564 @@ function molePress(p, idx){
     st.feedback = wasUp ? '敲错洞了！连击中断' : (prev > 0 ? ('打空了！连击×' + prev + ' 中断') : '打空了！');
     st.fbUntil = now + 0.9; st.fbColor = '#ff9a8a';
     st.nextAt = now + moleGap(0);
-    addEffect('hitRing', p.x, p.y - 110, 0.25, { color:'#9aa4ad', r:34 });
+    st.swingAt = now; st.swingHit = false; st.swingKill = false; st.swingFacing = p.facing || 1;
+    st.hammerAt = 0;
+    moleSwingPose(p, 0.14);
+    if(typeof playSound === 'function') playSound('swordSwing');
+    const hx2 = p.x + (p.facing || 1) * 42, hy2 = p.y - 70;
+    addEffect('hitRing', hx2, hy2, 0.22, { color:'#9aa4ad', r:30 });
+    spawnParticles(hx2, hy2 + 20, 4, { color:'#9aa4ad', spMin:30, spMax:110, lifeMin:0.18, lifeMax:0.4, sizeMin:2, sizeMax:4, grav:420 });
     spawnText(p.x, p.y - 172, 150, st.feedback, '#ff9a8a', 20);
     if(typeof playSound === 'function') playSound('impact');
   }
 }
+
+/* =====================================================================
+   ★★★ v194 狼毫笔（painter）· 丹青临摹（书法手写临摹玩法）
+   · 1~5 技能 = 楷书 / 隶书 / 行书 / 魏碑 / 圆体 五种字体的随机汉字临摹；
+     6 技能 = 草书临摹（最难，伤害 ×1.35，冷却 20 秒）
+   · 按下任意键：弹出宣纸米字格手写区（仅此职业出现），格中淡红字帖为范字，
+     鼠标左键或手指在格内摹写，点「完成」或倒计时结束自动评分
+   · 评分 = 覆盖度 × 准确度 调和平均 × 墨量约束（乱涂超墨会打折），按像的程度分四档
+     扣目标最大生命：神似 28% / 形似 18% / 尚可 9% / 走形 2%（草书 ×1.35，封顶 40%）
+   · 刷图与练习模式同一规则，百分比真实伤害（穿透无敌帧/闪避/替身/格挡）
+   · 书写期间「凝神」：自身受到的伤害 -60%（damagePlayer / damagePvpPlayer 接 painterFocusUntil）
+   ===================================================================== */
+const PAINTER_BOX = 300;                 /* 手写区逻辑尺寸 */
+const PAINTER_GRID = 64;                 /* 评分栅格边长 */
+const PAINTER_INK_TOL = 2.6;             /* 覆盖/准确判定容差（栅格格数） */
+const PAINTER_BRUSH = 11;                /* 笔画粗细（逻辑尺寸） */
+const PAINTER_FRAC_CAP = 0.40;           /* 单次扣血上限（草书神似） */
+const PAINTER_STYLES = [
+  { id:'kai',  name:'楷书', cd:12, mult:1.00, time:6.5, bold:false, tf:{ sx:1.00, sy:1.00, skew:0,     rot:0 },
+    font:'"KaiTi","STKaiti","Kaiti SC","楷体","BiauKai","SimSun",serif' },
+  { id:'li',   name:'隶书', cd:12, mult:1.05, time:6.5, bold:false, tf:{ sx:1.16, sy:0.80, skew:-0.02, rot:0 },
+    font:'"LiSu","STLiti","Libian SC","Baoli SC","隶书","STKaiti","KaiTi",serif' },
+  { id:'xing', name:'行书', cd:12, mult:1.10, time:6.5, bold:false, tf:{ sx:1.04, sy:0.96, skew:-0.15, rot:0 },
+    font:'"STXingkai","Xingkai SC","华文行楷","KaiTi","STKaiti",serif' },
+  { id:'wei',  name:'魏碑', cd:12, mult:1.05, time:6.5, bold:true,  tf:{ sx:1.02, sy:1.00, skew:0.02,  rot:0 },
+    font:'"STXinwei","Weibei SC","华文新魏","SimHei","Microsoft YaHei",sans-serif' },
+  { id:'yuan', name:'圆体', cd:12, mult:1.00, time:6.5, bold:false, tf:{ sx:0.98, sy:0.98, skew:0,     rot:0 },
+    font:'"YouYuan","Yuanti SC","幼圆","PingFang SC","Microsoft YaHei",sans-serif' },
+  { id:'cao',  name:'草书', cd:20, mult:1.35, time:7.5, bold:false, tf:{ sx:1.08, sy:0.92, skew:-0.30, rot:-0.06 },
+    font:'"STXingkai","Xingkai SC","华文行楷","Hannotate SC","HanziPen SC","KaiTi",serif' }
+];
+const PAINTER_GRADES = [
+  { min:0.86, name:'神似', frac:0.28, color:'#ffd166' },
+  { min:0.70, name:'形似', frac:0.18, color:'#ffb0c8' },
+  { min:0.52, name:'尚可', frac:0.09, color:'#8fd0ff' },
+  { min:0.00, name:'走形', frac:0.02, color:'#9fb4c7' }
+];
+/* 题库：常用、笔画适中的汉字（同一局内尽量不重复） */
+const PAINTER_CHARS = [
+  '一','二','三','十','人','大','小','山','木','火','水','日','月','田','土','王',
+  '玉','石','门','刀','力','心','禾','竹','米','雨','云','风','花','草','天','地',
+  '春','秋','冬','雪','书','画','龙','虎','鸟','鱼','诗','酒','中','上','下','牛',
+  '羊','马','车','金','江','河','海','光','明','白','目','手','口','生','正','永'
+];
+let _painterRecent = [];
+const _painterTplCache = {};
+const _painterTolCache = {};
+
+function painterPlayerList(){
+  const out = [];
+  if(!G) return out;
+  if(G.player && !G.player.dead) out.push(G.player);
+  if(G.isPvp && G.player2 && !G.player2.dead) out.push(G.player2);
+  return out;
+}
+function painterState(p){
+  if(!p) return null;
+  if(!p.cds) p.cds = [0, 0, 0, 0, 0, 0];
+  if(!p.painterQuiz || p.painterQuiz._G !== G){
+    p.painterQuiz = { _G:G, phase:'idle', styleIdx:-1, char:'', startedAt:0, deadline:0,
+      strokes:[], cur:null, lastMoveAt:0, score:0, cov:0, prec:0, amount:0,
+      grade:'', gradeColor:'#9fb4c7', frac:0, styleName:'', result:null, resultUntil:0 };
+  }
+  return p.painterQuiz;
+}
+function painterPickChar(){
+  const all = PAINTER_CHARS;
+  if(!G) return all[Math.floor(Math.random() * all.length)];
+  if(!G._painterUsed) G._painterUsed = {};
+  let pool = [];
+  for(let i = 0; i < all.length; i++){ if(!G._painterUsed[i]) pool.push(i); }
+  if(!pool.length){
+    G._painterUsed = {}; pool = [];
+    for(let i = 0; i < all.length; i++) pool.push(i);
+  }
+  let fresh = [];
+  for(const i of pool){ if(_painterRecent.indexOf(i) < 0) fresh.push(i); }
+  if(!fresh.length) fresh = pool;
+  const id = fresh[Math.floor(Math.random() * fresh.length)];
+  G._painterUsed[id] = 1;
+  _painterRecent.push(id);
+  while(_painterRecent.length > 20) _painterRecent.shift();
+  return all[id];
+}
+/* 生成范字（同字+同字体缓存）：big 用于字帖显示，mask/ink 用于评分 */
+function painterBuildTemplate(char, styleIdx){
+  const style = PAINTER_STYLES[styleIdx] || PAINTER_STYLES[0];
+  const N = PAINTER_BOX;
+  const big = document.createElement('canvas');
+  big.width = N; big.height = N;
+  const c = big.getContext('2d');
+  c.clearRect(0, 0, N, N);
+  c.save();
+  c.translate(N / 2, N / 2);
+  const tf = style.tf || {};
+  if(tf.rot) c.rotate(tf.rot);
+  if(tf.skew) c.transform(1, 0, tf.skew, 1, 0, 0);
+  c.scale(tf.sx || 1, tf.sy || 1);
+  const fs = Math.round(N * 0.70);
+  c.font = (style.bold ? 'bold ' : '') + fs + 'px ' + style.font;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillStyle = '#000';
+  c.fillText(char, 0, fs * 0.02);
+  if(style.bold){
+    c.lineWidth = Math.max(2, fs * 0.022); c.strokeStyle = '#000'; c.lineJoin = 'round';
+    c.strokeText(char, 0, fs * 0.02);
+  }
+  c.restore();
+  /* 降采样到 64 栅格提取墨迹掩码 */
+  const W = PAINTER_GRID;
+  const sm = document.createElement('canvas'); sm.width = W; sm.height = W;
+  const sc = sm.getContext('2d');
+  sc.drawImage(big, 0, 0, W, W);
+  const data = sc.getImageData(0, 0, W, W).data;
+  const mask = new Uint8Array(W * W);
+  let ink = 0;
+  for(let i = 0; i < W * W; i++){
+    if(data[i * 4 + 3] > 40){ mask[i] = 1; ink++; }
+  }
+  return { big:big, mask:mask, ink:ink, w:W };
+}
+function painterTemplate(char, styleIdx){
+  const key = styleIdx + '|' + char;
+  if(!_painterTplCache[key]){
+    try{ _painterTplCache[key] = painterBuildTemplate(char, styleIdx); }
+    catch(err){ return { big:null, mask:new Uint8Array(PAINTER_GRID * PAINTER_GRID), ink:1, w:PAINTER_GRID }; }
+  }
+  return _painterTplCache[key];
+}
+/* 把玩家笔迹栅格化成 64×64 掩码（与范字同一尺度） */
+function painterStrokesToMask(strokes){
+  const W = PAINTER_GRID, N = PAINTER_BOX;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = W;
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, W, W);
+  const k = W / N;
+  c.strokeStyle = '#000'; c.fillStyle = '#000';
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.lineWidth = Math.max(1.2, PAINTER_BRUSH * k);
+  for(const s of (strokes || [])){
+    if(!s || !s.length) continue;
+    if(s.length === 1){
+      c.beginPath(); c.arc(s[0].x * k, s[0].y * k, PAINTER_BRUSH * k * 0.5, 0, Math.PI * 2); c.fill();
+      continue;
+    }
+    c.beginPath(); c.moveTo(s[0].x * k, s[0].y * k);
+    for(let i = 1; i < s.length; i++) c.lineTo(s[i].x * k, s[i].y * k);
+    c.stroke();
+  }
+  const data = c.getImageData(0, 0, W, W).data;
+  const mask = new Uint8Array(W * W);
+  let ink = 0;
+  for(let i = 0; i < W * W; i++){
+    if(data[i * 4 + 3] > 40){ mask[i] = 1; ink++; }
+  }
+  return { mask:mask, ink:ink, w:W };
+}
+function painterTolOffsets(r){
+  const key = r.toFixed(2);
+  if(_painterTolCache[key]) return _painterTolCache[key];
+  const out = []; const R = Math.ceil(r);
+  for(let dy = -R; dy <= R; dy++){
+    for(let dx = -R; dx <= R; dx++){
+      if(dx * dx + dy * dy <= r * r) out.push([dx, dy]);
+    }
+  }
+  _painterTolCache[key] = out;
+  return out;
+}
+/* 双掩码比对：覆盖度(范字墨迹被玩家笔迹盖住多少) + 准确度(玩家墨迹落在范字附近多少) */
+function painterCompareMasks(T, P, w){
+  w = w || PAINTER_GRID;
+  const N = w * w;
+  let tInk = 0, pInk = 0;
+  for(let i = 0; i < N; i++){ if(T[i]) tInk++; if(P[i]) pInk++; }
+  if(!tInk || !pInk) return { score:0, cov:0, prec:0, amount:0, tInk:tInk, pInk:pInk };
+  const offs = painterTolOffsets(PAINTER_INK_TOL);
+  let covHit = 0, precHit = 0;
+  for(let y = 0; y < w; y++){
+    for(let x = 0; x < w; x++){
+      const i = y * w + x;
+      if(T[i]){
+        for(const o of offs){
+          const nx = x + o[0], ny = y + o[1];
+          if(nx < 0 || ny < 0 || nx >= w || ny >= w) continue;
+          if(P[ny * w + nx]){ covHit++; break; }
+        }
+      }
+      if(P[i]){
+        for(const o of offs){
+          const nx = x + o[0], ny = y + o[1];
+          if(nx < 0 || ny < 0 || nx >= w || ny >= w) continue;
+          if(T[ny * w + nx]){ precHit++; break; }
+        }
+      }
+    }
+  }
+  const cov = covHit / tInk;
+  const prec = precHit / pInk;
+  /* 综合分：覆盖度权重更高（漏笔画应明显掉档），准确度做约束；再乘墨量约束 */
+  const base = (cov > 0 && prec > 0) ? (Math.pow(cov, 0.68) * Math.pow(prec, 0.32)) : 0;
+  /* 墨量约束：忠实临摹墨量约为范字 0.5~2.8 倍；乱涂填满格子会超墨，按比例打折 */
+  const ratio = pInk / tInk;
+  const amount = ratio <= 2.8 ? 1 : Math.max(0.30, 2.8 / ratio);
+  const score = Math.max(0, Math.min(1, base * amount));
+  return { score:score, cov:cov, prec:prec, amount:amount, tInk:tInk, pInk:pInk };
+}
+function painterGradeFor(score, styleIdx){
+  let g = PAINTER_GRADES[PAINTER_GRADES.length - 1];
+  for(const x of PAINTER_GRADES){ if(score >= x.min){ g = x; break; } }
+  const style = PAINTER_STYLES[styleIdx] || PAINTER_STYLES[0];
+  const frac = Math.min(PAINTER_FRAC_CAP, g.frac * (style.mult || 1));
+  return { name:g.name, frac:frac, color:g.color, score:score };
+}
+function painterScore(p, st){
+  const tpl = painterTemplate(st.char, st.styleIdx);
+  const pm = painterStrokesToMask(st.strokes || []);
+  return painterCompareMasks(tpl.mask, pm.mask, PAINTER_GRID);
+}
+/* 评分后的伤害结算与演出（刷图/练习统一按目标最大生命百分比，真实伤害） */
+function painterStrike(p, frac, res){
+  if(!G || !p) return;
+  const now = G.t || 0;
+  const tg = skAim(p, 300);
+  const s = skSpot(p, tg, 180, 900);
+  const tx = s.x, ty = s.y;
+  const st = painterState(p);
+  const strong = res.name === '神似';
+  const weak = res.name === '走形';
+  if(G.isPvp){
+    const tgt = (p === G.player) ? G.player2 : G.player;
+    const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
+    const bud = budHp * frac;
+    p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
+    meleeAoe(p, tx, ty, strong ? 280 : (weak ? 140 : 220), Math.max(1, bud * 5), { kb: strong ? 300 : 40, launch: strong, noInvuln:true, trueHit:true });
+  } else {
+    const R = strong ? 280 : (weak ? 140 : 220);
+    for(const e of G.enemies){
+      if(!e || !e.alive) continue;
+      const dx = e.x - tx, dy = (e.y - ty) * 2.2;
+      const rr = R + (e.radius || 26);
+      if(dx * dx + dy * dy >= rr * rr) continue;
+      const hpMax = Math.max(1, e.maxHp || e.hp || 1);
+      const dmg = Math.max(1, Math.round(hpMax * frac));
+      damageEnemy(e, dmg, p, { ignoreDef: true, noCrit: true, ignoreBlock: true, trueHit: true, kb: strong ? 240 : 40, launch: strong });
+    }
+  }
+  const col = res.color || '#ffb0c8';
+  if(!weak){
+    addEffect('skillSigil', tx, ty, 0.8, { kind:'scroll', r:155, h:40, color:col, color2:'#20242e', color3:'#ffe8ea', spin:1.3 });
+    addEffect('inkStroke', tx, ty - 24, 0.6, { color:'#20242e', color2:col, w:280, h:64, angle:rand(-0.3, 0.3) });
+    addEffect('explosion', tx, ty, strong ? 0.62 : 0.46, { color:col, r: strong ? 240 : 160 });
+    addEffect('shockWave', tx, ty + 2, 0.5, { facing:p.facing || 1, r: strong ? 300 : 190, color:col });
+    if(strong){
+      addEffect('lightBloom', tx, ty - 50, 0.32, { r:150, rays:14, color:'#ffe9a8' });
+      addEffect('groundCrack', tx, ty, 0.55, { color:col, angle:rand(-0.3, 0.3) });
+      if(typeof ripple === 'function') ripple(tx, ty, 0.8, { r:230, rings:3, gap:0.1, color:col, h:60 });
+      if(typeof fxHitstop === 'function') fxHitstop(0.05);
+    }
+    spawnParticles(tx, ty - 60, strong ? 20 : 11, { color:col, spMin:90, spMax: strong ? 420 : 260, lifeMin:0.25, lifeMax:0.6, sizeMin:2, sizeMax:6, grav:520, angle:-Math.PI / 2, spread:1.2 });
+    if(typeof skShake === 'function') skShake(strong ? 14 : 8, strong ? 0.1 : 0.07, col);
+    G.flash = Math.max(G.flash || 0, strong ? 0.18 : 0.08); G.hitFlashColor = col;
+    if(typeof playSound === 'function') playSound(strong ? 'explosion' : 'skillCast');
+  } else {
+    addEffect('inkStroke', tx, ty, 0.45, { color:'#2a2a2a', color2:'#8a93a8', w:140, h:34, angle:rand(-0.5, 0.5) });
+    addEffect('hitRing', tx, ty, 0.28, { color:'#9fb4c7', r:44 });
+    if(typeof skShake === 'function') skShake(4, 0.05, '#9fb4c7');
+    if(typeof playSound === 'function') playSound('impact');
+  }
+  spawnText(tx, ty - 176, 160, res.name + ' ' + Math.round(res.score * 100) + '分', col, strong ? 32 : 26);
+  spawnText(tx, ty - 138, 136, '临摹 · ' + res.styleName + '「' + res.char + '」', '#ffe8ea', 22);
+  spawnText(tx, ty - 106, 130, '扣除 ' + Math.round(frac * 100) + '% 最大生命', col, 20);
+  if(st){ st.result = res; st.resultUntil = now + 2.6; }
+}
+/* 1~6 号键统一入口：按下即出题弹字帖（无蓝耗，各字体独立冷却） */
+function painterPress(p, idx){
+  if(!G || !p || p.dead) return;
+  const st = painterState(p);
+  if(!st) return;
+  const now = G.t || 0;
+  const style = PAINTER_STYLES[idx] || PAINTER_STYLES[0];
+  if(st.phase === 'drawing'){
+    spawnText(p.x, p.y - 170, 140, '正在临摹「' + st.char + '」，先完成手头这一字', '#ffb0c8', 18);
+    return;
+  }
+  if((p.cds[idx] || 0) > 0){
+    spawnText(p.x, p.y - 170, 140, style.name + '临摹冷却中 · ' + (p.cds[idx]).toFixed(1) + 's', '#9fb4c7', 18);
+    return;
+  }
+  const ch = painterPickChar();
+  st.phase = 'drawing';
+  st.styleIdx = idx; st.styleName = style.name; st.char = ch;
+  st.startedAt = now; st.deadline = now + style.time; st.lastMoveAt = 0;
+  st.strokes = []; st.cur = null;
+  st.score = 0; st.cov = 0; st.prec = 0; st.amount = 0; st.grade = ''; st.frac = 0;
+  st.result = null; st.resultUntil = 0;
+  p.cds[idx] = style.cd;                          /* 独立冷却，不走通用冷却/蓝耗 */
+  p.painterFocusUntil = now + style.time + 1.2;   /* 凝神：书写期间减伤 60% */
+  spawnText(p.x, p.y - 170, 140, '丹青临摹 · ' + style.name + '「' + ch + '」', '#ffb0c8', 20);
+  addEffect('skillSigil', p.x, p.y, 0.7, { kind:'scroll', r:130, h:34, color:'#ff7a8a', color2:'#20242e', color3:'#ffe8ea', spin:1.1 });
+  if(typeof playSound === 'function') playSound('skillCast');
+  if(typeof PainterPad !== 'undefined' && PainterPad) PainterPad.open(p);
+}
+/* 提交（点「完成」或倒计时结束）：评分 → 按像的程度结算 */
+function painterFinish(p){
+  if(!G || !p) return;
+  const st = painterState(p);
+  if(!st || st.phase !== 'drawing') return;
+  st.cur = null;
+  if(typeof PainterPad !== 'undefined' && PainterPad && PainterPad.isOpen() && PainterPad.player() === p) PainterPad.close();
+  const hasStroke = (st.strokes || []).some(s => s && s.length);
+  if(!hasStroke){
+    st.phase = 'idle';
+    st.strokes = [];
+    spawnText(p.x, p.y - 160, 150, '未落笔 · 本轮临摹作废', '#9fb4c7', 20);
+    return;
+  }
+  let cmp;
+  try{ cmp = painterScore(p, st); }
+  catch(err){ cmp = { score:0, cov:0, prec:0, amount:0 }; }
+  const grade = painterGradeFor(cmp.score, st.styleIdx);
+  st.score = cmp.score; st.cov = cmp.cov; st.prec = cmp.prec; st.amount = cmp.amount;
+  st.grade = grade.name; st.gradeColor = grade.color; st.frac = grade.frac;
+  st.phase = 'idle';
+  const res = { name:grade.name, frac:grade.frac, color:grade.color, score:cmp.score, cov:cmp.cov, prec:cmp.prec,
+    amount:cmp.amount, char:st.char, styleName:st.styleName, styleIdx:st.styleIdx };
+  st.strokes = [];
+  painterStrike(p, grade.frac, res);
+}
+/* 每帧推进：倒计时到点自动提交；面板与状态同步（由 21_combat 调用） */
+function updatePainterGame(dt){
+  if(!G) return;
+  const now = G.t || 0;
+  for(const p of painterPlayerList()){
+    const st = p.painterQuiz;
+    if(!st || st._G !== G) continue;
+    if(st.phase === 'drawing' && now >= (st.deadline || 0)) painterFinish(p);
+  }
+  if(typeof PainterPad !== 'undefined' && PainterPad && PainterPad.isOpen()){
+    const pp = PainterPad.player();
+    const st = pp && pp.painterQuiz;
+    if(!pp || pp.dead || !st || st._G !== G || st.phase !== 'drawing') PainterPad.close();
+    else PainterPad.updateTimer(now);
+  }
+}
+
+/* =====================================================================
+   手写临摹面板（DOM 覆盖层，仅狼毫笔按下技能时出现；支持手指/触屏手写 与 鼠标左键书写）
+   - 独立 canvas：宣纸底 + 米字格 + 淡红字帖 + 玩家墨迹
+   - pointerdown 仅接受鼠标左键、单指；事件全部拦截，不穿透到游戏画布与技能栏
+   - 按钮：撤销一笔 / 清空 / 完成（完成或倒计时到点提交）
+   ===================================================================== */
+const PainterPad = (function(){
+  let root = null, cv = null, cx = null, titleEl = null, timeEl = null, tipEl = null;
+  let curP = null, drawingId = null, lastPt = null, lastTimerTxt = '';
+  function inDoc(){ return (typeof document !== 'undefined' && document && document.body); }
+  function stNow(){
+    if(!curP) return null;
+    const st = painterState(curP);
+    return (st && st.phase === 'drawing') ? st : null;
+  }
+  function ensure(){
+    if(root || !inDoc()) return !!root;
+    root = document.createElement('div');
+    root.id = 'painterPad';
+    root.innerHTML =
+      '<div class="pp-card">' +
+        '<div class="pp-head"><span class="pp-title">丹青临摹 · <b id="ppStyle">楷书</b></span><span class="pp-timer" id="ppTimer">6.5s</span></div>' +
+        '<div class="pp-stage"><canvas id="ppCanvas" width="300" height="300"></canvas></div>' +
+        '<div class="pp-tip" id="ppTip">用鼠标左键或手指在米字格内摹写淡红字帖，写完点「完成」</div>' +
+        '<div class="pp-btns">' +
+          '<button type="button" id="ppUndo">撤销一笔</button>' +
+          '<button type="button" id="ppClear">清空</button>' +
+          '<button type="button" id="ppDone">完成</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(root);
+    cv = root.querySelector('#ppCanvas');
+    cx = cv.getContext('2d');
+    titleEl = root.querySelector('#ppStyle');
+    timeEl = root.querySelector('#ppTimer');
+    tipEl = root.querySelector('#ppTip');
+    /* 事件拦截：面板内所有指针/触摸/鼠标事件不冒泡到游戏层 */
+    ['pointerdown','pointermove','pointerup','pointercancel','mousedown','mousemove','mouseup','touchstart','touchmove','touchend','click'].forEach(function(ev){
+      root.addEventListener(ev, function(e){ e.stopPropagation(); }, { passive:false });
+    });
+    root.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    const undo = root.querySelector('#ppUndo'), clr = root.querySelector('#ppClear'), done = root.querySelector('#ppDone');
+    undo.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      const st = stNow(); if(st && st.strokes.length){ st.strokes.pop(); st.cur = null; redraw(); }
+    });
+    clr.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      const st = stNow(); if(st){ st.strokes = []; st.cur = null; redraw(); }
+    });
+    done.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(curP && curP.painterQuiz && curP.painterQuiz.phase === 'drawing') painterFinish(curP);
+    });
+    cv.addEventListener('pointerdown', onDown);
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerup', onUp);
+    cv.addEventListener('pointercancel', onUp);
+    cv.addEventListener('lostpointercapture', function(e){ if(drawingId === e.pointerId) endStroke(e); });
+    return true;
+  }
+  function evPt(e){
+    const r = cv.getBoundingClientRect();
+    const w = r.width || 1, h = r.height || 1;
+    return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / w)) * PAINTER_BOX,
+             y: Math.max(0, Math.min(1, (e.clientY - r.top) / h)) * PAINTER_BOX };
+  }
+  function onDown(e){
+    const st = stNow();
+    if(!st) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;       /* 鼠标只认左键 */
+    if(drawingId !== null) return;                                /* 已有笔在写，忽略第二指 */
+    e.preventDefault(); e.stopPropagation();
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    drawingId = e.pointerId;
+    const pt = evPt(e);
+    st.cur = [pt];
+    st.strokes.push(st.cur);
+    st.lastMoveAt = G ? (G.t || 0) : 0;
+    lastPt = pt;
+    redraw();
+  }
+  function onMove(e){
+    if(drawingId === null || drawingId !== e.pointerId) return;
+    const st = stNow();
+    if(!st || !st.cur) return;
+    e.preventDefault(); e.stopPropagation();
+    const pt = evPt(e);
+    if(lastPt && Math.abs(pt.x - lastPt.x) + Math.abs(pt.y - lastPt.y) < 1.6) return;
+    st.cur.push(pt);
+    st.lastMoveAt = G ? (G.t || 0) : 0;
+    lastPt = pt;
+    redraw();
+  }
+  function endStroke(e){
+    if(drawingId === null || (e && drawingId !== e.pointerId)) return;
+    drawingId = null; lastPt = null;
+    const st = stNow();
+    if(st) st.cur = null;
+    redraw();
+  }
+  function onUp(e){
+    if(drawingId === null || drawingId !== e.pointerId) return;
+    if(e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    try{ cv.releasePointerCapture(e.pointerId); }catch(err){}
+    endStroke(e);
+  }
+  function sizeCanvas(){
+    if(!cv) return;
+    const r = cv.getBoundingClientRect();
+    const css = Math.max(140, Math.round(r.width || 300));
+    const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+    const px = Math.round(css * dpr);
+    if(cv.width !== px || cv.height !== px){ cv.width = px; cv.height = px; }
+  }
+  function redraw(){
+    if(!cv || !cx) return;
+    const st = stNow();
+    if(!st) return;
+    try{ sizeCanvas(); }catch(err){}
+    const S = PAINTER_BOX;
+    const k = cv.width / S;
+    cx.setTransform(k, 0, 0, k, 0, 0);
+    cx.clearRect(0, 0, S, S);
+    /* 宣纸底 */
+    cx.fillStyle = '#f7efe0';
+    cx.fillRect(0, 0, S, S);
+    /* 米字格 */
+    cx.strokeStyle = 'rgba(190,90,100,0.55)'; cx.lineWidth = 1.6;
+    cx.strokeRect(6, 6, S - 12, S - 12);
+    cx.save();
+    cx.strokeStyle = 'rgba(190,90,100,0.36)'; cx.lineWidth = 1;
+    cx.setLineDash([7, 6]);
+    cx.beginPath();
+    cx.moveTo(S / 2, 6); cx.lineTo(S / 2, S - 6);
+    cx.moveTo(6, S / 2); cx.lineTo(S - 6, S / 2);
+    cx.moveTo(6, 6); cx.lineTo(S - 6, S - 6);
+    cx.moveTo(S - 6, 6); cx.lineTo(6, S - 6);
+    cx.stroke();
+    cx.restore();
+    /* 淡红范字（字帖） */
+    try{
+      const tpl = painterTemplate(st.char, st.styleIdx);
+      if(tpl && tpl.big){
+        cx.save();
+        cx.globalAlpha = 0.50;
+        cx.drawImage(tpl.big, 0, 0, S, S);
+        cx.restore();
+      }
+    }catch(err){}
+    /* 玩家墨迹 */
+    cx.strokeStyle = '#16161e'; cx.fillStyle = '#16161e';
+    cx.lineCap = 'round'; cx.lineJoin = 'round';
+    cx.lineWidth = PAINTER_BRUSH;
+    cx.globalAlpha = 0.94;
+    for(const s of (st.strokes || [])){
+      if(!s || !s.length) continue;
+      if(s.length === 1){
+        cx.beginPath(); cx.arc(s[0].x, s[0].y, PAINTER_BRUSH * 0.5, 0, Math.PI * 2); cx.fill();
+        continue;
+      }
+      cx.beginPath(); cx.moveTo(s[0].x, s[0].y);
+      for(let i = 1; i < s.length; i++) cx.lineTo(s[i].x, s[i].y);
+      cx.stroke();
+    }
+    cx.globalAlpha = 1;
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function open(p){
+    if(!ensure()) return;
+    curP = p; drawingId = null; lastPt = null; lastTimerTxt = '';
+    root.classList.add('on');
+    const st = painterState(p);
+    if(titleEl) titleEl.textContent = (st && st.styleName) || '';
+    if(tipEl) tipEl.textContent = (st && st.styleIdx === 5)
+      ? '草书临摹：笔画连绵、最难摹写（伤害×1.35）· 鼠标左键 / 手指在格内书写'
+      : '用鼠标左键或手指在米字格内摹写淡红字帖，写完点「完成」';
+    if(timeEl){ timeEl.textContent = ((st && st.deadline ? Math.max(0, st.deadline - (G.t || 0)) : 0).toFixed(1)) + 's'; timeEl.style.color = '#ffe8ea'; }
+    redraw();
+    if(typeof requestAnimationFrame === 'function'){
+      try{ requestAnimationFrame(function(){ if(root && root.classList.contains('on')) redraw(); }); }catch(err){}
+    }
+  }
+  function close(){
+    if(root) root.classList.remove('on');
+    curP = null; drawingId = null; lastPt = null;
+  }
+  function updateTimer(now){
+    if(!curP || !timeEl) return;
+    const st = stNow();
+    if(!st) return;
+    const left = Math.max(0, (st.deadline || 0) - (now || 0));
+    const txt = left.toFixed(1) + 's';
+    if(txt !== lastTimerTxt){
+      lastTimerTxt = txt;
+      timeEl.textContent = txt;
+      timeEl.style.color = left <= 2 ? '#ff6a6a' : '#ffe8ea';
+    }
+  }
+  return { open:open, close:close, redraw:redraw, updateTimer:updateTimer,
+    isOpen:function(){ return !!(root && root.classList.contains('on')); },
+    player:function(){ return curP; } };
+})();

@@ -544,6 +544,7 @@ function update(dt){
   if(typeof updateJiangshiRevive === 'function') updateJiangshiRevive(dt);  /* ★v179 尸王血爪：倒地→怒吼→起身演出 */
   if(typeof updateZitherMelody === 'function') updateZitherMelody(dt);  /* ★v182 焦尾琴：自动抽取曲谱并点亮音符 */
   if(typeof updateMoleGame === 'function') updateMoleGame(dt);          /* ★v193 捶地鼠：地鼠冒头/溜走计时 */
+  if(typeof updatePainterGame === 'function') updatePainterGame(dt);    /* ★v194 狼毫笔：临摹倒计时自动提交与面板同步 */
   if(typeof updateHoopsCourt === 'function') updateHoopsCourt(dt);  /* ★ 篮球场：飞球回手/窗口到期清场 */
   if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
