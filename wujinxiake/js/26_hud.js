@@ -759,10 +759,15 @@ function drawTownHud(){
     const SS = 46, SG = 6, SL = 6;
     const totalW = SL * SS + (SL - 1) * SG;
     const sx = VW/2 - totalW/2, sy = VH - SS - 14;
+    /* ★v187 折扇（诗客）：出题时 1~4 灰掉，5/6 高亮并在按钮上方标出下句选项 */
+    const _pq = (w.id === 'poet') ? (p.poetQuiz || null) : null;
+    const _poetAsking = !!(_pq && _pq.phase === 'asking' && _pq.q);
+    const _poetLocked = !!(_pq && (_pq.phase === 'asking' || _pq.phase === 'locked'));
     for(let i = 0; i < SL; i++){
       const sk = w.skills[i] || {};
       const x = sx + i * (SS + SG);
-      const unl = !!(p.skillsUnlocked && p.skillsUnlocked[i]);
+      let unl = !!(p.skillsUnlocked && p.skillsUnlocked[i]);
+      if(w.id === 'poet') unl = true;   /* ★v187 折扇：四题键与两择答键开局即可用 */
       const hoopsLocked = (w.id === 'hoops' && !unl);   /* 篮球终结者：未解锁槽灰显，不隐藏 */
       if(!unl && !hoopsLocked) continue;   /* ★ 只显示已领悟的技能槽 */
       const lvOk = (p.level || 1) >= (sk.unlock || 1);
@@ -771,14 +776,15 @@ function drawTownHud(){
       /* ★ 篮球终结者：2/3/5/6 需敌人处于变球窗口内才点亮（1/4 常亮） */
       const needBall = (w.id === 'hoops' && (i === 1 || i === 2 || i === 4 || i === 5));
       const ballReady = typeof hoopsHasBallTarget === 'function' ? hoopsHasBallTarget() : false;
-      const lit = unl && lvOk && (!needBomb || hasAnyBomb(p)) && (!needBall || ballReady);
+      let lit = unl && lvOk && (!needBomb || hasAnyBomb(p)) && (!needBall || ballReady);
+      if(w.id === 'poet') lit = !_poetLocked;
       /* ★ v160：槽底压暗透明度下调，减少对画面的遮挡 */
       ctx.fillStyle = 'rgba(6,10,16,0.60)';
       ctx.beginPath(); ctx.roundRect(x, sy, SS, SS, 5); ctx.fill();
       const entry = getSkillIconImage(w.id, i);
       if(skillIconReady(entry)){
         ctx.save();
-        ctx.globalAlpha = lit ? 0.58 : 0.18;
+        ctx.globalAlpha = (w.id === 'poet') ? (lit ? 0.94 : 0.28) : (lit ? 0.58 : 0.18);
         ctx.drawImage(entry.img, x + 6, sy + 6, SS - 12, SS - 12);
         ctx.restore();
       } else {
@@ -800,6 +806,42 @@ function drawTownHud(){
       /* ★ v41：技能槽角标跟随键位表（默认 A S D F G H） */
       const kbTxt = (typeof kbLabel === 'function') ? kbLabel((kbProfile(1) || {})['skill' + (i + 1)]) : String(i + 1);
       ctx.fillText(kbTxt, x + 8, sy + SS - 4);
+      if(w.id === 'poet' && _poetLocked && i < 4){
+        /* 1~4 题键变灰（答错停手时同时显示倒计时） */
+        ctx.fillStyle = 'rgba(46,50,56,0.80)';
+        ctx.beginPath(); ctx.roundRect(x, sy, SS, SS, 5); ctx.fill();
+        if(_pq.phase === 'locked'){
+          const left = Math.max(0, (_pq.lockUntil || 0) - (G.t || 0));
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 11px "Microsoft YaHei"';
+          ctx.fillStyle = 'rgba(210,216,222,0.92)';
+          ctx.fillText(left.toFixed(1), x + SS/2, sy + SS/2 + 4);
+        }
+      }
+      if(w.id === 'poet' && _poetAsking && (i === 4 || i === 5)){
+        /* 5/6 择答键：高亮边框 + 按钮上方显示下句选项 */
+        ctx.strokeStyle = 'rgba(255,233,168,0.95)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(x + 0.8, sy + 0.8, SS - 1.6, SS - 1.6, 5); ctx.stroke();
+        const txt = (i === 4 ? _pq.opt5 : _pq.opt6) || '';
+        ctx.font = 'bold 13px "Microsoft YaHei"';
+        const tw = ctx.measureText(txt).width;
+        const bw = tw + 28, bh = 22;
+        let bx = x + SS/2 - bw/2;
+        if(bx + bw > VW - 6) bx = VW - 6 - bw;
+        if(bx < 6) bx = 6;
+        const byy = sy - bh - 6;
+        ctx.fillStyle = 'rgba(12,34,28,0.94)';
+        ctx.beginPath(); ctx.roundRect(bx, byy, bw, bh, 6); ctx.fill();
+        ctx.strokeStyle = 'rgba(143,240,200,0.95)'; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.roundRect(bx + 0.7, byy + 0.7, bw - 1.4, bh - 1.4, 6); ctx.stroke();
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.arc(bx + 12, byy + bh/2, 7.5, 0, TAU); ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#10261f'; ctx.font = 'bold 10px "Microsoft YaHei"';
+        ctx.fillText(String(i + 1), bx + 12, byy + bh/2 + 3.5);
+        ctx.fillStyle = '#f2fffb'; ctx.textAlign = 'left'; ctx.font = 'bold 13px "Microsoft YaHei"';
+        ctx.fillText(txt, bx + 23, byy + bh/2 + 4.5);
+      }
       if(!lit){
         ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.beginPath(); ctx.roundRect(x, sy, SS, SS, 5); ctx.fill();

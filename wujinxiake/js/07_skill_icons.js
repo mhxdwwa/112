@@ -132,13 +132,14 @@ const SKILL_ICONS = {
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="1" opacity="0.6"/><path d="M6 8 Q12 4 18 8 M6 12 Q12 8 18 12 M6 16 Q12 12 18 16" stroke-width="1.3"/></svg>`,
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 Q5 8 12 12 Q19 16 12 21" stroke-width="2"/><path d="M4 12 Q9 7 12 12 Q15 17 20 12" stroke-width="1.6" opacity="0.7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>`
   ],
+  /* ★v187 折扇（诗客）：图标改为「圆圈 + 醒目大数字 1~6」，对应诗词问答的 4 个题键与 5/6 择答键 */
   poet: [
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20 L18 5" stroke-width="2"/><path d="M15 4 L20 3 L19 8 Z" fill="currentColor" fill-opacity="0.5"/><path d="M4 18 L8 22" stroke-width="1.5"/><path d="M7 17 L11 21" stroke-width="1.5"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 A8 8 0 1 0 15 20 A7 7 0 1 1 15 4 Z" fill="currentColor" fill-opacity="0.4"/><circle cx="18" cy="7" r="2" fill="currentColor" stroke="none"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.35"/><path d="M12 2 Q18 10 12 12 Q6 14 12 22" stroke-width="1.8"/><path d="M4 9 L8 11 M20 15 L16 13"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 L21 5" stroke-width="2.4"/><path d="M16 4 L21 4 L21 9"/><path d="M3 12 L8 12 M5 16 L10 16" stroke-width="1.3" opacity="0.6"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 L22 12" stroke-width="2.4"/><path d="M6 7 L18 17 M6 17 L18 7" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" opacity="0.4" stroke-dasharray="3 2"/><path d="M12 2 L12 22 M2 12 L22 12" stroke-width="2"/><path d="M5 5 L19 19 M19 5 L5 19" stroke-width="1.2" opacity="0.6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg>`
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><path d="M12 21 A9 9 0 0 1 3 12 M12 21 A9 9 0 0 1 21 12" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.32"/><path d="M12 20 L6 8 M12 20 L12 5 M12 20 L18 8" stroke="currentColor" stroke-width="0.7" opacity="0.22"/><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">1</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><path d="M12 21 A9 9 0 0 1 3 12 M12 21 A9 9 0 0 1 21 12" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.32"/><path d="M12 20 L6 8 M12 20 L12 5 M12 20 L18 8" stroke="currentColor" stroke-width="0.7" opacity="0.22"/><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">2</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><path d="M12 21 A9 9 0 0 1 3 12 M12 21 A9 9 0 0 1 21 12" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.32"/><path d="M12 20 L6 8 M12 20 L12 5 M12 20 L18 8" stroke="currentColor" stroke-width="0.7" opacity="0.22"/><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">3</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.4"/><path d="M12 21 A9 9 0 0 1 3 12 M12 21 A9 9 0 0 1 21 12" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.32"/><path d="M12 20 L6 8 M12 20 L12 5 M12 20 L18 8" stroke="currentColor" stroke-width="0.7" opacity="0.22"/><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">4</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.4 1.6"/><path d="M12 21 A9 9 0 0 1 3 12 M12 21 A9 9 0 0 1 21 12" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.32"/><path d="M12 20 L6 8 M12 20 L12 5 M12 20 L18 8" stroke="currentColor" stroke-width="0.7" opacity="0.22"/><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">5</text></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.4 1.6"/><path d="M12 21 A9 9 0 0 1 3 12 M12 21 A9 9 0 0 1 21 12" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.32"/><path d="M12 20 L6 8 M12 20 L12 5 M12 20 L18 8" stroke="currentColor" stroke-width="0.7" opacity="0.22"/><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" font-family="Arial, Helvetica, sans-serif" fill="currentColor" stroke="none">6</text></svg>`
   ],
   serpent: [
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 Q3 12 2 15 Q12 13 22 15 Q21 12 12 3 Z" fill="currentColor" fill-opacity="0.35"/><path d="M12 15 L12 21 Q12 23 14 22" stroke-width="1.6"/></svg>`,
@@ -462,6 +463,7 @@ function updateSkillDamageDisplay(){
   for(const [num, p] of pairs){
     if(!p) continue;
     const prefix = num === 1 ? 'p1' : 'p2';
+    const _isPoet = !!(WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].id === 'poet');
     for(let i = 0; i < 6; i++){
       const el = document.getElementById(prefix + 'skill' + (i + 1));
       if(!el) continue;
@@ -470,6 +472,7 @@ function updateSkillDamageDisplay(){
       if(oldDmg) oldDmg.remove();
       const oldLv = el.querySelector('.skill-lv');
       if(oldLv) oldLv.remove();
+      if(_isPoet) continue;   /* ★v187 折扇：图标中心要看大数字，不叠伤害/等级 */
       /* 检查技能是否已解锁 */
       let locked = false;
       if(!p.pvpAllSkills && !G.isPvp){
@@ -505,11 +508,12 @@ function refreshSkillLockUI(){
   for(const [num, p] of pairs){
     if(!p) continue;
     const prefix = num === 1 ? 'p1' : 'p2';
+    const _isPoet = !!(WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].id === 'poet');
     for(let i = 0; i < 6; i++){
       const el = document.getElementById(prefix + 'skill' + (i + 1));
       if(!el) continue;
       let locked = false;
-      if(!p.pvpAllSkills && !G.isPvp){
+      if(!p.pvpAllSkills && !G.isPvp && !_isPoet){
         locked = !(p.skillsUnlocked && p.skillsUnlocked[i]);
       }
       /* 隐藏而非灰显：未学习的技能不占视觉，学会后再出现 */

@@ -6210,6 +6210,7 @@ function drawAllStatusAuras(){
   if(typeof drawJiangshiRage === 'function') drawJiangshiRage(); /* ★v177 尸王血爪：狂暴血环 */
   if(typeof drawJiangshiReviveFx === 'function') drawJiangshiReviveFx(); /* ★v179 尸王血爪：复活演出持续特效 */
   if(typeof drawZitherMelody === 'function') drawZitherMelody(); /* ★v182 焦尾琴：曲谱与当前点亮音符提示 */
+  if(typeof drawPoetQuiz === 'function') drawPoetQuiz();         /* ★v187 折扇（诗客）：头顶诗词问答与 5/6 选项 */
 }
 
 
@@ -6846,3 +6847,154 @@ function drawSkillChargeIndicator(){
   if(G.player2) drawCharge(G.player2);
 }
 
+/* ★v187 折扇（诗客）：头顶诗词问答
+   - 出题：上句题卡居中，5 选项在左、6 选项在右（都是真实诗句的下句）；
+   - 答错：红卡揭晓正确答案并显示题键冷却倒计时；
+   - 答对：绿卡展示完整诗句与出处（短暂显示，之后可立即再出题）。 */
+function drawPoetChoiceBubble(anchorX, cy, keyNum, text, side, pulse){
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 17px "Microsoft YaHei"';
+  const tw = ctx.measureText(text || '').width;
+  const bw = tw + 46, bh = 34;
+  const x = side === 'left' ? anchorX - bw : anchorX;
+  const y = cy - bh / 2;
+  const glow = Math.max(0, Math.min(1, 0.55 + 0.4 * pulse));
+  ctx.fillStyle = 'rgba(10,32,27,0.94)';
+  ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 9); ctx.fill();
+  ctx.strokeStyle = 'rgba(143,240,200,' + glow.toFixed(2) + ')';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.roundRect(x + 0.9, y + 0.9, bw - 1.8, bh - 1.8, 9); ctx.stroke();
+  const nx = side === 'left' ? x + bw - 21 : x + 21;
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath(); ctx.arc(nx, cy, 11.5, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#10261f';
+  ctx.font = 'bold 15px "Microsoft YaHei"';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(keyNum), nx, cy + 1);
+  ctx.fillStyle = '#f2fffb';
+  ctx.font = 'bold 17px "Microsoft YaHei"';
+  ctx.textAlign = side === 'left' ? 'right' : 'left';
+  ctx.fillText(text || '', side === 'left' ? x + bw - 39 : x + 39, cy + 1);
+  ctx.restore();
+}
+function drawPoetQuiz(){
+  if(!G) return;
+  const ents = [];
+  if(G.player) ents.push([G.player, 1]);
+  if(G.isPvp && G.player2) ents.push([G.player2, 2]);
+  const now = G.t || 0;
+  for(const pair of ents){
+    const p = pair[0], num = pair[1];
+    if(typeof poetSyncButtons === 'function') poetSyncButtons(p, num);
+    const w = WEAPONS[p.weaponIdx];
+    if(!w || w.id !== 'poet' || p.dead) continue;
+    const st = p.poetQuiz;
+    if(!st) continue;
+    if(st.phase === 'locked' && now >= (st.lockUntil || 0)){ st.phase = 'idle'; st.reveal = null; }
+    const asking = !!(st.phase === 'asking' && st.q);
+    const locked = !!(st.phase === 'locked' && now < (st.lockUntil || 0));
+    const revealing = !!(st.reveal && now < (st.revealUntil || 0));
+    if(!asking && !locked && !revealing) continue;
+    const sc = depthScale(p.y) * (p.scale || 1);
+    const bx = p.x, by = p.y - (p.h || 0) - 152 * sc;
+    const pulse = 0.5 + 0.5 * Math.sin(now * 6);
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+
+    if(asking){
+      const q = st.q;
+      /* 顶部小标 */
+      ctx.font = 'bold 11px "Microsoft YaHei"';
+      const tag = '诗 词 问 答 · 选 出 下 句';
+      const tw0 = ctx.measureText(tag).width + 26;
+      ctx.fillStyle = 'rgba(10,36,30,0.86)';
+      ctx.beginPath(); ctx.roundRect(bx - tw0 / 2, by - 106, tw0, 18, 9); ctx.fill();
+      ctx.strokeStyle = 'rgba(143,240,200,0.65)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(bx - tw0 / 2 + 0.5, by - 105.5, tw0 - 1, 17, 9); ctx.stroke();
+      ctx.fillStyle = '#b9f5df';
+      ctx.fillText(tag, bx, by - 96.5);
+
+      /* 上句主卡 */
+      ctx.font = 'bold 25px "Microsoft YaHei"';
+      const fw = ctx.measureText(q.f).width;
+      const cw = Math.max(220, fw + 68), ch = 56;
+      const cx0 = bx - cw / 2, cy0 = by - 82;
+      ctx.fillStyle = 'rgba(8,28,24,0.92)';
+      ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 11); ctx.fill();
+      ctx.strokeStyle = 'rgba(143,240,200,0.92)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(cx0 + 0.9, cy0 + 0.9, cw - 1.8, ch - 1.8, 11); ctx.stroke();
+      /* 四角小饰点 */
+      ctx.fillStyle = 'rgba(255,209,102,0.85)';
+      for(const pt of [[cx0 + 12, cy0 + 12], [cx0 + cw - 12, cy0 + 12], [cx0 + 12, cy0 + ch - 12], [cx0 + cw - 12, cy0 + ch - 12]]){
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.2, 0, TAU); ctx.fill();
+      }
+      /* 上句文本（按屏宽夹紧字号） */
+      let fs = 25;
+      if(cw > 420) fs = 21;
+      ctx.font = 'bold ' + fs + 'px "Microsoft YaHei"';
+      ctx.fillStyle = '#f4fffb';
+      ctx.fillText(q.f, bx, cy0 + ch / 2 + 1);
+
+      /* 左右两个选项：5 左 / 6 右 */
+      drawPoetChoiceBubble(bx - 32, by - 8, 5, st.opt5, 'left', pulse);
+      drawPoetChoiceBubble(bx + 32, by - 8, 6, st.opt6, 'right', pulse);
+
+      ctx.font = 'bold 12px "Microsoft YaHei"';
+      ctx.fillStyle = 'rgba(224,255,246,0.80)';
+      ctx.fillText('按 5 / 6 或点击对应按钮作答 · 答错停手 5 秒', bx, by + 38);
+    } else if(locked){
+      const left = Math.max(0, (st.lockUntil || 0) - now);
+      const rv = st.reveal || {};
+      const line2 = '正确答案：' + (rv.correctKey || 5) + ' · ' + (rv.s || '');
+      const line3 = (rv.f || '') + '，' + (rv.s || '');
+      const line4 = '—— ' + (rv.a || '') + '《' + (rv.t || '') + '》';
+      ctx.font = 'bold 17px "Microsoft YaHei"'; const w2 = ctx.measureText(line2).width;
+      ctx.font = 'bold 14px "Microsoft YaHei"'; const w3 = ctx.measureText(line3).width;
+      ctx.font = 'bold 12px "Microsoft YaHei"'; const w4 = ctx.measureText(line4).width;
+      const cw = Math.min(470, Math.max(280, Math.max(w2, w3, w4) + 44)), ch = 116;
+      const cx0 = bx - cw / 2, cy0 = by - 106;
+      ctx.fillStyle = 'rgba(42,12,12,0.92)';
+      ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 11); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,120,110,0.92)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(cx0 + 0.9, cy0 + 0.9, cw - 1.8, ch - 1.8, 11); ctx.stroke();
+      ctx.fillStyle = '#ff9a8a';
+      ctx.font = 'bold 20px "Microsoft YaHei"';
+      ctx.fillText('答 错 了 ！', bx, cy0 + 20);
+      ctx.fillStyle = '#ffe9a8';
+      ctx.font = 'bold 17px "Microsoft YaHei"';
+      ctx.fillText(line2, bx, cy0 + 46);
+      ctx.fillStyle = '#fff2ee';
+      ctx.font = 'bold 14px "Microsoft YaHei"';
+      ctx.fillText(line3, bx, cy0 + 68);
+      ctx.fillStyle = 'rgba(255,208,196,0.8)';
+      ctx.font = 'bold 12px "Microsoft YaHei"';
+      ctx.fillText(line4, bx, cy0 + 87);
+      ctx.fillStyle = pulse > 0.5 ? '#ffb0a0' : '#ff8a7a';
+      ctx.font = 'bold 14px "Microsoft YaHei"';
+      ctx.fillText('题键冷却 ' + left.toFixed(1) + 's', bx, cy0 + 105);
+    } else if(revealing && st.reveal){
+      const rv = st.reveal;
+      const line2 = (rv.f || '') + '，' + (rv.s || '');
+      const line3 = '—— ' + (rv.a || '') + '《' + (rv.t || '') + '》';
+      ctx.font = 'bold 17px "Microsoft YaHei"'; const w2 = ctx.measureText(line2).width;
+      ctx.font = 'bold 13px "Microsoft YaHei"'; const w3 = ctx.measureText(line3).width;
+      const cw = Math.min(470, Math.max(260, Math.max(w2, w3) + 46)), ch = 94;
+      const cx0 = bx - cw / 2, cy0 = by - 98;
+      ctx.fillStyle = 'rgba(8,32,26,0.92)';
+      ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 11); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,209,102,0.92)'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(cx0 + 0.9, cy0 + 0.9, cw - 1.8, ch - 1.8, 11); ctx.stroke();
+      ctx.fillStyle = '#ffe9a8';
+      ctx.font = 'bold 20px "Microsoft YaHei"';
+      ctx.fillText('答 对 了 ！', bx, cy0 + 21);
+      ctx.fillStyle = '#f4fffb';
+      ctx.font = 'bold 17px "Microsoft YaHei"';
+      ctx.fillText(line2, bx, cy0 + 48);
+      ctx.fillStyle = 'rgba(208,255,232,0.85)';
+      ctx.font = 'bold 13px "Microsoft YaHei"';
+      ctx.fillText(line3, bx, cy0 + 72);
+    }
+    ctx.restore();
+  }
+}

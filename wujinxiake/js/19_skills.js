@@ -7198,3 +7198,614 @@ const SKILL_FUNCS = {
   hoops:[castHoopsBall, castHoopsDrink, castHoopsPass, castHoopsRest, castHoopsTwo, castHoopsThree]
 };
 
+/* =====================================================================
+   ★★★ v187 折扇（诗客）· 诗词问答（集句成诗）
+   · 1~4 技能 = 出题键（四键不分大小，各 20 秒冷却）：按下后头顶浮出一句
+     诗词/词句的【上句】，5、6 两个技能变为【下句】选项（左 5 右 6）。
+   · 按 5 或 6 作答：答对 → 高伤害 + 立刻解锁其余题键；
+     答错 → 微量伤害 + 5 秒内所有题键变灰不可出题。
+   · 题库为小学~高中常见名篇名句（314 组），同局内不重复出现任何一句诗词。
+   ===================================================================== */
+const POET_CD = 20;                     /* 每个题键独立冷却（秒） */
+const POET_WRONG_LOCK = 5;              /* 答错后全部题键停手时间（秒） */
+const POET_PVE_CORRECT = 48;            /* 刷图答对伤害 = A × 48 */
+const POET_PVE_WRONG = 3;               /* 刷图答错伤害 = A × 3（微量） */
+const POET_PVP_CORRECT_FRAC = 0.12;     /* 练习模式答对：对方最大生命 12% */
+const POET_PVP_WRONG_FRAC = 0.012;      /* 练习模式答错：对方最大生命 1.2%（微量） */
+const POET_POEMS = [
+  {f:"床前明月光",s:"疑是地上霜",t:"静夜思",a:"李白"},
+  {f:"举头望明月",s:"低头思故乡",t:"静夜思",a:"李白"},
+  {f:"春眠不觉晓",s:"处处闻啼鸟",t:"春晓",a:"孟浩然"},
+  {f:"夜来风雨声",s:"花落知多少",t:"春晓",a:"孟浩然"},
+  {f:"白毛浮绿水",s:"红掌拨清波",t:"咏鹅",a:"骆宾王"},
+  {f:"锄禾日当午",s:"汗滴禾下土",t:"悯农",a:"李绅"},
+  {f:"谁知盘中餐",s:"粒粒皆辛苦",t:"悯农",a:"李绅"},
+  {f:"春种一粒粟",s:"秋收万颗子",t:"悯农（其一）",a:"李绅"},
+  {f:"四海无闲田",s:"农夫犹饿死",t:"悯农（其一）",a:"李绅"},
+  {f:"白日依山尽",s:"黄河入海流",t:"登鹳雀楼",a:"王之涣"},
+  {f:"欲穷千里目",s:"更上一层楼",t:"登鹳雀楼",a:"王之涣"},
+  {f:"日照香炉生紫烟",s:"遥看瀑布挂前川",t:"望庐山瀑布",a:"李白"},
+  {f:"飞流直下三千尺",s:"疑是银河落九天",t:"望庐山瀑布",a:"李白"},
+  {f:"李白乘舟将欲行",s:"忽闻岸上踏歌声",t:"赠汪伦",a:"李白"},
+  {f:"桃花潭水深千尺",s:"不及汪伦送我情",t:"赠汪伦",a:"李白"},
+  {f:"朝辞白帝彩云间",s:"千里江陵一日还",t:"早发白帝城",a:"李白"},
+  {f:"两岸猿声啼不住",s:"轻舟已过万重山",t:"早发白帝城",a:"李白"},
+  {f:"两个黄鹂鸣翠柳",s:"一行白鹭上青天",t:"绝句",a:"杜甫"},
+  {f:"窗含西岭千秋雪",s:"门泊东吴万里船",t:"绝句",a:"杜甫"},
+  {f:"迟日江山丽",s:"春风花草香",t:"绝句二首（其一）",a:"杜甫"},
+  {f:"泥融飞燕子",s:"沙暖睡鸳鸯",t:"绝句二首（其一）",a:"杜甫"},
+  {f:"千山鸟飞绝",s:"万径人踪灭",t:"江雪",a:"柳宗元"},
+  {f:"孤舟蓑笠翁",s:"独钓寒江雪",t:"江雪",a:"柳宗元"},
+  {f:"松下问童子",s:"言师采药去",t:"寻隐者不遇",a:"贾岛"},
+  {f:"只在此山中",s:"云深不知处",t:"寻隐者不遇",a:"贾岛"},
+  {f:"泉眼无声惜细流",s:"树阴照水爱晴柔",t:"小池",a:"杨万里"},
+  {f:"小荷才露尖尖角",s:"早有蜻蜓立上头",t:"小池",a:"杨万里"},
+  {f:"草长莺飞二月天",s:"拂堤杨柳醉春烟",t:"村居",a:"高鼎"},
+  {f:"儿童散学归来早",s:"忙趁东风放纸鸢",t:"村居",a:"高鼎"},
+  {f:"碧玉妆成一树高",s:"万条垂下绿丝绦",t:"咏柳",a:"贺知章"},
+  {f:"不知细叶谁裁出",s:"二月春风似剪刀",t:"咏柳",a:"贺知章"},
+  {f:"少小离家老大回",s:"乡音无改鬓毛衰",t:"回乡偶书",a:"贺知章"},
+  {f:"儿童相见不相识",s:"笑问客从何处来",t:"回乡偶书",a:"贺知章"},
+  {f:"黄河远上白云间",s:"一片孤城万仞山",t:"凉州词",a:"王之涣"},
+  {f:"羌笛何须怨杨柳",s:"春风不度玉门关",t:"凉州词",a:"王之涣"},
+  {f:"秦时明月汉时关",s:"万里长征人未还",t:"出塞",a:"王昌龄"},
+  {f:"但使龙城飞将在",s:"不教胡马度阴山",t:"出塞",a:"王昌龄"},
+  {f:"寒雨连江夜入吴",s:"平明送客楚山孤",t:"芙蓉楼送辛渐",a:"王昌龄"},
+  {f:"洛阳亲友如相问",s:"一片冰心在玉壶",t:"芙蓉楼送辛渐",a:"王昌龄"},
+  {f:"空山不见人",s:"但闻人语响",t:"鹿柴",a:"王维"},
+  {f:"返景入深林",s:"复照青苔上",t:"鹿柴",a:"王维"},
+  {f:"渭城朝雨浥轻尘",s:"客舍青青柳色新",t:"送元二使安西",a:"王维"},
+  {f:"劝君更尽一杯酒",s:"西出阳关无故人",t:"送元二使安西",a:"王维"},
+  {f:"独在异乡为异客",s:"每逢佳节倍思亲",t:"九月九日忆山东兄弟",a:"王维"},
+  {f:"遥知兄弟登高处",s:"遍插茱萸少一人",t:"九月九日忆山东兄弟",a:"王维"},
+  {f:"故人西辞黄鹤楼",s:"烟花三月下扬州",t:"黄鹤楼送孟浩然之广陵",a:"李白"},
+  {f:"孤帆远影碧空尽",s:"唯见长江天际流",t:"黄鹤楼送孟浩然之广陵",a:"李白"},
+  {f:"天门中断楚江开",s:"碧水东流至此回",t:"望天门山",a:"李白"},
+  {f:"两岸青山相对出",s:"孤帆一片日边来",t:"望天门山",a:"李白"},
+  {f:"好雨知时节",s:"当春乃发生",t:"春夜喜雨",a:"杜甫"},
+  {f:"随风潜入夜",s:"润物细无声",t:"春夜喜雨",a:"杜甫"},
+  {f:"月落乌啼霜满天",s:"江枫渔火对愁眠",t:"枫桥夜泊",a:"张继"},
+  {f:"姑苏城外寒山寺",s:"夜半钟声到客船",t:"枫桥夜泊",a:"张继"},
+  {f:"朱雀桥边野草花",s:"乌衣巷口夕阳斜",t:"乌衣巷",a:"刘禹锡"},
+  {f:"旧时王谢堂前燕",s:"飞入寻常百姓家",t:"乌衣巷",a:"刘禹锡"},
+  {f:"湖光秋月两相和",s:"潭面无风镜未磨",t:"望洞庭",a:"刘禹锡"},
+  {f:"遥望洞庭山水翠",s:"白银盘里一青螺",t:"望洞庭",a:"刘禹锡"},
+  {f:"九曲黄河万里沙",s:"浪淘风簸自天涯",t:"浪淘沙（其一）",a:"刘禹锡"},
+  {f:"如今直上银河去",s:"同到牵牛织女家",t:"浪淘沙（其一）",a:"刘禹锡"},
+  {f:"离离原上草",s:"一岁一枯荣",t:"赋得古原草送别",a:"白居易"},
+  {f:"野火烧不尽",s:"春风吹又生",t:"赋得古原草送别",a:"白居易"},
+  {f:"远芳侵古道",s:"晴翠接荒城",t:"赋得古原草送别",a:"白居易"},
+  {f:"又送王孙去",s:"萋萋满别情",t:"赋得古原草送别",a:"白居易"},
+  {f:"小娃撑小艇",s:"偷采白莲回",t:"池上",a:"白居易"},
+  {f:"不解藏踪迹",s:"浮萍一道开",t:"池上",a:"白居易"},
+  {f:"日出江花红胜火",s:"春来江水绿如蓝",t:"忆江南",a:"白居易"},
+  {f:"蓬头稚子学垂纶",s:"侧坐莓苔草映身",t:"小儿垂钓",a:"胡令能"},
+  {f:"路人借问遥招手",s:"怕得鱼惊不应人",t:"小儿垂钓",a:"胡令能"},
+  {f:"牧童骑黄牛",s:"歌声振林樾",t:"所见",a:"袁枚"},
+  {f:"意欲捕鸣蝉",s:"忽然闭口立",t:"所见",a:"袁枚"},
+  {f:"远上寒山石径斜",s:"白云生处有人家",t:"山行",a:"杜牧"},
+  {f:"停车坐爱枫林晚",s:"霜叶红于二月花",t:"山行",a:"杜牧"},
+  {f:"清明时节雨纷纷",s:"路上行人欲断魂",t:"清明",a:"杜牧"},
+  {f:"借问酒家何处有",s:"牧童遥指杏花村",t:"清明",a:"杜牧"},
+  {f:"千里莺啼绿映红",s:"水村山郭酒旗风",t:"江南春",a:"杜牧"},
+  {f:"南朝四百八十寺",s:"多少楼台烟雨中",t:"江南春",a:"杜牧"},
+  {f:"江上往来人",s:"但爱鲈鱼美",t:"江上渔者",a:"范仲淹"},
+  {f:"君看一叶舟",s:"出没风波里",t:"江上渔者",a:"范仲淹"},
+  {f:"京口瓜洲一水间",s:"钟山只隔数重山",t:"泊船瓜洲",a:"王安石"},
+  {f:"春风又绿江南岸",s:"明月何时照我还",t:"泊船瓜洲",a:"王安石"},
+  {f:"茅檐长扫净无苔",s:"花木成畦手自栽",t:"书湖阴先生壁",a:"王安石"},
+  {f:"一水护田将绿绕",s:"两山排闼送青来",t:"书湖阴先生壁",a:"王安石"},
+  {f:"黑云翻墨未遮山",s:"白雨跳珠乱入船",t:"六月二十七日望湖楼醉书",a:"苏轼"},
+  {f:"卷地风来忽吹散",s:"望湖楼下水如天",t:"六月二十七日望湖楼醉书",a:"苏轼"},
+  {f:"水光潋滟晴方好",s:"山色空蒙雨亦奇",t:"饮湖上初晴后雨",a:"苏轼"},
+  {f:"欲把西湖比西子",s:"淡妆浓抹总相宜",t:"饮湖上初晴后雨",a:"苏轼"},
+  {f:"竹外桃花三两枝",s:"春江水暖鸭先知",t:"惠崇春江晚景",a:"苏轼"},
+  {f:"蒌蒿满地芦芽短",s:"正是河豚欲上时",t:"惠崇春江晚景",a:"苏轼"},
+  {f:"横看成岭侧成峰",s:"远近高低各不同",t:"题西林壁",a:"苏轼"},
+  {f:"不识庐山真面目",s:"只缘身在此山中",t:"题西林壁",a:"苏轼"},
+  {f:"生当作人杰",s:"死亦为鬼雄",t:"夏日绝句",a:"李清照"},
+  {f:"至今思项羽",s:"不肯过江东",t:"夏日绝句",a:"李清照"},
+  {f:"死去元知万事空",s:"但悲不见九州同",t:"示儿",a:"陆游"},
+  {f:"王师北定中原日",s:"家祭无忘告乃翁",t:"示儿",a:"陆游"},
+  {f:"三万里河东入海",s:"五千仞岳上摩天",t:"秋夜将晓出篱门迎凉有感",a:"陆游"},
+  {f:"遗民泪尽胡尘里",s:"南望王师又一年",t:"秋夜将晓出篱门迎凉有感",a:"陆游"},
+  {f:"昼出耘田夜绩麻",s:"村庄儿女各当家",t:"四时田园杂兴（其三十一）",a:"范成大"},
+  {f:"童孙未解供耕织",s:"也傍桑阴学种瓜",t:"四时田园杂兴（其三十一）",a:"范成大"},
+  {f:"梅子金黄杏子肥",s:"麦花雪白菜花稀",t:"四时田园杂兴（其二十五）",a:"范成大"},
+  {f:"日长篱落无人过",s:"惟有蜻蜓蛱蝶飞",t:"四时田园杂兴（其二十五）",a:"范成大"},
+  {f:"毕竟西湖六月中",s:"风光不与四时同",t:"晓出净慈寺送林子方",a:"杨万里"},
+  {f:"接天莲叶无穷碧",s:"映日荷花别样红",t:"晓出净慈寺送林子方",a:"杨万里"},
+  {f:"胜日寻芳泗水滨",s:"无边光景一时新",t:"春日",a:"朱熹"},
+  {f:"等闲识得东风面",s:"万紫千红总是春",t:"春日",a:"朱熹"},
+  {f:"半亩方塘一鉴开",s:"天光云影共徘徊",t:"观书有感",a:"朱熹"},
+  {f:"问渠那得清如许",s:"为有源头活水来",t:"观书有感",a:"朱熹"},
+  {f:"山外青山楼外楼",s:"西湖歌舞几时休",t:"题临安邸",a:"林升"},
+  {f:"暖风熏得游人醉",s:"直把杭州作汴州",t:"题临安邸",a:"林升"},
+  {f:"应怜屐齿印苍苔",s:"小扣柴扉久不开",t:"游园不值",a:"叶绍翁"},
+  {f:"春色满园关不住",s:"一枝红杏出墙来",t:"游园不值",a:"叶绍翁"},
+  {f:"绿遍山原白满川",s:"子规声里雨如烟",t:"乡村四月",a:"翁卷"},
+  {f:"乡村四月闲人少",s:"才了蚕桑又插田",t:"乡村四月",a:"翁卷"},
+  {f:"我家洗砚池头树",s:"朵朵花开淡墨痕",t:"墨梅",a:"王冕"},
+  {f:"不要人夸好颜色",s:"只留清气满乾坤",t:"墨梅",a:"王冕"},
+  {f:"千锤万凿出深山",s:"烈火焚烧若等闲",t:"石灰吟",a:"于谦"},
+  {f:"粉骨碎身浑不怕",s:"要留清白在人间",t:"石灰吟",a:"于谦"},
+  {f:"咬定青山不放松",s:"立根原在破岩中",t:"竹石",a:"郑燮"},
+  {f:"千磨万击还坚劲",s:"任尔东西南北风",t:"竹石",a:"郑燮"},
+  {f:"九州生气恃风雷",s:"万马齐喑究可哀",t:"己亥杂诗（其二百二十）",a:"龚自珍"},
+  {f:"我劝天公重抖擞",s:"不拘一格降人才",t:"己亥杂诗（其二百二十）",a:"龚自珍"},
+  {f:"浩荡离愁白日斜",s:"吟鞭东指即天涯",t:"己亥杂诗（其五）",a:"龚自珍"},
+  {f:"落红不是无情物",s:"化作春泥更护花",t:"己亥杂诗（其五）",a:"龚自珍"},
+  {f:"青青园中葵",s:"朝露待日晞",t:"长歌行",a:"汉乐府"},
+  {f:"阳春布德泽",s:"万物生光辉",t:"长歌行",a:"汉乐府"},
+  {f:"少壮不努力",s:"老大徒伤悲",t:"长歌行",a:"汉乐府"},
+  {f:"煮豆燃豆萁",s:"豆在釜中泣",t:"七步诗",a:"曹植"},
+  {f:"本是同根生",s:"相煎何太急",t:"七步诗",a:"曹植"},
+  {f:"城阙辅三秦",s:"风烟望五津",t:"送杜少府之任蜀州",a:"王勃"},
+  {f:"海内存知己",s:"天涯若比邻",t:"送杜少府之任蜀州",a:"王勃"},
+  {f:"前不见古人",s:"后不见来者",t:"登幽州台歌",a:"陈子昂"},
+  {f:"念天地之悠悠",s:"独怆然而涕下",t:"登幽州台歌",a:"陈子昂"},
+  {f:"客路青山外",s:"行舟绿水前",t:"次北固山下",a:"王湾"},
+  {f:"潮平两岸阔",s:"风正一帆悬",t:"次北固山下",a:"王湾"},
+  {f:"海日生残夜",s:"江春入旧年",t:"次北固山下",a:"王湾"},
+  {f:"单车欲问边",s:"属国过居延",t:"使至塞上",a:"王维"},
+  {f:"大漠孤烟直",s:"长河落日圆",t:"使至塞上",a:"王维"},
+  {f:"杨花落尽子规啼",s:"闻道龙标过五溪",t:"闻王昌龄左迁龙标遥有此寄",a:"李白"},
+  {f:"我寄愁心与明月",s:"随君直到夜郎西",t:"闻王昌龄左迁龙标遥有此寄",a:"李白"},
+  {f:"金樽清酒斗十千",s:"玉盘珍羞直万钱",t:"行路难（其一）",a:"李白"},
+  {f:"长风破浪会有时",s:"直挂云帆济沧海",t:"行路难（其一）",a:"李白"},
+  {f:"岱宗夫如何",s:"齐鲁青未了",t:"望岳",a:"杜甫"},
+  {f:"会当凌绝顶",s:"一览众山小",t:"望岳",a:"杜甫"},
+  {f:"国破山河在",s:"城春草木深",t:"春望",a:"杜甫"},
+  {f:"感时花溅泪",s:"恨别鸟惊心",t:"春望",a:"杜甫"},
+  {f:"烽火连三月",s:"家书抵万金",t:"春望",a:"杜甫"},
+  {f:"孤山寺北贾亭西",s:"水面初平云脚低",t:"钱塘湖春行",a:"白居易"},
+  {f:"几处早莺争暖树",s:"谁家新燕啄春泥",t:"钱塘湖春行",a:"白居易"},
+  {f:"乱花渐欲迷人眼",s:"浅草才能没马蹄",t:"钱塘湖春行",a:"白居易"},
+  {f:"黑云压城城欲摧",s:"甲光向日金鳞开",t:"雁门太守行",a:"李贺"},
+  {f:"折戟沉沙铁未销",s:"自将磨洗认前朝",t:"赤壁",a:"杜牧"},
+  {f:"东风不与周郎便",s:"铜雀春深锁二乔",t:"赤壁",a:"杜牧"},
+  {f:"烟笼寒水月笼沙",s:"夜泊秦淮近酒家",t:"泊秦淮",a:"杜牧"},
+  {f:"商女不知亡国恨",s:"隔江犹唱后庭花",t:"泊秦淮",a:"杜牧"},
+  {f:"君问归期未有期",s:"巴山夜雨涨秋池",t:"夜雨寄北",a:"李商隐"},
+  {f:"何当共剪西窗烛",s:"却话巴山夜雨时",t:"夜雨寄北",a:"李商隐"},
+  {f:"相见时难别亦难",s:"东风无力百花残",t:"无题",a:"李商隐"},
+  {f:"春蚕到死丝方尽",s:"蜡炬成灰泪始干",t:"无题",a:"李商隐"},
+  {f:"身无彩凤双飞翼",s:"心有灵犀一点通",t:"无题·昨夜星辰昨夜风",a:"李商隐"},
+  {f:"无可奈何花落去",s:"似曾相识燕归来",t:"浣溪沙",a:"晏殊"},
+  {f:"塞下秋来风景异",s:"衡阳雁去无留意",t:"渔家傲·秋思",a:"范仲淹"},
+  {f:"浊酒一杯家万里",s:"燕然未勒归无计",t:"渔家傲·秋思",a:"范仲淹"},
+  {f:"明月几时有",s:"把酒问青天",t:"水调歌头",a:"苏轼"},
+  {f:"不知天上宫阙",s:"今夕是何年",t:"水调歌头",a:"苏轼"},
+  {f:"我欲乘风归去",s:"又恐琼楼玉宇",t:"水调歌头",a:"苏轼"},
+  {f:"起舞弄清影",s:"何似在人间",t:"水调歌头",a:"苏轼"},
+  {f:"人有悲欢离合",s:"月有阴晴圆缺",t:"水调歌头",a:"苏轼"},
+  {f:"但愿人长久",s:"千里共婵娟",t:"水调歌头",a:"苏轼"},
+  {f:"醉里挑灯看剑",s:"梦回吹角连营",t:"破阵子·为陈同甫赋壮词以寄之",a:"辛弃疾"},
+  {f:"了却君王天下事",s:"赢得生前身后名",t:"破阵子·为陈同甫赋壮词以寄之",a:"辛弃疾"},
+  {f:"辛苦遭逢起一经",s:"干戈寥落四周星",t:"过零丁洋",a:"文天祥"},
+  {f:"人生自古谁无死",s:"留取丹心照汗青",t:"过零丁洋",a:"文天祥"},
+  {f:"枯藤老树昏鸦",s:"小桥流水人家",t:"天净沙·秋思",a:"马致远"},
+  {f:"沉舟侧畔千帆过",s:"病树前头万木春",t:"酬乐天扬州初逢席上见赠",a:"刘禹锡"},
+  {f:"巴山楚水凄凉地",s:"二十三年弃置身",t:"酬乐天扬州初逢席上见赠",a:"刘禹锡"},
+  {f:"北风卷地白草折",s:"胡天八月即飞雪",t:"白雪歌送武判官归京",a:"岑参"},
+  {f:"忽如一夜春风来",s:"千树万树梨花开",t:"白雪歌送武判官归京",a:"岑参"},
+  {f:"山回路转不见君",s:"雪上空留马行处",t:"白雪歌送武判官归京",a:"岑参"},
+  {f:"君不见黄河之水天上来",s:"奔流到海不复回",t:"将进酒",a:"李白"},
+  {f:"天生我材必有用",s:"千金散尽还复来",t:"将进酒",a:"李白"},
+  {f:"人生得意须尽欢",s:"莫使金樽空对月",t:"将进酒",a:"李白"},
+  {f:"烹羊宰牛且为乐",s:"会须一饮三百杯",t:"将进酒",a:"李白"},
+  {f:"同是天涯沦落人",s:"相逢何必曾相识",t:"琵琶行",a:"白居易"},
+  {f:"千呼万唤始出来",s:"犹抱琵琶半遮面",t:"琵琶行",a:"白居易"},
+  {f:"大弦嘈嘈如急雨",s:"小弦切切如私语",t:"琵琶行",a:"白居易"},
+  {f:"别有幽愁暗恨生",s:"此时无声胜有声",t:"琵琶行",a:"白居易"},
+  {f:"风急天高猿啸哀",s:"渚清沙白鸟飞回",t:"登高",a:"杜甫"},
+  {f:"无边落木萧萧下",s:"不尽长江滚滚来",t:"登高",a:"杜甫"},
+  {f:"万里悲秋常作客",s:"百年多病独登台",t:"登高",a:"杜甫"},
+  {f:"锦瑟无端五十弦",s:"一弦一柱思华年",t:"锦瑟",a:"李商隐"},
+  {f:"沧海月明珠有泪",s:"蓝田日暖玉生烟",t:"锦瑟",a:"李商隐"},
+  {f:"此情可待成追忆",s:"只是当时已惘然",t:"锦瑟",a:"李商隐"},
+  {f:"春花秋月何时了",s:"往事知多少",t:"虞美人·春花秋月何时了",a:"李煜"},
+  {f:"问君能有几多愁",s:"恰似一江春水向东流",t:"虞美人·春花秋月何时了",a:"李煜"},
+  {f:"两情若是久长时",s:"又岂在朝朝暮暮",t:"鹊桥仙·纤云弄巧",a:"秦观"},
+  {f:"金风玉露一相逢",s:"便胜却人间无数",t:"鹊桥仙·纤云弄巧",a:"秦观"},
+  {f:"常记溪亭日暮",s:"沉醉不知归路",t:"如梦令·常记溪亭日暮",a:"李清照"},
+  {f:"山重水复疑无路",s:"柳暗花明又一村",t:"游山西村",a:"陆游"},
+  {f:"僵卧孤村不自哀",s:"尚思为国戍轮台",t:"十一月四日风雨大作（其二）",a:"陆游"},
+  {f:"夜阑卧听风吹雨",s:"铁马冰河入梦来",t:"十一月四日风雨大作（其二）",a:"陆游"},
+  {f:"关关雎鸠",s:"在河之洲",t:"关雎",a:"诗经"},
+  {f:"窈窕淑女",s:"君子好逑",t:"关雎",a:"诗经"},
+  {f:"蒹葭苍苍",s:"白露为霜",t:"蒹葭",a:"诗经"},
+  {f:"所谓伊人",s:"在水一方",t:"蒹葭",a:"诗经"},
+  {f:"青青子衿",s:"悠悠我心",t:"短歌行",a:"曹操"},
+  {f:"对酒当歌",s:"人生几何",t:"短歌行",a:"曹操"},
+  {f:"月明星稀",s:"乌鹊南飞",t:"短歌行",a:"曹操"},
+  {f:"少无适俗韵",s:"性本爱丘山",t:"归园田居（其一）",a:"陶渊明"},
+  {f:"采菊东篱下",s:"悠然见南山",t:"饮酒（其五）",a:"陶渊明"},
+  {f:"晨兴理荒秽",s:"带月荷锄归",t:"归园田居（其三）",a:"陶渊明"},
+  {f:"涉江采芙蓉",s:"兰泽多芳草",t:"涉江采芙蓉",a:"古诗十九首"},
+  {f:"同心而离居",s:"忧伤以终老",t:"涉江采芙蓉",a:"古诗十九首"},
+  {f:"迢迢牵牛星",s:"皎皎河汉女",t:"迢迢牵牛星",a:"古诗十九首"},
+  {f:"盈盈一水间",s:"脉脉不得语",t:"迢迢牵牛星",a:"古诗十九首"},
+  {f:"春江潮水连海平",s:"海上明月共潮生",t:"春江花月夜",a:"张若虚"},
+  {f:"江天一色无纤尘",s:"皎皎空中孤月轮",t:"春江花月夜",a:"张若虚"},
+  {f:"凤凰台上凤凰游",s:"凤去台空江自流",t:"登金陵凤凰台",a:"李白"},
+  {f:"三山半落青天外",s:"二水中分白鹭洲",t:"登金陵凤凰台",a:"李白"},
+  {f:"总为浮云能蔽日",s:"长安不见使人愁",t:"登金陵凤凰台",a:"李白"},
+  {f:"抽刀断水水更流",s:"举杯销愁愁更愁",t:"宣州谢朓楼饯别校书叔云",a:"李白"},
+  {f:"八月秋高风怒号",s:"卷我屋上三重茅",t:"茅屋为秋风所破歌",a:"杜甫"},
+  {f:"安得广厦千万间",s:"大庇天下寒士俱欢颜",t:"茅屋为秋风所破歌",a:"杜甫"},
+  {f:"安能摧眉折腰事权贵",s:"使我不得开心颜",t:"梦游天姥吟留别",a:"李白"},
+  {f:"世间行乐亦如此",s:"古来万事东流水",t:"梦游天姥吟留别",a:"李白"},
+  {f:"三顾频烦天下计",s:"两朝开济老臣心",t:"蜀相",a:"杜甫"},
+  {f:"出师未捷身先死",s:"长使英雄泪满襟",t:"蜀相",a:"杜甫"},
+  {f:"丞相祠堂何处寻",s:"锦官城外柏森森",t:"蜀相",a:"杜甫"},
+  {f:"细草微风岸",s:"危樯独夜舟",t:"旅夜书怀",a:"杜甫"},
+  {f:"星垂平野阔",s:"月涌大江流",t:"旅夜书怀",a:"杜甫"},
+  {f:"昔闻洞庭水",s:"今上岳阳楼",t:"登岳阳楼",a:"杜甫"},
+  {f:"吴楚东南坼",s:"乾坤日夜浮",t:"登岳阳楼",a:"杜甫"},
+  {f:"昆山玉碎凤凰叫",s:"芙蓉泣露香兰笑",t:"李凭箜篌引",a:"李贺"},
+  {f:"女娲炼石补天处",s:"石破天惊逗秋雨",t:"李凭箜篌引",a:"李贺"},
+  {f:"小楼一夜听春雨",s:"深巷明朝卖杏花",t:"临安春雨初霁",a:"陆游"},
+  {f:"楼船夜雪瓜洲渡",s:"铁马秋风大散关",t:"书愤",a:"陆游"},
+  {f:"出师一表真名世",s:"千载谁堪伯仲间",t:"书愤",a:"陆游"},
+  {f:"早岁那知世事艰",s:"中原北望气如山",t:"书愤",a:"陆游"},
+  {f:"衣带渐宽终不悔",s:"为伊消得人憔悴",t:"蝶恋花·伫倚危楼风细细",a:"柳永"},
+  {f:"明月别枝惊鹊",s:"清风半夜鸣蝉",t:"西江月·夜行黄沙道中",a:"辛弃疾"},
+  {f:"稻花香里说丰年",s:"听取蛙声一片",t:"西江月·夜行黄沙道中",a:"辛弃疾"},
+  {f:"七八个星天外",s:"两三点雨山前",t:"西江月·夜行黄沙道中",a:"辛弃疾"},
+  {f:"青山遮不住",s:"毕竟东流去",t:"菩萨蛮·书江西造口壁",a:"辛弃疾"},
+  {f:"郁孤台下清江水",s:"中间多少行人泪",t:"菩萨蛮·书江西造口壁",a:"辛弃疾"},
+  {f:"明月松间照",s:"清泉石上流",t:"山居秋暝",a:"王维"},
+  {f:"空山新雨后",s:"天气晚来秋",t:"山居秋暝",a:"王维"},
+  {f:"竹喧归浣女",s:"莲动下渔舟",t:"山居秋暝",a:"王维"},
+  {f:"独坐幽篁里",s:"弹琴复长啸",t:"竹里馆",a:"王维"},
+  {f:"深林人不知",s:"明月来相照",t:"竹里馆",a:"王维"},
+  {f:"红豆生南国",s:"春来发几枝",t:"相思",a:"王维"},
+  {f:"愿君多采撷",s:"此物最相思",t:"相思",a:"王维"},
+  {f:"独怜幽草涧边生",s:"上有黄鹂深树鸣",t:"滁州西涧",a:"韦应物"},
+  {f:"春潮带雨晚来急",s:"野渡无人舟自横",t:"滁州西涧",a:"韦应物"},
+  {f:"故人具鸡黍",s:"邀我至田家",t:"过故人庄",a:"孟浩然"},
+  {f:"绿树村边合",s:"青山郭外斜",t:"过故人庄",a:"孟浩然"},
+  {f:"开轩面场圃",s:"把酒话桑麻",t:"过故人庄",a:"孟浩然"},
+  {f:"移舟泊烟渚",s:"日暮客愁新",t:"宿建德江",a:"孟浩然"},
+  {f:"野旷天低树",s:"江清月近人",t:"宿建德江",a:"孟浩然"},
+  {f:"一道残阳铺水中",s:"半江瑟瑟半江红",t:"暮江吟",a:"白居易"},
+  {f:"可怜九月初三夜",s:"露似真珠月似弓",t:"暮江吟",a:"白居易"},
+  {f:"人间四月芳菲尽",s:"山寺桃花始盛开",t:"大林寺桃花",a:"白居易"},
+  {f:"长恨春归无觅处",s:"不知转入此中来",t:"大林寺桃花",a:"白居易"},
+  {f:"水是眼波横",s:"山是眉峰聚",t:"卜算子·送鲍浩然之浙东",a:"王观"},
+  {f:"才始送春归",s:"又送君归去",t:"卜算子·送鲍浩然之浙东",a:"王观"},
+  {f:"若到江南赶上春",s:"千万和春住",t:"卜算子·送鲍浩然之浙东",a:"王观"},
+  {f:"三更灯火五更鸡",s:"正是男儿读书时",t:"劝学",a:"颜真卿"},
+  {f:"黑发不知勤学早",s:"白首方悔读书迟",t:"劝学",a:"颜真卿"},
+  {f:"读书破万卷",s:"下笔如有神",t:"奉赠韦左丞丈二十二韵",a:"杜甫"},
+  {f:"纸上得来终觉浅",s:"绝知此事要躬行",t:"冬夜读书示子聿",a:"陆游"},
+  {f:"古人学问无遗力",s:"少壮工夫老始成",t:"冬夜读书示子聿",a:"陆游"},
+  {f:"不畏浮云遮望眼",s:"自缘身在最高层",t:"登飞来峰",a:"王安石"},
+  {f:"飞来山上千寻塔",s:"闻说鸡鸣见日升",t:"登飞来峰",a:"王安石"},
+  {f:"爆竹声中一岁除",s:"春风送暖入屠苏",t:"元日",a:"王安石"},
+  {f:"千门万户曈曈日",s:"总把新桃换旧符",t:"元日",a:"王安石"},
+  {f:"篱落疏疏一径深",s:"树头新绿未成阴",t:"宿新市徐公店",a:"杨万里"},
+  {f:"儿童急走追黄蝶",s:"飞入菜花无处寻",t:"宿新市徐公店",a:"杨万里"},
+  {f:"草满池塘水满陂",s:"山衔落日浸寒漪",t:"村晚",a:"雷震"},
+  {f:"牧童归去横牛背",s:"短笛无腔信口吹",t:"村晚",a:"雷震"},
+  {f:"草铺横野六七里",s:"笛弄晚风三四声",t:"牧童",a:"吕岩"},
+  {f:"归来饱饭黄昏后",s:"不脱蓑衣卧月明",t:"牧童",a:"吕岩"},
+  {f:"西塞山前白鹭飞",s:"桃花流水鳜鱼肥",t:"渔歌子",a:"张志和"},
+  {f:"千里黄云白日曛",s:"北风吹雁雪纷纷",t:"别董大",a:"高适"},
+  {f:"莫愁前路无知己",s:"天下谁人不识君",t:"别董大",a:"高适"},
+  {f:"故园东望路漫漫",s:"双袖龙钟泪不干",t:"逢入京使",a:"岑参"},
+  {f:"马上相逢无纸笔",s:"凭君传语报平安",t:"逢入京使",a:"岑参"},
+  {f:"岐王宅里寻常见",s:"崔九堂前几度闻",t:"江南逢李龟年",a:"杜甫"},
+  {f:"正是江南好风景",s:"落花时节又逢君",t:"江南逢李龟年",a:"杜甫"},
+  {f:"江碧鸟逾白",s:"山青花欲燃",t:"绝句二首（其二）",a:"杜甫"},
+  {f:"今春看又过",s:"何日是归年",t:"绝句二首（其二）",a:"杜甫"},
+  {f:"梅雪争春未肯降",s:"骚人阁笔费评章",t:"雪梅",a:"卢梅坡"},
+  {f:"梅须逊雪三分白",s:"雪却输梅一段香",t:"雪梅",a:"卢梅坡"},
+  {f:"人闲桂花落",s:"夜静春山空",t:"鸟鸣涧",a:"王维"},
+  {f:"月出惊山鸟",s:"时鸣春涧中",t:"鸟鸣涧",a:"王维"},
+  {f:"海上生明月",s:"天涯共此时",t:"望月怀远",a:"张九龄"},
+  {f:"露从今夜白",s:"月是故乡明",t:"月夜忆舍弟",a:"杜甫"},
+  {f:"戍鼓断人行",s:"边秋一雁声",t:"月夜忆舍弟",a:"杜甫"},
+  {f:"一骑红尘妃子笑",s:"无人知是荔枝来",t:"过华清宫绝句",a:"杜牧"},
+  {f:"长安回望绣成堆",s:"山顶千门次第开",t:"过华清宫绝句",a:"杜牧"},
+  {f:"驿外断桥边",s:"寂寞开无主",t:"卜算子·咏梅",a:"陆游"},
+  {f:"无意苦争春",s:"一任群芳妒",t:"卜算子·咏梅",a:"陆游"},
+  {f:"零落成泥碾作尘",s:"只有香如故",t:"卜算子·咏梅",a:"陆游"},
+  {f:"人生若只如初见",s:"何事秋风悲画扇",t:"木兰花·拟古决绝词柬友",a:"纳兰性德"},
+  {f:"等闲变却故人心",s:"却道故人心易变",t:"木兰花·拟古决绝词柬友",a:"纳兰性德"},
+  {f:"谁念西风独自凉",s:"萧萧黄叶闭疏窗",t:"浣溪沙·谁念西风独自凉",a:"纳兰性德"},
+  {f:"被酒莫惊春睡重",s:"赌书消得泼茶香",t:"浣溪沙·谁念西风独自凉",a:"纳兰性德"},
+  {f:"天街小雨润如酥",s:"草色遥看近却无",t:"早春呈水部张十八员外",a:"韩愈"},
+  {f:"最是一年春好处",s:"绝胜烟柳满皇都",t:"早春呈水部张十八员外",a:"韩愈"},
+  {f:"草树知春不久归",s:"百般红紫斗芳菲",t:"晚春",a:"韩愈"},
+  {f:"杨花榆荚无才思",s:"惟解漫天作雪飞",t:"晚春",a:"韩愈"},
+  {f:"岂曰无衣",s:"与子同袍",t:"无衣",a:"诗经"},
+  {f:"执子之手",s:"与子偕老",t:"击鼓",a:"诗经"},
+  {f:"如切如磋",s:"如琢如磨",t:"淇奥",a:"诗经"},
+  {f:"昔我往矣",s:"杨柳依依",t:"采薇",a:"诗经"},
+  {f:"今我来思",s:"雨雪霏霏",t:"采薇",a:"诗经"},
+  {f:"桃之夭夭",s:"灼灼其华",t:"桃夭",a:"诗经"},
+  {f:"它山之石",s:"可以攻玉",t:"鹤鸣",a:"诗经"}
+];
+for(let _pi = 0; _pi < POET_POEMS.length; _pi++) POET_POEMS[_pi].id = _pi;
+let _poetRecent = [];                   /* 最近出现过的题目 id，换关后也不马上重复 */
+
+function poetState(p){
+  if(!p) return null;
+  if(!p.cds) p.cds = [0, 0, 0, 0, 0, 0];
+  if(!p.poetQuiz){
+    p.poetQuiz = { phase:'idle', q:null, opt5:null, opt6:null, correctKey:5, askedSkill:-1, askedAt:0,
+      lockUntil:0, reveal:null, revealUntil:0, stats:{ right:0, wrong:0 } };
+  }
+  return p.poetQuiz;
+}
+function poetFloatText(p, text, color, size){
+  if(!p || typeof spawnText !== 'function') return;
+  spawnText(p.x, p.y - 175, 160, text, color || '#d9fff0', size || 20);
+}
+/* 干扰项候选：必须是真实下句、未在本局出现过、与本句不同；
+   优先同字数且近期没出现过的；同字数组用尽时退到其它字数（仍不重复已出现的诗句） */
+function poetDistractorPool(qid, used, recent){
+  const all = POET_POEMS, q = all[qid];
+  const collect = (sameLen, skipRecent) => {
+    const out = [];
+    for(let i = 0; i < all.length; i++){
+      if(i === qid || used[i]) continue;
+      const x = all[i];
+      if(x.s === q.s) continue;
+      if(sameLen && x.s.length !== q.s.length) continue;
+      if(skipRecent && recent.indexOf(i) >= 0) continue;
+      out.push(i);
+    }
+    return out;
+  };
+  let out = collect(true, true);
+  if(!out.length) out = collect(true, false);
+  if(!out.length) out = collect(false, true);
+  if(!out.length) out = collect(false, false);
+  return out;
+}
+/* 是否还存在「同字数且未用且近期未出现」的干扰项（选题时优先选这样的题目） */
+function poetHasSameLenDistractor(qid, used, recent){
+  const all = POET_POEMS, q = all[qid];
+  for(let i = 0; i < all.length; i++){
+    if(i === qid || used[i]) continue;
+    const x = all[i];
+    if(x.s.length === q.s.length && x.s !== q.s && recent.indexOf(i) < 0) return true;
+  }
+  return false;
+}
+/* 抽一道题：返回 { q, opt5, opt6, correctKey, wrongId }；同局内不重复任何诗词句 */
+function poetPickQuestion(){
+  const all = POET_POEMS;
+  if(!G._poetUsed) G._poetUsed = {};
+  let used = G._poetUsed;
+  let pool = [];
+  for(let i = 0; i < all.length; i++){ if(!used[i]) pool.push(i); }
+  if(pool.length < 2){          /* 题库耗尽才会重置（314 组足够 150+ 题） */
+    G._poetUsed = {}; used = G._poetUsed; pool = [];
+    for(let i = 0; i < all.length; i++) pool.push(i);
+  }
+  let fresh = [];
+  for(const i of pool){ if(_poetRecent.indexOf(i) < 0) fresh.push(i); }
+  if(!fresh.length) fresh = pool;
+  let qid = -1;
+  for(let k = 0; k < 40; k++){
+    const cand = fresh[Math.floor(Math.random() * fresh.length)];
+    if(poetHasSameLenDistractor(cand, used, _poetRecent)){ qid = cand; break; }
+  }
+  if(qid < 0 && fresh.length) qid = fresh[Math.floor(Math.random() * fresh.length)];
+  let dpool = (qid >= 0) ? poetDistractorPool(qid, used, _poetRecent) : [];
+  if(qid < 0 || !dpool.length){
+    /* 极端：本局题句几乎用尽 → 重置已用表（仍避开最近出现过的题目） */
+    G._poetUsed = {}; used = G._poetUsed;
+    qid = -1;
+    for(let i = 0; i < all.length; i++){ if(_poetRecent.indexOf(i) < 0){ qid = i; break; } }
+    if(qid < 0) qid = 0;
+    dpool = poetDistractorPool(qid, used, _poetRecent);
+    if(!dpool.length){
+      for(let i = 0; i < all.length; i++){ if(i !== qid && all[i].s !== all[qid].s){ dpool = [i]; break; } }
+    }
+  }
+  const q = all[qid];
+  const did = dpool.length ? dpool[Math.floor(Math.random() * dpool.length)] : -1;
+  used[qid] = 1;
+  if(did >= 0) used[did] = 1;
+  _poetRecent.push(qid); if(did >= 0) _poetRecent.push(did);
+  while(_poetRecent.length > 30) _poetRecent.shift();
+  let wrongText = '';
+  if(did >= 0) wrongText = all[did].s;
+  else { for(let i = 0; i < all.length; i++){ if(all[i].s !== q.s){ wrongText = all[i].s; break; } } }
+  const correctKey = Math.random() < 0.5 ? 5 : 6;
+  return {
+    q: q,
+    opt5: correctKey === 5 ? q.s : wrongText,
+    opt6: correctKey === 6 ? q.s : wrongText,
+    correctKey: correctKey,
+    wrongId: did
+  };
+}
+/* 作答后的伤害结算与演出：答对高伤，答错微量 */
+function poetStrike(p, correct, rev){
+  if(!G || !p) return;
+  const w = WEAPONS[p.weaponIdx];
+  let A = 0;
+  for(let i = 0; i < 4; i++){
+    A += (typeof skillAtkValFor === 'function') ? skillAtkValFor(p, i) : ((p.atk || 10) * (w ? (w.atkMul || 1) : 1));
+  }
+  A /= 4;
+  if(!(A > 0)) A = (p.atk || 10);
+  const now = G.t || 0;
+  const tg = skAim(p, 300);
+  const s = skSpot(p, tg, 180, 900);
+  const tx = s.x, ty = s.y;
+  if(G.isPvp){
+    const tgt = (p === G.player) ? G.player2 : G.player;
+    const budHp = (tgt && tgt.maxHp) ? tgt.maxHp : 3000;
+    const bud = budHp * (correct ? POET_PVP_CORRECT_FRAC : POET_PVP_WRONG_FRAC);
+    p.pvpBudget = { left: bud, until: now + 3, max: bud, burstUntil: now + 3 };
+  }
+  const dmg = A * (correct ? POET_PVE_CORRECT : POET_PVE_WRONG);
+  if(correct){
+    meleeAoe(p, tx, ty, 280, dmg, { kb: 300, launch: true });
+    addEffect('skillSigil', tx, ty, 0.9, { kind:'fan', r:180, h:48, color:'#8ff0c8', color2:'#d0ffe8', color3:'#ffffff', spin:1.4 });
+    addEffect('inkStroke', tx, ty - 20, 0.65, { color:'#12342c', color2:'#8ff0c8', w:300, h:70, angle:rand(-0.35, 0.35) });
+    addEffect('explosion', tx, ty, 0.7, { color:'#d0ffe8', r:260 });
+    addEffect('shockWave', tx, ty + 2, 0.6, { facing:p.facing || 1, r:320, color:'#8ff0c8' });
+    addEffect('lightBloom', tx, ty - 50, 0.35, { r:150, rays:14, color:'#d0ffe8' });
+    addEffect('soundRipple', tx, ty - 60, 0.6, { color:'#d0ffe8', r:190, rings:3, flat:0.3 });
+    if(typeof ripple === 'function') ripple(tx, ty, 0.9, { r:260, rings:3, gap:0.1, color:'#8ff0c8', h:66 });
+    spawnText(tx, ty - 170, 160, '答对！', '#ffe9a8', 32);
+    spawnText(tx, ty - 130, 140, rev.f + '，' + rev.s, '#d9fff0', 24);
+    if(typeof skShake === 'function') skShake(16, 0.1, '#8ff0c8');
+    G.flash = Math.max(G.flash || 0, 0.20); G.hitFlashColor = '#d0ffe8';
+    if(typeof playSound === 'function') playSound('explosion');
+    if(typeof fxHitstop === 'function') fxHitstop(0.05);
+  } else {
+    meleeAoe(p, tx, ty, 140, dmg, { kb: 30 });
+    addEffect('hitRing', tx, ty, 0.3, { color:'#9aa4ad', r:46 });
+    addEffect('inkStroke', tx, ty, 0.45, { color:'#2a2a2a', color2:'#8a93a8', w:150, h:36, angle:rand(-0.5, 0.5) });
+    spawnText(tx, ty - 170, 160, '答错！', '#ff9a8a', 28);
+    spawnText(tx, ty - 130, 130, '正确答案：' + rev.correctKey + '. ' + rev.s, '#ffd0c4', 22);
+    if(typeof skShake === 'function') skShake(6, 0.06, '#ff9a8a');
+    G.flash = Math.max(G.flash || 0, 0.08); G.hitFlashColor = '#ff9a8a';
+    if(typeof playSound === 'function') playSound('impact');
+  }
+}
+/* 折扇六键统一入口：idx 0~3 = 出题键 1~4；idx 4~5 = 择答键 5/6 */
+function poetPress(p, idx){
+  if(!G || !p || p.dead) return;
+  const st = poetState(p);
+  if(!st) return;
+  const now = G.t || 0;
+  if(st.phase === 'locked' && now >= (st.lockUntil || 0)){ st.phase = 'idle'; st.reveal = null; }
+  if(st.phase === 'locked'){
+    const left = Math.max(0, (st.lockUntil || 0) - now);
+    poetFloatText(p, '答错冷却中 · ' + left.toFixed(1) + 's 后可再出题', '#ffb0a0', 20);
+    return;
+  }
+  if(idx < 4){
+    if(st.phase === 'asking' && st.q){
+      poetFloatText(p, '请先按 5 或 6 作答！', '#ffe9a8', 20);
+      return;
+    }
+    if((p.cds[idx] || 0) > 0){
+      poetFloatText(p, '此题冷却中 · ' + (p.cds[idx] || 0).toFixed(1) + 's', '#9fb4c7', 18);
+      return;
+    }
+    const qp = poetPickQuestion();
+    st.phase = 'asking';
+    st.q = qp.q; st.correctKey = qp.correctKey;
+    st.opt5 = qp.opt5; st.opt6 = qp.opt6;
+    st.askedSkill = idx; st.askedAt = now;
+    st.reveal = null; st.revealUntil = 0;
+    p.cds[idx] = POET_CD;
+    addEffect('skillSigil', p.x, p.y, 0.6, { kind:'fan', r:130, h:32, color:'#8ff0c8', color2:'#d0ffe8', color3:'#ffffff', spin:1 });
+    addEffect('hitRing', p.x, p.y - 40, 0.3, { color:'#8ff0c8', r:52 });
+    playSound('skillCast');
+    poetFloatText(p, '出题！' + (idx + 1) + '号题：' + qp.q.f, '#d9fff0', 20);
+    return;
+  }
+  if(st.phase !== 'asking' || !st.q){
+    poetFloatText(p, '尚未出题 · 请先按 1~4 出题', '#9fb4c7', 18);
+    return;
+  }
+  const key = idx + 1;                 /* 5 或 6 */
+  const ok = (key === st.correctKey);
+  const rv = { f: st.q.f, s: st.q.s, t: st.q.t, a: st.q.a, ok: ok, correctKey: st.correctKey };
+  if(!st.stats) st.stats = { right:0, wrong:0 };
+  st.q = null; st.opt5 = null; st.opt6 = null; st.reveal = rv;
+  if(ok){
+    st.stats.right++;
+    st.phase = 'idle';
+    st.revealUntil = now + 2.4;
+    poetStrike(p, true, rv);
+  } else {
+    st.stats.wrong++;
+    st.phase = 'locked';
+    st.lockUntil = now + POET_WRONG_LOCK;
+    st.revealUntil = now + POET_WRONG_LOCK;
+    poetStrike(p, false, rv);
+  }
+}
+/* 触屏技能按钮同步：出题时 1~4 变灰，5/6 显示下句选项；其余时候恢复原图标 */
+function poetSyncButtons(p, num){
+  if(!p || typeof document === 'undefined') return;
+  const prefix = num === 1 ? 'p1' : 'p2';
+  const w = (typeof WEAPONS !== 'undefined' && WEAPONS[p.weaponIdx]) || null;
+  const isPoet = !!(w && w.id === 'poet');
+  const st = p.poetQuiz;
+  const now = (typeof G !== 'undefined' && G) ? (G.t || 0) : 0;
+  if(st && st.phase === 'locked' && now >= (st.lockUntil || 0)) st.phase = 'idle';
+  const asking = !!(isPoet && st && st.phase === 'asking' && st.q);
+  const locked = !!(isPoet && st && st.phase === 'locked');
+  const qTag = asking ? ('poet_choice_' + ((st.askedAt || 0).toFixed(3)) + '_' + st.askedSkill + '_') : '';
+  const sig = isPoet ? ((asking ? ('A' + qTag + st.opt5 + '|' + st.opt6) : 'N') + (locked ? 'L' : '')) : 'X';
+  let stale = false;
+  if(asking){
+    for(const i of [4, 5]){
+      const el = document.getElementById(prefix + 'skill' + (i + 1));
+      const txt = (i === 4 ? st.opt5 : st.opt6) || '';
+      if(el && (el.dataset.iconFor !== (qTag + i) || !el.querySelector('.poet-choice-num') || el.textContent.indexOf(txt) < 0)) stale = true;
+    }
+  }
+  if(p._poetDomSig === sig && !stale) return;
+  p._poetDomSig = sig;
+  let needRestore = false;
+  for(let i = 0; i < 4; i++){
+    const el = document.getElementById(prefix + 'skill' + (i + 1));
+    if(!el) continue;
+    el.classList.toggle('poet-locked', !!(isPoet && (asking || locked)));
+  }
+  for(const i of [4, 5]){
+    const el = document.getElementById(prefix + 'skill' + (i + 1));
+    if(!el) continue;
+    if(isPoet && asking){
+      const txt = (i === 4 ? st.opt5 : st.opt6) || '';
+      el.classList.add('poet-choice');
+      el.classList.remove('poet-locked');
+      el.dataset.iconFor = qTag + i;
+      el.innerHTML = '<span class="poet-choice-num">' + (i + 1) + '</span><span class="poet-choice-text">' + txt + '</span>';
+    } else if(el.classList.contains('poet-choice') || (el.dataset.iconFor && el.dataset.iconFor.indexOf('poet_choice_') === 0)){
+      el.classList.remove('poet-choice');
+      el.innerHTML = '';
+      el.dataset.iconFor = '';
+      needRestore = true;
+    }
+  }
+  if(needRestore && typeof window !== 'undefined' && typeof window.syncTouchSkillIcons === 'function'){
+    try{ window.syncTouchSkillIcons(); }catch(e){}
+  }
+}
+/* 非战斗/无题状态下的兜底清理：去掉残留的变灰与选项文本 */
+function poetRestoreDOM(){
+  try{
+    if(typeof document === 'undefined') return;
+    const playing = (typeof gameState !== 'undefined' && gameState === 'playing') && (typeof G !== 'undefined' && G);
+    let active = false;
+    if(playing){
+      for(const p of [G.player, G.player2]){
+        if(!p) continue;
+        const w = WEAPONS[p.weaponIdx];
+        if(w && w.id === 'poet' && p.poetQuiz && (p.poetQuiz.phase === 'asking' || p.poetQuiz.phase === 'locked')){ active = true; break; }
+      }
+    }
+    if(active) return;
+    let changed = false;
+    for(const prefix of ['p1', 'p2']){
+      for(let i = 0; i < 6; i++){
+        const el = document.getElementById(prefix + 'skill' + (i + 1));
+        if(!el) continue;
+        if(el.classList.contains('poet-locked')){ el.classList.remove('poet-locked'); changed = true; }
+        if(el.classList.contains('poet-choice')){
+          el.classList.remove('poet-choice'); el.innerHTML = ''; el.dataset.iconFor = ''; changed = true;
+        }
+      }
+    }
+    if(changed && typeof window !== 'undefined' && typeof window.syncTouchSkillIcons === 'function' && typeof G !== 'undefined' && G){
+      window.syncTouchSkillIcons();
+    }
+  }catch(e){}
+}
+if(typeof setInterval === 'function') setInterval(poetRestoreDOM, 400);

@@ -1696,6 +1696,12 @@ function tryUseSkill(p, idx){
     if(typeof zitherGiveUp === 'function') zitherGiveUp(p);
     return;
   }
+  /* ★v187 折扇（诗客）· 诗词问答：1~4 出题（各自20秒冷却），5/6 择下句作答；
+     答对高伤并立刻解锁其余题键，答错微伤且5秒内不能再出题（全在 poetPress 内处理，不走通用冷却/蓝耗） */
+  if(w.id === 'poet'){
+    if(typeof poetPress === 'function') poetPress(p, idx);
+    return;
+  }
   /* ★ PK 模式：六招全开，不受等级与任务限制 */
   if(!p.pvpAllSkills){
     if(p.skillsUnlocked && !p.skillsUnlocked[idx]){
