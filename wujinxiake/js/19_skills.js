@@ -8504,7 +8504,7 @@ function molePress(p, idx){
    · 1~5 技能 = 楷书 / 隶书 / 行书 / 魏碑 / 圆体 五种字体的随机汉字临摹；
      6 技能 = 狂草临摹（最难，伤害 ×1.35，冷却 20 秒；★v201 狂草字形：重斜 + 飞动扭曲）
    · 按下任意键：弹出宣纸米字格手写区（仅此职业出现），格中淡红字帖为范字，
-     鼠标左键或手指在格内摹写，点「完成」或倒计时结束自动评分
+     鼠标左键或手指在格内摹写，写好后点「完成」评分（★v204 取消书写时间限制，不再自动交卷）
    · 评分 = 覆盖度 × 准确度 调和平均 × 墨量约束（乱涂超墨会打折），按像的程度分四档
      ★v203 伤害上调：神似 34% / 形似 22% / 尚可 10% / 走形 2.5%（狂草 ×1.35，封顶 40%）；练习模式再 ×0.42
    · ★v203 评分防刷分：准确度权重 0.55 高于覆盖度 0.45，墨量超过范字 1.5 倍或占格超过 50% 重罚；神似 92/形似 80/尚可 60
@@ -8821,18 +8821,18 @@ function painterPress(p, idx){
   const ch = painterPickChar();
   st.phase = 'drawing';
   st.styleIdx = idx; st.styleName = style.name; st.char = ch;
-  st.startedAt = now; st.deadline = now + style.time; st.lastMoveAt = 0;
+  st.startedAt = now; st.deadline = 0; st.lastMoveAt = 0;   /* ★v204 不设截止时间，书写多久由玩家决定 */
   st.strokes = []; st.cur = null;
   st.score = 0; st.cov = 0; st.prec = 0; st.amount = 0; st.grade = ''; st.frac = 0;
   st.result = null; st.resultUntil = 0;
   p.cds[idx] = style.cd;                          /* 独立冷却，不走通用冷却/蓝耗 */
-  p.painterFocusUntil = now + style.time + 1.2;   /* 凝神：书写期间减伤 60% */
+  p.painterFocusUntil = Infinity;   /* ★v204 凝神减伤贯穿整个不限时书写过程，点「完成」才结束 */
   spawnText(p.x, p.y - 170, 140, '丹青临摹 · ' + style.name + '「' + ch + '」', '#ffb0c8', 20);
   addEffect('skillSigil', p.x, p.y, 0.7, { kind:'scroll', r:130, h:34, color:'#ff7a8a', color2:'#20242e', color3:'#ffe8ea', spin:1.1 });
   if(typeof playSound === 'function') playSound('skillCast');
   if(typeof PainterPad !== 'undefined' && PainterPad) PainterPad.open(p);
 }
-/* 提交（点「完成」或倒计时结束）：评分 → 按像的程度结算 */
+/* 提交（点「完成」）：评分 → 按像的程度结算；★v204 不再有倒计时自动提交 */
 function painterFinish(p){
   if(!G || !p) return;
   const st = painterState(p);
@@ -8843,6 +8843,7 @@ function painterFinish(p){
   if(!hasStroke){
     st.phase = 'idle';
     st.strokes = [];
+    p.painterFocusUntil = 0;   /* ★v204 作废也立即收掉凝神减伤 */
     spawnText(p.x, p.y - 160, 150, '未落笔 · 本轮临摹作废', '#9fb4c7', 20);
     return;
   }
@@ -8853,19 +8854,22 @@ function painterFinish(p){
   st.score = cmp.score; st.cov = cmp.cov; st.prec = cmp.prec; st.amount = cmp.amount;
   st.grade = grade.name; st.gradeColor = grade.color; st.frac = grade.frac;
   st.phase = 'idle';
+  p.painterFocusUntil = 0;   /* ★v204 交卷后凝神减伤结束 */
   const res = { name:grade.name, frac:grade.frac, color:grade.color, score:cmp.score, cov:cmp.cov, prec:cmp.prec,
     amount:cmp.amount, char:st.char, styleName:st.styleName, styleIdx:st.styleIdx };
   st.strokes = [];
   painterStrike(p, grade.frac, res);
 }
-/* 每帧推进：倒计时到点自动提交；面板与状态同步（由 21_combat 调用） */
+/* 每帧推进：面板与状态同步（由 21_combat 调用）；★v204 不按时间自动交卷 */
 function updatePainterGame(dt){
   if(!G) return;
   const now = G.t || 0;
   for(const p of painterPlayerList()){
     const st = p.painterQuiz;
     if(!st || st._G !== G) continue;
-    if(st.phase === 'drawing' && now >= (st.deadline || 0)) painterFinish(p);
+    /* ★v204 书写不限时：仅在死亡或离开书写态时收尾，避免凝神减伤残留 */
+    if(p.dead && st.phase === 'drawing'){ st.phase = 'idle'; st.strokes = []; }
+    if(st.phase !== 'drawing' && p.painterFocusUntil === Infinity) p.painterFocusUntil = 0;
   }
   if(typeof PainterPad !== 'undefined' && PainterPad && PainterPad.isOpen()){
     const pp = PainterPad.player();
@@ -8879,7 +8883,7 @@ function updatePainterGame(dt){
    手写临摹面板（DOM 覆盖层，仅狼毫笔按下技能时出现；支持手指/触屏手写 与 鼠标左键书写）
    - 独立 canvas：宣纸底 + 米字格 + 淡红字帖 + 玩家墨迹
    - pointerdown 仅接受鼠标左键、单指；事件全部拦截，不穿透到游戏画布与技能栏
-   - 按钮：撤销一笔 / 清空 / 完成（完成或倒计时到点提交）
+   - 按钮：撤销一笔 / 清空 / 完成（★v204 点完成才提交，不限时）
    ===================================================================== */
 const PainterPad = (function(){
   let root = null, cv = null, cx = null, titleEl = null, timeEl = null, tipEl = null;
@@ -8896,7 +8900,7 @@ const PainterPad = (function(){
     root.id = 'painterPad';
     root.innerHTML =
       '<div class="pp-card">' +
-        '<div class="pp-head"><span class="pp-title">丹青临摹 · <b id="ppStyle">楷书</b></span><span class="pp-timer" id="ppTimer">6.5s</span></div>' +
+        '<div class="pp-head"><span class="pp-title">丹青临摹 · <b id="ppStyle">楷书</b></span><span class="pp-timer" id="ppTimer">不限时</span></div>' +
         '<div class="pp-stage"><canvas id="ppCanvas" width="300" height="300"></canvas></div>' +
         '<div class="pp-tip" id="ppTip">左键/手指摹写 · 写完点「完成」</div>' +
         '<div class="pp-btns">' +
@@ -9097,7 +9101,7 @@ const PainterPad = (function(){
     if(tipEl) tipEl.textContent = (st && st.styleIdx === 5)
       ? '狂草最奔放难摹（伤害×1.35）· 写完点「完成」'
       : '左键/手指摹写 · 写完点「完成」';
-    if(timeEl){ timeEl.textContent = ((st && st.deadline ? Math.max(0, st.deadline - (G.t || 0)) : 0).toFixed(1)) + 's'; timeEl.style.color = '#ffe8ea'; }
+    if(timeEl){ timeEl.textContent = '不限时'; timeEl.style.color = '#ffe8ea'; }
     redraw();
     if(typeof requestAnimationFrame === 'function'){
       try{ requestAnimationFrame(function(){ if(root && root.classList.contains('on')) redraw(); }); }catch(err){}
@@ -9107,18 +9111,8 @@ const PainterPad = (function(){
     if(root) root.classList.remove('on');
     curP = null; drawingId = null; lastPt = null;
   }
-  function updateTimer(now){
-    if(!curP || !timeEl) return;
-    const st = stNow();
-    if(!st) return;
-    const left = Math.max(0, (st.deadline || 0) - (now || 0));
-    const txt = left.toFixed(1) + 's';
-    if(txt !== lastTimerTxt){
-      lastTimerTxt = txt;
-      timeEl.textContent = txt;
-      timeEl.style.color = left <= 2 ? '#ff6a6a' : '#ffe8ea';
-    }
-  }
+  /* ★v204 已取消倒计时：保留函数签名供主循环调用，但不再显示或推进剩余秒数 */
+  function updateTimer(now){}
   return { open:open, close:close, redraw:redraw, updateTimer:updateTimer,
     isOpen:function(){ return !!(root && root.classList.contains('on')); },
     player:function(){ return curP; } };
