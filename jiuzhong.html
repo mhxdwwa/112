@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261026">
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=20261026">
+<link rel="apple-touch-icon" href="/icon-180.png?v=20261026">
 <title>九中趣游 · 课堂答题对战</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
@@ -94,6 +97,7 @@ input,textarea{font-family:inherit;color:inherit}
 .enterBtn:after{content:"";position:absolute;inset:-9px;border-radius:999px;border:1px solid rgba(95,184,255,.28);animation:pulse 3s ease-in-out infinite}
 @keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.75;transform:scale(1.045)}}
 .homeNav{display:flex;gap:clamp(6px,.9vw,12px);justify-content:center;margin-top:clamp(12px,2vh,22px);flex-wrap:wrap}
+.homeCredit{margin-top:clamp(12px,2.2vh,24px);font-size:clamp(10px,.82vw,12px);letter-spacing:.18em;color:rgba(195,210,226,.55);pointer-events:none;-webkit-user-select:none;user-select:none}
 
 /* ============ 模式选择 ============ */
 .pagePad{padding:clamp(14px,2.4vh,26px) clamp(16px,3vw,46px);display:flex;flex-direction:column;height:100%;min-height:0}
@@ -865,6 +869,7 @@ select option:checked{background:#2f6f9f;color:#fff}
       <button class="btnGhost" id="btnBoard"><span>🏆 积分排行</span></button>
       <button class="btnGhost" id="btnGuide"><span>📖 玩法说明</span></button>
     </div>
+    <div class="homeCredit">© 九中趣游 · 开发者：吴胜闯</div>
   </div>
 </section>
 

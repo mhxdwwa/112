@@ -40,7 +40,9 @@
 </script>
 
 <meta charset="utf-8" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261026" />
+<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png?v=20261026" />
+<link rel="apple-touch-icon" href="/icon-180.png?v=20261026" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>无尽侠客 · 2.5D 横版格斗</title>
 <link rel="stylesheet" href="css/base.css?v=41" />
@@ -167,6 +169,22 @@
   box-shadow:0 0 12px rgba(255,122,138,.55);
 }
 </style>
+<style id="wjxCreditStyle">
+/* 版权署名：载入页 / 登录页 / 游戏内（桌面端）三处呼应 */
+.boot-credit{margin-top:16px;font-size:11px;letter-spacing:.16em;color:#5f768c;}
+.auth-credit{margin-top:26px;font-size:12px;letter-spacing:.14em;color:#5f768c;}
+#wjxCredit{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2;
+  font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:11px;letter-spacing:.12em;
+  color:rgba(190,220,240,.52);text-shadow:0 1px 3px rgba(0,0,0,.85);
+  pointer-events:none;white-space:nowrap;-webkit-user-select:none;user-select:none;}
+@media (max-width:700px){
+  #wjxCredit{display:none;}
+  .auth-credit{margin-top:12px;font-size:11px;}
+}
+@media (max-height:430px){
+  .auth-credit{margin-top:8px;font-size:10px;}
+}
+</style>
 </head>
 <body>
 <!-- 载入界面：核心图片准备好后再进入游戏 -->
@@ -176,9 +194,11 @@
     <div class="boot-sub">2.5D 横版武侠格斗</div>
     <div class="boot-track"><i id="bootBar"></i></div>
     <div class="boot-info"><span id="bootTip">正在加载游戏资源…</span><b id="bootPct">0%</b></div>
+    <div class="boot-credit">© 无尽侠客 · 开发者：吴胜闯</div>
   </div>
 </div>
 <canvas id="c"></canvas>
+<div id="wjxCredit">© 无尽侠客 · 开发者：吴胜闯</div>
 <div id="uiToast"></div>
 
 <!-- 账号界面：登录 / 注册。资源在它后面偷偷加载，登录完直接进游戏 -->
@@ -193,6 +213,7 @@
         <li>和朋友一起组队闯荡江湖</li>
         <li>三十五名侠客，各有所长</li>
       </ul>
+      <div class="auth-credit">© 无尽侠客 · 开发者：吴胜闯</div>
     </div>
     <div class="auth-card">
       <div class="auth-tabs">
