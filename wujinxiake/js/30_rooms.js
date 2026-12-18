@@ -6209,7 +6209,7 @@ function drawAllStatusAuras(){
   if(typeof drawSwordQi === 'function') drawSwordQi();         /* ★v177 青锋剑：剑气虚影 */
   if(typeof drawJiangshiRage === 'function') drawJiangshiRage(); /* ★v177 尸王血爪：狂暴血环 */
   if(typeof drawJiangshiReviveFx === 'function') drawJiangshiReviveFx(); /* ★v179 尸王血爪：复活演出持续特效 */
-  if(typeof drawZitherMelody === 'function') drawZitherMelody(); /* ★v182 焦尾琴：曲谱与当前点亮音符提示 */
+  /* ★v207 焦尾琴数字改到主循环最后绘制，确保压在异常状态牌之上 */
   if(typeof drawPoetQuiz === 'function') drawPoetQuiz();         /* ★v187 折扇（诗客）：头顶诗词问答与 5/6 选项 */
   if(typeof drawMolePhantoms === 'function') drawMolePhantoms(); /* ★v195 捶地鼠：敌方头顶常驻老鼠虚影 */
   if(typeof drawPainterResult === 'function') drawPainterResult(); /* ★v194 狼毫笔：临摹中状态与评分结果卡 */
@@ -6714,7 +6714,24 @@ function drawComboStatusBadges(ent, isPlayer){
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.font = 'bold 11px "Microsoft YaHei"';
+  /* ★v207 琴师状态牌从头顶移到血条下方两侧，给头顶曲谱数字让出完整可见区域 */
+  const isZither = !!(ent.weaponIdx != null && WEAPONS[ent.weaponIdx] && WEAPONS[ent.weaponIdx].id === 'zither');
   let y = isPlayer ? -18 : ((ent.affix && ENEMY_AFFIX[ent.affix]) ? -50 : -32);
+  if(isZither){
+    for(let i=0;i<Math.min(5,list.length);i++){
+      const b = list[i], label = b.perm ? (b.n+' 常驻') : (b.n+' '+Math.max(1,Math.ceil(b.t))+'s');
+      const w = ctx.measureText(label).width + 14;
+      const bx = (i % 2 === 0) ? -58 : 58;
+      const by = 18 + Math.floor(i / 2) * 20;
+      ctx.fillStyle = 'rgba(8,12,24,0.82)';
+      ctx.beginPath(); ctx.roundRect(bx-w/2, by, w, 17, 4); ctx.fill();
+      ctx.strokeStyle = hexA(b.c,0.92); ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = b.self ? '#ffcf5a' : b.c;
+      ctx.fillText(label, bx, by+13);
+    }
+    ctx.restore();
+    return;
+  }
   for(let i=0;i<Math.min(5,list.length);i++){
     const b = list[i], label = b.perm ? (b.n+' 常驻') : (b.n+' '+Math.max(1,Math.ceil(b.t))+'s');
     const w = ctx.measureText(label).width + 14;
@@ -7091,7 +7108,7 @@ function drawMoleHud(){
     const combo = st.combo || 0;
     const nextN = combo + 1;
     const nextPct = Math.round(moleFracFor(nextN, G.isPvp) * 100);
-    /* ★v195 下一击说明；★v200 练习=20连必杀（前19击 2%起每连击+0.3%）；刷图=小怪3连起秒杀 / Boss按百分比 */
+    /* ★v207 下一击说明；练习=11连必杀（1%起、按连击平方增长，前10击累计67%）；刷图=小怪3连起秒杀 / Boss按百分比 */
     let nextTxt;
     if(G.isPvp){
       if(nextN >= MOLE_KILL_COMBO) nextTxt = '下一击必杀';

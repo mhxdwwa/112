@@ -590,6 +590,8 @@ function loopBody(now){
     /* ★ 改进9: 技能蓄力进度圈 */
     drawSkillChargeIndicator();
     drawTexts();
+    /* ★v207 焦尾琴曲谱数字在角色、状态牌、粒子与飘字之后绘制，始终位于最顶层 */
+    if(typeof drawZitherMelody === 'function') drawZitherMelody();
 
     ctx.restore();
     if(G.player) drawUI();
