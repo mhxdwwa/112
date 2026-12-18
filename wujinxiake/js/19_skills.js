@@ -8164,7 +8164,7 @@ if(typeof setInterval === 'function') setInterval(poetRestoreDOM, 400);
    · 1~6 技能全部是敲击键（无蓝耗、无冷却）：头顶六个黑洞标 1~6，
      随机黑洞冒出老鼠头，按对应数字键敲中即可。
    · 每敲中一次：按目标最大生命扣 %（刷图：第1击4%，每连击+1%，封顶12%；
-     ★v207 练习模式：第1击仅1%，之后按连击平方加速增长，第10击17.2%，前10击累计67%）；
+     ★v208 练习模式：第1击3%，之后按指数增长（每击 ×1.23），第10击19.3%，前10击累计约90%）；
      冒头窗口与出现间隔都会随连击变短（越打越快）；
      ★v207 练习模式连击达到 11 次，本击直接消灭目标（十一连必杀）。
    · 失败（敲错洞 / 没鼠时空锤 / 地鼠超时溜走）：连击清零、重新计数，
@@ -8175,9 +8175,9 @@ const MOLE_BASE_FRAC = 0.04;        /* 第 1 击：目标最大生命 4% */
 const MOLE_STEP_FRAC = 0.01;        /* 每多 1 连击 +1% */
 const MOLE_CAP_FRAC = 0.12;         /* 单次封顶 12% */
 const MOLE_KILL_COMBO = 11;         /* ★v207 练习模式：第 11 击本击必杀 */
-const MOLE_PVP_BASE_FRAC = 0.01;    /* ★v207 练习第 1 击：仅 1% 最大生命 */
-const MOLE_PVP_GROWTH_FRAC = 0.002; /* ★v207 每连击按平方加速：1%,1.2%,1.8%,…,第10击17.2% */
-const MOLE_PVP_CAP_FRAC = 0.25;     /* ★v207 单次封顶 25%，不影响第 11 击前的增长曲线 */
+const MOLE_PVP_BASE_FRAC = 0.03;    /* ★v208 练习第 1 击：3% 最大生命 */
+const MOLE_PVP_GROWTH_RATIO = 1.23; /* ★v208 指数增长：每多 1 连击 ×1.23（3%,3.7%,4.5%,…,第10击19.3%） */
+const MOLE_PVP_CAP_FRAC = 1.0;      /* ★v208 公式封顶 100%（第 11 击由 killExec 直接秒杀） */
 const MOLE_MOB_KILL_COMBO = 3;      /* ★v195 刷图：3 连击起小怪直接秒杀（Boss 仍按百分比扣血） */
 const MOLE_WINDOW_BASE = 1.35;      /* 初始冒头停留时间(秒) */
 const MOLE_WINDOW_STEP = 0.05;      /* 每连击缩短 0.05s */
@@ -8197,14 +8197,14 @@ function moleGameState(p){
 }
 function moleWindow(combo){ return Math.max(MOLE_WINDOW_MIN, MOLE_WINDOW_BASE - MOLE_WINDOW_STEP * Math.max(0, combo | 0)); }
 function moleGap(combo){ return Math.max(MOLE_GAP_MIN, MOLE_GAP_BASE - MOLE_GAP_STEP * Math.max(0, combo | 0)); }
-/* ★v207 练习模式用凸曲线：1% 起步，每多一连击增量越来越大；前10击累计67%，第11击由 killExec 直接秒杀。
-   刷图仍沿用 4% 起步、每连击 +1% 的原曲线。 */
+/* ★v208 练习模式改为指数曲线：第1击3%，每多一连击 ×1.23，第10击19.3%，前10击累计约90%；
+   第11击由 killExec 直接秒杀。刷图仍沿用 4% 起步、每连击 +1% 的原曲线。 */
 function moleFracFor(n, isPvp){
   const k = Math.max(0, n - 1);
-  if(isPvp) return Math.min(MOLE_PVP_CAP_FRAC, MOLE_PVP_BASE_FRAC + MOLE_PVP_GROWTH_FRAC * k * k);
+  if(isPvp) return Math.min(MOLE_PVP_CAP_FRAC, MOLE_PVP_BASE_FRAC * Math.pow(MOLE_PVP_GROWTH_RATIO, k));
   return Math.min(MOLE_CAP_FRAC, MOLE_BASE_FRAC + MOLE_STEP_FRAC * k);
 }
-/* 百分比文本：整数不带小数；练习模式 1.2%/1.8% 这类保留一位小数，让平方增长看得见 */
+/* 百分比文本：整数不带小数；练习模式 3.7%/4.5% 这类保留一位小数，让指数增长看得见 */
 function molePctText(frac){
   if(typeof frac !== 'number' || !isFinite(frac)) return '0';
   const v = Math.round(frac * 1000) / 10;
@@ -8437,7 +8437,7 @@ function molePress(p, idx){
     addEffect('explosion', hp0.x, hp0.y - 22, 0.30, { color:'#ffd166', r: killExec ? 100 : 72 });
     moleKeyFx(p, idx, killExec, hp0);
     /* ④ 结算与分身跃击：
-       练习模式 → 单体：1% 起步按平方加速（前 10 击累计 67%），11 连本击直接消灭（100%）
+       练习模式 → 单体：3% 起步按指数增长（第 10 击 19.3%，前 10 击累计 90%），11 连本击直接消灭（100%）
        刷图 → 全图：分身跃到每个敌人头顶锤它的老鼠虚影；小怪 3 连起直接秒杀，Boss 始终按百分比扣血 */
     if(G.isPvp){
       const tgt = (p === G.player) ? G.player2 : G.player;
