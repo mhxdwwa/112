@@ -7108,7 +7108,7 @@ function drawMoleHud(){
     const combo = st.combo || 0;
     const nextN = combo + 1;
     const nextPct = Math.round(moleFracFor(nextN, G.isPvp) * 100);
-    /* ★v208 下一击说明；练习=11连必杀（3%起、每击×1.23指数增长，前10击累计约90%）；刷图=小怪3连起秒杀 / Boss按百分比 */
+    /* ★v209 下一击说明；练习=11连必杀（6%起、每击×1.09指数增长，前10击累计约91%）；刷图=小怪3连起秒杀 / Boss按百分比 */
     let nextTxt;
     if(G.isPvp){
       if(nextN >= MOLE_KILL_COMBO) nextTxt = '下一击必杀';
