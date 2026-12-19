@@ -79,7 +79,13 @@ button{font-family:inherit;color:inherit}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid transparent;transition:background .35s,border-color .35s,backdrop-filter .35s}
 .topbar.scrolled{background:linear-gradient(180deg,rgba(4,13,16,.97),rgba(4,12,15,.9));-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);border-bottom-color:rgba(120,200,200,.14);box-shadow:0 12px 30px -18px rgba(0,0,0,.9)}
 .topbar-in{max-width:var(--maxw);margin:0 auto;height:var(--topbar);padding:0 28px;display:flex;align-items:center;gap:18px}
-.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto;border-radius:14px;padding:4px 8px 4px 4px;margin-left:-4px;
+  transition:background .22s var(--ease),transform .22s var(--ease);cursor:pointer}
+.brand:hover{background:rgba(255,255,255,.06)}
+.brand:hover .brand-mark{transform:translateY(-1px)}
+.brand:active{transform:translateY(1px)}
+.brand:focus-visible{outline:2px solid var(--c-teal);outline-offset:3px}
+.brand-mark{transition:transform .22s var(--ease)}
 .brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.03));border:1px solid rgba(120,210,200,.24);box-shadow:0 0 26px -6px rgba(42,201,182,.55)}
 .brand-mark svg{width:23px;height:23px;display:block}
 .brand-text{display:flex;flex-direction:column;line-height:1.16}
@@ -497,7 +503,7 @@ main.stage{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:block}
 
 <header class="topbar" id="topbar">
   <div class="topbar-in">
-    <a class="brand" href="#top" aria-label="智趣课堂 首页">
+    <a class="brand" href="#home" id="brandHome" aria-label="返回首页" title="返回首页">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32"><defs><linearGradient id="bmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5eead4"/><stop offset=".5" stop-color="#5cb8ff"/><stop offset="1" stop-color="#9d8cff"/></linearGradient></defs>
           <path d="M16 2.6l11 6.2v14.4l-11 6.2-11-6.2V8.8z" fill="none" stroke="url(#bmG)" stroke-width="2" stroke-linejoin="round"/>
@@ -1195,6 +1201,19 @@ function openChuangge(){
     });
   });
   if(panelClose) panelClose.addEventListener('click',function(){ setPanel(false); });
+
+  /* 点击左上角品牌区 = 回到首页（收起面板、清空筛选、星环回到当前卡片） */
+  var brandHome=document.getElementById('brandHome');
+  if(brandHome) brandHome.addEventListener('click',function(e){
+    e.preventDefault();
+    if(searchInput){ searchInput.value=''; if(document.activeElement===searchInput) searchInput.blur(); }
+    state.q=''; state.cat='all';
+    chips.forEach(function(c){ c.setAttribute('aria-pressed', c.dataset.filter==='all'?'true':'false'); });
+    apply();
+    setPanel(false);
+    if(R.n && R.active>-1) rotateTo(R.active);
+    window.scrollTo({top:0,behavior:(typeof reduce!=='undefined'&&reduce)?'auto':'smooth'});
+  });
 
   var t;
   searchInput.addEventListener('input',function(){
