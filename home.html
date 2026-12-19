@@ -25,7 +25,7 @@
   --c-teal:#5eead4; --c-teal-2:#2ac9b6; --c-sky:#63c9ff; --c-indigo:#7b8cff; --c-gold:#f5c66b; --c-rose:#ff93b6;
   --accent:#2ac9b6;
   --grad-main:linear-gradient(120deg,#7cf3dc 0%,#5cc8ff 55%,#9aa6ff 100%);
-  --grad-title:linear-gradient(96deg,#ffffff 0%,#e4f6f1 20%,#84eedb 42%,#84d2ff 64%,#d8ecff 84%,#ffffff 100%);
+  --grad-title:linear-gradient(96deg,#d5fff5 0%,#6ff2dc 18%,#3fd3e4 40%,#4fa8ff 62%,#8ea6ff 80%,#cbe9ff 94%,#c6ffef 100%);
   --r-sm:12px; --r-md:18px; --r-lg:22px; --r-xl:30px;
   --ease:cubic-bezier(.22,1,.36,1);
   --maxw:1240px;
@@ -1612,8 +1612,18 @@ function start(THREE){
   const starGeo = new THREE.BufferGeometry();
   starGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
   starGeo.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+  const dotC = document.createElement('canvas'); dotC.width = dotC.height = 64;
+  const dotG = dotC.getContext('2d');
+  const dotR = dotG.createRadialGradient(32, 32, 0, 32, 32, 32);
+  dotR.addColorStop(0, 'rgba(255,255,255,1)');
+  dotR.addColorStop(0.42, 'rgba(255,255,255,0.65)');
+  dotR.addColorStop(1, 'rgba(255,255,255,0)');
+  dotG.fillStyle = dotR; dotG.fillRect(0, 0, 64, 64);
+  const dotTex = new THREE.CanvasTexture(dotC);
+  dotTex.colorSpace = THREE.SRGBColorSpace;
+
   const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
-    size: small ? 0.1 : 0.072, vertexColors: true, transparent: true, opacity: 0.78,
+    size: small ? 0.16 : 0.12, map: dotTex, vertexColors: true, transparent: true, opacity: 0.7,
     depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
   }));
   scene.add(stars);
@@ -1637,7 +1647,7 @@ function start(THREE){
 
   const inner = new THREE.Mesh(
     new THREE.IcosahedronGeometry(1.2, 2),
-    new THREE.MeshBasicMaterial({ color: 0x0a3b38, transparent: true, opacity: 0.62 })
+    new THREE.MeshBasicMaterial({ color: 0x062b2c, transparent: true, opacity: 0.5 })
   );
   core.add(inner);
 
@@ -1670,7 +1680,7 @@ function start(THREE){
   }
   const ringA = addRing(2.42, 0.02, 0x5eead4, 0.85, Math.PI / 2.25, 0.35, 0);
   const ringB = addRing(2.95, 0.016, 0x67c8ff, 0.6, Math.PI / 1.72, -0.5, 0.4);
-  const ringC = addRing(3.45, 0.012, 0xf5c66b, 0.34, 1.05, 0.2, 0.55);
+  const ringC = addRing(3.45, 0.012, 0xf5c66b, 0.26, 1.05, 0.2, 0.55);
 
   /* ---------- 环绕的光点（数量 = 工具数量） ---------- */
   const nodeCount = Math.max(6, document.querySelectorAll('.cell').length || 19);
@@ -1711,10 +1721,10 @@ function start(THREE){
   /* ---------- 漂浮的八面体碎晶 ---------- */
   const shards = [];
   const shardColors = [0x5eead4, 0x7dd3fc, 0x9fe8d8, 0xffffff, 0xffe08a];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 5; i++) {
     const s = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.OctahedronGeometry(0.2 + Math.random() * 0.16, 0)),
-      new THREE.LineBasicMaterial({ color: shardColors[i % shardColors.length], transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending })
+      new THREE.LineBasicMaterial({ color: shardColors[i % shardColors.length], transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending })
     );
     s.userData = { a: Math.random() * Math.PI * 2, r: 4.4 + Math.random() * 2.6, y: -2.6 + Math.random() * 5.2, sp: 0.06 + Math.random() * 0.08 };
     scene.add(s);
