@@ -85,7 +85,15 @@ button{font-family:inherit;color:inherit}
 .brand-text{display:flex;flex-direction:column;line-height:1.16}
 .brand-text b{font-size:16px;font-weight:900;letter-spacing:.1em}
 .brand-text i{font-style:normal;font-size:10.5px;letter-spacing:.24em;color:var(--ink-3)}
-.topnav{display:flex;align-items:center;gap:2px;margin-left:12px}
+.topbar-chips{display:flex;align-items:center;min-width:0;flex:1 1 auto;margin-left:14px}
+.topbar-chips .chips{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;
+  scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+  padding:3px;border-radius:999px;background:rgba(255,255,255,.045);border:1px solid rgba(120,200,200,.13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.topbar-chips .chips::-webkit-scrollbar{display:none}
+.topbar .chip{padding:7px 13px;font-size:13px}
+.topbar .chip-count{min-width:19px;height:19px;font-size:11px}
+.topnav{display:none}
 .topnav a,.topnav button{font-family:inherit;font-size:13.5px;color:var(--ink-2);background:transparent;border:0;padding:8px 13px;border-radius:999px;cursor:pointer;transition:.22s;white-space:nowrap}
 .topnav a:hover,.topnav button:hover{color:#fff;background:rgba(255,255,255,.07)}
 .topbar-cta{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:999px;font-size:13.5px;font-weight:700;color:#03130f;background:var(--grad-main);box-shadow:0 10px 26px -10px rgba(42,201,182,.8);transition:transform .25s var(--ease),box-shadow .25s;white-space:nowrap}
@@ -97,22 +105,22 @@ button{font-family:inherit;color:inherit}
 .page{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 28px 48px}
 
 /* ================= Hero ================= */
-.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);align-items:center;gap:24px;
-  min-height:min(90svh,780px);padding:calc(var(--topbar) + 40px) 0 38px}
-.hero-copy{position:relative;z-index:2;min-width:0}
+.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:min(47svh,386px);padding:calc(var(--topbar) + 16px) 0 6px;text-align:center}
+.hero-copy{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.1em;color:#cbe9e4;
   background:rgba(7,20,24,.58);border:1px solid rgba(120,205,195,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);white-space:nowrap}
 .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--c-teal);box-shadow:0 0 12px var(--c-teal);animation:pulseDot 2.4s ease-in-out infinite}
 .eyebrow b{font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
 @keyframes pulseDot{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
-.hero-title{margin-top:20px;font-size:clamp(60px,9vw,124px);line-height:1.04;font-weight:900;letter-spacing:.05em;white-space:nowrap;
+.hero-title{margin-top:0;font-size:clamp(60px,9vw,124px);line-height:1.04;font-weight:900;letter-spacing:.05em;white-space:nowrap;
   background:var(--grad-title);
   background-size:230% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 16px 46px rgba(24,140,150,.36));
   animation:titleIn 1s var(--ease) both, titleShine 10s linear 1s infinite}
 @keyframes titleIn{from{opacity:0;transform:translateY(34px) rotateX(24deg);filter:blur(10px) drop-shadow(0 16px 46px rgba(24,140,150,.36))}to{opacity:1;transform:none;filter:blur(0) drop-shadow(0 16px 46px rgba(24,140,150,.36))}}
 @keyframes titleShine{to{background-position:230% center}}
-.hero-line{width:132px;height:4px;margin-top:22px;border-radius:4px;background:linear-gradient(90deg,var(--c-teal),var(--c-sky) 60%,var(--c-gold));
+.hero-line{width:132px;height:4px;margin-top:26px;border-radius:4px;background:linear-gradient(90deg,var(--c-teal),var(--c-sky) 60%,var(--c-gold));
   box-shadow:0 0 26px rgba(42,201,182,.55);transform-origin:0 50%;animation:lineGrow .9s .45s var(--ease) both}
 @keyframes lineGrow{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 .hero-sub{margin-top:22px;font-size:clamp(15px,1.25vw,18px);color:var(--ink-2);line-height:1.8;max-width:30em;animation:fadeUp .9s .3s var(--ease) both}
@@ -202,7 +210,8 @@ button{font-family:inherit;color:inherit}
   box-shadow:0 40px 80px -44px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06)}
 .panel-inner::before{content:'';position:absolute;left:24px;right:24px;top:0;height:1px;border-radius:1px;
   background:linear-gradient(90deg,transparent,rgba(94,234,212,.5),rgba(245,198,107,.32),transparent)}
-.panel-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-height:32px}
+.panel-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-height:32px;flex-wrap:wrap}
+.panel-bar .search{margin-left:auto}
 .panel-title{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.22em;font-weight:800;color:#9fe3d8}
 .panel-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-teal);box-shadow:0 0 10px var(--c-teal)}
 .panel-meta{font-size:12px;color:var(--ink-3);letter-spacing:.04em}
@@ -315,6 +324,8 @@ button{font-family:inherit;color:inherit}
 .r-tag{margin-left:auto;flex:0 0 auto;font-size:10.5px;letter-spacing:.1em;color:#9ff0e2;padding:2px 8px;border-radius:999px;border:1px solid rgba(94,234,212,.38)}
 .r-card[data-cat="game"] .r-tag{color:#b7c9ff;border-color:rgba(143,182,255,.42)}
 .ring-bar{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:4px;flex-wrap:wrap}
+.ring-bar::before{content:'';position:absolute;left:50%;top:50%;width:min(760px,92vw);height:230px;transform:translate(-50%,-50%);
+  background:radial-gradient(closest-side,rgba(3,10,13,.82),rgba(3,10,13,.42) 58%,transparent 78%);pointer-events:none;z-index:-1}
 .ring-btn{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:#fff;font-size:22px;line-height:1;cursor:pointer;
   display:grid;place-items:center;transition:.25s var(--ease);padding-bottom:3px}
 .ring-btn:hover{background:rgba(42,201,182,.26);border-color:rgba(120,220,205,.7);transform:scale(1.07)}
@@ -322,10 +333,13 @@ button{font-family:inherit;color:inherit}
 .ring-now{text-align:center;min-width:min(320px,72vw);max-width:440px}
 .ring-now b{display:block;font-size:18px;font-weight:800;letter-spacing:.03em}
 .ring-now span{display:block;font-size:12.5px;color:var(--ink-3);margin-top:2px;line-height:1.6}
+.ring-acts{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.ring-random{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink-2);font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;transition:.22s var(--ease)}
+.ring-random:hover{color:#fff;border-color:rgba(120,220,205,.6);background:rgba(42,201,182,.18)}
 .ring-open{margin-top:8px;padding:7px 18px;border-radius:999px;border:1px solid rgba(94,234,212,.42);background:rgba(94,234,212,.1);color:#b6f7ec;
   font-size:12.5px;font-weight:700;cursor:pointer;transition:.25s var(--ease)}
 .ring-open:hover{background:var(--grad-main);color:#03130f;border-color:transparent;transform:translateY(-1px)}
-.ring-hint{position:relative;z-index:1;text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:12px;letter-spacing:.05em}
+.ring-hint{position:relative;z-index:1;text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:12px;letter-spacing:.05em;text-shadow:0 2px 12px rgba(3,9,11,.9)}
 
 /* ================= Empty / Footer / ToTop ================= */
 .empty{display:none;text-align:center;padding:72px 16px 56px}
@@ -350,7 +364,12 @@ button{font-family:inherit;color:inherit}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 }
 @media (max-width:980px){
-  .hero{grid-template-columns:1fr;min-height:0;padding:calc(var(--topbar) + 40px) 0 24px;gap:26px}
+  :root{--topbar:104px}
+  .topbar-in{flex-wrap:wrap;height:auto;min-height:104px;padding:9px 18px;gap:8px 10px;align-content:center}
+  .topbar-chips{order:3;flex:1 1 100%;margin-left:0}
+  .topbar-cta{margin-left:auto}
+  .hero{grid-template-columns:1fr;min-height:0;padding:calc(var(--topbar) + 26px) 0 22px;gap:26px}
+  .ring-hint{display:none}
   .hero-title{font-size:clamp(56px,15vw,104px)}
   .hero-stage{height:auto;perspective:none;pointer-events:auto}
   .hero-stage-in{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;transform:none!important}
@@ -419,7 +438,12 @@ button{font-family:inherit;color:inherit}
   .search{width:100%}
   .search input,.search input:focus{width:100%}
   .panel-inner{padding:16px 14px 18px;border-radius:22px}
+  .topbar .chip{padding:6px 9px;font-size:12px;gap:5px}
+  .topbar .chip-count{min-width:16px;height:17px;font-size:10px}
+  .panel-bar{gap:8px 10px}
+  .panel-bar .search{order:5;flex:1 1 100%;margin-left:0}
   .ring-eyebrow{font-size:11.5px;letter-spacing:.18em}
+  .ring-hint{display:none}
   .section-title{font-size:20px}
   .to-top{right:14px;bottom:14px;width:42px;height:42px}
   .footer-in{font-size:11.5px}
@@ -451,10 +475,13 @@ button{font-family:inherit;color:inherit}
       </span>
       <span class="brand-text"><b>智趣课堂</b><i>课堂工具箱</i></span>
     </a>
-    <nav class="topnav" aria-label="页面导航">
-      <a href="#ringView">3D 星环</a>
-      <a href="#toolbar" data-open="tool">课堂工具</a>
-      <a href="#toolbar" data-open="game">闯关游戏</a>
+    <nav class="topbar-chips" aria-label="分类筛选">
+      <div class="chips" role="group" aria-label="分类筛选">
+        <button class="chip" type="button" data-filter="all" aria-pressed="false">全部<b class="chip-count" data-count="all">19</b></button>
+        <button class="chip" type="button" data-filter="tool" aria-pressed="false">课堂工具<b class="chip-count" data-count="tool">7</b></button>
+        <button class="chip" type="button" data-filter="game" aria-pressed="false">闯关游戏<b class="chip-count" data-count="game">12</b></button>
+        <button class="chip" type="button" data-filter="fav" aria-pressed="false">我的收藏<b class="chip-count" id="favCount">0</b></button>
+      </div>
     </nav>
     <a class="topbar-cta" href="index.html" target="_blank" rel="noopener noreferrer"><span>进入班级宠物</span><span aria-hidden="true">→</span></a>
   </div>
@@ -464,23 +491,8 @@ button{font-family:inherit;color:inherit}
 
   <section class="hero" id="hero">
     <div class="hero-copy">
-      <span class="eyebrow"><i aria-hidden="true"></i>智趣课堂 · 课堂工具箱 <b class="js-stat-total">19</b> 个工具</span>
       <h1 class="hero-title">智趣课堂</h1>
       <div class="hero-line" aria-hidden="true"></div>
-      <p class="hero-sub">答题闯关、课堂互动、教学小工具，<br>开学第一天就能用。</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="index.html" target="_blank" rel="noopener noreferrer"><span>进入班级宠物</span><i aria-hidden="true">→</i></a>
-        <a class="btn btn-ghost" href="kaoshijishiqi.html" target="_blank" rel="noopener noreferrer">打开考试计时器</a>
-        <button class="btn btn-soft" id="btnRandom" type="button"><span aria-hidden="true">✦</span> 随机开一个</button>
-      </div>
-      <div class="hero-last" id="heroLast"></div>
-    </div>
-    <div class="hero-stage" aria-hidden="true">
-      <div class="hero-stage-in">
-        <div class="holo holo-a"><b class="js-stat-total">19</b><span>个互动工具</span><em class="js-stat-split">7 工具 · 12 闯关</em></div>
-        <div class="holo holo-b"><b>3D</b><span>星环展廊</span><em>拖动旋转 · 点选即开</em></div>
-        <div class="holo holo-c"><b>0</b><span>安装即用</span><em>电脑 · 平板 · 手机</em></div>
-      </div>
     </div>
   </section>
 
@@ -501,31 +513,15 @@ button{font-family:inherit;color:inherit}
         <div class="ring-now" aria-live="polite">
           <b id="ringCurTitle"></b>
           <span id="ringCurDesc"></span>
-          <div><button class="ring-open" id="ringOpen" type="button">打开这个工具 →</button></div>
+          <div class="ring-acts">
+            <button class="ring-open" id="ringOpen" type="button">打开这个工具 →</button>
+            <button class="ring-random" id="btnRandom" type="button">随机开一个</button>
+          </div>
         </div>
         <button class="ring-btn" id="ringNext" type="button" aria-label="下一个工具">›</button>
       </div>
       <p class="ring-hint">上方星环持续旋转，也可以左右拖动 · 点侧面的卡片把它转到正面，再点一次（或「打开」）即可进入</p>
     </section>
-
-  <div class="toolbar" id="toolbar">
-    <nav class="filters" aria-label="分类与搜索">
-      <div class="chips" role="group" aria-label="分类筛选">
-        <button class="chip" type="button" data-filter="all" aria-pressed="false">全部<b class="chip-count" data-count="all">19</b></button>
-        <button class="chip" type="button" data-filter="tool" aria-pressed="false">课堂工具<b class="chip-count" data-count="tool">7</b></button>
-        <button class="chip" type="button" data-filter="game" aria-pressed="false">闯关游戏<b class="chip-count" data-count="game">12</b></button>
-        <button class="chip" type="button" data-filter="fav" aria-pressed="false">我的收藏<b class="chip-count" id="favCount">0</b></button>
-      </div>
-      <span class="toolbar-hint" id="toolbarHint">点分类展开项目<i aria-hidden="true">▾</i></span>
-      <div class="filters-right">
-        <label class="search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-          <input type="search" id="q" placeholder="搜索工具…" aria-label="搜索工具名称" autocomplete="off">
-          <kbd>/</kbd>
-        </label>
-      </div>
-    </nav>
-  </div>
 
   <!-- 项目面板：默认收起，点分类栏（或搜索）才展开 -->
   <section class="panel" id="panel" aria-label="项目列表" aria-hidden="true">
@@ -533,6 +529,11 @@ button{font-family:inherit;color:inherit}
     <div class="panel-bar">
       <span class="panel-title" id="panelTitle">全部项目</span>
       <span class="panel-meta" id="panelMeta"></span>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input type="search" id="q" placeholder="搜索工具…" aria-label="搜索工具名称" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
       <button class="panel-close" id="panelClose" type="button">收起 <span aria-hidden="true">↑</span></button>
     </div>
     <section class="section" data-section id="sec-tool">
@@ -1159,10 +1160,12 @@ function openChuangge(){
   }
   function revealPanel(){
     if(!panel || !panelOpen) return;
-    var top=panel.getBoundingClientRect().top;
-    var barH=(document.getElementById('toolbar')||{}).offsetHeight||64;
-    if(top < barH+90 || top > window.innerHeight*0.55){
-      panel.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+    var barH=((document.getElementById('topbar')||{}).offsetHeight||64)+86;
+    var abs=panel.getBoundingClientRect().top+window.scrollY-barH;
+    var maxY=document.documentElement.scrollHeight-window.innerHeight;
+    var to=Math.max(0,Math.min(abs,maxY));
+    if(Math.abs(to-window.scrollY)>24){
+      window.scrollTo({top:to,behavior:reduce?'auto':'smooth'});
     }
   }
   chips.forEach(function(c){
@@ -1171,7 +1174,7 @@ function openChuangge(){
       if(f===state.cat && panelOpen && !state.q.trim()){ setPanel(false); return; }
       if(searchInput.value){ searchInput.value=''; state.q=''; }
       setFilter(f);
-      setTimeout(revealPanel,60);
+      setTimeout(revealPanel,380);
     });
   });
   if(panelClose) panelClose.addEventListener('click',function(){ setPanel(false); });
@@ -1271,7 +1274,7 @@ function openChuangge(){
   document.addEventListener('keydown',function(e){
     var tag=((document.activeElement||{}).tagName||'').toLowerCase();
     if(e.key==='/' && document.activeElement!==searchInput && tag!=='input' && tag!=='textarea' && tag!=='select'){
-      e.preventDefault(); searchInput.focus();
+      e.preventDefault(); setPanel(true); setTimeout(revealPanel,380); searchInput.focus();
     }
     if(e.key==='Escape'){
       if(document.activeElement===searchInput){ searchInput.value=''; state.q=''; apply(); searchInput.blur(); }
@@ -1736,10 +1739,10 @@ function start(THREE){
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
-    if (W >= 1024) core.position.set(W / H > 1.5 ? 4.1 : 3.1, 0.35, 0);
-    else if (W >= 700) core.position.set(0, -0.45, 0);
-    else core.position.set(0, -2.45, 0);
-    core.scale.setScalar(W < 700 ? 0.72 : 1);
+    if (W >= 1024) core.position.set(0, -1.5, 0);
+    else if (W >= 700) core.position.set(0, -1.5, 0);
+    else core.position.set(0, -1.15, 0);
+    core.scale.setScalar(W < 700 ? 0.8 : (W < 1024 ? 0.9 : 1.05));
   }
   resize();
   let rzTimer;
