@@ -429,6 +429,18 @@ main.stage{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:block}
   .ring-open{padding:6px 14px;font-size:12px}
   .topbar-cta{padding:8px 12px;font-size:12.5px}
 }
+@media (max-height:520px){
+  .page{padding:0 16px}
+  .hero{padding:calc(var(--topbar) + 0px) 0 0}
+  .hero-title{font-size:clamp(26px,5.6vh,46px)}
+  .hero-line{width:76px;height:2px;margin-top:8px}
+  .ring-head{display:none}
+  .ring-stage{min-height:132px}
+  .ring-now span{display:none}
+  .ring-bar{gap:8px;margin-top:0}
+  .ring-open,.ring-random{padding:5px 11px;font-size:11.5px}
+  .footer{display:none}
+}
 @media (max-width:560px){
   .brand-text i{display:none}
   .brand-text b{font-size:15px}
@@ -1433,7 +1445,7 @@ function openChuangge(){
     if(!list.length) return;
     var mobile=window.innerWidth<720;
     var avail=(ringStage.clientHeight||420);
-    var rh=Math.round(Math.max(232,Math.min(avail*0.7, mobile?300:462)));
+    var rh=Math.round(Math.max(140,Math.min(avail*0.7, mobile?300:462)));
     var rw=Math.round(rh*0.757);
     ringEl.style.setProperty('--rw',rw+'px');
     ringEl.style.setProperty('--rh',rh+'px');
