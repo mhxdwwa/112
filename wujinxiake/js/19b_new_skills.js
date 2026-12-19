@@ -188,11 +188,11 @@ function updateWealthBills(dt){
           name:'手软·攻削', color:'#ffd23f', until:now + 5, armAt:now, bonus:0 });
         if(e.wealthTaken % 10 === 0){
           /* 天降横财：大笑躺地滑稽 3 秒，定身 + 金色狂笑粒子 + 笑声音效 */
-          e.wealthRichUntil = now + 3;
-          e.rootT = Math.max(e.rootT||0, 3);
+          e.wealthRichUntil = now + abnDur(3);
+          e.rootT = Math.max(e.rootT||0, abnDur(3));
           e.rootColor = '#ffd23f';
           e.statusMark = Object.assign({}, e.statusMark||{}, { kind:'root',
-            name:'天降横财', color:'#ffd23f', until:now + 3, armAt:now, bonus:0 });
+            name:'天降横财', color:'#ffd23f', until:now + abnDur(3), armAt:now, bonus:0 });
           playSound('laugh');
           spawnText(e.x, e.y - 130, 150, '天降横财 · 哈哈哈哈', '#ffd23f', 22);
           spawnParticles(e.x, e.y - 60, 16, { color:'#ffd23f', shape:'bill',
@@ -1873,7 +1873,7 @@ function castHoopsBall(){
       for(const e of foes){
         if(!hoopsIsAlive(e)) continue;
         e.ballUntil = now + HOOPS_BALL_WINDOW;
-        e.rootT = Math.max(e.rootT || 0, HOOPS_BALL_WINDOW);
+        e.rootT = Math.max(e.rootT || 0, abnDur(HOOPS_BALL_WINDOW));
       }
       hoopsUnlockFollowups(p);
       hoopsOpenCourt(p, foes[0]);

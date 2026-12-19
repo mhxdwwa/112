@@ -4378,6 +4378,26 @@ function drawEffects(dt){
       ctx.beginPath(); ctx.ellipse(ef.x, ef.y, ef.r*(0.5+k), ef.r*0.4*(0.5+k), 0, 0, TAU); ctx.stroke();
       ctx.globalAlpha = 1;
     }
+    /* ★★v210 命中十字星芒：重击/暴击命中瞬间的白色冲击闪光，强化打击顿挫 */
+    else if(ef.type === 'impactCross'){
+      ctx.globalCompositeOperation = 'lighter';
+      const a = (1-k)*(1-k);
+      const R = 46*(0.4 + k*1.1);
+      ctx.globalAlpha = a*0.9;
+      ctx.strokeStyle = ef.color || '#fff2c8';
+      ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(1, 7*(1-k));
+      ctx.beginPath();
+      ctx.moveTo(ef.x - R, ef.y); ctx.lineTo(ef.x + R, ef.y);
+      ctx.moveTo(ef.x, ef.y - R*0.7); ctx.lineTo(ef.x, ef.y + R*0.7);
+      ctx.stroke();
+      /* 中心亮点 */
+      const g = ctx.createRadialGradient(ef.x, ef.y, 0, ef.x, ef.y, R*0.5);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalAlpha = a*0.8; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(ef.x, ef.y, R*0.5, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
     else if(ef.type === 'explosion'){
       ctx.globalCompositeOperation = 'source-over';
       /* 爆炸冲击：原来每帧两个径向渐变 + 加法发光 + 纯白内核，一屏十几个就爆白且疯狂掉帧。

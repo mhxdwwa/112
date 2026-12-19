@@ -1634,7 +1634,7 @@ function applyStatusCombo(p, wid, idx){
     if(t.stealthT > 0) return;                         /* 隐身目标不受控 */
     /* root 类才定身；weaken/shock 保留行动能力，靠降攻/增伤体现差异 */
     if(mark.kind === 'root'){
-      t.rootT = Math.max(t.rootT || 0, cfg.dur);
+      t.rootT = Math.max(t.rootT || 0, abnDur(cfg.dur));
       t.rootColor = cfg.color;
     }
     t.statusMark = Object.assign({}, mark);
@@ -2010,10 +2010,10 @@ function fireBasicProjectile(p, c){
         const _nowT = G.t || 0;
         if((e.diceStunT || 0) <= _nowT){
           e.diceStunT = _nowT + 15;
-          e.rootT = Math.max(e.rootT || 0, 3.0);
+          e.rootT = Math.max(e.rootT || 0, abnDur(3.0));
           e.rootColor = '#c9a8ff';
-          e.hurtT = Math.max(e.hurtT || 0, 2.0);
-          spawnText(e.x, e.y - 60, 120, '眩晕·定身3秒', '#ffd700', 18);
+          e.hurtT = Math.max(e.hurtT || 0, abnDur(2.0));
+          spawnText(e.x, e.y - 60, 120, '眩晕·定身1.5秒', '#ffd700', 18);
         }
       }
       else if(!isDevour) damageEnemy(e, atkVal, p, {kb:200});

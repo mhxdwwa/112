@@ -570,10 +570,15 @@ const ROLE_AURA_PROFILE = {
 /* ★ 常驻领域整体放大倍率：判定范围与脚下法阵视觉同步 ×1.5（原半径为设计基准值）。 */
 const AURA_RADIUS_MUL = 1.5;
 
+/* ★★v210 全局异常状态时长系数：所有禁锢/束缚/禁魔/眩晕/减速等负面状态统一减半。
+ * 该系数叠加在装备词条倍率之前，领域光环与技能被动状态（凡是乘 dm 的时长）自动生效。
+ * 连击状态、眩晕助手、散落硬编码时长由各自施加点调用 abnDur() 统一折算。 */
+const ABNORMAL_DUR_SCALE = 0.5;
+function abnDur(sec){ return Math.max(0, (sec || 0) * ABNORMAL_DUR_SCALE); }
 /* ★ 装备词条折算：异常强度倍率（增强减速/减攻/易伤幅度）与异常时长倍率（延长持续时间）。
  * 克制原则：强度只放大原有效果幅度、不新增硬伤硬防；时长只延长秒数；易伤封顶 0.30 防过强。 */
 function statusPowerMul(src){ return 1 + ((src && src.statStatusPower) || 0) / 100; }
-function statusDurMul(src){ return 1 + ((src && src.statStatusDur) || 0) / 100; }
+function statusDurMul(src){ return ABNORMAL_DUR_SCALE * (1 + ((src && src.statStatusDur) || 0) / 100); }
 /* 减速/减攻倍率（<1）：向 0 方向压，幅度随强度放大；易伤（0~）：按强度放大并封顶。 */
 function statusApplyMul(base, kind, pm){
   if(kind === 'vuln') return Math.min(0.30, (base || 0) * pm);
@@ -588,7 +593,7 @@ function applyRoleAuraStatus(target, src, cfg){
   if(typeof isAbnormalImmune === 'function' && isAbnormalImmune(target)) return false;
   const now = G ? (G.t||0) : 0;
   const pvp = !!(G && G.isPvp);
-  const dur = 1.2;                                   /* 领域状态窗口：出圈后自然到期 */
+  const dur = abnDur(1.2);                           /* ★v210 领域状态窗口减半：出圈后自然到期 */
   const until = now + dur;
   const wid = (src && src.weaponIdx !== undefined && typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) ? WEAPONS[src.weaponIdx].id : 'unknown';
   const key = 'aura:' + wid;
@@ -853,13 +858,15 @@ function applyRoleComboBlaze(target, src){
   const cfg = w && ROLE_STATUS_PROFILE[w.id];
   if(!cfg || !cfg.blaze) return false;
   const now = G ? (G.t||0) : 0, b = cfg.blaze;
+  /* ★v210 烈火持续时长减半，但每跳伤害同步加倍以保持总伤害不变（10% 最大生命） */
+  const bDur = abnDur(b.dur);
   target.roleBlaze = {
-    name:b.name, color:'#ff9a2e', until:now + b.dur, nextTick:now + 0.5,
-    perTickMaxHp:(b.totalMaxHpPct || 0.10) / (b.dur / 0.5)
+    name:b.name, color:'#ff9a2e', until:now + bDur, nextTick:now + 0.5,
+    perTickMaxHp:(b.totalMaxHpPct || 0.10) / (bDur / 0.5)
   };
-  target.elemFx = Object.assign({}, target.elemFx||{}, {name:b.name, color:'#ff9a2e', until:Math.max(target.elemFx&&target.elemFx.until||0, now+b.dur), slow:1, dot:0});
-  addEffect('groundFire', target.x, target.y, b.dur, {color:'#ff8a2e', r:84});
-  spawnText(target.x, target.y-118, 170, b.name+' '+b.dur+'秒', '#ff9a2e', 20);
+  target.elemFx = Object.assign({}, target.elemFx||{}, {name:b.name, color:'#ff9a2e', until:Math.max(target.elemFx&&target.elemFx.until||0, now+bDur), slow:1, dot:0});
+  addEffect('groundFire', target.x, target.y, bDur, {color:'#ff8a2e', r:84});
+  spawnText(target.x, target.y-118, 170, b.name+' '+bDur+'秒', '#ff9a2e', 20);
   return true;
 }
 /* 各远程武器普攻投射物的外观与参数（按角色设定主题化，并缩小体积） */

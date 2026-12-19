@@ -738,11 +738,14 @@ function fxHitstop(v){
 
 /* ★ 打击反馈分档：轻击 / 重击(浮空) / 暴击 / Boss，
    各自对应震屏幅度、顿帧长度、闪屏时长与闪屏颜色（参照 Dead Cells 打击分层）。 */
+/* ★★v210 全面强化打击反馈：震屏幅度与闪屏明显加大，命中「打到肉里」的体感更强。
+   顿帧 hs 仅小幅上调并仍受 fxHitstop 的 0.08s 上限 + 220ms 冷却约束，
+   避免多段技能把游戏压成慢动作（这是历史上导致「被打中走不动」的根因）。 */
 const HIT_FEEDBACK = {
-  light:{ shake:5,  hs:0.03, flash:0.06, color:'#fff' },
-  heavy:{ shake:9,  hs:0.06, flash:0.12, color:'#fff' },
-  crit: { shake:12, hs:0.08, flash:0.20, color:'#ffd9a0' },
-  boss: { shake:24, hs:0.15, flash:0.25, color:'#ffd700' }
+  light:{ shake:9,  hs:0.04, flash:0.10, color:'#fff' },
+  heavy:{ shake:16, hs:0.07, flash:0.18, color:'#fff' },
+  crit: { shake:22, hs:0.08, flash:0.28, color:'#ffd9a0' },
+  boss: { shake:32, hs:0.08, flash:0.34, color:'#ffd700' }
 };
 function hitFeedbackGrade(target, isCrit, opt){
   if(target && target.def && target.def.boss) return 'boss';
@@ -759,6 +762,23 @@ function applyHitFeedback(grade){
   fxHitstop(f.hs);
   G.flash = Math.max(G.flash, f.flash);
   G.hitFlashColor = f.color;
+}
+/* ★★v210 命中冲击特效：在目标身上叠一圈快速扩散的白色冲击环 + 星芒，
+   让「打中了」在视觉上有明确的顿挫点；重击/暴击额外叠一层十字闪光。 */
+function hitImpactFx(x, y, grade, color){
+  if(!G) return;
+  const heavy = (grade === 'heavy' || grade === 'crit' || grade === 'boss');
+  addEffect('hitRing', x, y - 30, heavy ? 0.30 : 0.20, {
+    color: color || '#ffffff', r: heavy ? 66 : 44
+  });
+  if(heavy){
+    addEffect('impactCross', x, y - 40, 0.22, { color: color || '#fff2c8' });
+    spawnParticles(x, y - 40, 10, {
+      color: color || '#ffffff', angle: -Math.PI/2, spread: 1.2,
+      spMin: 160, spMax: 420, lifeMin: 0.12, lifeMax: 0.32,
+      sizeMin: 2, sizeMax: 4, grav: 260
+    });
+  }
 }
 function spawnParticles(x,y,n,o){
   /* ★★v109 击杀后不再喷新粒子，击败碎片才是结算期唯一主视觉 */
@@ -1096,15 +1116,17 @@ function damagePvpPlayer(target,dmg,src,opt){
     spawnText(src.x, src.y-40, 130, (isMirror ? '镜界反照 ' : '金钟反震 ') + reflect, isMirror ? '#7fe8ff' : '#ffcf5a', 18);
     addEffect('hitRing', src.x, src.y, 0.25, {color:isMirror ? '#7fe8ff' : '#ffcf5a', r:50});
   }
-  playSound('impact');
+  playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
   if(opt.kb){
     const kbForce = Math.min(opt.kb*0.3, 80);
     target.kx = (Math.sign(target.x-src.x)||1)*kbForce;
   }
   if(opt.launch){ target.launchT=0.4; target.vy=-400; target.h=Math.max(target.h,1); }
-  spawnParticles(target.x, target.y-target.h-50, isCrit?20:12, {color:isCrit?'#ff1111':'#aa0000', spMin:100, spMax:isCrit?400:250, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:5, grav:1500, vh:rand(50,200), isBlood:true});
-  addEffect('hitRing', target.x, target.y, 0.25, {color:isCrit?'#ffb066':'#fff', r:40});
-  applyHitFeedback(hitFeedbackGrade(target, isCrit, opt));
+  const _pvpGrade = hitFeedbackGrade(target, isCrit, opt);
+  spawnParticles(target.x, target.y-target.h-50, isCrit?26:16, {color:isCrit?'#ff1111':'#aa0000', spMin:120, spMax:isCrit?460:300, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:1500, vh:rand(50,200), isBlood:true});
+  /* ★v210 命中冲击星芒，强化 PVP 打击顿挫 */
+  hitImpactFx(target.x, target.y-target.h, _pvpGrade, isCrit?'#ffd9a0':'#ffffff');
+  applyHitFeedback(_pvpGrade);
   /* ★★v109 击杀封印：致命一击后立即压闪，避免妖圣等高闪技能把屏幕叠白 */
   if(G.isPvp && G.skillSeal && G.flash > 0.10){ G.flash = 0.10; G.hitFlashColor = '#d8e2ea'; }
 }
@@ -1185,15 +1207,18 @@ function damageEnemy(e,dmg,src,opt){
   const dmgColor = blocked?'#88ccff':(isCrit?'#ff4444':'#ffe9a8');
   spawnText(e.x, e.y, 100+e.h, dmgText, dmgColor, dmgSize);
   if(addVal > 0) spawnText(e.x, e.y, 148+e.h, '附加 '+addVal, '#c98bff', 18);
-  if(!blocked) playSound('impact');
+  if(!blocked) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
   if(opt.kb && !blocked) e.kx = (Math.sign(e.x-src.x)||1)*opt.kb;
   if(opt.launch && !blocked){ e.launchT=0.5; e.vy=-500; e.h=Math.max(e.h,1); }
   if(!blocked){
-    spawnParticles(e.x, e.y-e.h-50, isCrit?24:15, {color:isCrit?'#ff1111':'#aa0000', spMin:100, spMax:isCrit?500:300, lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:6, grav:1500, vh:rand(50,200), isBlood:true});
-    spawnParticles(e.x, e.y-e.h-50, 8, {color:'#fff', spMin:100, spMax:400, lifeMin:0.1, lifeMax:0.3, sizeMin:1, sizeMax:3, grav:600});
-    addEffect('hitRing', e.x, e.y, 0.25, {color:isCrit?'#ffb066':'#fff', r:40});
+    const _grade = hitFeedbackGrade(e, isCrit, opt);
+    spawnParticles(e.x, e.y-e.h-50, isCrit?30:19, {color:isCrit?'#ff1111':'#aa0000', spMin:120, spMax:isCrit?560:360, lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:7, grav:1500, vh:rand(50,220), isBlood:true});
+    spawnParticles(e.x, e.y-e.h-50, 12, {color:'#fff', spMin:120, spMax:460, lifeMin:0.1, lifeMax:0.3, sizeMin:1, sizeMax:3.5, grav:600});
+    /* ★v210 命中冲击星芒 + 更醒目的伤害数字弹跳 */
+    hitImpactFx(e.x, e.y-e.h, _grade, isCrit?'#ffd9a0':'#ffffff');
+    spawnText(e.x, e.y - e.h - 26, 0, isCrit?'✦':'');  /* 命中符号，强化落点 */
     addEffect('bloodStain', e.x+rand(-10,10), e.y+rand(-5,5), 3.0, {size:rand(15,30)});
-    applyHitFeedback(hitFeedbackGrade(e, isCrit, opt));
+    applyHitFeedback(_grade);
   }
   /* ★ Roguelike: 生命汲取 */
   if(src && src.lifesteal && src.lifesteal > 0 && src.isPlayer && src.hp !== undefined){
@@ -1312,7 +1337,7 @@ function damagePlayer(dmg){
       if(!e.alive) continue;
       const dx = e.x - p.x, dy = e.y - p.y;
       if(dx*dx + dy*dy < 150*150){
-        e.hurtT = 0.8; /* 眩晕0.8秒 */
+        e.hurtT = abnDur(0.8); /* ★v210 格挡眩晕0.4秒 */
         e.kx = Math.sign(dx) * 200;
         spawnText(e.x, e.y, 100, '眩晕!', '#ffd700', 20);
       }
@@ -1345,11 +1370,14 @@ function damagePlayer(dmg){
     const _dmgCap = Math.max(1, Math.round(p.maxHp * 0.5));
     if(finalDmg > _dmgCap) finalDmg = _dmgCap;
   }
-  p.hp -= finalDmg; p.invuln = 0.6; p.hitFlash = 0.15; p.hurtT = 0.2;
-  playSound('impact');
-  G.shake = Math.max(G.shake, 8); G.flash = 0.25; G.hitFlashColor = '#ff4444';
-  spawnText(p.x, p.y, 120, '-'+finalDmg, '#ff6a5a', 24);
-  spawnParticles(p.x, p.y-50, 15, {color:'#cc0000', spMin:100, spMax:300, lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:5, grav:1500, vh:rand(50,150), isBlood:true});
+  p.hp -= finalDmg; p.invuln = 0.6; p.hitFlash = 0.18; p.hurtT = 0.2;
+  playSound('heroHurt');   /* ★v210 专属受击音 */
+  /* ★★v210 被打击感强化：更猛的震屏 + 短顿帧 + 深红闪屏 + 击退 + 命中冲击星芒 */
+  G.shake = Math.max(G.shake, 15); G.flash = 0.38; G.hitFlashColor = '#ff3b30';
+  fxHitstop(0.06);
+  hitImpactFx(p.x, p.y-40, 'crit', '#ff8a7a');
+  spawnText(p.x, p.y, 140, '-'+finalDmg, '#ff5a4a', 30);
+  spawnParticles(p.x, p.y-50, 22, {color:'#cc0000', spMin:120, spMax:360, lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:6, grav:1500, vh:rand(50,180), isBlood:true});
   addEffect('bloodStain', p.x, p.y, 2.0, {size:rand(10,20)});
   /* ★ v47 濒死护体：一击之后血量掉到 20% 以下，给 0.9 秒无敌
      避免「被同一套连段两段带走」，也留出喝药 / 闪避的时间窗口（PVP 不加） */

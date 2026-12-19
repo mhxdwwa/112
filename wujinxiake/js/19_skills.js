@@ -1086,7 +1086,7 @@ function castSwordTruthArray(){
         /* 阵内：定身 + 往阵心拽（越靠边拽得越狠） */
         /* BOSS 体量大：只吃「间歇性」剑压（隔一波锁一次），小怪则全程钉死 */
         const rk = isBoss ? (rootBoss ? Math.min(hold, 0.22) : 0) : hold;
-        if(rk > 0) e.rootT = Math.max(e.rootT || 0, rk);
+        if(rk > 0) e.rootT = Math.max(e.rootT || 0, abnDur(rk));
         e.rootColor = '#c4b0ff';
         const edge = Math.min(1, Math.sqrt(d2) / 1.7);
         const k = (isBoss ? 0.45 : 1) * (0.16 + 0.30 * edge);
@@ -1541,7 +1541,7 @@ function castSpearBlueSilver(){
       /* 蓝银缠身：定住目标一小段（藤蔓就是“缠人”的视觉） */
       for(const e of G.enemies){
         if(e.alive && Math.abs(e.x - tx()) < 120 && Math.abs(e.y - gy()) < 70){
-          e.rootT = Math.max(e.rootT || 0, 0.9);
+          e.rootT = Math.max(e.rootT || 0, abnDur(0.9));
         }
       }
       openPvpHit();
@@ -1985,7 +1985,7 @@ function castHerbVines(){
     for(let e of G.enemies){
       if(!e.alive) continue;
       if(Math.abs(e.x - cx) < 300 && Math.abs(e.y - cy) < 70){
-        e.rootT = Math.max(e.rootT || 0, 1.4);
+        e.rootT = Math.max(e.rootT || 0, abnDur(1.4));
         spawnText(e.x, e.y, 130, '缠绕', '#7ed957', 18);
       }
     }
@@ -2030,7 +2030,7 @@ function castHerbLifeDeath(){
     addEffect('poisonCloud', cx, cy, 1.0, {color:'#8a5ad9', r:130});
     for(const e of G.enemies){
       if(e.alive && Math.abs(e.x - cx) < 160 && Math.abs(e.y - cy) < 70){
-        e.rootT = Math.max(e.rootT || 0, 2.0);
+        e.rootT = Math.max(e.rootT || 0, abnDur(2.0));
         spawnText(e.x, e.y, 150, '蚀骨', '#b388ff', 20);
       }
     }
@@ -2489,7 +2489,7 @@ function castTalismanBind(){
     meleeAoe(p, tx, tg.y, 90, A * 25, {kb:0});
     for(const e of G.enemies){
       if(e.alive && Math.abs(e.x - tx) < 110 && Math.abs(e.y - tg.y) < 60){
-        e.rootT = Math.max(e.rootT || 0, 1.6);
+        e.rootT = Math.max(e.rootT || 0, abnDur(1.6));
         spawnText(e.x, e.y, 150, '定', '#ffe066', 26);
       }
     }
@@ -2674,7 +2674,7 @@ function castTalismanGhosts(){
       meleeAoe(p, _cx(), tg.y, 210, A * 42, {kb:120});
       for(const e of G.enemies){
         if(e.alive && Math.abs(e.x - _cx()) < 240 && Math.abs(e.y - tg.y) < 80){
-          e.rootT = Math.max(e.rootT || 0, 1.2);
+          e.rootT = Math.max(e.rootT || 0, abnDur(1.2));
         }
       }
       skShake(10, 0.06, '#b388ff');
@@ -2963,6 +2963,7 @@ function frostShot(p, x, y, tx, ty, dmg, opt){
 }
 /* 定身助手：对敌人与 PK 对手同时生效 */
 function stunFoes(p, cx, cy, R, dur, label, color){
+  dur = abnDur(dur);   /* ★v210 主动眩晕时长减半 */
   for(const e of G.enemies){
     if(!e.alive) continue;
     const dx = e.x - cx, dy = (e.y - cy) * 2.2;
@@ -4576,7 +4577,7 @@ function windCoreHitCheck(c){
     if(Math.abs(e.x - cx) > WIND_CORE_R) continue;
     hitAny = true;
     /* 浮空3秒：定身(rootT) + 悬空(floatT)，期间无法移动/技能/普攻/翻滚/跳跃 */
-    e.rootT = Math.max(e.rootT || 0, WIND_FLOAT_DUR);
+    e.rootT = Math.max(e.rootT || 0, abnDur(WIND_FLOAT_DUR));
     e.floatT = WIND_FLOAT_DUR;
     e.rootColor = '#a8f0ff';
     e.action = null; e.attackBuffer = 0; e.kx = 0; e.dodgeT = 0; e.jumpT = 0;
@@ -6653,7 +6654,7 @@ function herbSpreadVine(owner, f){
   herbHit(owner, f.x, f.y, f.r + 55, A * 18, {kb:60});
   for(const t of herbFoes(owner)){
     const dx = t.x - f.x, dy = (t.y - f.y) * 2.2;
-    if(dx*dx + dy*dy < (f.r + 60) * (f.r + 60)) t.rootT = Math.max(t.rootT || 0, 0.9);
+    if(dx*dx + dy*dy < (f.r + 60) * (f.r + 60)) t.rootT = Math.max(t.rootT || 0, abnDur(0.9));
   }
   spawnParticles(f.x, f.y - 20, 14, {color:'#b6ff5a', spMin:80, spMax:260, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:160});
 }
@@ -6729,7 +6730,7 @@ function updateHerbFields(dt){
         const mul = (f.kind === 'scorch' || f.kind === 'ember') ? 1.6 : 1.0;
         damageEnemy(t, Math.max(4, Math.round(A * mul)), f.owner, {kb:0});
       }
-      if(f.kind === 'vine') t.rootT = Math.max(t.rootT || 0, 0.45);
+      if(f.kind === 'vine') t.rootT = Math.max(t.rootT || 0, abnDur(0.45));
     }
     /* 少量飘散粒子，强化场地存在感 */
     if(f.kind === 'scorch' && Math.random() < 0.6){
@@ -7061,7 +7062,8 @@ const BASIC_COMBO_CFG = {
 function applyBasicComboStatus(target, cfg, src){
   if(!target || target.dead || !cfg.st) return;
   if(typeof isAbnormalImmune === 'function' && isAbnormalImmune(target)) return;  /* ★v133 炸弹专家异常免疫 */
-  const now = G.t || 0, dur = cfg.stDur || 2;
+  /* ★v210 异常状态时长统一减半（禁锢/束缚/禁魔/眩晕/减速等），仍受装备词条加成 */
+  const now = G.t || 0, dur = abnDur((cfg.stDur || 2) * statusDurMul(src));
   let st = cfg.st;
   /* ★★v106 颜色统一取职业主色 WEAPONS[].color，不再用配置里手写的近似色 */
   const _w = (src && WEAPONS[src.weaponIdx]) || null;
@@ -7105,10 +7107,10 @@ function applyBasicComboStatus(target, cfg, src){
      减速写入 target.cbSlow，持续到 cbState.until（已含 dur=5秒），到期统一清理。 */
   if(st === 'slow') target.cbSlow = cfg.stVal || 0.7;
   else if(cfg.slow) target.cbSlow = cfg.slow;
-  /* ★★v133 减速独立计时：移动/攻速削弱统一持续6秒，不被禁技/换轨等短状态提前清掉。 */
-  if(st === 'slow' || cfg.slow) target.cbSlowUntil = now + (cfg.slowDur || 6);
-  /* ★★v119 rootDur 独立于 stDur：冰封5秒定身、水缚2秒、风缚瞬时换轨不额外定身 */
-  if(cfg.rootDur) target.rootT = Math.max(target.rootT||0, cfg.rootDur);
+  /* ★★v133 减速独立计时：移动/攻速削弱统一持续6秒，不被禁技/换轨等短状态提前清掉。★v210 减半 */
+  if(st === 'slow' || cfg.slow) target.cbSlowUntil = now + abnDur((cfg.slowDur || 6) * statusDurMul(src));
+  /* ★★v119 rootDur 独立于 stDur：冰封5秒定身、水缚2秒、风缚瞬时换轨不额外定身。★v210 减半 */
+  if(cfg.rootDur) target.rootT = Math.max(target.rootT||0, abnDur(cfg.rootDur * statusDurMul(src)));
   if(st === 'lane'){
     /* 御风客特色：把目标吹到相邻身位（利用现有5轨系统） */
     const ln = entLane(target), nt = clamp(ln + (Math.random()<0.5?-1:1), 0, LANE_COUNT-1);
@@ -7125,6 +7127,10 @@ function applyBasicComboStatus(target, cfg, src){
 
   /* ★★v106：受击瞬间明确文字提醒「状态名 + 持续秒数」，颜色用职业主色 */
   spawnText(target.x, target.y-112, 150, stName+' '+dur.toFixed(0)+'秒', cfg.color, 19);
+  /* ★v210 控制类异常命中时播专属提示音（只对硬控，避免每次流血/易伤都响） */
+  if(st === 'root' || st === 'freeze' || st === 'bind' || st === 'silence' || st === 'hurt' || st === 'chaos' || st === 'blind' || st === 'stagger'){
+    if(typeof playSound === 'function') playSound('statusHit');
+  }
 
   if(cfg.stack){ src.demonStack = Math.min(5, (src.demonStack||0)+1); spawnText(src.x, src.y-140, 120, '妖气×'+src.demonStack, '#c04aff', 18); }
   if(cfg.heal && pvpHeal) pvpHeal(src, Math.round((src.maxHp||src.hp||0)*cfg.heal));

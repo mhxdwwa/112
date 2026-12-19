@@ -17,6 +17,78 @@ function showToast(msg, color){
   clearTimeout(_uiToastTimer);
   _uiToastTimer = setTimeout(()=>el.classList.remove('show'), 1800);
 }
+/* ============================================================================
+   ★★v210 全职业音色库：35 个职业各有专属音色人格
+   ----------------------------------------------------------------------------
+   旧版 skillCast 只按 8 种武器分类，其余职业全部回退到剑的声音；普攻也只有
+   剑/刀/枪/拳 4 种。这里为全部职业建立「音色基因」，让每个角色的施法、普攻、
+   受击都有可辨识的声音。字段含义：
+     wave  主振荡波形（sine/triangle/square/sawtooth）
+     base  主音基频（Hz），档位越高按 tier 逐级抬升
+     glide 滑音终点倍率（>1 上扬，<1 下坠，1 平地）
+     noise 起手噪声频率（0 表示无声）
+     metal 是否叠金属泛音层（拨弦/钟鼎类音色）
+     tail  尾音长度系数
+   ============================================================================ */
+const HERO_VOICE = {
+  fighter:      { wave:'square',   base:150, glide:0.5, noise:700,  metal:0, tail:0.9 }, /* 格斗家：低频闷击 */
+  swordsman:    { wave:'triangle', base:520, glide:2.2, noise:4200, metal:1, tail:1.0 }, /* 剑士：清亮金属铮鸣 */
+  blademaster:  { wave:'sawtooth', base:300, glide:0.4, noise:1400, metal:0, tail:1.1 }, /* 剑客：厚重劈风 */
+  spearman:     { wave:'triangle', base:900, glide:0.5, noise:5200, metal:1, tail:0.8 }, /* 枪手：锐利贯穿 */
+  alchemist:    { wave:'sine',     base:420, glide:1.5, noise:1000, metal:0, tail:1.2 }, /* 炼药师：柔和气泡 */
+  mountaineer:  { wave:'sawtooth', base:150, glide:0.3, noise:900,  metal:0, tail:1.3 }, /* 撼山者：低沉重压 */
+  talismanist:  { wave:'square',   base:880, glide:1.6, noise:3200, metal:1, tail:1.1 }, /* 符咒师：纸符引雷 */
+  danmaster:    { wave:'triangle', base:440, glide:1.5, noise:2200, metal:1, tail:1.4 }, /* 丹道师：钟鼎鸣响 */
+  zither:       { wave:'sine',     base:659, glide:1.0, noise:0,    metal:1, tail:1.6 }, /* 琴师：拨弦宫商角徵羽 */
+  shadow:       { wave:'sine',     base:320, glide:0.6, noise:1800, metal:0, tail:1.2 }, /* 影刃：低沉气声 */
+  beast:        { wave:'sawtooth', base:220, glide:0.7, noise:1100, metal:0, tail:1.1 }, /* 驭兽师：兽吼低鸣 */
+  frost:        { wave:'sine',     base:1200,glide:0.7, noise:6000, metal:1, tail:1.3 }, /* 玄冰使：冰晶叮咚 */
+  archer:       { wave:'triangle', base:980, glide:0.4, noise:2800, metal:0, tail:0.7 }, /* 神弓手：弓弦破空 */
+  monkey:       { wave:'square',   base:520, glide:1.2, noise:1400, metal:1, tail:1.0 }, /* 伏魔僧：钟钵禅音 */
+  strategist:   { wave:'triangle', base:392, glide:1.3, noise:1600, metal:1, tail:1.4 }, /* 卧龙：阵法回响 */
+  painter:      { wave:'sine',     base:700, glide:1.4, noise:900,  metal:0, tail:1.2 }, /* 丹青客：笔锋扫纸 */
+  poet:         { wave:'triangle', base:587, glide:1.6, noise:2000, metal:1, tail:1.5 }, /* 诗剑仙：剑意长吟 */
+  serpent:      { wave:'sine',     base:480, glide:0.8, noise:1300, metal:0, tail:1.3 }, /* 水灵仙：水波缭绕 */
+  bomber:       { wave:'square',   base:110, glide:0.3, noise:600,  metal:0, tail:0.9 }, /* 炸弹专家：低频轰鸣 */
+  wind:         { wave:'sine',     base:1050,glide:1.5, noise:3600, metal:0, tail:1.2 }, /* 御风客：风刃呼啸 */
+  earth:        { wave:'sawtooth', base:120, glide:0.4, noise:700,  metal:0, tail:1.4 }, /* 息壤：大地沉压 */
+  jiangshi:     { wave:'sawtooth', base:180, glide:0.5, noise:800,  metal:0, tail:1.3 }, /* 将臣：尸气低吼 */
+  ghost:        { wave:'sine',     base:260, glide:0.6, noise:1500, metal:0, tail:1.6 }, /* 鬼王：幽冥飘忽 */
+  demon:        { wave:'sawtooth', base:200, glide:1.4, noise:1200, metal:0, tail:1.3 }, /* 妖圣：妖气上涌 */
+  judge:        { wave:'triangle', base:330, glide:0.7, noise:1000, metal:1, tail:1.4 }, /* 判官：惊堂木+簿页 */
+  chess:        { wave:'triangle', base:660, glide:1.0, noise:500,  metal:1, tail:1.2 }, /* 棋圣：落子清脆 */
+  mirror:       { wave:'sine',     base:1320,glide:1.2, noise:4200, metal:1, tail:1.5 }, /* 镜师：碎镜高频 */
+  forge:        { wave:'square',   base:190, glide:0.5, noise:1100, metal:1, tail:1.1 }, /* 锻造师：铁锤锻打 */
+  ball:         { wave:'sine',     base:520, glide:1.6, noise:600,  metal:0, tail:0.8 }, /* 皮球妖：弹跳啵啵 */
+  wealth:       { wave:'triangle', base:1046,glide:1.3, noise:2600, metal:1, tail:1.1 }, /* 财神：铜钱叮当 */
+  devour:       { wave:'sawtooth', base:140, glide:0.5, noise:700,  metal:0, tail:1.5 }, /* 吞吞兽：吞噬低鸣 */
+  spin:         { wave:'sine',     base:780, glide:1.8, noise:2200, metal:0, tail:1.0 }, /* 陀螺侠：旋转嗡鸣 */
+  mole:         { wave:'square',   base:130, glide:0.3, noise:800,  metal:0, tail:0.9 }, /* 捶地鼠：石锤砸地 */
+  dice:         { wave:'triangle', base:880, glide:1.4, noise:1600, metal:1, tail:0.9 }, /* 骰灵童：骰子碰撞 */
+  hoops:        { wave:'sine',     base:420, glide:1.5, noise:700,  metal:0, tail:0.9 }  /* 篮球终结者：拍球入筐 */
+};
+/* 从施法者/玩家身上解析职业 id，供音色表查询 */
+function heroVoiceId(ent){
+  if(ent && ent.charId && HERO_VOICE[ent.charId]) return ent.charId;
+  if(ent && ent.weaponType && HERO_VOICE[ent.weaponType]) return ent.weaponType;
+  try{
+    if(ent && ent.weaponIdx !== undefined && typeof WEAPONS !== 'undefined'){
+      const w = WEAPONS[ent.weaponIdx];
+      if(w && HERO_VOICE[w.id]) return w.id;
+      /* 8 种基础武器 id 映射到职业 id */
+      const idxMap = { sword:'swordsman', blade:'blademaster', spear:'spearman', fist:'fighter',
+                       herb:'alchemist', axe:'mountaineer', talisman:'talismanist', cauldron:'danmaster' };
+      if(w && idxMap[w.id]) return idxMap[w.id];
+    }
+  }catch(e){}
+  return 'swordsman';
+}
+function currentHeroId(){
+  if(typeof currentSkillCaster !== 'undefined' && currentSkillCaster) return heroVoiceId(currentSkillCaster);
+  if(typeof G !== 'undefined' && G && G.player) return heroVoiceId(G.player);
+  return 'swordsman';
+}
+
 let lastSoundTime = 0;
 function playSound(type) {
   if (!audioCtx || audioCtx.state === 'suspended') return;
@@ -66,11 +138,69 @@ function playSound(type) {
     osc.connect(gain); gain.connect(audioCtx.destination);
     osc.start(t0); osc.stop(t0 + dur);
   };
-  if (type === 'swordSwing') playNoise(0.12, 3000, 3, 0.15);
-  else if (type === 'bladeSwing') playNoise(0.2, 1200, 1.5, 0.25);
-  else if (type === 'spearThrust') playNoise(0.1, 2500, 5, 0.15);
-  else if (type === 'fistPunch') playNoise(0.08, 800, 2, 0.1);
-  else if (type === 'impact') { playTone(0.15, 150, 40, 0.3); playNoise(0.15, 600, 1, 0.2); }
+  /* ★v210 可指定波形的音调：wave=振荡波形，用于各职业音色人格 */
+  const playWave = (dur, startFreq, endFreq, vol, wave, delay) => {
+    const t0 = t + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    osc.type = wave || 'sine';
+    osc.frequency.setValueAtTime(startFreq, t0);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFreq), t0 + dur);
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.012, dur * 0.25));
+    gain.gain.exponentialRampToValueAtTime(0.01, t0 + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur);
+  };
+  /* ★v210 金属泛音层：方波经高通，短促清脆，给钟鼎/剑鸣类音色加「金属味」 */
+  const playMetal = (dur, freq, vol, delay) => {
+    const t0 = t + (delay || 0);
+    const osc = audioCtx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(freq * 2.01, t0);
+    const hp = audioCtx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = freq * 1.5;
+    const gain = audioCtx.createGain();
+    gain.gain.setValueAtTime(vol, t0);
+    gain.gain.exponentialRampToValueAtTime(0.01, t0 + dur);
+    osc.connect(hp); hp.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur);
+  };
+  /* ★★v210 普攻音按职业重合成：旧的 swordSwing/bladeSwing/spearThrust/fistPunch
+     四类写死调用，统一重定向到当前职业的专属普攻音，零改动所有调用点。 */
+  if (type === 'swordSwing' || type === 'bladeSwing' || type === 'spearThrust' || type === 'fistPunch'){
+    const hv = HERO_VOICE[currentHeroId()] || HERO_VOICE.swordsman;
+    const base = hv.base * 0.9;
+    playWave(0.11, base, Math.max(40, base * hv.glide), 0.16, hv.wave, 0);
+    if(hv.noise > 0) playNoise(0.09, hv.noise, 2.2, 0.11);
+    if(hv.metal) playMetal(0.08, base, 0.07, 0);
+  }
+  else if (type === 'impact') {
+    /* ★v210 命中音加厚：低频冲击 + 噪声爆点 + 一点职业音色，打击更"实" */
+    playTone(0.16, 170, 38, 0.34);
+    playNoise(0.13, 700, 1, 0.24);
+    const hv = HERO_VOICE[currentHeroId()];
+    if(hv) playWave(0.09, hv.base*0.5, hv.base*0.28, 0.10, hv.wave, 0);
+  }
+  else if (type === 'crit') {
+    /* ★v210 暴击音：上扬金属高音 + 双倍冲击，显著区别于普通命中 */
+    playNoise(0.10, 2600, 2, 0.22);
+    playTone(0.20, 220, 60, 0.36);
+    playChime(0.28, 1320, 0.20, 0.02);
+    playMetal(0.16, 880, 0.12, 0.03);
+  }
+  else if (type === 'heroHurt') {
+    /* ★v210 玩家受击音：低沉闷响 + 短噪声，配合红闪强化被打击感 */
+    playTone(0.22, 130, 45, 0.38);
+    playNoise(0.16, 480, 0.9, 0.28);
+    playWave(0.14, 200, 70, 0.12, 'sawtooth', 0);
+  }
+  else if (type === 'statusHit') {
+    /* ★v210 异常状态命中音：清脆"叮"提示控制生效 */
+    playChime(0.22, 1568, 0.18, 0);
+    playChime(0.30, 2093, 0.12, 0.06);
+    playNoise(0.10, 3400, 4, 0.10);
+  }
   else if (type === 'explosion') { playTone(0.4, 100, 20, 0.5); playNoise(0.4, 400, 0.5, 0.4); }
   else if (type === 'thunder') { playTone(0.6, 80, 15, 0.6); playNoise(0.5, 300, 0.8, 0.5); playTone(0.3, 200, 50, 0.4); }
   else if (type === 'skillCast') {
@@ -83,36 +213,31 @@ function playSound(type) {
          药＝柔和气泡　　　斧＝低沉重压　符＝纸符翻飞　鼎＝钟鼎鸣响
        档位 1→6 逐级抬音高、加长、加厚；第 6 式（觉醒）再叠一层地鸣与长尾。
        ============================================================ */
-    const caster = (typeof currentSkillCaster !== 'undefined' && currentSkillCaster) ? currentSkillCaster : null;
-    let wid = 'sword';
-    try {
-      if (caster && typeof WEAPONS !== 'undefined') {
-        const _w = WEAPONS[caster.weaponIdx];
-        if (_w && _w.id) wid = _w.id;
-      }
-    } catch (e) { /* 极端情况下退回剑士音色 */ }
+    /* ★★v210 全职业专属施法音：按 charId 查 HERO_VOICE，35 个职业音色各不相同。
+       档位 1→6 逐级抬音高、加长、加厚；第 6 式（觉醒）再叠地鸣与长尾。 */
+    const heroId = currentHeroId();
+    const voice = HERO_VOICE[heroId] || HERO_VOICE.swordsman;
     const tier = Math.max(0, Math.min(5, (typeof currentSkillIdx !== 'undefined' && currentSkillIdx >= 0) ? currentSkillIdx : 0));
-    const pMul = 1 + tier * 0.11;        /* 档位越高音高越抬，听感「一层比一层强」 */
-    const vMul = 0.80 + tier * 0.06;     /* 音量同步递增 */
-    const dMul = 1 + tier * 0.14;        /* 尾音越长 */
-    /* [时长, 频率, Q, 音量] */
-    const V = {
-      sword:    { n:[[0.18,4200,4,0.13]],  t:[[0.22,520,1180,0.16,0]] },
-      blade:    { n:[[0.26,1400,1.6,0.22]],t:[[0.28,300,130,0.20,0]] },
-      spear:    { n:[[0.10,5200,6,0.15]],  t:[[0.12,900,420,0.14,0]] },
-      fist:     { n:[[0.09,700,2,0.17]],   t:[[0.16,180,70,0.24,0]] },
-      herb:     { n:[[0.30,1000,1.0,0.10]],t:[[0.26,420,640,0.12,0],[0.30,640,520,0.09,0.07]] },
-      axe:      { n:[[0.30,900,1.2,0.24]], t:[[0.34,150,50,0.26,0]] },
-      talisman: { n:[[0.20,3200,2.0,0.10]],t:[], c:[[0.50,880,0.14,0],[0.60,1320,0.09,0.08]] },
-      cauldron: { n:[[0.18,2200,3,0.10]],  t:[], c:[[0.50,440,0.16,0],[0.70,660,0.11,0.06],[0.90,880,0.07,0.14]] }
-    };
-    const v = V[wid] || V.sword;
-    for (const q of (v.n || [])) playNoise(q[0] * dMul, q[1] * pMul, q[2], q[3] * vMul);
-    for (const q of (v.t || [])) playTone(q[0] * dMul, q[1] * pMul, q[2] * pMul, q[3] * vMul, q[4]);
-    for (const q of (v.c || [])) playChime(q[0] * dMul, q[1] * pMul, q[2] * vMul, q[3]);
-    /* 觉醒技：加一层地鸣 + 长尾，把「终极」和其它档位彻底区分开 */
+    const pMul = 1 + tier * 0.10 * (voice.glide >= 1 ? 1 : 0.7);  /* 档位越高音高越抬 */
+    const vMul = 0.80 + tier * 0.05;     /* 音量同步递增 */
+    const dMul = 1 + tier * 0.12 + (voice.tail - 1) * 0.5;  /* 尾音随职业音色长度变化 */
+    const base = voice.base * pMul;
+    const endF = base * voice.glide;
+    const dur = 0.26 * dMul;
+    /* 主音色：按职业波形演奏滑音 */
+    playWave(dur, base, endF, 0.20 * vMul, voice.wave, 0);
+    /* 起手噪声：给攻击一个「出手」的质感 */
+    if(voice.noise > 0) playNoise(0.12 * dMul, voice.noise * pMul, 2.5, 0.12 * vMul);
+    /* 金属泛音层：钟鼎/剑鸣/符雷/棋落/铜钱等清脆音色 */
+    if(voice.metal){
+      playMetal(0.22 * dMul, base, 0.10 * vMul, 0.01);
+      playChime(0.34 * dMul, base * 2, 0.10 * vMul, 0.05);
+    }
+    /* 上行职业（glide>1.3）：补一层尾随泛音，听感「能量上涌」 */
+    if(voice.glide > 1.3) playChime(0.30 * dMul, base * 1.5, 0.07 * vMul, 0.10);
+    /* 觉醒技：加一层地鸣 + 长尾 + 高八度剔透回响，把「终极」和其它档位彻底区分开 */
     if (tier >= 5) {
-      playTone(0.85, 95 * pMul, 38, 0.30);
+      playTone(0.85, 95, 38, 0.30);
       playNoise(0.65, 480, 0.7, 0.16);
       playChime(0.90, 1760, 0.07, 0.12);
     }
