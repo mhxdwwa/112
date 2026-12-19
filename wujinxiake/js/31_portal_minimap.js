@@ -966,9 +966,38 @@ function drawTexts(){
   ctx.restore();
 }
 
+/* 开始菜单水墨封面：assets/cover.webp 懒加载；未就绪时降级到原程序几何背景 */
+let menuCoverImg = null;
+function menuCoverBg(){
+  if(!menuCoverImg){
+    menuCoverImg = new Image();
+    menuCoverImg.ok = false;
+    menuCoverImg.onload  = function(){ menuCoverImg.ok = true; };
+    menuCoverImg.onerror = function(){ menuCoverImg.ok = false; };
+    menuCoverImg.src = 'assets/cover.webp';
+  }
+  return menuCoverImg;
+}
+
 function drawMenu(){
-  drawSky(); drawFarScenery(); drawGround();
-  ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0,0,VW,VH);
+  const cover = menuCoverBg();
+  if(cover && cover.ok){
+    /* 封面水墨画铺底：等比裁切铺满，保留山月构图 */
+    const cw = cover.width, ch = cover.height;
+    const scale = Math.max(VW/cw, VH/ch);
+    const dw = cw*scale, dh = ch*scale;
+    ctx.drawImage(cover, (VW-dw)/2, (VH-dh)/2, dw, dh);
+    /* 竖向渐隐遮罩：中央压暗保证标题与按钮可读，边缘保留山水细节 */
+    const veil = ctx.createLinearGradient(0, 0, 0, VH);
+    veil.addColorStop(0,    'rgba(4,9,17,0.52)');
+    veil.addColorStop(0.44, 'rgba(4,9,17,0.68)');
+    veil.addColorStop(0.74, 'rgba(4,9,17,0.55)');
+    veil.addColorStop(1,    'rgba(4,9,17,0.40)');
+    ctx.fillStyle = veil; ctx.fillRect(0,0,VW,VH);
+  } else {
+    drawSky(); drawFarScenery(); drawGround();
+    ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0,0,VW,VH);
+  }
   menuClickRegions = [];
   
   /* ★ 主菜单角色立绘：8 位行者分列两侧 */
@@ -1040,7 +1069,11 @@ function drawMenu(){
     menuClickRegions.push({id:b.id, x:bx, y:y, w:btnW, h:btnH});
   }
 
-  ctx.fillStyle = '#666'; ctx.font = '16px "Microsoft YaHei"';
+  /* 封面背景适配：深色描边保证提示文字在山水画面上清晰可读 */
+  ctx.font = '16px "Microsoft YaHei"';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+  ctx.strokeText('W/S选择 · 回车确认', VW/2, VH-40);
+  ctx.fillStyle = '#c8d4de';
   ctx.fillText('W/S选择 · 回车确认', VW/2, VH-40);
 }
 /* ★★v107 练习模式选角：左右两屏各自独立滚动、独立确认。
