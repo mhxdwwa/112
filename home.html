@@ -102,25 +102,28 @@ button{font-family:inherit;color:inherit}
 .topbar-cta:hover span{transform:translateX(3px)}
 
 /* ================= Layout ================= */
-.page{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 28px 48px}
+.page{position:relative;z-index:1;max-width:var(--maxw);margin:0 auto;padding:0 28px;
+  height:100vh;height:100svh;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+body{overflow:hidden;height:100%}
+main.stage{position:relative;z-index:1;flex:1 1 auto;min-height:0;display:block}
 
 /* ================= Hero ================= */
-.hero{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  min-height:min(47svh,386px);padding:calc(var(--topbar) + 16px) 0 6px;text-align:center}
+.hero{position:relative;z-index:2;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:0;padding:calc(var(--topbar) + 6px) 0 2px;text-align:center}
 .hero-copy{position:relative;z-index:2;min-width:0;display:flex;flex-direction:column;align-items:center}
 .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 15px 7px 12px;border-radius:999px;font-size:12.5px;letter-spacing:.1em;color:#cbe9e4;
   background:rgba(7,20,24,.58);border:1px solid rgba(120,205,195,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);white-space:nowrap}
 .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--c-teal);box-shadow:0 0 12px var(--c-teal);animation:pulseDot 2.4s ease-in-out infinite}
 .eyebrow b{font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
 @keyframes pulseDot{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
-.hero-title{margin-top:0;font-size:clamp(60px,9vw,124px);line-height:1.04;font-weight:900;letter-spacing:.05em;white-space:nowrap;
+.hero-title{margin-top:0;font-size:clamp(42px,6vw,104px);line-height:1.06;font-weight:900;letter-spacing:.05em;white-space:nowrap;
   background:var(--grad-title);
   background-size:230% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 16px 46px rgba(24,140,150,.36));
   animation:titleIn 1s var(--ease) both, titleShine 10s linear 1s infinite}
 @keyframes titleIn{from{opacity:0;transform:translateY(34px) rotateX(24deg);filter:blur(10px) drop-shadow(0 16px 46px rgba(24,140,150,.36))}to{opacity:1;transform:none;filter:blur(0) drop-shadow(0 16px 46px rgba(24,140,150,.36))}}
 @keyframes titleShine{to{background-position:230% center}}
-.hero-line{width:132px;height:4px;margin-top:26px;border-radius:4px;background:linear-gradient(90deg,var(--c-teal),var(--c-sky) 60%,var(--c-gold));
+.hero-line{width:118px;height:3px;margin-top:16px;border-radius:4px;background:linear-gradient(90deg,var(--c-teal),var(--c-sky) 60%,var(--c-gold));
   box-shadow:0 0 26px rgba(42,201,182,.55);transform-origin:0 50%;animation:lineGrow .9s .45s var(--ease) both}
 @keyframes lineGrow{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 .hero-sub{margin-top:22px;font-size:clamp(15px,1.25vw,18px);color:var(--ink-2);line-height:1.8;max-width:30em;animation:fadeUp .9s .3s var(--ease) both}
@@ -199,18 +202,33 @@ button{font-family:inherit;color:inherit}
 .search input:focus + kbd{opacity:0}
 
 /* ================= 项目面板（点分类才展开） ================= */
-.panel{position:relative;max-height:0;overflow:hidden;opacity:0;visibility:hidden;scroll-margin-top:calc(var(--topbar) + 78px);
-  transition:max-height .46s var(--ease),opacity .34s ease,visibility .46s}
-.panel.open{opacity:1;visibility:visible}
+.panel{position:absolute;inset:0;z-index:6;max-height:none;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;
+  border-radius:26px;
+  background:linear-gradient(180deg,rgba(5,15,19,.965),rgba(3,9,12,.985));
+  border:1px solid rgba(120,205,195,.18);
+  box-shadow:0 50px 90px -40px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(22px) saturate(1.15);backdrop-filter:blur(22px) saturate(1.15);
+  transform:translateY(12px) scale(.997);transition:opacity .26s ease,transform .36s var(--ease)}
+.panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
 .panel.is-single .section-head{display:none}
 .panel.is-single .panel-title{letter-spacing:.2em}
-.panel-inner{position:relative;margin-top:14px;padding:18px 24px 24px;border-radius:var(--r-xl);
-  background:linear-gradient(180deg,rgba(10,28,33,.72),rgba(5,13,17,.82));
-  border:1px solid rgba(120,205,195,.16);
-  box-shadow:0 40px 80px -44px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06)}
+.panel-inner{position:relative;margin-top:0;height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:12px 18px 14px;border-radius:22px;background:transparent;border:0;box-shadow:none}
+.panel::after{content:'';position:absolute;left:1px;right:1px;bottom:1px;height:54px;pointer-events:none;z-index:2;
+  border-radius:0 0 25px 25px;background:linear-gradient(180deg,rgba(4,11,15,0),rgba(4,11,15,.92))}
+.panel-inner{scrollbar-width:thin;scrollbar-color:rgba(120,205,195,.35) transparent}
+.panel-inner::-webkit-scrollbar{width:8px}
+.panel-inner::-webkit-scrollbar-thumb{background:rgba(120,205,195,.28);border-radius:8px}
+.panel-inner::-webkit-scrollbar-thumb:hover{background:rgba(120,205,195,.5)}
+.panel-inner::-webkit-scrollbar-track{background:transparent}
 .panel-inner::before{content:'';position:absolute;left:24px;right:24px;top:0;height:1px;border-radius:1px;
   background:linear-gradient(90deg,transparent,rgba(94,234,212,.5),rgba(245,198,107,.32),transparent)}
-.panel-bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;min-height:32px;flex-wrap:wrap}
+@media (min-width:701px){
+  .panel-inner .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .panel-inner .card-thumb{aspect-ratio:16/9.2}
+  .panel-inner .cell--wide .card-thumb{aspect-ratio:16/4.6}
+}
+.panel-bar{display:flex;align-items:center;gap:12px;margin-bottom:12px;min-height:32px;flex-wrap:wrap}
 .panel-bar .search{margin-left:auto}
 .panel-title{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;letter-spacing:.22em;font-weight:800;color:#9fe3d8}
 .panel-title::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-teal);box-shadow:0 0 10px var(--c-teal)}
@@ -295,7 +313,7 @@ button{font-family:inherit;color:inherit}
 .cell.picked .card{animation:pickedPulse .6s ease 2;border-color:rgba(255,213,122,.85)}
 
 /* ================= 3D 星环（置顶 · 常驻旋转） ================= */
-.ring-section{position:relative;margin-top:0;padding:10px 0 18px;scroll-margin-top:calc(var(--topbar) + 6px)}
+.ring-section{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;margin-top:0;padding:0 0 2px;min-height:0}
 .ring-section::before{content:'';position:absolute;left:50%;top:47%;width:min(880px,94vw);height:min(440px,64vw);transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;
   background:radial-gradient(closest-side,rgba(42,201,182,.14),rgba(245,198,107,.05) 52%,transparent 76%)}
 .ring-head{position:relative;z-index:1;display:flex;align-items:center;gap:14px;margin:0 auto 6px;max-width:1000px}
@@ -304,7 +322,7 @@ button{font-family:inherit;color:inherit}
 .ring-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.24em;font-weight:700;color:#a8e8de;white-space:nowrap}
 .ring-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c-teal);box-shadow:0 0 10px var(--c-teal);animation:pulseDot 2.4s ease-in-out infinite}
 .ring-sub{font-size:12px;color:var(--ink-3);letter-spacing:.1em;white-space:nowrap}
-.ring-stage{position:relative;z-index:1;height:486px;perspective:1750px;perspective-origin:50% 50%;overflow:hidden;touch-action:pan-y;cursor:grab;
+.ring-stage{position:relative;z-index:1;flex:1 1 auto;min-height:0;height:auto;perspective:1750px;perspective-origin:50% 50%;overflow:hidden;touch-action:pan-y;cursor:grab;
   -webkit-user-select:none;user-select:none;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
   mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
@@ -323,7 +341,9 @@ button{font-family:inherit;color:inherit}
 .r-name{font-size:16px;font-weight:700;color:#f1f7f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .r-tag{margin-left:auto;flex:0 0 auto;font-size:10.5px;letter-spacing:.1em;color:#9ff0e2;padding:2px 8px;border-radius:999px;border:1px solid rgba(94,234,212,.38)}
 .r-card[data-cat="game"] .r-tag{color:#b7c9ff;border-color:rgba(143,182,255,.42)}
-.ring-bar{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:4px;flex-wrap:wrap}
+.ring-bar{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:16px;margin-top:2px;flex-wrap:wrap}
+.ring-bar::before{content:'';position:absolute;inset:-26px -48px -20px;z-index:-1;pointer-events:none;
+  background:radial-gradient(72% 130% at 50% 50%,rgba(3,10,13,.86),rgba(3,10,13,.42) 55%,rgba(3,10,13,0) 78%)}
 .ring-bar::before{content:'';position:absolute;left:50%;top:50%;width:min(760px,92vw);height:230px;transform:translate(-50%,-50%);
   background:radial-gradient(closest-side,rgba(3,10,13,.82),rgba(3,10,13,.42) 58%,transparent 78%);pointer-events:none;z-index:-1}
 .ring-btn{width:44px;height:44px;flex:0 0 auto;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:#fff;font-size:22px;line-height:1;cursor:pointer;
@@ -339,18 +359,18 @@ button{font-family:inherit;color:inherit}
 .ring-open{margin-top:8px;padding:7px 18px;border-radius:999px;border:1px solid rgba(94,234,212,.42);background:rgba(94,234,212,.1);color:#b6f7ec;
   font-size:12.5px;font-weight:700;cursor:pointer;transition:.25s var(--ease)}
 .ring-open:hover{background:var(--grad-main);color:#03130f;border-color:transparent;transform:translateY(-1px)}
-.ring-hint{position:relative;z-index:1;text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:12px;letter-spacing:.05em;text-shadow:0 2px 12px rgba(3,9,11,.9)}
+.ring-hint{display:none}
 
 /* ================= Empty / Footer / ToTop ================= */
-.empty{display:none;text-align:center;padding:72px 16px 56px}
-.empty.show{display:block}
+.empty{display:none;text-align:center;padding:40px 16px}
+.empty.show{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100% - 64px)}
 .empty-icon{font-size:38px;margin-bottom:10px;opacity:.85}
 .empty-title{font-size:18px;font-weight:700}
 .empty-tip{font-size:13.5px;color:var(--ink-3);margin-top:6px}
 
-.footer{margin-top:64px;position:relative}
+.footer{flex:0 0 auto;margin-top:6px;position:relative}
 .footer-line{height:1px;background:linear-gradient(90deg,transparent,rgba(120,205,195,.3),transparent)}
-.footer-in{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:22px 2px 0;font-size:12.5px;color:var(--ink-3);letter-spacing:.04em}
+.footer-in{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 2px 0;font-size:12.5px;color:var(--ink-3);letter-spacing:.04em}
 .footer-in b{color:var(--ink-2);font-variant-numeric:tabular-nums}
 
 .to-top{position:fixed;right:22px;bottom:22px;z-index:80;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
@@ -368,7 +388,7 @@ button{font-family:inherit;color:inherit}
   .topbar-in{flex-wrap:wrap;height:auto;min-height:104px;padding:9px 18px;gap:8px 10px;align-content:center}
   .topbar-chips{order:3;flex:1 1 100%;margin-left:0}
   .topbar-cta{margin-left:auto}
-  .hero{grid-template-columns:1fr;min-height:0;padding:calc(var(--topbar) + 26px) 0 22px;gap:26px}
+  .hero{padding:calc(var(--topbar) + 4px) 0 0}
   .ring-hint{display:none}
   .hero-title{font-size:clamp(56px,15vw,104px)}
   .hero-stage{height:auto;perspective:none;pointer-events:auto}
@@ -400,7 +420,7 @@ button{font-family:inherit;color:inherit}
   .section{scroll-margin-top:196px}
   .ring-head{gap:10px}
   .ring-sub{display:none}
-  .ring-stage{height:404px}
+  .ring-stage{height:auto}
   .ring-bar{gap:8px;margin-top:2px}
   .ring-btn{width:38px;height:38px;font-size:19px}
   .ring-now{min-width:0;flex:1 1 auto;max-width:none}
@@ -412,7 +432,7 @@ button{font-family:inherit;color:inherit}
 @media (max-width:560px){
   .brand-text i{display:none}
   .brand-text b{font-size:15px}
-  .hero{padding-top:calc(var(--topbar) + 26px)}
+  .hero{padding-top:calc(var(--topbar) + 2px)}
   .hero-title{font-size:clamp(52px,16vw,76px)}
   .hero-actions{gap:9px;margin-top:26px}
   .btn{padding:11px 16px;font-size:13.5px}
@@ -429,7 +449,7 @@ button{font-family:inherit;color:inherit}
   .fav{width:30px;height:30px;top:8px;right:8px}
   .fav svg{width:15px;height:15px}
   .badge{top:8px;left:8px;padding:3px 8px;font-size:10.5px}
-  .ring-stage{height:338px}
+  .ring-stage{height:auto;max-height:min(48svh,392px)}
   .toolbar-hint{display:none}
   .filters{padding:10px 12px;border-radius:18px;gap:8px}
   .chips{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
@@ -496,8 +516,8 @@ button{font-family:inherit;color:inherit}
     </div>
   </section>
 
-  <main>
-    <!-- 3D 星环展廊：置顶常驻、持续旋转；下方为分类宫格 -->
+  <main class="stage">
+    <!-- 3D 星环展廊：一屏内常驻旋转；点分类后由项目面板在原位覆盖 -->
     <section class="ring-section" id="ringView" aria-label="3D 星环展廊">
       <div class="ring-head reveal">
         <i class="ring-line" aria-hidden="true"></i>
@@ -1024,7 +1044,6 @@ button{font-family:inherit;color:inherit}
 
 </div>
 
-<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
 
 <script>
 // 闯哥影视密码验证（沿用原首页逻辑）
@@ -1089,23 +1108,14 @@ function openChuangge(){
     if(want===panelOpen) return;
     panelOpen=want;
     if(want){
-      panel.style.maxHeight=Math.round(panel.scrollHeight)+'px';
       panel.classList.add('open');
       panel.setAttribute('aria-hidden','false');
-      if(toolbarEl) toolbarEl.classList.add('hint-on');
-      clearTimeout(panel._t);
-      panel._t=setTimeout(function(){ if(panelOpen) panel.style.maxHeight='none'; },640);
       setTimeout(paintReveal,40);
     }else{
-      var h0=Math.round(panel.getBoundingClientRect().height);
-      clearTimeout(panel._t);
       panel.classList.remove('open');
       panel.setAttribute('aria-hidden','true');
-      if(toolbarEl) toolbarEl.classList.remove('hint-on');
-      panel.style.maxHeight=h0+'px';
-      requestAnimationFrame(function(){
-        requestAnimationFrame(function(){ panel.style.maxHeight='0px'; });
-      });
+      var inner=panel.querySelector('.panel-inner');
+      if(inner) setTimeout(function(){ inner.scrollTop=0; },360);
     }
   }
 
@@ -1148,7 +1158,7 @@ function openChuangge(){
     }
     if(panelTitle) panelTitle.textContent=LABEL[state.cat]||'全部项目';
     if(panelMeta) panelMeta.textContent=q ? ('“'+state.q.trim()+'” · '+shown+' 个') : (shown+' 个');
-    if(panelOpen){ paintReveal(); if(panel.style.maxHeight!=='none') panel.style.maxHeight=panel.scrollHeight+'px'; }
+    if(panelOpen) paintReveal();
   }
 
   var chips=[].slice.call(document.querySelectorAll('.chip'));
@@ -1160,13 +1170,8 @@ function openChuangge(){
   }
   function revealPanel(){
     if(!panel || !panelOpen) return;
-    var barH=((document.getElementById('topbar')||{}).offsetHeight||64)+86;
-    var abs=panel.getBoundingClientRect().top+window.scrollY-barH;
-    var maxY=document.documentElement.scrollHeight-window.innerHeight;
-    var to=Math.max(0,Math.min(abs,maxY));
-    if(Math.abs(to-window.scrollY)>24){
-      window.scrollTo({top:to,behavior:reduce?'auto':'smooth'});
-    }
+    var inner=panel.querySelector('.panel-inner');
+    if(inner) inner.scrollTop=0;
   }
   chips.forEach(function(c){
     c.addEventListener('click',function(){
@@ -1427,11 +1432,13 @@ function openChuangge(){
     ringEl.innerHTML='';
     if(!list.length) return;
     var mobile=window.innerWidth<720;
-    var rw=mobile?182:232, rh=mobile?240:298;
+    var avail=(ringStage.clientHeight||420);
+    var rh=Math.round(Math.max(232,Math.min(avail*0.7, mobile?300:462)));
+    var rw=Math.round(rh*0.757);
     ringEl.style.setProperty('--rw',rw+'px');
     ringEl.style.setProperty('--rh',rh+'px');
     R.step=360/list.length;
-    R.radius=Math.round((rw/2)/Math.tan(Math.PI/list.length))+(mobile?34:64);
+    R.radius=Math.round((rw/2)/Math.tan(Math.PI/list.length))+(mobile?34:58);
     ringStage.style.perspective=(mobile?1150:1750)+'px';
     list.forEach(function(c,i){
       var b=document.createElement('button');
