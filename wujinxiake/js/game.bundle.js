@@ -13649,6 +13649,24 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(typeof jiangshiPvpLifesteal === 'function') jiangshiPvpLifesteal(src, final, opt);
   if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
   target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; if(!opt.noInvuln) target.invuln = 0.3;
+  /* ★v223 符咒师专属克制：普攻命中【尸王/将臣】【妖圣】→ 目标攻击力 -20%，持续 2 秒
+     （走通用 weaken 通道，目标此后 2 秒的技能与普攻伤害都按 0.8 结算） */
+  if(opt.basic && !opt.noWeaken && src && src.isPlayer && target && !target.dead){
+    const _tsw = (typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) || null;
+    const _isTalismanAtk = (src.charId === 'talismanist' || (_tsw && _tsw.id === 'talisman'));
+    if(_isTalismanAtk){
+      const _ttw = (typeof WEAPONS !== 'undefined' && WEAPONS[target.weaponIdx]) || null;
+      const _tid = target.charId || (_ttw && _ttw.id);
+      if(_tid === 'jiangshi' || _tid === 'demon'){
+        const _now = G.t || 0;
+        target.statusMark = Object.assign({}, target.statusMark || {}, {
+          kind:'weaken', atkMul:0.80, until:_now + 2, armAt:_now, bonus:0,
+          name:'符咒克妖·攻-20%', color:'#ffd166' });
+        spawnText(target.x, target.y - 62, 120, '符咒克妖·攻-20%', '#ffd166', 16);
+        addEffect('hitRing', target.x, target.y - 40, 0.24, {color:'#ffd166', r:52});
+      }
+    }
+  }
   spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
   /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆/吞噬爆发不触发） */
   if(typeof applyElemPassive === 'function' && !opt.devourBurst) applyElemPassive(target, src, opt, final);
