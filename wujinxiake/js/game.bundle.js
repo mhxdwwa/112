@@ -2915,6 +2915,36 @@ function playSound(type) {
     osc.connect(hp); hp.connect(gain); gain.connect(audioCtx.destination);
     osc.start(t0); osc.stop(t0 + dur);
   };
+  /* ★★v224 妖圣·齐天召唤演出专属音 */
+  if (type === 'wkSummon') {
+    /* 召唤祈愿：远处钟声 + 低频地鸣，1.6 秒铺垫 */
+    playTone(1.55, 62, 44, 0.32);
+    playChime(1.7, 523.25, 0.18, 0);
+    playChime(1.9, 784.0, 0.11, 0.06);
+    playMetal(0.9, 320, 0.05, 0);
+    return;
+  }
+  if (type === 'wkRise') {
+    /* 金身降临：上扬风声 + 金鸣 */
+    playWave(1.5, 90, 430, 0.15, 'sawtooth', 0);
+    playNoise(1.35, 1200, 0.7, 0.09);
+    playMetal(0.5, 660, 0.09, 0.12);
+    return;
+  }
+  if (type === 'wkSlam') {
+    /* 一棍破万法：极低频闷炸 + 白噪爆点 + 金属残响 */
+    playTone(0.62, 92, 26, 0.44);
+    playNoise(0.50, 260, 0.8, 0.36);
+    playMetal(0.36, 80, 0.16, 0);
+    playChime(1.25, 196, 0.15, 0.06);
+    return;
+  }
+  if (type === 'wkFail') {
+    /* 召唤失败：气散去，略带回落的失落感 */
+    playTone(0.55, 230, 70, 0.20);
+    playNoise(0.40, 900, 1.2, 0.10);
+    return;
+  }
   /* ★★v210 普攻音按职业重合成：旧的 swordSwing/bladeSwing/spearThrust/fistPunch
      四类写死调用，统一重定向到当前职业的专属普攻音，零改动所有调用点。 */
   if (type === 'swordSwing' || type === 'bladeSwing' || type === 'spearThrust' || type === 'fistPunch'){
@@ -13472,6 +13502,15 @@ function meleeHitRect(src,cx,cy,w,h,dmg,opt){
 }
 function meleeAoe(src,cx,cy,R,dmg,opt){
   opt = opt||{};
+  /* ★v224 妖圣「法天象地」：8 秒内普攻化作金箍棒横扫——范围 +45%，附带横扫弧光 */
+  if(src && src.wkSaintUntil && (G.t||0) < src.wkSaintUntil && opt.basic){
+    R = Math.round(R * 1.45);
+    if(typeof addEffect === 'function')
+      addEffect('slashArc', cx, cy-34, 0.26, {color:'#ffd76a', facing:(src.facing||1), r:110});
+    if(typeof spawnParticles === 'function')
+      spawnParticles(cx, cy-40, 10, {color:'#ffe9a8', spMin:80, spMax:280,
+        lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:300});
+  }
   if(src.isPlayer){
     for(const e of G.enemies){ if(!e.alive) continue; const dx=e.x-cx, dy=(e.y-cy)*2.2; if(dx*dx+dy*dy < (R+e.radius)*(R+e.radius)) damageEnemy(e,dmg,src,opt); }
     if(G.isPvp){
@@ -13695,6 +13734,11 @@ function damagePvpPlayer(target,dmg,src,opt){
 function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
   if(!e.alive) return;
+  /* ★v224 妖圣「法天象地」：普攻伤害 +35%，并附带击飞（金箍棒横扫） */
+  if(src && src.wkSaintUntil && (G.t||0) < src.wkSaintUntil && opt.basic){
+    dmg *= 1.35;
+    if(!opt.noLaunch && !opt.launch) opt = Object.assign({}, opt, {launch:true, kb:Math.max(opt.kb||0, 260)});
+  }
   /* ★v213 篮球终结者·球形态保护：被变成篮球的敌人只吃 5/6 投篮（hoopsBurst）与 1技能失败的 10%，
      普攻/其它技能全部 0 伤害，保证"变成篮球就不会掉血" */
   if(e.ballUntil && (G.t||0) < e.ballUntil && !opt.hoopsBurst){
@@ -22955,29 +22999,373 @@ function castDemonPeng(){
     skShake(12, 0.06, '#c04aff');
   });
 }
-/* 6 齐天·妖圣临世：七大圣虚影齐现，消耗妖气叠层爆发（2+6大招） */
+/* ==================== ★★v224 妖圣 6技：齐天·一棍破万法 ====================
+   召唤概率 = 已损失生命百分比（满血必失败，残血越狠越容易召来齐天大圣）。
+   成功：全场时空禁锢 → 金身八帧动画现身 → 举棍后引 → 缓缓砸落，屏幕内敌人尽数抹除；
+   失败：法天象地 8 秒（体型 1.4 倍、攻击范围与普攻伤害提升、普攻化金箍棒横扫击飞），
+         末尾七大圣虚影齐现、七段全屏横扫。 */
+const WK_FRAME_KEYS = ['wukong_p1','wukong_p2','wukong_p3','wukong_p4',
+                       'wukong_p5','wukong_p6','wukong_p7','wukong_p8'];
+try{
+  for(let _wi=0;_wi<WK_FRAME_KEYS.length;_wi++)
+    regFxImg(WK_FRAME_KEYS[_wi], 'assets/fx/wukong_p'+(_wi+1)+'.webp?v=224');
+  regFxImg('wukongStaff', 'assets/fx/wukong_staff.webp?v=224');
+  regFxImg('wukongSlamText', 'assets/fx/wukong_slam_text.webp?v=224');
+}catch(e){}
+const WK_BODY_H   = 430;      /* 金身目标身高（1280×720 逻辑画布像素） */
+const WK_T_SUMMON = 1.60;     /* 召唤文字阶段结束 */
+const WK_T_HIT    = 6.05;     /* 落棍命中时刻 */
+const WK_T_END    = 7.20;     /* 演出结束 */
+const WK_CANVAS_H = 960;      /* 帧画布尺寸 */
+const WK_FEET_Y   = 930;      /* 帧画布里的脚底基准线 */
+const WK_FIG_H    = 860;      /* 帧画布里的人物身高 */
+const WK_BOSS_INSTANT = true; /* true=连 BOSS 一起抹除；false=BOSS 只吃 35% 最大生命+破防 */
+const WK_SAINT_DUR = 8.0;     /* 法天象地持续 */
+/* 每帧：[到达时刻, 手部锚点(以身高为单位，hy>1 在头顶之上), 金箍棒角度(度，0=水平指向敌人)] */
+const WK_POSE = [
+  { t:WK_T_SUMMON, hx: 0.02, hy:0.56, ang: -8 },
+  { t:1.98,        hx: 0.03, hy:0.46, ang: -4 },
+  { t:2.38,        hx: 0.05, hy:0.36, ang:-16 },
+  { t:2.90,        hx: 0.01, hy:1.00, ang:-34 },
+  { t:3.42,        hx:-0.02, hy:1.04, ang:-52 },
+  { t:4.62,        hx: 0.10, hy:0.96, ang:  0 },
+  { t:5.62,        hx: 0.16, hy:0.74, ang: 40 },
+  { t:WK_T_HIT,    hx: 0.26, hy:0.60, ang: 56 }
+];
+function wkEaseOut(x){ return 1 - Math.pow(1 - clamp(x,0,1), 3); }
+function wkEaseIn(x){ return Math.pow(clamp(x,0,1), 3); }
+/* 取当前帧对：i0/i1 交叉淡化，k 为混合权重；同时插值手部锚点与棒角 */
+function wkPoseNow(el){
+  const P = WK_POSE;
+  let i = 0;
+  while(i < P.length-2 && el >= P[i+1].t) i++;
+  const a = P[i], b = P[Math.min(i+1, P.length-1)];
+  const span = Math.max(0.001, b.t - a.t);
+  let k = clamp((el - a.t)/span, 0, 1);
+  if(i >= 5) k = wkEaseIn(k);       /* 前送→下劈：越到后面越快 */
+  else k = k*k*(3-2*k);             /* 其余平滑过渡 */
+  return {
+    i0:i, i1:Math.min(i+1, P.length-1), k:k,
+    hx:a.hx + (b.hx-a.hx)*k,
+    hy:a.hy + (b.hy-a.hy)*k,
+    ang:a.ang + (b.ang-a.ang)*k
+  };
+}
+/* 6 齐天·妖圣临世：先摇签（概率=已损失生命百分比），再决定是「一棍破万法」还是「法天象地」 */
 function castDemonSaint(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 420);
-  const stacks = p.demonStack||0;
-  const burstMul = 1 + stacks*0.12;   /* 每层妖气+12%大招伤害 */
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  if(G.wkEvent) return;                        /* 演出中不重复开演 */
+  const stacks = p.demonStack || 0;
   p.demonStack = 0;
-  skCastPose(p, 1.0, '妖 圣 临 世', '#b83aff', 56);
-  skCastAura(p, 1.0, '#c04aff', 5);
-  spawnText(p.x, p.y-180, 140, '妖气解放×'+stacks+'  威力+'+Math.round(stacks*12)+'%', '#ff5fa2', 22);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'demon', r:195, h:52, color:'#c04aff', color2:'#ff5fa2', color3:'#32081f', spin:1.6});
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
-    const s = skSpot(p, tg, 130, 860);
-    for(let k=0;k<6;k++){
-      heroShot(p, s.x+rand(-190,190), s.y-280, s.x, s.y, A*24*burstMul, 'demon',
-        ['#b83aff','#d488ff','#ff5fa2'], {speed:1200, w:24, hh:26, scale:1.5, life:0.95});
+  const lostFrac = clamp(1 - (p.hp||0) / Math.max(1, (p.maxHp||1)), 0, 1);
+  const ok = Math.random() < lostFrac;
+  G.wkEvent = {
+    t0:(G.t||0), ok:ok, p:p, x:p.x, y:p.y, facing:(p.facing >= 0 ? 1 : -1),
+    hitDone:false, revealed:false, lostFrac:lostFrac, stacks:stacks
+  };
+  G.wkLockUntil = (G.t||0) + (ok ? WK_T_END : WK_T_SUMMON);
+  p.rootT  = Math.max(p.rootT||0,  ok ? WK_T_END : WK_T_SUMMON);
+  p.invuln = Math.max(p.invuln||0,  ok ? WK_T_END : WK_T_SUMMON);
+  playSound('wkSummon');
+  skCastPose(p, 1.2, '齐 天 · 妖 圣 临 世', '#ffd76a', 52);
+  addEffect('skillSigil', p.x, p.y, 1.5,
+    {kind:'demon', r:205, h:54, color:'#8a2bd6', color2:'#ffa92e', color3:'#2a0a12', spin:1.1});
+}
+/* 法天象地：体型放大 + 普攻化金箍棒横扫，末尾七大圣七段全屏横扫 */
+function wkSaintForm(p, stacks){
+  if(!p) return;
+  const now = G.t || 0;
+  p.wkSaintUntil = now + WK_SAINT_DUR;
+  p.scale = 1.4;
+  spawnText(p.x, p.y-160, 150, '法 天 象 地', '#ffd76a', 30);
+  /* 法天象地开场用冲击波+金光环，不再叠 skillSigil（lighter 叠加下会糊成一团白饼） */
+  addEffect('hitRing', p.x, p.y, 0.7, {color:'#ffb326', r:210});
+  addEffect('skillSigil', p.x, p.y, 0.9, {kind:'demon', r:196, h:50,
+    color:'#b8661a', color2:'#ffe08a', color3:'#20120a', spin:1.5});
+  G.shake = Math.max(G.shake||0, 10);
+  for(let w=0; w<7; w++){
+    skAt(Math.round((WK_SAINT_DUR - 0.7)*1000) + w*130, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      const sy = p.y;
+      const A2 = (typeof skillAtkVal === 'function') ? skillAtkVal(p) : 1;
+      meleeAoe(p, p.x, sy, 360, A2*20, {kb:300, launch:(w===6), noBoost:true, accBurst:true});
+      addEffect('shockWave', p.x, sy, 0.5, {facing:(w%2?1:-1), r:330, color:'#ffd76a'});
+      spawnParticles(p.x, sy-60, 26, {color:'#ffe9a8', spMin:120, spMax:520,
+        lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:6, grav:120});
+      G.shake = Math.max(G.shake||0, 12);
+      G.flash = Math.max(G.flash||0, 0.10); G.hitFlashColor = '#ffe9a8';
+    });
+  }
+}
+/* 一棍破万法：把屏幕内的敌人全部结算掉 */
+function wkExecutionHit(ev){
+  const p = ev.p;
+  const now = G.t || 0;
+  playSound('wkSlam');
+  G.flash = Math.max(G.flash||0, 1.0); G.hitFlashColor = '#ffffff';
+  G.shake = Math.max(G.shake||0, 26);
+  G.hitstop = Math.max(G.hitstop||0, 0.10);
+  const ix = ev.x + ev.facing*130, iy = ev.y + 8;
+  addEffect('shockWave', ix, iy, 0.8, {facing:ev.facing, r:460, color:'#fff3b0'});
+  addEffect('hitRing', ix, iy, 0.9, {color:'#ffe066', r:520});
+  spawnParticles(ix, iy-24, 90, {color:'#ffe9a8', spMin:200, spMax:900,
+    lifeMin:0.4, lifeMax:1.2, sizeMin:3, sizeMax:9, grav:260});
+  spawnParticles(ix, iy-24, 40, {color:'#ffffff', spMin:100, spMax:620,
+    lifeMin:0.2, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:120});
+  const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
+               ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true};
+  for(const e of (G.enemies || [])){
+    if(!e.alive) continue;
+    e.wkExecuted = true;
+    if(!WK_BOSS_INSTANT && e.def && e.def.boss){
+      damageEnemy(e, Math.max(1, Math.round((e.maxHp||e.hp||1)*0.35)), p, opt);
+      e.statusMark = {kind:'weaken', atkMul:0.8, until:now+5, armAt:now, bonus:0.2,
+                      name:'破防', color:'#ffd166'};
+      spawnText(e.x, e.y-130, 150, '破防 -20%', '#ffd166', 20);
+      continue;
     }
-    meleeAoe(p, s.x, s.y, 295, A*58*burstMul, {kb:400, launch:w===2});
-    stunFoes(p, s.x, s.y, 275, 0.7, '妖圣', '#c04aff');
-    skShake(18, 0.1, '#c04aff');
-    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#d488ff';
-  });
+    damageEnemy(e, Math.max(1, Math.round(e.hp||1)), p, opt);
+    spawnParticles(e.x, e.y-50, 24, {color:'#ffe9a8', spMin:60, spMax:340,
+      lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:6, grav:-160});
+    addEffect('hitRing', e.x, e.y, 0.55, {color:'#fff3b0', r:90});
+  }
+  if(G.isPvp && G.player2 && !G.player2.dead){
+    const t = G.player2;
+    t.wkExecuted = true;
+    damagePvpPlayer(t, Math.max(1, Math.round(t.hp||1)), p, opt);
+  }
+}
+/* 每帧推进：开奖、命中、收尾；同时回收法天象地的体型 */
+function updateWukongEvent(dt){
+  if(!G) return;
+  const sp = G.player;
+  if(sp && sp.wkSaintUntil && (G.t||0) >= sp.wkSaintUntil){
+    sp.wkSaintUntil = 0;
+    sp.scale = 1;
+  }
+  const ev = G.wkEvent;
+  if(!ev) return;
+  const el = (G.t||0) - ev.t0;
+  if(!ev.revealed && el >= WK_T_SUMMON){
+    ev.revealed = true;
+    if(ev.ok){
+      ev.p.wkHide = true;
+      playSound('wkRise');
+      G.flash = Math.max(G.flash||0, 0.55); G.hitFlashColor = '#fff8e0';
+      G.shake = Math.max(G.shake||0, 9);
+      spawnText(ev.x, ev.y-170, 160, '齐天·召唤成功', '#ffe066', 26);
+    }else{
+      playSound('wkFail');
+      spawnText(ev.x, ev.y-170, 160, '齐天·召唤失败', '#9aa4b8', 24);
+      wkSaintForm(ev.p, ev.stacks);
+    }
+  }
+  if(ev.ok){
+    if(el > WK_T_SUMMON && el < WK_T_HIT && Math.random() < 0.5){
+      spawnParticles(ev.x + rand(-95,95), ev.y - rand(0, WK_BODY_H*0.95), 2,
+        {color:'#ffe9a8', spMin:10, spMax:70, lifeMin:0.5, lifeMax:1.1,
+         sizeMin:2, sizeMax:5, grav:-110});
+    }
+    if(!ev.hitDone && el >= WK_T_HIT){ ev.hitDone = true; wkExecutionHit(ev); }
+  }
+  if(el >= (ev.ok ? WK_T_END : WK_T_SUMMON + 1.0)){
+    if(ev.p) ev.p.wkHide = false;
+    G.wkEvent = null;
+    G.wkLockUntil = 0;
+  }
+}
+/* ---- 演出绘制（屏幕坐标，画在世界之后、HUD 之前） ---- */
+let _wkBlendOK = null;
+function wkBlendSupported(){
+  if(_wkBlendOK !== null) return _wkBlendOK;
+  try{
+    const old = ctx.globalCompositeOperation;
+    ctx.globalCompositeOperation = 'saturation';
+    _wkBlendOK = (ctx.globalCompositeOperation === 'saturation');
+    ctx.globalCompositeOperation = old;
+  }catch(e){ _wkBlendOK = false; }
+  return _wkBlendOK;
+}
+function wkDrawSummonText(el, alpha){
+  const chars = '正在召唤齐天大圣中'.split('');
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(let i=0;i<chars.length;i++){
+    const k = clamp((el - (0.05 + i*0.075)) / 0.22, 0, 1);
+    if(k <= 0) continue;
+    const pop = 1 + (1-wkEaseOut(k))*0.95;
+    const y = 208 - (1-wkEaseOut(k))*52;
+    const x = VW/2 + (i - (chars.length-1)/2)*74;
+    ctx.globalAlpha = Math.min(1, k*1.25)*alpha;
+    ctx.font = 'bold ' + Math.round(56*pop) + 'px "Microsoft YaHei"';
+    ctx.shadowColor = '#ffd76a'; ctx.shadowBlur = 28;
+    ctx.fillStyle = '#fff8dc';
+    ctx.fillText(chars[i], x, y);
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,190,60,0.9)';
+    ctx.strokeText(chars[i], x, y);
+  }
+  ctx.restore();
+}
+function drawWukongEvent(){
+  const ev = G && G.wkEvent;
+  if(!ev) return;
+  const el = (G.t||0) - ev.t0;
+  const ok = ev.ok;
+  const camX = (G.camera ? G.camera.x : 0);
+  /* 1) 时空禁锢：世界失色（敌人已画完、金身尚未画，所以只有金身保持金色） */
+  if(ok && el >= WK_T_SUMMON){
+    const k = clamp((el - WK_T_SUMMON)/0.4, 0, 1);
+    ctx.save();
+    if(wkBlendSupported()){
+      ctx.globalCompositeOperation = 'saturation';
+      ctx.globalAlpha = 0.95*k;
+      ctx.fillStyle = '#7a7a7a';
+      ctx.fillRect(0,0,VW,VH);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.globalAlpha = 0.34*k;
+    ctx.fillStyle = '#08122c';
+    ctx.fillRect(0,0,VW,VH);
+    ctx.restore();
+  }
+  /* 2) 召唤阶段压暗四周 */
+  if(el < WK_T_SUMMON){
+    const k = clamp(el/0.35, 0, 1);
+    const g = ctx.createRadialGradient(VW/2, VH*0.52, 130, VW/2, VH*0.52, VW*0.62);
+    g.addColorStop(0,'rgba(0,0,0,0)');
+    g.addColorStop(1,'rgba(0,0,0,'+(0.62*k).toFixed(3)+')');
+    ctx.fillStyle = g; ctx.fillRect(0,0,VW,VH);
+  }
+  /* 3) 召唤大字 */
+  if(ok){
+    if(el < WK_T_SUMMON + 0.25) wkDrawSummonText(el, 1);
+  }else{
+    const fade = 1 - clamp((el - WK_T_SUMMON)/0.5, 0, 1);
+    if(fade > 0.02) wkDrawSummonText(Math.min(el, WK_T_SUMMON), fade);
+  }
+  /* 4) 金身 + 金箍棒 */
+  if(ok && el >= WK_T_SUMMON && el <= WK_T_END){
+    const pose = wkPoseNow(el);
+    const grow = wkEaseOut(clamp((el - WK_T_SUMMON)/0.55, 0, 1));
+    const gk = 0.34 + 0.66*grow;
+    const imgH = WK_BODY_H * (WK_CANVAS_H / WK_FIG_H);
+    const imgW = imgH * (640/960);
+    const fadeOut = el > WK_T_HIT ? clamp(1-(el - WK_T_HIT)/0.9, 0, 1) : 1;
+    const sx = ev.x - camX, sy = ev.y;
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.scale(gk*ev.facing, gk);
+    /* 地面接触阴影 + 光柱 */
+    ctx.save();
+    ctx.globalAlpha = 0.42*fadeOut;
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(0, 0, 118, 26, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    /* 光柱：加色混合，才像"从天而降的金光"，不用 source-over 否则在灰化背景上会显成灰塑料板 */
+    ctx.globalCompositeOperation = 'lighter';
+    const bg = ctx.createLinearGradient(0, -WK_BODY_H*1.2, 0, 0);
+    bg.addColorStop(0, 'rgba(255,232,160,0)');
+    bg.addColorStop(0.5, 'rgba(255,226,140,0.085)');
+    bg.addColorStop(1, 'rgba(255,206,90,0.16)');
+    ctx.globalAlpha = fadeOut;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(-52, 0); ctx.lineTo(52, 0);
+    ctx.lineTo(104, -WK_BODY_H*1.2); ctx.lineTo(-104, -WK_BODY_H*1.2);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+    /* 八帧动画：当前帧与下一帧交叉淡化 */
+    const imA = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES[WK_FRAME_KEYS[pose.i0]] : null;
+    const imB = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES[WK_FRAME_KEYS[pose.i1]] : null;
+    const dx = -imgW/2, dy = -imgH*(WK_FEET_Y/WK_CANVAS_H);
+    const bodyA = (im)=> (im && im.ok && im.naturalWidth > 0);
+    if(bodyA(imA) || bodyA(imB)){
+      ctx.globalAlpha = (1-pose.k)*0.88*fadeOut;
+      if(bodyA(imA)) ctx.drawImage(imA, dx, dy, imgW, imgH);
+      ctx.globalAlpha = pose.k*0.88*fadeOut;
+      if(bodyA(imB)) ctx.drawImage(imB, dx, dy, imgW, imgH);
+      /* 辉光：加色叠一层 */
+      ctx.globalCompositeOperation = 'lighter';
+      const ga = (0.16 + 0.05*Math.sin(el*6)) * fadeOut;
+      ctx.globalAlpha = (1-pose.k)*ga;
+      if(bodyA(imA)) ctx.drawImage(imA, dx, dy, imgW, imgH);
+      ctx.globalAlpha = pose.k*ga;
+      if(bodyA(imB)) ctx.drawImage(imB, dx, dy, imgW, imgH);
+      ctx.globalCompositeOperation = 'source-over';
+    }else{
+      /* 素材没加载好时的兜底剪影：保证演出不空 */
+      ctx.globalAlpha = 0.55*fadeOut;
+      ctx.fillStyle = '#ffe9a8';
+      ctx.beginPath(); ctx.ellipse(0, -WK_BODY_H*0.5, WK_BODY_H*0.14, WK_BODY_H*0.5, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
+    /* 金箍棒：绕双手旋转，带拖影 */
+    const st = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.wukongStaff : null;
+    if(st && st.ok && st.naturalWidth > 0){
+      const pivotX = pose.hx*WK_BODY_H;
+      const pivotY = -pose.hy*WK_BODY_H;
+      const L = WK_BODY_H*1.12, TH = L*(169/1200);
+      const rad = pose.ang*Math.PI/180;
+      /* 握点不在棍子正中，而在靠后端 32% 处：这样举起时棍尖向前上方甩出去，
+         砸落时棍尖正好探到身前地面，而不是让棍身横着穿过自己的脸。 */
+      const grip = -L*0.32;
+      const stA = (el < 3.3 ? 0.46 : (el < 5.5 ? 0.66 : 0.86))*fadeOut;
+      /* 拖影只在落棍阶段（5.4s 之后）出现，起手举棍阶段不加，免得看着像好几根棍子 */
+      const trailN = el > 5.35 ? 3 : (el > 4.5 ? 1 : 0);
+      for(let k=trailN;k>=1;k--){
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(rad - k*0.055);
+        ctx.globalAlpha = 0.042*(4-k)*stA;
+        ctx.drawImage(st, grip, -TH/2, L, TH);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(rad);
+      ctx.globalAlpha = stA;
+      ctx.drawImage(st, grip, -TH/2, L, TH);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  /* 5) 命中瞬间：地面裂纹 + 一棍破万法 */
+  if(ok && el >= WK_T_HIT && el <= WK_T_HIT + 1.4){
+    const k = clamp((el - WK_T_HIT)/0.9, 0, 1);
+    const ix = ev.x + ev.facing*130 - camX, iy = ev.y + 8;
+    ctx.save();
+    ctx.globalAlpha = (1-k)*0.85;
+    ctx.strokeStyle = '#fff3b0';
+    ctx.lineWidth = 3;
+    for(let i=0;i<12;i++){
+      const a = (i/12)*Math.PI*2 + 0.3;
+      const r0 = 40 + 220*k, r1 = 70 + 420*k;
+      ctx.beginPath();
+      ctx.moveTo(ix + Math.cos(a)*r0, iy + Math.sin(a)*r0*0.42);
+      ctx.lineTo(ix + Math.cos(a)*r1, iy + Math.sin(a)*r1*0.42);
+      ctx.stroke();
+    }
+    ctx.restore();
+    const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.wukongSlamText : null;
+    if(im && im.ok && im.naturalWidth > 0){
+      const kk = clamp((el - WK_T_HIT)/0.16, 0, 1);
+      const pop = 0.9 + 0.32*(1-wkEaseOut(kk));
+      const a = el > WK_T_HIT+0.85 ? clamp(1-(el-(WK_T_HIT+0.85))/0.5, 0, 1) : 1;
+      const w = 780*pop, h = w*(381/1400);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a*0.6;
+      ctx.drawImage(im, VW/2-w/2, VH*0.40-h/2, w, h);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.drawImage(im, VW/2-w/2, VH*0.40-h/2, w, h);
+      ctx.restore();
+    }
+  }
 }
 
 /* ===== ★v102 剑士「十连剑气」：普攻连续命中10次 → 化剑消失 → 全屏随机交叉剑气必中 ===== */
@@ -23271,6 +23659,8 @@ const JIANGSHI_RISE_DUR = 0.45;   /* 起身时长 */
 function jiangshiReviveTotal(){ return JIANGSHI_DOWN_DUR + JIANGSHI_ROAR_DUR + JIANGSHI_RISE_DUR; }
 function jiangshiTryRevive(p){
   if(!G || !p) return false;
+  /* ★v224 被「一棍破万法」抹除的角色不再触发尸变复活 */
+  if(p.wkExecuted) return false;
   const w = WEAPONS[p.weaponIdx];
   if(!w || w.id !== 'jiangshi') return false;
   if((p.jiangshiReviveStage || 0) > 0) return true;   /* 演出进行中：拦截后续死亡判定 */
@@ -28245,6 +28635,7 @@ function update(dt){
   if(typeof updateMoleGame === 'function') updateMoleGame(dt);          /* ★v193 捶地鼠：地鼠冒头/溜走计时 */
   if(typeof updatePainterGame === 'function') updatePainterGame(dt);    /* ★v194 狼毫笔：临摹倒计时自动提交与面板同步 */
   if(typeof updateHoopsCourt === 'function') updateHoopsCourt(dt);  /* ★ 篮球场：飞球回手/窗口到期清场 */
+  if(typeof updateWukongEvent === 'function') updateWukongEvent(dt); /* ★v224 妖圣：齐天召唤演出（金身/禁锢/一棍） */
   if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
@@ -28688,7 +29079,8 @@ function update(dt){
   }
 
   if(G.isPvp && G.player2 && !G.player2.dead){
-    updatePlayer(G.player2, dt);
+    /* ★v224 齐天时空禁锢：对手同样停摆 */
+    if(!(G.wkLockUntil && (G.t||0) < G.wkLockUntil)) updatePlayer(G.player2, dt);
     if(p.dead && !G.player2.dead) enterPvpVictory(2);
     else if(G.player2.dead && !p.dead) enterPvpVictory(1);
     else if(p.dead && G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 0; }
@@ -28699,6 +29091,8 @@ function update(dt){
   for(const e of G.enemies){
     if(gameState === 'stageClear') continue; // 通关结算时敌人冻结
     if(!e.alive){ e.deathT += dt; continue; }
+    /* ★v224 时空禁锢（齐天召唤成功）：全体敌人停摆，不能动、不能放技能 */
+    if(G.wkLockUntil && (G.t||0) < G.wkLockUntil){ e.action = null; continue; }
     /* ★★v128 统一异常状态 tick + 攻速削弱：atkSlowMul=0.5 时敌人冷却推进速度减半。 */
     const nowT = G.t || 0;
     const atkRate = ((e.atkSlowUntil||0) > nowT ? (e.atkSlowMul || 0.5) : 1)
@@ -46402,7 +46796,7 @@ function loopBody(now){
       if(G.player && !G.player.dead){
         const playerPal = getPlayerPalette(G.player);
         const p1UseSprite = !!atlasOf(G.player.weaponIdx);
-        drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1, pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
+        drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
       }
       drawables.sort((a,b)=>a.y-b.y);
       for(const d of drawables) d.fn();
@@ -46440,7 +46834,7 @@ function loopBody(now){
       if(G.player && !G.player.dead){
         const playerPal = getPlayerPalette(G.player);
         const p1UseSprite = !!atlasOf(G.player.weaponIdx);
-        drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1, pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
+        drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
       }
       drawables.sort((a,b)=>a.y-b.y);
       for(const d of drawables) d.fn();
@@ -46543,7 +46937,7 @@ function loopBody(now){
 
   if(G){
     /* ★v137 倒地角色保留影子，视觉上明确"躺在地上" */
-    if(G.player && !(G.player.swordQiT > 0)){
+    if(G.player && !(G.player.swordQiT > 0) && !G.player.wkHide){
       const sw = Math.max(5, 35-G.player.h*0.1);
       drawShadow(G.player.x, G.player.y, sw, Math.max(0, 0.4-G.player.h*0.001));
       drawRoleAuraCircle(G.player);
@@ -46564,16 +46958,17 @@ function loopBody(now){
     drawGroundDrops();
 
     const drawables = [];
-    /* ★v102 剑士十连剑气：化剑期间角色消失（连影子一起隐藏，见下方影子绘制处） */
-    if(G.player && !(G.player.swordQiT > 0)){
+    /* ★v102 剑士十连剑气：化剑期间角色消失（连影子一起隐藏，见下方影子绘制处）
+       ★v224 妖圣齐天召唤成功：本体隐去，只留金身虚影 */
+    if(G.player && !(G.player.swordQiT > 0) && !G.player.wkHide){
       const playerPal = getPlayerPalette(G.player);
       const p1UseSprite = !!atlasOf(G.player.weaponIdx);
-      drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1, pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
+      drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
     }
     if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0)){
       const player2Pal = getPlayerPalette(G.player2);
       const p2UseSprite = !!atlasOf(G.player2.weaponIdx);
-      drawables.push({ y:G.player2.y, fn: p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1, pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal })});
+      drawables.push({ y:G.player2.y, fn: p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1*(G.player2.scale||1)) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1*(G.player2.scale||1), pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal })});
     }
     for(const e of G.enemies){
       /* ★ 修复：敌人姿态根据状态动态计算，不再使用固定角度 */
@@ -46685,6 +47080,9 @@ function loopBody(now){
     if(typeof drawZitherMelody === 'function') drawZitherMelody();
 
     ctx.restore();
+    /* ★v224 妖圣·齐天召唤演出：世界画完之后、HUD 之前叠一层屏幕空间演出
+       （先给世界去饱和，再让金色金身浮在最上层，所以"HUD 照常亮、世界失色、唯我金色"） */
+    if(typeof drawWukongEvent === 'function') drawWukongEvent();
     if(G.player) drawUI();
     /* ★ 组队刷图：左上角小队面板（名字 + 血条） */
     if(window.ONLINE && window.ONLINE.drawTeamHud) window.ONLINE.drawTeamHud();
