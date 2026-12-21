@@ -101425,6 +101425,14 @@ function getPeriodTime(weekday, period) {
 
 }
 
+// 【我的课程表】取某节课的默认时间段（开始/结束），用于编辑弹窗预填
+function getPeriodTimeRange(weekday, period) {
+  const daySchedule = timetableSchedule[String(weekday)] || [];
+  const time = daySchedule[period - 1];
+  if (time && time.start && time.end) return { start: time.start, end: time.end };
+  return { start: '', end: '' };
+}
+
 
 
 
@@ -106175,7 +106183,7 @@ function renderEditableTeacherTimetable() {
 
 
 
-      const timeStr = pSrc ? getPeriodTime(w, pSrc) : '';
+      const timeStr = pSrc ? ((slot && slot.start && slot.end) ? `${slot.start}-${slot.end}` : getPeriodTime(w, pSrc)) : '';
 
 
 
@@ -106499,13 +106507,16 @@ function editTeacherTimetableSlot(className, weekday, period) {
 
 
 
-    <label>教室/地点（可选）</label>
+    <label>上课时间</label>
 
 
 
 
-
-    <input type="text" id="ttEditRoom" value="${escapeHtml(slot.room || '')}" placeholder="如：教学楼302">
+    <div class="tt-time-row" style="display:flex;gap:8px;align-items:center">
+      <input type="time" id="ttEditStart" value="${escapeHtml((slot.start && slot.end) ? slot.start : getPeriodTimeRange(weekday, period).start)}" style="flex:1;min-width:0;width:auto" aria-label="开始时间">
+      <span style="color:var(--gray-400);font-size:12px">至</span>
+      <input type="time" id="ttEditEnd" value="${escapeHtml((slot.start && slot.end) ? slot.end : getPeriodTimeRange(weekday, period).end)}" style="flex:1;min-width:0;width:auto" aria-label="结束时间">
+    </div>
 
 
 
@@ -106727,13 +106738,16 @@ function addTeacherTimetableSlot(weekday, period) {
 
 
 
-    <label>教室/地点（可选）</label>
+    <label>上课时间</label>
 
 
 
 
-
-    <input type="text" id="ttEditRoom" placeholder="如：教学楼302">
+    <div class="tt-time-row" style="display:flex;gap:8px;align-items:center">
+      <input type="time" id="ttEditStart" value="${escapeHtml(getPeriodTimeRange(weekday, period).start)}" style="flex:1;min-width:0;width:auto" aria-label="开始时间">
+      <span style="color:var(--gray-400);font-size:12px">至</span>
+      <input type="time" id="ttEditEnd" value="${escapeHtml(getPeriodTimeRange(weekday, period).end)}" style="flex:1;min-width:0;width:auto" aria-label="结束时间">
+    </div>
 
 
 
@@ -106907,7 +106921,8 @@ async function saveNewTeacherSlot(weekday, period) {
 
 
 
-  const room = document.getElementById('ttEditRoom').value.trim();
+  const start = (document.getElementById('ttEditStart') || {}).value || '';
+  const end = (document.getElementById('ttEditEnd') || {}).value || '';
 
 
 
@@ -106961,7 +106976,7 @@ async function saveNewTeacherSlot(weekday, period) {
 
 
 
-  personalTimetableData[teacherName][className][key] = { subject, room };
+  personalTimetableData[teacherName][className][key] = { subject, start, end };
 
 
 
@@ -107105,7 +107120,8 @@ async function saveTeacherTimetableSlot(className, weekday, period) {
 
 
 
-  const room = document.getElementById('ttEditRoom').value.trim();
+  const start = (document.getElementById('ttEditStart') || {}).value || '';
+  const end = (document.getElementById('ttEditEnd') || {}).value || '';
 
 
 
@@ -107159,7 +107175,7 @@ async function saveTeacherTimetableSlot(className, weekday, period) {
 
 
 
-  personalTimetableData[teacherName][className][key] = { subject, room };
+  personalTimetableData[teacherName][className][key] = { subject, start, end };
 
 
 
