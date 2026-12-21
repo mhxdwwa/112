@@ -1643,7 +1643,7 @@ function updatePets(dt){
 /* ================= 篮球终结者：变球控制 + 投篮裁决 ================= */
 const HOOPS_BALL_CHANCE = 0.80;      /* 1招变篮球成功率 */
 const HOOPS_BALL_WINDOW = 10;        /* 变球后可投篮窗口（秒） */
-const HOOPS_FAIL_PCT = 0.10;         /* 失败掉10%最大生命 */
+const HOOPS_FAIL_PCT = 0.10;         /* ★v214 已废弃：变球失败不再扣血，保留常量仅为兼容旧脚本引用 */
 const HOOPS_BONUS_DUR = 15;          /* 命中率加成持续秒数 */
 const HOOPS_REST_HEAL = 0.20;         /* 回复20%已损失生命 */
 
@@ -1910,15 +1910,13 @@ function castHoopsBall(){
           spMin:60, spMax:180, lifeMin:0.3, lifeMax:0.6, sizeMin:6, sizeMax:11, grav:80, essential:true });
       }
     } else {
-      /* 失败：全体掉10%最大生命（真实伤害） */
+      /* ★v214 失败不再造成任何伤害：变球失败只是白费一次出手（CD 已加到 15 秒作为代价），
+         敌人血量与状态完全不变 */
       for(const e of foes){
         if(!hoopsIsAlive(e)) continue;
-        const maxHp = e.maxHp || e.hp || 1;
-        const dmg = Math.max(1, Math.round(maxHp * HOOPS_FAIL_PCT));
-        meleeAoe(p, e.x, e.y, 9999, dmg, { kb:200, ignoreDef:true, noCrit:true, hoopsBurst:true });
-        spawnParticles(e.x, e.y - 40, 6, { color:'#c86a3a', spMin:60, spMax:160, lifeMin:0.25, lifeMax:0.5, sizeMin:4, sizeMax:8 });
+        addEffect('hitRing', e.x, e.y - 40, 0.3, { color:'#8fa0b3', r:40 });
       }
-      spawnText(p.x, p.y - 200, 150, '施法失败！全体损失10%生命', '#ff8a7a', 22);
+      spawnText(p.x, p.y - 200, 150, '变球失败！敌人未变球（不掉血）', '#8fa0b3', 22);
     }
   });
 }
