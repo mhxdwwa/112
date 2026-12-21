@@ -22969,7 +22969,7 @@ try{
   setTimeout(function(){ step(0); }, 1600);
 })();
 /* 招来大圣：本体隐去 + 虚影出招 + 名字飘字；spot 决定虚影落点 */
-function demonSaintShift(p, kind, dur, name, color, size){
+function demonSaintShift(p, kind, dur, name, color, size, lunge){
   const S = DEMON_SAINT[kind];
   if(!S || !p) return S;
   /* 虚影就站在本体位置（稍微前压 28 像素），本体同时隐去 —— 看起来就是"妖圣化成了大圣" */
@@ -22979,7 +22979,7 @@ function demonSaintShift(p, kind, dur, name, color, size){
   p.dsHideUntil = (G.t||0) + dur - 0.02;   /* 时间戳式隐身：到点自动现身，不依赖定时回调 */
   addEffect('demonSaint', x, y, dur, {
     keys:S.keys, c1:S.c1, c2:S.c2, facing:(p.facing >= 0 ? 1 : -1),
-    h:(p.h || 430), kind:kind
+    h:(p.h || 430), kind:kind, lungeX:(lunge || 0)
   });
   skCastPose(p, dur, name, color || S.c1, size || 36);
   addEffect('hitRing', x, y, 0.45, {color:S.c1, r:70});
@@ -22991,14 +22991,17 @@ function castDemonClaw(){
   playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 260);
   const s0 = skSpot(p, tg, 96, 620);
-  const S = demonSaintShift(p, 'mi', 0.82, '通 风 · 猕 猴 风 刃', '#8ef0d0', 34);
+  const S = demonSaintShift(p, 'mi', 0.86, '通 风 · 猕 猴 风 刃', '#8ef0d0', 34);
+  /* ★v226 协调性：出招帧窗口 = 0.28~0.60×dur（0.24~0.52s），三段刀光全部落在窗口内 */
   for(let w=0; w<3; w++){
-    skAt(110 + w*175, function(){
+    skAt(250 + w*130, function(){
       if(!p || p.dead) return;
       const s = skSpot(p, tg, 100, 640);
-      for(let i=0;i<2;i++)
-        addEffect('fanSlash', s.x, s.y - 44, 0.30, {color:S.c1, facing:p.facing, rot:(i? 0.40 : -0.32), size:0.95});
-      addEffect('hitRing', s.x, s.y - 30, 0.26, {color:'#c8fff0', r:44});
+      /* 刀光分两层：先在虚影身前(46%路程)起斩，再在敌人身上收尾，读起来是"刀飞过去砍" */
+      const mx = p.x + (s.x - p.x)*0.46;
+      addEffect('fanSlash', mx, s.y - 46, 0.22, {color:S.c1, facing:p.facing, size:0.86});
+      addEffect('fanSlash', s.x, s.y - 44, 0.20, {color:'#bff7e6', facing:p.facing, size:1.05});
+      addEffect('hitRing', s.x, s.y - 30, 0.24, {color:'#c8fff0', r:44});
       spawnParticles(s.x, s.y - 46, 10, {color:'#c8fff0', angle:(p.facing>0?0:Math.PI), spread:0.55,
         spMin:220, spMax:640, lifeMin:0.16, lifeMax:0.38, sizeMin:2, sizeMax:4, grav:120});
       meleeAoe(p, s.x, s.y, 128, A*12, {kb:130});
@@ -23013,10 +23016,10 @@ function castDemonForm(){
   playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 320);
   const s0 = skSpot(p, tg, 120, 700);
-  const S = demonSaintShift(p, 'jiao', 1.12, '覆 海 · 蛟 龙 出 海', '#5fd0ff', 40);
-  addEffect('skillSigil', s0.x, s0.y, 1.15, {kind:'demon', r:178, h:52,
+  const S = demonSaintShift(p, 'jiao', 1.16, '覆 海 · 蛟 龙 出 海', '#5fd0ff', 40);
+  addEffect('skillSigil', s0.x, s0.y, 1.16, {kind:'demon', r:178, h:52,
     color:'#124a7a', color2:'#5fd0ff', color3:'#04121f', spin:1.6});
-  skAt(330, function(){
+  skAt(380, function(){
     if(!p || p.dead) return;
     addEffect('spiritAvatar', s0.x, s0.y, 0.95, {kind:'snake', scale:1.25, color:'#8fe6ff'});
     for(let i=0;i<3;i++)
@@ -23040,8 +23043,11 @@ function castDemonBull(){
   playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   const s0 = skSpot(p, tg, 130, 740);
-  const S = demonSaintShift(p, 'nu', 1.15, '平 天 · 牛 魔 撞 山', '#ffb04a', 42);
-  skAt(300, function(){
+  /* ★v226：撞山必须"撞"——虚影朝敌人冲身 200 像素，砸点跟着人走 */
+  const dir = (tg && tg.x > p.x) ? 1 : -1;
+  const push = Math.min(Math.abs((tg ? tg.x : p.x + p.facing*200) - p.x), 210) * dir;
+  const S = demonSaintShift(p, 'nu', 1.20, '平 天 · 牛 魔 撞 山', '#ffb04a', 42, push);
+  skAt(400, function(){
     if(!p || p.dead) return;
     addEffect('shockWave', s0.x, s0.y, 0.55, {facing:p.facing, r:235, color:'#c8762e'});
     addEffect('groundCrack', s0.x, s0.y, 0.55, {color:'#ffca7a', angle:(p.facing>0?0:Math.PI)});
@@ -23060,11 +23066,14 @@ function castDemonNineTail(){
   playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 300);
   const s0 = skSpot(p, tg, 120, 620);
-  const S = demonSaintShift(p, 'shi', 1.22, '移 山 · 狮 王 怒 啸', '#ffd75e', 40);
-  skAt(240, function(){
+  const S = demonSaintShift(p, 'shi', 1.26, '移 山 · 狮 王 怒 啸', '#ffd75e', 40);
+  skAt(400, function(){
     if(!p || p.dead) return;
-    addEffect('soundRipple', s0.x, s0.y - 120, 0.62, {rings:4, gap:34, flat:0.42, color:'#ffe28a'});
-    addEffect('soundRipple', s0.x, s0.y - 70, 0.72, {rings:3, gap:52, flat:0.30, color:'#ffd75e'});
+    /* ★v226 修正：音波圆心改到狮王自身（之前在敌人身上，看着像敌人吼）；
+       而且旧参数把 gap 当成像素传(34/52)，时间轴上一圈都留不下——只会出现 1 圈。 */
+    const rx = p.x + p.facing*30;
+    addEffect('soundRipple', rx, p.y - 130, 0.72, {rings:5, gap:0.11, flat:0.40, color:'#ffe28a', r:330, h:0, alpha:0.75});
+    addEffect('soundRipple', rx, p.y - 96,  0.84, {rings:4, gap:0.15, flat:0.30, color:'#ffd75e', r:300, h:0, alpha:0.55});
     addEffect('shockWave', s0.x, s0.y, 0.55, {facing:p.facing, r:225, color:'#b58a2e'});
     spawnParticles(s0.x, s0.y - 130, 22, {color:'#ffe28a', angle:-Math.PI*0.5, spread:0.9,
       spMin:260, spMax:760, lifeMin:0.24, lifeMax:0.52, sizeMin:2, sizeMax:5, grav:520});
@@ -23080,27 +23089,31 @@ function castDemonPeng(){
   playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   const s0 = skSpot(p, tg, 150, 780);
-  const S = demonSaintShift(p, 'peng', 1.35, '混 天 · 大 鹏 击 空', '#c286ff', 42);
-  skAt(300, function(){
+  /* ★v226：大鹏要"扑"——虚影朝敌人俯冲 240 像素，羽刃在扑到位的瞬间炸开 */
+  const dir5 = (tg && tg.x > p.x) ? 1 : -1;
+  const push5 = Math.min(Math.abs((tg ? tg.x : p.x + p.facing*240) - p.x), 240) * dir5;
+  const S = demonSaintShift(p, 'peng', 1.40, '混 天 · 大 鹏 击 空', '#c286ff', 42, push5);
+  skAt(420, function(){
     if(!p || p.dead) return;
     addEffect('spiritAvatar', s0.x, s0.y - 30, 1.0, {kind:'phoenix', scale:1.35, color:'#d9a7ff'});
     addEffect('shockWave', s0.x, s0.y, 0.55, {facing:p.facing, r:240, color:'#5b2f8f'});
-    /* 金翅羽刃：三道交错斜斩（原来用落刀图形像插在地上的白杆，改成羽刃斜扫） */
+    /* 金翅羽刃：三道同向扇形横斩，沿攻击方向层层前推(不再竖插在地上像白杆) */
     for(let i=0;i<3;i++)
-      addEffect('fanSlash', s0.x + (i-1)*30, s0.y - 30 - i*26, 0.34,
-                {facing:p.facing, rot:(i-1)*0.34, size:1.25, color:'#d9a7ff'});
+      addEffect('fanSlash', s0.x - p.facing*(46 - i*34), s0.y - 62 + i*18, 0.30,
+                {facing:p.facing, size:1.62 - i*0.14, color:'#d9a7ff'});
     spawnParticles(s0.x, s0.y - 60, 26, {color:'#d9a7ff', angle:-Math.PI*0.5, spread:1.2,
       spMin:240, spMax:720, lifeMin:0.26, lifeMax:0.62, sizeMin:2, sizeMax:6, grav:420});
     addDemonStack(p);
     skShake(10, 0.05, '#c286ff');
   });
-  /* 三片羽刃分批落下结算伤害 */
+  /* 三片羽刃分批落下结算伤害：每片都在敌人身上炸开一圈斩痕 */
   for(let i=0;i<3;i++){
-    skAt(330 + i*110, function(){
+    skAt(440 + i*100, function(){
       if(!p || p.dead) return;
       const tgt = skAim(p, 520) || s0;
-      heroShot(p, p.x + p.facing*36, p.y - 96, tgt.x, tgt.y, A*16, 'blade',
-               ['#d9a7ff','#f0d0ff','#7a3ab8'], {pierce:1});
+      addEffect('hitRing', tgt.x, tgt.y - 26, 0.26, {color:'#e9c8ff', r:76});
+      addEffect('fanSlash', tgt.x - p.facing*20, tgt.y - 40, 0.22, {facing:p.facing, size:1.15, color:'#f0d0ff'});
+      meleeAoe(p, tgt.x, tgt.y, 170, A*16, {kb:130});
     });
   }
 }
@@ -23141,21 +23154,49 @@ const WK_BOSS_INSTANT = true; /* true=连 BOSS 一起抹除；false=BOSS 只吃 
 const WK_SAINT_DUR = 8.0;     /* 法天象地持续 */
 /* 每帧：[到达时刻, 手部锚点(以身高为单位，hy>1 在头顶之上), 金箍棒角度(度，0=水平指向敌人)] */
 const WK_POSE = [
-  { t:WK_T_SUMMON, hx: 0.02, hy:0.56, ang: -6 },
-  { t:1.80,        hx: 0.03, hy:0.52, ang:-14 },
-  { t:1.98,        hx: 0.03, hy:0.46, ang:-22 },
-  { t:2.18,        hx: 0.04, hy:0.44, ang:-36 },
-  { t:2.38,        hx: 0.05, hy:0.42, ang:-50 },
-  { t:2.66,        hx: 0.03, hy:0.70, ang:-70 },
-  { t:2.90,        hx: 0.01, hy:0.96, ang:-88 },
-  { t:3.45,        hx:-0.02, hy:1.00, ang:-118 },
-  { t:4.55,        hx: 0.04, hy:0.90, ang:-72 },
-  { t:4.90,        hx: 0.06, hy:0.88, ang:-46 },
-  { t:5.25,        hx: 0.05, hy:0.80, ang:-20 },
-  { t:5.60,        hx: 0.02, hy:0.70, ang:  6 },
-  { t:5.85,        hx: 0.00, hy:0.60, ang: 26 },
-  { t:WK_T_HIT,    hx:-0.02, hy:0.50, ang: 43 }
+  /* ★v226：手部锚点全部按 14 张立绘的实测手位重新标定。
+     旧值整体比真实手位高 0.2~0.45 个身高（起手时棒缠胸口、收招时棒浮在半空），
+     这就是"金箍棒离双手好远、不算持棍"的根因。hy 现在等于该帧双手握点的高度。 */
+  { t:WK_T_SUMMON, hx: 0.02, hy:0.30, ang:-54 },   /* p1  立棍于身侧，棒头斜指前上 */
+  { t:1.80,        hx: 0.03, hy:0.35, ang:-60 },   /* m23 双手收向腹前 */
+  { t:1.98,        hx: 0.03, hy:0.40, ang:-66 },   /* p2 */
+  { t:2.18,        hx: 0.02, hy:0.46, ang:-74 },   /* m34 提至胸口 */
+  { t:2.38,        hx: 0.02, hy:0.51, ang:-82 },   /* p3 */
+  { t:2.66,        hx: 0.02, hy:0.63, ang:-94 },   /* m45 举到面前 */
+  { t:2.90,        hx: 0.05, hy:0.92, ang:-102 },  /* p4  双臂过头 */
+  { t:3.35,        hx: 0.06, hy:0.95, ang:-118 },  /* p5  后引拉满 */
+  { t:3.85,        hx: 0.05, hy:0.80, ang:-72 },   /* m56 起棍下劈 */
+  { t:4.30,        hx: 0.04, hy:0.62, ang:-46 },   /* p6 */
+  { t:4.75,        hx: 0.05, hy:0.50, ang:-24 },   /* m67 */
+  { t:5.15,        hx: 0.03, hy:0.38, ang:  2 },   /* p7 */
+  { t:5.55,        hx: 0.02, hy:0.28, ang: 22 },   /* m78 棍梢触地 */
+  { t:WK_T_HIT,    hx: 0.00, hy:0.16, ang: 20 }    /* p8  深屈定格 */
 ];
+/* ★v226：把金箍棒贴图做成"握点实、棒尾渐隐"的能量棒。
+   双手握在棒身 34% 处，往后（棒尾）逐渐化为光雾 —— 这样即使手位有几像素误差，
+   看起来也是"灵气从掌心凝成棍"，而不是"一根棍浮在人旁边"。 */
+let _wkStaffM = undefined;
+function wkStaffMasked(){
+  if(_wkStaffM !== undefined) return _wkStaffM;
+  const src = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.wukongStaff : null;
+  if(!src || !src.ok || !src.naturalWidth){ return null; }
+  try{
+    const W = src.naturalWidth, H = src.naturalHeight;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const cx = c.getContext('2d');
+    cx.drawImage(src, 0, 0);
+    cx.globalCompositeOperation = 'destination-in';
+    const g = cx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0.00, 'rgba(0,0,0,0.02)');
+    g.addColorStop(0.14, 'rgba(0,0,0,0.34)');
+    g.addColorStop(0.30, 'rgba(0,0,0,1)');
+    g.addColorStop(0.82, 'rgba(0,0,0,1)');
+    g.addColorStop(1.00, 'rgba(0,0,0,0.88)');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    _wkStaffM = c;
+  }catch(e){ _wkStaffM = null; }
+  return _wkStaffM;
+}
 function wkEaseOut(x){ return 1 - Math.pow(1 - clamp(x,0,1), 3); }
 function wkEaseIn(x){ return Math.pow(clamp(x,0,1), 3); }
 /* 取当前帧对：i0/i1 交叉淡化，k 为混合权重；同时插值手部锚点与棒角 */
@@ -23172,7 +23213,7 @@ function wkPoseNow(el){
   const remain = b.t - el;
   let k = clamp(1 - remain/xf, 0, 1);
   k = k*k*(3-2*k);
-  if(el >= 4.3) k = k*k;            /* 落棍阶段：切换更利落，避免拖影糊成一片 */
+  if(el >= 4.4) k = k*k;            /* 落棍阶段：切换更利落，避免拖影糊成一片 */
   return {
     i0:i, i1:Math.min(i+1, P.length-1), k:k,
     hx:a.hx + (b.hx-a.hx)*k,
@@ -23235,7 +23276,7 @@ function wkExecutionHit(ev){
   G.flash = Math.max(G.flash||0, 1.0); G.hitFlashColor = '#ffffff';
   G.shake = Math.max(G.shake||0, 26);
   G.hitstop = Math.max(G.hitstop||0, 0.10);
-  const ix = ev.x + ev.facing*220, iy = ev.y + 8;
+  const ix = ev.x + ev.facing*265, iy = ev.y + 8;   /* 与棍梢落点对齐(v226 起 265) */
   addEffect('shockWave', ix, iy, 0.8, {facing:ev.facing, r:460, color:'#fff3b0'});
   addEffect('hitRing', ix, iy, 0.9, {color:'#ffe066', r:520});
   spawnParticles(ix, iy-24, 90, {color:'#ffe9a8', spMin:200, spMax:900,
@@ -23244,8 +23285,22 @@ function wkExecutionHit(ev){
     lifeMin:0.2, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:120});
   const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
                ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true};
+  /* ★v227 BUGFIX：原来只判 G.enemies + 无脑打 G.player2，
+     右侧（player2）放 6 技时会把自己当成敌人结算，直接把自己打空血。
+     现在按"施法者的对面"取目标，且施法者永远不会出现在目标列表里。 */
+  const foeOfCaster = function(pp){
+    if(!G.isPvp) return null;
+    if(G.player2 && pp === G.player2) return G.player;
+    return G.player2 || null;
+  };
+  const myFoe = foeOfCaster(p);
+  const wkTargets = [];
   for(const e of (G.enemies || [])){
-    if(!e.alive) continue;
+    if(!e || e === p || e === G.player || e === G.player2 || !e.alive) continue;
+    wkTargets.push(e);
+  }
+  if(myFoe && myFoe !== p && !myFoe.dead && wkTargets.indexOf(myFoe) < 0) wkTargets.push(myFoe);
+  for(const e of wkTargets){
     e.wkExecuted = true;
     if(!WK_BOSS_INSTANT && e.def && e.def.boss){
       damageEnemy(e, Math.max(1, Math.round((e.maxHp||e.hp||1)*0.35)), p, opt);
@@ -23254,16 +23309,18 @@ function wkExecutionHit(ev){
       spawnText(e.x, e.y-130, 150, '破防 -20%', '#ffd166', 20);
       continue;
     }
-    damageEnemy(e, Math.max(1, Math.round(e.hp||1)), p, opt);
-    spawnParticles(e.x, e.y-50, 24, {color:'#ffe9a8', spMin:60, spMax:340,
-      lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:6, grav:-160});
-    addEffect('hitRing', e.x, e.y, 0.55, {color:'#fff3b0', r:90});
+    if(e === G.player || e === G.player2){
+      /* ★v227：PvP 对手必须走玩家伤害通道（damageEnemy 走的是怪物血量字段） */
+      damagePvpPlayer(e, Math.max(1, Math.round(e.hp||1)), p, opt);
+      spawnText(e.x, e.y-150, 120, '一棍破万法', '#fff3b0', 22);
+    }else{
+      damageEnemy(e, Math.max(1, Math.round(e.hp||1)), p, opt);
+      spawnParticles(e.x, e.y-50, 24, {color:'#ffe9a8', spMin:60, spMax:340,
+        lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:6, grav:-160});
+      addEffect('hitRing', e.x, e.y, 0.55, {color:'#fff3b0', r:90});
+    }
   }
-  if(G.isPvp && G.player2 && !G.player2.dead){
-    const t = G.player2;
-    t.wkExecuted = true;
-    damagePvpPlayer(t, Math.max(1, Math.round(t.hp||1)), p, opt);
-  }
+  /* 目标已统一在 wkTargets 里结算，这里不再重复处理 */
 }
 /* 每帧推进：开奖、命中、收尾；同时回收法天象地的体型 */
 function updateWukongEvent(dt){
@@ -23412,10 +23469,29 @@ function drawWukongEvent(){
     const dx = -imgW/2, dy = -imgH*(WK_FEET_Y/WK_CANVAS_H);
     const bodyA = (im)=> (im && im.ok && im.naturalWidth > 0);
     if(bodyA(imA) || bodyA(imB)){
+      /* ★v227：14 张立绘想读出"连续下劈"，靠的是拖影补帧——
+         下劈段在主体两侧各叠一张微旋转(±0.75°)半透明影，等于人工造出中间过程，
+         再配棍身拖影，视觉上就是一段连续的挥砸，而不是一张图跳一张图。 */
+      const swing = (el > 3.9 && el < WK_T_HIT + 0.08)
+        ? clamp(1 - Math.abs(el - 5.0)/1.15, 0, 1) : 0;
+      if(swing > 0.03){
+        const imG = (pose.k > 0.5 && bodyA(imB)) ? imB : imA;
+        for(let gI = -1; gI <= 1; gI += 2){
+          ctx.save();
+          ctx.rotate(gI*0.013*swing);
+          ctx.globalAlpha = 0.14*swing*fadeOut;
+          if(bodyA(imG)) ctx.drawImage(imG, dx, dy, imgW, imgH);
+          ctx.restore();
+        }
+      }
+      /* 呼吸/沉肩微动：即使停在同一张帧上，画面也不会"死住" */
+      ctx.save();
+      ctx.translate(Math.sin(el*1.7)*1.1, Math.sin(el*2.6)*1.7);
       ctx.globalAlpha = (1-pose.k)*0.88*fadeOut;
       if(bodyA(imA)) ctx.drawImage(imA, dx, dy, imgW, imgH);
       ctx.globalAlpha = pose.k*0.88*fadeOut;
       if(bodyA(imB)) ctx.drawImage(imB, dx, dy, imgW, imgH);
+      ctx.restore();
       /* 辉光：加色叠一层 */
       ctx.globalCompositeOperation = 'lighter';
       const ga = (0.16 + 0.05*Math.sin(el*6)) * fadeOut;
@@ -23432,18 +23508,19 @@ function drawWukongEvent(){
       ctx.fill();
     }
     /* 金箍棒：绕双手旋转，带拖影 */
-    const st = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.wukongStaff : null;
-    if(st && st.ok && st.naturalWidth > 0){
+    const st = wkStaffMasked();
+    if(st){
       const pivotX = pose.hx*WK_BODY_H;
       const pivotY = -pose.hy*WK_BODY_H;
-      const L = WK_BODY_H*1.12, TH = L*(169/1200);
+      /* ★v226：棒长收到 1.02 个身高（真棍约与人同高），握点后移 40%：
+         双手握在棒身中段，前后各露出一截，无论手位怎么变都"穿过手心"，
+         而不是旧版"棒握在棒尾、整根甩在体外"。 */
+      const L = WK_BODY_H*1.02, TH = L*(169/1200);
       const rad = pose.ang*Math.PI/180;
-      /* 握点不在棍子正中，而在靠后端 32% 处：这样举起时棍尖向前上方甩出去，
-         砸落时棍尖正好探到身前地面，而不是让棍身横着穿过自己的脸。 */
-      const grip = -L*0.32;
-      const stA = (el < 3.3 ? 0.46 : (el < 5.5 ? 0.66 : 0.86))*fadeOut;
-      /* 拖影只在落棍阶段（5.4s 之后）出现，起手举棍阶段不加，免得看着像好几根棍子 */
-      const trailN = el > 5.35 ? 3 : (el > 4.5 ? 1 : 0);
+      const grip = -L*0.40;
+      const stA = (el < 3.3 ? 0.50 : (el < 5.4 ? 0.70 : 0.90))*fadeOut;
+      /* 拖影只在落棍阶段出现，起手举棍阶段不加，免得看着像好几根棍子 */
+      const trailN = el > 4.7 ? 3 : (el > 3.9 ? 1 : 0);
       for(let k=trailN;k>=1;k--){
         ctx.save();
         ctx.translate(pivotX, pivotY);
@@ -23457,6 +23534,20 @@ function drawWukongEvent(){
       ctx.rotate(rad);
       ctx.globalAlpha = stA;
       ctx.drawImage(st, grip, -TH/2, L, TH);
+      /* 握持灵光：两点掌心光，锚定"棒在手里" */
+      ctx.globalCompositeOperation = 'lighter';
+      for(let gI=0; gI<2; gI++){
+        const gx = (gI ? 0.17 : 0.01)*L, gr = (gI ? 17 : 21);
+        ctx.save();
+        ctx.translate(gx, 0);
+        const rg2 = ctx.createRadialGradient(0, 0, 1, 0, 0, gr);
+        rg2.addColorStop(0, 'rgba(255,250,220,' + (0.80*stA) + ')');
+        rg2.addColorStop(0.45, 'rgba(255,228,150,' + (0.32*stA) + ')');
+        rg2.addColorStop(1, 'rgba(255,200,90,0)');
+        ctx.fillStyle = rg2;
+        ctx.beginPath(); ctx.arc(0, 0, gr, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
       ctx.restore();
     }
     ctx.restore();
@@ -23464,7 +23555,7 @@ function drawWukongEvent(){
   /* 5) 命中瞬间：地面裂纹 + 一棍破万法 */
   if(ok && el >= WK_T_HIT && el <= WK_T_HIT + 1.4){
     const k = clamp((el - WK_T_HIT)/0.9, 0, 1);
-    const ix = ev.x + ev.facing*220 - camX, iy = ev.y + 8;
+    const ix = ev.x + ev.facing*265 - camX, iy = ev.y + 8;
     ctx.save();
     ctx.globalAlpha = (1-k)*0.85;
     ctx.strokeStyle = '#fff3b0';
@@ -42093,19 +42184,24 @@ function drawEffects(dt){
       const outA = clamp((ef.dur - ef.t)/0.20, 0, 1);
       const AL   = Math.min(inA, outA);
       /* 特效层已被镜头缩放放大过，这里按世界单位折算：约等于本体身高的 1.45 倍 */
-      const figH = (ef.h || 430) * 0.60;
+      const figH = (ef.h || 430) * 0.68;
       const H = figH/0.893, W = H*(2/3);
       /* 3 帧节奏：0 起势 → 1 出招 → 2 收势，帧间短溶接 */
       let fa = 0, fb = 0, fk = 0;
-      if(u < 0.30){ fa = 0; fb = 0; }
-      else if(u < 0.38){ fa = 0; fb = 1; fk = (u-0.30)/0.08; }
-      else if(u < 0.58){ fa = 1; fb = 1; }
-      else if(u < 0.66){ fa = 1; fb = 2; fk = (u-0.58)/0.08; }
+      /* ★v226：起势压到 0.20，出招帧 0.28~0.60 长驻 —— 伤害结算点(0.30~0.34×dur)
+         正好落在"已经抡出去"的那一帧上，动作和打击才咬得住。 */
+      if(u < 0.20){ fa = 0; fb = 0; }
+      else if(u < 0.28){ fa = 0; fb = 1; fk = (u-0.20)/0.08; }
+      else if(u < 0.60){ fa = 1; fb = 1; }
+      else if(u < 0.68){ fa = 1; fb = 2; fk = (u-0.60)/0.08; }
       else { fa = 2; fb = 2; }
       fk = fk*fk*(3-2*fk);
       const col = ef.c1 || '#ffffff';
+      /* 冲身：0→0.30 冲出去，0.74 之后收回原位（牛魔撞山 / 大鹏击空的"扑"） */
+      const luR = u < 0.30 ? (u/0.30) : (u > 0.74 ? Math.max(0, 1-(u-0.74)/0.26) : 1);
+      const luE = luR*luR*(3-2*luR);
       ctx.save();
-      ctx.translate(ef.x, ef.y);
+      ctx.translate(ef.x + (ef.lungeX||0)*luE, ef.y);
       ctx.scale(ef.facing || 1, 1);
       ctx.translate(0, -H*0.9667);
       /* 脚下灵光法阵 */
