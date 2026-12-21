@@ -13598,7 +13598,13 @@ function damagePvpPlayer(target,dmg,src,opt){
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
      v127：六招额度在8秒窗口内累加，基础总额54.5%，2技能后下一招追加该招基础额度的50%，最高总额65%。 */
   /* ★v168 accBurst 积累型伤害豁免预算池：练习模式不设血量百分比上限（诗人不用此标记，仍受上限约束） */
-  if(!opt.accBurst && !opt.basic && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst) && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+  /* ★v221 将臣「第一条血」允许被秒杀：尸变复活之前不套「单次命中额度上限」也不吃「8秒技能预算池」，
+     任何职业一发大招/暴击都能把他第一管血直接打空（打空后照旧触发不死尸变的三段复活）。
+     复活起身（jiangshiRevived=true）之后重新回到常规预算，避免第二管血也一发送走。 */
+  const jsFirstLife = !!(target && !target.jiangshiRevived && target.weaponIdx !== undefined
+      && typeof WEAPONS !== 'undefined' && WEAPONS[target.weaponIdx]
+      && WEAPONS[target.weaponIdx].id === 'jiangshi');
+  if(!opt.accBurst && !opt.basic && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst) && !jsFirstLife && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
        （-spear 曾出现单段2586把池子清空、后续招式无伤害）。大招爆发额另外允许。 */
