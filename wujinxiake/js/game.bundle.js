@@ -22277,7 +22277,7 @@ function ghoulBite(g){
   const base = (owner.atk || 10) * (w ? (w.atkMul || 1) : 1) * GHOUL_ATK_MUL;
   const tf = (owner.jiangshiTrueFormUntil || 0) > (G.t || 0);
   const bx = g.x + (g.facing || 1) * 42;
-  addEffect('slashArc', bx, g.y - 34, 0.24, {color:'#c8324a', facing:g.facing, r: 48});
+  /* ★v220 去掉撕咬的红色大弧光（太抢画面），只留血花，咬人的反馈靠血花+伤害数字 */
   spawnParticles(bx, g.y - 38, 7, {color:'#aa0000', spMin:80, spMax:260, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:640, isBlood:true});
   if(ghoulCount() < 7 || Math.random() < 0.3) playSound('impact');
   if(G.isPvp){
@@ -22336,13 +22336,12 @@ function updateGhouls(dt){
       const reach = 58 + (foe.radius || 24) * 0.45;
       /* ★★ 站位槽：按 slot 在目标周身分扇面站位（同一个 slot 永远同一侧，走位稳定不抖），
          尸群围成一圈咬，而不是全叠在一个点 */
-      const SPREAD = [0, -0.6, 0.6, -1.1, 1.1, -1.65, 1.65, 2.5, -2.5, Math.PI];
-      const sn = SPREAD.length;
+      const sn = 8;                                   /* 一圈 8 个方位、45° 一格，6 具就铺开半圈 */
       const slotN = (g.slot || 0) % sn;
       const ringK = Math.min(2, Math.floor((g.slot || 0) / sn));   /* 一圈站满后往外再站一层 */
       const baseAng = Math.atan2((owner.y - foe.y) * 1.2, owner.x - foe.x);
-      const standAng = baseAng + SPREAD[slotN];
-      const standR = reach * 1.30 + ringK * 42;
+      const standAng = baseAng + slotN * (Math.PI * 2 / sn);
+      const standR = reach * 1.45 + ringK * 46;
       const tx = foe.x + Math.cos(standAng) * standR;
       const ty = foe.y + Math.sin(standAng) * standR * 0.62;
       const ddx = tx - g.x, ddy = ty - g.y;
@@ -22362,7 +22361,7 @@ function updateGhouls(dt){
         g.state = 'walk';
       } else {
         g.state = 'idle';
-        if(df <= reach + 34){
+        if(df <= reach + 52){
           g.biteCd = (g.biteCd || 0) - dt;
           if(g.biteCd <= 0){
             g.biteT = GHOUL_SWING_T;
