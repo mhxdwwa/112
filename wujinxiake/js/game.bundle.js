@@ -1,4 +1,4 @@
-/*! wujinxiake bundle (built from live v214 sources) */
+/*! wujinxiake bundle (generated, do not edit) */
 /* ===== js/00_auth.js ===== */
 /* ===== 无尽侠客 · 账号系统（Supabase Auth） =====
    注册：邮箱 + 用户名 + 密码
@@ -1553,6 +1553,8 @@ regMonsterAtlas('bat', 'assets/monsters/bat_atlas.webp', 94.4, 195.2, 192.6, 110
 regMonsterAtlas('bear', 'assets/monsters/bear_atlas.webp', 99.3, 202.2, 192.6, 110);
 regMonsterAtlas('boss', 'assets/monsters/boss_atlas.webp', 93.5, 191.6, 192.6, 110);
 regMonsterAtlas('brute', 'assets/monsters/brute_atlas.webp', 121.8, 222.3, 192.6, 110);
+/* ★v216 将臣·尸傀（召唤单位）：美术原生朝左，脚点在格内偏左（锁链拖在右侧） */
+regMonsterAtlas('corpse_puppet', 'assets/monsters/corpse_puppet_atlas.webp', 86.0, 206.0, 174.0, 104, true);
 regMonsterAtlas('dark_lord', 'assets/monsters/dark_lord_atlas.webp', 100.1, 198.4, 192.6, 110);
 regMonsterAtlas('demon_mage', 'assets/monsters/demon_mage_atlas.webp', 89.5, 197.3, 192.6, 110);
 regMonsterAtlas('demon_soldier', 'assets/monsters/demon_soldier_atlas.webp', 87.9, 191.6, 192.6, 110);
@@ -5842,12 +5844,12 @@ const WEAPONS = [
   { id:'jiangshi', name:'尸王血爪', color:'#c8324a', atkMul:1.035, dmgType:'phys',  /* ★v181 整体攻击力下调10%（原1.15→1.035） */
     combo:[ {type:'thrust',dmg:1.0,reach:205,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.07,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.11,strike:0.09,recover:0.20,kb:280,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.16,strike:0.11,recover:0.32,kb:460,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'血爪',key:'1',cost:11,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'尸王·血',desc:'暗红血爪撕裂；练习模式首次尸变倒地并起身恢复20%生命后，技能与普攻按实际伤害30%吸血'},
-      {name:'尸气缠身',key:'2',cost:20,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'尸气',desc:'尸气侵蚀削弱敌人，强化下一招'},
-      {name:'僵身冲撞',key:'3',cost:34,cd:11.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'僵尸扑跃',desc:'僵身直扑猛撞，击飞前方'},
-      {name:'百尸夜行',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'百尸夜行',desc:'唤来尸群四散扑咬'},
-      {name:'血月尸海',key:'5',cost:44,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'血月',desc:'血月当空，尸海翻涌吞没'},
-      {name:'将臣·不死身',key:'6',cost:68,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'尸王将臣',desc:'尸王真身显现，不死之躯碾压一切；首次血条清零后起身恢复20%生命，此后技能与普攻在练习模式吸血30%'}
+      {name:'尸王噬',key:'1',cost:11,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'尸王·血',desc:'近身撕咬，叠 2 层尸毒（每层让尸傀咬得更狠），并号令全场尸傀扑向该目标'},
+      {name:'起尸',key:'2',cost:18,cd:7.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'起尸',desc:'破土拽出一具尸傀；场上已有 3 具时改为「尸群躁动」，全体提速快咬 5 秒'},
+      {name:'僵身扑',key:'3',cost:30,cd:11.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'僵尸扑跃',desc:'僵身直扑落点震地击飞，叠 2 层尸毒，尸傀随之集火'},
+      {name:'百尸夜行',key:'4',cost:34,cd:14.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'百尸夜行',desc:'一次拽出 2 具尸傀，并让全场尸傀躁动 5 秒'},
+      {name:'将臣·不死身',key:'5',cost:64,cd:30.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'尸王将臣',desc:'起手「尸祖威压」：范围内 15% 总生命、减速 2 秒、全场 +2 层尸毒；随后真身 8 秒——伤害 +25%、技能回血 ×2、立刻爬出 3 具尸傀、真身期尸傀不死、击杀的敌人直接化尸成傀'},
+      {name:'万尸归尘',key:'6',cost:50,cd:20.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'万尸归尘',desc:'引爆全场尸傀：每具炸掉敌方【总生命 10%】，不设伤害上限——尸傀越多，伤害越高'}
     ] },
   /* 鬼王：幽绿冥系，远程法术控场 */
   { id:'ghost', name:'森罗鬼杖', color:'#39d9a0', atkMul:1.02, dmgType:'magic',
@@ -7341,7 +7343,7 @@ const SKILL_CAST_DUR = {
   strategist:[180,0,0,760,0,0], painter:[190,0,0,780,0,0],
   poet:[200,0,0,650,0,0], serpent:[340,0,0,0,0,0],
   bomber:[200,580,560,620,210,900], wind:[520,0,0,0,0,0],
-  earth:[300,260,0,320,0,0], jiangshi:[240,0,300,0,0,0],
+  earth:[300,260,0,320,0,0], jiangshi:[240,240,300,780,1150,560],
   ghost:[560,0,0,0,0,0], demon:[240,280,320,0,0,0],
   /* ★★ v135 新增9职业演出锁 */
   judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
@@ -13540,7 +13542,9 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(target.castReduceUntil && (G.t||0) < target.castReduceUntil && !opt.hoopsBurst) dmg *= 0.9;
   /* ★v194 狼毫笔临摹「凝神」：书写期间受到伤害 -60% */
   if(target.painterFocusUntil && (G.t||0) < target.painterFocusUntil && !opt.hoopsBurst) dmg *= 0.4;
-  /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
+  /* ★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
+  /* ★v216 将臣真身：伤害 +25%（百分比裁决 pctBurst 不吃，保证 10% 尸爆精确） */
+  if(src && src.isPlayer && !opt.pctBurst && (src.jiangshiTrueFormUntil || 0) > (G.t || 0)) dmg *= 1.25;
   /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
   if(!opt.bombBlast && !opt.trueHit && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
     spawnText(target.x, target.y-50, 130, '致盲·落空', src.cbState.color||'#ff5fa2', 16); return;
@@ -13553,7 +13557,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★ v92 炸弹引爆：伤害已由叠层倍率公式算好，不吃 3.2 倍技能放大，
      也不吃 8 秒技能预算池 — 这是炸弹专家唯一的秒杀通道。 */
   /* ★v168 积累型职业(彤弓/风鸣羽扇/森罗鬼杖)：伤害已由贴记/风势/附身层数算足，不吃3.2倍放大、不吃百分比预算池 */
-  if(!opt.noBoost && !opt.bombBlast && !opt.devourBurst && !opt.accBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
+  if(!opt.noBoost && !opt.bombBlast && !opt.devourBurst && !opt.accBurst && !opt.pctBurst && !(opt.diceBurst||opt.hoopsBurst)) dmg = Math.round(dmg * PVP_DAMAGE_BOOST);
   /* ★ 藏形匿影：隐身中的角色无法被攻击到（已安装的炸弹必中；骰子真实伤害必中，豁免） */
   if(!(opt.diceBurst||opt.hoopsBurst) && !opt.trueHit && target.stealthT > 0 && !opt.bombBlast){ spawnText(target.x, target.y, 130, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 影刃破隐：这一击必定暴击（★v171 支持 opt.forceCrit：彤弓追魂十箭必暴） */
@@ -13571,14 +13575,14 @@ function damagePvpPlayer(target,dmg,src,opt){
   const critChance = 0.10 + (src && src.critBonus ? src.critBonus : 0) + _comboCrit;
   /* ★v92 炸弹引爆走固定叠层伤害，不吃暴击随机，数字稳定可预期
      ★v212 投篮裁决(hoopsBurst)同理：命中就按 1/2 或 2/3 结算，不允许随机暴击把比例打乱 */
-  const isCrit = !opt.noCrit && !opt.noBoost && !opt.bombBlast && !opt.hoopsBurst && (forcedP || (!budgeted && Math.random() < critChance));
+  const isCrit = !opt.noCrit && !opt.noBoost && !opt.bombBlast && !opt.hoopsBurst && !opt.pctBurst && (forcedP || (!budgeted && Math.random() < critChance));
   /* ★ v57：影刃破隐后的强化暴击窗口 */
   const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
   /* ★★ v64 状态连携增伤（PK 同步）：目标处于连携状态时后续技能额外增伤 */
   let linkedName = '';
   /* ★v93 炸弹引爆伤害完全由叠层公式决定，不再吃连携加成，保证 5普攻/全技能/补弹三档阈值精确
      ★v212 投篮裁决同理：百分比裁决不吃连携加成 */
-  if(!opt.bombBlast && !opt.hoopsBurst && src && src.isPlayer && target.statusMark && (G.t||0) >= (target.statusMark.armAt||0) && (G.t||0) < target.statusMark.until){
+  if(!opt.bombBlast && !opt.hoopsBurst && !opt.pctBurst && src && src.isPlayer && target.statusMark && (G.t||0) >= (target.statusMark.armAt||0) && (G.t||0) < target.statusMark.until){
     dmg *= (1 + (target.statusMark.bonus || 0));
     linkedName = target.statusMark.name || '连携';
   }
@@ -13650,6 +13654,8 @@ function damageEnemy(e,dmg,src,opt){
   /* ★★ 吞吞兽硬兜底：仅6技能(带 devourBurst 标记)可造成伤害；1~5辅助招与普攻一律归零，
      即使有遗漏的追踪弹/被动通道也不会再对敌人掉血。 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
+  /* ★v216 将臣真身：所有伤害 +25%（百分比裁决 pctBurst 不吃，保证 10% 尸爆精确） */
+  if(src && src.isPlayer && !opt.pctBurst && (src.jiangshiTrueFormUntil || 0) > (G.t || 0)) dmg *= 1.25;
   /* ★ v138 折影替身：目标身侧残影迷惑，35% 概率打空 */
   if(!opt.trueHit && e.decoyUntil && (G.t||0) < e.decoyUntil && Math.random() < 0.35){
     spawnText(e.x, e.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
@@ -13677,8 +13683,9 @@ function damageEnemy(e,dmg,src,opt){
   if(src && src.isPlayer && !blocked && !opt.ignoreDef){
     dmg = calcDnfDamage(dmg, src, e);
   }
-  /* ★ DNF 词条：伤害增加 + 属性强化（★v212 投篮百分比裁决不叠加装备词条，保证比例精确） */
-  if(src && src.isPlayer && !blocked && !opt.hoopsBurst){
+  /* ★ DNF 词条：伤害增加 + 属性强化（★v212 投篮百分比裁决不叠加装备词条，保证比例精确；
+     ★v216 将臣尸爆的 pctBurst 同样不吃词条，保证每具都是精确的 10% 总生命） */
+  if(src && src.isPlayer && !blocked && !opt.hoopsBurst && !opt.pctBurst){
     const db = (src.dmgBonusPct || 0) / 100;
     const eb = (src.elemBonusPct || 0) / 100;
     if(db > 0 || eb > 0) dmg *= (1 + db + eb);
@@ -13690,7 +13697,7 @@ function damageEnemy(e,dmg,src,opt){
   /* ★★v112 炸弹全域引爆：伤害已由叠层公式算定，全屏怪要吃【一样】的数值，
      这里禁止 damageEnemy 再逐只掷随机暴击，否则同一份伤害会有的暴击有的不暴击。
      ★v212 投篮百分比裁决同样禁止暴击，保证命中就是 50% / 66.7% */
-  const isCrit = (opt.noCrit || opt.hoopsBurst) ? false : (forced || (!blocked && Math.random() < critChance));
+  const isCrit = (opt.noCrit || opt.hoopsBurst || opt.pctBurst) ? false : (forced || (!blocked && Math.random() < critChance));
   /* ★ DNF 词条：暴击伤害 */
   let critMul = 1.8 + ((src && src.critDmgPct) || 0) / 100;
   /* ★ v57：影刃破隐后的强化暴击窗口，所有命中都吃到 ×3.0 */
@@ -13698,7 +13705,7 @@ function damageEnemy(e,dmg,src,opt){
   /* ★★ v64 状态连携增伤：目标处于「连携状态」（且已过施放者自身伤害窗口）时，
      后续技能命中额外增伤，实现 1+1>3。状态技本体伤害不吃自己的加成。 */
   let linkedName = '', linkedColor = '';
-  if(src && src.isPlayer && !opt.hoopsBurst && e.statusMark && (G.t||0) >= (e.statusMark.armAt||0) && (G.t||0) < e.statusMark.until){
+  if(src && src.isPlayer && !opt.hoopsBurst && !opt.pctBurst && e.statusMark && (G.t||0) >= (e.statusMark.armAt||0) && (G.t||0) < e.statusMark.until){
     dmg *= (1 + (e.statusMark.bonus || 0));
     linkedName = e.statusMark.name || '连携'; linkedColor = e.statusMark.color || '#ffd166';
   }
@@ -13706,7 +13713,7 @@ function damageEnemy(e,dmg,src,opt){
   if(linkedName) spawnText(e.x + 26, e.y - 30, 150 + e.h, '连携·' + linkedName, linkedColor, 18);
   /* ★ DNF 词条：附加伤害（独立追加一段） */
   let addVal = 0;
-  if(src && src.isPlayer && !blocked && !opt.hoopsBurst && (src.addDmgPct || 0) > 0){
+  if(src && src.isPlayer && !blocked && !opt.hoopsBurst && !opt.pctBurst && (src.addDmgPct || 0) > 0){
     addVal = Math.max(1, Math.round(final * (src.addDmgPct || 0) / 100));
     e.hp -= addVal;
   }
@@ -13830,6 +13837,16 @@ function killEnemy(e){
       }
     }
   }
+  /* ★v216 将臣「不死身」真身期：击杀的敌人直接化尸成傀（刷图） */
+  try{
+    if(!G.isPvp && p && (p.jiangshiTrueFormUntil || 0) > (G.t || 0)){
+      const _w = WEAPONS[p.weaponIdx];
+      if(_w && _w.id === 'jiangshi' && typeof ghoulSpawn === 'function'){
+        ghoulSpawn(p, 1, {x: e.x, y: e.y});
+        spawnText(e.x, e.y - 90, 140, '化 尸 成 傀', '#c8324a', 20);
+      }
+    }
+  }catch(_err){}
 }
 function damagePlayer(dmg){
   const p = G.player;
@@ -22100,119 +22117,464 @@ function castEarthSeal(){
   });
 }
 
-/* ================= ★★ v87 将臣（近战物理·吸血坦克，暗红血系） ================= */
-/* ★v202 练习模式：将臣技能不再走旧的固定回血；刷图沿用原 pvpHeal 回血。
-   练习模式起身后的统一 30% 伤害吸血由 damagePvpPlayer 内的 jiangshiPvpLifesteal 处理。 */
+/* ================= ★★ v216 将臣（近战物理·吸血坦克，暗红血系） =================
+   核心循环：起尸（召尸傀）→ 尸傀无上限地追着敌人慢慢撕咬 → 引爆尸傀（每具炸掉敌方【总生命 10%】，不设上限）。
+   保留原有被动：首次血条清零 → 倒地怒吼起身（回 20% 最大生命、攻+20%、移速+30%），
+   起身后练习模式技能/普攻按实际伤害 30% 吸血。 */
+/* ★v202 练习模式：将臣技能不再走旧的固定回血；刷图沿用 pvpHeal 回血。
+   练习模式起身后的统一 30% 伤害吸血由 damagePvpPlayer 内的 jiangshiPvpLifesteal 处理。
+   ★v216：真身（5技）期间技能回血 ×2。 */
 function jiangshiSkillHeal(p, amount){
-  if(G && G.isPvp) return 0;
-  return pvpHeal(p, amount);
+  if(!p) return 0;
+  const now = (G && G.t) || 0;
+  const tf = (p.jiangshiTrueFormUntil || 0) > now;
+  const amt = (amount || 0) * (tf ? 2 : 1);
+  if(G && G.isPvp && !tf) return 0;      /* 练习模式非真身期：走 30% 吸血，不吃固定回血 */
+  return pvpHeal(p, amt);
 }
-/* 1 血爪：暗红血爪撕裂并吸血续航 */
+
+/* ---------- 尸傀（召唤单位）：数量不限，不引爆就永远追着敌人咬 ---------- */
+const GHOUL_ATLAS_KEY = 'corpse_puppet';
+const GHOUL_BODY_WORLD = 104;    /* 世界里身高（像素），图集已按 174px 身高烘焙 */
+const GHOUL_SPEED = 104;         /* 走路慢、看着笨 */
+const GHOUL_BITE_CD = 1.15;      /* 撕咬间隔 */
+const GHOUL_ATK_MUL = 2.35;      /* 一口 = atk×武器倍率×2.35（伤害一般，靠数量堆） */
+const GHOUL_HEAL_PCT = 0.012;    /* 每咬一口回 1.2% 最大生命（尸群续航） */
+const GHOUL_RISE_DUR = 0.55;     /* 破土爬出时长 */
+const GHOUL_SWING_T = 0.46;      /* 一次撕咬动作时长 */
+const GHOUL_HARD_CAP = 60;       /* 只是性能兜底，正常打不到 */
+const GHOUL_DETONATE_FRAC = 0.10;/* ★ 每具尸傀爆炸 = 敌方总生命的 10% */
+
+function ghoulPool(){
+  if(!G) return [];
+  if(!G.ghouls) G.ghouls = [];
+  return G.ghouls;
+}
+function ghoulCount(){ return (G && G.ghouls) ? G.ghouls.length : 0; }
+
+/* 破土召唤：x/y 可指定（击杀化尸用尸体位置），默认在施法者两侧 */
+function ghoulSpawn(owner, n, o){
+  if(!owner || !G) return 0;
+  o = o || {};
+  const pool = ghoulPool();
+  let added = 0;
+  for(let i = 0; i < (n || 1); i++){
+    if(pool.length >= GHOUL_HARD_CAP) break;
+    const side = (i % 2 === 0) ? -1 : 1;
+    const bx = (o.x !== undefined) ? o.x : owner.x + side * rand(56, 128) + rand(-18, 18);
+    const by = (o.y !== undefined) ? o.y : owner.y + rand(-18, 26);
+    const g = {
+      x: bx, y: by, facing: (o.facing || owner.facing || 1),
+      t: 0, state: 'rise', riseT: GHOUL_RISE_DUR,
+      walkPhase: Math.random(), biteT: 0, biteCd: rand(0.15, 0.8), bitDone: true,
+      frenzyUntil: o.frenzyUntil || 0, rushUntil: 0, wobT: 0, wobAng: 0,
+      owner: owner, slot: pool.length
+    };
+    pool.push(g);
+    added++;
+    /* 破土：裂土 + 血渍 + 尘土骨屑 */
+    addEffect('hitRing', bx, by, 0.42, {color:'#8b1a2b', r: 54});
+    addEffect('bloodStain', bx, by, 2.2, {size: 14});
+    addEffect('poisonCloud', bx, by, 0.7, {color:'#8b1a2b', r: 58});
+    spawnParticles(bx, by, 12, {color:'#6b5546', angle:-Math.PI/2, spread:1.35, spMin:40, spMax:180, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:5, grav:430});
+    spawnParticles(bx, by - 12, 5, {color:'#a8324a', angle:-Math.PI/2, spread:0.9, spMin:60, spMax:190, lifeMin:0.25, lifeMax:0.55, sizeMin:2, sizeMax:4, grav:600, isBlood:true});
+  }
+  return added;
+}
+/* 尸群躁动：全体提速/快咬 */
+function ghoulFrenzy(sec){
+  if(!G) return;
+  const pool = ghoulPool();
+  const until = (G.t || 0) + (sec || 5);
+  for(const g of pool){
+    g.frenzyUntil = until;
+    g.state = 'walk';
+    spawnParticles(g.x, g.y - 40, 6, {color:'#ff4a5a', spMin:60, spMax:220, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:-40});
+  }
+}
+/* 号令：全场尸傀立刻加速扑向该点 */
+function ghoulCommand(x, y){
+  if(!G) return;
+  const pool = ghoulPool();
+  const until = (G.t || 0) + 1.2;
+  for(const g of pool){
+    g.rushUntil = until;
+    g.facing = (x >= g.x) ? 1 : -1;
+  }
+}
+function ghoulPoof(g){
+  if(!g) return;
+  addEffect('poisonCloud', g.x, g.y, 0.6, {color:'#6b3a3a', r: 46});
+  spawnParticles(g.x, g.y - 30, 8, {color:'#5a4436', spMin:40, spMax:160, lifeMin:0.25, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:300});
+}
+function ghoulsClear(){
+  if(!G || !G.ghouls) return;
+  for(const g of G.ghouls) ghoulPoof(g);
+  G.ghouls.length = 0;
+}
+/* 尸毒层：让尸傀对同一个目标越咬越狠（每层 +8% 尸傀咬击），也做视觉标记 */
+function jiangshiRotApply(cx, cy, R, n){
+  if(!G) return;
+  const now = G.t || 0;
+  const applyOne = (t) => {
+    if(!t || t.dead || (t.alive === false)) return;
+    t.rotStacks = Math.min(6, (t.rotStacks || 0) + (n || 1));
+    t.rotUntil = now + 7;
+    spawnText(t.x, t.y - 44, 130, '尸毒 ' + t.rotStacks, '#c8324a', 18);
+    spawnParticles(t.x, t.y - 50, 6, {color:'#8b1a2b', spMin:30, spMax:150, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:4, grav:-30});
+  };
+  if(G.isPvp){
+    const t = (G.player && G.player.isPlayer) ? G.player2 : G.player;
+    if(t) applyOne(t);
+    return;
+  }
+  for(const e of G.enemies){
+    if(!e.alive) continue;
+    const dx = e.x - cx, dy = (e.y - cy) * 2.1;
+    if(dx * dx + dy * dy > (R + (e.radius || 24)) * (R + (e.radius || 24))) continue;
+    applyOne(e);
+  }
+}
+function ghoulRotBonus(t){
+  if(!t) return 1;
+  const now = (G && G.t) || 0;
+  if((t.rotUntil || 0) <= now) return 1;
+  return 1 + 0.08 * (t.rotStacks || 0);
+}
+function ghoulPickFoe(g){
+  if(!G) return null;
+  if(G.isPvp){
+    const owner = g.owner || G.player;
+    const t = (owner === G.player) ? G.player2 : G.player;
+    return (t && !t.dead) ? t : null;
+  }
+  let best = null, bd = Infinity;
+  for(const e of G.enemies){
+    if(!e.alive) continue;
+    const ax = e.x - g.x, ay = (e.y - g.y) * 1.6;
+    const d = ax * ax + ay * ay;
+    if(d < bd){ bd = d; best = e; }
+  }
+  return best;
+}
+/* 撕咬结算：一口 + 回血 + 血花 */
+function ghoulBite(g){
+  const owner = g.owner || G.player;
+  if(!owner || !G || gameState !== 'playing') return;
+  const w = WEAPONS[owner.weaponIdx];
+  const base = (owner.atk || 10) * (w ? (w.atkMul || 1) : 1) * GHOUL_ATK_MUL;
+  const tf = (owner.jiangshiTrueFormUntil || 0) > (G.t || 0);
+  const bx = g.x + (g.facing || 1) * 42;
+  addEffect('slashArc', bx, g.y - 34, 0.24, {color:'#c8324a', facing:g.facing, r: 48});
+  spawnParticles(bx, g.y - 38, 7, {color:'#aa0000', spMin:80, spMax:260, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:640, isBlood:true});
+  if(ghoulCount() < 7 || Math.random() < 0.3) playSound('impact');
+  if(G.isPvp){
+    const t = (owner === G.player) ? G.player2 : G.player;
+    if(t && !t.dead){
+      const d = base * (tf ? 1.35 : 1) * ghoulRotBonus(t);
+      damagePvpPlayer(t, d, owner, {kb: 26, basic: true});
+      jiangshiSkillHeal(owner, (owner.maxHp || 1000) * GHOUL_HEAL_PCT);
+    }
+    return;
+  }
+  let hitAny = false;
+  for(const e of G.enemies){
+    if(!e.alive) continue;
+    const dx = e.x - bx, dy = (e.y - g.y) * 2.2;
+    if(dx * dx + dy * dy > (96 + (e.radius || 24)) * (96 + (e.radius || 24))) continue;
+    const d = base * (tf ? 1.35 : 1) * ghoulRotBonus(e);
+    damageEnemy(e, d, owner, {kb: 36});
+    hitAny = true;
+  }
+  if(hitAny) jiangshiSkillHeal(owner, (owner.maxHp || 1000) * GHOUL_HEAL_PCT);
+}
+/* 尸傀每帧驱动：慢吞吞追人 → 到了就咬；没敌人就在主人身边晃 */
+function updateGhouls(dt){
+  if(!G || gameState !== 'playing') return;
+  const pool = G.ghouls;
+  if(!pool || !pool.length) return;
+  const owner = G.player;
+  const jw = owner && WEAPONS[owner.weaponIdx];
+  if(!owner || owner.dead || !jw || jw.id !== 'jiangshi'){
+    for(const g of pool) ghoulPoof(g);
+    pool.length = 0;
+    return;
+  }
+  const now = G.t || 0;
+  const tf = (owner.jiangshiTrueFormUntil || 0) > now;
+  for(let i = pool.length - 1; i >= 0; i--){
+    const g = pool[i];
+    g.t += dt;
+    if(g.state === 'rise'){
+      g.riseT -= dt;
+      if(g.riseT <= 0){ g.riseT = 0; g.state = 'walk'; }
+      continue;
+    }
+    if(g.biteT > 0){
+      g.biteT -= dt;
+      if(!g.bitDone && g.biteT <= 0.26){ g.bitDone = true; ghoulBite(g); }
+      if(g.biteT <= 0){ g.biteT = 0; g.state = 'walk'; }
+      continue;
+    }
+    const frenzy = (g.frenzyUntil || 0) > now;
+    const foe = ghoulPickFoe(g);
+    if(foe){
+      const dx = foe.x - g.x, dy = foe.y - g.y;
+      const d = Math.hypot(dx, dy) || 1;
+      g.facing = dx >= 0 ? 1 : -1;
+      const reach = 58 + (foe.radius || 24) * 0.45;
+      if(d > reach){
+        /* 走得慢还爱歪：每 0.5~1.1 秒随机偏一点方向，做出「笨」的感觉 */
+        if((g.wobT || 0) <= 0){ g.wobT = rand(0.5, 1.1); g.wobAng = rand(-0.5, 0.5); }
+        g.wobT -= dt;
+        const sp = GHOUL_SPEED * (frenzy ? 1.75 : 1) * (tf ? 1.3 : 1) * ((g.rushUntil || 0) > now ? 1.9 : 1);
+        const ang = Math.atan2(dy, dx) + (g.wobAng || 0);
+        g.x += Math.cos(ang) * sp * dt;
+        g.y += Math.sin(ang) * sp * 0.52 * dt;
+        g.walkPhase = (g.walkPhase || 0) + dt * sp * 0.013;
+        g.state = 'walk';
+      } else {
+        g.state = 'idle';
+        g.biteCd = (g.biteCd || 0) - dt;
+        if(g.biteCd <= 0){
+          g.biteT = GHOUL_SWING_T;
+          g.bitDone = false;
+          g.biteCd = GHOUL_BITE_CD / ((frenzy ? 1.8 : 1) * (tf ? 1.25 : 1));
+        }
+      }
+    } else {
+      const ang = g.t * 0.7 + (g.slot || 0) * 1.7;
+      const tx = owner.x + Math.cos(ang) * 92, ty = owner.y + Math.sin(ang) * 26;
+      const dx = tx - g.x, dy = ty - g.y, d = Math.hypot(dx, dy) || 1;
+      if(d > 16){
+        g.x += dx / d * GHOUL_SPEED * 0.55 * dt;
+        g.y += dy / d * GHOUL_SPEED * 0.32 * dt;
+        g.walkPhase = (g.walkPhase || 0) + dt * 0.95;
+        g.facing = dx >= 0 ? 1 : -1;
+        g.state = 'walk';
+      } else {
+        g.state = 'idle';
+      }
+    }
+  }
+}
+function ghoulAnimFor(g){
+  if(g.biteT > 0) return { name:'atk1', t: clamp(1 - g.biteT / GHOUL_SWING_T, 0, 0.999) };
+  if(g.state === 'walk') return { name:'run', t: ((g.walkPhase || 0) % 1 + 1) % 1 };
+  return { name:'idle', t: (g.t * 0.45) % 1 };
+}
+/* 交给主循环的 drawables 一起按 y 排序，和角色/怪物互相遮挡 */
+function pushGhoulDrawables(drawables){
+  if(!G || !G.ghouls || !G.ghouls.length || !drawables) return;
+  const at = ensureMonsterAtlas(GHOUL_ATLAS_KEY);
+  if(!at || !at.ready) return;
+  const n = G.ghouls.length;
+  for(const g of G.ghouls){
+    drawables.push({ y: g.y, fn: ()=>{
+      const a = ghoulAnimFor(g);
+      const sc = depthScale(g.y);
+      const bodyPx = GHOUL_BODY_WORLD * sc;
+      const riseK = (g.state === 'rise') ? clamp(1 - g.riseT / GHOUL_RISE_DUR, 0, 1) : 1;
+      ctx.save();
+      drawShadow(g.x, g.y, 30, 0.26);           /* drawShadow 内部已乘 depthScale，并会改 globalAlpha */
+      ctx.globalAlpha = 0.25 + riseK * 0.75;
+      drawSpriteFrame(at, a.name, a.t, g.x, g.y + (1 - riseK) * 22, g.facing, bodyPx,
+        (n <= 14) ? {color:'#8b1a2b', alpha:0.22} : null);
+      ctx.restore();
+    }});
+  }
+}
+/* 尸爆：一具尸傀炸掉【敌方总生命 10%】，不设伤害上限 */
+function ghoulDetonate(g, p){
+  if(!g || !G) return;
+  const R = 190;
+  addEffect('explosion', g.x, g.y - 28, 0.62, {color:'#c8324a', r: R * 0.72});
+  addEffect('shockWave', g.x, g.y + 2, 0.52, {facing: 1, r: R, color:'#ff3b4e'});
+  addEffect('hitRing', g.x, g.y - 26, 0.42, {color:'#ff8090', r: R * 0.5});
+  addEffect('bloodStain', g.x, g.y, 3.0, {size: 32});
+  spawnParticles(g.x, g.y - 40, 24, {color:'#aa0000', spMin:130, spMax:520, lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:7, grav:620, isBlood:true});
+  spawnParticles(g.x, g.y - 40, 14, {color:'#e8e0d0', spMin:90, spMax:380, lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:5, grav:700});
+  playSound('explosion');
+  const opt = {pctBurst: true, noCrit: true, ignoreBlock: true, ignoreDef: true, kb: 0};
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t && !t.dead){
+      const mx = t.maxHp || 3000;
+      /* ★ noInvuln：多具尸傀同一帧连环炸，不能被受击无敌帧吞掉后面几具 */
+      damagePvpPlayer(t, Math.max(1, Math.round(mx * GHOUL_DETONATE_FRAC)), p, Object.assign({noInvuln: true}, opt));
+      spawnText(t.x, t.y - 70, 150, '尸爆 -10%', '#ff3b4e', 22);
+    }
+    return;
+  }
+  for(const e of G.enemies){
+    if(!e.alive) continue;
+    const dx = e.x - g.x, dy = (e.y - g.y) * 2.0;
+    if(dx * dx + dy * dy > (R + (e.radius || 24)) * (R + (e.radius || 24))) continue;
+    const mx = (e.maxHp && e.maxHp > 0) ? e.maxHp : Math.max(1, e.hp || 1);
+    damageEnemy(e, Math.max(1, Math.round(mx * GHOUL_DETONATE_FRAC)), p, opt);
+    spawnText(e.x, e.y - 74, 150, '尸爆 -10%', '#ff3b4e', 22);
+  }
+}
+
+/* ---------- 1 尸王噬：近身撕咬 + 叠尸毒 + 号令尸傀集火 ---------- */
 function castJiangshiClaw(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 200);
-  skCastPose(p, 0.44, '血 爪', '#c8324a', 36);
+  const A = skillAtkVal(p), tg = skAim(p, 230);
+  skCastPose(p, 0.44, '尸 王 噬', '#c8324a', 36);
   skCastAura(p, 0.44, '#c8324a', 3);
-  skAt(240, ()=>{
-    const s = skSpot(p, tg, 100, 560);
-    for(let i=-1;i<=1;i++) addEffect('slashArc', s.x, s.y-30, 0.32, {color:'#c8324a', facing:p.facing, rot:i*0.4, r:70});
-    const dealt = meleeAoe(p, s.x, s.y, 135, A*32, {kb:140});
-    jiangshiSkillHeal(p, p.maxHp*0.025);
+  skAt(220, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const s = skSpot(p, tg, 120, 620);
+    p.facing = (s.x >= p.x) ? 1 : -1;
+    p.x += p.facing * 18;
+    addEffect('slashArc', s.x, s.y - 44, 0.28, {color:'#c8324a', facing: p.facing, r: 88});
+    addEffect('slashArc', s.x, s.y - 26, 0.32, {color:'#e0455a', facing: p.facing, rot: 0.55, r: 70});
+    addEffect('hitRing', s.x, s.y - 34, 0.28, {color:'#ff8090', r: 62});
+    spawnParticles(s.x, s.y - 50, 14, {color:'#aa0000', spMin:120, spMax:380, lifeMin:0.25, lifeMax:0.6, sizeMin:2, sizeMax:6, grav:720, isBlood:true});
+    meleeAoe(p, s.x, s.y, 152, A * 34, {kb: 150});
+    jiangshiRotApply(s.x, s.y, 152, 2);
+    jiangshiSkillHeal(p, (p.maxHp || 1000) * 0.025);
+    ghoulCommand(s.x, s.y);
     skShake(7, 0.04, '#c8324a');
   });
 }
-/* 2 尸气缠身：尸气侵蚀削弱敌人（连招触发技，自身吸血） */
-function castJiangshiAura(){
+/* ---------- 2 起尸：破土拽出一具尸傀（场上已有 3 具则改为尸群躁动） ---------- */
+function castJiangshiRaise(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 260);
-  skCastPose(p, 0.54, '尸 气 缠 身', '#c8324a', 40);
-  skCastAura(p, 0.54, '#8b1a2b', 4);
-  const s0 = skSpot(p, tg, 110, 600);
-  addEffect('poisonCloud', s0.x, s0.y, 1.4, {color:'#8b1a2b', r:110});
-  for(let w=0; w<2; w++) skAt(280+w*440, ()=>{
-    const s = skSpot(p, tg, 110, 620);
-    meleeAoe(p, s.x, s.y, 180, A*24, {kb:120});
-    stunFoes(p, s.x, s.y, 170, 0.5, '尸气', '#c8324a');
-    jiangshiSkillHeal(p, p.maxHp*0.03);
-    skShake(8, 0.04, '#8b1a2b');
+  skCastPose(p, 0.5, '起 尸', '#a8192f', 38);
+  skCastAura(p, 0.5, '#8b1a2b', 3);
+  addEffect('skillSigil', p.x, p.y + 2, 0.55, {kind:'blood', r: 92, h: 26, color:'#c8324a', color2:'#ff8090', color3:'#4a0e18', spin: 0.9});
+  const already = ghoulCount();
+  skAt(200, ()=>{
+    if(!G || gameState !== 'playing') return;
+    if(already >= 3){
+      ghoulFrenzy(5);
+      spawnText(p.x, p.y, 200, '尸群躁动 · 提速快咬', '#ff8090', 22);
+      addEffect('shockWave', p.x, p.y + 2, 0.6, {facing: p.facing || 1, r: 220, color:'#c8324a'});
+    } else {
+      ghoulSpawn(p, 1, {});
+      spawnText(p.x, p.y, 200, '尸傀 +1', '#c8324a', 24);
+    }
+    skShake(8, 0.05, '#8b1a2b');
   });
 }
-/* 3 僵身冲撞：僵身直扑猛撞，击飞前方 */
-function castJiangshiRush(){
+/* ---------- 3 僵身扑：僵身直扑，落点震地击飞，并叠尸毒 ---------- */
+function castJiangshiLeap(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 320);
-  skCastPose(p, 0.6, '僵 身 冲 撞', '#c8324a', 42);
-  addEffect('afterImage', p.x, p.y, 0.4, {color:'#c8324a', facing:p.facing});
-  skAt(300, ()=>{
-    const s = skSpot(p, tg, 120, 700);
-    p.x = s.x - p.facing*70;
-    addEffect('shockWave', s.x, s.y, 0.5, {facing:p.facing, r:150, color:'#c8324a'});
-    for(let i=0;i<5;i++) spawnParticles(s.x+(i-2)*30, s.y, 3,
-      {color:'#c8324a', angle:-Math.PI/2, spread:0.8, spMin:90, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:300});
-    meleeAoe(p, s.x, s.y, 190, A*40, {kb:320, launch:true});
-    jiangshiSkillHeal(p, p.maxHp*0.03);
+  const A = skillAtkVal(p), tg = skAim(p, 330);
+  skCastPose(p, 0.6, '僵 身 扑', '#c8324a', 42);
+  addEffect('afterImage', p.x, p.y, 0.4, {color:'#c8324a', facing: p.facing || 1});
+  skAt(280, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const s = skSpot(p, tg, 130, 700);
+    p.x = s.x - (p.facing || 1) * 72;
+    addEffect('shockWave', s.x, s.y, 0.5, {facing: p.facing || 1, r: 160, color:'#c8324a'});
+    addEffect('hitRing', s.x, s.y, 0.34, {color:'#ff8090', r: 96});
+    addEffect('bloodStain', s.x, s.y, 2.2, {size: 22});
+    for(let i = 0; i < 5; i++) spawnParticles(s.x + (i - 2) * 30, s.y, 3,
+      {color:'#c8324a', angle:-Math.PI / 2, spread:0.8, spMin:90, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:300});
+    meleeAoe(p, s.x, s.y, 190, A * 40, {kb: 300, launch: true});
+    jiangshiRotApply(s.x, s.y, 190, 2);
+    jiangshiSkillHeal(p, (p.maxHp || 1000) * 0.03);
+    ghoulCommand(s.x, s.y);
     skShake(12, 0.06, '#c8324a');
   });
 }
-/* 4 百尸夜行：唤来尸群四散扑咬 */
-function castJiangshiHorde(){
+/* ---------- 4 百尸夜行：一次拽出 2 具尸傀 + 尸群躁动 ---------- */
+function castJiangshiLegion(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 360);
   skCastPose(p, 0.7, '百 尸 夜 行', '#a8192f', 44);
   skCastAura(p, 0.7, '#c8324a', 4);
-  for(let w=0; w<3; w++) skAt(420+w*460, ()=>{
-    const s = skSpot(p, tg, 120, 720);
-    for(let k=0;k<5;k++){
-      heroShot(p, s.x + rand(-160,160), s.y-40, s.x + rand(-40,40), s.y, A*11, 'blood',
-        ['#c8324a','#e0455a','#ff8090'], {speed:960, w:20, hh:20, scale:1.1, life:0.8,
-          flight:{type:'wobble', amp:24, freq:8}});
-    }
-    meleeAoe(p, s.x, s.y, 210, A*42, {kb:180});
-    jiangshiSkillHeal(p, p.maxHp*0.025);
-    skShake(10, 0.05, '#a8192f');
+  addEffect('skillSigil', p.x, p.y + 2, 0.7, {kind:'blood', r: 150, h: 30, color:'#a8192f', color2:'#ff8090', color3:'#4a0e18', spin: 1.0});
+  for(let w = 0; w < 2; w++){
+    skAt(200 + w * 300, ()=>{
+      if(!G || gameState !== 'playing') return;
+      ghoulSpawn(p, 1, {});
+      addEffect('shockWave', p.x, p.y + 2, 0.45, {facing: (w % 2 === 0) ? 1 : -1, r: 180, color:'#8b1a2b'});
+      skShake(9, 0.05, '#a8192f');
+    });
+  }
+  skAt(760, ()=>{
+    if(!G || gameState !== 'playing') return;
+    ghoulFrenzy(5);
+    spawnText(p.x, p.y - 60, 200, '尸群躁动', '#ff8090', 22);
   });
 }
-/* 5 血月尸海：血月当空，尸海翻涌吞没 */
-function castJiangshiBloodMoon(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  skCastPose(p, 0.78, '血 月 尸 海', '#c8324a', 46);
-  skCastAura(p, 0.78, '#a8192f', 5);
-  const s0 = skSpot(p, tg, 130, 760);
-  addEffect('skillSigil', s0.x, s0.y, 1.2, {kind:'blood', r:190, h:50, color:'#c8324a', color2:'#ff8090', color3:'#4a0e18', spin:1.1});
-  for(let w=0; w<3; w++) skAt(500+w*500, ()=>{
-    const s = skSpot(p, tg, 130, 780);
-    addEffect('poisonCloud', s.x, s.y, 1.2, {color:'#8b1a2b', r:130});
-    for(let k=0;k<4;k++){
-      heroShot(p, s.x+rand(-140,140), s.y-260, s.x, s.y, A*13, 'blood',
-        ['#a8192f','#c8324a','#ff8090'], {speed:1080, w:22, hh:24, scale:1.2, life:0.9});
-    }
-    meleeAoe(p, s.x, s.y, 235, A*48, {kb:220});
-    stunFoes(p, s.x, s.y, 220, 0.6, '血月', '#c8324a');
-    jiangshiSkillHeal(p, p.maxHp*0.035);
-    skShake(13, 0.07, '#c8324a');
-  });
-}
-/* 6 将臣·不死身：尸王真身显现，不死之躯碾压（2+6大招，带强力吸血） */
-function castJiangshiUndead(){
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 420);
-  skCastPose(p, 1.0, '不 死 身', '#a8192f', 56);
+/* ---------- 5 将臣·不死身：起手尸祖威压 → 真身 8s（伤+25%、回血×2、立刻爬满3具、击杀化尸） ---------- */
+function castJiangshiTrueForm(){
+  const p = currentSkillCaster || G.player; playSound('thunder');
+  skCastPose(p, 1.0, '将 臣 · 不 死 身', '#a8192f', 54);
   skCastAura(p, 1.0, '#c8324a', 5);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'blood', r:195, h:52, color:'#c8324a', color2:'#ff8090', color3:'#4a0e18', spin:1.2});
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
-    const s = skSpot(p, tg, 130, 860);
-    addEffect('poisonCloud', s.x, s.y, 1.5, {color:'#8b1a2b', r:150});
-    for(let k=0;k<5;k++){
-      heroShot(p, s.x+rand(-180,180), s.y-280, s.x, s.y, A*22, 'blood',
-        ['#a8192f','#c8324a','#ff8090'], {speed:1160, w:24, hh:26, scale:1.4, life:0.95});
+  addEffect('skillSigil', p.x, p.y, 1.1, {kind:'blood', r: 195, h: 52, color:'#c8324a', color2:'#ff8090', color3:'#4a0e18', spin: 1.2});
+  /* 起手「尸祖威压」：范围内 15% 总生命 + 减速 2s + 全场 +2 层尸毒 */
+  skAt(240, ()=>{
+    if(!G || gameState !== 'playing') return;
+    addEffect('shockWave', p.x, p.y + 2, 0.75, {facing: 1, r: 330, color:'#ff3b4e'});
+    addEffect('shockWave', p.x, p.y + 2, 0.85, {facing:-1, r: 370, color:'#8b1a2b'});
+    addEffect('explosion', p.x, p.y - 40, 0.66, {color:'#c8324a', r: 220});
+    addEffect('hitRing', p.x, p.y, 0.6, {color:'#ff6a6a', r: 160});
+    for(let k = 0; k < 18; k++){
+      const a = k / 18 * TAU;
+      spawnParticles(p.x, p.y - 50, 1, {color: k % 2 ? '#ff4a5a' : '#8b1a2b', angle:a, spread:0.35, spMin:120, spMax:340, lifeMin:0.35, lifeMax:0.75, sizeMin:2, sizeMax:6, grav:60});
     }
-    meleeAoe(p, s.x, s.y, 295, A*60, {kb:400, launch:w===2});
-    stunFoes(p, s.x, s.y, 275, 0.7, '不死身', '#c8324a');
-    jiangshiSkillHeal(p, p.maxHp*0.045);
-    skShake(18, 0.1, '#c8324a');
-    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#ff8090';
+    spawnText(p.x, p.y, 240, '尸 祖 威 压', '#ff3b4e', 34);
+    if(G.isPvp){
+      const t = (p === G.player) ? G.player2 : G.player;
+      if(t && !t.dead){
+        damagePvpPlayer(t, Math.max(1, Math.round((t.maxHp || 3000) * 0.15)), p, {pctBurst: true, noCrit: true, kb: 0, noInvuln: true});
+        jiangshiRotApply(t.x, t.y, 999, 2);
+      }
+    } else {
+      const now = G.t || 0;
+      for(const e of G.enemies){
+        if(!e.alive) continue;
+        const dx = e.x - p.x, dy = (e.y - p.y) * 2.0;
+        if(dx * dx + dy * dy > (340 + (e.radius || 24)) * (340 + (e.radius || 24))) continue;
+        const mx = (e.maxHp && e.maxHp > 0) ? e.maxHp : Math.max(1, e.hp || 1);
+        damageEnemy(e, Math.max(1, Math.round(mx * 0.15)), p, {pctBurst: true, noCrit: true, ignoreBlock: true, ignoreDef: true, kb: 0});
+        e.cbSlow = 0.55; e.cbSlowUntil = now + 2;   /* 减速 2 秒 */
+        spawnText(e.x, e.y - 78, 150, '威压 · 减速 2s', '#ff8090', 20);
+      }
+      jiangshiRotApply(p.x, p.y, 340, 2);
+    }
+    skShake(18, 0.12, '#ff3b4e');
+  });
+  skAt(560, ()=>{
+    if(!G || gameState !== 'playing') return;
+    p.jiangshiTrueFormUntil = (G.t || 0) + 8;
+    spawnText(p.x, p.y, 225, '真身 8s · 伤+25% · 回血×2', '#ffd166', 22);
+    spawnText(p.x, p.y, 190, '尸傀不死 · 击杀化尸', '#ff8090', 20);
+    ghoulSpawn(p, 3, {});
+    ghoulFrenzy(8);
+    addEffect('explosion', p.x, p.y - 60, 0.8, {color:'#a8192f', r: 200});
+    addEffect('emberBurst', p.x, p.y - 30, 0.9, {color:'#ff4a5a', r: 230, n: 22, rot: rand(0, TAU)});
+    spawnParticles(p.x, p.y - 60, 24, {color:'#c8324a', spMin:100, spMax:380, lifeMin:0.35, lifeMax:0.85, sizeMin:2, sizeMax:6, grav:180, isBlood:true});
+    if(G){ G.shake = Math.max(G.shake || 0, 16); G.flash = Math.max(G.flash || 0, 0.16); G.hitFlashColor = '#ff8090'; }
+  });
+}
+/* ---------- 6 尸爆·万尸归尘：引爆全场尸傀，每具炸掉敌方总生命 10% ---------- */
+function castJiangshiDetonate(){
+  const p = currentSkillCaster || G.player; playSound('skillCast');
+  skCastPose(p, 0.8, '万 尸 归 尘', '#a8192f', 50);
+  skCastAura(p, 0.8, '#c8324a', 5);
+  addEffect('skillSigil', p.x, p.y, 0.9, {kind:'blood', r: 175, h: 44, color:'#a8192f', color2:'#ff8090', color3:'#4a0e18', spin: 1.4});
+  const pool = ghoulPool().slice();
+  /* 每具尸傀脚下先亮起引信 */
+  for(let i = 0; i < pool.length; i++){
+    const g = pool[i];
+    skAt(120 + i * 35, ()=>{
+      if(!G || gameState !== 'playing') return;
+      addEffect('hitRing', g.x, g.y - 20, 0.28, {color:'#ff8090', r: 46});
+      spawnParticles(g.x, g.y - 26, 5, {color:'#ff4a5a', angle:-Math.PI / 2, spread:0.7, spMin:60, spMax:200, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:5, grav:-60});
+    });
+  }
+  skAt(520, ()=>{
+    if(!G || gameState !== 'playing') return;
+    for(const g of pool) ghoulDetonate(g, p);
+    if(G.ghouls) G.ghouls.length = 0;
+    spawnText(p.x, p.y, 235, pool.length ? ('尸爆 × ' + pool.length) : '场 上 无 尸', '#ff3b4e', 30);
+    skShake(22, 0.16, '#c8324a');
+    if(G){ G.flash = Math.max(G.flash || 0, 0.14); G.hitFlashColor = '#ff3b4e'; }
   });
 }
 
@@ -23194,7 +23556,7 @@ const SKILL_FUNCS = {
   bomber:[castBomberDetonate, castBomberFire, castBomberScatter, castBomberPierce, castBomberCluster, castBomberNuke],
   wind:[castWindBlade, castWindArt, castWindTornado, castWindArray, castWindPeng, castWindApocalypse],
   earth:[castEarthSpike, castEarthArmor, castEarthQuake, castEarthBurrow, castEarthCage, castEarthSeal],
-  jiangshi:[castJiangshiClaw, castJiangshiAura, castJiangshiRush, castJiangshiHorde, castJiangshiBloodMoon, castJiangshiUndead],
+  jiangshi:[castJiangshiClaw, castJiangshiRaise, castJiangshiLeap, castJiangshiLegion, castJiangshiTrueForm, castJiangshiDetonate],
   ghost:[castGhostFire, castGhostHook, castGhostDevour, castGhostGeneral, castGhostArmy, castGhostKing],
   demon:[castDemonClaw, castDemonForm, castDemonBull, castDemonNineTail, castDemonPeng, castDemonSaint],
   /* ★★ v135 新增9职业（函数在 19b_new_skills.js，于本文件之后加载；调用时已定义） */
@@ -26730,6 +27092,9 @@ function ensureSkillHoming(p, idx, w, fn){
   if(w.id === 'shadow' && idx === 1) return;   /* 隐身是自身状态，不追人 */
   /* ★ 吞吞兽仅6技能有伤害：1~5辅助招不补发任何追踪伤害气劲，避免额外掉血 */
   if(w.id === 'devour') return;
+  /* ★v216 将臣：伤害全部来自「咬人/扑跃/尸爆」本体演出，不补发追踪气劲，
+     否则会变成看不见的额外掉血（用户明确讨厌“丢丢怪”） */
+  if(w.id === 'jiangshi') return;
   /* ★ 不再按函数体跳过：老技能里的实体剑/虚影武器未必带 homingStr，
      统一补一组「职业主题追踪气劲」，保证 36 招每一招都有看得见的追踪。 */
   const th = SKILL_HOMING_THEME[w.id] || SKILL_HOMING_THEME.sword;
@@ -26867,6 +27232,10 @@ function tryUseSkill(p, idx){
     if([1,2,4,5].includes(idx) && typeof hoopsHasBallTarget === 'function' && !hoopsHasBallTarget()){
       spawnText(p.x, p.y - 92, 150, '尚无变球敌人', '#9aa4ad', 18); return;
     }
+  }
+  /* ★v216 将臣·尸王血爪：6技能「万尸归尘」必须先有尸傀在场才可用（不扣蓝、不进CD） */
+  if(w.id === 'jiangshi' && idx === 5 && typeof ghoulCount === 'function' && ghoulCount() <= 0){
+    spawnText(p.x, p.y - 92, 150, '场上无尸傀', '#c8324a', 18); return;
   }
   if(p.cds[idx] > 0) return;
   /* ★ 吞吞兽大招「万噬齐发」：无需内力，只要吞噬过黑暗精灵即可释放；CD 固定 30 秒 */
@@ -27710,6 +28079,7 @@ function update(dt){
   if(typeof updateHerbFields === 'function') updateHerbFields(dt);  /* ★v177 百草药囊：场地药材与反应 */
   if(typeof updateSwordQiPassive === 'function') updateSwordQiPassive(dt);  /* ★v177 青锋剑：剑气被动 */
   if(typeof updateJiangshiRevive === 'function') updateJiangshiRevive(dt);  /* ★v179 尸王血爪：倒地→怒吼→起身演出 */
+  if(typeof updateGhouls === 'function') updateGhouls(dt);          /* ★v216 将臣·尸傀追咬/撕咬驱动 */
   if(typeof updateZitherMelody === 'function') updateZitherMelody(dt);  /* ★v182 焦尾琴：自动抽取曲谱并点亮音符 */
   if(typeof updateMoleGame === 'function') updateMoleGame(dt);          /* ★v193 捶地鼠：地鼠冒头/溜走计时 */
   if(typeof updatePainterGame === 'function') updatePainterGame(dt);    /* ★v194 狼毫笔：临摹倒计时自动提交与面板同步 */
@@ -46090,6 +46460,8 @@ function loopBody(now){
         ctx.restore();
       }});
     }
+    /* ★v216 将臣·尸傀：和角色/怪物一起按 y 排序绘制 */
+    if(typeof pushGhoulDrawables === 'function') pushGhoulDrawables(drawables);
     /* ★ 组队刷图：副本里同样把队友画出来（按 y 排序，和怪互相遮挡） */
     if(window.ONLINE && window.ONLINE.collectDrawables) window.ONLINE.collectDrawables(drawables);
     drawables.sort((a,b)=>a.y-b.y);
