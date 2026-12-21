@@ -22135,7 +22135,7 @@ function jiangshiSkillHeal(p, amount){
 
 /* ---------- 尸傀（召唤单位）：数量不限，不引爆就永远追着敌人咬 ---------- */
 const GHOUL_ATLAS_KEY = 'corpse_puppet';
-const GHOUL_BODY_WORLD = 104;    /* 世界里身高（像素），图集已按 174px 身高烘焙 */
+const GHOUL_BODY_WORLD = 90;     /* 世界里身高（像素），图集已按 174px 身高烘焙 */
 const GHOUL_SPEED = 104;         /* 走路慢、看着笨 */
 const GHOUL_BITE_CD = 1.15;      /* 撕咬间隔 */
 const GHOUL_ATK_MUL = 2.35;      /* 一口 = atk×武器倍率×2.35（伤害一般，靠数量堆） */
@@ -22161,19 +22161,24 @@ function ghoulSpawn(owner, n, o){
   for(let i = 0; i < (n || 1); i++){
     if(pool.length >= GHOUL_HARD_CAP) break;
     const side = (i % 2 === 0) ? -1 : 1;
-    const bx = (o.x !== undefined) ? o.x : owner.x + side * rand(56, 128) + rand(-18, 18);
-    const by = (o.y !== undefined) ? o.y : owner.y + rand(-18, 26);
+    const fc = owner.facing || 1;
+    /* ★ 破土点改到主人【身前】偏一点：练习模式、刷图都能第一时间看见它爬出来 */
+    const bx = (o.x !== undefined) ? o.x : owner.x + fc * rand(58, 104) + side * rand(4, 22);
+    const by = (o.y !== undefined) ? o.y : owner.y + rand(-8, 26);
     const g = {
       x: bx, y: by, facing: (o.facing || owner.facing || 1),
-      t: 0, state: 'rise', riseT: GHOUL_RISE_DUR,
+      t: 0, state: 'rise', riseT: GHOUL_RISE_DUR, tagT: 3.6,
       walkPhase: Math.random(), biteT: 0, biteCd: rand(0.15, 0.8), bitDone: true,
       frenzyUntil: o.frenzyUntil || 0, rushUntil: 0, wobT: 0, wobAng: 0,
       owner: owner, slot: pool.length
     };
     pool.push(g);
     added++;
-    /* 破土：裂土 + 血渍 + 尘土骨屑 */
+    /* ★ 头顶飘字报数：没有敌人可追时尸傀会原地打晃，不报数容易被当成「没召出来」 */
+    spawnText(bx, by - 96, 130, '尸傀 × ' + pool.length, '#e0455f', 17);
+    /* 破土：血柱 + 裂土 + 血渍 + 尘土骨屑 */
     addEffect('hitRing', bx, by, 0.42, {color:'#8b1a2b', r: 54});
+    addEffect('qiColumn', bx, by, 0.55, {color:'#b0142c'});
     addEffect('bloodStain', bx, by, 2.2, {size: 14});
     addEffect('poisonCloud', bx, by, 0.7, {color:'#8b1a2b', r: 58});
     spawnParticles(bx, by, 12, {color:'#6b5546', angle:-Math.PI/2, spread:1.35, spMin:40, spMax:180, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:5, grav:430});
@@ -22293,18 +22298,20 @@ function updateGhouls(dt){
   if(!G || gameState !== 'playing') return;
   const pool = G.ghouls;
   if(!pool || !pool.length) return;
-  const owner = G.player;
-  const jw = owner && WEAPONS[owner.weaponIdx];
-  if(!owner || owner.dead || !jw || jw.id !== 'jiangshi'){
-    for(const g of pool) ghoulPoof(g);
-    pool.length = 0;
-    return;
-  }
   const now = G.t || 0;
-  const tf = (owner.jiangshiTrueFormUntil || 0) > now;
   for(let i = pool.length - 1; i >= 0; i--){
     const g = pool[i];
+    /* ★★ 逐具校验归属：只有「主人倒地/换了职业」才清这一具；
+       不再用 G.player 一刀切 —— 否则练习模式里 G.player 不是将臣时（换边、AI 施法）
+       刚召出来的尸傀会当场消失，看起来就是「召不出尸傀」 */
+    const owner = g.owner || G.player;
+    const jw = owner && WEAPONS[owner.weaponIdx];
+    if(!owner || owner.dead || !jw || jw.id !== 'jiangshi'){
+      ghoulPoof(g); pool.splice(i, 1); continue;
+    }
+    const tf = (owner.jiangshiTrueFormUntil || 0) > now;
     g.t += dt;
+    if(g.tagT > 0) g.tagT -= dt;
     if(g.state === 'rise'){
       g.riseT -= dt;
       if(g.riseT <= 0){ g.riseT = 0; g.state = 'walk'; }
@@ -22380,6 +22387,20 @@ function pushGhoulDrawables(drawables){
       ctx.globalAlpha = 0.25 + riseK * 0.75;
       drawSpriteFrame(at, a.name, a.t, g.x, g.y + (1 - riseK) * 22, g.facing, bodyPx,
         (n <= 14) ? {color:'#8b1a2b', alpha:0.22} : null);
+      /* ★ 刚召出的 3.6 秒里头顶挂一枚血菱「傀」标：一眼认得出这是自己的召唤物 */
+      if(g.tagT > 0){
+        const ty = g.y - bodyPx - 8;
+        ctx.globalAlpha = Math.min(1, g.tagT / 1.2);
+        ctx.fillStyle = '#c8324a';
+        ctx.beginPath();
+        ctx.moveTo(g.x, ty - 7); ctx.lineTo(g.x + 6, ty);
+        ctx.lineTo(g.x, ty + 7); ctx.lineTo(g.x - 6, ty);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffe6ea';
+        ctx.font = 'bold 9px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('傀', g.x, ty + 0.5);
+      }
       ctx.restore();
     }});
   }
