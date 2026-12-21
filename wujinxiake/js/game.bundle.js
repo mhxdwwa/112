@@ -23268,6 +23268,221 @@ function wkSaintForm(p, stacks){
     });
   }
 }
+/* ★v228 一棍破万法：棍梢砸地后撕开的巨型地裂
+   刷图（非 PvP）持续 10 秒后淡出；练习模式（G.isPvp）敌人必死，永久保留，
+   直到 G 重建（返回主菜单 / 重开一局）才清空。形状在生成时一次算好，之后每帧只画不算。 */
+const WK_CRACK_MAX = 6;
+function wkRand(seed){
+  let s = ((seed | 0) >>> 0) || 88172645;
+  return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+/* 棍梢砸地：一次性算好"一大片"地裂的几何 —— 断裂面锯齿多边形 + 主裂 + 支裂扇 + 震中放射纹 */
+function wkBuildCrack(x, y, facing, dur){
+  const R = wkRand(Math.floor((G.t || 0) * 1000) ^ Math.floor(Math.abs(x) * 71) ^ Math.floor(Math.abs(y) * 13));
+  const L = 720, N = 18;
+  const spine = [], spineWall = [];
+  for(let i = 0; i <= N; i++){
+    const u = i / N;
+    const px = facing * (u * L + (R() - 0.5) * 54);
+    const py = -u * 10 + (R() - 0.5) * 26;
+    const pw = 1 - u * 0.82;
+    spine.push({ x: px, y: py, w: pw });
+    spineWall.push({ x: px, y: py - 8, w: pw });
+  }
+  /* 断裂面：沿主裂向两侧张开的锯齿轮廓（中间最宽，两端收）——"一片"就靠它 */
+  const M = 17;
+  const top = [], bot = [];
+  for(let i = 0; i <= M; i++){
+    const u = i / M;
+    const wide = 26 + 112 * Math.sin(Math.PI * Math.min(1, u * 1.12)) * (0.6 + R() * 0.7);
+    const cx = facing * (u * L) + (R() - 0.5) * 46;
+    top.push({ x: cx + (R() - 0.5) * 40, y: -wide - R() * 16 });
+    bot.push({ x: cx + (R() - 0.5) * 40, y:  wide + R() * 16 });
+  }
+  /* 支裂：从主裂上叉出去，长短不一，让它看着是"一网"而不是"一条" */
+  const branches = [];
+  for(let b = 0; b < 14; b++){
+    const src = spine[1 + Math.floor(R() * (N - 2))];
+    const dir = (b % 2 ? 1 : -1);
+    const len = 55 + R() * 165;
+    const ang = dir * (0.30 + R() * 0.95);
+    let cx = src.x, cy = src.y;
+    const segs = [];
+    const n = 3 + Math.floor(R() * 2);
+    for(let k = 1; k <= n; k++){
+      const t = k / n;
+      cx += facing * Math.cos(ang) * len * 0.42 + (R() - 0.5) * 10;
+      cy += Math.sin(ang) * len * 0.42 * (1 - t * 0.3) + (R() - 0.5) * 8;
+      segs.push({ x: cx, y: cy, w: src.w * (1 - t * 0.7) });
+    }
+    branches.push(segs);
+  }
+  /* 震中放射纹：从落点向四周炸开的一圈短裂纹（含向后，砸点才站得住） */
+  const fan = [];
+  for(let k = 0; k < 9; k++){
+    const a0 = (k / 9) * Math.PI * 2 + R() * 0.3;
+    const len = 55 + R() * 130;
+    let cx = 0, cy = 0;
+    const segs = [];
+    for(let j = 1; j <= 3; j++){
+      const t = j / 3;
+      cx = Math.cos(a0) * len * t * 1.05 + (R() - 0.5) * 9;
+      cy = Math.sin(a0) * len * t * 0.42 + (R() - 0.5) * 7;
+      segs.push({ x: cx, y: cy, w: 1 - t * 0.6 });
+    }
+    fan.push(segs);
+  }
+  const shards = [];
+  for(let i = 0; i < 24; i++){
+    const u = R();
+    shards.push({ x: facing * (30 + u * L * 1.02) + (R() - 0.5) * 70,
+                  y: (R() < 0.5 ? -1 : 1) * (14 + R() * 62),
+                  r: 5 + R() * 14, a: R() * 6.283, hot: R(),
+                  sq: 0.32 + R() * 0.24 });
+  }
+  /* 塌陷板块：坑里几块斜插的土层，把死黑打散成"翻起来的地" */
+  const slabs = [];
+  for(let i = 0; i < 7; i++){
+    const u = 0.08 + R() * 0.86;
+    slabs.push({ x: facing * (u * L), y: (R() - 0.5) * 90,
+                 w: 40 + R() * 90, h: 14 + R() * 26, a: (R() - 0.5) * 0.7, hot: R() });
+  }
+  const embers = [];
+  for(let i = 0; i < 30; i++){
+    embers.push({ x: facing * (R() * L * 0.98), y: (R() - 0.5) * 96,
+                  ph: R() * 6.283, sp: 0.5 + R() * 1.1, r: 1.3 + R() * 2.4, dy: 24 + R() * 78 });
+  }
+  return { x: x, y: y, facing: facing, t0: (G.t || 0), dur: dur, room: (G.roomIdx || 0),
+           spine: spine, spineWall: spineWall, top: top, bot: bot,
+           branches: branches, fan: fan, shards: shards, slabs: slabs, embers: embers };
+}
+function wkAddCrack(x, y, facing){
+  if(!G) return;
+  const arr = G.wkCracks || (G.wkCracks = []);
+  arr.push(wkBuildCrack(x, y, facing, (G.isPvp ? Infinity : 10)));
+  while(arr.length > WK_CRACK_MAX) arr.shift();
+}
+function wkStrokeChain(pts, lw, style){
+  ctx.strokeStyle = style;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for(let i = 1; i < pts.length; i++){
+    const p0 = pts[i - 1], p1 = pts[i];
+    ctx.lineWidth = Math.max(1, lw * (p1.w !== undefined ? p1.w : 1));
+    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+  }
+}
+function wkDrawCrack(c){
+  const age = (G.t || 0) - c.t0;
+  if(age > c.dur) return;
+  let a = clamp(age / 0.22, 0, 1);
+  let pulse = 1;
+  if(isFinite(c.dur)) a *= clamp((c.dur - age) / 1.4, 0, 1);
+  else pulse = 0.84 + 0.16 * Math.sin(age * 1.9);
+  if(a <= 0.01) return;
+  const f = c.facing;
+  ctx.save();
+  ctx.translate(c.x, c.y);
+  /* 1) 焦黑陷坑（柔和外晕，把裂面和地面过渡开） */
+  const g1 = ctx.createRadialGradient(f * 320, 0, 40, f * 320, 0, 500);
+  g1.addColorStop(0, 'rgba(5,3,1,' + (0.9 * a).toFixed(3) + ')');
+  g1.addColorStop(0.55, 'rgba(11,7,3,' + (0.6 * a).toFixed(3) + ')');
+  g1.addColorStop(1, 'rgba(16,10,5,0)');
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = g1;
+  ctx.beginPath(); ctx.ellipse(f * 320, 0, 500, 116, 0, 0, Math.PI * 2); ctx.fill();
+  /* 2) 断裂面本体：锯齿多边形填成深坑，边沿再压一道亮土棱 */
+  ctx.beginPath();
+  ctx.moveTo(c.top[0].x, c.top[0].y);
+  for(let i = 1; i < c.top.length; i++) ctx.lineTo(c.top[i].x, c.top[i].y);
+  for(let i = c.bot.length - 1; i >= 0; i--) ctx.lineTo(c.bot[i].x, c.bot[i].y);
+  ctx.closePath();
+  const g0 = ctx.createLinearGradient(0, -140, 0, 140);
+  g0.addColorStop(0, 'rgba(26,17,10,' + (0.8 * a).toFixed(3) + ')');
+  g0.addColorStop(0.5, 'rgba(7,4,2,' + (0.9 * a).toFixed(3) + ')');
+  g0.addColorStop(1, 'rgba(26,17,10,' + (0.8 * a).toFixed(3) + ')');
+  ctx.fillStyle = g0; ctx.fill();
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(96,66,38,' + (0.55 * a).toFixed(3) + ')'; ctx.stroke();
+  /* 3) 支裂 + 震中放射纹的暗沟 */
+  for(const b of c.branches) wkStrokeChain(b, 18, 'rgba(4,2,1,' + (0.9 * a).toFixed(3) + ')');
+  for(const b of c.fan) wkStrokeChain(b, 13, 'rgba(4,2,1,' + (0.85 * a).toFixed(3) + ')');
+  /* 3.5) 坑里斜插的土层板块：有厚度的土，不是纯黑 */
+  for(const sl of c.slabs){
+    ctx.save();
+    ctx.translate(sl.x, sl.y);
+    ctx.rotate(sl.a);
+    ctx.fillStyle = 'rgba(46,31,18,' + (0.92 * a).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.moveTo(-sl.w * 0.5, 0); ctx.lineTo(-sl.w * 0.34, -sl.h);
+    ctx.lineTo(sl.w * 0.42, -sl.h * 0.78); ctx.lineTo(sl.w * 0.5, sl.h * 0.12);
+    ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255,' + Math.round(150 + sl.hot * 80) + ',90,' + (0.16 * a).toFixed(3) + ')';
+    ctx.beginPath();
+    ctx.moveTo(-sl.w * 0.34, -sl.h); ctx.lineTo(sl.w * 0.42, -sl.h * 0.78); ctx.lineTo(sl.w * 0.3, -sl.h * 0.55);
+    ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+  }
+  /* 4) 主裂暗沟 + 沟壁断面 */
+  wkStrokeChain(c.spine, 38, 'rgba(2,1,1,' + (0.97 * a).toFixed(3) + ')');
+  wkStrokeChain(c.spineWall, 10, 'rgba(84,58,32,' + (0.5 * a).toFixed(3) + ')');
+  /* 5) 熔金裂缝：外晕 → 橙 → 白金芯（支裂、放射纹一起亮，整片才"烧着"） */
+  ctx.globalCompositeOperation = 'lighter';
+  wkStrokeChain(c.spine, 32, 'rgba(255,108,24,' + (0.16 * a * pulse).toFixed(3) + ')');
+  wkStrokeChain(c.spine, 12, 'rgba(255,168,60,' + (0.6 * a * pulse).toFixed(3) + ')');
+  wkStrokeChain(c.spine, 4.6, 'rgba(255,240,198,' + (0.9 * a * pulse).toFixed(3) + ')');
+  for(const b of c.branches){
+    wkStrokeChain(b, 15, 'rgba(255,108,24,' + (0.13 * a * pulse).toFixed(3) + ')');
+    wkStrokeChain(b, 5.2, 'rgba(255,182,80,' + (0.58 * a * pulse).toFixed(3) + ')');
+  }
+  for(const b of c.fan){
+    wkStrokeChain(b, 11, 'rgba(255,120,30,' + (0.12 * a * pulse).toFixed(3) + ')');
+    wkStrokeChain(b, 4.2, 'rgba(255,196,110,' + (0.6 * a * pulse).toFixed(3) + ')');
+  }
+  /* 6) 落点熔核 */
+  const g2 = ctx.createRadialGradient(0, 0, 4, 0, 0, 150);
+  g2.addColorStop(0, 'rgba(255,252,232,' + (0.88 * a * pulse).toFixed(3) + ')');
+  g2.addColorStop(0.38, 'rgba(255,184,70,' + (0.34 * a * pulse).toFixed(3) + ')');
+  g2.addColorStop(1, 'rgba(255,118,18,0)');
+  ctx.fillStyle = g2;
+  ctx.beginPath(); ctx.ellipse(0, 0, 168, 70, 0, 0, Math.PI * 2); ctx.fill();
+  /* 7) 贴地碎砖（竖向压扁，不当空中飞石） */
+  for(const s of c.shards){
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = a;
+    ctx.save();
+    ctx.translate(s.x, s.y);
+    ctx.scale(1, s.sq);
+    ctx.rotate(s.a);
+    ctx.fillStyle = 'rgba(24,15,9,0.96)';
+    ctx.beginPath(); ctx.moveTo(-s.r, s.r * 0.45); ctx.lineTo(-s.r * 0.4, -s.r * 0.8); ctx.lineTo(s.r * 0.9, -s.r * 0.35); ctx.lineTo(s.r * 0.6, s.r * 0.55); ctx.closePath(); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = 'rgba(255,' + Math.round(140 + s.hot * 80) + ',70,' + (0.26 * a).toFixed(3) + ')';
+    ctx.beginPath(); ctx.moveTo(-s.r * 0.4, -s.r * 0.8); ctx.lineTo(s.r * 0.9, -s.r * 0.35); ctx.lineTo(s.r * 0.55, -s.r * 0.02); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  /* 8) 余烬：永久保留时也看得出"还在烧" */
+  ctx.globalCompositeOperation = 'lighter';
+  for(const e of c.embers){
+    const ph = (age * e.sp + e.ph) % 1;
+    const al = (1 - ph) * 0.5 * a * pulse;
+    ctx.fillStyle = 'rgba(255,' + Math.round(170 + 60 * (1 - ph)) + ',90,' + al.toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(e.x + Math.sin(age * 1.6 + e.ph) * 6, e.y - ph * e.dy, e.r * (1 - ph * 0.5), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawWkCracks(){
+  if(!G || !G.wkCracks || !G.wkCracks.length) return;
+  const now = (G.t || 0);
+  for(let i = G.wkCracks.length - 1; i >= 0; i--){
+    const c = G.wkCracks[i];
+    /* 换房间（刷图过门）就回收：不能让上一间房的裂痕画到新房间里 */
+    if(now - c.t0 > c.dur || (G.roomIdx || 0) !== c.room){ G.wkCracks.splice(i, 1); continue; }
+    wkDrawCrack(c);
+  }
+}
 /* 一棍破万法：把屏幕内的敌人全部结算掉 */
 function wkExecutionHit(ev){
   const p = ev.p;
@@ -23279,6 +23494,7 @@ function wkExecutionHit(ev){
   const ix = ev.x + ev.facing*265, iy = ev.y + 8;   /* 与棍梢落点对齐(v226 起 265) */
   addEffect('shockWave', ix, iy, 0.8, {facing:ev.facing, r:460, color:'#fff3b0'});
   addEffect('hitRing', ix, iy, 0.9, {color:'#ffe066', r:520});
+  wkAddCrack(ix, iy, ev.facing);   /* ★v228 棍梢落地撕开的地裂 */
   spawnParticles(ix, iy-24, 90, {color:'#ffe9a8', spMin:200, spMax:900,
     lifeMin:0.4, lifeMax:1.2, sizeMin:3, sizeMax:9, grav:260});
   spawnParticles(ix, iy-24, 40, {color:'#ffffff', spMin:100, spMax:620,
@@ -47143,6 +47359,7 @@ function loopBody(now){
     drawSky(); drawFarScenery(); drawGround(); drawPvpWeather();
     if(G){
       if(G.effects) for(const ef of G.effects) ef.t += dt;
+      if(typeof drawWkCracks === 'function') drawWkCracks();
       /* 升空放大进度：缓动 ease，胜者缓缓飘到半空并放大到约 2 倍 */
       const k = Math.min(1, Math.max(0, (G._victoryT || 0) / 1.6));
       const ease = 1 - Math.pow(1 - k, 2);
@@ -47188,6 +47405,7 @@ function loopBody(now){
         G.flash = Math.min(G.flash||0, 0.08);
       }
       if(G.effects) for(const ef of G.effects) ef.t += dt;
+      if(typeof drawWkCracks === 'function') drawWkCracks();
       const actors = [];
       /* ★v137 死亡角色也要留在画面里躺地，结算截图才不会只剩胜者 */
       if(G.player) actors.push(G.player);
@@ -47224,6 +47442,8 @@ function loopBody(now){
   drawSky(); drawFarScenery(); drawGround(); drawPvpWeather();
   const camX = (G && G.camera) ? G.camera.x : 0;
   ctx.save(); ctx.translate(-camX, 0);
+  /* ★v228 一棍破万法的地裂画在世界层、角色之下 */
+  if(typeof drawWkCracks === 'function') drawWkCracks();
 
   if(G){
     /* ★v137 倒地角色保留影子，视觉上明确"躺在地上" */
