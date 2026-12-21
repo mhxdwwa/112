@@ -1560,7 +1560,8 @@ regMonsterAtlas('bear', 'assets/monsters/bear_atlas.webp', 99.3, 202.2, 192.6, 1
 regMonsterAtlas('boss', 'assets/monsters/boss_atlas.webp', 93.5, 191.6, 192.6, 110);
 regMonsterAtlas('brute', 'assets/monsters/brute_atlas.webp', 121.8, 222.3, 192.6, 110);
 /* ★v216 将臣·尸傀（召唤单位）：美术原生朝左，脚点在格内偏左（锁链拖在右侧） */
-regMonsterAtlas('corpse_puppet', 'assets/monsters/corpse_puppet_atlas.webp', 86.0, 206.0, 174.0, 86, true, 'assets/monsters/corpse_puppet_atlas.png');
+/* ★v219 尸傀朝右重画：背景布朝右（头/爪在右），faceLeft 必须 false，否则咬人时背对目标 */
+regMonsterAtlas('corpse_puppet', 'assets/monsters/corpse_puppet_atlas.webp', 86.0, 206.0, 174.0, 86, false, 'assets/monsters/corpse_puppet_atlas.png');
 regMonsterAtlas('dark_lord', 'assets/monsters/dark_lord_atlas.webp', 100.1, 198.4, 192.6, 110);
 regMonsterAtlas('demon_mage', 'assets/monsters/demon_mage_atlas.webp', 89.5, 197.3, 192.6, 110);
 regMonsterAtlas('demon_soldier', 'assets/monsters/demon_soldier_atlas.webp', 87.9, 191.6, 192.6, 110);
@@ -22332,27 +22333,42 @@ function updateGhouls(dt){
     const frenzy = (g.frenzyUntil || 0) > now;
     const foe = ghoulPickFoe(g);
     if(foe){
-      const dx = foe.x - g.x, dy = foe.y - g.y;
-      const d = Math.hypot(dx, dy) || 1;
-      g.facing = dx >= 0 ? 1 : -1;
       const reach = 58 + (foe.radius || 24) * 0.45;
-      if(d > reach){
+      /* ★★ 站位槽：按 slot 在目标周身分扇面站位（同一个 slot 永远同一侧，走位稳定不抖），
+         尸群围成一圈咬，而不是全叠在一个点 */
+      const SPREAD = [0, -0.6, 0.6, -1.1, 1.1, -1.65, 1.65, 2.5, -2.5, Math.PI];
+      const sn = SPREAD.length;
+      const slotN = (g.slot || 0) % sn;
+      const ringK = Math.min(2, Math.floor((g.slot || 0) / sn));   /* 一圈站满后往外再站一层 */
+      const baseAng = Math.atan2((owner.y - foe.y) * 1.2, owner.x - foe.x);
+      const standAng = baseAng + SPREAD[slotN];
+      const standR = reach * 1.30 + ringK * 42;
+      const tx = foe.x + Math.cos(standAng) * standR;
+      const ty = foe.y + Math.sin(standAng) * standR * 0.62;
+      const ddx = tx - g.x, ddy = ty - g.y;
+      const dstand = Math.hypot(ddx, ddy) || 1;
+      const dxf = foe.x - g.x, dyf = foe.y - g.y;
+      const df = Math.hypot(dxf, dyf) || 1;
+      g.facing = dxf >= 0 ? 1 : -1;      /* 永远面朝目标，不出背对敌人咬的情况 */
+      if(dstand > 12){
         /* 走得慢还爱歪：每 0.5~1.1 秒随机偏一点方向，做出「笨」的感觉 */
-        if((g.wobT || 0) <= 0){ g.wobT = rand(0.5, 1.1); g.wobAng = rand(-0.5, 0.5); }
+        if((g.wobT || 0) <= 0){ g.wobT = rand(0.5, 1.1); g.wobAng = rand(-0.4, 0.4); }
         g.wobT -= dt;
         const sp = GHOUL_SPEED * (frenzy ? 1.75 : 1) * (tf ? 1.3 : 1) * ((g.rushUntil || 0) > now ? 1.9 : 1);
-        const ang = Math.atan2(dy, dx) + (g.wobAng || 0);
+        const ang = Math.atan2(ddy, ddx) + (g.wobAng || 0) * 0.6;
         g.x += Math.cos(ang) * sp * dt;
         g.y += Math.sin(ang) * sp * 0.52 * dt;
         g.walkPhase = (g.walkPhase || 0) + dt * sp * 0.013;
         g.state = 'walk';
       } else {
         g.state = 'idle';
-        g.biteCd = (g.biteCd || 0) - dt;
-        if(g.biteCd <= 0){
-          g.biteT = GHOUL_SWING_T;
-          g.bitDone = false;
-          g.biteCd = GHOUL_BITE_CD / ((frenzy ? 1.8 : 1) * (tf ? 1.25 : 1));
+        if(df <= reach + 34){
+          g.biteCd = (g.biteCd || 0) - dt;
+          if(g.biteCd <= 0){
+            g.biteT = GHOUL_SWING_T;
+            g.bitDone = false;
+            g.biteCd = GHOUL_BITE_CD / ((frenzy ? 1.8 : 1) * (tf ? 1.25 : 1));
+          }
         }
       }
     } else {
@@ -22367,6 +22383,24 @@ function updateGhouls(dt){
         g.state = 'walk';
       } else {
         g.state = 'idle';
+      }
+    }
+  }
+  /* ★★ 尸群互斥：两只贴太近就沿水平/纵深各自推开，画面是「围一圈撕咬」而不是「叠成一坨」 */
+  const SEP = 44;
+  for(let i = 0; i < pool.length; i++){
+    const a = pool[i];
+    if(a.state === 'rise') continue;
+    for(let j = i + 1; j < pool.length; j++){
+      const b = pool[j];
+      if(b.state === 'rise') continue;
+      const dx = a.x - b.x, dy = (a.y - b.y) * 1.7;
+      const d = Math.hypot(dx, dy) || 0.01;
+      if(d < SEP){
+        const push = (SEP - d) * 0.5;
+        const ux = dx / d, uy = (dy / d) / 1.7;
+        a.x += ux * push; a.y += uy * push;
+        b.x -= ux * push; b.y -= uy * push;
       }
     }
   }
@@ -43468,9 +43502,10 @@ function drawGhostSkulls(){
   const now = G.t || 0;
   const bone = '#dff5e8', fire = '#39d9a0';
   for(const s of G.ghostSkulls){
-    const sc = depthScale(s.y || 575) * 0.82;
+    /* ★v219 骷髅头模型放大一倍（0.82 → 1.64），追人时看得清是颗骷髅在咬 */
+    const sc = depthScale(s.y || 575) * 1.64;
     const bob = Math.sin(now*4 + (s.phase||0)) * 4;
-    const sx = s.x, sy = (s.y || 575) - 44 + bob - ((s.h||60) - 70) * 0.2;
+    const sx = s.x, sy = (s.y || 575) - 56 + bob - ((s.h||60) - 70) * 0.2;
     ctx.save();
     ctx.translate(sx, sy); ctx.scale(sc, sc);
     /* 幽绿鬼火背光 */
