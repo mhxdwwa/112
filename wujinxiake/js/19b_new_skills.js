@@ -1903,7 +1903,7 @@ function castHoopsBall(){
       hoopsUnlockFollowups(p);
       hoopsOpenCourt(p, foes[0]);
       addEffect('explosion', p.x, p.y - 30, 0.6, { color:'#ff8a3d', r:110 });
-      spawnText(p.x, p.y - 200, 150, '全场变球！10秒内投篮', '#ffd24a', 24);
+      spawnText(p.x, p.y - 200, 150, '全场变球！10秒内投篮（不扣血）', '#ffd24a', 24);
       for(const e of foes){
         if(!hoopsIsAlive(e)) continue;
         spawnParticles(e.x, e.y - 40, 8, { color:'#ff8a3d', shape:'hoopball',
@@ -1918,7 +1918,7 @@ function castHoopsBall(){
         meleeAoe(p, e.x, e.y, 9999, dmg, { kb:200, ignoreDef:true, noCrit:true, hoopsBurst:true });
         spawnParticles(e.x, e.y - 40, 6, { color:'#c86a3a', spMin:60, spMax:160, lifeMin:0.25, lifeMax:0.5, sizeMin:4, sizeMax:8 });
       }
-      spawnText(p.x, p.y - 200, 150, '施法失败！敌人受损', '#ff8a7a', 22);
+      spawnText(p.x, p.y - 200, 150, '施法失败！全体损失10%生命', '#ff8a7a', 22);
     }
   });
 }

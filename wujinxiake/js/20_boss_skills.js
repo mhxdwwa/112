@@ -1846,7 +1846,12 @@ function tryUseSkill(p, idx){
     const budHp = (tgt && tgt.maxHp ? tgt.maxHp : 3000);
     const add = budHp * frac;
     const now = G.t || 0;
-    if(!p.pvpBudget || now >= (p.pvpBudget.until || 0)){
+    /* ★v213 篮球终结者：六招全是「按最大生命百分比」结算（1失败10%、5/6投篮走 hoopsBurst），
+       2/3/4 是纯增益/回血、根本不造成伤害 —— 所以完全不入 PK 伤害预算池，
+       否则这些功能招会偷偷攒下 5%~10% 的额度，被后面的命中花掉，看起来像「按 2/3/4 也在掉血」。 */
+    if(w.id === 'hoops'){
+      /* 不入池 */
+    } else if(!p.pvpBudget || now >= (p.pvpBudget.until || 0)){
       /* 窗口过期：重建池，从这一招开始重新累计 */
       p.pvpBudget = { left:add, until:now + 8, max:add };
       if(burst) p.pvpBudget.burstUntil = now + 3;

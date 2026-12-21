@@ -1032,6 +1032,15 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(!(opt.diceBurst||opt.hoopsBurst) && !opt.trueHit && target.decoyUntil && (G.t||0) < target.decoyUntil && Math.random() < 0.35){
     spawnText(target.x, target.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
   }
+  /* ★v213 篮球终结者·球形态保护：敌人被变成篮球期间不吃任何非投篮伤害，
+     只有 5/6 投篮（hoopsBurst）与 1技能失败的 10% 能结算，其余招式一律 0 伤害 */
+  if(target && target.ballUntil && (G.t||0) < target.ballUntil && !opt.hoopsBurst){
+    if(!target._ballImmT || (G.t||0) > target._ballImmT){
+      target._ballImmT = (G.t||0) + 0.6;
+      spawnText(target.x, target.y - 70, 130, '球形态·免伤', '#ffd24a', 16);
+    }
+    return;
+  }
   /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20%（普攻不减免） */
   if(target.devourShieldUntil && (G.t||0) < target.devourShieldUntil && !opt.basic && !opt.hoopsBurst) dmg *= 0.8;
   /* ★ 篮球终结者1技能施法期间：10%伤害减免（霸体站桩，非无敌） */
@@ -1136,6 +1145,15 @@ function damagePvpPlayer(target,dmg,src,opt){
 function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
   if(!e.alive) return;
+  /* ★v213 篮球终结者·球形态保护：被变成篮球的敌人只吃 5/6 投篮（hoopsBurst）与 1技能失败的 10%，
+     普攻/其它技能全部 0 伤害，保证"变成篮球就不会掉血" */
+  if(e.ballUntil && (G.t||0) < e.ballUntil && !opt.hoopsBurst){
+    if(!e._ballImmT || (G.t||0) > e._ballImmT){
+      e._ballImmT = (G.t||0) + 0.6;
+      spawnText(e.x, e.y - 70, 120, '球形态·免伤', '#ffd24a', 16);
+    }
+    return;
+  }
   /* ★★ 吞吞兽硬兜底：仅6技能(带 devourBurst 标记)可造成伤害；1~5辅助招与普攻一律归零，
      即使有遗漏的追踪弹/被动通道也不会再对敌人掉血。 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
