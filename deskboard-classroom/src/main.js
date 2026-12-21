@@ -1712,7 +1712,7 @@ function powerAction(action, delaySec) {
     }
     log('power action', note, delay + 's');
     if (typeof announce === 'object' && announce.show) {
-      try { announce.show('电脑将在 ' + delay + ' 秒后' + note + '，可在手机上取消', 8000, (cfg && cfg.appearance && cfg.appearance.accent) || '#2f6d8f'); }
+      try { announce.show('电脑将在 ' + delay + ' 秒后' + note, 8000, (cfg && cfg.appearance && cfg.appearance.accent) || '#2f6d8f'); }
       catch (e) { /* ignore */ }
     }
     return { ok: true, action: act, delay: delay, at: Date.now() + delay * 1000 };
