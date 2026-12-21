@@ -101434,6 +101434,29 @@ function getPeriodTimeRange(weekday, period) {
 }
 
 
+// 【我的课程表】节次时间独立存储：与是否排课无关。
+// 放在顶层 _times（_ 前缀会被现有的「老师/班级」遍历跳过），按「老师 + 周几-节次」记录。
+function getPeriodTimeOverride(weekday, period) {
+  const user = xqCurrentUser || {};
+  const teacherName = user.teacherName;
+  const key = `${weekday}-${period}`;
+  const rec = (((personalTimetableData || {})._times || {})[teacherName] || {})[key];
+  return (rec && rec.start && rec.end) ? { start: rec.start, end: rec.end } : null;
+}
+
+function setPeriodTimeOverride(weekday, period, start, end) {
+  const user = xqCurrentUser || {};
+  const teacherName = user.teacherName;
+  if (!teacherName) return;
+  if (!personalTimetableData._times) personalTimetableData._times = {};
+  if (!personalTimetableData._times[teacherName]) personalTimetableData._times[teacherName] = {};
+  const key = `${weekday}-${period}`;
+  if (start && end) personalTimetableData._times[teacherName][key] = { start, end };
+  else delete personalTimetableData._times[teacherName][key];
+}
+
+
+
 
 
 
@@ -106183,7 +106206,8 @@ function renderEditableTeacherTimetable() {
 
 
 
-      const timeStr = pSrc ? ((slot && slot.start && slot.end) ? `${slot.start}-${slot.end}` : getPeriodTime(w, pSrc)) : '';
+      const ovTime = getPeriodTimeOverride(w, p) || ((slot && slot.start && slot.end) ? { start: slot.start, end: slot.end } : null);
+      const timeStr = pSrc ? ((ovTime && ovTime.start && ovTime.end) ? `${ovTime.start}-${ovTime.end}` : getPeriodTime(w, pSrc)) : '';
 
 
 
@@ -106459,13 +106483,13 @@ function editTeacherTimetableSlot(className, weekday, period) {
 
 
 
-    <h3>编辑课程 — ${className} 周${['','一','二','三','四','五'][weekday]} ${getPeriodName(period)}</h3>
+    <h3>编辑这一节 — ${className} 周${['','一','二','三','四','五'][weekday]} ${getPeriodName(period)}</h3>
 
 
 
 
 
-    <label>科目</label>
+    <label>科目（留空表示这一节没课）</label>
 
 
 
@@ -106513,9 +106537,9 @@ function editTeacherTimetableSlot(className, weekday, period) {
 
 
     <div class="tt-time-row" style="display:flex;gap:8px;align-items:center">
-      <input type="time" id="ttEditStart" value="${escapeHtml((slot.start && slot.end) ? slot.start : getPeriodTimeRange(weekday, period).start)}" style="flex:1;min-width:0;width:auto" aria-label="开始时间">
+      <input type="time" id="ttEditStart" value="${escapeHtml((getPeriodTimeOverride(weekday, period) || ((slot.start && slot.end) ? slot : getPeriodTimeRange(weekday, period))).start)}" style="flex:1;min-width:0;width:auto" aria-label="开始时间">
       <span style="color:var(--gray-400);font-size:12px">至</span>
-      <input type="time" id="ttEditEnd" value="${escapeHtml((slot.start && slot.end) ? slot.end : getPeriodTimeRange(weekday, period).end)}" style="flex:1;min-width:0;width:auto" aria-label="结束时间">
+      <input type="time" id="ttEditEnd" value="${escapeHtml((getPeriodTimeOverride(weekday, period) || ((slot.start && slot.end) ? slot : getPeriodTimeRange(weekday, period))).end)}" style="flex:1;min-width:0;width:auto" aria-label="结束时间">
     </div>
 
 
@@ -106636,7 +106660,7 @@ function addTeacherTimetableSlot(weekday, period) {
 
 
 
-  if (teachClasses.length === 0) { showToast('未找到授课班级', 'error'); return; }
+  // 没有授课班级时仍允许只设置这一节的时间
 
 
 
@@ -106648,7 +106672,7 @@ function addTeacherTimetableSlot(weekday, period) {
 
 
 
-  const classOptions = teachClasses.map(c => `<option value="${c}">${c}</option>`).join('');
+  const classOptions = '<option value="">不排课（仅设置时间）</option>' + teachClasses.map(c => `<option value="${c}">${c}</option>`).join('');
 
 
 
@@ -106684,7 +106708,7 @@ function addTeacherTimetableSlot(weekday, period) {
 
 
 
-    <h3>添加课程 — 周${['','一','二','三','四','五'][weekday]} ${getPeriodName(period)}</h3>
+    <h3>设置这一节 — 周${['','一','二','三','四','五'][weekday]} ${getPeriodName(period)}</h3>
 
 
 
@@ -106714,7 +106738,7 @@ function addTeacherTimetableSlot(weekday, period) {
 
 
 
-    <label>科目</label>
+    <label>科目（留空表示这一节没课）</label>
 
 
 
@@ -106744,9 +106768,9 @@ function addTeacherTimetableSlot(weekday, period) {
 
 
     <div class="tt-time-row" style="display:flex;gap:8px;align-items:center">
-      <input type="time" id="ttEditStart" value="${escapeHtml(getPeriodTimeRange(weekday, period).start)}" style="flex:1;min-width:0;width:auto" aria-label="开始时间">
+      <input type="time" id="ttEditStart" value="${escapeHtml((getPeriodTimeOverride(weekday, period) || getPeriodTimeRange(weekday, period)).start)}" style="flex:1;min-width:0;width:auto" aria-label="开始时间">
       <span style="color:var(--gray-400);font-size:12px">至</span>
-      <input type="time" id="ttEditEnd" value="${escapeHtml(getPeriodTimeRange(weekday, period).end)}" style="flex:1;min-width:0;width:auto" aria-label="结束时间">
+      <input type="time" id="ttEditEnd" value="${escapeHtml((getPeriodTimeOverride(weekday, period) || getPeriodTimeRange(weekday, period)).end)}" style="flex:1;min-width:0;width:auto" aria-label="结束时间">
     </div>
 
 
@@ -106946,7 +106970,7 @@ async function saveNewTeacherSlot(weekday, period) {
 
 
 
-  if (!subject) { showToast('请选择科目', 'error'); return; }
+  // 科目可留空：留空表示这一节没课，只保存时间
 
 
 
@@ -106964,19 +106988,24 @@ async function saveNewTeacherSlot(weekday, period) {
 
 
 
-  if (!personalTimetableData[teacherName]) personalTimetableData[teacherName] = {};
+  // 时间独立于课程保存：即使这一节没排课，也记住自定义时间
+  setPeriodTimeOverride(weekday, period, start, end);
+
+  if (subject && className) {
+    if (!personalTimetableData[teacherName]) personalTimetableData[teacherName] = {};
 
 
 
 
 
-  if (!personalTimetableData[teacherName][className]) personalTimetableData[teacherName][className] = {};
+    if (!personalTimetableData[teacherName][className]) personalTimetableData[teacherName][className] = {};
 
 
 
 
 
-  personalTimetableData[teacherName][className][key] = { subject, start, end };
+    personalTimetableData[teacherName][className][key] = { subject, start, end };
+  }
 
 
 
@@ -107006,7 +107035,7 @@ async function saveNewTeacherSlot(weekday, period) {
 
 
 
-    showToast('课程已保存');
+    showToast(subject ? '课程已保存' : '时间已保存');
 
 
 
@@ -107176,6 +107205,9 @@ async function saveTeacherTimetableSlot(className, weekday, period) {
 
 
   personalTimetableData[teacherName][className][key] = { subject, start, end };
+
+  // 时间独立于课程保存，清空课程也不会丢掉这一节的自定义时间
+  setPeriodTimeOverride(weekday, period, start, end);
 
 
 
