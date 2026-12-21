@@ -1490,12 +1490,12 @@ const MON_ANIM_MAP = {
   hurt:[29], death:[30,31,32], victory:[33]
 };
 const MONSTER_ATLASES = {};
-function regMonsterAtlas(key, file, feetX, groundY, bodyH, bodyWorld, faceLeft){
+function regMonsterAtlas(key, file, feetX, groundY, bodyH, bodyWorld, faceLeft, altFile){
   if(MONSTER_ATLASES[key]) return MONSTER_ATLASES[key];
   const anims = {};
   for(const k in MON_ANIM_MAP) anims[k] = { frames: MON_ANIM_MAP[k] };
   const at = {
-    ready:false, loading:false, url:file, img:new Image(),
+    ready:false, loading:false, url:file, alt:altFile||null, img:new Image(),
     cellW:224, cellH:224, cols:6, rows:6,
     feetX:feetX, groundY:groundY, bodyH:bodyH, bodyWorld:bodyWorld||104,
     anims:anims, flip:true,
@@ -1520,8 +1520,14 @@ function ensureMonsterAtlas(key){
   const at = MONSTER_ATLASES[key] || MONSTER_ATLASES[MONSTER_ATLAS_ALIAS[key]];
   if(!at || at.ready || at.loading) return at;
   at.loading = true;
-  at.img.onload = ()=>{ at.ready = true; };
-  at.img.onerror = ()=>{ at.ready = false; at.loading = false; };
+  at.img.onload = ()=>{ if(!at.img.naturalWidth){ return; } at.ready = true; at.failed = false; };
+  /* ★ 容错：主档（webp）解码失败 → 换 alt 档（png）重试一次；再失败 → 带查询串强刷一次，
+     全挂才标记 failed，交给调用方走「无贴图应急显示」，绝不会变成「敌人莫名掉血但看不到单位」 */
+  at.img.onerror = ()=>{
+    if(at.alt && !at._altTried){ at._altTried = true; at.img.src = at.alt; return; }
+    if(!at._hardTried){ at._hardTried = true; at.img.src = at.url + '?r=' + Date.now(); return; }
+    at.ready = false; at.loading = false; at.failed = true;
+  };
   at.img.src = at.url;
   return at;
 }
@@ -1554,7 +1560,7 @@ regMonsterAtlas('bear', 'assets/monsters/bear_atlas.webp', 99.3, 202.2, 192.6, 1
 regMonsterAtlas('boss', 'assets/monsters/boss_atlas.webp', 93.5, 191.6, 192.6, 110);
 regMonsterAtlas('brute', 'assets/monsters/brute_atlas.webp', 121.8, 222.3, 192.6, 110);
 /* ★v216 将臣·尸傀（召唤单位）：美术原生朝左，脚点在格内偏左（锁链拖在右侧） */
-regMonsterAtlas('corpse_puppet', 'assets/monsters/corpse_puppet_atlas.webp', 86.0, 206.0, 174.0, 86, true);
+regMonsterAtlas('corpse_puppet', 'assets/monsters/corpse_puppet_atlas.webp', 86.0, 206.0, 174.0, 86, true, 'assets/monsters/corpse_puppet_atlas.png');
 regMonsterAtlas('dark_lord', 'assets/monsters/dark_lord_atlas.webp', 100.1, 198.4, 192.6, 110);
 regMonsterAtlas('demon_mage', 'assets/monsters/demon_mage_atlas.webp', 89.5, 197.3, 192.6, 110);
 regMonsterAtlas('demon_soldier', 'assets/monsters/demon_soldier_atlas.webp', 87.9, 191.6, 192.6, 110);
@@ -22370,11 +22376,42 @@ function ghoulAnimFor(g){
   if(g.state === 'walk') return { name:'run', t: ((g.walkPhase || 0) % 1 + 1) % 1 };
   return { name:'idle', t: (g.t * 0.45) % 1 };
 }
+/* ★ 图集万一没载入成功（老设备不认 webp / 贴图被缓存坏掉）时的应急显示：
+   至少让玩家看见「这儿站着一具尸傀」，不会出现「敌人在掉血却看不到单位」 */
+function drawGhoulNoArt(g){
+  const sc = depthScale(g.y);
+  const bodyPx = GHOUL_BODY_WORLD * sc;
+  ctx.save();
+  drawShadow(g.x, g.y, 30, 0.26);
+  const cy = g.y - bodyPx * 0.5;
+  const pulse = 0.5 + 0.22 * Math.sin((g.t || 0) * 6);
+  ctx.globalAlpha = pulse;
+  const grd = ctx.createRadialGradient(g.x, cy, 4, g.x, cy, bodyPx * 0.55);
+  grd.addColorStop(0, 'rgba(200,50,74,0.60)');
+  grd.addColorStop(1, 'rgba(200,50,74,0)');
+  ctx.fillStyle = grd;
+  ctx.beginPath();
+  ctx.ellipse(g.x, cy, bodyPx * 0.34, bodyPx * 0.55, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 0.92;
+  ctx.fillStyle = '#ffd9de';
+  ctx.font = 'bold 11px "Microsoft YaHei", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('傀', g.x, cy);
+  ctx.restore();
+}
 /* 交给主循环的 drawables 一起按 y 排序，和角色/怪物互相遮挡 */
 function pushGhoulDrawables(drawables){
   if(!G || !G.ghouls || !G.ghouls.length || !drawables) return;
   const at = ensureMonsterAtlas(GHOUL_ATLAS_KEY);
-  if(!at || !at.ready) return;
+  if(!at || !at.ready){
+    if(at && at.failed && !window.__ghoulAtlasWarned){
+      window.__ghoulAtlasWarned = true;
+      console.warn('[尸傀] 图集加载失败，暂用应急显示：' + at.url);
+    }
+    for(const g of G.ghouls) drawables.push({ y: g.y, fn: ()=>{ drawGhoulNoArt(g); } });
+    return;
+  }
   const n = G.ghouls.length;
   for(const g of G.ghouls){
     drawables.push({ y: g.y, fn: ()=>{
@@ -22385,8 +22422,19 @@ function pushGhoulDrawables(drawables){
       ctx.save();
       drawShadow(g.x, g.y, 30, 0.26);           /* drawShadow 内部已乘 depthScale，并会改 globalAlpha */
       ctx.globalAlpha = 0.25 + riseK * 0.75;
-      drawSpriteFrame(at, a.name, a.t, g.x, g.y + (1 - riseK) * 22, g.facing, bodyPx,
-        (n <= 14) ? {color:'#8b1a2b', alpha:0.22} : null);
+      /* ★ 不再叠烘焙辉光（老设备上 1344² 离屏画布容易失手），改成纯 drawImage；
+         并且一旦 drawSpriteFrame 返回 false 或抛错，立刻退到应急显示，绝不出现「看不见却在咬人」 */
+      let ok = false;
+      try {
+        ok = drawSpriteFrame(at, a.name, a.t, g.x, g.y + (1 - riseK) * 22, g.facing, bodyPx, null);
+      } catch (e) {
+        ok = false;
+        if(!window.__ghoulDrawErr){ window.__ghoulDrawErr = String(e && e.message || e); console.warn('[尸傀] 绘制异常：' + window.__ghoulDrawErr); }
+      }
+      if(!ok){
+        ctx.globalAlpha = 1;
+        drawGhoulNoArt(g);
+      }
       /* ★ 刚召出的 3.6 秒里头顶挂一枚血菱「傀」标：一眼认得出这是自己的召唤物 */
       if(g.tagT > 0){
         const ty = g.y - bodyPx - 8;
