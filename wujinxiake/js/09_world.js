@@ -423,9 +423,9 @@ const WEAPONS = [
       {name:'变篮球',key:'1',cost:0,cd:10.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·一',desc:'蓄力3秒霸体施法（期间10%减伤、动作锁定），刷图必定将全场敌人变为篮球（10秒内可投篮，PVP为80%概率）；失败则全体损失10%最大生命。成功后解锁2/3/5/6'},
       {name:'能量饮料',key:'2',cost:0,cd:12.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·二',desc:'饮用能量饮料，投篮命中率+5%（持续15秒）；需1技能成功后解锁'},
       {name:'传球分身',key:'3',cost:0,cd:12.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·三',desc:'传球给分身再传回，投篮命中率+8%（持续15秒）；需1技能成功后解锁'},
-      {name:'中场休息',key:'4',cost:0,cd:18.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·四',desc:'中场休息5秒：进食回复20%已损失生命，敌人定身且无法回血回蓝'},
-      {name:'两分投篮',key:'5',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·五',desc:'两分线外投篮：刷图小怪直接秒杀；Boss 命中丢1/4生命、未中丢1/5；需1技能成功且敌人在变球窗口内'},
-      {name:'三分投篮',key:'6',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·六',desc:'三分线外投篮：刷图小怪直接秒杀；Boss 命中丢1/2生命、未中丢1/4；需1技能成功且敌人在变球窗口内'}
+      {name:'中场休息',key:'4',cost:0,cd:18.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·四',desc:'中场休息5秒：进食回复20%已损失生命，敌人定身但可以回血（只控不打）'},
+      {name:'两分投篮',key:'5',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·五',desc:'两分投篮：刷图小怪直接秒杀；Boss/对手命中扣其最大生命1/2、打铁扣1/4（不吃暴击/连携/减伤，飘字显示实际比例）；需1技能成功且敌人在变球窗口内'},
+      {name:'三分投篮',key:'6',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·六',desc:'三分投篮：刷图小怪直接秒杀；Boss/对手命中扣其最大生命2/3、打铁扣1/3（不吃暴击/连携/减伤，飘字显示实际比例）；需1技能成功且敌人在变球窗口内'}
     ] }
 ];
 

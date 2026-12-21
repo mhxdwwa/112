@@ -667,10 +667,22 @@ function drawHoopsBallImg(x, y, size){
   ctx.beginPath(); ctx.moveTo(x-size/2,y); ctx.lineTo(x+size/2,y); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x,y-size/2); ctx.lineTo(x,y+size/2); ctx.stroke();
 }
-/* 出手飞行球位置：抛物线插值，入筐后停在篮筐处 */
+/* 出手飞行球位置：抛物线插值，入筐后停在篮筐处；未中则砸筐弹出落地 */
 function hoopsFlightPos(c){
   const f=c.flight; if(!f) return null;
-  if(f.state==='in') return { x:f.hx, y:f.hy };
+  if(f.state==='in') return { x:f.hx, y:f.hy + 6 };
+  if(f.state==='rim'){
+    /* 砸筐瞬间的小幅抖动：贴在筐口前缘，不穿进网里 */
+    const k = Math.sin((f.t||0)*70);
+    return { x:f.hx + (f.dir||1)*5 + k*2, y:f.hy - 3 + k*2 };
+  }
+  if(f.state==='out'){
+    const t = Math.min(1, (f.t||0)/0.55);
+    return {
+      x: f.hx - (f.dir||1)*(30 + 190*t),
+      y: f.hy + 10 + 130*t*t + 60*t
+    };
+  }
   const t=Math.min(1, f.t/f.dur);
   return { x:f.sx+(f.hx-f.sx)*t, y:f.sy+(f.hy-f.sy)*t - Math.sin(t*Math.PI)*90 };
 }

@@ -1718,7 +1718,7 @@ function drawHoopsDanmaku(){
 
 /* ===== 篮球场演出状态：场地切换 / 球飞回手 / 跑位投篮 ===== */
 function hoopsCourt(){
-  if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, dir:1, ball:null, target:null, flight:null };
+  if(!G._hoopsCourt) G._hoopsCourt = { active:false, until:0, hoopX:0, hoopY:0, dir:1, ball:null, target:null, flight:null, banner:null };
   return G._hoopsCourt;
 }
 function hoopsOpenCourt(p, foe){
@@ -1754,18 +1754,43 @@ function updateHoopsCourt(dt){
   if(!G) return;
   updateHoopsDanmaku(dt);
   const c = hoopsCourt();
+  /* ★v212 篮板上方战报：固定停留 3 秒（中/不中 + 实际扣除的敌方总生命百分比） */
+  if(c.banner){
+    c.banner.t = (c.banner.t||0) + dt;
+    if(c.banner.t >= 3.0) c.banner = null;
+  }
   if(c.ball && c.ball.state==='fly'){
     c.ball.t += dt;
     if(c.ball.t >= c.ball.dur){ c.ball.state='held'; c.ball.t=0; }
   }
   if(c.flight){
-    if(c.flight.state==='fly'){
-      c.flight.t += dt;
-      if(c.flight.t >= c.flight.dur){ c.flight.state='in'; c.flight.t=0; }
-    } else if(c.flight.state==='in'){
-      c.flight.t += dt;
-      if(c.flight.t >= 0.4){
+    const f = c.flight;
+    if(f.state==='fly'){
+      f.t += dt;
+      if(f.t >= f.dur){
+        if(f.hit){ f.state='in'; f.t=0; }
+        else{
+          /* ★v212 投篮未中：球砸到篮筐前缘弹出（原来未中也画成进筐，玩家看着进了却没掉血） */
+          f.state='rim'; f.t=0;
+          addEffect('hitRing', f.hx, f.hy, 0.28, { color:'#ffb35c', r:34 });
+          spawnText(f.hx, f.hy-34, 130, '当! 打铁', '#ffb35c', 20);
+          playSound('impact');
+        }
+      }
+    } else if(f.state==='rim'){
+      f.t += dt;
+      if(f.t >= 0.28){ f.state='out'; f.t=0; }
+    } else if(f.state==='in'){
+      f.t += dt;
+      if(f.t >= 0.4){
         /* 入筐落地后才恢复敌方人形：投篮飞行与入网期间敌人仍保持球形态、无法动弹 */
+        for(const e of hoopsFoes()){ if(e.ballUntil) hoopsFreeFoe(e); }
+        c.flight = null;
+      }
+    } else if(f.state==='out'){
+      f.t += dt;
+      if(f.t >= 0.55){
+        /* 弹出落地同样恢复人形，避免敌人卡在球形态 */
         for(const e of hoopsFoes()){ if(e.ballUntil) hoopsFreeFoe(e); }
         c.flight = null;
       }
@@ -1982,46 +2007,63 @@ function hoopsResultText(x, y, text, color, size){
 function hoopsReleaseShot(p, kind){
   const c = hoopsCourt();
   const targets = hoopsBallFoes();
+  /* ★v212 投篮伤害口径统一：命中/未中固定按目标最大生命百分比结算
+     两分：命中 1/2、未中 1/4；三分：命中 2/3、未中 1/3。
+     刷图小怪不论命中与否直接秒杀（frac=1），Boss 与练习/PVP 对手走同一套比例。 */
   const cfg = kind==='two'
-    ? { base:0.50, pveHit:0.25, pveMiss:0.20, pvpHit:0.50, pvpMiss:0.25, label:'两分球', color:'#ff8a3d' }
-    : { base:1/3,  pveHit:0.50, pveMiss:0.25, pvpHit:2/3, pvpMiss:1/3, label:'三分球', color:'#ffd24a' };
+    ? { base:0.50, hit:0.50, miss:0.25, label:'两分球', color:'#ff8a3d' }
+    : { base:1/3,  hit:2/3,  miss:1/3,  label:'三分球', color:'#ffd24a' };
   if(!targets.length){ p.hoopsBallInHand=false; return; }
   const bonus = hoopsCurBonus(p) + hoopsEquipBonus(p);
   const rate = Math.min(0.85, Math.max(0, cfg.base + bonus));
   const pve = !G.isPvp;
   /* 球离手 → 飞行球实体沿抛物线弧飞向篮筐（篮球素材图逐帧绘制）；手上持球一并移除 */
   c.ball = null;
-  c.flight = { sx:p.x, sy:p.y-78, hx:c.hoopX, hy:c.hoopY, t:0, dur:0.5, state:'fly' };
   const results = targets.map(e=>{
     const maxHp=e.maxHp||e.hp||1;
     const isBoss=(e.def&&e.def.boss)||e.isBoss||e.boss;
     const hit=Math.random()<rate;
-    /* 刷图小怪：5/6 技能无论命中与否直接秒杀；刷图 Boss：按新比例结算；PVP 对手保留原比例 */
+    /* 刷图小怪：5/6 技能无论命中与否直接秒杀；Boss 与 PVP/练习对手按百分比结算 */
     let frac;
-    if(isBoss){ frac = hit?cfg.pveHit:cfg.pveMiss; }
-    else if(pve){ frac = 1; }
-    else { frac = hit?cfg.pvpHit:cfg.pvpMiss; }
+    if(!isBoss && pve){ frac = 1; }
+    else { frac = hit?cfg.hit:cfg.miss; }
     const dmg=Math.max(1, Math.round(maxHp*frac));
-    return { e, hit, dmg };
+    return { e, hit, dmg, pct:Math.round(frac*1000)/10 };
   });
   const hitAny = results.some(r=>r.hit);
-  skAt(360, ()=>{
+  /* ★v212 飞行球带上命中结果：投进=入筐（in），打铁=砸筐弹出（rim→out），视觉与伤害完全一致 */
+  c.flight = { sx:p.x, sy:p.y-78, hx:c.hoopX, hy:c.hoopY, t:0, dur:0.5, state:'fly', hit:hitAny, dir:c.dir||1 };
+  /* ★v212 结算统一落在「球到筐」那一帧（0.5s）：伤害、结果飘字、粉丝弹幕、欢呼/嘘声音效同一时刻触发。
+     弹幕严格跟真实命中判定走——进了才发喝彩弹幕，打铁只发未中弹幕，避免"看着进了/弹幕夸好球却没掉血"。 */
+  skAt(500, ()=>{
     for(const r of results){
       const e = r.e, hit = r.hit;
-      meleeAoe(p,e.x,e.y,9999,r.dmg,{kb:260,ignoreDef:true,noCrit:true,hoopsBurst:true});
-      /* 人形恢复由 updateHoopsCourt 在球入筐落地后统一处理，此处不提前清 ballUntil */
+      /* ★v212 noInvuln：投篮命中不能被 0.3 秒受击无敌帧吞掉，否则会出现"看着进了却没掉血" */
+      meleeAoe(p,e.x,e.y,9999,r.dmg,{kb:260,ignoreDef:true,ignoreBlock:true,noCrit:true,noInvuln:true,hoopsBurst:true});
+      /* 人形恢复由 updateHoopsCourt 在球入筐/弹出落地后统一处理，此处不提前清 ballUntil */
       addEffect('explosion', e.x, e.y-30, 0.5, { color:hit?'#ffd24a':'#c86a3a', r:80 });
       spawnParticles(e.x,e.y-40, hit?12:7, { color:hit?'#ffd24a':'#c86a3a', shape:'hoopball',
         spMin:70, spMax:200, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, grav:80, essential:true });
     }
-    /* 结果飘字：只出一条「空心入网 / 打铁不中」，存活更久；头顶不再显示命中率百分比 */
-    hoopsResultText(p.x, p.y-150, hitAny?'空心入网!':'打铁不中!', hitAny?'#ffd24a':'#ff8a7a', 24);
+    /* 结果飘字：一条「空心入网 / 打铁不中」+ 实际扣血比例，伤害是否生效一眼可验 */
+    const pctTxt = results.map(r=>'生命-'+r.pct+'%').join(' ');
+    hoopsResultText(p.x, p.y-150, hitAny?('空心入网! '+pctTxt):('打铁不中! '+pctTxt), hitAny?'#ffd24a':'#ff8a7a', 22);
+    /* ★v212 篮板正上方战报条：命中/未中 +「按敌方总生命百分比」的实际扣血，停留 3 秒 */
+    const uniq = [];
+    for(const r of results){ const k=r.pct+'%'; if(uniq.indexOf(k)<0) uniq.push(k); }
+    c.banner = {
+      hit: hitAny,
+      title: hitAny ? '投进! 命中' : '没进! 打铁',
+      sub: '敌方总生命 -' + uniq.join(' / -'),
+      color: hitAny ? '#ffd24a' : '#ff8a7a',
+      t: 0
+    };
     /* 粉丝弹幕：投中喝彩 / 未中鼓励+吐槽，一次 5 条向天空飘出屏幕外 */
     spawnHoopsDanmaku(p, hitAny);
     /* 欢呼 / 嘘声音效 */
     playSound(hitAny ? 'hoopsCheer' : 'hoopsMiss');
+    p.hoopsBallInHand = false;
   });
-  skAt(360, ()=>{ p.hoopsBallInHand=false; });
 }
 
 /* 5招：两分投篮（命中1/2，未中1/4；基础命中率1/2） */

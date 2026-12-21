@@ -1033,11 +1033,11 @@ function damagePvpPlayer(target,dmg,src,opt){
     spawnText(target.x, target.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
   }
   /* ★ 吞吞兽1技能反噬护甲：护盾期内受技能伤害 -20%（普攻不减免） */
-  if(target.devourShieldUntil && (G.t||0) < target.devourShieldUntil && !opt.basic) dmg *= 0.8;
+  if(target.devourShieldUntil && (G.t||0) < target.devourShieldUntil && !opt.basic && !opt.hoopsBurst) dmg *= 0.8;
   /* ★ 篮球终结者1技能施法期间：10%伤害减免（霸体站桩，非无敌） */
-  if(target.castReduceUntil && (G.t||0) < target.castReduceUntil) dmg *= 0.9;
+  if(target.castReduceUntil && (G.t||0) < target.castReduceUntil && !opt.hoopsBurst) dmg *= 0.9;
   /* ★v194 狼毫笔临摹「凝神」：书写期间受到伤害 -60% */
-  if(target.painterFocusUntil && (G.t||0) < target.painterFocusUntil) dmg *= 0.4;
+  if(target.painterFocusUntil && (G.t||0) < target.painterFocusUntil && !opt.hoopsBurst) dmg *= 0.4;
   /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★★v104 影刃「影袭背刺」/丹青客「画龙点睛」致盲：攻击者2秒内50%概率打空（引爆不受影响） */
   if(!opt.bombBlast && !opt.trueHit && src && src.cbState && src.cbState.kind === 'blind' && (G.t||0) < src.cbState.until && Math.random() < 0.5){
@@ -1067,14 +1067,16 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★★v104 诗剑仙「醉剑十步」自身增益：3秒内暴击率+n%；伏魔僧「金钟反震」由下方反弹处理 */
   const _comboCrit = (src && src.cbSelf && src.cbSelf.kind === 'fan') ? (src.cbSelf.val||0) : 0;
   const critChance = 0.10 + (src && src.critBonus ? src.critBonus : 0) + _comboCrit;
-  /* ★v92 炸弹引爆走固定叠层伤害，不吃暴击随机，数字稳定可预期 */
-  const isCrit = !opt.noBoost && !opt.bombBlast && (forcedP || (!budgeted && Math.random() < critChance));
+  /* ★v92 炸弹引爆走固定叠层伤害，不吃暴击随机，数字稳定可预期
+     ★v212 投篮裁决(hoopsBurst)同理：命中就按 1/2 或 2/3 结算，不允许随机暴击把比例打乱 */
+  const isCrit = !opt.noCrit && !opt.noBoost && !opt.bombBlast && !opt.hoopsBurst && (forcedP || (!budgeted && Math.random() < critChance));
   /* ★ v57：影刃破隐后的强化暴击窗口 */
   const critMul = (src && src.shadowCritUntil > (G.t||0)) ? 2.4 : 1.5;
   /* ★★ v64 状态连携增伤（PK 同步）：目标处于连携状态时后续技能额外增伤 */
   let linkedName = '';
-  /* ★v93 炸弹引爆伤害完全由叠层公式决定，不再吃连携加成，保证 5普攻/全技能/补弹三档阈值精确 */
-  if(!opt.bombBlast && src && src.isPlayer && target.statusMark && (G.t||0) >= (target.statusMark.armAt||0) && (G.t||0) < target.statusMark.until){
+  /* ★v93 炸弹引爆伤害完全由叠层公式决定，不再吃连携加成，保证 5普攻/全技能/补弹三档阈值精确
+     ★v212 投篮裁决同理：百分比裁决不吃连携加成 */
+  if(!opt.bombBlast && !opt.hoopsBurst && src && src.isPlayer && target.statusMark && (G.t||0) >= (target.statusMark.armAt||0) && (G.t||0) < target.statusMark.until){
     dmg *= (1 + (target.statusMark.bonus || 0));
     linkedName = target.statusMark.name || '连携';
   }
@@ -1097,8 +1099,9 @@ function damagePvpPlayer(target,dmg,src,opt){
     budgeted = true;
   }
   if(final <= 0) return;
-  /* ★v206 符咒师技能对将臣 +30%、鬼王/妖圣 +20%（放在预算截断之后，确保实际伤害真的增加） */
-  final = Math.round(final * pvpTalismanCounterMul(src, target, opt));
+  /* ★v206 符咒师技能对将臣 +30%、鬼王/妖圣 +20%（放在预算截断之后，确保实际伤害真的增加）
+     ★v212 投篮百分比裁决不吃职业克制，保证 1/2、2/3 精确落地 */
+  if(!opt.hoopsBurst) final = Math.round(final * pvpTalismanCounterMul(src, target, opt));
   /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
   if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   /* ★v202 将臣起身后的技能/普攻吸血（按最终结算伤害 final 的 30%） */
@@ -1151,7 +1154,7 @@ function damageEnemy(e,dmg,src,opt){
   }
   /* ★ 敌人格挡机制 */
   let blocked = false;
-  if(e.blocking && e.blocking > 0 && !opt.ignoreBlock){   /* ★v190 opt.ignoreBlock：折扇答题伤害不吃格挡减伤 */
+  if(e.blocking && e.blocking > 0 && !opt.ignoreBlock && !opt.hoopsBurst){   /* ★v190 opt.ignoreBlock：折扇答题伤害不吃格挡减伤；★v212 投篮裁决同样不吃格挡 */
     blocked = true;
     dmg *= 0.2; /* 格挡减少80%伤害 */
     spawnText(e.x, e.y, 120+e.h, '格挡!', '#88ccff', 24);
@@ -1163,8 +1166,8 @@ function damageEnemy(e,dmg,src,opt){
   if(src && src.isPlayer && !blocked && !opt.ignoreDef){
     dmg = calcDnfDamage(dmg, src, e);
   }
-  /* ★ DNF 词条：伤害增加 + 属性强化 */
-  if(src && src.isPlayer && !blocked){
+  /* ★ DNF 词条：伤害增加 + 属性强化（★v212 投篮百分比裁决不叠加装备词条，保证比例精确） */
+  if(src && src.isPlayer && !blocked && !opt.hoopsBurst){
     const db = (src.dmgBonusPct || 0) / 100;
     const eb = (src.elemBonusPct || 0) / 100;
     if(db > 0 || eb > 0) dmg *= (1 + db + eb);
@@ -1174,8 +1177,9 @@ function damageEnemy(e,dmg,src,opt){
   if(forced && src && src.forceCrit) src.forceCrit = false;
   const critChance = 0.15 + (src && src.critBonus ? src.critBonus : 0);
   /* ★★v112 炸弹全域引爆：伤害已由叠层公式算定，全屏怪要吃【一样】的数值，
-     这里禁止 damageEnemy 再逐只掷随机暴击，否则同一份伤害会有的暴击有的不暴击。 */
-  const isCrit = opt.noCrit ? false : (forced || (!blocked && Math.random() < critChance));
+     这里禁止 damageEnemy 再逐只掷随机暴击，否则同一份伤害会有的暴击有的不暴击。
+     ★v212 投篮百分比裁决同样禁止暴击，保证命中就是 50% / 66.7% */
+  const isCrit = (opt.noCrit || opt.hoopsBurst) ? false : (forced || (!blocked && Math.random() < critChance));
   /* ★ DNF 词条：暴击伤害 */
   let critMul = 1.8 + ((src && src.critDmgPct) || 0) / 100;
   /* ★ v57：影刃破隐后的强化暴击窗口，所有命中都吃到 ×3.0 */
@@ -1183,7 +1187,7 @@ function damageEnemy(e,dmg,src,opt){
   /* ★★ v64 状态连携增伤：目标处于「连携状态」（且已过施放者自身伤害窗口）时，
      后续技能命中额外增伤，实现 1+1>3。状态技本体伤害不吃自己的加成。 */
   let linkedName = '', linkedColor = '';
-  if(src && src.isPlayer && e.statusMark && (G.t||0) >= (e.statusMark.armAt||0) && (G.t||0) < e.statusMark.until){
+  if(src && src.isPlayer && !opt.hoopsBurst && e.statusMark && (G.t||0) >= (e.statusMark.armAt||0) && (G.t||0) < e.statusMark.until){
     dmg *= (1 + (e.statusMark.bonus || 0));
     linkedName = e.statusMark.name || '连携'; linkedColor = e.statusMark.color || '#ffd166';
   }
@@ -1191,7 +1195,7 @@ function damageEnemy(e,dmg,src,opt){
   if(linkedName) spawnText(e.x + 26, e.y - 30, 150 + e.h, '连携·' + linkedName, linkedColor, 18);
   /* ★ DNF 词条：附加伤害（独立追加一段） */
   let addVal = 0;
-  if(src && src.isPlayer && !blocked && (src.addDmgPct || 0) > 0){
+  if(src && src.isPlayer && !blocked && !opt.hoopsBurst && (src.addDmgPct || 0) > 0){
     addVal = Math.max(1, Math.round(final * (src.addDmgPct || 0) / 100));
     e.hp -= addVal;
   }

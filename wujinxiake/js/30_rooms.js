@@ -959,6 +959,36 @@ function drawHoopsCourtFx(){
     ctx.lineTo(rimX + i*4*sc, rimY + 26*sc);
     ctx.stroke();
   }
+  /* ★v212 篮板上方战报条：投进/没进 + 实际扣除的敌方总生命百分比，固定停留 3 秒 */
+  if(c.banner){
+    const b = c.banner;
+    const pop = Math.min(1, (b.t||0) / 0.16);              /* 冒出时轻微放大回弹 */
+    const fade = b.t > 2.5 ? Math.max(0, (3.0 - b.t) / 0.5) : 1;
+    const ts = Math.round(20 * Math.max(0.9, sc));
+    const ss = Math.round(15 * Math.max(0.9, sc));
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.translate(boardLeft + boardW / 2, boardTop - 14);
+    ctx.scale(0.86 + 0.14 * pop, 0.86 + 0.14 * pop);
+    ctx.font = 'bold ' + ts + 'px system-ui,"Microsoft YaHei",sans-serif';
+    const w1 = ctx.measureText(b.title).width;
+    ctx.font = ss + 'px system-ui,"Microsoft YaHei",sans-serif';
+    const w2 = ctx.measureText(b.sub).width;
+    const bw = Math.max(w1, w2) + 26;
+    const bh = ts + ss + 20;
+    ctx.fillStyle = 'rgba(10,14,20,0.84)';
+    ctx.fillRect(-bw / 2, -bh, bw, bh);
+    ctx.strokeStyle = b.color; ctx.lineWidth = 2;
+    ctx.strokeRect(-bw / 2, -bh, bw, bh);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold ' + ts + 'px system-ui,"Microsoft YaHei",sans-serif';
+    ctx.fillStyle = b.color;
+    ctx.fillText(b.title, 0, -bh + ts / 2 + 6);
+    ctx.font = ss + 'px system-ui,"Microsoft YaHei",sans-serif';
+    ctx.fillStyle = b.hit ? '#ffeaa8' : '#ffd0c8';
+    ctx.fillText(b.sub, 0, -bh + ts + ss / 2 + 10);
+    ctx.restore();
+  }
   ctx.restore();
 }
 
