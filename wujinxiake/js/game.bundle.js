@@ -13598,9 +13598,8 @@ function damagePvpPlayer(target,dmg,src,opt){
      且只约束【技能伤害】——普攻(opt.basic)不吃预算，否则放完技能后普攻被池截断打不出伤害。
      v127：六招额度在8秒窗口内累加，基础总额54.5%，2技能后下一招追加该招基础额度的50%，最高总额65%。 */
   /* ★v168 accBurst 积累型伤害豁免预算池：练习模式不设血量百分比上限（诗人不用此标记，仍受上限约束） */
-  /* ★v221 将臣「第一条血」允许被秒杀：尸变复活之前不套「单次命中额度上限」也不吃「8秒技能预算池」，
-     任何职业一发大招/暴击都能把他第一管血直接打空（打空后照旧触发不死尸变的三段复活）。
-     复活起身（jiangshiRevived=true）之后重新回到常规预算，避免第二管血也一发送走。 */
+  /* ★v222 将臣「第一管血」的预算豁免：尸变复活前不受 8 秒预算池约束（否则一整套六招只掉 54.5%），
+     改由下面的「尸王之躯」累计上限来收口，保证一整套技能刚好把他打到剩 10%。 */
   const jsFirstLife = !!(target && !target.jiangshiRevived && target.weaponIdx !== undefined
       && typeof WEAPONS !== 'undefined' && WEAPONS[target.weaponIdx]
       && WEAPONS[target.weaponIdx].id === 'jiangshi');
@@ -13621,6 +13620,29 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★v206 符咒师技能对将臣 +30%、鬼王/妖圣 +20%（放在预算截断之后，确保实际伤害真的增加）
      ★v212 投篮百分比裁决不吃职业克制，保证 1/2、2/3 精确落地 */
   if(!opt.hoopsBurst) final = Math.round(final * pvpTalismanCounterMul(src, target, opt));
+  /* ★v222 将臣第一管血「尸王之躯」：一整套六招打完的剩余血量按攻击方分档 ——
+     符咒师（天生克制 +30%）一套只让他剩 1%（累计 99%、单次 16.5%），
+     其他职业一套让他剩 10%（累计 90%、单次 15%）；
+     普攻/引爆/百分比等非技能伤害不受此限，仍可补刀收命。 */
+  if(jsFirstLife && !opt.basic && !opt.pctBurst && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst)){
+    const _mx = target.maxHp || 1;
+    const _sw = (src && typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) || null;
+    const _isTalisman = !!(src && (src.charId === 'talismanist' || (_sw && _sw.id === 'talisman')));
+    const _capFrac = _isTalisman ? 0.99 : 0.90;
+    if((G.t || 0) >= (target.jsLifeCapUntil || 0)){ target.jsLifeCapUntil = (G.t || 0) + 8; target.jsLifeAbsorbed = 0; }
+    const _per = Math.round(_mx * _capFrac / 6);
+    if(final > _per) final = _per;
+    const _allow = Math.round(_mx * _capFrac) - (target.jsLifeAbsorbed || 0);
+    if(_allow <= 0){
+      if(!target._jsCapT || (G.t || 0) > target._jsCapT){
+        target._jsCapT = (G.t || 0) + 0.8;
+        spawnText(target.x, target.y - 92, 130, '尸王之躯·免伤', '#ff4a5a', 17);
+      }
+      return;
+    }
+    if(final > _allow) final = _allow;
+    target.jsLifeAbsorbed = (target.jsLifeAbsorbed || 0) + final;
+  }
   /* ★v93 最终保险：引爆最多溢出 25% 血量，防止任何后续加成把秒杀演出变成离谱数字 */
   if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   /* ★v202 将臣起身后的技能/普攻吸血（按最终结算伤害 final 的 30%） */
@@ -13731,6 +13753,18 @@ function damageEnemy(e,dmg,src,opt){
     e.hp -= addVal;
   }
   e.hp -= final; e.hitFlash = 0.12; e.hurtT = blocked ? 0.05 : 0.15;
+  /* ★v222 将臣尸变起身后的超强吸血：刷图里技能/普攻打出的实际伤害也按 30% 回血 */
+  if(src && src.isPlayer && !src.dead && src.jiangshiLifestealUnlocked && (src.jiangshiReviveStage || 0) <= 0
+     && !(opt && opt.noLifesteal) && src.weaponIdx !== undefined && typeof WEAPONS !== 'undefined'
+     && WEAPONS[src.weaponIdx] && WEAPONS[src.weaponIdx].id === 'jiangshi'
+     && src.hp !== undefined && src.maxHp){
+    const _jl = Math.round(final * JIANGSHI_PVP_LIFESTEAL);
+    if(_jl > 0 && src.hp < src.maxHp){
+      const _b = src.hp;
+      src.hp = Math.min(src.maxHp, src.hp + _jl);
+      if(src.hp - _b >= 1) spawnText(src.x, src.y - 100, 110, '吸血 +' + Math.round(src.hp - _b), '#ff6a8a', 15);
+    }
+  }
   /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆/吞噬爆发不触发） */
   if(!blocked && !opt.devourBurst && typeof applyElemPassive === 'function') applyElemPassive(e, src, opt, final + addVal);
   /* ★ 组队刷图：把「打的是哪只、掉了多少血」同步给队友（队友那份战场同步掉血，
@@ -22301,7 +22335,7 @@ function ghoulBite(g){
     const dx = e.x - bx, dy = (e.y - g.y) * 2.2;
     if(dx * dx + dy * dy > (96 + (e.radius || 24)) * (96 + (e.radius || 24))) continue;
     const d = base * (tf ? 1.35 : 1) * ghoulRotBonus(e);
-    damageEnemy(e, d, owner, {kb: 36});
+    damageEnemy(e, d, owner, {kb: 36, noLifesteal: true});   /* 尸傀咬口不再额外吃将臣的 30% 吸血 */
     hitAny = true;
   }
   if(hitAny) jiangshiSkillHeal(owner, (owner.maxHp || 1000) * GHOUL_HEAL_PCT);
@@ -23261,7 +23295,8 @@ function jiangshiRoarFx(p){
 function jiangshiApplyReviveBonus(p){
   p.jiangshiRage = true;
   p.dead = false;
-  p.hp = Math.max(1, Math.round((p.maxHp || 1000) * 0.20));
+  /* ★v222 起身血量 20% → 35%（配 30% 吸血，复活后才有压制力） */
+  p.hp = Math.max(1, Math.round((p.maxHp || 1000) * 0.35));
   /* ★v202 就在「站起来并恢复 20% 生命」这一刻解锁练习模式 30% 吸血 */
   p.jiangshiLifestealUnlocked = true;
   p.hitFlash = 0.12;
