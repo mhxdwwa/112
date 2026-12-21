@@ -1554,7 +1554,7 @@ regMonsterAtlas('bear', 'assets/monsters/bear_atlas.webp', 99.3, 202.2, 192.6, 1
 regMonsterAtlas('boss', 'assets/monsters/boss_atlas.webp', 93.5, 191.6, 192.6, 110);
 regMonsterAtlas('brute', 'assets/monsters/brute_atlas.webp', 121.8, 222.3, 192.6, 110);
 /* ★v216 将臣·尸傀（召唤单位）：美术原生朝左，脚点在格内偏左（锁链拖在右侧） */
-regMonsterAtlas('corpse_puppet', 'assets/monsters/corpse_puppet_atlas.webp', 86.0, 206.0, 174.0, 104, true);
+regMonsterAtlas('corpse_puppet', 'assets/monsters/corpse_puppet_atlas.webp', 86.0, 206.0, 174.0, 86, true);
 regMonsterAtlas('dark_lord', 'assets/monsters/dark_lord_atlas.webp', 100.1, 198.4, 192.6, 110);
 regMonsterAtlas('demon_mage', 'assets/monsters/demon_mage_atlas.webp', 89.5, 197.3, 192.6, 110);
 regMonsterAtlas('demon_soldier', 'assets/monsters/demon_soldier_atlas.webp', 87.9, 191.6, 192.6, 110);
