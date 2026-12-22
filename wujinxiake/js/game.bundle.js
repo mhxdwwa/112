@@ -7395,7 +7395,7 @@ const SKILL_CAST_DUR = {
   strategist:[180,0,0,760,0,0], painter:[190,0,0,780,0,0],
   poet:[200,0,0,650,0,0], serpent:[340,0,0,0,0,0],
   bomber:[200,580,560,620,210,900], wind:[520,0,0,0,0,0],
-  earth:[300,460,1500,620,1400,2700], jiangshi:[240,240,300,780,1150,560],
+  earth:[300,460,1500,620,1400,5200], jiangshi:[240,240,300,780,1150,560],
   ghost:[560,0,0,0,0,0], demon:[240,280,320,0,0,0],
   /* ★★ v135 新增9职业演出锁 */
   judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
@@ -22247,11 +22247,20 @@ function castEarthCage(){
 
 /* 6 搬山压顶：双手插入地脉，把一整座山连根拔起搬到敌人头顶，山影遮天后脱手砸下 */
 function castEarthSeal(){
+  /* ★v230 搬山压顶：山体悬停 4 秒，敌人被山威减速 90%，3 秒内没走出山影就被压成肉泥。
+     时间轴（相对施法）：
+       0ms    地脉炸裂 + 山威（范围内减速 90%，持续 3.4s，留 3 秒逃命窗口）
+       160ms  身后大地拱起一整座山（lift）
+       900ms  山移到敌人头顶悬停，开出「山影」警戒指环；山体特效总时长 4.0s
+       3900ms 3 秒到期 → 仍在山影内的敌人直接秒杀；已逃出的只吃冲击波
+       4400ms 山崩余波 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   const layers = earthSpendLayers(p);
   const bonus = earthEmpowerTake(p);
   const fc = p.facing || 1;
+  const R = 380 + layers*22;                 /* 山影半径：这一圈里没跑出去就死 */
+  let crushSpot = null;                      /* 900ms 时确定的山影中心，供 3900ms 判定 */
   skCastPose(p, 1.1, '搬 山 压 顶', '#b8941f', 62);
   skCastAura(p, 1.1, '#c9a227', 6 + layers);
   addEffect('groundCrack', p.x, p.y, 0.95, {r:175, color:'#d8b84a'});
@@ -22263,32 +22272,59 @@ function castEarthSeal(){
       {w:470 + layers*60, h:380 + layers*45, mode:'lift', color:'#c9a227', dust:true});
     skShake(12, 0.08, '#c9a227');
   });
-  skAt(1080, ()=>{
+  skAt(900, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 130, 700);
-    addEffect('earthMountain', s.x, s.y, 2.15,
-      {w:760 + layers*80, h:420 + layers*45, hover:200 + layers*12, fall:0.5, color:'#c9a227', dust:true});
+    const s2 = skSpot(p, tg, 130, 700);
+    crushSpot = {x:s2.x, y:s2.y};
+    const now = G.t || 0;
+    /* 山影警戒指环：3 秒内一直圈着秒杀范围，看得见才知道要跑 */
+    addEffect('hitRing', s2.x, s2.y, 3.0, {color:'#e8cf6e', r:R});
+    addEffect('earthMountain', s2.x, s2.y, 4.0,
+      {w:760 + layers*80, h:420 + layers*45, hover:200 + layers*12, fall:0.75, color:'#c9a227', dust:true});
+    spawnText(s2.x, s2.y - 330, 190, '山 · 压 顶', '#e8cf6e', 30);
+    /* 山威：山影范围内敌人移速掉到 10%，3.4 秒后才恢复（留 3 秒逃命窗口） */
     for(const e of accTargets(p)){
-      if(e && !e.dead) e.staggerUntil = Math.max(e.staggerUntil||0, (G.t||0) + 0.9);
+      if(!e || e === p || e.dead || e.alive === false) continue;
+      if(Math.abs((e.x||s2.x) - s2.x) > R*1.15 || Math.abs((e.y||s2.y) - s2.y) > 170) continue;
+      e.cbSlow = 0.10; e.cbSlowUntil = now + 3.4;
+      spawnText(e.x, e.y - 96, 150, '山威 · 减速 90%', '#e8cf6e', 19);
     }
-    spawnText(s.x, s.y - 320, 190, '山 · 压 顶', '#e8cf6e', 30);
     skShake(10, 0.06, '#c9a227');
   });
-  skAt(2110, ()=>{
+  skAt(3900, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 140, 760);
-    meleeAoe(p, s.x, s.y, 340 + layers*22, Math.round(A*150*bonus), {kb:520, launch:true});
-    for(let i=0;i<9;i++) addEffect('groundCrack', s.x+(i-4)*76, s.y, 0.8, {r:78, color:'#c9a227'});
-    earthDebris(s.x, s.y, 22, {spMin:240, spMax:560, sizeMin:7, sizeMax:14});
-    addEffect('hitRing', s.x, s.y-30, 0.6, {color:'#ffe0a0', r:340});
+    const s2 = crushSpot || skSpot(p, tg, 140, 760);
+    const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
+                 ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true};
+    for(const e of accTargets(p)){
+      if(!e || e === p || e.dead || e.alive === false) continue;
+      const inZone = Math.abs((e.x||s2.x) - s2.x) <= R*0.92 && Math.abs((e.y||s2.y) - s2.y) <= 130;
+      if(!inZone) continue;
+      /* 3 秒没走出山影 → 压成肉泥（PvP 对手走玩家伤害通道，绝不反噬自己） */
+      if(e === G.player || e === G.player2){
+        if(e === p) continue;
+        damagePvpPlayer(e, Math.max(1, Math.round(e.hp||1)), p, opt);
+      }else{
+        damageEnemy(e, Math.max(1, Math.round(e.hp||1)), p, opt);
+        spawnParticles(e.x, e.y-50, 26, {color:'#ffe9a8', spMin:70, spMax:360,
+          lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:6, grav:-160});
+      }
+      spawnText(e.x, e.y-160, 160, '压 · 秒杀', '#fff3b0', 25);
+    }
+    /* 逃出山影的敌人：只吃一记冲击波 */
+    meleeAoe(p, s2.x, s2.y, 340 + layers*22, Math.round(A*96*bonus), {kb:520, launch:true});
+    for(let i=0;i<9;i++) addEffect('groundCrack', s2.x+(i-4)*76, s2.y, 0.8, {r:78, color:'#c9a227'});
+    earthDebris(s2.x, s2.y, 22, {spMin:240, spMax:560, sizeMin:7, sizeMax:14});
+    addEffect('hitRing', s2.x, s2.y-30, 0.6, {color:'#ffe0a0', r:340});
+    addEffect('shockWave', s2.x, s2.y, 0.8, {facing:fc, r:430, color:'#ffe0a0'});
     G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#d8b84a';
     skShake(26, 0.14, '#c9a227');
   });
-  skAt(2520, ()=>{
+  skAt(4400, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 140, 760);
-    meleeAoe(p, s.x, s.y, 300 + layers*18, Math.round(A*58*bonus), {kb:260});
-    earthDebris(s.x, s.y, 12, {spMin:120, spMax:320, sizeMin:5, sizeMax:10});
+    const s2 = crushSpot || skSpot(p, tg, 140, 760);
+    meleeAoe(p, s2.x, s2.y, 300 + layers*18, Math.round(A*58*bonus), {kb:260});
+    earthDebris(s2.x, s2.y, 12, {spMin:120, spMax:320, sizeMin:5, sizeMax:10});
     skShake(14, 0.08, '#c9a227');
   });
 }
@@ -37842,8 +37878,11 @@ function drawSnowMountainNear(){
 /* ★ 实景背景素材：国风渲染山水分层叠加；未加载完成时降级到程序几何绘制。
    每类环境可注册一张宽幅山水，activeBgKey() 按当前环境匹配。 */
 /* ★v229 息壤特效贴图（山体/土浪）—— 复用全局 FX_IMAGES 注册器 */
-regFxImg('earthMt', 'assets/fx/earth_mountain.webp?v=1');
-regFxImg('earthWv', 'assets/fx/earth_wave.webp?v=1');
+regFxImg('earthMt', 'assets/fx/earth_mountain.webp?v=230');
+regFxImg('earthWv', 'assets/fx/earth_wave.webp?v=230');
+/* ★v230 贴图可用判定：ok 标记可能滞后（onload 尚未回调），只要像素已就绪就直接用，
+   避免"图已下好却还在画几何剪影"的情况。 */
+function _fxReady(im){ return !!(im && (im.ok || (im.complete && im.naturalWidth > 0))); }
 const BG_IMAGES = {};
 function regBgImg(key, path){
   const im = new Image();
@@ -42785,7 +42824,8 @@ function drawEffects(dt){
          mode:'lift' = 从地下长出（底边对齐向上揭开）；默认 = 悬停敌阵头顶后砸落。 */
       const W = (ef.w || 620) * sc;
       const IMG = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.earthMt : null;
-      const ratio = (IMG && IMG.ok) ? (IMG.height / IMG.width) : 0.72;
+      const hasMt = _fxReady(IMG);
+      const ratio = hasMt ? (IMG.height / IMG.width) : 0.72;
       const H = W * ratio;
       const hoverPx = (ef.hover || 420) * sc;
       const fallK = (ef.fall === undefined ? 0.55 : ef.fall);
@@ -42816,7 +42856,7 @@ function drawEffects(dt){
       ctx.fill();
       /* 山体本体 */
       ctx.globalAlpha = a;
-      if(IMG && IMG.ok){
+      if(hasMt){
         ctx.save();
         if(reveal < 1){
           ctx.beginPath();
@@ -42872,7 +42912,8 @@ function drawEffects(dt){
       /* ★v229 息壤：掀地成浪 —— 翻卷土墙贴图，自左向右翻开（右端为浪头） */
       const W = (ef.w || 220)*sc, fc = ef.facing || 1;
       const IMG = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.earthWv : null;
-      const ratio = (IMG && IMG.ok) ? (IMG.height/IMG.width) : 0.22;
+      const hasWv = _fxReady(IMG);
+      const ratio = hasWv ? (IMG.height/IMG.width) : 0.22;
       const rise = clamp(k/0.26, 0, 1);
       const fade = k > 0.66 ? clamp((1-k)/0.34, 0, 1) : 1;
       const H = W*ratio*(1.5 + 0.5*rise);
@@ -42895,7 +42936,7 @@ function drawEffects(dt){
       ctx.save();
       ctx.translate(ef.x, ef.y);
       ctx.scale(fc, 1);
-      if(IMG && IMG.ok){
+      if(hasWv){
         ctx.save();
         ctx.beginPath();
         ctx.rect(-W*0.55, -H - 4, W*1.10*rise, H + 8);
