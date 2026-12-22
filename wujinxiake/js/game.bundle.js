@@ -17133,6 +17133,17 @@ const GG_ELEMS = [
     st:{ st:'hurt', stName:'厚土·震骨', stDur:0.9 } }
 ];
 
+/* ★v256 引动天地异象：五行各引一种天象自天而降压向敌人 */
+const GG_OMEN = [
+  { key:'gg_omen_gold',  name:'天戈金雨', w:340 },
+  { key:'gg_omen_wood',  name:'万木垂藤', w:320 },
+  { key:'gg_omen_water', name:'天河倒泻', w:330 },
+  { key:'gg_omen_fire',  name:'陨火天降', w:300 },
+  { key:'gg_omen_earth', name:'山岳压顶', w:362 }
+];
+const GG_RISE = 0.28;      /* 举字上天 */
+const GG_DROP = 0.24;      /* 天象压落 */
+
 /* 相生 / 相克 */
 const GG_SHENG = { '木':'火', '火':'土', '土':'金', '金':'水', '水':'木' };
 const GG_KE    = { '金':'木', '木':'土', '土':'水', '水':'火', '火':'金' };
@@ -17290,9 +17301,9 @@ function drawGoldenGlyphWorld(){
       const s = arr[i];
       const el = now - s.t0;
       const tSolid = s.write;
-      const tFly0 = s.write + 0.12;
-      const tEnd = tFly0 + s.fly;
-      if(el > tEnd + 0.55){ arr.splice(i, 1); continue; }
+      const tFly0 = s.write + 0.10;
+      const tEnd = tFly0 + GG_RISE;
+      if(el > tEnd){ arr.splice(i, 1); continue; }   /* 字举上天即散，交由天象压落 */
       /* 目标点跟随（打活人时字会转向追人） */
       if(s.ref && !s.ref.dead){ s.tx = s.ref.x; s.ty = s.ref.y - (s.up ? 120 : 96); }
       let px, py, alpha = 1, prog, rot = 0, size = s.size;
@@ -17305,43 +17316,32 @@ function drawGoldenGlyphWorld(){
       } else if(el < tFly0){
         prog = 1;
         px = s.ox; py = s.oy - 6;
-        const k = (el - tSolid) / 0.12;
+        const k = (el - tSolid) / 0.10;
         size = s.size * (1 + 0.10 * Math.sin(k * Math.PI));
         alpha = 1;
-      } else if(el < tEnd){
-        prog = 1;
-        const k = clamp((el - tFly0) / s.fly, 0, 1);
-        const e = 1 - Math.pow(1 - k, 2.4);
-        px = s.ox + (s.tx - s.ox) * e;
-        py = s.oy + (s.ty - s.oy) * e;
-        if(s.up) py -= Math.sin(k * Math.PI) * s.up;
-        else py -= Math.sin(k * Math.PI) * 26;
-        rot = (s.rot0 || 0) + k * TAU * 1.0;
-        size = s.size * (1 + 0.14 * k);
-        /* 残影：三层，越来越淡 */
-        for(let g2 = 3; g2 >= 1; g2--){
-          const kb = clamp(k - g2 * 0.055, 0, 1);
-          const eb = 1 - Math.pow(1 - kb, 2.4);
-          let bx = s.ox + (s.tx - s.ox) * eb;
-          let by = s.oy + (s.ty - s.oy) * eb;
-          if(s.up) by -= Math.sin(kb * Math.PI) * s.up; else by -= Math.sin(kb * Math.PI) * 26;
-          ggDrawChar(s.ch, bx, by, s.size * (1 + 0.10 * kb), 1, 0.13 * (4 - g2) / 3 * (1 - k * 0.4),
-            s.pal, (s.rot0 || 0) + kb * TAU);
-        }
       } else {
-        const k = clamp((el - tEnd) / 0.55, 0, 1);
-        px = s.tx; py = s.ty;
+        /* —— 举字上天：字脱离笔端、旋转缩小、直冲天际，化作引动天象的符引 —— */
+        const k = clamp((el - tFly0) / (tEnd - tFly0), 0, 1);
+        const e = Math.pow(k, 0.78);
         prog = 1;
-        alpha = 1 - k;
-        size = s.size * (1.14 + k * 0.7);
-        rot = TAU;
+        px = s.ox + Math.sin(k * 9) * 6;
+        py = s.oy - 6 - (s.up ? s.up * 2.2 : 250) * e;
+        size = s.size * (1 - 0.44 * e);
+        alpha = 1 - Math.pow(k, 1.55);
+        rot = (s.rot0 || 0) + k * 1.1;
+        /* 上升残影 */
+        for(let g2 = 2; g2 >= 1; g2--){
+          const kb = clamp(k - g2 * 0.11, 0, 1);
+          ggDrawChar(s.ch, s.ox + Math.sin(kb * 9) * 5, s.oy - 6 - (s.up ? s.up * 2.2 : 250) * Math.pow(kb, 0.78),
+            s.size * (1 - 0.42 * kb), 1, 0.17 * (3 - g2) / 2 * (1 - kb), s.pal, (s.rot0 || 0) + kb * 1.1);
+        }
+        /* 上冲的金色笔气 */
+        if(Math.random() < 0.9){
+          addEffect('spark', px + rand(-34, 34), py + rand(-34, 34), 0.34,
+            { color:s.pal.glow, size:3.6, vy:rand(-200, -70), vx:rand(-30, 30) });
+        }
       }
       ggDrawChar(s.ch, px, py, size, prog, alpha, s.pal, rot);
-      /* 飞行途中的金粉尾迹 */
-      if(el > tSolid && el < tEnd && Math.random() < 0.85){
-        addEffect('spark', px + rand(-size*0.3, size*0.3), py + rand(-size*0.3, size*0.3), 0.30,
-          { color:s.pal.glow, size:3.2, vy:rand(20, 70), vx:rand(-40,40) });
-      }
     }
   }
 
@@ -17535,7 +17535,7 @@ function ggImpact(p, E, spot, opt){
   if(typeof fxHitstop === 'function') fxHitstop(0.05);
   ggImpactArr().push({ t0:G.t || 0, x:tx, y:ty, idx:E.idx, dur:opt.impDur || 1.6 });
   if(typeof fx255Push === 'function') fx255Push('burst', tx, ty, 0.8, { idx:E.idx, big:opt.big ? 1 : 0 });
-  spawnText(tx, ty - 150, 190, E.ch + ' 字 爆', E.pal.hot, 26);
+
 }
 
 /* ---- 8. 六个技能 ---- */
@@ -17547,6 +17547,7 @@ function ggCast(idx){
   if(typeof playSound === 'function') playSound('skillCast');
   const tg = skAim(p, E.range);
   const s = skSpot(p, tg, 150, E.range);
+  const gy = p.y;
   p.facing = (s.x >= p.x) ? 1 : -1;
   const face = p.facing;
   skCastPose(p, E.pose, E.title, E.pal.mid, 38);
@@ -17562,8 +17563,22 @@ function ggCast(idx){
     if(t && !t.dead) ref = t;
   }
   ggSpawn(p, E, { x:s.x, y:s.y - 96 }, { write:E.write, fly:E.fly, size:E.size, ref:ref });
-  const hitMs = Math.round((E.write + 0.12 + E.fly) * 1000);
-  skAt(hitMs, () => { ggImpact(p, E, { x:s.x, y:s.y - 96 }, {}); });
+  const OM = GG_OMEN[idx] || GG_OMEN[0];
+  const tRise = E.write + 0.10;
+  const hitMs = Math.round((tRise + GG_RISE + GG_DROP) * 1000);
+  /* 字离笔上天 → 天幕卷云翻涌，同一种天象自高空压下（与字升天同步，落地即命中） */
+  skAt(Math.round(tRise * 1000), () => {
+    if(!G || !p) return;
+    if(typeof fx255Push === 'function'){
+      fx255Push('omenRise', p.x + (p.facing || 1) * 40, p.y - 210, 0.66, {});
+      fx255Push('omen', s.x, gy + 8, GG_RISE + GG_DROP, { img:OM.key, w:OM.w });
+    }
+    addEffect('hitRing', p.x + (p.facing || 1) * 40, p.y - 230, 0.5, { color:E.pal.mid, r:130 });
+  });
+  skAt(hitMs, () => {
+    if(typeof fx255Push === 'function') fx255Push('omen', s.x, gy + 8, 0.32, { img:OM.key, w:OM.w, stay:true });
+    ggImpact(p, E, { x:s.x, y:s.y - 96 }, {});
+  });
 }
 
 /* 6 技「衍」：写衍字升空，五色环炸开，引爆残留五行印记 */
@@ -17578,7 +17593,7 @@ function ggCastDerive(){
   p.facing = (s.x >= p.x) ? 1 : -1;
   skCastPose(p, 1.55, '五 行 衍 化', '#ffd76a', 46);
   /* 书写全程霸体 */
-  p.absInvulnUntil = Math.max(p.absInvulnUntil || 0, now + 1.75);
+  p.absInvulnUntil = Math.max(p.absInvulnUntil || 0, now + 2.25);
   p.absImmLabel = '五行衍化 · 万法不侵';
   p.absImmTint = '#ffd76a';
   addEffect('hitRing', p.x + (p.facing || 1) * 40, p.y - 100, 0.45, { color:'#ffd76a', r:90 });
@@ -17587,6 +17602,20 @@ function ggCastDerive(){
   let ref = null;
   if(G.isPvp){ const t = (p === G.player) ? G.player2 : G.player; if(t && !t.dead) ref = t; }
   ggSpawn(p, E, { x:s.x, y:s.y - 120 }, { write:1.5, fly:0.5, size:230, ref:ref, up:150, rot0:0 });
+  /* 衍字升天 → 五种天象依次自天压落，再把残留印记一起引爆 */
+  skAt(1360, () => {
+    if(!G || !p) return;
+    if(typeof fx255Push === 'function'){
+      fx255Push('omenRise', p.x + (p.facing || 1) * 30, p.y - 250, 1.0, {});
+      for(let k = 0; k < 5; k++){
+        const OM2 = GG_OMEN[k];
+        const dx = (k - 2) * 76;
+        fx255Push('omen', s.x + dx, p.y + 8 - Math.abs(k - 2) * 10, 0.55 + k * 0.055,
+          { img:OM2.key, w:Math.round(OM2.w * 0.86), stay:(k === 4) });
+      }
+    }
+    if(typeof skShake === 'function') skShake(12, 0.08, '#ffe08a');
+  });
   skAt(2150, () => {
     if(!G) return;
     let tx = s.x, ty = s.y;
@@ -17633,6 +17662,7 @@ function ggCastDerive(){
     ggImpactArr().push({ t0:G.t || 0, x:tx, y:ty, idx:0, dur:2.0 });
     if(typeof fx255Push === 'function') fx255Push('burst', tx, ty, 1.0, { idx:0, big:1 });
     spawnText(tx, ty - 190, 240, '五 行 衍 化', '#fff6d8', 32);
+    if(typeof fx255Push === 'function') fx255Push('omenRise', tx, ty - 210, 0.7, {});
     spawnText(tx, ty - 148, 200, '引爆印记 ' + marks + ' 枚', '#ffe9a8', 22);
   });
 }
@@ -18113,11 +18143,24 @@ function fx255Img(key){
   const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES[key] : null;
   return (im && im.ok && im.naturalWidth) ? im : null;
 }
-const FX255_KEYS = ['gg_burst','gg_ink','kx_lotus','kx_wall','kx_staff','fg_anvil','fg_soul','fg_hammer','ar_field','ar_rain','ar_arrow'];
+const FX255_KEYS = ['gg_burst','gg_ink','gg_omen_gold','gg_omen_wood','gg_omen_water','gg_omen_fire','gg_omen_earth','gg_omen_sky',
+  'kx_lotus','kx_wall','kx_staff','fg_anvil','fg_soul','fg_hammer','ar_field','ar_rain','ar_arrow'];
+const FX255_BY_JOB = {
+  painter: ['gg_burst','gg_ink','gg_omen_gold','gg_omen_wood','gg_omen_water','gg_omen_fire','gg_omen_earth','gg_omen_sky'],
+  monkey:  ['kx_staff','kx_lotus','kx_wall','gg_burst'],
+  forge:   ['fg_hammer','fg_anvil','fg_soul','gg_burst'],
+  archer:  ['ar_arrow','ar_field','ar_rain','gg_burst']
+};
 function fx255Warm(){
   if(!G) return;
+  const self = (G.player && WEAPONS[G.player.weaponIdx]) ? WEAPONS[G.player.weaponIdx].id : '';
+  const foe  = (G.player2 && WEAPONS[G.player2.weaponIdx]) ? WEAPONS[G.player2.weaponIdx].id : '';
+  const mine = (FX255_BY_JOB[self] || []).concat(FX255_BY_JOB[foe] || []);
+  for(const k of mine){ try{ warmFxImg(k); }catch(e){} }
+  if(G._fx255Warm) return;
   G._fx255Warm = 1;
-  for(const k of FX255_KEYS){ try{ warmFxImg(k); }catch(e){} }
+  const rest = FX255_KEYS.filter(k => mine.indexOf(k) < 0);
+  setTimeout(() => { for(const k of rest){ try{ warmFxImg(k); }catch(e){} } }, 1600);
 }
 function fx255Push(kind, x, y, dur, opt){
   if(!G) return;
@@ -18175,6 +18218,24 @@ function drawFx255World(){
         ctx.save();
         ctx.globalAlpha = Math.min(1, fade * 1.2);
         ctx.drawImage(im, it.x - W * 0.5, it.y - H, W, H);
+        ctx.restore();
+      } else if(it.kind === 'omen'){
+        const im = fx255Img(it.opt.img); if(!im) continue;
+        const W = (it.opt.w || 320) * (1 + 0.06 * k);
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        const y0 = it.y - 430, y1 = it.y;
+        const by = it.opt.stay ? y1 : (y0 + (y1 - y0) * Math.pow(k, 1.55));
+        ctx.save();
+        ctx.globalAlpha = it.opt.stay ? Math.max(0, (1 - k) * 0.72) : (Math.min(1, k * 3.2) * (1 - Math.pow(k, 7) * 0.55));
+        ctx.drawImage(im, it.x - W * 0.5 + Math.sin(k * 13) * 5, by - H, W, H);
+        ctx.restore();
+      } else if(it.kind === 'omenRise'){
+        const im = fx255Img('gg_omen_sky'); if(!im) continue;
+        const W = 540 * (1 + 0.22 * k);
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = Math.sin(Math.min(1, k) * Math.PI) * 0.85;
+        ctx.drawImage(im, it.x - W * 0.5, it.y - H * 0.55, W, H);
         ctx.restore();
       } else if(it.kind === 'staff'){
         const im = fx255Img('kx_staff'); if(!im) continue;
@@ -27371,6 +27432,13 @@ try{
   regFxImgLazy('kx_staff',  'assets/fx/kx_staff.webp?v=255');
   regFxImgLazy('fg_hammer', 'assets/fx/fg_hammer.webp?v=255');
   regFxImgLazy('ar_arrow',  'assets/fx/ar_arrow.webp?v=255');
+  /* ★v256 丹青客引动天地异象：金戈 / 垂藤 / 天瀑 / 陨火 / 山岳 / 天象卷云 */
+  regFxImgLazy('gg_omen_gold',  'assets/fx/gg_omen_gold.webp?v=256');
+  regFxImgLazy('gg_omen_wood',  'assets/fx/gg_omen_wood.webp?v=256');
+  regFxImgLazy('gg_omen_water', 'assets/fx/gg_omen_water.webp?v=256');
+  regFxImgLazy('gg_omen_fire',  'assets/fx/gg_omen_fire.webp?v=256');
+  regFxImgLazy('gg_omen_earth', 'assets/fx/gg_omen_earth.webp?v=256');
+  regFxImgLazy('gg_omen_sky',   'assets/fx/gg_omen_sky.webp?v=256');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
