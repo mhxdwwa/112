@@ -5789,11 +5789,11 @@ const WEAPONS = [
     combo:[ {type:'thrust',dmg:0.85,reach:105,windup:0.04,strike:0.04,recover:0.08,kb:100,sound:'swordSwing'},{type:'sweep',dmg:0.90,reach:110,windup:0.05,strike:0.05,recover:0.09,kb:120,sound:'swordSwing'},{type:'thrust',dmg:1.00,reach:112,windup:0.06,strike:0.05,recover:0.11,kb:140,sound:'swordSwing'},{type:'sweep',dmg:1.25,reach:118,windup:0.08,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.70,reach:130,windup:0.14,strike:0.09,recover:0.26,kb:400,launch:true,sound:'swordSwing'} ],
         skills:[
       {name:'图穷匕见',key:'1',cost:12,cd:2.2,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《战国策》· 荆轲刺秦',desc:'化影掠至敌后，图穷匕见——双匕交叉一击重创'},
-      {name:'藏形匿影',key:'2',cost:20,cd:14.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《鬼谷子》· 藏形匿影',desc:'隐入暗影，敌人无法伤你分毫——隐身中出招即破隐，破隐一击必定暴击'},
+      {name:'藏形匿影',key:'2',cost:20,cd:14.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《鬼谷子》· 藏形匿影',desc:'隐入暗影，敌人无法伤你分毫——隐身中出招即破隐，破隐一击必定暴击；并开启 6 秒「割喉窗口」'},
       {name:'见血封喉',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《刺客列传》· 毒匕一脉',desc:'淬毒双匕封喉定身，血毒三袭攻心'},
       {name:'以血还血',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'《刺客列传》· 血影一脉',desc:'穿敌而过汲取鲜血——伤敌愈己，血煞余波两段追击'},
       {name:'鱼肠匕现',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'《刺客列传》· 专诸刺王僚',desc:'鱼肠藏刃自天而降——匕雨三落，一匕穿甲炸裂'},
-      {name:'白虹贯日',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:19.0,src:'《战国策》· 聂政刺韩傀',desc:'聂政之刺韩傀，白虹贯日——遁影十天裂，十字双斩一击贯日'}
+      {name:'瞬杀',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:19.0,src:'《刺客列传》· 一击毙命',desc:'瞬移到敌人身后，一记红色匕首气弧横划咽喉、脖子喷血 3 秒；在藏形匿影的割喉窗口内出手：20% 割喉直接秒杀，未割喉则按敌方总血量 50% 重创'}
     ] },
   { id:'beast', name:'兽魂铃', color:'#35d0ba', atkMul:1.20, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.05,reach:120,windup:0.09,strike:0.07,recover:0.14,kb:170,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:126,windup:0.10,strike:0.07,recover:0.15,kb:190,sound:'bladeSwing'},{type:'chop',dmg:1.20,reach:130,windup:0.11,strike:0.08,recover:0.17,kb:220,sound:'bladeSwing'},{type:'upcut',dmg:1.40,reach:134,windup:0.13,strike:0.09,recover:0.20,kb:280,sound:'bladeSwing'},{type:'slam',dmg:3.00,reach:150,windup:0.18,strike:0.11,recover:0.32,kb:520,launch:true,sound:'bladeSwing'} ],
@@ -5960,7 +5960,7 @@ const WEAPONS = [
       {name:'车·横冲',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'象棋·车',desc:'车棋横冲直撞，沿轨道碾压敌人'},
       {name:'马·踏营',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'象棋·马',desc:'马走日字踏营，跳跃突袭敌阵'},
       {name:'炮·隔山',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'象棋·炮',desc:'炮棋隔山打牛，越阵轰击'},
-      {name:'一子定乾坤',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'棋圣·定乾坤',desc:'天外一子落下，整盘棋子齐鸣定乾坤'}
+      {name:'一子定乾坤',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'棋圣·定乾坤',desc:'天色转白，天外落下一根食指，指尖托着随机白子或黑子缓缓按向敌人：白子抽干内力且回蓝减半（小怪即死/BOSS 掉 80%），黑子碎其气血（小怪即死/BOSS 掉 60%）'}
     ] },
   { id:'mirror', name:'引梦铃', color:'#b3a4ff', atkMul:1.04, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:225,windup:0.05,strike:0.05,recover:0.10,kb:135,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:235,windup:0.06,strike:0.06,recover:0.12,kb:165,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:245,windup:0.08,strike:0.06,recover:0.14,kb:195,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:255,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:265,windup:0.15,strike:0.10,recover:0.30,kb:400,launch:true,sound:'swordSwing'} ],
@@ -6008,7 +6008,7 @@ const WEAPONS = [
       {name:'厚甲·反噬',key:'1',cost:11,cd:4.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'饕餮·反噬',desc:'反噬护甲6秒，抵御所有技能20%伤害'},
       {name:'吞纳虚空',key:'2',cost:21,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'饕餮·纳虚',desc:'吸尽场上精灵，练习模式域外+10、刷图+20碎片（仅计数，不增伤）'},
       {name:'蛊惑·丰蓝',key:'3',cost:36,cd:10.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'蛊惑丰蓝',desc:'给敌人灌满内力，诱使其频频出招'},
-      {name:'噬魂傀儡',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'噬魂傀儡',desc:'强迫敌人自放技能直至蓝尽，被迫招式伤害-20%'},
+      {name:'虚空遁·吞噬黑暗',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'虚空遁',desc:'面前撕裂虚空、模型缩小钻进去 3 秒（万法不侵、任何伤害都打不到），从洞口钻出时吸回 20 只黑暗精灵'},
       {name:'饕餮回春',key:'5',cost:46,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'饕餮回春',desc:'按已损失血量比例回血，越残血回复越多'},
       {name:'万噬齐发',key:'6',cost:0,cd:20.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'万噬齐发',desc:'无需内力，有精灵即可爆发；精灵按乘方成长、不设上限，练习模式可秒杀，CD受装备冷却缩减'}
     ] },
@@ -12680,7 +12680,7 @@ const CHARACTERS = [
     pal:{skin:'#e8c8a0', cloth:'#2a2438', cloth2:'#1a1624', belt:'#ff5fa2', hat:'#16121e', pants:'#1a1624'},
     hp:4800, mp:75, atk:13, spd:300, crit:8,
     color:'#ff5fa2',
-    skillDesc:['图穷匕见', '藏形匿影', '见血封喉', '以血还血', '鱼肠匕现', '白虹贯日']
+    skillDesc:['图穷匕见', '藏形匿影', '见血封喉', '以血还血', '鱼肠匕现', '瞬杀']
   },
   {
     id:'beast', name:'驭兽师', title:'万兽灵官', weaponIdx:10, weaponType:'beast',
@@ -12850,7 +12850,7 @@ const CHARACTERS = [
     pal:{skin:'#cbb8a0', cloth:'#3a1e4a', cloth2:'#21102e', belt:'#a34aff', hat:'#21102e', pants:'#21102e'},
     hp:5400, mp:85, atk:12, spd:235, crit:4,
     color:'#a34aff',
-    skillDesc:['厚甲·反噬', '吞纳虚空', '蛊惑·丰蓝', '噬魂傀儡', '饕餮回春', '万噬齐发']
+    skillDesc:['厚甲·反噬', '吞纳虚空', '蛊惑·丰蓝', '虚空遁·吞噬黑暗', '饕餮回春', '万噬齐发']
   },
   {
     id:'spin', name:'陀螺侠', title:'旋风暴客', weaponIdx:31, weaponType:'spin',
@@ -13644,7 +13644,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   if((target.absInvulnUntil || 0) > (G.t || 0)){
     if(!target._absImmShown){
       target._absImmShown = true;
-      if(typeof spawnText === 'function') spawnText(target.x, target.y - 96, 120, '剑锁·万法不侵', '#cfe6ff', 16);
+      if(typeof spawnText === 'function') spawnText(target.x, target.y - 96, 120,
+        target.absImmLabel || '剑锁·万法不侵', target.absImmTint || '#cfe6ff', 16);
     }
     return;
   }
@@ -14108,7 +14109,7 @@ function killEnemy(e){
 function damagePlayer(dmg){
   const p = G.player;
   if(p.invuln > 0 || p.dead) return;
-  /* ★v242 绝对无敌：剑士「一剑开天门」演出期间，陷阱/毒火/怪物的真实伤害一并无效 */
+  /* ★v242 绝对无敌：剑士「一剑开天门」/ 吞吞兽「虚空遁」期间，陷阱/毒火/怪物的真实伤害一并无效 */
   if((p.absInvulnUntil || 0) > (G.t || 0)) return;
   /* ★ 藏形匿影：隐身中无法被怪物 / BOSS 命中 */
   if(p.stealthT > 0){ spawnText(p.x, p.y, 150, '匿影闪避', '#ff5fa2', 18); return; }
@@ -14746,10 +14747,28 @@ function castChessCannon(){
   });
 }
 function castChessDecide(){
-  return v137Cast(v137Begin(5, '一 子 定 乾 坤', '#f0dfae', false), {
-    shape:'chess', shots:6, delay:340, waves:3, gap:360, impact:chessImpact, onCast:chessCast,
-    hit:{ radius:200, stun:1.0, stunColor:'#fffbe0', launch:true, flash:true }
+  /* ★v252「一子定乾坤」重做：天色转白 → 云中落下一根食指 → 指尖托着随机白/黑子缓缓按向敌人。
+     白子：抽干内力 + 本局回蓝减半（小怪直接毙命 / Boss 掉 80% 血 / 玩家 18% 血 + 抽干蓝）
+     黑子：小怪直接毙命 / Boss 掉 60% 血 / 玩家掉 35% 血
+     演出 3.4 秒，敌人在按下的瞬间被定住 1.1 秒。 */
+  const c = nxBegin(5, '一 子 定 乾 坤', '#f0dfae', false);
+  if(!c) return;
+  const p = c.p;
+  const tg = skAim(p, 240);
+  p.facing = (tg.x >= p.x) ? 1 : -1;
+  const white = Math.random() < 0.5;
+  p.chessFinger = { t0: G.t || 0, ref: tg.ref || null, cx: tg.x, cy: tg.y, white: white, done: false };
+  playSound('skillCast');
+  skShake(10, 0.12, '#f0dfae');
+  G.flash = Math.max(G.flash || 0, 0.18); G.hitFlashColor = '#ffffff';
+  skAt(1420, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const F = p.chessFinger;
+    if(!F || F.done) return;
+    F.done = true;
+    chessDecideResolve(p, F);
   });
+  skAt(3350, function(){ if(p) p.chessFinger = null; });
 }
 
 /* ---------------- 镜师：镜相反制型 —— 反射 / 镜像 / 折射 / 幻境 ---------------- */
@@ -15900,28 +15919,59 @@ function castDevourRend(){
   spawnText(p.x, p.y - 150, 170, '蛊惑：敌人内力充沛，频频出招', '#7fd4ff', 19);
 }
 
-/* 4技能：噬魂·傀儡 —— 4秒内敌人无法自控，被迫把已冷却技能全部放出攻击吞吞兽；一轮放完或4秒到才恢复自控 */
+/* 4技能：虚空遁·吞噬黑暗 —— 面前撕裂虚空，模型缩小钻进去 3 秒（期间万法不侵），
+   再从原洞口钻出，吸回 20 只虚空中的黑暗精灵 */
 function castDevourSuck(){
   const p = currentSkillCaster || G.player;
   if(!p) return;
   playSound('skillCast');
-  skCastPose(p, 1.0, '噬魂傀儡', '#b55cff', 36);
   const now = G.t || 0;
-  const foes = devourEnemies();
-  for(const e of foes){
-    /* 傀儡状态：4秒，技能位指针从0开始，到下次强制出招时间 */
-    e.puppetUntil = now + 4;
-    e.puppetIdx = 0;
-    e.puppetNextCast = now + 0.35;
-    /* 头顶傀儡标记：交由状态牌统一显示「被迫使用所有技能」 */
-    e.statusMark = Object.assign({}, e.statusMark||{}, {
-      kind:'puppet', name:'被迫使用所有技能', color:'#b55cff',
-      until:now + 4, armAt:now, bonus:0 });
-    spawnText(e.x, e.y - 130, 150, '噬魂傀儡·被迫使用所有技能', '#b55cff', 19);
-    addEffect('afterImage', e.x, e.y, 0.5, { color:'#b55cff', facing:e.facing || 1 });
-  }
-  /* 被迫释放的招式伤害 -20%（PVE 与 PVP 同一 puppetUntil 通道结算） */
-  spawnText(p.x, p.y - 170, 160, '噬魂傀儡：敌人失控被迫全放技能，招式伤害 -20%', '#b55cff', 18);
+  const face = p.facing || 1;
+  const startX = p.x;
+  const rx = clamp(p.x + face * 104, WORLD_L + 40, WORLD_R - 40);
+  const inX = clamp(rx - face * 10, WORLD_L + 40, WORLD_R - 40);
+  p.devourVoid = { t0: now, dur: 3.0, x: rx, y: p.y, face: face };
+  /* 虚空潜行：3 秒内不吃任何来源的伤害（技能/普攻/陷阱/毒火一并无视） */
+  p.absInvulnUntil = Math.max(p.absInvulnUntil || 0, now + 3.05);
+  p.absImmTint = '#8a3cff';
+  p.absImmLabel = '虚 空 潜 行 · 万 法 不 侵';
+  p.rootT = Math.max(p.rootT || 0, 2.96);
+  p.invuln = Math.max(p.invuln || 0, 0.35);
+  skCastPose(p, 1.0, '虚 空 遁', '#8a3cff', 34);
+  spawnText(p.x, p.y - 158, 168, '撕 裂 虚 空 · 遁 入 黑 暗', '#c9a8ff', 20);
+  addEffect('skyCrack', rx, p.y - 210, 1.1, { width: 250, color: '#8a3cff' });
+  fx137Vortex(rx, p.y - 120, 70, 'maw', '#8a3cff', 12,
+    { turns:2.4, spin:16, grav:-30, sizeMin:6, sizeMax:13 });
+  G.shake = Math.max(G.shake || 0, 12);
+  /* 模型缩小、被吸进裂口 */
+  for(let i = 1; i <= 10; i++) skAt(i * 55, function(){
+    if(!p || p.dead) return;
+    const k = i / 10;
+    p.scale = Math.max(0.05, 1 - k * 0.95);
+    p.x = startX + (inX - startX) * k;
+  });
+  /* 3 秒后从原洞钻出，结算 20 只黑暗精灵 */
+  skAt(3000, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead){ if(p) p.scale = 1; return; }
+    p.scale = 1;
+    p.x = inX;
+    p.absInvulnUntil = 0;
+    p.devourCount = (p.devourCount || 0) + 20;
+    p.rootT = 0;
+    addEffect('explosion', rx, p.y - 70, 0.7, { color:'#8a3cff', r:150 });
+    addEffect('hitRing', rx, p.y - 60, 0.6, { color:'#c9a8ff', r:180 });
+    fx137Burst(rx, p.y - 80, 'maw', '#a34aff', 16,
+      { spMin:140, spMax:420, grav:260, sizeMin:6, sizeMax:13, spin:10 });
+    fx137Vortex(rx, p.y - 100, 130, 'maw', '#7a3cff', 14,
+      { turns:2.6, spin:18, grav:-60, sizeMin:6, sizeMax:14 });
+    spawnText(p.x, p.y - 186, 190, '虚空归来 · 黑暗精灵 ×20', '#c9a8ff', 24);
+    G.flash = Math.max(G.flash || 0, 0.22); G.hitFlashColor = '#a34aff';
+    G.shake = Math.max(G.shake || 0, 16);
+    for(let i = 1; i <= 7; i++) skAt(i * 45, function(){
+      if(!p || p.dead) return;
+      p.scale = 0.12 + (i / 7) * 0.88;
+    });
+  });
 }
 
 /* 5技能：饕餮回春 —— 按已损失血量比例回血，越残血回复越多 */
@@ -16198,7 +16248,7 @@ function castSpinSlam(){
     addEffect('hitRing', tx, ty - 24, 0.42, { color:'#8ff0e0', r:132 });
     fx137Burst(tx, ty - 8, 'rock', '#b9c9c0', 9,
       { spMin:140, spMax:400, grav:900, sizeMin:5, sizeMax:12, spin:8 });
-    fx137Vortex(tx, ty - 40, 100, '#3fd8c0', 8, { turns:1.4, spin:15, grav:-30, sizeMin:6, sizeMax:12 });
+    fx137Vortex(tx, ty - 40, 100, 'top', '#3fd8c0', 8, { turns:1.4, spin:15, grav:-30, sizeMin:6, sizeMax:12 });
     skShake(16, 0.08, '#3fd8c0');
     G.flash = Math.max(G.flash || 0, 0.09); G.hitFlashColor = '#8ff0e0';
   });
@@ -16301,7 +16351,7 @@ function castSpinAll(){
     }
     addEffect('shockWave', tx, ty, 0.55, { facing:p.facing, r:185, color:'#5ff0d0' });
     addEffect('hitRing', tx, ty - 20, 0.5, { color:'#8fffe8', r:165 });
-    fx137Vortex(tx, ty - 30, 125, '#5ff0d0', 12, { turns:2, spin:16, grav:-40, sizeMin:7, sizeMax:15 });
+    fx137Vortex(tx, ty - 30, 125, 'top', '#5ff0d0', 12, { turns:2, spin:16, grav:-40, sizeMin:7, sizeMax:15 });
     fx137Burst(tx, ty - 6, 'rock', '#cfe8e0', 11, { spMin:160, spMax:460, grav:900, sizeMin:6, sizeMax:14, spin:8 });
     skShake(miss ? 8 : 24, 0.1, '#5ff0d0');
     spawnParticles(tx, ty - 30, 20, { color:'#d8fff8', angle:-Math.PI / 2, spread:2.6,
@@ -16530,6 +16580,397 @@ function drawSpinWorld(){
     }
     /* 转速档位 */
     spDrawTier(p, now);
+  }
+}
+
+/* =====================================================================
+   ★v252 三个角色的专属演出：棋圣「一子定乾坤」天外按子 / 吞吞兽「虚空遁」裂虚空
+   世界层绘制（画在角色之后），状态挂在 p.chessFinger / p.devourVoid 上
+   ===================================================================== */
+
+/* ---------------- 通用笔刷：棋子 / 手指 / 虚空裂口 ---------------- */
+function cfStone(white, x, y, r, alpha, glow){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if(glow > 0.01){
+    const gg = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 3.1);
+    gg.addColorStop(0, white ? 'rgba(150,170,205,' + (0.34 * glow).toFixed(3) + ')'
+                             : 'rgba(120,150,255,' + (0.34 * glow).toFixed(3) + ')');
+    gg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath(); ctx.arc(x, y, r * 3.1, 0, TAU); ctx.fill();
+  }
+  const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.40, r * 0.12, x, y, r * 1.06);
+  if(white){
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.42, '#e6ebf4'); g.addColorStop(1, '#8d97a9');
+  } else {
+    g.addColorStop(0, '#5c6373'); g.addColorStop(0.45, '#2a2f39'); g.addColorStop(1, '#0b0e13');
+  }
+  /* 足下投影：先铺一层暗影，白子才不会被白天空/白色爆闪吃掉 */
+  ctx.beginPath();
+  ctx.ellipse(x, y + r * 0.86, r * 1.02, r * 0.34, 0, 0, TAU);
+  ctx.fillStyle = white ? 'rgba(54,64,86,0.34)' : 'rgba(0,0,0,0.40)';
+  ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, r, 0, TAU);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 3.4;
+  ctx.strokeStyle = white ? 'rgba(34,44,66,0.90)' : 'rgba(196,214,255,0.55)';
+  ctx.stroke();
+  /* 高光点 */
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.30, y - r * 0.34, r * 0.28, r * 0.19, -0.5, 0, TAU);
+  ctx.fillStyle = white ? 'rgba(255,255,255,0.95)' : 'rgba(210,224,255,0.45)';
+  ctx.fill();
+  ctx.restore();
+}
+/* 天外一根食指：y 是指尖，向上延伸 len（指节褶 + 指甲 + 侧光） */
+function cfFinger(tipX, tipY, len, wTip, alpha){
+  /* ★v252b 重做：按剖面一层层描出指身（圆头 + 指腹收细 + 三个指节鼓包），
+     再叠侧光、指节褶、指甲和边缘暗线，读起来是"一根手指"而不是一根柱子 */
+  const prof = (s)=>{
+    let r;
+    if(s < 0.055){ const k = s / 0.055; r = 0.54 + 0.46 * Math.sin(k * Math.PI * 0.5); }
+    else r = 1.0;
+    if(s > 0.055){
+      const t = (s - 0.055) / 0.945;
+      r *= 1 + 0.055 * Math.sin(t * Math.PI);            /* 中段微鼓 */
+      r *= 1 + 0.060 * Math.sin(t * Math.PI * 3.0);      /* 三处指节鼓包 */
+      r *= 1 - 0.055 * Math.max(0, t - 0.84) / 0.16;     /* 指根略细 */
+    }
+    return r;
+  };
+  const M = 46, maxHalf = wTip * 0.5;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  /* ---- 指身轮廓 ---- */
+  const axis = (k)=>tipX + len * 0.012 * k * k;   /* 轴心微微右偏，手指才有活感 */
+  ctx.beginPath();
+  for(let i = 0; i <= M; i++){
+    const k = i / M, y = tipY - len * k, hw = maxHalf * prof(k);
+    const xx = axis(k) - hw;
+    if(i === 0) ctx.moveTo(xx, y); else ctx.lineTo(xx, y);
+  }
+  for(let i = M; i >= 0; i--){
+    const k = i / M, y = tipY - len * k, hw = maxHalf * prof(k);
+    ctx.lineTo(axis(k) + hw, y);
+  }
+  ctx.closePath();
+  const g = ctx.createLinearGradient(tipX - maxHalf, 0, tipX + maxHalf, 0);
+  g.addColorStop(0.00, '#8e5b3b');
+  g.addColorStop(0.07, '#c79571');
+  g.addColorStop(0.22, '#eed3b7');
+  g.addColorStop(0.40, '#fbebd9');
+  g.addColorStop(0.62, '#f2d6b8');
+  g.addColorStop(0.84, '#cf9a70');
+  g.addColorStop(1.00, '#8f5c3c');
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  /* 上端（远天）压暗，避免糊成一片 */
+  const vg = ctx.createLinearGradient(0, tipY - len, 0, tipY - len * 0.45);
+  vg.addColorStop(0, 'rgba(58,38,28,0.34)');
+  vg.addColorStop(1, 'rgba(58,38,28,0)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(tipX - maxHalf * 1.2, tipY - len, maxHalf * 2.4, len * 0.55);
+  /* 右侧柱面阴影 */
+  const rg = ctx.createLinearGradient(tipX + maxHalf * 0.16, 0, tipX + maxHalf, 0);
+  rg.addColorStop(0, 'rgba(96,58,38,0)');
+  rg.addColorStop(1, 'rgba(72,42,26,0.40)');
+  ctx.fillStyle = rg;
+  ctx.fillRect(tipX, tipY - len, maxHalf * 1.2, len);
+  /* 指身向上没入天幕：顶端淡出，避免被屏幕边缘切成一根柱子 */
+  const tg2 = ctx.createLinearGradient(0, tipY - len, 0, tipY - len * 0.58);
+  tg2.addColorStop(0, 'rgba(252,250,248,0.96)');
+  tg2.addColorStop(0.45, 'rgba(252,250,248,0.52)');
+  tg2.addColorStop(1, 'rgba(252,250,248,0)');
+  ctx.fillStyle = tg2;
+  ctx.fillRect(tipX - maxHalf * 1.4, tipY - len - 4, maxHalf * 2.8, len * 0.46);
+  /* 指节褶：三处（近指尖一处更深） */
+  const creases = [[0.135, 0.055], [0.285, 0.042], [0.435, 0.036]];
+  for(let ci = 0; ci < creases.length; ci++){
+    const s0 = creases[ci][0], dep = creases[ci][1];
+    const yy = tipY - len * s0, hw = maxHalf * prof(s0);
+    ctx.beginPath();
+    ctx.moveTo(tipX - hw * 0.96, yy - dep * len * 0.34);
+    ctx.quadraticCurveTo(tipX, yy + dep * len * 0.96, tipX + hw * 0.96, yy - dep * len * 0.28);
+    ctx.lineWidth = 9.0; ctx.strokeStyle = 'rgba(126,76,46,0.16)'; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(tipX - hw * 0.94, yy - dep * len * 0.2);
+    ctx.quadraticCurveTo(tipX, yy + dep * len * 0.9, tipX + hw * 0.94, yy - dep * len * 0.16);
+    ctx.lineWidth = 4.6; ctx.strokeStyle = 'rgba(112,66,40,0.40)'; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(tipX - hw * 0.86, yy + dep * len * 0.62);
+    ctx.quadraticCurveTo(tipX, yy + dep * len * 1.46, tipX + hw * 0.86, yy + dep * len * 0.64);
+    ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(255,246,232,0.55)'; ctx.stroke();
+  }
+  ctx.restore();
+  /* 指甲：指尖正面 */
+  const nY = tipY - len * 0.045, nRX = maxHalf * 0.50, nRY = len * 0.030;
+  ctx.beginPath();
+  ctx.ellipse(tipX + maxHalf * 0.06, nY, nRX, nRY, 0, 0, TAU);
+  const ng = ctx.createLinearGradient(tipX, nY - nRY, tipX, nY + nRY);
+  ng.addColorStop(0, '#fdeff0'); ng.addColorStop(0.5, '#f7dcd9'); ng.addColorStop(1, '#e3bcb8');
+  ctx.fillStyle = ng; ctx.fill();
+  ctx.lineWidth = 2.0; ctx.strokeStyle = 'rgba(150,96,80,0.42)'; ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(tipX + maxHalf * 0.02, nY - nRY * 0.28, nRX * 0.62, nRY * 0.40, 0, 0, TAU);
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();
+  /* 外轮廓暗线：和白色天幕区分开 */
+  ctx.beginPath();
+  for(let i = 0; i <= M; i++){
+    const k = i / M, y = tipY - len * k, hw = maxHalf * prof(k);
+    const xx = axis(k) - hw;
+    if(i === 0) ctx.moveTo(xx, y); else ctx.lineTo(xx, y);
+  }
+  for(let i = M; i >= 0; i--){
+    const k = i / M, y = tipY - len * k, hw = maxHalf * prof(k);
+    ctx.lineTo(axis(k) + hw, y);
+  }
+  ctx.closePath();
+  ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(92,56,36,0.34)'; ctx.stroke();
+  ctx.restore();
+}
+/* 虚空裂口：两片锯齿状的暗紫边 + 中心黑洞 + 外辉光 */
+function cfRift(cx, cy, halfH, halfW, alpha){
+  if(alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.globalCompositeOperation = 'lighter';
+  const gg = ctx.createRadialGradient(cx, cy, 6, cx, cy, halfH * 1.7);
+  gg.addColorStop(0, 'rgba(165,95,255,0.40)');
+  gg.addColorStop(0.5, 'rgba(110,40,200,0.15)');
+  gg.addColorStop(1, 'rgba(60,10,140,0)');
+  ctx.fillStyle = gg;
+  ctx.beginPath(); ctx.ellipse(cx, cy, halfW * 3.4, halfH * 1.55, 0, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+  for(let s = 0; s < 2; s++){
+    const dir = s ? 1 : -1;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - halfH);
+    for(let i = 1; i <= 9; i++){
+      const k = i / 9, yy = cy - halfH + 2 * halfH * k;
+      const w = halfW * Math.sin(k * Math.PI) * (1 + (i % 2 ? 0.45 : 0));
+      ctx.lineTo(cx + dir * w, yy);
+    }
+    ctx.lineTo(cx, cy + halfH);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(9,3,20,0.96)'; ctx.fill();
+    ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(172,112,255,0.62)'; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.ellipse(cx, cy, halfW * 0.56, halfH * 0.93, 0, 0, TAU);
+  ctx.fillStyle = '#05010c'; ctx.fill();
+  ctx.restore();
+}
+
+/* ---------------- 棋圣：天外一根食指，按下白子或黑子 ---------------- */
+function chessDecideResolve(p, F){
+  if(!G || !p || !F) return;
+  const opt = { pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true,
+                ignoreDef:true, ignoreBlock:true, noLifesteal:true, kb:0 };
+  const white = F.white;
+  const list = [];
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t && !t.dead) list.push(t);
+  } else {
+    for(const e of (G.enemies || [])){
+      if(e && e.alive && Math.abs(e.x - F.cx) < 300) list.push(e);
+    }
+    if(!list.length){
+      let best = null, bd = 1e9;
+      for(const e of (G.enemies || [])){
+        if(!e || !e.alive) continue;
+        const d = Math.abs(e.x - F.cx);
+        if(d < bd){ bd = d; best = e; }
+      }
+      if(best) list.push(best);
+    }
+  }
+  if(!list.length) return;
+  for(const t of list){
+    const maxHp = t.maxHp || t.hp || 1;
+    const isPlayerTgt = (t === G.player || t === G.player2);
+    const isBoss = !!(t.isBoss || t.boss || t.elite || (t.def && t.def.boss));
+    let dmg = 0, tag = '';
+    if(white){
+      t.mp = 0;
+      t.mpRegenMul = Math.max(0.1, (t.mpRegenMul === undefined ? 1 : t.mpRegenMul) * 0.5);
+      if(isPlayerTgt){ dmg = Math.round(maxHp * 0.18); tag = '白子·抽髓夺魂'; }
+      else if(isBoss){ dmg = Math.round(maxHp * 0.80); tag = '白子·抽髓（巨兽重创 80%）'; }
+      else { dmg = Math.round((t.hp || maxHp) + 1); tag = '白子·抽髓（一击毙命）'; }
+    } else {
+      if(isPlayerTgt){ dmg = Math.round(maxHp * 0.35); tag = '黑子·崩魄'; }
+      else if(isBoss){ dmg = Math.round(maxHp * 0.60); tag = '黑子·崩魄（巨兽重创 60%）'; }
+      else { dmg = Math.round((t.hp || maxHp) + 1); tag = '黑子·崩魄（一击毙命）'; }
+    }
+    if(isPlayerTgt) damagePvpPlayer(t, dmg, p, opt);
+    else if(typeof damageEnemy === 'function') damageEnemy(t, dmg, p, opt);
+    t.rootT = Math.max(t.rootT || 0, 1.1);
+    if(t.statusMark !== undefined && white){
+      t.statusMark = { kind:'manaDry', name:'内力枯竭·回蓝减半', color:'#7f8fa6',
+                       until:(G.t || 0) + 999, armAt:(G.t || 0), bonus:0 };
+    }
+    spawnText(t.x, t.y - 190, 190, tag, white ? '#39435c' : '#1b1f26', 22);
+    addEffect('hitRing', t.x, t.y - 30, 0.55, { color: white ? '#e8eefb' : '#22262f', r:170 });
+  }
+  addEffect('shockWave', F.cx, F.cy, 0.6, { facing:1, r:210, color: white ? '#ffffff' : '#2b2f39' });
+  fx137Burst(F.cx, F.cy - 10, 'rock', white ? '#f2f6ff' : '#3a4152', 14,
+    { spMin:130, spMax:420, grav:880, sizeMin:5, sizeMax:13, spin:8 });
+  G.flash = Math.max(G.flash || 0, white ? 0.20 : 0.34);
+  G.hitFlashColor = white ? '#dfe9ff' : '#0b0e13';
+  G.shake = Math.max(G.shake || 0, 26);
+  if(typeof fxHitstop === 'function') fxHitstop(0.16);
+}
+function drawChessFingerWorld(){
+  if(!G || !G.player) return;
+  const now = G.t || 0;
+  const list = [G.player];
+  if(G.isPvp && G.player2) list.push(G.player2);
+  for(const p of list){
+    const F = p && p.chessFinger;
+    if(!F) continue;
+    const el = now - F.t0;
+    if(el > 3.4){ p.chessFinger = null; continue; }
+    const live = (F.ref && !F.ref.dead) ? F.ref : null;
+    const cx = live ? live.x : F.cx;
+    const cy = live ? live.y : F.cy;
+    /* 天色泛白：按下前 0.4 秒开始铺满上方天幕，收招时退去 */
+    const skyK = clamp(el / 0.42, 0, 1) * clamp((3.2 - el) / 0.95, 0, 1);
+    if(skyK > 0.01){
+      const sg = ctx.createLinearGradient(0, cy - 980, 0, cy - 110);
+      sg.addColorStop(0, 'rgba(255,255,255,' + (0.92 * skyK).toFixed(3) + ')');
+      sg.addColorStop(0.62, 'rgba(250,252,255,' + (0.66 * skyK).toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(248,251,255,' + (0.10 * skyK).toFixed(3) + ')');
+      ctx.save();
+      ctx.globalAlpha = 1;            /* 兜底：别被上一笔残留的透明度削掉 */
+      ctx.fillStyle = sg;
+      ctx.fillRect(WORLD_L - 620, cy - 1620, (WORLD_R - WORLD_L) + 1240, 1620);
+      ctx.restore();
+    }
+    /* 指尖高度：垂落 → 悬停 → 按下 → 拔起 */
+    let tipY, alpha = 1, press = 0;
+    if(el < 0.95){
+      const k = 1 - Math.pow(1 - clamp(el / 0.95, 0, 1), 2.2);
+      tipY = cy - 760 + 610 * k;
+    } else if(el < 1.30){
+      tipY = cy - 168 + Math.sin((el - 0.95) * 7) * 2.5;
+    } else if(el < 1.46){
+      const k = clamp((el - 1.30) / 0.16, 0, 1);
+      tipY = cy - 168 + 58 * k; press = k;
+    } else if(el < 2.05){
+      tipY = cy - 110; press = 1;
+    } else {
+      const k = clamp((el - 2.05) / 1.15, 0, 1);
+      tipY = cy - 110 - 540 * k * k; alpha = 1 - k * 0.96;
+    }
+    const stoneR = 42 + press * 4;
+    if(alpha > 0.02){
+      ctx.save();
+      ctx.globalAlpha = 0.16 * alpha;
+      ctx.beginPath(); ctx.ellipse(cx, cy + 6, 118 + press * 24, 24, 0, 0, TAU);
+      ctx.fillStyle = '#20303a'; ctx.fill();
+      ctx.restore();
+    }
+    cfFinger(cx, tipY, 820, 100, alpha);
+    const glow = (el < 1.30) ? clamp((el - 0.72) / 0.42, 0, 1) : clamp(1 - (el - 1.30) / 0.5, 0, 1);
+    cfStone(F.white, cx, tipY + stoneR * 0.92, stoneR, alpha, glow);
+    if(el < 2.3 && alpha > 0.45){
+      ctx.save();
+      ctx.globalAlpha = 0.92 * alpha;
+      ctx.font = 'bold 30px "Microsoft YaHei","PingFang SC",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = 'rgba(255,255,255,0.85)';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = F.white ? 'rgba(40,52,78,0.98)' : 'rgba(16,20,28,0.98)';
+      ctx.fillText(F.white ? '白 子 · 抽 髓' : '黑 子 · 崩 魄', cx, cy - 486);
+      ctx.restore();
+    }
+  }
+}
+
+/* ---------------- 吞吞兽：面前撕裂虚空，钻进去 3 秒 ---------------- */
+function drawDevourVoidWorld(){
+  if(!G) return;
+  const now = G.t || 0;
+  const list = [];
+  if(G.player) list.push(G.player);
+  if(G.isPvp && G.player2) list.push(G.player2);
+  for(const p of list){
+    if(!p) continue;
+    /* 兜底：没在虚空里就把缩小比例还原，避免角色永久变成小点 */
+    if(!p.devourVoid && !p.dead && p.scale !== undefined && p.scale !== 1) p.scale = 1;
+    const V = p.devourVoid;
+    if(!V) continue;
+    const el = now - V.t0;
+    if(el > V.dur + 1.0){ p.devourVoid = null; continue; }
+    const rx = V.x, ry = V.y - 120;
+    const openK = clamp(el / 0.42, 0, 1) * clamp((V.dur + 0.62 - el) / 0.55, 0, 1);
+    cfRift(rx, ry, 130 * openK + 26, 40 * openK + 7, clamp(openK * 1.1, 0, 1));
+    /* 黑暗精灵被吸进去：20 颗沿螺线收束 */
+    if(el > 0.5 && el < V.dur + 0.4){
+      for(let i = 0; i < 20; i++){
+        const seed = i * 0.73;
+        const ph = ((el * 0.9 + seed) % 1.55) / 1.55;
+        const ang = seed * 2.2 + el * 2.7;
+        const rr = (1 - ph) * (150 + (i % 5) * 34) + 8;
+        const sx = rx + Math.cos(ang) * rr;
+        const sy = ry + Math.sin(ang) * rr * 0.55;
+        ctx.save();
+        ctx.globalAlpha = 0.8 * (1 - ph * 0.25) * clamp(openK, 0, 1);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(1.6, 4.8 - 2.6 * ph), 0, TAU);
+        ctx.fillStyle = (i % 3) ? '#9b6bff' : '#d9c4ff';
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+}
+
+/* ---------------- 影刃：瞬杀 —— 横向红色匕首气弧划过咽喉 ---------------- */
+function drawShadowThroatWorld(){
+  if(!G) return;
+  const now = G.t || 0;
+  const list = [];
+  if(G.player) list.push(G.player);
+  if(G.isPvp && G.player2) list.push(G.player2);
+  for(const p of list){
+    const F = p && p.shadowThroatFx;
+    if(!F) continue;
+    const el = now - F.t0;
+    if(el > 0.5){ p.shadowThroatFx = null; continue; }
+    const k = clamp(el / 0.22, 0, 1);
+    const fade = 1 - clamp((el - 0.22) / 0.28, 0, 1);
+    const L = 152;
+    ctx.save();
+    ctx.translate(F.x, F.y);
+    ctx.scale(F.dir || 1, 1);
+    ctx.beginPath();
+    ctx.rect(-L - 10, -80, (2 * L + 20) * k, 160);
+    ctx.clip();
+    ctx.globalAlpha = fade;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.beginPath();
+    ctx.moveTo(-L, -14);
+    ctx.quadraticCurveTo(0, 30, L, -4);
+    ctx.quadraticCurveTo(0, 4, -L, -14);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(-L, 0, L, 0);
+    g.addColorStop(0, 'rgba(255,40,80,0)');
+    g.addColorStop(0.32, 'rgba(255,42,74,0.92)');
+    g.addColorStop(0.58, 'rgba(255,246,250,1)');
+    g.addColorStop(1, 'rgba(255,42,74,0)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.92, -8);
+    ctx.quadraticCurveTo(0, 18, L * 0.92, -2);
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
   }
 }
 
@@ -21869,7 +22310,7 @@ function castShadowDaggerReveal(){
   const tg = skAim(p, 200);
   skCastPose(p, 0.45, '图 穷 匕 见', '#ff5fa2', 36);
   /* ★ 职业签名阵：shadow · dagger */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'dagger', r:170, h:52,
+  addEffect('skillSigil', p.x, p.y, 0.36, {kind:'dagger', r:170, h:52,
     color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.25});
   const sx = p.x, sy = p.y;
   shadowAfter(p, sx, sy, 4);   /* 原地留残影 */
@@ -21916,6 +22357,10 @@ function castShadowStealth(){
   ripple ? 0 : 0;
   spawnText(p.x, p.y - 150, 110, '隐 身', '#ff5fa2', 22);
   addEffect('hitRing', p.x, p.y - 50, 0.4, {color:'#ff5fa2', r:70});
+  /* ★v252 割喉窗口：隐身起 6 秒内放 6 技「瞬杀」才有 20% 割喉秒杀 / 未割喉则 50% 血量重击 */
+  p.shadowThroatUntil = (G.t || 0) + 6;
+  spawnText(p.x, p.y - 118, 150, '割 喉 窗 口 6 秒', '#ff2a4a', 20);
+  addEffect('hitRing', p.x, p.y - 96, 0.6, {color:'#ff2a4a', r:110});
 }
 /* 3 见血封喉：《刺客列传》· 毒匕一脉——封喉定身，血毒攻心 */
 function castShadowSealThroat(){
@@ -21924,7 +22369,7 @@ function castShadowSealThroat(){
   const tg = skAim(p, 240);
   skCastPose(p, 0.8, '见 血 封 喉', '#ff5fa2', 36);
   /* ★ v56 职业签名阵：shadow · dagger */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'dagger', r:170, h:52,
+  addEffect('skillSigil', p.x, p.y, 0.36, {kind:'dagger', r:170, h:52,
     color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.25});
   skCastAura(p, 0.8, '#ff5fa2', 4);
   skAt(250, ()=>{
@@ -22026,51 +22471,94 @@ function castShadowYuchang(){
 }
 /* 6 白虹贯日（终极）：《战国策》· 聂政刺韩傀——白虹贯日，一击贯天地 */
 function castShadowWhiteRainbow(){
+  /* ★v252「瞬杀」：瞬移到敌人身后，一记红色匕首气弧横划咽喉 → 脖子喷血 3 秒。
+     在「藏形匿影」的 6 秒割喉窗口内出手：20% 割喉直接秒杀；没割喉则按敌方总血量 50% 结算。
+     不在窗口内：只算普通大招伤害（不会白送 50%）。 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
   const tg = skAim(p, 250);
-  skCastPose(p, 1.0, '白 虹 贯 日', '#ffe2ef', 44);
-  /* ★ v56 职业签名阵：shadow · dagger */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'dagger', r:170, h:52,
+  skCastPose(p, 0.85, '瞬 杀', '#ff2a4a', 44);
+  addEffect('skillSigil', p.x, p.y, 0.36, {kind:'dagger', r:170, h:52,
     color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.25});
-  /* 遁影：短暂无敌 + 暗影收束 */
-  p.invuln = Math.max(p.invuln || 0, 0.6);
-  for(let i = 0; i < 8; i++){
-    skAt(i * 60, ()=>{
-      spawnParticles(p.x + rand(-30, 30), p.y - rand(10, 110), 3,
-        {color:'#2a2438', spMin:20, spMax:90, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:7, grav:-60});
-    });
-  }
-  skAt(860, ()=>{
-    const s = skSpot(p, tg, 150, 740);
-    addEffect('skyCrack', s.x, s.y - 210, 1.0, {width:260, color:'#ffe2ef'});
-    addEffect('skillSigil', s.x, s.y, 1.0, {kind:'dagger', r:150, h:40, color:'#ff5fa2', color2:'#7a2c5a', color3:'#ffd1e6', spin:1.3});
-    G.flash = Math.max(G.flash || 0, 0.3); G.hitFlashColor = '#fff';
+  p.invuln = Math.max(p.invuln || 0, 0.5);
+  for(let i = 0; i < 6; i++) skAt(i * 45, ()=>{
+    if(!p) return;
+    spawnParticles(p.x + rand(-26, 26), p.y - rand(10, 100), 3,
+      {color:'#2a2438', spMin:20, spMax:90, lifeMin:0.25, lifeMax:0.5, sizeMin:3, sizeMax:7, grav:-60});
   });
-  skAt(980, ()=>{
-    const s = skSpot(p, tg, 160, 740);
+  skAt(220, ()=>{
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const s = skSpot(p, tg, 150, 740);
+    const target = tg.ref || null;
+    const now = G.t || 0;
     p.facing = s.x >= p.x ? 1 : -1;
-    /* 终极背刺：瞬身贯到目标身后 */
-    p.x = clamp(s.x - p.facing * 70, WORLD_L + 30, WORLD_R - 30);
+    /* 瞬移到敌人身后 */
+    p.x = clamp(s.x - p.facing * 64, WORLD_L + 30, WORLD_R - 30);
     shadowAfter(p, p.x, p.y, 6);
     shadowTrail(p, s.x, s.y);
-    /* ★ v59 十字双斩：收细弧刃、去掉一层叠光，避免突兀的粉色大圆弧 */
-    addEffect('slashArc', s.x, s.y, 0.26, {facing:p.facing, color:'#ff5fa2', size:1.15, typeStr:'stab'});
-    addEffect('slashArc', s.x, s.y - 20, 0.26, {facing:-p.facing, color:'#ffe2ef', size:1.05, typeStr:'stab'});
-    addEffect('lightBloom', s.x, s.y - 44, 0.35, {r:120, rays:12, color:'#ffe2ef'});
-    meleeAoe(p, s.x, s.y, 215, A * 210, {kb:340, launch:true});
-    stunFoes(p, s.x, s.y, 220, 0.6, '贯日', '#ffe2ef');
-    spawnText(s.x, s.y - 175, 150, '白 虹 贯 日', '#ff5fa2', 34);
-    skBurst(s.x, s.y - 56, '#ff5fa2', 10, {grav:300});
-    skShake(20, 0.12, '#ff5fa2');
-    fxHitstop(0.12);
-    /* 余斩 */
-    skAt(470, ()=>{
-      const s2 = skSpot(p, tg, 170, 740);
-      addEffect('slashArc', s2.x, s2.y - 20, 0.26, {facing:p.facing, color:'#ff88b8', size:1.8});
-      meleeAoe(p, s2.x, s2.y, 180, A * 90, {kb:150});
-      skBurst(s2.x, s2.y - 50, '#ff5fa2', 7, {grav:260});
-      skShake(11, 0.06, '#ff5fa2');
+    const neckY = s.y - 96;
+    p.shadowThroatFx = { t0: now, x: s.x, y: neckY, dir: p.facing };
+    addEffect('lightBloom', s.x, neckY, 0.3, {r:110, rays:10, color:'#ff2a4a'});
+    skShake(14, 0.08, '#ff2a4a');
+    const inWin = (p.shadowThroatUntil || 0) > now;
+    if(inWin) p.shadowThroatUntil = 0;
+    const opt = { pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true,
+                  ignoreDef:true, ignoreBlock:true, noLifesteal:true, kb:0 };
+    const roll = inWin && Math.random() < 0.20;
+    if(target && !target.dead){
+      const maxHp = target.maxHp || target.hp || 1;
+      const isPlayerTgt = (target === G.player || target === G.player2);
+      if(roll){
+        const dmg = Math.round((target.hp || maxHp) + 1);
+        if(isPlayerTgt) damagePvpPlayer(target, dmg, p, opt);
+        else if(typeof damageEnemy === 'function') damageEnemy(target, dmg, p, opt);
+        spawnText(target.x, target.y - 184, 220, '割 喉', '#ff2a4a', 44);
+        spawnText(target.x, target.y - 134, 168, '咽喉割裂 · 一击毙命', '#ffe2ef', 24);
+        G.flash = Math.max(G.flash || 0, 0.60); G.hitFlashColor = '#ff2a4a';
+        G.shake = Math.max(G.shake || 0, 34);
+        if(typeof fxHitstop === 'function') fxHitstop(0.22);
+      } else {
+        const dmg = inWin ? Math.round(maxHp * 0.50) : Math.round(A * 210);
+        const o2 = inWin ? opt : { kb:260, launch:true };
+        if(isPlayerTgt) damagePvpPlayer(target, dmg, p, o2);
+        else if(typeof damageEnemy === 'function') damageEnemy(target, dmg, p, o2);
+        if(inWin){
+          spawnText(target.x, target.y - 184, 200, '未 割 喉 · 重 创 50%', '#ff88b8', 24);
+          G.flash = Math.max(G.flash || 0, 0.30); G.hitFlashColor = '#ff5fa2';
+          G.shake = Math.max(G.shake || 0, 22);
+        } else {
+          spawnText(target.x, target.y - 178, 168, '瞬 杀', '#ff2a4a', 32);
+          G.flash = Math.max(G.flash || 0, 0.18); G.hitFlashColor = '#ff5fa2';
+          G.shake = Math.max(G.shake || 0, 16);
+        }
+      }
+      target.rootT = Math.max(target.rootT || 0, 0.8);
+      /* 脖子喷血 3 秒 */
+      for(let i = 0; i < 16; i++) skAt(i * 190, ()=>{
+        if(!G || gameState !== 'playing') return;
+        const t2 = target;
+        if(!t2 || t2.dead) return;
+        const dirS = (p.facing || 1) > 0 ? 1 : -1;
+        /* 颈侧血柱：每 0.19 秒一股，越喷越散 */
+        spawnParticles(t2.x + dirS * 6, t2.y - 96, 7,
+          {color: i % 3 ? '#cf1b34' : '#ff5f70', angle: dirS > 0 ? 0.55 : Math.PI - 0.55,
+           spread: 0.95, spMin: 130, spMax: 420, lifeMin: 0.35, lifeMax: 0.85,
+           sizeMin: 3, sizeMax: 7, grav: 820, isBlood: true});
+        spawnParticles(t2.x + dirS * 4, t2.y - 92, 3,
+          {color: '#8e0f22', angle: dirS > 0 ? 0.9 : Math.PI - 0.9, spread: 0.5,
+           spMin: 40, spMax: 150, lifeMin: 0.5, lifeMax: 1.1,
+           sizeMin: 5, sizeMax: 10, grav: 620, isBlood: true});
+        if(i % 4 === 0){
+          addEffect('lightBloom', t2.x + dirS * 10, t2.y - 96, 0.28, {r:64, rays:6, color:'#ff3348'});
+        }
+      });
+    } else {
+      meleeAoe(p, s.x, s.y, 190, A * 210, {kb:300});
+    }
+    skAt(420, ()=>{
+      if(!p) return;
+      addEffect('hitRing', s.x, neckY, 0.3, {color:'#ff2a4a', r:120});
+      skShake(8, 0.05, '#ff2a4a');
     });
   });
 }
@@ -52816,6 +53304,9 @@ function loopBody(now){
     if(typeof drawFistQiWorld === 'function') drawFistQiWorld();         /* ★v245 格斗家炁珠 */
     if(typeof drawBladeRiftWorld === 'function') drawBladeRiftWorld();
     if(typeof drawSpinWorld === 'function') drawSpinWorld();   /* ★v249 陀螺侠：绳 / 飞陀 / 研磨环 */
+    if(typeof drawChessFingerWorld === 'function') drawChessFingerWorld();   /* ★v252 棋圣：天外食指按子 */
+    if(typeof drawDevourVoidWorld === 'function') drawDevourVoidWorld();     /* ★v252 吞吞兽：虚空裂口 */
+    if(typeof drawShadowThroatWorld === 'function') drawShadowThroatWorld(); /* ★v252 影刃：割喉气弧 */
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
     if(typeof pbDrawGauge === 'function' && G.player){
       pbDrawGauge(G.player);
