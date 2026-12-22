@@ -24870,7 +24870,7 @@ try{
   /* ★v240 一剑开天门：自天门垂落的巨剑 */
   regFxImgLazy('sword_gate', 'assets/fx/sword_gate.webp?v=240');
   /* ★v244 刀客裂岳一刀：短柄锯齿背巨刀 */
-  regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=244');
+  regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=246');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -28753,6 +28753,10 @@ function brEaseIn(k){ return k * k * k; }
 /* 巨刀贴图（懒加载，取不到就程序兜底） */
 function brTex(){
   const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.blade_rift : null;
+  /* 兜底：预热没赶上就先手动叫一次（warmFxImg 是幂等的，路径删掉后不会重复下载） */
+  if(im && !im.ok && typeof warmFxImg === 'function'){
+    try{ warmFxImg('blade_rift'); }catch(e){}
+  }
   return (im && im.ok) ? im : null;
 }
 
