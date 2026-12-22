@@ -5713,7 +5713,7 @@ const WEAPONS = [
       {name:'血刃风暴',key:'3',cost:40,cd:14.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.1,src:'基础刀技',desc:'化身血色风暴，持续撕裂周围一切'},
       {name:'阿鼻道三刀',key:'4',cost:28,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:6.1,src:'《天下第一》· 归海一刀',desc:'一刀断魂，二刀绝命，三刀直堕阿鼻地狱'},
       {name:'傲寒六诀',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.5,src:'《风云》· 聂风',desc:'六诀连斩，刀意冰封——寒彻天地'},
-      {name:'焰分噬浪尺',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:20.0,src:'天蚕土豆《斗破苍穹》· 药老',desc:'巨尺劈落，焰分噬浪——天地为之一分'}
+      {name:'裂岳一刀',key:'6',cost:75,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:20.0,src:'刀客绝学 · 裂岳',desc:'巨刀自血云垂落劈入大地——裂谷焚敌，刀势加身，受创加深'}
     ] },
   { id:'spear', name:'破军枪', color:'#ffd96a', atkMul:1.15, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.9,reach:150,windup:0.05,strike:0.04,recover:0.08,kb:140,sound:'spearThrust'},{type:'upcut',dmg:0.9,reach:145,windup:0.06,strike:0.05,recover:0.10,kb:160,sound:'spearThrust'},{type:'chop',dmg:1.1,reach:155,windup:0.08,strike:0.06,recover:0.12,kb:180,sound:'spearThrust'},{type:'sweep',dmg:1.3,reach:170,windup:0.10,strike:0.08,recover:0.16,kb:280,sound:'spearThrust'},{type:'thrust',dmg:2.6,reach:190,windup:0.15,strike:0.08,recover:0.30,kb:480,launch:true,sound:'spearThrust'} ],
@@ -7428,8 +7428,9 @@ const PVP_LINK_BUFF = 0.040;
    演出未结束不允许放下一招，避免粒子叠加满天飞。6技能演出最长，允许到3.2秒。
    skillCastLockMs() 统一加尾部缓冲并做上下限夹取。 */
 const SKILL_CAST_DUR = {
-  /* ★v240 剑士改序：6 技「一剑开天门」整场演出 6 秒 */
-  sword:[150,0,0,720,300,6000], blade:[190,0,0,0,700,900],
+  /* ★v240 剑士改序：6 技「一剑开天门」整场演出 6 秒
+     ★v244 刀客 6 技「裂岳一刀」：蓄势+垂刀+劈落 2.1 秒，人物 2.25 秒后恢复行动 */
+  sword:[150,0,0,720,300,6000], blade:[190,0,0,0,700,2200],
   spear:[780,0,0,500,320,760], fist:[0,100,720,0,880,1950],
   herb:[270,470,1000,300,0,900], axe:[540,60,60,660,70,1000],
   talisman:[200,900,1300,620,1300,1750], cauldron:[180,560,420,620,900,800],
@@ -13745,6 +13746,12 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★v206 符咒师技能对将臣 +30%、鬼王/妖圣 +20%（放在预算截断之后，确保实际伤害真的增加）
      ★v212 投篮百分比裁决不吃职业克制，保证 1/2、2/3 精确落地 */
   if(!opt.hoopsBurst) final = Math.round(final * pvpTalismanCounterMul(src, target, opt));
+  /* ★v244 刀客「刀势」：被裂岳一刀劈中的目标，8 秒内受到的一切伤害 +25%
+     （放在预算截断之后结算，才是真正的"加压"，而不是把预算提前吃掉） */
+  if(!opt.hoopsBurst && !opt.noVulnMark && target && src && src !== target
+     && target.bladeVulnUntil && (G.t || 0) < target.bladeVulnUntil){
+    final = Math.max(1, Math.round(final * (target.bladeVulnMul || 1.25)));
+  }
   /* ★v222 将臣第一管血「尸王之躯」：一整套六招打完的剩余血量按攻击方分档 ——
      符咒师（天生克制 +30%）一套只让他剩 1%（累计 99%、单次 16.5%），
      其他职业一套让他剩 10%（累计 90%、单次 15%）；
@@ -24851,6 +24858,8 @@ try{
   regFxImgLazy('wk_crack', 'assets/fx/wk_crack.webp?v=238');
   /* ★v240 一剑开天门：自天门垂落的巨剑 */
   regFxImgLazy('sword_gate', 'assets/fx/sword_gate.webp?v=240');
+  /* ★v244 刀客裂岳一刀：短柄锯齿背巨刀 */
+  regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=244');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -24879,6 +24888,17 @@ try{
     warmFxImg('sword_gate');
   }
   setTimeout(stepSword, 1400);
+})();
+/* ★v244 刀客专属预热：巨刀贴图只在场上出现刀客时后台拉 */
+(function(){
+  function stepBlade(){
+    const isBlade = (typeof G !== 'undefined' && G &&
+      ((G.player && WEAPONS[G.player.weaponIdx] && WEAPONS[G.player.weaponIdx].id === 'blade') ||
+       (G.player2 && WEAPONS[G.player2.weaponIdx] && WEAPONS[G.player2.weaponIdx].id === 'blade')));
+    if(!isBlade){ setTimeout(stepBlade, 1500); return; }
+    warmFxImg('blade_rift');
+  }
+  setTimeout(stepBlade, 1500);
 })();
 /* 招来大圣：本体隐去 + 虚影出招 + 名字飘字；spot 决定虚影落点 */
 function demonSaintShift(p, kind, dur, name, color, size, lunge){
@@ -26728,7 +26748,7 @@ function triggerBasicCombo(p, basicDmg){
 const SKILL_FUNCS = {
   /* ★v240 剑士改序：原 1 技「一剑开天门」升为 6 技大招，其余整体前移一位 */
   sword:[castSwordSky, castSwordRain, castSwordDugu, castSwordTruthArray, castSwordCome, castSwordTianmen],
-  blade:[castBladeFire, castBladeArray, castBladeStorm, castBladeAbyss, castBladeFrostSix, castBladeRulerFlame],
+  blade:[castBladeFire, castBladeArray, castBladeStorm, castBladeAbyss, castBladeFrostSix, castBladeRift],
   spear:[castSpearDragon, castSpearThrust, castSpearRain, castSpearPhoenix, castSpearRainStorm, castSpearBlueSilver],
   fist:[castFistQi, castFistPalm, castFistRush, castFistEightExtremes, castFistGreatPalm, castSixPathsFist],
   herb:[castHerbPouch, castHerbVines, castHerbLifeDeath, castHerbDew, castHerbSpider, castHerbShennong],
@@ -28681,6 +28701,716 @@ const PainterPad = (function(){
     player:function(){ return curP; } };
 })();
 
+/* =====================================================================
+   ★v244 刀客 6 技「裂岳一刀」（原「焰分噬浪尺」重做）
+   —— 短柄锯齿背大刀自血云中垂落，斜劈入地，战场被劈开一道熔岩裂谷。
+   时间轴（秒，t 从起手算）：
+     0.00~0.55  蓄势：人物压刀下蹲、脚下火屑翻涌、天边泛出血光
+     0.55~1.30  巨刀自云层垂落，悬在敌人头顶（云被劈开一道口子）
+     1.30~2.10  斜劈而下（三层残影，越劈越快）
+     2.10       落点：刀尖没入地面，冲击环 + 碎石 + 一次短促的橙白闪
+     2.10~4.30  巨刀插在裂谷里，血纹与岩浆一起呼吸
+     4.30~5.20  巨刀化灰散去，裂谷仍在燃烧
+   机制（不是斩杀，避免和剑士重复）：
+     · 直伤走练习模式 88% 预算里 6 技那一份
+     · 「刀势」：被劈中的目标 8 秒内受到的一切伤害 +25%（预算之后结算）
+     · 「裂岳裂谷」：8 秒地形，站在谷内每秒掉 1.2% 最大生命并减速 25%
+       （整段裂谷对同一目标累计最多 8%，不会把 88% 的账算爆）
+     · 定身只在劈落瞬间 0.85 秒（不再全程罚站）
+   ===================================================================== */
+const BR_T_WIND  = 0.55;    /* 蓄势结束：巨刀开始垂落 */
+const BR_T_STAND = 1.30;    /* 巨刀立起（悬停最高点） */
+const BR_T_SLASH = 2.10;    /* 劈落命中 */
+const BR_T_FADE  = 4.30;    /* 巨刀开始化灰 */
+const BR_T_END   = 5.20;    /* 演出结束 */
+const BR_H       = 700;     /* 巨刀绘制高度（世界单位） */
+const BR_ASPECT  = 0.6357;  /* 贴图宽高比（已裁透明边） */
+const BR_TIP_X   = 0.3169;  /* 贴图里刀尖相对图中心的 x 偏移 / 图高 */
+const BR_TIP_Y   = 0.4970;  /* 同上，y 偏移 / 图高 */
+const BR_TIP_ANG = 0.567;   /* 刀尖方向与竖直方向的夹角（弧度） */
+const BR_RIFT_HALF = 430;   /* 裂谷半宽（也是持续伤害判定半宽） */
+const BR_RIFT_DUR  = 8.0;   /* 裂谷存活秒数 */
+const BR_RIFT_STEP = 1.0;   /* 裂谷掉血间隔 */
+const BR_RIFT_FRAC = 0.012; /* 裂谷每秒掉最大生命的比例 */
+const BR_RIFT_CAP  = 0.080; /* 整段裂谷对同一目标的累计上限 */
+const BR_VULN_DUR  = 8.0;   /* 刀势持续时间 */
+const BR_VULN_MUL  = 1.25;  /* 刀势：受伤放大 */
+
+function brEaseOut(k){ return 1 - Math.pow(1 - k, 3); }
+function brEaseIn(k){ return k * k * k; }
+
+/* 巨刀贴图（懒加载，取不到就程序兜底） */
+function brTex(){
+  const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.blade_rift : null;
+  return (im && im.ok) ? im : null;
+}
+
+/* 按时间算刀的姿态：刀尖落在哪、歪多少、亮多少 */
+function brBladePose(el, vy){
+  let tipY, theta, alpha = 1, glow = 0.30, sc = 1;
+  if(el < BR_T_STAND){
+    const k = brEaseOut(clamp((el - BR_T_WIND) / (BR_T_STAND - BR_T_WIND), 0, 1));
+    tipY = (vy - 620) + 420 * k;
+    theta = -0.70 + 0.44 * k;
+    alpha = clamp(k * 2.2, 0, 1);
+    glow = 0.22 + 0.42 * k;
+    sc = 0.42 + 0.13 * k;
+  }else if(el < BR_T_SLASH){
+    const k = brEaseIn(clamp((el - BR_T_STAND) / (BR_T_SLASH - BR_T_STAND), 0, 1));
+    tipY = (vy - 200) + 214 * k;
+    theta = -0.26 + 0.60 * k;
+    glow = 0.64 + 0.36 * k;
+    sc = 0.55 + 0.45 * k;
+  }else{
+    tipY = vy + 14;
+    theta = 0.30;
+    sc = 1.0;
+    const wob = Math.max(0, 1 - (el - BR_T_SLASH) / 0.75);
+    theta += Math.sin((el - BR_T_SLASH) * 24) * 0.013 * wob;
+    const fk = clamp((el - BR_T_FADE) / (BR_T_END - BR_T_FADE), 0, 1);
+    glow = 0.88 * (1 - fk);
+    alpha = 1 - fk;
+  }
+  return { tipY: tipY, theta: theta, alpha: alpha, glow: glow, sc: sc };
+}
+
+/* 画巨刀：刀尖**钉在** (tipX, tipY)，theta=0 表示刀身竖直、刀尖朝下。
+   球心放在 -t（t = 图内刀尖相对图中心的偏移），这样无论怎么转刀尖都不会跑。 */
+function brDrawBlade(tipX, tipY, theta, alpha, glow, ghost, sc){
+  if(alpha <= 0.004) return;
+  const tex = brTex();
+  const H = BR_H, W = H * BR_ASPECT;
+  const tx = H * BR_TIP_X, ty = H * BR_TIP_Y;
+  ctx.save();
+  ctx.translate(tipX, tipY);
+  ctx.rotate(theta + BR_TIP_ANG);
+  if(sc && sc !== 1) ctx.scale(sc, sc);
+  ctx.globalAlpha = alpha;
+  if(tex){
+    if(glow > 0.02 && !ghost){
+      /* 血色刀光：刀身外一圈暖红辉光 */
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const cx = -tx * 1.05, cy = -ty * 1.05;
+      const g = ctx.createRadialGradient(cx, cy, 14, cx, cy, H * 0.60);
+      g.addColorStop(0, 'rgba(255,120,40,' + (0.26 * glow).toFixed(3) + ')');
+      g.addColorStop(0.42, 'rgba(220,66,16,' + (0.11 * glow).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(150,28,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, H * 0.26, H * 0.58, 0, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    }
+    if(!ghost){
+      ctx.shadowColor = 'rgba(255,110,40,' + (0.85 * glow).toFixed(3) + ')';
+      ctx.shadowBlur = 18 * glow + 4;
+    }
+    ctx.drawImage(tex, -W / 2 - tx, -H / 2 - ty, W, H);
+    ctx.shadowBlur = 0;
+  }else{
+    /* 兜底：程序化宽背大刀（贴图还没拉下来时也不能是空气） */
+    const H2 = H * 0.94, w = H2 * 0.17;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.28, -H2 * 0.98);
+    ctx.lineTo(w * 0.46, -H2 * 0.90);
+    ctx.lineTo(w * 0.66, -H2 * 0.22);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(-w * 0.54, -H2 * 0.20);
+    ctx.closePath();
+    const bg = ctx.createLinearGradient(-w * 0.6, 0, w * 0.7, 0);
+    bg.addColorStop(0, '#24262b'); bg.addColorStop(0.45, '#7f858e');
+    bg.addColorStop(0.62, '#b9bcc2'); bg.addColorStop(1, '#33302c');
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(16,10,8,0.9)'; ctx.stroke();
+    ctx.fillStyle = '#6a2a24';
+    ctx.fillRect(-w * 0.09, -H2 * 1.30, w * 0.18, H2 * 0.30);
+    ctx.fillStyle = '#c8a24a';
+    ctx.fillRect(-w * 0.30, -H2 * 1.00, w * 0.64, H2 * 0.030);
+  }
+  ctx.restore();
+}
+
+/* 裂谷：塌陷沟槽 + 岩浆池 + 砸坑 + 碎石 + 放射纹 + 热辐射 + 余烟（全程序自绘） */
+function brDrawRift(ev, now){
+  const pts = ev.crack;
+  if(!pts || pts.length < 2) return;
+  const y = ev.vy, N = pts.length;
+  const xL = ev.vx - BR_RIFT_HALF, xR = ev.vx + BR_RIFT_HALF;
+  const life = clamp((ev.riftUntil - now) / 1.0, 0, 1);
+  const pulse = 0.72 + Math.sin(now * 5.4) * 0.14 + Math.sin(now * 2.1 + 1.1) * 0.07;
+  if(!ev.fade){
+    const a = [];
+    for(let i = 0; i < N; i++) a.push(clamp(Math.min(pts[i].x - xL, xR - pts[i].x) / 88, 0, 1));
+    ev.fade = a;
+  }
+  const fd = ev.fade;
+  /* 沟槽上下缘：上缘是锯齿裂口，下缘更深；两端靠 fd 收口 */
+  const jit = ev.jit || (ev.jit = (() => { const a = []; for(let i = 0; i < N; i++) a.push(Math.random()); return a; })());
+  const topY = (i) => pts[i].y - (5 + jit[i] * 19) * fd[i];
+  const botY = (i) => pts[i].y + (10 + 102 * fd[i]) * fd[i];
+  /* 岩浆液面：平滑（不跟锯齿）、两端尖灭，才读成"沟底一池岩浆" */
+  const lavaMid = (i) => y + 52 + Math.sin(i * 0.78 + 0.4) * 3.0;
+  const lavaTop = (i) => lavaMid(i) - 24 * fd[i];
+  const lavaBot = (i) => lavaMid(i) + 22 * fd[i];
+
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, 0.35 + life * 0.85);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+  /* ① 焦土柔光：在沟槽外围哈一圈暗影，避免沟槽像"漂在地面上的黑板" */
+  const midPath = new Path2D();
+  midPath.moveTo(pts[0].x, pts[0].y);
+  for(let i = 1; i < N; i++) midPath.lineTo(pts[i].x, pts[i].y);
+  ctx.strokeStyle = 'rgba(10,6,4,0.16)'; ctx.lineWidth = 150; ctx.stroke(midPath);
+  ctx.strokeStyle = 'rgba(10,6,4,0.20)'; ctx.lineWidth = 104; ctx.stroke(midPath);
+  ctx.strokeStyle = 'rgba(8,4,3,0.26)'; ctx.lineWidth = 66; ctx.stroke(midPath);
+
+  /* ② 沟槽内腔：近黑，越往下越被岩浆反光染暖 */
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, y);
+  for(let i = 0; i < N; i++) ctx.lineTo(pts[i].x, topY(i));
+  for(let i = N - 1; i >= 0; i--) ctx.lineTo(pts[i].x, botY(i));
+  ctx.closePath();
+  const cav = ctx.createLinearGradient(0, y - 34, 0, y + 108);
+  cav.addColorStop(0, 'rgba(32,19,12,0.98)');
+  cav.addColorStop(0.14, 'rgba(8,4,2,1)');
+  cav.addColorStop(0.50, 'rgba(4,2,1,1)');
+  cav.addColorStop(0.82, 'rgba(13,5,2,0.99)');
+  cav.addColorStop(1, 'rgba(44,15,6,0.96)');
+  ctx.fillStyle = cav;
+  ctx.fill();
+
+  /* ② 沟壁岩层：几道暗弱的横向层理，免得墙面是一块死黑 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(let k = 0; k < 3; k++){
+    const ly = y + 6 + k * 16;
+    const lp = new Path2D();
+    lp.moveTo(pts[0].x, ly);
+    for(let i = 1; i < N; i++) lp.lineTo(pts[i].x, ly + Math.sin(i * 1.7 + k) * 4);
+    ctx.strokeStyle = 'rgba(140,86,48,' + (0.028 + k * 0.008).toFixed(3) + ')';
+    ctx.lineWidth = 3 + k;
+    ctx.stroke(lp);
+  }
+  ctx.restore();
+
+  /* ③ 唇边：远侧一线亮土色 + 近侧纯黑投影，给沟壁厚度 */
+  ctx.beginPath();
+  for(let i = 0; i < N; i++){
+    if(i === 0) ctx.moveTo(pts[i].x, topY(i)); else ctx.lineTo(pts[i].x, topY(i));
+  }
+  ctx.strokeStyle = 'rgba(4,2,1,0.93)'; ctx.lineWidth = 11; ctx.stroke();
+  ctx.strokeStyle = 'rgba(198,160,114,0.30)'; ctx.lineWidth = 1.8; ctx.stroke();
+
+  /* ③ 岩浆池：贴着沟底的一层液面，上缘平滑、亮度不均 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  /* 池体泛光：整条沟被烤亮 */
+  const poolGlow = ctx.createLinearGradient(0, y + 18, 0, y + 92);
+  poolGlow.addColorStop(0, 'rgba(255,90,16,0)');
+  poolGlow.addColorStop(0.38, 'rgba(255,104,24,' + (0.13 * pulse).toFixed(3) + ')');
+  poolGlow.addColorStop(0.76, 'rgba(255,140,44,' + (0.20 * pulse).toFixed(3) + ')');
+  poolGlow.addColorStop(1, 'rgba(255,80,12,0)');
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, y + 18);
+  for(let i = 0; i < N; i++) ctx.lineTo(pts[i].x, lavaTop(i));
+  for(let i = N - 1; i >= 0; i--) ctx.lineTo(pts[i].x, lavaBot(i));
+  ctx.closePath();
+  ctx.fillStyle = poolGlow;
+  ctx.fill();
+  /* 液面：分块圆头描边，宽窄不一 → 边缘自然，不像一块玻璃板 */
+  const segs = ev.lava || [];
+  for(let s2 = 0; s2 < segs.length; s2++){
+    const g = segs[s2];
+    const p2 = new Path2D();
+    p2.moveTo(pts[g.i0].x, lavaMid(g.i0));
+    for(let i = g.i0 + 1; i <= g.i1; i++) p2.lineTo(pts[i].x, lavaMid(i));
+    const a = g.a * pulse * fd[Math.min(N - 1, g.i0 + 1)];
+    if(a < 0.04) continue;
+    ctx.strokeStyle = 'rgba(255,104,22,' + (a * 0.52).toFixed(3) + ')';
+    ctx.lineWidth = 26 + g.w * 0.8;
+    ctx.stroke(p2);
+    ctx.strokeStyle = 'rgba(255,170,70,' + (a * 0.48).toFixed(3) + ')';
+    ctx.lineWidth = 15 + g.w * 0.4;
+    ctx.stroke(p2);
+    ctx.strokeStyle = 'rgba(255,240,200,' + (a * 0.40).toFixed(3) + ')';
+    ctx.lineWidth = 5 + g.w * 0.2;
+    ctx.stroke(p2);
+  }
+
+  /* 熔岩团：烧得最旺的几处亮点 */
+  const blobs = ev.blobs || [];
+  for(let b = 0; b < blobs.length; b++){
+    const o = blobs[b];
+    const a = o.a * pulse * fd[Math.max(0, Math.min(N - 1, o.k))];
+    if(a < 0.05) continue;
+    const bg2 = ctx.createRadialGradient(o.x, o.y, 1, o.x, o.y, o.r);
+    bg2.addColorStop(0, 'rgba(255,248,220,' + (0.66 * a).toFixed(3) + ')');
+    bg2.addColorStop(0.40, 'rgba(255,150,48,' + (0.42 * a).toFixed(3) + ')');
+    bg2.addColorStop(1, 'rgba(190,44,0,0)');
+    ctx.fillStyle = bg2;
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, o.r, o.r * 0.42, 0, 0, TAU); ctx.fill();
+  }
+  /* 侧壁熔缝：从池面斜着爬进沟壁 */
+  const veins = ev.veins || [];
+  for(let i = 0; i < veins.length; i++){
+    const v = veins[i];
+    ctx.strokeStyle = 'rgba(255,150,50,' + (0.26 * pulse * v.a).toFixed(3) + ')';
+    ctx.lineWidth = 2.0;
+    ctx.beginPath();
+    ctx.moveTo(v.x, v.y);
+    ctx.lineTo(v.x + v.dx * 0.55, v.y + v.dy * 0.5);
+    ctx.lineTo(v.x + v.dx, v.y + v.dy);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* ④ 落点砸坑：跟沟槽同深，坑底最亮 */
+  const pit = ctx.createRadialGradient(ev.vx, y + 18, 8, ev.vx, y + 18, 196);
+  pit.addColorStop(0, 'rgba(255,186,96,' + (0.42 * pulse).toFixed(3) + ')');
+  pit.addColorStop(0.24, 'rgba(58,14,4,0.93)');
+  pit.addColorStop(0.72, 'rgba(18,8,4,0.80)');
+  pit.addColorStop(1, 'rgba(10,4,3,0)');
+  ctx.fillStyle = pit;
+  ctx.beginPath(); ctx.ellipse(ev.vx, y + 20, 196, 74, 0, 0, TAU); ctx.fill();
+
+  /* ⑤ 沟沿碎石：被顶起来的焦岩（暗面 + 被岩浆照亮的一条棱） */
+  const rocks = ev.rocks || [];
+  for(let i = 0; i < rocks.length; i++){
+    const r = rocks[i];
+    ctx.beginPath();
+    ctx.moveTo(r.x, r.y);
+    ctx.lineTo(r.x + r.w * 0.55, r.y - r.h * 0.85);
+    ctx.lineTo(r.x + r.w, r.y - r.h * 0.10);
+    ctx.lineTo(r.x + r.w * 0.7, r.y + r.h * 0.35);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(16,10,6,0.95)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,130,50,' + (0.34 * pulse).toFixed(3) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  /* ⑥ 放射碎纹：从落点向两侧地面炸开的细裂 */
+  const rays = ev.rays || [];
+  for(let i = 0; i < rays.length; i++){
+    const r = rays[i];
+    ctx.beginPath();
+    ctx.moveTo(r.x0, r.y0);
+    ctx.lineTo(r.x1, r.y1);
+    ctx.lineTo(r.x2, r.y2);
+    ctx.strokeStyle = 'rgba(12,7,4,0.84)';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,110,30,' + (0.44 * pulse * r.a).toFixed(3) + ')';
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+  }
+
+  /* ⑦ 热辐射：一条横向暖光带，远处也知道"这块地不能站" */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const band = ctx.createRadialGradient(ev.vx, y + 16, 20, ev.vx, y + 16, BR_RIFT_HALF * 1.16);
+  band.addColorStop(0, 'rgba(255,120,40,' + (0.14 * pulse * life).toFixed(3) + ')');
+  band.addColorStop(0.55, 'rgba(220,70,16,' + (0.06 * pulse * life).toFixed(3) + ')');
+  band.addColorStop(1, 'rgba(160,40,0,0)');
+  ctx.fillStyle = band;
+  ctx.beginPath();
+  ctx.ellipse(ev.vx, y + 16, BR_RIFT_HALF * 1.16, 86, 0, 0, TAU);
+  ctx.fill();
+  ctx.restore();
+
+  /* ⑧ 余烟：贴着沟沿缓缓升起的几缕暗烟 */
+  ctx.save();
+  const smokes = ev.smokes || [];
+  for(let i = 0; i < smokes.length; i++){
+    const s = smokes[i];
+    const ph = ((now - ev.t0) * 0.36 + s.ph) % 1;
+    const sy = y - 10 - ph * 120;
+    const a = (1 - ph) * 0.15 * life;
+    if(a <= 0.004) continue;
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(46,38,34,1)';
+    ctx.beginPath();
+    ctx.ellipse(s.x + Math.sin(ph * 4 + s.ph * 6) * 14, sy, 26 + ph * 44, 16 + ph * 30, 0, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+
+/* 刀势标记：目标头顶三道血刃痕，提示"他现在更容易被打疼" */
+function brDrawVulnMark(v, now){
+  const left = clamp((v.bladeVulnUntil - now) / BR_VULN_DUR, 0, 1);
+  const bx = v.x, by = v.y - (v.h || 90) - 46;
+  const a = Math.min(1, left * 2.2);
+  ctx.save();
+  ctx.globalAlpha = a * 0.92;
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 3; i++){
+    const ox = (i - 1) * 15, oy = (i % 2) * 6 - 4;
+    const t = now * 3.1 + i * 0.7;
+    const len = 22 + Math.sin(t) * 4;
+    ctx.beginPath();
+    ctx.moveTo(bx + ox - 12, by + oy + 9);
+    ctx.lineTo(bx + ox + 2, by + oy - len * 0.5);
+    ctx.lineTo(bx + ox + 11, by + oy - 8);
+    ctx.strokeStyle = i === 1 ? 'rgba(255,220,170,0.95)' : 'rgba(255,110,50,0.85)';
+    ctx.lineWidth = i === 1 ? 3.2 : 2.2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* 世界层：裂谷 + 巨刀（画在角色之后，才有"劈进人群"的穿透感） */
+function drawBladeRiftWorld(){
+  const ev = G && G.bladeRift;
+  if(!ev) return;
+  const now = G.t || 0;
+  const el = now - ev.t0;
+  if(ev.hitDone) brDrawRift(ev, now);
+  if(el >= BR_T_WIND && el < BR_T_END){
+    const pose = brBladePose(el, ev.vy);
+    /* 劈落残影：三层刀影，越早越淡 */
+    if(el >= BR_T_STAND && el < BR_T_SLASH + 0.06){
+      for(let i = 1; i <= 3; i++){
+        const p2 = brBladePose(el - 0.05 * i, ev.vy);
+        brDrawBlade(ev.vx, p2.tipY, p2.theta, 0.24 - i * 0.06, 0, true, p2.sc);
+      }
+    }
+    brDrawBlade(ev.vx, pose.tipY, pose.theta, pose.alpha, pose.glow, false, pose.sc);
+  }
+  if(ev.v && !ev.v.dead && now < (ev.v.bladeVulnUntil || 0)) brDrawVulnMark(ev.v, now);
+}
+
+/* 屏幕层：血云压天 / 标题 / 落点短促橙白闪 */
+function drawBladeRiftScreen(){
+  const ev = G && G.bladeRift;
+  if(!ev) return;
+  const now = G.t || 0;
+  const el = now - ev.t0;
+  const camX = (G.camera ? G.camera.x : 0);
+  const sx = ev.vx - camX;
+  const fadeOut = clamp(1 - (el - BR_T_FADE) / (BR_T_END - BR_T_FADE), 0, 1);
+  const amt = clamp(el / BR_T_WIND, 0, 1) * fadeOut;
+  if(amt > 0.002){
+    ctx.save();
+    const vg = ctx.createRadialGradient(sx, VH * 0.52, 170, sx, VH * 0.52, VW * 0.78);
+    vg.addColorStop(0, 'rgba(34,12,5,' + (0.02 * amt).toFixed(3) + ')');
+    vg.addColorStop(0.5, 'rgba(26,8,4,' + (0.14 * amt).toFixed(3) + ')');
+    vg.addColorStop(1, 'rgba(10,4,2,' + (0.50 * amt).toFixed(3) + ')');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, VW, VH);
+    /* 血云：只压上半部，脚下照常看得清 */
+    const sheet = ctx.createLinearGradient(0, 0, 0, VH * 0.34);
+    sheet.addColorStop(0, 'rgba(48,12,6,' + (0.78 * amt).toFixed(3) + ')');
+    sheet.addColorStop(0.42, 'rgba(36,10,6,' + (0.44 * amt).toFixed(3) + ')');
+    sheet.addColorStop(1, 'rgba(24,8,4,0)');
+    ctx.fillStyle = sheet;
+    ctx.fillRect(0, 0, VW, VH * 0.34);
+    /* 云中血光闷闪 */
+    const flick = Math.pow(Math.max(0, Math.sin(el * 2.4) * Math.sin(el * 6.1 + 0.8)), 6) * amt;
+    if(flick > 0.012){
+      const fg = ctx.createRadialGradient(sx, VH * 0.05, 20, sx, VH * 0.05, VW * 0.55);
+      fg.addColorStop(0, 'rgba(255,140,70,' + (0.24 * flick).toFixed(3) + ')');
+      fg.addColorStop(0.55, 'rgba(220,70,20,' + (0.09 * flick).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(160,40,0,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = fg;
+      ctx.fillRect(0, 0, VW, VH * 0.32);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    /* 标题：裂 岳 一 刀 */
+    const tk = clamp((el - 0.10) / 0.34, 0, 1);
+    if(tk > 0){
+      const chars = '裂岳一刀'.split('');
+      const by = VH * 0.155;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const pop = 1 + (1 - brEaseOut(tk)) * 0.5;
+      for(let i = 0; i < chars.length; i++){
+        const ck = clamp((el - 0.10 - i * 0.06) / 0.30, 0, 1);
+        if(ck <= 0) continue;
+        const cpop = 1 + (1 - brEaseOut(ck)) * 0.85;
+        const x = VW / 2 + (i - (chars.length - 1) / 2) * 86;
+        ctx.globalAlpha = Math.min(1, ck * 1.3) * amt;
+        ctx.font = 'bold ' + Math.round(66 * cpop * pop) + 'px "Songti SC","STSong","SimSun",serif';
+        ctx.shadowColor = 'rgba(255,150,70,0.85)';
+        ctx.shadowBlur = 26;
+        ctx.fillStyle = '#fff2df';
+        ctx.fillText(chars[i], x, by);
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(110,40,12,0.9)';
+        ctx.strokeText(chars[i], x, by);
+      }
+      const sk2 = clamp((el - 0.70) / 0.4, 0, 1) * amt;
+      if(sk2 > 0){
+        ctx.globalAlpha = sk2;
+        ctx.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
+        ctx.fillStyle = '#ffcda0';
+        ctx.fillText('刀 势 · 受 创 加 深 25%　　裂 岳 裂 谷 · 焚 敌 8 秒', VW / 2, by + 54);
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  /* 落点橙白闪：短、克制，只闪一瞬，不糊屏 */
+  const fl = el - BR_T_SLASH;
+  if(fl >= 0 && fl < 0.30){
+    const k = 1 - fl / 0.30;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.32 * k * k;
+    const g = ctx.createRadialGradient(sx, VH * 0.76, 20, sx, VH * 0.76, VW * 0.50);
+    g.addColorStop(0, 'rgba(255,214,160,0.95)');
+    g.addColorStop(0.42, 'rgba(255,120,40,0.32)');
+    g.addColorStop(1, 'rgba(255,70,16,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+}
+
+/* 命中结算：伤害 / 定身 / 刀势 / 裂谷几何 */
+function brResolve(ev){
+  const p = ev.p || G.player;
+  const x = ev.vx, y = ev.vy;
+  const A = skillAtkVal(p);
+  playSound('bladeSwing');
+  skShake(32, 0.50, '#ff8a4a');
+  fxHitstop(0.15);
+  addEffect('explosion', x, y, 0.75, { color:'#ff7a20', r:190 });
+  addEffect('hitRing', x, y, 0.6, { color:'#ffd08a', r:240 });
+  skBloom(x, y, 170, '#ff8a20', 18);
+  for(let i = 0; i < 26; i++){
+    spawnParticles(x + rand(-180, 180), y + rand(-30, 10), 2,
+      { color: i % 3 ? '#6b5a4a' : '#c9a06a', angle: -Math.PI / 2 + rand(-0.9, 0.9), spread: 0.7,
+        spMin: 120, spMax: 420, lifeMin: 0.4, lifeMax: 0.9, sizeMin: 2, sizeMax: 6, grav: 900 });
+  }
+  /* ---- 裂谷几何：主裂缝折线 / 岩浆分块 / 熔岩团 / 侧壁熔缝 / 沟沿碎石 / 放射纹 / 余烟 ---- */
+  const R = wkRand((Math.random() * 1e9) | 0);
+  const pts = [];
+  const N = 17;
+  for(let i = 0; i < N; i++){
+    const t = i / (N - 1);
+    pts.push({
+      x: x - BR_RIFT_HALF + BR_RIFT_HALF * 2 * t,
+      y: y + (i % 2 ? -1 : 1) * (3 + R() * 10)
+    });
+  }
+  ev.crack = pts;
+  ev.fade = null;
+  const lava = [];
+  let i0 = 0;
+  while(i0 < N - 1){
+    const i1 = Math.min(N - 1, i0 + 2 + Math.floor(R() * 3));
+    lava.push({ i0: i0, i1: i1, a: 0.30 + R() * 0.62, w: 2 + R() * 12 });
+    i0 = i1;
+  }
+  ev.lava = lava;
+  const blobs = [];
+  for(let i = 0; i < 9; i++){
+    const k = 1 + Math.floor(R() * (N - 1));
+    blobs.push({ x: pts[k].x + (R() - 0.5) * 40, y: y + 26 + R() * 12, r: 22 + R() * 38, a: 0.30 + R() * 0.55, k: k });
+  }
+  ev.blobs = blobs;
+  const veins = [];
+  for(let i = 0; i < 12; i++){
+    const k = 1 + Math.floor(R() * (N - 1));
+    veins.push({ x: pts[k].x + (R() - 0.5) * 26, y: y + 22 + R() * 10,
+                 dx: (R() - 0.5) * 60, dy: (R() < 0.5 ? -1 : 1) * (10 + R() * 26), a: 0.4 + R() * 0.6 });
+  }
+  ev.veins = veins;
+  const rocks = [];
+  for(let i = 0; i < 12; i++){
+    const k = 1 + Math.floor(R() * (N - 2));
+    const side = R() < 0.5 ? -1 : 1;
+    rocks.push({
+      x: pts[k].x + (R() - 0.5) * 30,
+      y: pts[k].y + side * (20 + R() * 18),
+      w: 12 + R() * 20, h: 8 + R() * 12
+    });
+  }
+  ev.rocks = rocks;
+  const rays = [];
+  for(let i = 0; i < 8; i++){
+    const sgn = (i % 2) ? 1 : -1;
+    const spread = 46 + R() * 150;
+    const x0 = x + sgn * (26 + R() * 60);
+    const y0 = y + rand(-6, 6);
+    rays.push({
+      x0: x0, y0: y0,
+      x1: x0 + sgn * spread * 0.55, y1: y0 + 8 + R() * 14,
+      x2: x0 + sgn * spread, y2: y0 + 14 + R() * 24,
+      a: 0.45 + R() * 0.55
+    });
+  }
+  ev.rays = rays;
+  const smokes = [];
+  for(let i = 0; i < 7; i++){
+    smokes.push({ x: x + (R() - 0.5) * 2 * (BR_RIFT_HALF - 60), ph: R() });
+  }
+  ev.smokes = smokes;
+  /* ---- 定身 0.85 秒 + 刀势 8 秒 ---- */
+  const v = ev.v;
+  if(v && !v.dead && v !== p){
+    v.rootT = Math.max(v.rootT || 0, 0.85);
+    v.rootColor = '#ff8a4a';
+    ev.rootBy = 'blade';
+    v.bladeVulnUntil = (G.t || 0) + BR_VULN_DUR;
+    v.bladeVulnMul = BR_VULN_MUL;
+    spawnText(v.x, v.y - 150, 150, '刀 势 · 受 创 加 深', '#ffb060', 22);
+    addEffect('hitRing', v.x, v.y, 0.5, { color:'#ff8a4a', r:96 });
+  }
+  /* ---- 直伤：走 88% 预算里 6 技那一份 ---- */
+  meleeAoe(p, x, y, 330, A * 320,
+    { pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true, kb:620, launch:true });
+}
+
+/* 裂谷周期伤害：谷内每秒 1.2% 最大生命 + 减速 25%（整段累计最多 8%） */
+function brRiftTick(ev){
+  const now = G.t || 0;
+  const p = ev.p;
+  const x = ev.vx, y = ev.vy;
+  const targets = [];
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t) targets.push(t);
+  }else{
+    const es = G.enemies || [];
+    for(let i = 0; i < es.length; i++) if(es[i] && es[i].alive) targets.push(es[i]);
+  }
+  let hitAny = false;
+  for(let i = 0; i < targets.length; i++){
+    const t = targets[i];
+    if(!t || t.dead) continue;
+    if(Math.abs((t.x || 0) - x) > BR_RIFT_HALF) continue;
+    if((t.y || 0) < y - 250 || (t.y || 0) > y + 150) continue;
+    if(!G.isPvp && (t.invuln || 0) > 0) continue;
+    const mx = t.maxHp || 3000;
+    const capLeft = Math.round(mx * BR_RIFT_CAP) - (ev.riftDone || 0);
+    if(capLeft <= 0) continue;
+    let dmg = Math.max(1, Math.round(mx * BR_RIFT_FRAC));
+    if(dmg > capLeft) dmg = capLeft;
+    const before = t.hp;
+    if(G.isPvp){
+      damagePvpPlayer(t, dmg, p,
+        { basic:true, pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true,
+          silentTick:true, showNum:true, noVulnMark:true, noSound:true });
+    }else{
+      damageEnemy(t, dmg, p, { noInvuln:true, noBoost:true });
+    }
+    ev.riftDone = (ev.riftDone || 0) + Math.max(0, Math.round(before - t.hp));
+    t.cbSlow = Math.min(t.cbSlow || 1, 0.75);
+    t.cbSlowUntil = Math.max(t.cbSlowUntil || 0, now + 1.2);
+    hitAny = true;
+  }
+  if(hitAny) addEffect('hitRing', x + rand(-160, 160), y, 0.36, { color:'#ff8a20', r:150 });
+}
+
+/* 每帧推进：锁头 / 劈中 / 裂谷掉血 / 余烬 / 收尾 */
+function updateBladeRift(dt){
+  if(!G) return;
+  const ev = G.bladeRift;
+  if(!ev) return;
+  const now = G.t || 0;
+  const el = now - ev.t0;
+  const v = ev.v;
+  /* 刀还没落下之前一直锁着目标（他跑，刀口就跟着他走） */
+  if(el < BR_T_SLASH && v && !v.dead){
+    ev.vx = clamp(v.x, WORLD_L + 90, WORLD_R - 90);
+    ev.vy = clamp(v.y, GY_TOP + 20, GY_BOTTOM);
+  }
+  /* 蓄势：脚下火屑往上翻 */
+  if(el < BR_T_WIND){
+    ev._pt = (ev._pt || 0) + dt;
+    if(ev._pt > 0.06){
+      ev._pt = 0;
+      const p = ev.p;
+      for(let i = 0; i < 2; i++){
+        spawnParticles(p.x + rand(-70, 70), p.y - rand(0, 40), 1,
+          { color: i ? '#ff5a10' : '#ffb060', angle: -Math.PI / 2, spread: 0.7,
+            spMin: 40, spMax: 150, lifeMin: 0.28, lifeMax: 0.6, sizeMin: 2, sizeMax: 5, grav: -140 });
+      }
+    }
+  }
+  /* 巨刀立起：云被劈开一道口子 */
+  if(!ev.standDone && el >= BR_T_WIND){
+    ev.standDone = true;
+    playSound('bladeSwing');
+    addEffect('skyCrack', ev.vx, 70, 1.0, { width: 540, color: '#ff6a20' });
+    addEffect('skyGlow', ev.vx, 115, 1.35, { color: '#ff5a10' });
+    skShake(9, 0.24, '#ff8a4a');
+  }
+  /* 劈中 */
+  if(!ev.hitDone && el >= BR_T_SLASH){
+    ev.hitDone = true;
+    brResolve(ev);
+  }
+  /* 裂谷掉血 */
+  if(ev.hitDone && now < ev.riftUntil && now >= (ev.nextTick || 0)){
+    ev.nextTick = now + BR_RIFT_STEP;
+    brRiftTick(ev);
+  }
+  /* 余烬 */
+  if(ev.hitDone && now < ev.riftUntil){
+    ev._et = (ev._et || 0) + dt;
+    if(ev._et > 0.10){
+      ev._et = 0;
+      for(let i = 0; i < 2; i++){
+        spawnParticles(ev.vx + rand(-BR_RIFT_HALF, BR_RIFT_HALF), ev.vy + rand(-6, 8), 1,
+          { color: i ? '#ff8a20' : '#ffd08a', angle: -Math.PI / 2, spread: 0.5,
+            spMin: 60, spMax: 180, lifeMin: 0.5, lifeMax: 1.1, sizeMin: 2, sizeMax: 5, grav: -120 });
+      }
+    }
+  }
+  /* 收尾 */
+  if(el >= BR_T_END && now >= (ev.riftUntil || 0)){
+    if(v && !v.dead && ev.rootBy === 'blade') v.rootT = 0;
+    if(ev.p) ev.p.rootT = 0;
+    G.bladeRift = null;
+  }
+}
+
+/* 起手 */
+function castBladeRift(){
+  const p = currentSkillCaster || G.player;
+  if(!p || (G && G.bladeRift)) return;
+  playSound('skillCast');
+  const now = G.t || 0;
+  let target = null;
+  if(G.isPvp) target = (p === G.player) ? G.player2 : G.player;
+  else target = (typeof skAim === 'function') ? skAim(p, 480) : null;
+  const vx = clamp(target ? target.x : p.x + (p.facing || 1) * 330, WORLD_L + 90, WORLD_R - 90);
+  const vy = clamp(target ? target.y : p.y, GY_TOP + 20, GY_BOTTOM);
+  if(target) p.facing = (vx < p.x) ? -1 : 1;
+  p.action = { type: 'bladeRiftCharge', dur: BR_T_WIND, t: 0 };
+  /* 劈完才能动（2.25 秒），但不给自己加无敌——"斩杀 + 无敌"专属留给剑士 */
+  p.rootT = Math.max(p.rootT || 0, BR_T_SLASH + 0.15);
+  G.bladeRift = {
+    t0: now, p: p, v: target, vx: vx, vy: vy,
+    hitDone: false, standDone: false, rootBy: 'blade',
+    riftUntil: now + BR_RIFT_DUR, nextTick: now + BR_T_SLASH + 0.35,
+    crack: null, rocks: null, rays: null, lava: null, blobs: null, veins: null,
+    smokes: null, fade: null, riftDone: 0
+  };
+  spawnText(p.x, p.y - 205, 175, '裂 岳 一 刀', '#ffb35a', 34);
+  skShake(10, 0.30, '#ff8a4a');
+  skCastAura(p, BR_T_WIND, '#ff7a30', 3);
+  addEffect('hitRing', p.x, p.y, 0.5, { color:'#ff8a4a', r:86 });
+  addEffect('skyGlow', vx, 120, 0.95, { color:'#ff5a10' });
+  addEffect('skyCrack', vx, 80, 0.55, { width: 240, color:'#ff8a30' });
+  for(let i = 0; i < 14; i++){
+    skAt(i * 36, ()=>{
+      spawnParticles(p.x + rand(-70, 70), p.y - rand(0, 60), 2,
+        { color: i % 3 ? '#ff8a20' : '#ffd08a', angle: -Math.PI / 2, spread: 0.8,
+          spMin: 70, spMax: 230, lifeMin: 0.35, lifeMax: 0.8, sizeMin: 2, sizeMax: 5, grav: -160 });
+    });
+  }
+}
+
 ;
 /* ===== js/20_boss_skills.js ===== */
 /* ===== 敌人专属技能 ===== */
@@ -30292,6 +31022,9 @@ function ensureSkillHoming(p, idx, w, fn){
   /* ★★v237 催梦师6技「南柯一梦」：伤害必须精确来自「破梦 12% / 长眠秒杀」，
      不补发追踪气劲，否则入梦阶段先掉一截看不见的血，破坏判定读感 */
   if(w.id === 'mirror' && idx === 5) return;
+  /* ★★v244 刀客6技「裂岳一刀」：伤害必须精确来自「巨刀劈落 + 裂谷灼烧」，
+     不补发追踪气劲，否则会在演出前先掉一截看不见的血、还多出一根火柱 */
+  if(w.id === 'blade' && idx === 5) return;
   /* ★ 不再按函数体跳过：老技能里的实体剑/虚影武器未必带 homingStr，
      统一补一组「职业主题追踪气劲」，保证 36 招每一招都有看得见的追踪。 */
   const th = SKILL_HOMING_THEME[w.id] || SKILL_HOMING_THEME.sword;
@@ -31343,6 +32076,7 @@ function update(dt){
   if(typeof updateWukongEvent === 'function') updateWukongEvent(dt); /* ★v224 妖圣：齐天召唤演出（金身/禁锢/一棍） */
   if(typeof updateDreamEvent === 'function') updateDreamEvent(dt);   /* ★v237 催梦师：南柯一梦梦境演出 / 梦中身结算 */
   if(typeof updateSwordGate === 'function') updateSwordGate(dt);   /* ★v240 剑士：一剑开天门（乌云/垂剑/剑锁/斩杀） */
+  if(typeof updateBladeRift === 'function') updateBladeRift(dt);   /* ★v244 刀客：裂岳一刀（垂刀/劈落/熔岩裂谷/刀势） */
   if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
@@ -50859,6 +51593,8 @@ function loopBody(now){
     for(const d of drawables) d.fn();
     /* ★v240 一剑开天门：巨剑画在角色之后，才能「穿透」敌人身体 */
     if(typeof drawSwordGateWorld === 'function') drawSwordGateWorld();
+    /* ★v244 裂岳一刀：熔岩裂谷 + 巨刀，同样画在角色之后 */
+    if(typeof drawBladeRiftWorld === 'function') drawBladeRiftWorld();
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
     if(typeof pbDrawGauge === 'function' && G.player){
       pbDrawGauge(G.player);
@@ -50924,6 +51660,7 @@ function loopBody(now){
     /* ★v224 妖圣·齐天召唤演出：世界画完之后、HUD 之前叠一层屏幕空间演出
        （先给世界去饱和，再让金色金身浮在最上层，所以"HUD 照常亮、世界失色、唯我金色"） */
     if(typeof drawSwordGateScreen === 'function') drawSwordGateScreen();
+    if(typeof drawBladeRiftScreen === 'function') drawBladeRiftScreen();   /* ★v244 裂岳一刀：血云/标题/落点橙白闪 */
     if(typeof drawWukongEvent === 'function') drawWukongEvent();
     /* ★v237 催梦师·南柯一梦：梦境舞台（水墨压暗 / 巨月 / 纸蝶 / 破梦进度），同样在 HUD 之前 */
     if(typeof drawDreamEvent === 'function') drawDreamEvent();
