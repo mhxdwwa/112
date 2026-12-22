@@ -17760,10 +17760,12 @@ function kxHit(p, idx){
     for(let i = 0; i < 3; i++) skAt(i * 170, () => {
       const tg = skAim(p, 210), s = skSpot(p, tg, 90, 230);
       p.facing = s.x >= p.x ? 1 : -1;
-      addEffect('inkStroke', p.x + p.facing * 80, p.y - 70, 0.3,
-        { color:'#e8c273', color2:'#fff2cc', w:150, h:40, angle:p.facing > 0 ? -0.12 : 0.12 });
+      p257Spawn('ash', p.x + p.facing * 80, p.y - 70, 16, { spread:1 });
       addEffect('hitRing', s.x, s.y - 40, 0.3, { color:'#e8c273', r:110 });
       fx255Push('staff', s.x, s.y, 0.34, { rot:(p.facing > 0 ? -0.55 : 0.55) + i * 0.12, face:p.facing });
+      p257Spawn('hum', s.x, s.y - 46, 1, { size:126 });
+      p257Spawn('ash', s.x, s.y - 40, 18, { spread:1 });
+      p257Spawn('ember', s.x, s.y - 30, 8, {});
       v254Aoe(p, s.x, s.y, 135, 4.2, A * 16, { kb:i === 2 ? 280 : 80 });
       if(i === 2 && typeof skShake === 'function') skShake(7, 0.05, '#e8c273');
     });
@@ -17777,8 +17779,13 @@ function kxHit(p, idx){
       addEffect('skyPillar', s.x, s.y - 150, 0.34, { color:'#f0d28a', r:34 });
       addEffect('shockWave', s.x, s.y - 30, 0.42, { facing:p.facing, r:150, color:'#f0d28a' });
       fx255Push('staff', s.x, s.y, 0.46, { rot:(p.facing > 0 ? -1.15 : 1.15), face:p.facing, big:1 });
-      if(typeof fx137Burst === 'function')
-        fx137Burst(s.x, s.y - 40, 'rock', '#f0d28a', 12, { spMin:120, spMax:340, grav:820, sizeMin:4, sizeMax:10, spin:8 });
+      p257Spawn('hum', s.x, s.y - 50, 1, { size:140 });
+      p257Spawn('ash', s.x, s.y - 30, 26, { spread:1 });
+      p257Spawn('sarira', s.x, s.y - 40, 14, {});
+      p257Spawn('ember', s.x, s.y - 20, 14, {});
+      p257Spawn('hum', s.x, s.y - 60, 1, { size:158 });
+      p257Spawn('ash', s.x, s.y - 40, 32, { spread:1 });
+      p257Spawn('ember', s.x, s.y - 40, 18, {});
       const list = v254Aoe(p, s.x, s.y, 150, 11, A * 40, { kb:220 });
       for(const t of list){
         if(typeof applyBasicComboStatus === 'function'){
@@ -17793,6 +17800,8 @@ function kxHit(p, idx){
   if(idx === 2){                                   /* 3 三尺气墙：吸收转业 */
     skCastPose(p, 1.3, '三 尺 气 墙', '#bfe4ff', 40);
     skCastAura(p, 1.5, '#bfe4ff', 3);
+    p257Spawn('hum', p.x, p.y - 74, 1, { size:112 });
+    p257Spawn('sarira', p.x, p.y - 70, 16, {});
     p.guardUntil = now + 1.6;
     p.guardCut = 0.60;
     addEffect('runeCircle', p.x, p.y - 26, 1.6, { color:'#bfe4ff', color2:'#eaf7ff', r:120, n:8, speed:2.0 });
@@ -17801,6 +17810,8 @@ function kxHit(p, idx){
       p.guardUntil = 0;
       const cap = kxCap(p);
       if((p.yeDebt || 0) >= cap * 0.85){
+        p257Spawn('ash', p.x + (p.facing || 1) * 60, p.y - 40, 28, { spread:1 });
+        p257Spawn('ember', p.x + (p.facing || 1) * 60, p.y - 30, 16, {});
         addEffect('shockWave', p.x, p.y - 30, 0.6, { facing:p.facing || 1, r:240, color:'#ffd76a' });
         v254Aoe(p, p.x + (p.facing || 1) * 60, p.y, 230, 5.5, A * 18, { kb:340 });
         spawnText(p.x, p.y - 170, 190, '气墙反震', '#ffd76a', 24);
@@ -17822,6 +17833,9 @@ function kxHit(p, idx){
       if(!G.yeLotus) G.yeLotus = [];
       G.yeLotus.push({ x:to, y:p.y, t0:v254Now(), dur:3.0, owner:p, used:false });
       fx255Push('lotus', to, p.y, 1.8, {});
+      p257Spawn('hum', to, p.y - 44, 1, { size:130 });
+      p257Spawn('ash', to, p.y - 8, 34, { spread:1 });
+      p257Spawn('ember', to, p.y - 16, 16, {});
     });
     return;
   }
@@ -17829,6 +17843,8 @@ function kxHit(p, idx){
     skCastPose(p, 0.9, '狮 子 吼', '#ffd76a', 46);
     for(let k = 0; k < 4; k++) skAt(k * 90, () => {
       addEffect('shockWave', p.x, p.y - 40, 0.5, { facing:p.facing || 1, r:160 + k * 90, color:'#ffd76a' });
+      p257Spawn('ash', p.x + (p.facing || 1) * 40, p.y - 60, 14, { spread:1 });
+      p257Spawn('ember', p.x + (p.facing || 1) * 40, p.y - 50, 8, {});
     });
     skAt(260, () => {
       const t = v254Foe(p);
@@ -17848,7 +17864,13 @@ function kxHit(p, idx){
         }
       }
       G.flash = Math.max(G.flash || 0, 0.22); G.hitFlashColor = '#fff6d8';
-      if(t) fx255Push('burst', t.x, t.y, 0.8, { big:1, idx:0 });
+      if(t){
+        p257Spawn('hum', t.x, t.y - 56, 1, { size:168 });
+        p257Spawn('hum', t.x, t.y - 56, 1, { size:120, col:'#f0d79a' });
+        p257Spawn('ash', t.x, t.y - 40, 54, { spread:1 });
+        p257Spawn('ember', t.x, t.y - 20, 34, {});
+        p257Spawn('sarira', t.x, t.y - 60, 18, {});
+      }
       if(typeof skShake === 'function') skShake(16, 0.08, '#ffd76a');
     });
     return;
@@ -17866,12 +17888,17 @@ function kxHit(p, idx){
     for(const e of hitList){
       v254Pay(p, e, frac, A * 34 * (frac / 22), { kb:300 });
       addEffect('groundFire', e.x, e.y, 0.9, { color:'#ff8a4a', size:34 });
-      fx255Push('burst', e.x, e.y, 0.85, { big:1, idx:3 });
+      p257Spawn('hum', e.x, e.y - 60, 1, { size:196 });
+      p257Spawn('hum', e.x, e.y - 60, 1, { size:132, col:'#f5e0a8' });
+      p257Spawn('ash', e.x, e.y - 40, 50, { spread:1 });
+      p257Spawn('ember', e.x, e.y - 20, 34, {});
+      p257Spawn('sarira', e.x, e.y - 60, 18, {});
       spawnText(e.x, e.y - 190, 200, '业火 · ' + Math.round(frac) + '%', '#ffb27a', 26);
     }
+    p257Spawn('ash', p.x + (p.facing || 1) * 120, p.y - 40, 14, { spread:1 });
     addEffect('shockWave', p.x + (p.facing || 1) * 120, p.y - 30, 0.6, { facing:p.facing || 1, r:280, color:'#ff8a4a' });
-    if(typeof fx137Burst === 'function')
-      fx137Burst(p.x + (p.facing || 1) * 120, p.y - 40, 'rock', '#ff8a4a', 16, { spMin:140, spMax:420, grav:700, sizeMin:4, sizeMax:12, spin:8 });
+    p257Spawn('ember', p.x + (p.facing || 1) * 120, p.y - 40, 26, {});
+    p257Spawn('ash', p.x + (p.facing || 1) * 120, p.y - 50, 20, { spread:1 });
     /* 回血：业力 40%，上限 20% 最大生命 */
     const heal = Math.min(Math.round((p.maxHp || 1) * 0.20), Math.round(debt * 0.40));
     if(heal > 0){
@@ -17912,8 +17939,8 @@ function fgHit(p, idx){
       addEffect('skyPillar', s.x, s.y - 130, 0.22, { color:'#ff9a4a', r:26 });
       addEffect('hitRing', s.x, s.y - 34, 0.28, { color:'#ffc78a', r:105 });
       fx255Push('hammer', s.x, s.y, 0.32, { rot:(p.facing > 0 ? -0.5 : 0.5) + i * 0.1, face:p.facing });
-      if(typeof fx137Burst === 'function')
-        fx137Burst(s.x, s.y - 30, 'rock', '#ffc78a', 8, { spMin:90, spMax:260, grav:900, sizeMin:3, sizeMax:8, spin:6 });
+      p257Spawn('spark', s.x, s.y - 34, 30, { ang:(p.facing > 0 ? 0.35 : Math.PI - 0.35) });
+      p257Spawn('chip', s.x, s.y - 34, 16, { ground:s.y });
       for(const t of fgTargets(p, s.x, s.y, 130)){
         v254Pay(p, t, 5.0, A * 15, { kb:i === 2 ? 260 : 70 });
         fgAddMark(p, t, 1);
@@ -17924,7 +17951,7 @@ function fgHit(p, idx){
   }
   if(idx === 1){                                   /* 2 铁钳拉人 */
     skCastPose(p, 0.6, '铁 钳 收 势', '#d8d2c0', 36);
-    addEffect('inkStroke', p.x + (p.facing || 1) * 90, p.y - 90, 0.28, { color:'#d8d2c0', color2:'#fff', w:160, h:22, angle:0 });
+    p257Spawn('chip', p.x + (p.facing || 1) * 90, p.y - 90, 10, { ang:(p.facing > 0 ? 0 : Math.PI) });
     skAt(220, () => {
       const tg = skAim(p, 320), s = skSpot(p, tg, 120, 340);
       p.facing = s.x >= p.x ? 1 : -1;
@@ -17935,7 +17962,8 @@ function fgHit(p, idx){
         t.rootT = Math.max(t.rootT || 0, 0.5);
       }
       addEffect('hitRing', s.x, s.y - 40, 0.3, { color:'#d8d2c0', r:95 });
-      fx255Push('burst', s.x, s.y, 0.5, { big:0, idx:0 });
+      p257Spawn('spark', s.x, s.y - 40, 16, { ang:(p.facing > 0 ? Math.PI : 0) });
+      p257Spawn('melt', s.x, s.y - 40, 8, {});
     });
     return;
   }
@@ -17952,7 +17980,8 @@ function fgHit(p, idx){
         }
       }
       addEffect('shockWave', s.x, s.y - 24, 0.4, { facing:p.facing || 1, r:150, color:'#bfe4ff' });
-      fx255Push('burst', s.x, s.y, 0.55, { big:0, idx:2 });
+      p257Spawn('spark', s.x, s.y - 26, 24, { ang:-1.57, col:'#bfe4ff' });
+      p257Spawn('chip', s.x, s.y - 26, 12, { ground:s.y, col:'#cfe8ff' });
     });
     return;
   }
@@ -17963,9 +17992,10 @@ function fgHit(p, idx){
       p.facing = s.x >= p.x ? 1 : -1;
       addEffect('skyPillar', s.x, s.y - 190, 0.3, { color:'#c8a35c', r:52 });
       fx255Push('anvil', s.x, s.y, 1.9, {});
+      p257Spawn('chip', s.x, s.y - 20, 34, { ground:s.y });
+      p257Spawn('spark', s.x, s.y - 20, 16, { ang:-1.57 });
+      p257Spawn('melt', s.x, s.y - 20, 8, {});
       addEffect('shockWave', s.x, s.y - 20, 0.55, { facing:p.facing, r:210, color:'#c8a35c' });
-      if(typeof fx137Burst === 'function')
-        fx137Burst(s.x, s.y - 20, 'rock', '#c8a35c', 16, { spMin:140, spMax:420, grav:900, sizeMin:4, sizeMax:12, spin:9 });
       for(const t of fgTargets(p, s.x, s.y, 190)){
         v254Pay(p, t, 10.0, A * 30, { kb:120 });
         fgAddMark(p, t, 1);
@@ -17986,13 +18016,18 @@ function fgHit(p, idx){
         v254Pay(p, e, frac, A * 34 * Math.max(1, n), { kb:n >= 4 ? 380 : 200 });
         e.forgeMark = 0;
         spawnText(e.x, e.y - 190, 200, '百炼 · ' + n + ' 层 · ' + Math.round(frac) + '%', '#ffd6a8', 24);
+        p257Spawn('spark', e.x, e.y - 40, 18, { ang:-1.57 });
+        p257Spawn('melt', e.x, e.y - 40, 8, {});
+        p257Spawn('chip', e.x, e.y - 30, 14, { ground:e.y });
         addEffect('hitRing', e.x, e.y - 40, 0.5, { color:'#ffb45a', r:180 });
         addEffect('groundFire', e.x, e.y, 0.7, { color:'#ffb45a', size:30 });
       }
       /* 穿透剑气：一道横贯全场的金色锤气 */
       const face = p.facing || 1;
-      addEffect('inkStroke', p.x + face * 240, p.y - 84, 0.5, { color:'#ffd6a8', color2:'#fff2cc', w:520, h:60, angle:0 });
       fx255Push('hammer', p.x + face * 250, p.y - 40, 0.62, { rot:(face > 0 ? -0.62 : 0.62), face:face, big:1 });
+      p257Spawn('spark', p.x + face * 240, p.y - 84, 40, { ang:(face > 0 ? 0 : Math.PI) });
+      p257Spawn('chip', p.x + face * 240, p.y - 84, 20, { ang:(face > 0 ? 0.08 : Math.PI - 0.08), ground:p.y });
+      p257Spawn('melt', p.x + face * 240, p.y - 84, 10, {});
       addEffect('shockWave', p.x + face * 200, p.y - 40, 0.6, { facing:face, r:340, color:'#ffb45a' });
       G.flash = Math.max(G.flash || 0, 0.24); G.hitFlashColor = '#fff2cc';
       if(typeof skShake === 'function') skShake(17, 0.09, '#ffb45a');
@@ -18007,8 +18042,11 @@ function fgHit(p, idx){
   p.atkSlowMul = 1.5;
   p._fgNext = now + 0.35;
   addEffect('shockWave', p.x, p.y - 30, 0.8, { facing:p.facing || 1, r:220, color:'#ff7a3d' });
-  if(typeof fx137Burst === 'function')
-    fx137Burst(p.x, p.y - 60, 'rock', '#ff7a3d', 20, { spMin:140, spMax:460, grav:-140, sizeMin:4, sizeMax:12, spin:10 });
+  p257Spawn('chip', p.x, p.y - 40, 26, { ground:p.y });
+  p257Spawn('melt', p.x, p.y - 60, 12, {});
+  p257Spawn('spark', p.x, p.y - 60, 18, { ang:-1.57 });
+  p257Spawn('chip', p.x, p.y - 60, 30, { ang:-1.9 });
+  p257Spawn('melt', p.x, p.y - 60, 14, {});
   spawnText(p.x, p.y - 180, 220, '锻 魂 · 八 秒', '#ffd6a8', 30);
   G.flash = Math.max(G.flash || 0, 0.26); G.hitFlashColor = '#ffd6a8';
   if(typeof skShake === 'function') skShake(18, 0.09, '#ff7a3d');
@@ -18028,6 +18066,11 @@ function arArrow(p, x0, y0, x1, y1, color, big){
     const dd = Math.hypot(x1 - x0, y1 - y0);
     fx255Push('arrow', x0, y0, Math.max(0.1, dd / 1750), { x0:x0, y0:y0, x1:x1, y1:y1, big:big ? 1 : 0 });
   }
+  if(typeof p257Spawn === 'function'){
+    const _pang = Math.atan2(y1 - y0, x1 - x0);
+    p257Spawn('wind', x0, y0 - 8, 9, { ang:_pang, len:Math.min(620, Math.hypot(x1 - x0, y1 - y0) * 0.8) });
+    p257Spawn('feather', x0, y0 - 8, 2, {});
+  }
 }
 function arHit(p, idx){
   const now = v254Now();
@@ -18045,6 +18088,8 @@ function arHit(p, idx){
       const frac = far ? 10 : 8;
       const list = v254Aoe(p, s.x, s.y, far ? 130 : 100, frac, A * (far ? 32 : 26), { kb:far ? 240 : 120 });
       addEffect('hitRing', s.x, s.y - 50, 0.3, { color:'#ffcf5a', r:90 });
+      p257Spawn('pierce', s.x, s.y - 50, 5, {});
+      p257Spawn('feather', s.x, s.y - 70, 4, {});
       if(far) spawnText(s.x, s.y - 160, 160, '远距 · 破云', '#ffe9a8', 20);
       for(const t of list) if(far) t.rootT = Math.max(t.rootT || 0, 0.3);
     });
@@ -18061,6 +18106,8 @@ function arHit(p, idx){
       arArrow(p, p.x + face * 40, p.y - 96, s.x, s.y, '#fff2cc');
       skAt(120, () => {
         v254Aoe(p, s.x, s.y, 150, 12, A * 36, { kb:260 });
+        p257Spawn('pierce', s.x, s.y - 46, 7, {});
+        p257Spawn('feather', s.x, s.y - 66, 5, {});
         addEffect('shockWave', s.x, s.y - 40, 0.42, { facing:face, r:170, color:'#ffd76a' });
         if(typeof skShake === 'function') skShake(9, 0.05, '#ffd76a');
       });
@@ -18076,8 +18123,9 @@ function arHit(p, idx){
       v254Aoe(p, s.x, s.y, 130, 6, A * 20, { kb:80 });
       arZoneArr().push({ kind:'stake', x:s.x, y:s.y, t0:v254Now(), dur:3.0, owner:p });
       addEffect('hitRing', s.x, s.y - 30, 0.4, { color:'#c8a35c', r:80 });
-      if(typeof fx137Burst === 'function')
-        fx137Burst(s.x, s.y - 20, 'rock', '#c8a35c', 8, { spMin:80, spMax:220, grav:900, sizeMin:3, sizeMax:8, spin:5 });
+      p257Spawn('pierce', s.x, s.y - 34, 5, {});
+      p257Spawn('feather', s.x, s.y - 54, 3, {});
+      p257Spawn('chip', s.x, s.y - 20, 10, { ground:s.y, col:'#c8a35c' });
     });
     return;
   }
@@ -18092,6 +18140,7 @@ function arHit(p, idx){
       skAt(110, () => {
         v254Aoe(p, tx, ty, 90, 4.0, A * 12, { kb:60 });
         addEffect('hitRing', tx, ty - 40, 0.26, { color:'#ffcf5a', r:70 });
+        p257Spawn('pierce', tx, ty - 40, 2, {});
       });
     });
     return;
@@ -18103,6 +18152,9 @@ function arHit(p, idx){
     skAt(420, () => {
       arZoneArr().push({ kind:'field', x:s.x, y:s.y, t0:v254Now(), dur:4.0, owner:p, tick:v254Now() });
       addEffect('runeCircle', s.x, s.y - 20, 1.0, { color:'#ffcf5a', color2:'#fff6d8', r:200, n:10, speed:2.6 });
+      p257Spawn('wind', s.x, s.y - 20, 10, { ang:0, len:200 });
+      p257Spawn('pierce', s.x, s.y - 30, 6, {});
+      p257Spawn('feather', s.x, s.y - 120, 6, {});
       for(let k = 0; k < 6; k++){
         const ax = s.x + (k - 2.5) * 62;
         arArrow(p, ax, s.y - 520, ax, s.y, '#ffe9a8');
@@ -18122,6 +18174,8 @@ function arHit(p, idx){
       v254Aoe(p, ax, s.y, 100, 2.5, A * 8, { kb:50 });
       addEffect('hitRing', ax, s.y - 40, 0.26, { color:'#ffcf5a', r:64 });
       fx255Push('rain', ax, s.y, 0.42, {});
+      p257Spawn('pierce', ax, s.y - 30, 3, {});
+      p257Spawn('feather', ax, s.y - 60, 5, {});
     });
   });
   skAt(1180, () => {
@@ -18130,8 +18184,9 @@ function arHit(p, idx){
       v254Aoe(p, s.x, s.y, 190, 8, A * 26, { kb:320 });
       addEffect('shockWave', s.x, s.y - 30, 0.7, { facing:p.facing || 1, r:260, color:'#ffd76a' });
       fx255Push('rain', s.x, s.y, 0.82, { big:1 });
-      if(typeof fx137Burst === 'function')
-        fx137Burst(s.x, s.y - 40, 'rock', '#ffd76a', 18, { spMin:140, spMax:440, grav:760, sizeMin:4, sizeMax:11, spin:9 });
+      p257Spawn('pierce', s.x, s.y - 60, 10, {});
+      p257Spawn('feather', s.x, s.y - 140, 24, {});
+      p257Spawn('wind', s.x, s.y - 30, 14, { ang:0, len:260 });
       G.flash = Math.max(G.flash || 0, 0.24); G.hitFlashColor = '#fff6d8';
       if(typeof skShake === 'function') skShake(17, 0.08, '#ffd76a');
     });
@@ -18147,9 +18202,9 @@ const FX255_KEYS = ['gg_burst','gg_ink','gg_omen_gold','gg_omen_wood','gg_omen_w
   'kx_lotus','kx_wall','kx_staff','fg_anvil','fg_soul','fg_hammer','ar_field','ar_rain','ar_arrow'];
 const FX255_BY_JOB = {
   painter: ['gg_burst','gg_ink','gg_omen_gold','gg_omen_wood','gg_omen_water','gg_omen_fire','gg_omen_earth','gg_omen_sky'],
-  monkey:  ['kx_staff','kx_lotus','kx_wall','gg_burst'],
-  forge:   ['fg_hammer','fg_anvil','fg_soul','gg_burst'],
-  archer:  ['ar_arrow','ar_field','ar_rain','gg_burst']
+  monkey:  ['kx_staff','kx_lotus','kx_wall'],
+  forge:   ['fg_hammer','fg_anvil','fg_soul'],
+  archer:  ['ar_arrow','ar_field','ar_rain']
 };
 function fx255Warm(){
   if(!G) return;
@@ -18242,8 +18297,7 @@ function drawFx255World(){
         const W = (it.opt.big ? 580 : 442) * (1 + 0.12 * k);
         const H = W * (im.naturalHeight / im.naturalWidth);
         ctx.save();
-        ctx.globalAlpha = Math.min(1, fade * 1.1);
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, fade * 1.3);
         ctx.translate(it.x, it.y - 42);
         ctx.rotate(it.opt.rot || 0);
         if((it.opt.face || 1) < 0) ctx.scale(-1, 1);
@@ -18277,7 +18331,7 @@ function drawFx255World(){
         const W = (it.opt.big ? 250 : 138);
         const H = (it.opt.big ? 620 : 470);
         ctx.save();
-        ctx.globalAlpha = fade * 0.95;
+        ctx.globalAlpha = fade * 0.52;
         ctx.drawImage(im, it.x - W * 0.5, it.y - H, W, H);
         ctx.restore();
       }
@@ -18391,7 +18445,8 @@ function v254Tick(){
           v254Pay(p, tgt, 4.0, A * 12, { kb:60 });
           fgAddMark(p, tgt, 1);
           addEffect('hitRing', tgt.x, tgt.y - 40, 0.22, { color:'#ffb45a', r:80 });
-          addEffect('inkStroke', p.x + face * 70, p.y - 96, 0.2, { color:'#ffb45a', color2:'#ffd6a8', w:110, h:24, angle:0 });
+          p257Spawn('chip', p.x + face * 70, p.y - 96, 6, { ang:(face > 0 ? 0.2 : Math.PI - 0.2) });
+          p257Spawn('spark', tgt.x, tgt.y - 40, 8, { ang:(face > 0 ? 0.3 : Math.PI - 0.3) });
         }
       }
     } else if(p.forgeSoulUntil && (p.forgeSoulUntil || 0) <= now){
@@ -18533,6 +18588,318 @@ function drawV254ZonesWorld(){
         ctx.beginPath(); ctx.ellipse(z.x, z.y, 46, 16, 0, 0, TAU); ctx.stroke();
       }
       ctx.restore();
+    }
+  }
+}
+
+
+/* =====================================================================
+   ★★★ v257 三职业专属粒子语言
+   · 苦行僧 = 灰烬(ash) / 余烬(ember) / 舍利光点(sarira) —— 一律自下而上翻卷
+   · 锻造师 = 铁屑(chip) / 熔滴(melt) / 锻打火星(spark) —— 抛物线 + 落地贴地
+   · 神弓手 = 风痕(wind) / 白羽(feather) / 箭孔光点(pierce) —— 横向贯穿 + 垂直飘落
+   实现：解析式粒子，只存初速与出生时刻，绘制时按 elapsed 求位置（无逐帧状态更新）
+   ===================================================================== */
+function p257Arr(){
+  if(!G) return null;
+  if(!G.p257) G.p257 = [];
+  return G.p257;
+}
+function p257Spawn(kind, x, y, n, opt){
+  if(!G || !n) return;
+  const a = p257Arr();
+  if(!a) return;
+  if(a.length > 320) a.splice(0, a.length - 320);
+  opt = opt || {};
+  const now = G.t || 0;
+  for(let i = 0; i < n; i++){
+    const q = { kind:kind, x0:x, y0:y, t0:now, vx:0, vy:0, g:0, dur:0.7, size:6,
+                rot:Math.random() * 6.283, vrot:0, col:'#fff', seed:Math.random(),
+                sway:Math.random() * 6.283, ground:opt.ground };
+    if(kind === 'hum'){
+      q.vx = 0; q.vy = -18; q.g = 0;
+      q.dur = rand(0.62, 0.86);
+      q.size = opt.size || rand(96, 132);
+      q.vrot = rand(-0.5, 0.5);
+      q.col = opt.col || '#d9b06a';
+    } else if(kind === 'ash'){
+      q.x0 += rand(-9, 11); q.y0 += rand(-12, 6);
+      q.vx = rand(-1, 1) * (opt.spread ? 215 : 115);
+      q.vy = -rand(90, 305);
+      q.g = 165;
+      q.dur = rand(0.8, 1.3);
+      q.size = Math.random() < 0.45 ? rand(18, 34) : rand(7, 15);
+      q.vrot = rand(-4.2, 4.2);
+      q.col = ['#7c6d5b', '#5a4e43', '#372f28'][Math.floor(Math.random() * 3)];
+    } else if(kind === 'ember'){
+      q.x0 += rand(-11, 11);
+      q.vx = rand(-1, 1) * 95;
+      q.vy = -rand(150, 345);
+      q.g = 90;
+      q.dur = rand(0.5, 0.88);
+      q.size = rand(8, 16);
+      q.col = ['#ff7a3d', '#ffb45a', '#ff5a2a'][Math.floor(Math.random() * 3)];
+    } else if(kind === 'sarira'){
+      q.vx = rand(-1, 1) * 82;
+      q.vy = -rand(255, 470);
+      q.g = 235;
+      q.dur = rand(0.4, 0.62);
+      q.size = rand(3.4, 6.2);
+      q.col = '#fffdf0';
+    } else if(kind === 'chip'){
+      const ang = (opt.ang != null) ? (opt.ang + rand(-0.55, 0.55)) : rand(-Math.PI, 0);
+      const sp = rand(170, 435);
+      q.vx = Math.cos(ang) * sp;
+      q.vy = Math.sin(ang) * sp;
+      q.g = 900;
+      q.dur = rand(0.6, 1.0);
+      q.size = rand(9, 18);
+      q.vrot = rand(-15, 15);
+      q.col = opt.col || ['#dfe7f0', '#9aa4b0', '#6f7884'][Math.floor(Math.random() * 3)];
+    } else if(kind === 'melt'){
+      q.vx = rand(-1, 1) * 118;
+      q.vy = -rand(20, 150);
+      q.g = 645;
+      q.dur = rand(0.75, 1.2);
+      q.size = rand(4, 7);
+      q.col = opt.col || (Math.random() < 0.5 ? '#ff9a4a' : '#ffd06a');
+    } else if(kind === 'spark'){
+      const ang = (opt.ang != null ? opt.ang : -1.2) + rand(-0.34, 0.34);
+      const sp = rand(420, 885);
+      q.vx = Math.cos(ang) * sp;
+      q.vy = Math.sin(ang) * sp;
+      q.g = 430;
+      q.dur = rand(0.24, 0.42);
+      q.size = rand(16, 30);
+      q.col = opt.col || ['#fff3d0', '#ffcf6a', '#ff8a3a'][Math.floor(Math.random() * 3)];
+    } else if(kind === 'wind'){
+      const ang = (opt.ang != null) ? opt.ang : 0;
+      const sp = rand(320, 780);
+      const off = rand(0, opt.len || 220) / Math.max(1, sp);
+      q.vx = Math.cos(ang) * sp;
+      q.vy = Math.sin(ang) * sp * 0.32;
+      q.g = 0;
+      q.dur = rand(0.3, 0.58);
+      q.size = rand(80, 165);
+      q.rot = ang;
+      q.x0 += Math.cos(ang) * sp * off + rand(-6, 6);
+      q.y0 += Math.sin(ang) * sp * off + rand(-6, 6);
+      q.col = opt.col || '#dff4ff';
+    } else if(kind === 'feather'){
+      q.vx = rand(-45, 45);
+      q.vy = rand(35, 96);
+      q.g = 0;
+      q.dur = rand(1.0, 1.6);
+      q.size = rand(8, 14);
+      q.vrot = rand(-2.2, 2.2);
+      q.col = '#f2f8ff';
+    } else if(kind === 'pierce'){
+      q.dur = rand(0.24, 0.34);
+      q.size = rand(4, 6.5);
+      q.col = '#ffffff';
+    }
+    a.push(q);
+  }
+}
+function drawP257World(){
+  if(!G) return;
+  const a = G.p257;
+  if(!a || !a.length) return;
+  const now = G.t || 0;
+  for(let i = a.length - 1; i >= 0; i--){
+    const q = a[i];
+    const el = now - q.t0;
+    if(el > q.dur){ a.splice(i, 1); continue; }
+    const k = clamp(el / q.dur, 0, 1);
+    let x = q.x0 + q.vx * el;
+    let y = q.y0 + q.vy * el + 0.5 * q.g * el * el;
+    let onGround = false;
+    if(q.ground != null && y > q.ground){ y = q.ground; onGround = true; }
+    const fade = 1 - k;
+
+    if(q.kind === 'hum'){
+      const rr = q.size * (0.16 + 0.84 * Math.pow(k, 0.7));
+      const al = Math.pow(1 - k, 1.5) * 0.82;
+      ctx.save();
+      ctx.strokeStyle = q.col;
+      ctx.globalAlpha = al * 0.85;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(x, y, rr, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = al * 0.5;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(x, y, rr * 0.82, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = al;
+      ctx.fillStyle = q.col;
+      for(let j = 0; j < 6; j++){
+        const ang = q.rot + el * q.vrot + j * 1.0472;
+        const px2 = x + Math.cos(ang) * rr, py2 = y + Math.sin(ang) * rr;
+        ctx.fillRect(px2 - 1.7, py2 - 1.7, 3.4, 3.4);
+      }
+      ctx.restore();
+    } else if(q.kind === 'ash'){
+      const rr = q.size * (1 - 0.28 * k);
+      ctx.save();
+      ctx.globalAlpha = fade * (q.size > 15 ? 0.52 : 0.9);
+      ctx.fillStyle = q.col;
+      ctx.beginPath();
+      for(let j = 0; j < 6; j++){
+        const ang = q.rot + el * q.vrot + j * 1.0472;
+        const wob = 0.62 + 0.42 * ((Math.sin(q.seed * 31 + j * 2.3) + 1) * 0.5);
+        const px2 = x + Math.cos(ang) * rr * wob;
+        const py2 = y + Math.sin(ang) * rr * wob * 0.9;
+        if(j === 0) ctx.moveTo(px2, py2); else ctx.lineTo(px2, py2);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    } else if(q.kind === 'ember'){
+      const ang2 = Math.atan2(q.vy + q.g * el, q.vx);
+      const len = q.size * (1 - 0.35 * k);
+      ctx.save();
+      ctx.globalAlpha = fade * 0.92;
+      ctx.strokeStyle = q.col;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - Math.cos(ang2) * len, y - Math.sin(ang2) * len);
+      ctx.stroke();
+      ctx.globalAlpha = fade;
+      ctx.fillStyle = '#fff0c8';
+      ctx.beginPath(); ctx.arc(x, y, 1.9, 0, TAU); ctx.fill();
+      ctx.restore();
+    } else if(q.kind === 'sarira'){
+      const s2 = q.size * (1 - 0.4 * k);
+      const arm = s2 * 3.4;
+      ctx.save();
+      ctx.globalAlpha = fade * 0.95;
+      ctx.fillStyle = q.col;
+      ctx.beginPath(); ctx.arc(x, y, s2, 0, TAU); ctx.fill();
+      ctx.strokeStyle = q.col; ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y);
+      ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm);
+      ctx.stroke();
+      ctx.restore();
+    } else if(q.kind === 'chip'){
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(q.rot + el * q.vrot);
+      ctx.globalAlpha = (onGround ? Math.max(0, 1 - k * 2.2) : fade) * 0.92;
+      ctx.fillStyle = q.col;
+      ctx.fillRect(-q.size * 0.5, -1.5, q.size, 3);
+      ctx.globalAlpha *= 0.8;
+      ctx.fillStyle = '#f2f6fb';
+      ctx.fillRect(-q.size * 0.5, -1.5, q.size, 1);
+      ctx.restore();
+    } else if(q.kind === 'melt'){
+      ctx.save();
+      ctx.globalAlpha = fade * 0.95;
+      ctx.fillStyle = q.col;
+      ctx.beginPath(); ctx.arc(x, y, q.size, 0, TAU); ctx.fill();
+      ctx.globalAlpha = fade * 0.5;
+      ctx.strokeStyle = q.col; ctx.lineWidth = q.size * 0.7; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 2, y + q.size * 2.2, x, y + q.size * 4.2);
+      ctx.stroke();
+      ctx.restore();
+    } else if(q.kind === 'spark'){
+      const ang2 = Math.atan2(q.vy + q.g * el, q.vx);
+      const len = q.size * (1 - 0.3 * k);
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = q.col;
+      ctx.lineWidth = 3.4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - Math.cos(ang2) * len, y - Math.sin(ang2) * len);
+      ctx.stroke();
+      ctx.globalAlpha = fade * 0.9;
+      ctx.fillStyle = '#fffbe8';
+      ctx.beginPath(); ctx.arc(x, y, 2.1, 0, TAU); ctx.fill();
+      ctx.restore();
+    } else if(q.kind === 'wind'){
+      const ang2 = q.rot;
+      const len = q.size * (0.75 + 0.4 * k);
+      const ca = Math.cos(ang2), sa = Math.sin(ang2);
+      const nx = -sa, ny = ca;
+      ctx.save();
+      ctx.globalAlpha = Math.sin(k * Math.PI) * 0.7;
+      ctx.strokeStyle = q.col;
+      ctx.lineCap = 'round';
+      for(let j = 0; j < 3; j++){
+        const off = (j - 1) * 5.5;
+        ctx.lineWidth = j === 1 ? 2.6 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(x + nx * off, y + ny * off);
+        ctx.quadraticCurveTo(x + nx * off - ca * len * 0.5 + nx * 6, y + ny * off - sa * len * 0.5 + ny * 6,
+                             x + nx * off - ca * len, y + ny * off - sa * len);
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if(q.kind === 'feather'){
+      const sway = Math.sin(el * 3.4 + q.sway) * 9;
+      ctx.save();
+      ctx.globalAlpha = fade * 0.9;
+      ctx.translate(x + sway, y);
+      ctx.rotate(q.rot + el * q.vrot + Math.sin(el * 2.6 + q.sway) * 0.4);
+      ctx.fillStyle = q.col;
+      for(let j = 0; j < 3; j++){
+        const bx = -q.size * 0.62 + q.size * 0.5 * j;
+        const bl = q.size * 0.72 * (1 - Math.abs(j - 1) * 0.28);
+        ctx.globalAlpha = fade * 0.86;
+        ctx.beginPath();
+        ctx.ellipse(bx, -bl * 0.44, q.size * 0.13, bl * 0.8, 1.02, 0, TAU); ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(bx, bl * 0.44, q.size * 0.13, bl * 0.8, -1.02, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = fade * 0.55;
+      ctx.strokeStyle = '#a9bed6'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(-q.size * 1.05, 0); ctx.lineTo(q.size * 1.05, 0); ctx.stroke();
+      ctx.restore();
+    } else if(q.kind === 'pierce'){
+      const s2 = q.size * (1 - 0.35 * k);
+      const arm = s2 * 2.8;
+      ctx.save();
+      ctx.globalAlpha = Math.pow(fade, 2);
+      ctx.fillStyle = q.col;
+      ctx.beginPath(); ctx.arc(x, y, s2, 0, TAU); ctx.fill();
+      ctx.strokeStyle = q.col; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y);
+      ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+/* 持续型发射：气墙舍利 / 锻魂铁屑 / 箭域风痕翎羽（0.12s 一次，避免刷爆） */
+function p257Tick(){
+  if(!G) return;
+  const now = G.t || 0;
+  if(now - (G._p257T === undefined ? -9 : G._p257T) < 0.12) return;
+  G._p257T = now;
+  for(const p of (G.isPvp ? [G.player, G.player2] : [G.player])){
+    if(!p) continue;
+    if((p.guardUntil || 0) > now && v254IsJob(p, 'monkey')){
+      const ang = now * 3.1;
+      p257Spawn('sarira', p.x + Math.cos(ang) * 52, p.y - 68 + Math.sin(ang) * 76, 1, {});
+    }
+    if((p.forgeSoulUntil || 0) > now){
+      const ang = now * 6.2;
+      p257Spawn('chip', p.x + Math.cos(ang) * 58, p.y - 24 + Math.sin(ang) * 18, 2, { ang:-1.9, ground:p.y + 2 });
+      if(Math.random() < 0.6) p257Spawn('melt', p.x + rand(-50, 50), p.y - 40, 1, {});
+    }
+  }
+  if(G.arZones && G.arZones.length){
+    for(const z of G.arZones){
+      if(z.kind !== 'field') continue;
+      if(now - z.t0 > z.dur) continue;
+      p257Spawn('wind', z.x + rand(-160, 160), z.y - 6, 2,
+        { ang:(Math.random() < 0.5 ? 0 : Math.PI), len:120 });
+      if(Math.random() < 0.7) p257Spawn('feather', z.x + rand(-170, 170), z.y - rand(120, 300), 1, {});
     }
   }
 }
@@ -35342,6 +35709,11 @@ function update(dt){
   if(G.hitstop > 0.08) G.hitstop = 0.08;
   if(G.hitstop > 0){ G.hitstop -= dt; dt *= 0.1; }
   G.t += dt; G.shake *= Math.pow(0.0015, dt); G.flash *= Math.pow(0.001, dt);
+
+  /* ★v254/v257 职业每帧逻辑 + 专属粒子持续发射
+     （v254Tick 此前从未被调用：锻魂自动连锤、箭域持续伤害、气墙到期、业力累积其实一直没跑） */
+  if(typeof v254Tick === 'function') v254Tick();
+  if(typeof p257Tick === 'function') p257Tick();
   /* ★★v109 击杀封印：给投射物数组打补丁，seal 后任何延迟 setTimeout 的 push 一律拒绝。
      这是从源头拦截，比每帧清空更彻底（避免帧间竞态残留 1~2 个）。 */
   if(G.isPvp && G.projectiles && !G.projectiles.__sealPatched){
@@ -54929,6 +55301,7 @@ function loopBody(now){
     if(typeof drawGoldenGlyphWorld === 'function') drawGoldenGlyphWorld();   /* ★v254 丹青客：五行金字飞行/爆开 */
     if(typeof drawV254ZonesWorld === 'function') drawV254ZonesWorld();       /* ★v254 苦行僧气墙/莲、锻造师锻魂、神弓手箭域 */
     if(typeof drawFx255World === 'function') drawFx255World();               /* ★v255 四职业实体贴图：墨爆/莲台/气墙/铁砧/锻魂/箭域/落星 */
+    if(typeof drawP257World === 'function') drawP257World();                 /* v257 灰烬舍利/铁屑熔滴/风痕翎羽 专属粒子 */
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
     if(typeof pbDrawGauge === 'function' && G.player){
       pbDrawGauge(G.player);
