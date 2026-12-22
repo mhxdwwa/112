@@ -5870,12 +5870,12 @@ const WEAPONS = [
   { id:'earth', name:'息壤法印', color:'#c9a227', atkMul:1.06, dmgType:'magic',
     combo:[ {type:'thrust',dmg:1.0,reach:200,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.07,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.09,strike:0.07,recover:0.16,kb:210,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.11,strike:0.09,recover:0.20,kb:270,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:240,windup:0.16,strike:0.11,recover:0.32,kb:450,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'石笋破土',key:'1',cost:12,cd:2.5,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'厚土·岩',desc:'石笋自地面刺出，戳穿敌人'},
-      {name:'厚土岩甲',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'山海经·息壤',desc:'岩甲覆身镇压群敌，震地并增伤下一招'},
-      {name:'崩山裂地',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'崩山裂地',desc:'地浪翻涌开裂，巨岩随地面隆起'},
-      {name:'土遁移形',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'五行·土遁',desc:'土遁突进，于敌脚下破土而出'},
-      {name:'万岩囚笼',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万岩囚笼',desc:'万岩合围成笼，困锁碾杀'},
-      {name:'后土·镇岳封天',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'后土娘娘',desc:'地脉巨掌破土擎天，镇岳封天'}
+      {name:'捏土成刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'厚土·岩',desc:'抓一把土石在掌心捏成一柄厚背石刃，前踏三连斩，刃口崩落的土屑四散'},
+      {name:'岩臂重锤',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'山海经·息壤',desc:'土石顺臂攀升凝成岩石巨锤，抡起砸落，砸点岩块四崩；蓄下的土石化成石甲，并让下一击更重'},
+      {name:'掀地成浪',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'裂地成壑',desc:'双掌拍地，掀起一堵齐人高的土浪向前推出，把路上的敌人一路推着撞过去'},
+      {name:'拔岩成梁',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'山海经·息壤',desc:'反手从地里拔起一段山梁扛在肩上横抡，整排敌人连人带甲被石梁扫飞'},
+      {name:'万石成峰',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万石成峰',desc:'地面碎岩离地汇聚，在敌阵头顶垒成一座石峰，随后整峰崩落压顶'},
+      {name:'搬山压顶',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'山海经·息壤',desc:'双手插入地脉，把一整座山连根拔起搬到敌人头顶，山影遮天后脱手砸下'}
     ] },
   /* 将臣：暗红血系；★v202 练习模式首次倒地起身恢复20%生命后，技能与普攻按伤害30%吸血 */
   { id:'jiangshi', name:'尸王血爪', color:'#c8324a', atkMul:1.035, dmgType:'phys',  /* ★v181 整体攻击力下调10%（原1.15→1.035） */
@@ -7362,6 +7362,21 @@ const PVP_EXTRA_HP = 6000;
    2技能之后，下一招按“该招基础额度 × 50%”追加，不再使用旧的固定4%/14%。
    最坏情况为 2→6：54.5% + 21%×50% = 65%，完整六招后至少剩35%。 */
 const PVP_SKILL_FRAC = [0.035, 0.050, 0.065, 0.080, 0.105, 0.210];
+/* ★v229 老牌四职业（剑士/刀客/枪手/格斗家）练习模式专属额度：
+   六招基础额度合计 88%，再加一条 88% 的绝对上限（pvpBudget.cap），
+   一套最大化连招最多让对手掉 88% 生命，不会一套打死。 */
+const PVP_SKILL_FRAC_LEGACY = {
+  sword: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
+  blade: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
+  spear: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
+  fist:  [0.060, 0.090, 0.120, 0.150, 0.190, 0.270]
+};
+/* 练习模式一套连招的绝对上限。刀客/枪手自带的流血、破甲会把状态伤害叠在预算之外，
+   所以它们的上限扣掉这部分，保证「一套打完最多掉 88%」这条总账成立。 */
+const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.865, spear:0.858, fist:0.880 };
+/* 老牌四职业练习模式技能伤害放大：原始六招只够 40%~60%，放大后由 88% 硬上限收口。
+   逐职业实测标定（刀客基础伤害最低，所以倍率最高），目标是六招都能把额度吃满。 */
+const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0 };
 const PVP_NEXT_SKILL_BOOST = 0.500;
 const PVP_MIN_LEFT_FRAC = 0.350;
 /* 兼容旧验证脚本；v127 起实际伤害计算不再读取下面两个常量。 */
@@ -7380,7 +7395,7 @@ const SKILL_CAST_DUR = {
   strategist:[180,0,0,760,0,0], painter:[190,0,0,780,0,0],
   poet:[200,0,0,650,0,0], serpent:[340,0,0,0,0,0],
   bomber:[200,580,560,620,210,900], wind:[520,0,0,0,0,0],
-  earth:[300,260,0,320,0,0], jiangshi:[240,240,300,780,1150,560],
+  earth:[300,460,1500,620,1400,2700], jiangshi:[240,240,300,780,1150,560],
   ghost:[560,0,0,0,0,0], demon:[240,280,320,0,0,0],
   /* ★★ v135 新增9职业演出锁 */
   judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
@@ -13650,8 +13665,21 @@ function damagePvpPlayer(target,dmg,src,opt){
     const inBurst = (G.t||0) < (src.pvpBudget.burstUntil || 0);
     const perHitCap = inBurst ? Infinity
       : tgtMax * ((typeof PVP_SKILL_FRAC !== 'undefined' ? Math.max.apply(null, PVP_SKILL_FRAC) : 0.2) + 0.05);
-    const cut = Math.min(final, src.pvpBudget.left, perHitCap);
+    /* ★v229 老牌四职业（剑士/刀客/枪手/格斗家）练习模式伤害放大：
+       原始六招只够打掉 40%~60%，光有 88% 上限也用不满，于是先放大技能伤害，
+       再由 pvpBudget.left / cap 精确收口到 88%。普攻(opt.basic)不进这段，不受影响。 */
+    /* 只在练习模式（对手是 AI）生效，真人 PK 保持原平衡 */
+    if(src.pvpBudget.legacyMul && target && target.isAI) final = Math.round(final * src.pvpBudget.legacyMul);
+    let cut = Math.min(final, src.pvpBudget.left, perHitCap);
+    /* ★v229 一套连招硬上限：预算池可带 cap（绝对血量），一轮技能累计不得超过它。
+       老牌四职业（剑士/刀客/枪手/格斗家）由 20_boss_skills 挂 88%，其余职业不挂。 */
+    if(src.pvpBudget.cap !== undefined){
+      const capLeft = src.pvpBudget.cap - (src.pvpBudget.spent || 0);
+      if(capLeft <= 0) return;
+      if(cut > capLeft) cut = capLeft;
+    }
     src.pvpBudget.left -= cut;
+    src.pvpBudget.spent = (src.pvpBudget.spent || 0) + cut;
     final = cut;
     budgeted = true;
   }
@@ -13686,11 +13714,15 @@ function damagePvpPlayer(target,dmg,src,opt){
   if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   /* ★v202 将臣起身后的技能/普攻吸血（按最终结算伤害 final 的 30%） */
   if(typeof jiangshiPvpLifesteal === 'function') jiangshiPvpLifesteal(src, final, opt);
-  if(linkedName) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
-  target.hp -= final; target.hitFlash = 0.12; target.hurtT = 0.15; if(!opt.noInvuln) target.invuln = 0.3;
+  if(linkedName && !opt.silentTick) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
+  /* ★v229 鬼卒撕咬（opt.silentTick）：只掉血，不给受击硬直（不打断对手施法）、不出音效/粒子/顿帧/飘字 */
+  target.hp -= final;
+  target.hitFlash = opt.silentTick ? Math.max(target.hitFlash || 0, 0.05) : 0.12;
+  if(!opt.silentTick) target.hurtT = 0.15;
+  if(!opt.noInvuln) target.invuln = 0.3;
   /* ★v223 符咒师专属克制：普攻命中【尸王/将臣】【妖圣】→ 目标攻击力 -20%，持续 2 秒
      （走通用 weaken 通道，目标此后 2 秒的技能与普攻伤害都按 0.8 结算） */
-  if(opt.basic && !opt.noWeaken && src && src.isPlayer && target && !target.dead){
+  if(opt.basic && !opt.noWeaken && !opt.silentTick && src && src.isPlayer && target && !target.dead){
     const _tsw = (typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) || null;
     const _isTalismanAtk = (src.charId === 'talismanist' || (_tsw && _tsw.id === 'talisman'));
     if(_isTalismanAtk){
@@ -13706,9 +13738,11 @@ function damagePvpPlayer(target,dmg,src,opt){
       }
     }
   }
-  spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
-  /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆/吞噬爆发不触发） */
-  if(typeof applyElemPassive === 'function' && !opt.devourBurst) applyElemPassive(target, src, opt, final);
+  if(!opt.silentTick){
+    spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
+    /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆/吞噬爆发不触发） */
+    if(typeof applyElemPassive === 'function' && !opt.devourBurst) applyElemPassive(target, src, opt, final);
+  }
   /* ★★v104 伏魔僧「金钟反震」/ v140 镜师「镜界反照」：3秒内受击反弹n%给攻击者（不吃暴击/不再触发反震，避免递归） */
   if(target.cbSelf && (target.cbSelf.kind === 'bell' || target.cbSelf.kind === 'mirror') && src && src !== target && !src.dead && !opt.bombBlast){
     const reflect = Math.max(1, Math.round(final * (target.cbSelf.val||0.3)));
@@ -13717,17 +13751,19 @@ function damagePvpPlayer(target,dmg,src,opt){
     spawnText(src.x, src.y-40, 130, (isMirror ? '镜界反照 ' : '金钟反震 ') + reflect, isMirror ? '#7fe8ff' : '#ffcf5a', 18);
     addEffect('hitRing', src.x, src.y, 0.25, {color:isMirror ? '#7fe8ff' : '#ffcf5a', r:50});
   }
-  playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
+  if(!opt.silentTick) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
   if(opt.kb){
     const kbForce = Math.min(opt.kb*0.3, 80);
     target.kx = (Math.sign(target.x-src.x)||1)*kbForce;
   }
   if(opt.launch){ target.launchT=0.4; target.vy=-400; target.h=Math.max(target.h,1); }
-  const _pvpGrade = hitFeedbackGrade(target, isCrit, opt);
-  spawnParticles(target.x, target.y-target.h-50, isCrit?26:16, {color:isCrit?'#ff1111':'#aa0000', spMin:120, spMax:isCrit?460:300, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:1500, vh:rand(50,200), isBlood:true});
-  /* ★v210 命中冲击星芒，强化 PVP 打击顿挫 */
-  hitImpactFx(target.x, target.y-target.h, _pvpGrade, isCrit?'#ffd9a0':'#ffffff');
-  applyHitFeedback(_pvpGrade);
+  if(!opt.silentTick){
+    const _pvpGrade = hitFeedbackGrade(target, isCrit, opt);
+    spawnParticles(target.x, target.y-target.h-50, isCrit?26:16, {color:isCrit?'#ff1111':'#aa0000', spMin:120, spMax:isCrit?460:300, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:1500, vh:rand(50,200), isBlood:true});
+    /* ★v210 命中冲击星芒，强化 PVP 打击顿挫 */
+    hitImpactFx(target.x, target.y-target.h, _pvpGrade, isCrit?'#ffd9a0':'#ffffff');
+    applyHitFeedback(_pvpGrade);
+  }
   /* ★★v109 击杀封印：致命一击后立即压闪，避免妖圣等高闪技能把屏幕叠白 */
   if(G.isPvp && G.skillSeal && G.flash > 0.10){ G.flash = 0.10; G.hitFlashColor = '#d8e2ea'; }
 }
@@ -13814,7 +13850,9 @@ function damageEnemy(e,dmg,src,opt){
     addVal = Math.max(1, Math.round(final * (src.addDmgPct || 0) / 100));
     e.hp -= addVal;
   }
-  e.hp -= final; e.hitFlash = 0.12; e.hurtT = blocked ? 0.05 : 0.15;
+  e.hp -= final;
+  e.hitFlash = opt.silentTick ? Math.max(e.hitFlash || 0, 0.05) : 0.12;
+  if(!opt.silentTick) e.hurtT = blocked ? 0.05 : 0.15;   /* ★v229 鬼卒撕咬：不给受击硬直，敌人不会被打断施法 */
   /* ★v222 将臣尸变起身后的超强吸血：刷图里技能/普攻打出的实际伤害也按 30% 回血 */
   if(src && src.isPlayer && !src.dead && src.jiangshiLifestealUnlocked && (src.jiangshiReviveStage || 0) <= 0
      && !(opt && opt.noLifesteal) && src.weaponIdx !== undefined && typeof WEAPONS !== 'undefined'
@@ -13828,20 +13866,22 @@ function damageEnemy(e,dmg,src,opt){
     }
   }
   /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆/吞噬爆发不触发） */
-  if(!blocked && !opt.devourBurst && typeof applyElemPassive === 'function') applyElemPassive(e, src, opt, final + addVal);
+  if(!blocked && !opt.devourBurst && !opt.silentTick && typeof applyElemPassive === 'function') applyElemPassive(e, src, opt, final + addVal);
   /* ★ 组队刷图：把「打的是哪只、掉了多少血」同步给队友（队友那份战场同步掉血，
      打死算各自的 —— 掉落各掉各的、互不影响） */
   try{ if(src && src.isPlayer && window.ONLINE && ONLINE.teamHit) ONLINE.teamHit(e, final + addVal, isCrit); }catch(err){}
   /* ★ 改进8: 伤害数字差异化 - 暴击更大更醒目 */
-  const dmgText = (blocked?'':(isCrit?'暴击 ':''))+final+(isCrit?'!':'');
-  const dmgSize = blocked?24:(isCrit?36:22);
-  const dmgColor = blocked?'#88ccff':(isCrit?'#ff4444':'#ffe9a8');
-  spawnText(e.x, e.y, 100+e.h, dmgText, dmgColor, dmgSize);
-  if(addVal > 0) spawnText(e.x, e.y, 148+e.h, '附加 '+addVal, '#c98bff', 18);
-  if(!blocked) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
+  if(!opt.silentTick){
+    const dmgText = (blocked?'':(isCrit?'暴击 ':''))+final+(isCrit?'!':'');
+    const dmgSize = blocked?24:(isCrit?36:22);
+    const dmgColor = blocked?'#88ccff':(isCrit?'#ff4444':'#ffe9a8');
+    spawnText(e.x, e.y, 100+e.h, dmgText, dmgColor, dmgSize);
+    if(addVal > 0) spawnText(e.x, e.y, 148+e.h, '附加 '+addVal, '#c98bff', 18);
+    if(!blocked) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
+  }
   if(opt.kb && !blocked) e.kx = (Math.sign(e.x-src.x)||1)*opt.kb;
   if(opt.launch && !blocked){ e.launchT=0.5; e.vy=-500; e.h=Math.max(e.h,1); }
-  if(!blocked){
+  if(!blocked && !opt.silentTick){
     const _grade = hitFeedbackGrade(e, isCrit, opt);
     spawnParticles(e.x, e.y-e.h-50, isCrit?30:19, {color:isCrit?'#ff1111':'#aa0000', spMin:120, spMax:isCrit?560:360, lifeMin:0.3, lifeMax:0.8, sizeMin:2, sizeMax:7, grav:1500, vh:rand(50,220), isBlood:true});
     spawnParticles(e.x, e.y-e.h-50, 12, {color:'#fff', spMin:120, spMax:460, lifeMin:0.1, lifeMax:0.3, sizeMin:1, sizeMax:3.5, grav:600});
@@ -20609,7 +20649,9 @@ function poetBlast(c, x, y, R, mult, opt){
 /* ==================== ★★★ v171 三职业新特色（取消一切斩杀，全部按常规技能伤害结算） ==================== */
 
 /* ---------- 森罗鬼杖：施放技能随机召出 0~2 颗永久骷髅头，追咬敌人直到其死亡 ---------- */
-const GHOST_SKULL_MAX = 30;          /* 同屏上限：防止长时间叠加过多影响性能 */
+/* ★v229 用户定案：同屏上限收紧到 5 颗（原来是 30 颗性能上限），单颗撕咬伤害翻倍；
+   撕咬不再给受击硬直（不打断对手技能）、不再出刀光/血粒/音效/顿帧/飘字 —— 只安静地掉血。 */
+const GHOST_SKULL_MAX = 5;           /* 同屏上限：5 颗 */
 /* ★v172 每次技能召出 2~5 只（均值 3.5），总撕咬伤害与旧版（0~2 只、均值 1）保持一致 → 单只伤害 = 旧值 / 3.5 */
 const GHOST_BITE_SCALE = 1 / 3.5;
 /* ★v175 仅练习模式(PVP)单只骷髅撕咬伤害再降低20%；刷图(PVE)不降 */
@@ -20676,15 +20718,14 @@ function updateGhostSkulls(dt){
       if(G.isPvp){
         if((tg.stealthT || 0) <= 0 && !tg.dead){
           /* 走 basic 通道：不吃技能预算池，但受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束；
-             ★v172 单只伤害按 1/3.5 缩放（总伤害不变），noInvuln 防止多只同时咬被 0.3s 无敌帧吞掉 */
-          damagePvpPlayer(tg, 3, owner, { kb: 0, basic: true, noInvuln: true, noBoost: true });   /* ★v176 练习模式单只骷髅固定3点伤害 */
+             ★v229 单颗伤害翻倍（3 → 6），并带 silentTick：不硬直、不打断施法、不出特效音效 */
+          damagePvpPlayer(tg, 6, owner, { kb: 0, basic: true, noInvuln: true, noBoost: true, silentTick: true });
         }
       } else if(tg.alive){
-        const dmg = Math.max(3, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE));   /* ★v175 刷图不降 */
-        damageEnemy(tg, dmg, owner, { kb: 0 });
+        const dmg = Math.max(6, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE * 2));   /* ★v229 单颗翻倍 */
+        damageEnemy(tg, dmg, owner, { kb: 0, silentTick: true });
       }
-      addEffect('slashArc', tg.x, tg.y - 30, 0.18, {facing: s.side, color:'#8affe0', r: 44});
-      spawnParticles(tg.x, tg.y - 50, 3, {color:'#8affe0', spMin:40, spMax:140, lifeMin:0.15, lifeMax:0.35, sizeMin:2, sizeMax:4, grav:300});
+      /* ★v229 撕咬不再出 slashArc 刀光与血粒（用户要求取消攻击频率特效与音效） */
     }
   }
 }
@@ -21989,7 +22030,7 @@ function earthAddLayer(p, n){
   const before = earthLayers(p);
   p.earthLayers = Math.min(3, before + (n||1));
   if(p.earthLayers > before){
-    spawnText(p.x, p.y - 150, 150, '岩层 +' + (p.earthLayers - before) + ' (' + p.earthLayers + '/3)', '#e8cf6e', 18);
+    spawnText(p.x, p.y - 150, 150, '土石 +' + (p.earthLayers - before) + ' (' + p.earthLayers + '/3)', '#e8cf6e', 18);
     /* 叠层反馈：岩块绕身环列，不依赖其它文件的粒子函数 */
     for(let i=0;i<6;i++){
       const a = i/6*TAU;
@@ -22033,196 +22074,222 @@ function earthDebris(x, y, n, opt){
   }, opt));
 }
 
-/* 1 石笋破土：三根石笋依次破土，每命中一根积攒一层岩层 */
+/* ================= ★★ v229 息壤（大地重装·以土山为兵，赭黄石系） =================
+   用户定案重做方向：整套技能要「看得出拿土石当武器」——
+   1 捏土成刃  2 岩臂重锤  3 掀地成浪  4 拔岩成梁  5 万石成峰  6 搬山压顶
+   土石层数(earthLayers)保留：捏土成刃命中积攒土石(最多3)，土石越厚手里兵器越大、后招越重。 */
+
+/* 1 捏土成刃：土石从地面吸到掌心捏成一柄厚背石刃，前踏三连斩 */
 function castEarthSpike(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 300);
-  skCastPose(p, 0.46, '石 笋 破 土', '#c9a227', 36);
-  skCastAura(p, 0.46, '#c9a227', 3);
-  addEffect('skillSigil', p.x, p.y, 0.9, {kind:'rock', r:150, h:46,
-    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:0.9});
-  /* 三根石笋依次刺出：逐根命中、逐根叠层，让起手成为岩层的稳定来源 */
-  for(let i=0;i<3;i++) skAt(220+i*150, ()=>{
+  const layers = earthLayers(p);
+  skCastPose(p, 0.44, '捏 土 成 刃', '#c9a227', 36);
+  skCastAura(p, 0.44, '#c9a227', 3);
+  for(let i=0;i<10;i++){
+    const a = rand(0, TAU), r = rand(46, 118);
+    spawnParticles(p.x + Math.cos(a)*r, p.y + rand(-4, 16), 1, {
+      shape:'rock', color:'#c9a227', spMin:8, spMax:40, grav:-420,
+      lifeMin:0.22, lifeMax:0.42, sizeMin:4, sizeMax:9, angle:-Math.PI/2, spread:0.55
+    });
+  }
+  addEffect('earthWeapon', p.x + p.facing*24, p.y, 0.62,
+    {facing:p.facing, kind:'blade', layers:layers, scale:0.92 + layers*0.08});
+  for(let i=0;i<3;i++) skAt(180+i*165, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 110, 620);
-    const px = s.x + (i-1)*52;
-    addEffect('groundCrack', px, s.y, 0.45, {r:46, color:'#c9a227'});
-    addEffect('skyPillar', px, s.y, 0.5, {height:250, color:'#d8b84a'});
-    earthDebris(px, s.y, 6);
-    meleeAoe(p, px, s.y, 150, Math.round(A*32/3), {kb:200});
+    const reach = 155 + i*45 + layers*10;
+    addEffect('slashArc', p.x + p.facing*66, p.y-52, 0.2,
+      {facing:p.facing, color:'#e8cf6e', r:reach*0.78, size:1.05});
+    earthDebris(p.x + p.facing*(96+i*34), p.y, 4);
+    meleeAoe(p, p.x + p.facing*80, p.y, reach, Math.round(A*32/3), {kb:170+i*70});
     earthAddLayer(p, 1);
-    skShake(8, 0.045, '#c9a227');
+    skShake(7, 0.04, '#c9a227');
   });
 }
 
-/* 2 厚土岩甲：消耗全部岩层，层数越高减伤越久、增伤越强（兑现描述里的增伤下一招） */
+/* 2 岩臂重锤：土石顺臂凝成岩石巨锤，抡砸；蓄下的土石化成护体与增伤下一击 */
 function castEarthArmor(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 260);
   const layers = earthSpendLayers(p);
-  const shieldDur = 3.0 + layers * 0.7;          /* 每层岩层 +0.7 秒护盾 */
-  const empower = layers > 0 ? 1 + layers * 0.12 : 1;  /* 每层岩层 +12% 增伤 */
-  skCastPose(p, 0.56, '厚 土 岩 甲', '#c9a227', 40);
-  skCastAura(p, 0.56, '#d8b84a', 4 + layers);
-  addEffect('skillSigil', p.x, p.y, 1.2 + layers*0.1, {kind:'rock', r:170 + layers*12, h:52,
-    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:0.9});
-  /* shieldT 在线上伤害层未接入，故护甲收益用真实生效的 invuln 无敌帧 + 回血兑现 */
+  const shieldDur = 3.0 + layers * 0.7;
+  const empower = layers > 0 ? 1 + layers * 0.12 : 1;
+  skCastPose(p, 0.5, '岩 臂 重 锤', '#c9a227', 40);
+  skCastAura(p, 0.5, '#d8b84a', 4 + layers);
+  for(let i=0;i<9;i++){
+    spawnParticles(p.x + p.facing*rand(14, 46), p.y - rand(0, 60), 1, {
+      shape:'rock', color:'#c9a227', spMin:10, spMax:40, grav:-300,
+      lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, angle:-Math.PI/2, spread:0.5
+    });
+  }
+  addEffect('earthWeapon', p.x + p.facing*28, p.y, 0.9,
+    {facing:p.facing, kind:'maul', layers:layers, scale:1.0 + layers*0.1});
   p.invuln = Math.max(p.invuln||0, 0.25 + layers*0.12);
   pvpHeal(p, p.maxHp * (0.05 + layers*0.01));
   if(empower > 1){ earthEmpowerSet(p, empower, 6); }
-  /* 环形岩甲：石片绕身成甲，层数越高岩甲越厚 */
-  const ringN = 6 + layers*3;
-  for(let i=0;i<ringN;i++){
-    const a = i/ringN*TAU;
-    spawnParticles(p.x + Math.cos(a)*58, p.y - 50 + Math.sin(a)*24, 2, {
-      shape:'rock', color:'#c9a227', spMin:20, spMax:60, grav:-30,
-      lifeMin:0.7, lifeMax:1.1, sizeMin:6, sizeMax:11,
-      angle:a, spread:0.4
-    });
-  }
   spawnText(p.x, p.y - 170, 150,
-    layers > 0 ? ('岩甲 ' + shieldDur.toFixed(1) + '秒 · 增伤 +' + Math.round((empower-1)*100) + '%')
-               : '岩甲 ' + shieldDur.toFixed(1) + '秒',
+    layers > 0 ? ('石甲 ' + shieldDur.toFixed(1) + '秒 · 下一击 +' + Math.round((empower-1)*100) + '%')
+               : ('石甲 ' + shieldDur.toFixed(1) + '秒'),
     '#e8cf6e', 19);
-  skAt(260, ()=>{
+  skAt(430, ()=>{
     if(!G || gameState!=='playing') return;
     const s = skSpot(p, tg, 110, 600);
     for(let i=0;i<3;i++){
-      addEffect('groundCrack', s.x+(i-1)*60, s.y, 0.5, {r:52, color:'#c9a227'});
-      earthDebris(s.x+(i-1)*60, s.y, 5);
+      addEffect('groundCrack', s.x+(i-1)*64, s.y, 0.55, {r:70, color:'#c9a227'});
+      earthDebris(s.x+(i-1)*64, s.y, 5);
     }
-    meleeAoe(p, s.x, s.y, 200, Math.round(A*22), {kb:240});
-    stunFoes(p, s.x, s.y, 185, 0.6, '岩压', '#d8b84a');
-    skShake(10, 0.05, '#c9a227');
+    const R = 200 + layers*16;
+    meleeAoe(p, s.x, s.y, R, Math.round(A*22), {kb:260});
+    stunFoes(p, s.x, s.y, R*0.92, 0.5, '锤压', '#d8b84a');
+    addEffect('hitRing', s.x, s.y-30, 0.4, {color:'#e8cf6e', r:150});
+    skShake(12, 0.06, '#c9a227');
   });
 }
 
-/* 3 崩山裂地：地浪三波；岩层追加额外波次，让攒层有直观回报 */
+/* 3 掀地成浪：双掌拍地掀起一堵土浪往前推，被扫到的敌人被土浪一路顶着走 */
 function castEarthQuake(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 340);
   const layers = earthSpendLayers(p);
-  const bonus = earthEmpowerTake(p);   /* 岩甲增伤：下一招一次性读取，不累积 */
-  const waves = 3 + layers;   /* 每层岩层多一波地浪 */
-  skCastPose(p, 0.66, '崩 山 裂 地', '#b8941f', 42);
-  skCastAura(p, 0.66, '#c9a227', 4 + layers);
-  for(let w=0; w<waves; w++) skAt(380+w*420, ()=>{
+  const bonus = earthEmpowerTake(p);
+  const waves = 4 + layers;
+  const fc = p.facing || 1;
+  skCastPose(p, 0.62, '掀 地 成 浪', '#b8941f', 44);
+  skCastAura(p, 0.62, '#c9a227', 4 + layers);
+  addEffect('groundCrack', p.x + fc*70, p.y, 0.55, {r:92, color:'#c9a227'});
+  for(let w=0; w<waves; w++) skAt(330 + w*230, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 120, 700);
-    for(let i=0;i<3;i++){
-      addEffect('groundCrack', s.x+(i-1)*70, s.y, 0.5, {r:56, color:'#c9a227'});
-      addEffect('skyPillar', s.x+(i-1)*70, s.y, 0.45, {height:180, color:'#d8b84a'});
-      earthDebris(s.x+(i-1)*70, s.y, 5);
+    const wx = p.x + fc*(90 + w*120);
+    addEffect('groundCrack', wx, p.y, 0.55, {r:56 + w*5, color:'#c9a227'});
+    addEffect('earthWave', wx, p.y, 0.62,
+      {facing:fc, w:300 + w*22, h:118 + w*14, color:'#c9a227'});
+    earthDebris(wx, p.y, 6);
+    for(let i=0;i<5;i++){
+      spawnParticles(wx + rand(-30, 30), p.y, 1, {
+        shape:'rock', color:'#c9a227', spMin:120, spMax:260, grav:520,
+        lifeMin:0.3, lifeMax:0.6, sizeMin:5, sizeMax:11,
+        angle:-Math.PI/2, spread:0.42
+      });
     }
-    meleeAoe(p, s.x, s.y, 215, Math.round(A*38/waves*1.25*bonus), {kb:260});
-    skShake(12, 0.06, '#c9a227');
+    meleeAoe(p, wx, p.y, 155, Math.round(A*38/waves*1.3*bonus), {kb:240});
+    for(const e of accTargets(p)){
+      if(e && !e.dead && Math.abs(e.x - wx) < 175 && Math.abs((e.y||p.y) - p.y) < 90){
+        e.x = clamp(e.x + fc*9, WORLD_L + 20, WORLD_R - 20);
+      }
+    }
+    skShake(9, 0.05, '#c9a227');
   });
 }
 
-/* 4 土遁移形：钻入地下短暂无敌，从目标脚下破土，岩屑环形炸开 */
+/* 4 拔岩成梁：反手从地里拔起一段山梁扛起横抡，整排敌人被石梁扫飞 */
 function castEarthBurrow(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
-  skCastPose(p, 0.6, '土 遁 移 形', '#c9a227', 42);
-  addEffect('afterImage', p.x, p.y, 0.4, {color:'#c9a227', facing:p.facing});
-  /* 入地：原地石片下沉 + 短暂无敌，区别于原版的纯瞬移 */
-  spawnParticles(p.x, p.y, 8, {
-    shape:'rock', color:'#7a5a2a', spMin:60, spMax:160, grav:-40,
-    lifeMin:0.3, lifeMax:0.6, sizeMin:5, sizeMax:10,
-    angle:Math.PI/2, spread:0.9
-  });
-  p.invuln = Math.max(p.invuln||0, 0.35);
-  skAt(320, ()=>{
+  const layers = earthSpendLayers(p);
+  const bonus = earthEmpowerTake(p);
+  skCastPose(p, 0.72, '拔 岩 成 梁', '#c9a227', 44);
+  skCastAura(p, 0.72, '#c9a227', 5 + layers);
+  addEffect('groundCrack', p.x, p.y, 0.6, {r:112, color:'#d8b84a'});
+  earthDebris(p.x, p.y, 12, {spMin:170, spMax:340, sizeMin:5, sizeMax:11});
+  addEffect('earthWeapon', p.x, p.y, 1.0,
+    {facing:p.facing, kind:'beam', layers:layers, scale:1.0 + layers*0.12});
+  skAt(520, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 120, 760);
-    p.x = s.x - p.facing*60;
-    addEffect('groundCrack', s.x, s.y, 0.6, {r:88, color:'#d8b84a'});
-    addEffect('skyPillar', s.x, s.y, 0.55, {height:240, color:'#c9a227'});
-    earthDebris(s.x, s.y, 10);
-    /* 破土环形石片：从中心向四周飞散 */
-    for(let i=0;i<8;i++){
-      const a = i/8*TAU;
-      spawnParticles(s.x + Math.cos(a)*24, s.y, 2, {
-        shape:'shard', color:'#e8cf6e', spMin:180, spMax:320, grav:420,
-        lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:6,
-        angle:a, spread:0.35
-      });
-    }
-    meleeAoe(p, s.x, s.y, 210, Math.round(A*42), {kb:240, launch:true});
-    skShake(12, 0.06, '#c9a227');
+    const s = skSpot(p, tg, 120, 620);
+    meleeAoe(p, s.x, p.y, 300 + layers*22, Math.round(A*42*bonus), {kb:360, launch:(layers>=2)});
+    addEffect('hitRing', s.x, p.y-40, 0.45, {color:'#e8cf6e', r:235});
+    for(let i=0;i<9;i++) addEffect('groundCrack', s.x+(i-4)*60, p.y, 0.5, {r:52, color:'#c9a227'});
+    earthDebris(s.x, p.y, 14, {spMin:200, spMax:460, sizeMin:6, sizeMax:12});
+    skShake(15, 0.07, '#c9a227');
   });
 }
 
-/* 5 万岩囚笼：环形岩壁围困；岩层延长定身并把拉扯范围扩大 */
+/* 5 万石成峰：地面碎岩离地汇聚，在敌阵头顶垒成一座石峰，随后整峰崩落压顶 */
 function castEarthCage(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   const layers = earthSpendLayers(p);
   const bonus = earthEmpowerTake(p);
-  const rootDur = 0.8 + layers*0.25;
-  skCastPose(p, 0.72, '万 岩 囚 笼', '#b8941f', 44);
-  skCastAura(p, 0.72, '#c9a227', 4 + layers);
-  const s0 = skSpot(p, tg, 120, 780);
-  addEffect('skillSigil', s0.x, s0.y, 1.2, {kind:'rock', r:190, h:50,
-    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:1.0});
-  for(let w=0; w<3; w++) skAt(500+w*480, ()=>{
+  skCastPose(p, 0.8, '万 石 成 峰', '#b8941f', 48);
+  skCastAura(p, 0.8, '#c9a227', 5 + layers);
+  const s0 = skSpot(p, tg, 120, 760);
+  for(let i=0;i<16;i++) skAt(i*42, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 120, 800);
-    /* 环形岩壁：石柱 + 环状石片合围，层数越高环越厚 */
-    const pillarN = 7 + layers*2;
-    for(let i=0;i<pillarN;i++){
-      const ang = i/pillarN*TAU;
-      addEffect('skyPillar', s.x+Math.cos(ang)*(110+layers*8), s.y+Math.sin(ang)*36, 0.5,
-        {height:200, color:'#c9a227'});
-      spawnParticles(s.x+Math.cos(ang)*100, s.y, 2, {
-        shape:'rock', color:'#c9a227', spMin:60, spMax:140, grav:200,
-        lifeMin:0.4, lifeMax:0.7, sizeMin:5, sizeMax:9,
-        angle:ang+Math.PI, spread:0.5
-      });
-    }
-    meleeAoe(p, s.x, s.y, 230, Math.round(A*46*bonus), {kb:180});
-    stunFoes(p, s.x, s.y, 220, rootDur, '岩囚', '#d8b84a');
+    const a = rand(0, TAU), r = rand(120, 260);
+    spawnParticles(s0.x + Math.cos(a)*r, s0.y + Math.sin(a)*30, 2, {
+      shape:'rock', color:'#c9a227', spMin:10, spMax:60, grav:-380,
+      lifeMin:0.35, lifeMax:0.7, sizeMin:5, sizeMax:11, angle:-Math.PI/2, spread:0.6
+    });
+  });
+  skAt(700, ()=>{
+    if(!G || gameState!=='playing') return;
+    addEffect('earthMountain', s0.x, s0.y, 1.45,
+      {w:520 + layers*60, h:330 + layers*40, hover:150 + layers*10, fall:0.5, color:'#c9a227', dust:true});
+    skShake(8, 0.05, '#c9a227');
+  });
+  skAt(1090, ()=>{
+    if(!G || gameState!=='playing') return;
+    const s = skSpot(p, tg, 110, 720);
+    meleeAoe(p, s.x, s.y, 225 + layers*16, Math.round(A*60*bonus), {kb:300});
     skShake(12, 0.06, '#c9a227');
+  });
+  skAt(1340, ()=>{
+    if(!G || gameState!=='playing') return;
+    const s = skSpot(p, tg, 110, 720);
+    for(let i=0;i<7;i++) addEffect('groundCrack', s.x+(i-3)*70, s.y, 0.6, {r:64, color:'#c9a227'});
+    earthDebris(s.x, s.y, 16, {spMin:220, spMax:520, sizeMin:6, sizeMax:13});
+    meleeAoe(p, s.x, s.y, 265 + layers*18, Math.round(A*78*bonus), {kb:420, launch:true});
+    addEffect('hitRing', s.x, s.y-40, 0.5, {color:'#ffe0a0', r:265});
+    skShake(20, 0.1, '#c9a227');
+    G.flash = Math.max(G.flash||0, 0.14); G.hitFlashColor = '#d8b84a';
   });
 }
 
-/* 6 后土·镇岳封天：地脉巨掌破土擎天；岩层把每次震荡的巨掌放大并追加击飞 */
+/* 6 搬山压顶：双手插入地脉，把一整座山连根拔起搬到敌人头顶，山影遮天后脱手砸下 */
 function castEarthSeal(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   const layers = earthSpendLayers(p);
   const bonus = earthEmpowerTake(p);
-  skCastPose(p, 1.0, '镇 岳 封 天', '#b8941f', 56);
-  skCastAura(p, 1.0, '#c9a227', 5 + layers);
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'rock', r:190, h:52,
-    color:'#c9a227', color2:'#e8cf6e', color3:'#7a5a2a', spin:1.1});
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
+  const fc = p.facing || 1;
+  skCastPose(p, 1.1, '搬 山 压 顶', '#b8941f', 62);
+  skCastAura(p, 1.1, '#c9a227', 6 + layers);
+  addEffect('groundCrack', p.x, p.y, 0.95, {r:175, color:'#d8b84a'});
+  earthDebris(p.x, p.y, 16, {spMin:200, spMax:460, sizeMin:6, sizeMax:13});
+  skShake(16, 0.1, '#c9a227');
+  skAt(160, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 130, 860);
-    /* 巨掌五指：五根擎天石柱并起，层数越高掌越大 */
-    const handH = 280 + layers*45;
-    for(let i=0;i<5;i++){
-      const px = s.x+(i-2)*64;
-      addEffect('groundCrack', px, s.y, 0.7, {r:70, color:'#c9a227'});
-      addEffect('skyPillar', px, s.y, 0.65, {height:handH, color:'#d8b84a'});
-      earthDebris(px, s.y, 7, {spMin:140, spMax:340, sizeMin:5, sizeMax:11});
-    }
-    /* 掌心生辉：大范围金色岩光收拢 */
-    addEffect('hitRing', s.x, s.y - 40, 0.5, {color:'#ffe0a0', r:140 + layers*24});
-    meleeAoe(p, s.x, s.y, 295, Math.round(A*60*bonus), {kb:400, launch:(w===2 || layers>=2)});
-    stunFoes(p, s.x, s.y, 275, 0.7, '镇岳', '#d8b84a');
-    skShake(18, 0.1, '#c9a227');
-    G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#d8b84a';
+    addEffect('earthMountain', p.x - fc*200, p.y, 1.15,
+      {w:470 + layers*60, h:380 + layers*45, mode:'lift', color:'#c9a227', dust:true});
+    skShake(12, 0.08, '#c9a227');
   });
-  /* 封天收束：最后一道自上而下的岩掌压落 */
-  skAt(3000, ()=>{
+  skAt(1080, ()=>{
     if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 130, 860);
-    addEffect('skyCrack', s.x, s.y - 220, 0.7, {color:'#ffe0a0', r:200});
-    earthDebris(s.x, s.y, 12, {spMin:180, spMax:420, sizeMin:6, sizeMax:13});
-    meleeAoe(p, s.x, s.y, 320, Math.round(A*28*bonus), {kb:460, launch:true});
-    skShake(20, 0.12, '#d8b84a');
+    const s = skSpot(p, tg, 130, 700);
+    addEffect('earthMountain', s.x, s.y, 2.15,
+      {w:760 + layers*80, h:420 + layers*45, hover:200 + layers*12, fall:0.5, color:'#c9a227', dust:true});
+    for(const e of accTargets(p)){
+      if(e && !e.dead) e.staggerUntil = Math.max(e.staggerUntil||0, (G.t||0) + 0.9);
+    }
+    spawnText(s.x, s.y - 320, 190, '山 · 压 顶', '#e8cf6e', 30);
+    skShake(10, 0.06, '#c9a227');
+  });
+  skAt(2110, ()=>{
+    if(!G || gameState!=='playing') return;
+    const s = skSpot(p, tg, 140, 760);
+    meleeAoe(p, s.x, s.y, 340 + layers*22, Math.round(A*150*bonus), {kb:520, launch:true});
+    for(let i=0;i<9;i++) addEffect('groundCrack', s.x+(i-4)*76, s.y, 0.8, {r:78, color:'#c9a227'});
+    earthDebris(s.x, s.y, 22, {spMin:240, spMax:560, sizeMin:7, sizeMax:14});
+    addEffect('hitRing', s.x, s.y-30, 0.6, {color:'#ffe0a0', r:340});
+    G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#d8b84a';
+    skShake(26, 0.14, '#c9a227');
+  });
+  skAt(2520, ()=>{
+    if(!G || gameState!=='playing') return;
+    const s = skSpot(p, tg, 140, 760);
+    meleeAoe(p, s.x, s.y, 300 + layers*18, Math.round(A*58*bonus), {kb:260});
+    earthDebris(s.x, s.y, 12, {spMin:120, spMax:320, sizeMin:5, sizeMax:10});
+    skShake(14, 0.08, '#c9a227');
   });
 }
 
@@ -28142,6 +28209,13 @@ function applyStatusCombo(p, wid, idx){
   }
 }
 
+/* ★v229 老牌四职业练习模式技能伤害放大倍率（逐职业标定） */
+function _legacyMulFor(wid){
+  const m = (typeof PVP_LEGACY_DMG_MUL !== 'undefined') ? PVP_LEGACY_DMG_MUL : null;
+  if(!m) return 1;
+  if(typeof m === 'number') return m;
+  return m[wid] || 1;
+}
 function tryUseSkill(p, idx){
   if(p.dead) return;
   /* ★★ v123b 技能演出锁：特效未播完不允许接下一招，避免粒子叠加满天飞。
@@ -28301,7 +28375,12 @@ function tryUseSkill(p, idx){
      所以完整一轮技能后目标最少剩35%，普通连携剩血更高。 */
   if(G && G.isPvp){
     const tgt = (p === G.player) ? G.player2 : G.player;
-    const rawFrac = PVP_SKILL_FRAC[idx] || 0.08;
+    /* ★v229 老牌四职业（剑士/刀客/枪手/格斗家）：走 88% 专属额度表 */
+    const _legacy = (typeof PVP_SKILL_FRAC_LEGACY !== 'undefined' && PVP_SKILL_FRAC_LEGACY[w.id])
+      ? PVP_SKILL_FRAC_LEGACY[w.id] : null;
+    /* 只在练习模式（对手是 AI）走 88% 那套规则，真人 PK 份额表不变 */
+    const _legacyPractice = !!(_legacy && tgt && tgt.isAI);
+    const rawFrac = _legacyPractice ? _legacy[idx] : (PVP_SKILL_FRAC[idx] || 0.08);
     /* ★v182/v183 焦尾琴只靠6技能出伤：练习模式预算随【音符数量×消失速度×准确度】浮动，最高40%最大生命 */
     let frac = rawFrac;
     if(w.id === 'zither' && idx === 5){
@@ -28337,16 +28416,43 @@ function tryUseSkill(p, idx){
        否则这些功能招会偷偷攒下 5%~10% 的额度，被后面的命中花掉，看起来像「按 2/3/4 也在掉血」。 */
     if(w.id === 'hoops'){
       /* 不入池 */
+    } else if(_legacyPractice){
+      /* ★v229 老牌四职业（练习模式）动态均摊额度：
+         一轮上限 = 对手最大生命 × 88%，每招分到「剩余上限 ÷ 剩余招数」。
+         位移/格挡/增益这类不出伤的招不花额度，它的份额自动让给后面的伤害招，
+         所以一套打满时总量正好压在 88%，不会一套打死，也不会因为废招白丢额度。 */
+      const _cf = (typeof PVP_LEGACY_CAP_FRAC === 'number') ? PVP_LEGACY_CAP_FRAC
+                : ((typeof PVP_LEGACY_CAP_FRAC !== 'undefined' && PVP_LEGACY_CAP_FRAC[w.id]) || 0.88);
+      const capHp = budHp * _cf;
+      const inWin = !!(p.pvpBudget && now < (p.pvpBudget.until || 0));
+      const spent0 = inWin ? (p.pvpBudget.spent || 0) : 0;
+      const remainN = Math.max(1, 6 - idx);
+      const allow = Math.max(0, (capHp - spent0) / remainN);
+      p.pvpBudget = { left:allow, max:allow, until:now + 8, cap:capHp, spent:spent0,
+                      legacyMul:_legacyMulFor(w.id) };
+      if(burst) p.pvpBudget.burstUntil = now + 3;
     } else if(!p.pvpBudget || now >= (p.pvpBudget.until || 0)){
       /* 窗口过期：重建池，从这一招开始重新累计 */
       p.pvpBudget = { left:add, until:now + 8, max:add };
       if(burst) p.pvpBudget.burstUntil = now + 3;
+      /* ★v229 老牌四职业：一轮连招绝对上限 88%（budHp = 对手最大生命） */
+      if(_legacyPractice){
+        p.pvpBudget.cap = budHp * ((typeof PVP_LEGACY_CAP_FRAC === 'number') ? PVP_LEGACY_CAP_FRAC : 0.88);
+        p.pvpBudget.spent = 0;
+        p.pvpBudget.legacyMul = _legacyMulFor(w.id);
+      }
     } else {
       /* 窗口内：累加本招额度并延长窗口（延迟命中最长约 2s，给足结算时间） */
       p.pvpBudget.left += add;
       p.pvpBudget.max  += add;
       p.pvpBudget.until = now + 8;
       if(burst) p.pvpBudget.burstUntil = now + 3;
+      if(_legacyPractice && p.pvpBudget.cap === undefined){
+        p.pvpBudget.cap = budHp * ((typeof PVP_LEGACY_CAP_FRAC === 'number') ? PVP_LEGACY_CAP_FRAC : 0.88);
+        p.pvpBudget.spent = 0;
+        p.pvpBudget.legacyMul = _legacyMulFor(w.id);
+      }
+      if(_legacyPractice) p.pvpBudget.legacyMul = _legacyMulFor(w.id);
     }
   }
   currentSkillCaster = p;
@@ -35256,8 +35362,8 @@ function drawDungeonSelect(){
    ── 底部：技能快捷栏
    原则：只显示"每时每刻都要看"的信息，其余全部收进面板
    ============================================================ */
-const JOB_NAMES = ['剑士','剑客','枪手','格斗家','炼药师','撼山者','符咒师','丹道师','琴师','影刃','驭兽师','玄冰使','神弓手','伏魔僧','卧龙','丹青客','诗剑仙','水灵仙'];
-const JOB_TITLE = ['剑士（宝剑）','剑客（大刀）','枪手（长枪）','格斗家（手套）','炼药师（药草）','撼山者（大斧）','符咒师（符咒）','丹道师（药鼎）','琴师（焦尾琴）','影刃（双影匕）','驭兽师（兽魂铃）','玄冰使（冰魄杖）','神弓手（彤弓）','伏魔僧（禅杖）','卧龙（羽扇）','丹青客（毛笔）','诗剑仙（折扇）','水灵仙（油纸伞）'];
+const JOB_NAMES = ['剑士','刀客','枪手','格斗家','炼药师','撼山者','符咒师','丹道师','琴师','影刃','驭兽师','玄冰使','神弓手','伏魔僧','卧龙','丹青客','诗剑仙','水灵仙'];
+const JOB_TITLE = ['剑士（宝剑）','刀客（大刀）','枪手（长枪）','格斗家（手套）','炼药师（药草）','撼山者（大斧）','符咒师（符咒）','丹道师（药鼎）','琴师（焦尾琴）','影刃（双影匕）','驭兽师（兽魂铃）','玄冰使（冰魄杖）','神弓手（彤弓）','伏魔僧（禅杖）','卧龙（羽扇）','丹青客（毛笔）','诗剑仙（折扇）','水灵仙（油纸伞）'];
 let townSideBtnRegions = [];
 /* ★ v161 NPC 名牌避让：每帧清空，drawNPC 依次登记，重叠则上移一层 */
 let townNameplateBoxes = [];
@@ -36839,7 +36945,7 @@ function drawTownPlayer(p){
   }
 
   /* 头顶名字和等级 */
-  const weaponNames = (typeof JOB_NAMES !== 'undefined') ? JOB_NAMES : ['剑士', '剑客', '枪手', '格斗家'];
+  const weaponNames = (typeof JOB_NAMES !== 'undefined') ? JOB_NAMES : ['剑士', '刀客', '枪手', '格斗家'];
   const charName = (G && G.playerName) || weaponNames[weaponIdx];
   const charLevel = p.level || (G && G.player ? G.player.level : 1) || 1;
   const nameY = y - 138 * ds;
@@ -37735,6 +37841,9 @@ function drawSnowMountainNear(){
 
 /* ★ 实景背景素材：国风渲染山水分层叠加；未加载完成时降级到程序几何绘制。
    每类环境可注册一张宽幅山水，activeBgKey() 按当前环境匹配。 */
+/* ★v229 息壤特效贴图（山体/土浪）—— 复用全局 FX_IMAGES 注册器 */
+regFxImg('earthMt', 'assets/fx/earth_mountain.webp?v=1');
+regFxImg('earthWv', 'assets/fx/earth_wave.webp?v=1');
 const BG_IMAGES = {};
 function regBgImg(key, path){
   const im = new Image();
@@ -40983,7 +41092,7 @@ function drawEffects(dt){
   const _slow = !!(window.PFX && window.PFX.slow);
   const _BASE_CAP = { poisonCloud: 4, emberBurst: 4, hitRing: 12, lightBloom: 5, pillOrbit: 1, vine: 8, spiderSwarm: 2,
                       groundFire: 6, skyGlow: 4, shockWave: 4, explosion: 6, soundRipple: 6, beastAvatar: 3, iceShape: 8, beastSpirit: 4, spiritAvatar: 5, inkStroke: 8, statusLock: 8,
-                      chainLightning: 6, magmaErupt: 6, iceNova: 6, waterFx: 8, fxSprite: 8, skullRing: 4 };
+                      chainLightning: 6, magmaErupt: 6, iceNova: 6, waterFx: 8, fxSprite: 8, skullRing: 4, earthWeapon: 6, earthMountain: 4, earthWave: 8 };
   const _cap = {};
   for(const _k in _BASE_CAP) _cap[_k] = _slow ? _BASE_CAP[_k] : Math.round(_BASE_CAP[_k] * 2.5);
   const _used = {};
@@ -42590,6 +42699,230 @@ function drawEffects(dt){
         ctx.lineTo(ef.x+b.w*0.14, ef.y-h);                 /* 顶部右（收窄） */
         ctx.lineTo(ef.x-b.w*0.14, ef.y-h);                 /* 顶部左 */
         ctx.closePath(); ctx.fill();
+      }
+    }
+    else if(ef.type === 'earthWeapon'){
+      /* ★v229 息壤：土石凝成的兵器（blade 石刃 / maul 岩石巨锤 / beam 山梁）。
+         k<0.38 从地下凝聚成形（放大+淡入），0.38~0.66 挥出，之后碎成土屑淡出。 */
+      const kind = ef.kind || 'blade';
+      const grow = clamp(k/0.38, 0, 1);
+      const swing = clamp((k-0.30)/0.30, 0, 1);
+      const fade = k > 0.66 ? clamp((1-k)/0.34, 0, 1) : 1;
+      const S = (ef.scale||1) * (0.55 + 0.45*grow) * sc;
+      const rock = '#8a6a2e', lit = '#e8cf6e', edge = '#fdf3c0';
+      ctx.translate(ef.x + (ef.facing||1)*(16 + swing*26)*sc, ef.y - 54*sc);
+      ctx.scale((ef.facing||1)*S, S);
+      ctx.globalAlpha = fade;
+      if(kind === 'blade'){
+        ctx.rotate(-0.95 + swing*1.95);
+        ctx.beginPath();
+        ctx.moveTo(-8, 8); ctx.lineTo(96, -28); ctx.lineTo(120, -6); ctx.lineTo(22, 30);
+        ctx.closePath();
+        ctx.fillStyle = rock; ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(96, -28); ctx.lineTo(120, -6); ctx.lineTo(112, 2); ctx.lineTo(90, -18);
+        ctx.closePath();
+        ctx.fillStyle = edge; ctx.fill();
+        ctx.strokeStyle = lit; ctx.lineWidth = 2; ctx.globalAlpha = fade*0.8;
+        ctx.stroke();
+      } else if(kind === 'maul'){
+        ctx.rotate(-1.2 + swing*2.3);
+        /* 柄：粗糙木色石柄 */
+        ctx.fillStyle = '#6b4f22';
+        ctx.beginPath();
+        ctx.moveTo(-10, 4); ctx.lineTo(6, -2); ctx.lineTo(104, -12); ctx.lineTo(104, 14); ctx.lineTo(8, 22);
+        ctx.closePath(); ctx.fill();
+        /* 锤头：一块粗壮岩块（圆角不规则梯形 + 棱面 + 高光棱），不做多面宝石 */
+        const hx = 84, hy = -96, hw = 92, hh = 118;
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.beginPath();
+        ctx.moveTo(-hw*0.50, -hh*0.30);
+        ctx.quadraticCurveTo(-hw*0.30, -hh*0.62, 0, -hh*0.60);
+        ctx.quadraticCurveTo(hw*0.42, -hh*0.58, hw*0.52, -hh*0.18);
+        ctx.lineTo(hw*0.48, hh*0.42);
+        ctx.quadraticCurveTo(hw*0.20, hh*0.60, -hw*0.12, hh*0.54);
+        ctx.lineTo(-hw*0.52, hh*0.30);
+        ctx.closePath();
+        const mg = ctx.createLinearGradient(-hw*0.5, -hh*0.6, hw*0.5, hh*0.5);
+        mg.addColorStop(0, '#f4e0a2'); mg.addColorStop(0.30, rock); mg.addColorStop(1, '#3c2a0d');
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = mg; ctx.fill();
+        ctx.strokeStyle = lit; ctx.lineWidth = 2.2; ctx.globalAlpha = fade*0.9; ctx.stroke();
+        /* 背光棱面，交代体积 */
+        ctx.globalAlpha = fade*0.42;
+        ctx.fillStyle = '#2a1c07';
+        ctx.beginPath();
+        ctx.moveTo(hw*0.06, -hh*0.58); ctx.lineTo(hw*0.50, -hh*0.16);
+        ctx.lineTo(hw*0.44, hh*0.40); ctx.lineTo(hw*0.02, hh*0.46);
+        ctx.closePath(); ctx.fill();
+        /* 受光高光棱 */
+        ctx.globalAlpha = fade*0.62;
+        ctx.strokeStyle = '#fff6cc'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(-hw*0.36, -hh*0.10); ctx.lineTo(-hw*0.10, -hh*0.48);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.rotate(-1.55 + swing*3.1);
+        ctx.beginPath();
+        ctx.moveTo(-74, -28); ctx.lineTo(150, -36); ctx.lineTo(158, 8); ctx.lineTo(-66, 22);
+        ctx.closePath();
+        const bg = ctx.createLinearGradient(-74, -36, 158, 22);
+        bg.addColorStop(0, '#4b3413'); bg.addColorStop(0.42, rock); bg.addColorStop(1, lit);
+        ctx.fillStyle = bg; ctx.fill();
+        ctx.globalAlpha = fade*0.85; ctx.strokeStyle = lit; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.globalAlpha = fade*0.5; ctx.strokeStyle = '#2c1e08'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-30, -18); ctx.lineTo(-12, 12);
+        ctx.moveTo(46, -28); ctx.lineTo(64, 10);
+        ctx.stroke();
+      }
+    }
+    else if(ef.type === 'earthMountain'){
+      /* ★v229 息壤：万石成峰 / 搬山压顶 的巨型山体。
+         主用贴图 assets/fx/earth_mountain.webp（写实岩山），未加载时回退成剪影。
+         mode:'lift' = 从地下长出（底边对齐向上揭开）；默认 = 悬停敌阵头顶后砸落。 */
+      const W = (ef.w || 620) * sc;
+      const IMG = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.earthMt : null;
+      const ratio = (IMG && IMG.ok) ? (IMG.height / IMG.width) : 0.72;
+      const H = W * ratio;
+      const hoverPx = (ef.hover || 420) * sc;
+      const fallK = (ef.fall === undefined ? 0.55 : ef.fall);
+      let yy = 0, a = 1, sq = 1, landed = 0, reveal = 1;
+      if(ef.mode === 'lift'){
+        const g0 = clamp(k/0.55, 0, 1);
+        reveal = g0;
+        a = clamp(g0*2.2, 0, 1);
+      } else if(k < fallK){
+        yy = -hoverPx - Math.sin(k*22)*5*sc;
+        a = clamp(k/0.10, 0, 1);
+      } else {
+        const f = clamp((k-fallK)/0.15, 0, 1);
+        yy = -hoverPx*(1 - f*f);
+        if(f >= 1){
+          landed = 1;
+          a = clamp((1-k)/0.18, 0, 1);
+          sq = 0.94 + 0.06*Math.cos((k-fallK-0.15)*16);
+        }
+      }
+      const cx = ef.x, baseY = ef.y + yy;
+      /* 地面投影 */
+      const sh = clamp(1 + yy/(hoverPx+1), 0.16, 1);
+      ctx.globalAlpha = a*0.46*sh;
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.ellipse(cx, ef.y + 4, W*0.42*sh, W*0.075*sh, 0, 0, TAU);
+      ctx.fill();
+      /* 山体本体 */
+      ctx.globalAlpha = a;
+      if(IMG && IMG.ok){
+        ctx.save();
+        if(reveal < 1){
+          ctx.beginPath();
+          ctx.rect(cx - W*0.62, baseY - H*reveal - 3, W*1.24, H*reveal + 5);
+          ctx.clip();
+        }
+        ctx.drawImage(IMG, cx - W*0.5, baseY - H, W, H);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#2a1c07';
+        ctx.beginPath();
+        ctx.moveTo(cx - W*0.5, baseY);
+        ctx.lineTo(cx - W*0.16, baseY - H*sq*0.92);
+        ctx.lineTo(cx + W*0.10, baseY - H*sq*0.55);
+        ctx.lineTo(cx + W*0.5, baseY);
+        ctx.closePath(); ctx.fill();
+      }
+      /* 山脚压地过渡，避免贴纸悬空感 */
+      ctx.globalAlpha = a*0.55;
+      const fg = ctx.createLinearGradient(cx, baseY - H*0.10, cx, baseY + 2);
+      fg.addColorStop(0, 'rgba(90,66,26,0)');
+      fg.addColorStop(1, 'rgba(52,36,12,0.95)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY, W*0.44, H*0.075, 0, 0, TAU);
+      ctx.fill();
+      /* 悬停时山底掉碎石 */
+      if(!landed){
+        ctx.globalAlpha = a*0.85;
+        ctx.fillStyle = '#8a6a2e';
+        for(let i=0;i<8;i++){
+          const ph = (k*3.2 + i*0.37) % 1;
+          const rx = cx + (i/8 - 0.5)*W*0.70 + Math.sin(i*2.1 + k*8)*8*sc;
+          const ry = baseY + ph*(H*0.08);
+          const rs = (2.2 + (i%3)*1.6)*sc*(1-ph*0.35);
+          ctx.beginPath(); ctx.arc(rx, ry, rs, 0, TAU); ctx.fill();
+        }
+      }
+      /* 落地扬尘 */
+      if(ef.dust && landed){
+        const dk = clamp((k-fallK-0.15)/0.4, 0, 1);
+        ctx.fillStyle = 'rgba(150,124,74,1)';
+        for(let i=0;i<7;i++){
+          const rr = W*(0.16 + i*0.062)*(0.9 + dk*0.7);
+          ctx.globalAlpha = a*0.32*(1-dk*0.75)*(1 - i*0.09);
+          ctx.beginPath();
+          ctx.ellipse(cx + ((i%2)?1:-1)*W*0.10, ef.y + 2, rr, rr*0.17, 0, 0, TAU);
+          ctx.fill();
+        }
+      }
+    }
+    else if(ef.type === 'earthWave'){
+      /* ★v229 息壤：掀地成浪 —— 翻卷土墙贴图，自左向右翻开（右端为浪头） */
+      const W = (ef.w || 220)*sc, fc = ef.facing || 1;
+      const IMG = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.earthWv : null;
+      const ratio = (IMG && IMG.ok) ? (IMG.height/IMG.width) : 0.22;
+      const rise = clamp(k/0.26, 0, 1);
+      const fade = k > 0.66 ? clamp((1-k)/0.34, 0, 1) : 1;
+      const H = W*ratio*(1.5 + 0.5*rise);
+      /* 地面阴影 + 扬尘 */
+      ctx.globalAlpha = fade*0.45;
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.ellipse(ef.x, ef.y + 3, W*0.55, W*0.09, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = fade*0.28;
+      ctx.fillStyle = 'rgba(200,170,96,1)';
+      for(let i=0;i<4;i++){
+        const rr = W*(0.20 + i*0.10)*(0.8 + rise*0.4);
+        ctx.beginPath();
+        ctx.ellipse(ef.x + fc*W*0.10*(i-1.5)*0.4, ef.y - H*0.10, rr, rr*0.15, 0, 0, TAU);
+        ctx.fill();
+      }
+      /* 土浪本体 */
+      ctx.globalAlpha = fade;
+      ctx.save();
+      ctx.translate(ef.x, ef.y);
+      ctx.scale(fc, 1);
+      if(IMG && IMG.ok){
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(-W*0.55, -H - 4, W*1.10*rise, H + 8);
+        ctx.clip();
+        ctx.drawImage(IMG, -W*0.5, -H, W, H);
+        ctx.restore();
+      } else {
+        const hh = H*(0.7 + 0.3*rise);
+        ctx.beginPath();
+        ctx.moveTo(-W*0.50, 0);
+        ctx.quadraticCurveTo(-W*0.20, -hh*0.60, W*0.10, -hh*1.05);
+        ctx.quadraticCurveTo(W*0.34, -hh*0.70, W*0.50, 0);
+        ctx.closePath();
+        const wg = ctx.createLinearGradient(0, -hh, 0, 0);
+        wg.addColorStop(0, '#d8b878'); wg.addColorStop(0.40, '#8a6a2e');
+        wg.addColorStop(1, '#241804');
+        ctx.fillStyle = wg; ctx.fill();
+      }
+      ctx.restore();
+      /* 顶部翻落碎土 */
+      ctx.globalAlpha = fade*0.9;
+      ctx.fillStyle = '#8a6a2e';
+      for(let i=0;i<7;i++){
+        const ph = (k*3.4 + i*0.23) % 1;
+        const px = ef.x + fc*(-W*0.30 + i*(W*0.09)) + Math.sin(i*2.7 + k*6)*6*sc;
+        const py = ef.y - H*(0.95 - ph*1.05);
+        ctx.beginPath(); ctx.arc(px, py, (2.4 + (i%3)*1.5)*sc*(1-ph*0.3), 0, TAU); ctx.fill();
       }
     }
     else if(ef.type === 'skyCrack'){
