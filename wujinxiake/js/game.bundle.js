@@ -15041,6 +15041,43 @@ function pbImpact(x, y, i){
 }
 function pbSquash(p, r, lift){ if(p){ p.pbBallR = r || 1; p.pbLift = lift || 0; } }
 
+/* ---------- 弹跳引擎：球形态期间沿抛物线真的弹出去 ----------
+   p.pbHop = { t0, dur, x0, x1, h, cb }，由主循环每帧 pbTickHops 推进，
+   落地瞬间（u>=1）把 p.x 定死并回调（伤害在这一拍结算），同时记 pbLandT 做压扁。 */
+function pbHopTo(p, tx, durMs, hopH, onLand){
+  if(!p) return;
+  const t = (G && G.t) || 0;
+  const tx2 = clamp(tx, WORLD_L + 30, WORLD_R - 30);
+  p.pbHop = { t0: t, dur: Math.max(0.08, (durMs || 220) / 1000), x0: p.x, x1: tx2,
+              h: (hopH === undefined ? 90 : hopH), cb: onLand };
+  p.pbHopAir = 0;
+}
+function pbHopBusy(p){ return !!(p && p.pbHop); }
+function pbTickHops(){
+  if(typeof G === 'undefined' || !G || !G.player) return;
+  const t = (G && G.t) || 0;
+  const list = [G.player];
+  if(G.isPvp && G.player2) list.push(G.player2);
+  for(const p of list){
+    if(!p || !p.pbHop) continue;
+    const h = p.pbHop;
+    let u = (t - h.t0) / h.dur;
+    if(u >= 1){
+      p.x = h.x1;
+      p.pbLift = 0;
+      p.pbLandT = t;
+      p.pbHopAir = 0;
+      p.pbHop = null;
+      if(typeof h.cb === 'function') h.cb();
+    } else {
+      if(u < 0) u = 0;
+      p.x = h.x0 + (h.x1 - h.x0) * u;
+      p.pbLift = 4 * h.h * u * (1 - u);        /* 抛物线滞空 */
+      p.pbHopAir = p.pbLift;
+    }
+  }
+}
+
 /* ---------- 「势」读数：角色头顶的圆形量表 ---------- */
 function pbDrawGauge(p){
   if(!p || p.dead || typeof G === 'undefined' || !G) return;
@@ -15048,7 +15085,12 @@ function pbDrawGauge(p){
   const st = pbState(p);
   const v = st.v;
   if(v <= 0.02) return;
-  const cx = p.x, cy = p.y - 196 * (p.scale || 1);
+  const _sc = (p.scale || 1);
+  const _inBall = ((G.t || 0) < (p.pbBallUntil || 0));
+  const _lift = (p.pbLift || 0);
+  /* 变成球时跟着球一起升，别把读数压在球身上 */
+  const _Rball = 44 * (p.pbBallR || 1) * _sc;
+  const cx = p.x, cy = _inBall ? (p.y - _Rball * 0.94 - _lift * _sc - 74 * _sc) : (p.y - 196 * _sc);
   const R = 17;
   const full = v >= 0.995;
   ctx.save();
@@ -15101,6 +15143,11 @@ function pbDrawBallForm(o, sc){
   const roll = (o.x || 0) / 26 + t * 1.4;
   ctx.save();
   ctx.translate(cx, cy);
+  /* 滞空拉伸、落地压扁（弹跳手感的关键） */
+  const _dt = ((G && G.t) || 0) - (o.pbLandT || -9);
+  const _sq = (_dt >= 0 && _dt < 0.17) ? (1 - _dt / 0.17) : 0;
+  const _stretch = Math.min(0.20, lift / (R * 3.2));
+  ctx.scale(1 + 0.17 * _sq - 0.09 * _stretch, 1 - 0.21 * _sq + 0.15 * _stretch);
   /* 球下场地的柔光，防止和背景糊在一起 */
   ctx.globalAlpha = 0.85;
   const halo = ctx.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 1.5);
@@ -15148,7 +15195,10 @@ function castBallShoot(){
   const full = pbTakeFull(p);
   const s = nxSpot(c);
   const dir = p.facing || 1;
-  pbBallForm(p, 0.85, 1.0);
+  pbBallForm(p, 0.95, 1.0);
+  /* 本体跟着弹跳：先弹出去、再弹回原位，纯粹是「球在动」的手感 */
+  const _homeX = p.x;
+  pbHopTo(p, _homeX + dir * 104, 200, 96, null);
   pbThrow(p.x + dir * 26, p.y - 74, s.x, s.y - 26, 300, 26, '#ff3d36', 130);
   skAt(300, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
@@ -15165,6 +15215,7 @@ function castBallShoot(){
     nxBlast(c, mx, my, 140, 0.48 * full, { hitOpt:{ kb:190 } });
     addEffect('shockWave', mx, my, 0.38, { facing:dir, r:110, color:'#ff8ec0' });
     pbImpact(mx, my, 1);
+    pbHopTo(p, _homeX, 220, 76, null);       /* 回程落地，球弹回原位 */
     pbGain(p, 0.25);
   });
 }
@@ -15176,6 +15227,7 @@ function castBallCharge(){
   const full = pbTakeFull(p);
   const dir = p.facing || 1;
   pbBallForm(p, 1.6, 0.72);                 /* 先把自己压成小扁球 */
+  pbHopTo(p, p.x - dir * 22, 110, 34, function(){ pbHopTo(p, p.x + dir * 34, 110, 34, null); });
   spawnText(p.x, p.y - 140, 130, '压 缩', '#ff8ec0', 18);
   addEffect('runeCircle', p.x, p.y - 14, 0.5, { color:'#ff6fae', n:4, r:88 });
   fx137Orbit(p.x, p.y - 62, 38, 'ball', '#ff3d36', 5,
@@ -15219,23 +15271,27 @@ function castBallCombo(){
   const full = pbTakeFull(p);
   const dir = p.facing || 1;
   const startX = p.x;
-  pbBallForm(p, 1.75, 1.05);
+  pbBallForm(p, 1.85, 1.05);
   for(let i = 0; i < 5; i++){
-    skAt(140 + i * 210, function(){
+    skAt(i * 300, function(){
       if(!G || gameState !== 'playing' || !p || p.dead) return;
       const x = startX + dir * (112 + i * 108);
-      p.x = clamp(x, WORLD_L + 30, WORLD_R - 30);      /* 球态位移 */
-      p.pbLift = 0; p.pbBallR = 1.05 - i * 0.02;
-      nxBlast(c, p.x, p.y, 100 + i * 12, 0.20 * full, { hitOpt:{ kb:120 + i * 30 } });
-      addEffect('shockWave', p.x, p.y, 0.36, { facing:dir, r:76 + i * 10, color:'#ff7ab6' });
-      addEffect('groundCrack', p.x, p.y, 0.5, { color:'#ff9ec4', n:3 });
-      fx137Burst(p.x, p.y - 8, 'ball', '#ff3d36', 4,
-        { spMin:90, spMax:250, grav:760, sizeMin:6, sizeMax:12, spin:7 });
-      if(i === 4){
-        nxBlast(c, p.x, p.y, 156, 0.22 * full, { launch:true, hitOpt:{ kb:320 } });
-        addEffect('explosion', p.x, p.y - 16, 0.5, { color:'#ff7ab6', r:120 });
-        skShake(12, 0.04, '#ff7ab6');
-      }
+      p.pbBallR = 1.05 - i * 0.02;
+      /* 真弹跳：抛物线飞过去，落地那一拍才砸 */
+      pbHopTo(p, x, 230, 104 + i * 6, function(){
+        if(!G || gameState !== 'playing' || !p || p.dead) return;
+        nxBlast(c, p.x, p.y, 100 + i * 12, 0.20 * full, { hitOpt:{ kb:120 + i * 30 } });
+        addEffect('shockWave', p.x, p.y, 0.36, { facing:dir, r:76 + i * 10, color:'#ff7ab6' });
+        addEffect('groundCrack', p.x, p.y, 0.5, { color:'#ff9ec4', n:3 });
+        fx137Burst(p.x, p.y - 8, 'ball', '#ff3d36', 4,
+          { spMin:90, spMax:250, grav:760, sizeMin:6, sizeMax:12, spin:7 });
+        skShake(4, 0.012, '#ff7ab6');
+        if(i === 4){
+          nxBlast(c, p.x, p.y, 156, 0.22 * full, { launch:true, hitOpt:{ kb:320 } });
+          addEffect('explosion', p.x, p.y - 16, 0.5, { color:'#ff7ab6', r:120 });
+          skShake(12, 0.04, '#ff7ab6');
+        }
+      });
     });
   }
   skAt(1520, function(){ if(pAlive(p)) pbGain(p, 0.18); });
@@ -15247,12 +15303,13 @@ function castBallSlam(){
   const p = c.p;
   const full = pbTakeFull(p);
   const s = nxSpot(c);
-  pbBallForm(p, 1.4, 1.0);
-  pbSquash(p, 1.15, 70);
-  skAt(140, function(){ if(pAlive(p)) pbSquash(p, 1.2, 118); });
+  pbBallForm(p, 1.75, 1.0);
+  /* 助跑弹跳：小弹一下再跃起砸下 */
+  pbHopTo(p, p.x + (p.facing || 1) * 40, 150, 62, null);
+  skAt(140, function(){ if(pAlive(p)){ p.pbBallR = 1.2; pbHopTo(p, s.x, 190, 150, null); } });
   skAt(320, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
-    pbSquash(p, 1.5, 0);
+    p.pbLift = 0; p.pbLandT = (G && G.t) || 0;
     nxBlast(c, s.x, s.y, 180, 1.85 * full, { launch:true, hitOpt:{ kb:300 } });
     addEffect('explosion', s.x, s.y - 20, 0.55, { color:'#ff6fae', r:132 });
     addEffect('shockWave', s.x, s.y, 0.55, { facing:p.facing, r:172, color:'#ff3d36' });
@@ -15274,7 +15331,10 @@ function castBallSlam(){
       if(Math.abs(p.x - s.x) < 158) pbGain(p, 0.05);
     });
   });
-  skAt(1900, function(){ if(pAlive(p)) pbSquash(p, 1.0, 0); });
+  /* 砸完余震：球在弹床上连弹两下 */
+  skAt(1000, function(){ if(pAlive(p)) pbHopTo(p, p.x + (p.facing || 1) * 70, 200, 74, null); });
+  skAt(1700, function(){ if(pAlive(p)) pbHopTo(p, p.x - (p.facing || 1) * 70, 220, 62, null); });
+  skAt(2100, function(){ if(pAlive(p)){ p.pbBallR = 1.0; p.pbLift = 0; } });
 }
 
 /* ---------- ⑤ 漫天球雨：球数由「势」决定，8~14 颗 ---------- */
@@ -15323,27 +15383,31 @@ function castBallLimit(){
   spawnText(p.x, p.y - 168, 130, segs > 6 ? '极 限 · 八 段' : '极 限 弹 跳', '#ffd3e6', 19);
   skShake(8, 0.04, '#ff8ec0');
   for(let i = 0; i < segs; i++){
-    skAt(130 + i * 300, function(){
+    skAt(i * 320, function(){
       if(!G || gameState !== 'playing' || !p || p.dead) return;
-      const x = startX + dir * (64 + i * 116);
-      p.x = clamp(x, WORLD_L + 30, WORLD_R - 30);
+      const x = startX + dir * (64 + (i % 2 === 0 ? i : i) * 116);
       p.pbBallR = 1.35;
-      nxBlast(c, p.x, p.y, 150 + i * 10, 0.95 / segs, { hitOpt:{ kb:140 + i * 20 } });
-      addEffect('shockWave', p.x, p.y, 0.42, { facing:dir, r:96 + i * 14, color:'#ff8ec0' });
-      addEffect('groundCrack', p.x, p.y, 0.65, { color:'#ff9ec4', n:4 });
-      fx137Burst(p.x, p.y - 10, 'ball', '#ff3d36', 5,
-        { spMin:110, spMax:300, grav:740, sizeMin:7, sizeMax:14, spin:8 });
-      if(i === segs - 1){
-        for(const e of nxTargets(p)){ e.launchT = 0.6; e.vy = -520; e.h = Math.max(e.h, 1); }
-        addEffect('explosion', p.x, p.y - 20, 0.7, { color:'#ff8ec0', r:200 });
-        addEffect('shockWave', p.x, p.y, 0.7, { facing:dir, r:430, color:'#ff3d36' });
-        addEffect('groundCrack', p.x, p.y, 1.0, { color:'#ff9ec4', n:7 });
-        G.flash = Math.max(G.flash || 0, 0.12);
-        skShake(22, 0.08, '#ff8ec0');
-      }
+      /* 巨球大抛物线：越弹越高，落地砸一片 */
+      pbHopTo(p, x, 250, 150 + (i % 3) * 26, function(){
+        if(!G || gameState !== 'playing' || !p || p.dead) return;
+        nxBlast(c, p.x, p.y, 150 + i * 10, 0.95 / segs, { hitOpt:{ kb:140 + i * 20 } });
+        addEffect('shockWave', p.x, p.y, 0.42, { facing:dir, r:96 + i * 14, color:'#ff8ec0' });
+        addEffect('groundCrack', p.x, p.y, 0.65, { color:'#ff9ec4', n:4 });
+        fx137Burst(p.x, p.y - 10, 'ball', '#ff3d36', 5,
+          { spMin:110, spMax:300, grav:740, sizeMin:7, sizeMax:14, spin:8 });
+        skShake(7, 0.026, '#ff8ec0');
+        if(i === segs - 1){
+          for(const e of nxTargets(p)){ e.launchT = 0.6; e.vy = -520; e.h = Math.max(e.h, 1); }
+          addEffect('explosion', p.x, p.y - 20, 0.7, { color:'#ff8ec0', r:200 });
+          addEffect('shockWave', p.x, p.y, 0.7, { facing:dir, r:430, color:'#ff3d36' });
+          addEffect('groundCrack', p.x, p.y, 1.0, { color:'#ff9ec4', n:7 });
+          G.flash = Math.max(G.flash || 0, 0.12);
+          skShake(22, 0.08, '#ff8ec0');
+        }
+      });
     });
   }
-  skAt(130 + segs * 300 + 200, function(){ if(pAlive(p)){ pbSquash(p, 1.0, 0); } });
+  skAt(segs * 320 + 200, function(){ if(pAlive(p)){ p.pbLift = 0; p.pbBallR = 1.0; } });
 }
 
 /* ---------------- 财神：丢出去的只能是红色纸币 ---------------- */
@@ -21015,8 +21079,8 @@ function updateGhostSkulls(dt){
       if(G.isPvp){
         if((tg.stealthT || 0) <= 0 && !tg.dead){
           /* 走 basic 通道：不吃技能预算池，但受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束；
-             ★v229 单颗伤害翻倍（3 → 6），并带 silentTick：不硬直、不打断施法、不出特效音效 */
-          damagePvpPlayer(tg, 6, owner, { kb: 0, basic: true, noInvuln: true, noBoost: true, silentTick: true, showNum: true, noSound: true });
+             ★v233 练习模式单颗 60 点；静音但出数字、不硬直、不打断施法 */
+          damagePvpPlayer(tg, 60, owner, { kb: 0, basic: true, noInvuln: true, noBoost: true, silentTick: true, showNum: true, noSound: true });
         }
       } else if(tg.alive){
         const dmg = Math.max(6, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE * 2));   /* ★v229 单颗翻倍 */
@@ -48425,6 +48489,8 @@ function loopBody(now){
     /* ★ 组队刷图：副本里同样把队友画出来（按 y 排序，和怪互相遮挡） */
     if(window.ONLINE && window.ONLINE.collectDrawables) window.ONLINE.collectDrawables(drawables);
     drawables.sort((a,b)=>a.y-b.y);
+    /* ★v233 皮球妖弹跳推进：抛物线位移在绘制前结算，落地回调当拍命中 */
+    if(typeof pbTickHops === 'function') pbTickHops();
     for(const d of drawables) d.fn();
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
     if(typeof pbDrawGauge === 'function' && G.player){
