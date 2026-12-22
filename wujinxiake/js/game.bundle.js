@@ -16986,7 +16986,8 @@ function castDreamNanke(){
   if(!v) return;
   const now = dreamNow();
   const n = dreamDrowsyN(v);
-  const fight = Math.max(2.6, 4.5 - 0.4 * n);
+  /* ★v239 破梦时限放宽到 4.5~6 秒（睡意 0 层 6.0s → 3 层 4.5s） */
+  const fight = 6.0 - 0.5 * n;
   G.dream = {
     p: p, v: v, t0: now, phase: 'enter', enterEnd: now + DREAM_ENTER,
     fightEnd: now + DREAM_ENTER + fight, fightDur: fight,
