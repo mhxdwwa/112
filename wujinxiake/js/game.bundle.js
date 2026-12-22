@@ -3910,7 +3910,10 @@ function setupTouchControls(){
             showToast(sk.name + ' 冷却中…', '#9fb6cc');
             return;
           }
-          if(p.mp < sk.cost){
+          /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，触屏也别拦 */
+          const _freeUlt = (WEAPONS[p.weaponIdx].id === 'sword' && idx === 5
+                            && (p.hp || 0) < (p.maxHp || 1) * 0.30);
+          if(p.mp < sk.cost && !_freeUlt){
             showToast('内力不足（需要 ' + sk.cost + '）', '#7fd4ff');
             return;
           }
@@ -3987,17 +3990,24 @@ function updateSkillButtonCD(){
       const btn = document.getElementById(prefix+'skill'+(i+1));
       if(!btn || !w.skills[i]) continue;
       const cd = p.cds[i] || 0, mpCost = w.skills[i].cost;
+      /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，按钮不再置灰，改发绿光 */
+      const freeUlt = (w.id === 'sword' && i === 5 && (p.hp || 0) < (p.maxHp || 1) * 0.30);
       const old = btn.querySelector('.cd-overlay'); if(old) old.remove();
       if(cd>0){
         btn.classList.add('on-cd');
+        btn.style.boxShadow = '';
         const ov = document.createElement('div');
         ov.className = 'cd-overlay'; ov.textContent = cd.toFixed(1);
         btn.appendChild(ov);
-      } else if(p.mp < mpCost){ 
+      } else if(p.mp < mpCost && !freeUlt){ 
         btn.classList.add('on-cd'); 
         btn.style.opacity='0.38';
+        btn.style.boxShadow = '';
       }
-      else { btn.classList.remove('on-cd'); btn.style.opacity='0.58'; }
+      else {
+        btn.classList.remove('on-cd'); btn.style.opacity='0.58';
+        btn.style.boxShadow = freeUlt ? '0 0 14px rgba(110,255,170,0.9), inset 0 0 10px rgba(110,255,170,0.35)' : '';
+      }
     }
   };
   upd(1, G.player);
@@ -7336,7 +7346,10 @@ const ENEMY_POOLS = {
    ★ atkMul 字段为历史预留、当前未启用：实际伤害走 WEAPONS[].atkMul 与技能预算池。
      保留仅为数据完整，勿在伤害公式里直接引用它。 */
 const PVP_BALANCE = {
-  sword:{hp:10930,mp:228,atk:30,spd:340,atkMul:0.42,crit:10,dodge:7,int:0,mpRegen:1.0,desc:'攻守兼备·均衡'},
+  /* ★v241 剑士蓝量 228→330：剑士有 6 个技能（22/38/26/45/70/80，合计 281），
+     原 228 蓝放完 5 技只剩 28，6 技「一剑开天门」根本放不出来。
+     330 刚好够「六技连放」（余 49），一场对拼里还能再补一两招小技能。 */
+  sword:{hp:10930,mp:330,atk:30,spd:340,atkMul:0.42,crit:10,dodge:7,int:0,mpRegen:1.0,desc:'攻守兼备·均衡'},
   blade:{hp:10550,mp:245,atk:34,spd:300,atkMul:0.85,crit:18,dodge:6,int:0,mpRegen:1.0,desc:'重击高伤·高暴'},
   spear:{hp:10640,mp:239,atk:33,spd:320,atkMul:1.13,crit:12,dodge:8,int:0,mpRegen:1.0,desc:'长距控制·均衡'},
   fist:{hp:11320,mp:240,atk:26,spd:395,atkMul:1.40,crit:15,dodge:16,int:0,mpRegen:1.15,desc:'迅捷连击·高回避'},
@@ -30413,6 +30426,9 @@ function tryUseSkill(p, idx){
     spawnText(p.x, p.y - 92, 150, '场上无尸傀', '#c8324a', 18); return;
   }
   if(p.cds[idx] > 0) return;
+  /* ★v241 剑士「残躯」：气血低于 30% 时，6 技「一剑开天门」不耗内力（冷却照常计算） */
+  const isSwordFreeUlt = (w.id === 'sword' && idx === 5
+                          && (p.hp || 0) < (p.maxHp || 1) * 0.30);
   /* ★ 吞吞兽大招「万噬齐发」：无需内力，只要吞噬过黑暗精灵即可释放；CD 固定 30 秒 */
   const isDevourUlt = (w.id === 'devour' && idx === 5);
   if(isDevourUlt){
@@ -30421,6 +30437,11 @@ function tryUseSkill(p, idx){
     /* ★v231 息壤空大返还：这一发大招不耗内力（也不校验内力） */
     p.earthFreeUlt = false;
     spawnText(p.x, p.y - 176, 150, '山·未落空 · 本次不耗内力', '#c8ff8a', 18);
+  } else if(isSwordFreeUlt){
+    /* ★v241 残躯免蓝：不扣内力、不校验内力，CD 走下面同一套计算 */
+    p.swordFreeUltT = (G.t || 0) + 1.4;
+    spawnText(p.x, p.y - 178, 150, '残躯·剑出于天 · 此招不耗内力', '#9fe6ff', 18);
+    addEffect('hitRing', p.x, p.y - 40, 0.5, {color:'#9fe6ff', r:70});
   } else {
     if(p.mp < sk.cost){ spawnText(p.x, p.y, 140, '内力不足', '#7fd4ff', 20); return; }
     p.mp -= sk.cost;
@@ -49183,6 +49204,16 @@ function drawBottomUI(){
     const mpR = clamp(p.mp/p.maxMp, 0, 1);
     ctx.fillStyle = '#2196F3'; ctx.fillRect(barX, mpY, barW*mpR, barH);
     ctx.fillStyle = '#fff'; ctx.fillText(`内力 ${Math.ceil(p.mp)} / ${p.maxMp}`, barX+barW/2, mpY+11);
+    /* ★v241 剑士残躯：气血首次跌破 30% 飘一次提示（6 技免内力，冷却照算） */
+    if(w.id === 'sword'){
+      const _hpR = (p.hp || 0) / (p.maxHp || 1);
+      if(_hpR < 0.30 && !p._swordLowTip){
+        p._swordLowTip = true;
+        if(typeof spawnText === 'function') spawnText(p.x, p.y - 168, 140, '残躯·一剑开天门 不耗内力', '#9fe6ff', 18);
+      } else if(_hpR > 0.345 && p._swordLowTip){
+        p._swordLowTip = false;
+      }
+    }
     /* ★ 经验条（替代体力条） */
     const stY = mpY+barH+barGap;
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
@@ -49225,16 +49256,19 @@ function drawBottomUI(){
       if(!(p.skillsUnlocked && p.skillsUnlocked[i])) continue;
       const sx = skillBaseX+i*78, cd = p.cds[i] || 0;
       const awake = i >= 3;
-      ctx.fillStyle = cd>0 ? 'rgba(30,30,30,0.9)' : (awake ? 'rgba(70,45,20,0.92)' : 'rgba(40,60,90,0.9)');
+      /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，格子亮绿边并标注「残躯·无耗」 */
+      const freeUlt = (w.id === 'sword' && i === 5 && (p.hp || 0) < (p.maxHp || 1) * 0.30);
+      ctx.fillStyle = cd>0 ? 'rgba(30,30,30,0.9)' : (freeUlt ? 'rgba(20,70,50,0.92)' : (awake ? 'rgba(70,45,20,0.92)' : 'rgba(40,60,90,0.9)'));
       ctx.beginPath(); ctx.roundRect(sx, panelY+5, 72, panelH-10, 5); ctx.fill();
-      ctx.strokeStyle = cd>0 ? 'rgba(100,100,100,0.5)' : (awake ? '#ffb84d' : w.color);
-      ctx.lineWidth = awake && cd<=0 ? 2 : 1.5; ctx.stroke();
-      ctx.fillStyle = cd>0 ? '#666' : (awake ? '#ffd88a' : '#fff');
+      ctx.strokeStyle = cd>0 ? 'rgba(100,100,100,0.5)' : (freeUlt ? '#6cffa8' : (awake ? '#ffb84d' : w.color));
+      ctx.lineWidth = (freeUlt || awake) && cd<=0 ? 2 : 1.5; ctx.stroke();
+      ctx.fillStyle = cd>0 ? '#666' : (freeUlt ? '#b6ffd0' : (awake ? '#ffd88a' : '#fff'));
       ctx.font = 'bold 10px "Microsoft YaHei"';
       const nm = sk.name.length > 5 ? sk.name.slice(0,5) : sk.name;
       ctx.fillText(nm, sx+36, panelY+22);
       ctx.font = '9px "Microsoft YaHei"';
       if(cd>0){ ctx.fillStyle = '#ff6a4a'; ctx.fillText(`冷却 ${cd.toFixed(1)}s`, sx+36, panelY+38); }
+      else if(freeUlt){ ctx.fillStyle = '#8dffb0'; ctx.fillText('残躯·无耗', sx+36, panelY+38); }
       else { ctx.fillStyle = '#7fd4ff'; ctx.fillText(`MP ${sk.cost}`, sx+36, panelY+38); }
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.font = 'bold 10px "Microsoft YaHei"';
@@ -49343,6 +49377,30 @@ function drawPvpBattleBars(){
     ctx.fillText(`HP ${Math.ceil(pl.hp || 0)} / ${pl.maxHp || 0}`, textX, mpY + barH + 15);
     ctx.fillStyle = '#9fd8ff';
     ctx.fillText(`MP ${Math.floor(pl.mp || 0)} / ${pl.maxMp || 0}`, textX, mpY + barH + 31);
+    /* ★v241 剑士「残躯」：气血 <30% 时 6 技免内力、冷却照算 → 血条下挂一枚呼吸绿牌 */
+    if(w && w.id === 'sword'){
+      const lowHp = hpR < 0.30;
+      if(lowHp && !pl._swordLowTip){
+        pl._swordLowTip = true;
+        if(typeof spawnText === 'function') spawnText(pl.x, pl.y - 168, 140, '残躯·一剑开天门 不耗内力', '#9fe6ff', 18);
+      } else if(hpR > 0.345 && pl._swordLowTip){
+        pl._swordLowTip = false;
+      }
+      if(lowHp){
+        const bx = isLeft ? barX + barW + 12 : barX - 140;
+        const by = hpY - 2;
+        const pulse = 0.62 + 0.38 * Math.abs(Math.sin((G.t || 0) * 4.2));
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = 'rgba(18,64,44,0.92)';
+        ctx.beginPath(); ctx.roundRect(bx, by, 128, 20, 10); ctx.fill();
+        ctx.strokeStyle = '#7cffb4'; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = '#b8ffd6'; ctx.font = 'bold 11px "Microsoft YaHei"';
+        ctx.textAlign = 'center';
+        ctx.fillText('残躯·天门无耗', bx + 64, by + 14);
+        ctx.restore();
+      }
+    }
     ctx.restore();
   };
   drawSide(G.player, WEAPONS[G.player.weaponIdx], true);
