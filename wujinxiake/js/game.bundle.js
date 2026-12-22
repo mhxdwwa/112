@@ -14756,6 +14756,8 @@ function castChessDecide(){
   const p = c.p;
   const tg = skAim(p, 240);
   p.facing = (tg.x >= p.x) ? 1 : -1;
+  /* ★v253 施法瞬间预热三张贴图，让食指一落下来就是实体图 */
+  try{ warmFxImg('cf_finger'); warmFxImg('cf_stone_w'); warmFxImg('cf_stone_b'); }catch(e){}
   const white = Math.random() < 0.5;
   p.chessFinger = { t0: G.t || 0, ref: tg.ref || null, cx: tg.x, cy: tg.y, white: white, done: false };
   playSound('skillCast');
@@ -16590,6 +16592,27 @@ function drawSpinWorld(){
 
 /* ---------------- 通用笔刷：棋子 / 手指 / 虚空裂口 ---------------- */
 function cfStone(white, x, y, r, alpha, glow){
+  /* ★v253 实体棋子上位：一张透明棋子贴图，只做位移/缩放 */
+  const _sk = white ? 'cf_stone_w' : 'cf_stone_b';
+  const _st = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES[_sk] : null;
+  if(_st && _st.ok && _st.naturalWidth){
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    if(glow > 0.01){
+      const gg = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * 3.0);
+      gg.addColorStop(0, white ? 'rgba(150,170,205,' + (0.30 * glow).toFixed(3) + ')'
+                               : 'rgba(120,150,255,' + (0.34 * glow).toFixed(3) + ')');
+      gg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(x, y, r * 3.0, 0, TAU); ctx.fill();
+    }
+    const _W = r * 3.05, _H = _W / (_st.naturalWidth / _st.naturalHeight);
+    if(white){ ctx.shadowColor = 'rgba(16,22,36,0.85)'; ctx.shadowBlur = 9; ctx.shadowOffsetY = 0; }
+    else { ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4; }
+    ctx.drawImage(_st, x - _W * 0.5, y - _H * 0.56, _W, _H);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha = alpha;
   if(glow > 0.01){
@@ -16625,6 +16648,18 @@ function cfStone(white, x, y, r, alpha, glow){
 }
 /* 天外一根食指：y 是指尖，向上延伸 len（指节褶 + 指甲 + 侧光） */
 function cfFinger(tipX, tipY, len, wTip, alpha){
+  /* ★v253 实体手指上位：一张透明手指贴图，只做位移/旋转/淡出（程序化版留作兜底） */
+  const _fi = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.cf_finger : null;
+  if(_fi && _fi.ok && _fi.naturalWidth){
+    const W = wTip, H = len;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(tipX, tipY);
+    ctx.rotate(-0.012);
+    ctx.drawImage(_fi, -W * 0.5, -H, W, H);
+    ctx.restore();
+    return;
+  }
   /* ★v252b 重做：按剖面一层层描出指身（圆头 + 指腹收细 + 三个指节鼓包），
      再叠侧光、指节褶、指甲和边缘暗线，读起来是"一根手指"而不是一根柱子 */
   const prof = (s)=>{
@@ -16872,7 +16907,7 @@ function drawChessFingerWorld(){
       ctx.fillStyle = '#20303a'; ctx.fill();
       ctx.restore();
     }
-    cfFinger(cx, tipY, 820, 100, alpha);
+    cfFinger(cx, tipY, 700, 150, alpha);
     const glow = (el < 1.30) ? clamp((el - 0.72) / 0.42, 0, 1) : clamp(1 - (el - 1.30) / 0.5, 0, 1);
     cfStone(F.white, cx, tipY + stoneR * 0.92, stoneR, alpha, glow);
     if(el < 2.3 && alpha > 0.45){
@@ -25817,6 +25852,10 @@ try{
   regFxImgLazy('spin_top',  'assets/fx/spin_top.webp?v=249');
   regFxImgLazy('spin_grip', 'assets/fx/spin_grip.webp?v=249');
   regFxImgLazy('spin_fish', 'assets/fx/spin_fish.webp?v=249');
+  /* ★v253 棋圣一子定乾坤：天外食指 / 白子 / 黑子（实体透明贴图） */
+  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=253');
+  regFxImgLazy('cf_stone_w', 'assets/fx/cf_stone_w.webp?v=253');
+  regFxImgLazy('cf_stone_b', 'assets/fx/cf_stone_b.webp?v=253');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
