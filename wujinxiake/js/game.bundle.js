@@ -12869,6 +12869,8 @@ const STAT_CAPS = {
 let G = null, gameMode = '', menuSelection = 0;
 /* ★v107 双屏选角：pvpReady[0/1] 分别记录左右玩家是否确认；两边都 true 才开战 */
 let pvpState = 'both', pvpSelect = [0,1], pvpReady = [false,false], pvpWinner = -1;
+/* ★v238 练习模式（对战 AI）回合时限：130 秒未清空某方血条 → 剩余血量百分比高者胜，完全相同判平局 */
+var PVP_PRACTICE_LIMIT = 130;
 /* ★ 练习模式胜利演出：非平局先进入 pvpVictory，胜者升空放大后再进结算；平局直接结算 */
 function enterPvpVictory(w){
   pvpWinner = w;
@@ -15093,6 +15095,47 @@ function pbImpact(x, y, i){
 }
 function pbSquash(p, r, lift){ if(p){ p.pbBallR = r || 1; p.pbLift = lift || 0; } }
 
+/* ---------- ★v238 皮球妖：统一「追人」与「百分比结算」工具 ----------
+   1~6 技全部改成先取活目标（练习模式也追对手，不再朝空气弹）；
+   6 技要精确落在 35% 总生命上，所以单独走 pctBurst 直伤通道。 */
+function pbFoeObj(p){
+  const list = (typeof nxTargets === 'function') ? nxTargets(p) : [];
+  let best = null, bd = 1e9;
+  for(const e of list){
+    if(!e || e === p || e.dead || e.alive === false) continue;
+    const d = Math.abs((e.x || 0) - (p.x || 0));
+    if(d < bd){ bd = d; best = e; }
+  }
+  return best;
+}
+function pbUltOpt(){
+  return { pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
+           ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true, noCounter:true };
+}
+function pbCutHp(src, foe, cut){
+  if(!foe || foe.dead) return 0;
+  const n = Math.max(1, Math.round(cut));
+  const opt = pbUltOpt();
+  if(foe === G.player || foe === G.player2) damagePvpPlayer(foe, n, src, opt);
+  else if(typeof damageEnemy === 'function') damageEnemy(foe, n, src, opt);
+  return n;
+}
+/* 压成肉饼：无视减伤/护盾，血条直接清零（PvE 走 killEnemy 保留掉落） */
+function pbPattyKill(src, foe){
+  if(!foe || foe.dead) return false;
+  const opt = pbUltOpt();
+  if(foe === G.player || foe === G.player2){
+    damagePvpPlayer(foe, Math.max(1, Math.round(foe.hp || 1)), src, opt);
+    if(foe.hp > 0) foe.hp = 0;
+    return true;
+  }
+  if(typeof damageEnemy === 'function') damageEnemy(foe, Math.max(1, Math.round(foe.hp || 1)), src, opt);
+  for(let i = 0; i < 3 && foe.alive && foe.hp > 0; i++)
+    damageEnemy(foe, Math.max(1, Math.round(foe.hp)), src, opt);
+  if(foe.alive && foe.hp > 0){ foe.hp = 0; if(typeof killEnemy === 'function') killEnemy(foe); }
+  return true;
+}
+
 /* ---------- 皮球妖 AI 大脑：练习模式里会自己算招 ----------
    优先级：满势必打 6 → 三招近身连珠 → 中距离弹射 → 势低先砸弹床攒势 → 球雨 → 蓄势弹幕
    前置条件（CD/内力/解锁）全部自检，避免刷出「内力不足」的提示文字。 */
@@ -15296,16 +15339,16 @@ function castBallShoot(){
   const p = c.p, st = pbState(p);
   const full = pbTakeFull(p);
   const s = nxSpot(c);
+  const foe1 = pbFoeObj(p);                          /* ★v238 练习模式也锁对手 */
   let dir = p.facing || 1;
-  if(!G.isPvp && typeof skAim === 'function'){        /* ★v234 刷图：自动朝最近敌人弹 */
-    const tg = skAim(p, 560);
-    if(tg) dir = (tg.x >= p.x) ? 1 : -1;
-  }
+  if(foe1) dir = (foe1.x >= p.x) ? 1 : -1;
   p.facing = dir;
   pbBallForm(p, 0.95, 1.0);
-  /* 本体跟着弹跳：先弹出去、再弹回原位，纯粹是「球在动」的手感 */
+  /* 本体跟着弹跳：先弹到敌人身边、再弹回原位（真的位移，不是原地晃） */
   const _homeX = p.x;
-  pbHopTo(p, _homeX + dir * 104, 200, 96, null);
+  const _hopFar = foe1 ? clamp(p.x + clamp(foe1.x - dir * 96 - p.x, -230, 230), WORLD_L + 40, WORLD_R - 40)
+                       : clamp(_homeX + dir * 104, WORLD_L + 40, WORLD_R - 40);
+  pbHopTo(p, _hopFar, 230, 104, null);
   pbThrow(p.x + dir * 26, p.y - 74, s.x, s.y - 26, 300, 26, '#ff3d36', 130);
   skAt(300, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
@@ -15332,9 +15375,14 @@ function castBallCharge(){
   const c = nxBegin(1, '蓄 势 弹 幕', '#ff6fae', false);
   const p = c.p;
   const full = pbTakeFull(p);
-  const dir = p.facing || 1;
+  /* ★v238 扇形整体对准敌人：球不再是「往前撒一片」而是「往人身上罩」 */
+  const foe2 = pbFoeObj(p);
+  const dir = foe2 ? (foe2.x >= p.x ? 1 : -1) : (p.facing || 1);
+  p.facing = dir;
   pbBallForm(p, 1.6, 0.72);                 /* 先把自己压成小扁球 */
-  pbHopTo(p, p.x - dir * 22, 110, 34, function(){ pbHopTo(p, p.x + dir * 34, 110, 34, null); });
+  /* 压缩期先往敌人方向弹半步，别在原地压着没位移 */
+  const _lung = foe2 ? Math.min(130, Math.abs(foe2.x - p.x) * 0.32) : 40;
+  pbHopTo(p, clamp(p.x + dir * _lung, WORLD_L + 40, WORLD_R - 40), 150, 52, null);
   spawnText(p.x, p.y - 140, 130, '压 缩', '#ff8ec0', 18);
   addEffect('runeCircle', p.x, p.y - 14, 0.5, { color:'#ff6fae', n:4, r:88 });
   fx137Orbit(p.x, p.y - 62, 38, 'ball', '#ff3d36', 5,
@@ -15347,11 +15395,11 @@ function castBallCharge(){
   });
   skAt(440, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const fm = pbFoeObj(p) || foe2;
+    const cx0 = fm ? fm.x : p.x + dir * 300;       /* 弹幕中心 = 敌人当前位置 */
     for(let i = 0; i < 6; i++){
-      const spread = (i - 2.5) * 0.19;
-      const dist = 240 + (i % 3) * 84;
-      const tx = p.x + dir * dist * Math.cos(spread);
-      const ty = p.y - 34 + Math.sin(spread) * dist * 0.5;
+      const tx = clamp(cx0 + (i - 2.5) * 62, WORLD_L + 40, WORLD_R - 40);
+      const ty = p.y - 34 + (i % 3) * 10;
       pbThrow(p.x + dir * 20, p.y - 70, tx, ty - 24, 250, 20,
         i % 2 ? '#ff8ec0' : '#ff3d36', 108 + i * 8);
       skAt(250, function(){
@@ -15376,18 +15424,21 @@ function castBallCombo(){
   const c = nxBegin(2, '连 珠 弹', '#ff7ab6', false);
   const p = c.p;
   const full = pbTakeFull(p);
-  let dir = p.facing || 1;
-  if(!G.isPvp && typeof skAim === 'function'){        /* ★v234 刷图：朝最近敌人一路弹过去 */
-    const tg = skAim(p, 620);
-    if(tg) dir = (tg.x >= p.x) ? 1 : -1;
-  }
+  const foeC = pbFoeObj(p);                          /* ★v238 练习模式也追人 */
+  let dir = foeC ? (foeC.x >= p.x ? 1 : -1) : (p.facing || 1);
   p.facing = dir;
   const startX = p.x;
   pbBallForm(p, 1.85, 1.05);
   for(let i = 0; i < 5; i++){
     skAt(i * 300, function(){
       if(!G || gameState !== 'playing' || !p || p.dead) return;
-      const x = startX + dir * (112 + i * 108);
+      /* 每一跳都重新取目标：球一路追着人滚，越滚越近 */
+      const foe = pbFoeObj(p);
+      if(foe) dir = (foe.x >= p.x) ? 1 : -1;
+      p.facing = dir;
+      const step = foe ? clamp((foe.x - dir * (74 + (i % 2) * 26)) - p.x, -300, 300)
+                       : dir * (112 + i * 108);
+      const x = clamp(p.x + step, WORLD_L + 40, WORLD_R - 40);
       p.pbBallR = 1.05 - i * 0.02;
       /* 真弹跳：抛物线飞过去，落地那一拍才砸 */
       pbHopTo(p, x, 230, 104 + i * 6, function(){
@@ -15414,11 +15465,17 @@ function castBallSlam(){
   const c = nxBegin(3, '重 磅 砸 落', '#f562a4', true);
   const p = c.p;
   const full = pbTakeFull(p);
-  const s = nxSpot(c);
+  let s = nxSpot(c);
   pbBallForm(p, 1.75, 1.0);
   /* 助跑弹跳：小弹一下再跃起砸下 */
   pbHopTo(p, p.x + (p.facing || 1) * 40, 150, 62, null);
-  skAt(140, function(){ if(pAlive(p)){ p.pbBallR = 1.2; pbHopTo(p, s.x, 190, 150, null); } });
+  skAt(140, function(){
+    if(!pAlive(p)) return;
+    /* ★v238 起跳瞬间重新取敌人当前位置：落点永远是「人身上」而不是释放瞬间的旧位置 */
+    s = nxSpot(c);
+    p.pbBallR = 1.2;
+    pbHopTo(p, clamp(s.x, WORLD_L + 40, WORLD_R - 40), 190, 150, null);
+  });
   skAt(320, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
     p.pbLift = 0; p.pbLandT = (G && G.t) || 0;
@@ -15461,10 +15518,14 @@ function castBallRain(){
     const ang = (i / n) * TAU + rand(-0.2, 0.2);
     /* 前 3 颗锁核心（单体目标也能吃满主伤害），其余外围铺开做面 */
     const rad = i < 3 ? 28 + rand(0, 26) : 70 + rand(0, 150);
-    const tx = s0.x + Math.cos(ang) * rad;
-    const ty = s0.y + Math.sin(ang) * rad * 0.35;
+    const tx0 = s0.x + Math.cos(ang) * rad;
+    const ty0 = s0.y + Math.sin(ang) * rad * 0.35;
     skAt(i * 78, function(){
       if(!G || gameState !== 'playing' || !p || p.dead) return;
+      /* ★v238 主伤害 3 颗每颗落点都重取敌人当前位置，人跑不掉 */
+      const fc = (i < 3) ? pbFoeObj(p) : null;
+      const tx = fc ? clamp(fc.x + rand(-18, 18), WORLD_L + 40, WORLD_R - 40) : tx0;
+      const ty = fc ? (fc.y - 6) : ty0;
       pbThrow(tx + rand(-16, 16), ty - 430, tx, ty - 18, 260, 22,
         i % 3 ? '#ff3d36' : '#ff8ec0', 0);
       skAt(260, function(){
@@ -15480,51 +15541,122 @@ function castBallRain(){
   skAt(n * 78 + 320, function(){ if(pAlive(p)) pbGain(p, 0.12); });
 }
 
-/* ---------- ⑥ 极限弹跳：巨球连弹 6 段（满势 8 段）碾过全场 ---------- */
+/* ---------- ⑥ 超级大球 · 来回弹跳（★v238 重做） ----------
+   ① 本体整只胀成一颗半径 ×2.2 的超级大球，先给目标上「球势锁定」减速，避免球追不上人
+   ② 球跃向敌人砸下 → 弹回地面 → 再弹回去：在「地面 ↕ 敌人」之间来回 6 跳
+   ③ 6 跳里 3 跳砸在敌人身上，每砸中一次掉 11.67% 总生命，三次合计 35%
+   ④ 每一跳砸中都有概率把敌人【压成肉饼】→ 血条直接清零（满势概率更高）
+   ⑤ 若走位躲掉了砸击、结算不足 35%，最后一跳补砸，保证 35% 总伤一定落地 */
 function castBallLimit(){
-  const c = nxBegin(5, '极 限 弹 跳', '#ff8ec0', false);
+  const c = nxBegin(5, '超 级 大 球', '#ff8ec0', false);
   const p = c.p, st = pbState(p);
-  const segs = st.v >= 0.995 ? 8 : 6;
-  if(st.v >= 0.995){ st.v = 0; st.t = (G && G.t) || 0; p.pbV = 0; }
-  let dir = p.facing || 1;
-  if(!G.isPvp && typeof skAim === 'function'){        /* ★v234 刷图：大招也自动锁敌人方向 */
-    const tg = skAim(p, 720);
-    if(tg) dir = (tg.x >= p.x) ? 1 : -1;
+  const full = st.v >= 0.995;
+  if(full){ st.v = 0; st.t = (G && G.t) || 0; p.pbV = 0; }
+  const pattyP = full ? 0.30 : 0.20;        /* 整发一次判定：普通 20%，满势 30% */
+  const pattyRoll = Math.random() < pattyP;
+  const foe0 = pbFoeObj(p);
+  const dir0 = foe0 ? (foe0.x >= p.x ? 1 : -1) : (p.facing || 1);
+  p.facing = dir0;
+  const SEGS = 6;
+  const HIT_PCT = 0.35 / 3;                 /* 3 次砸人 → 每次 11.67% */
+  const state = { applied:0, patty:false,
+    hp0: (foe0 && foe0.hp) || 0, max0: (foe0 && foe0.maxHp) || 1 };
+  pbBallForm(p, 3.2, 2.2);                  /* 超级大球（3.2s 覆盖全部 6 跳 + 补砸） */
+  addEffect('runeCircle', p.x, p.y - 14, 0.7, { color:'#ff8ec0', n:8, r:170 });
+  addEffect('shockWave', p.x, p.y, 0.5, { facing:dir0, r:150, color:'#ff8ec0' });
+  fx137Orbit(p.x, p.y - 92, 76, 'ball', '#ff3d36', 9,
+    { spMin:70, spMax:220, grav:-16, spin:8, sizeMin:8, sizeMax:16 });
+  spawnText(p.x, p.y - 196, 150, '超 级 大 球', '#ffd3e6', 24);
+  spawnText(p.x, p.y - 164, 110, full ? '满势 · 肉饼概率提升' : '砸成肉饼 · 血条直接清零', '#ffe9a8', 15);
+  skShake(12, 0.05, '#ff8ec0');
+  /* 球势锁定：给目标一点减速，让大球真的能追着人来回弹（不加则人一走就空弹） */
+  if(foe0){
+    const now = (G && G.t) || 0;
+    foe0.cbSlow = Math.min(foe0.cbSlow || 1, 0.55); foe0.cbSlowUntil = now + 3.0;
+    spawnText(foe0.x, foe0.y - 118, 120, '球 势 锁 定 · 减速', '#ffd3e6', 16);
   }
-  p.facing = dir;
-  const startX = p.x;
-  pbBallForm(p, 2.8, 1.35);
-  addEffect('runeCircle', p.x, p.y - 14, 0.6, { color:'#ff8ec0', n:6, r:122 });
-  fx137Orbit(p.x, p.y - 76, 54, 'ball', '#ff3d36', 7,
-    { spMin:60, spMax:190, grav:-20, spin:8, sizeMin:7, sizeMax:13 });
-  spawnText(p.x, p.y - 168, 130, segs > 6 ? '极 限 · 八 段' : '极 限 弹 跳', '#ffd3e6', 19);
-  skShake(8, 0.04, '#ff8ec0');
-  for(let i = 0; i < segs; i++){
-    skAt(i * 320, function(){
+  for(let i = 0; i < SEGS; i++){
+    skAt(120 + i * 330, function(){
       if(!G || gameState !== 'playing' || !p || p.dead) return;
-      const x = startX + dir * (64 + (i % 2 === 0 ? i : i) * 116);
-      p.pbBallR = 1.35;
-      /* 巨球大抛物线：越弹越高，落地砸一片 */
-      pbHopTo(p, x, 250, 150 + (i % 3) * 26, function(){
+      const foe = pbFoeObj(p);
+      const dir = foe ? (foe.x >= p.x ? 1 : -1) : dir0;
+      p.facing = dir;
+      const onFoe = (i % 2 === 0);           /* 偶数跳砸人，奇数跳砸地反弹 */
+      const tx = foe ? clamp(foe.x - dir * (onFoe ? 24 : (150 + (i % 4) * 26)), p.x - 460, p.x + 460)
+                     : clamp(p.x + dir * (onFoe ? 120 : 60), WORLD_L + 40, WORLD_R - 40);
+      p.pbBallR = onFoe ? 2.2 : 2.0;
+      pbHopTo(p, tx, 300, onFoe ? 250 : 120, function(){
         if(!G || gameState !== 'playing' || !p || p.dead) return;
-        nxBlast(c, p.x, p.y, 150 + i * 10, 0.95 / segs, { hitOpt:{ kb:140 + i * 20 } });
-        addEffect('shockWave', p.x, p.y, 0.42, { facing:dir, r:96 + i * 14, color:'#ff8ec0' });
-        addEffect('groundCrack', p.x, p.y, 0.65, { color:'#ff9ec4', n:4 });
-        fx137Burst(p.x, p.y - 10, 'ball', '#ff3d36', 5,
-          { spMin:110, spMax:300, grav:740, sizeMin:7, sizeMax:14, spin:8 });
-        skShake(7, 0.026, '#ff8ec0');
-        if(i === segs - 1){
-          for(const e of nxTargets(p)){ e.launchT = 0.6; e.vy = -520; e.h = Math.max(e.h, 1); }
-          addEffect('explosion', p.x, p.y - 20, 0.7, { color:'#ff8ec0', r:200 });
-          addEffect('shockWave', p.x, p.y, 0.7, { facing:dir, r:430, color:'#ff3d36' });
-          addEffect('groundCrack', p.x, p.y, 1.0, { color:'#ff9ec4', n:7 });
-          G.flash = Math.max(G.flash || 0, 0.12);
-          skShake(22, 0.08, '#ff8ec0');
+        fx137Burst(p.x, p.y - 10, 'ball', onFoe ? '#ff3d36' : '#ff8ec0', onFoe ? 10 : 6,
+          { spMin:onFoe ? 140 : 80, spMax:onFoe ? 380 : 240, grav:760, sizeMin:7, sizeMax:15, spin:8 });
+        addEffect('shockWave', p.x, p.y, onFoe ? 0.46 : 0.34,
+          { facing:dir, r:onFoe ? 176 : 110, color:onFoe ? '#ff3d36' : '#ff8ec0' });
+        addEffect('groundCrack', p.x, p.y, onFoe ? 0.8 : 0.5, { color:'#ff9ec4', n:onFoe ? 5 : 3 });
+        skShake(onFoe ? 15 : 8, onFoe ? 0.045 : 0.018, '#ff8ec0');
+        if(!onFoe || state.patty) return;     /* 砸地不结算伤害 */
+        /* 砸人：确认球真的落在敌人身上 */
+        const f2 = pbFoeObj(p);
+        if(!f2 || f2.dead) return;
+        if(Math.abs(f2.x - p.x) > 196 || Math.abs(f2.y - p.y) > 170) return;
+        /* 按「真实掉血」记账：万一被无敌帧/减伤吃掉一段，收尾会自动补回来，保证总计 35% */
+        const hpBefore = f2.hp || 0;
+        pbCutHp(p, f2, (f2.maxHp || 1000) * HIT_PCT);
+        state.applied += Math.max(0, hpBefore - (f2.hp || 0)) / Math.max(1, f2.maxHp || 1);
+        spawnText(f2.x, f2.y - 150, 128, '球 砸 · -' + Math.round(HIT_PCT * 100) + '%', '#ffd3e6', 18);
+        if(pattyRoll && !state.patty){
+          state.patty = true;
+          pbPattyKill(p, f2);
+          addEffect('explosion', f2.x, f2.y - 14, 0.85, { color:'#ff2d55', r:210 });
+          addEffect('shockWave', f2.x, f2.y, 0.85, { facing:dir, r:340, color:'#ff3d5a' });
+          addEffect('groundCrack', f2.x, f2.y, 1.3, { color:'#ff6fae', n:6 });
+          fx137Orbit(f2.x, f2.y - 40, 90, 'ball', '#ff3d5a', 10,
+            { spMin:120, spMax:420, grav:420, spin:9, sizeMin:8, sizeMax:16 });
+          spawnText(f2.x, f2.y - 210, 190, '压 成 肉 饼', '#ff3d5a', 34);
+          spawnText(f2.x, f2.y - 176, 130, '血 条 清 零', '#ffb3c2', 20);
+          G.flash = Math.max(G.flash || 0, 0.28); G.hitFlashColor = '#ff3d5a';
+          skShake(26, 0.13, '#ff3d5a');
         }
       });
     });
   }
-  skAt(segs * 320 + 200, function(){ if(pAlive(p)){ p.pbLift = 0; p.pbBallR = 1.0; } });
+  /* 收尾：不足 35% → 最后一跳补砸；无论走哪条路，最后都把血量精确钳到 65%（不吃减伤也不超标） */
+  const settle = function(){
+    p.pbBallR = 1.0; p.pbLift = 0;
+    if(state.patty) return;
+    const f3 = pbFoeObj(p);
+    if(!f3 || f3.dead) return;
+    /* 精确结算：以开招那一刻的血量为基准，总掉 35% 最大生命（不吃减伤/破甲加成影响） */
+    if(state.max0 > 0 && state.hp0 > state.max0 * 0.35){
+      const tgt = Math.max(1, Math.round(state.hp0 - state.max0 * 0.35));
+      if(Math.abs(f3.hp - tgt) > 1){
+        spawnText(f3.x, f3.y - 200, 150, '合 计 -35%', '#ffd3e6', 20);
+        f3.hp = tgt;
+      }
+    }
+  };
+  skAt(120 + SEGS * 330 + 60, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const rest = 0.35 - state.applied;
+    const foe = pbFoeObj(p);
+    if(state.patty || !foe || foe.dead || rest <= 0.004){ settle(); return; }
+    const dir = foe.x >= p.x ? 1 : -1;
+    p.facing = dir;
+    p.pbBallR = 2.2;
+    pbHopTo(p, clamp(foe.x - dir * 24, WORLD_L + 40, WORLD_R - 40), 320, 285, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      const f2 = pbFoeObj(p);
+      if(!f2 || f2.dead){ settle(); return; }
+      pbCutHp(p, f2, (f2.maxHp || 1000) * rest);
+      state.applied = 0.35;
+      addEffect('shockWave', f2.x, f2.y, 0.5, { facing:dir, r:200, color:'#ff3d36' });
+      addEffect('groundCrack', f2.x, f2.y, 0.9, { color:'#ff9ec4', n:5 });
+      fx137Burst(f2.x, f2.y - 10, 'ball', '#ff3d36', 9,
+        { spMin:120, spMax:340, grav:740, sizeMin:7, sizeMax:15, spin:8 });
+      spawnText(f2.x, f2.y - 164, 150, '最 后 一 砸 · -' + Math.round(rest * 100) + '%', '#ffd3e6', 20);
+      skShake(18, 0.06, '#ff8ec0');
+      settle();
+    });
+  });
 }
 
 /* ---------------- 财神：丢出去的只能是红色纸币 ---------------- */
@@ -24250,10 +24382,13 @@ try{
     for(let _i=0;_i<_ks.length;_i++)
       regFxImgLazy(_ks[_i], 'assets/fx/' + _ks[_i] + '.webp' + _DV);
   }
+  /* ★v238 一棍破万法砸地的塌陷坑贴图 */
+  regFxImgLazy('wk_crack', 'assets/fx/wk_crack.webp?v=238');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
-  const ORDER = ['demon_mi1','demon_mi2','demon_mi3','demon_jiao1','demon_jiao2','demon_jiao3',
+  const ORDER = ['wk_crack',
+                 'demon_mi1','demon_mi2','demon_mi3','demon_jiao1','demon_jiao2','demon_jiao3',
                  'demon_nu1','demon_nu2','demon_nu3','demon_shi1','demon_shi2','demon_shi3',
                  'demon_peng1','demon_peng2','demon_peng3',
                  'wukong_m23','wukong_m34','wukong_m45','wukong_m56','wukong_m67','wukong_m78'];
@@ -24582,86 +24717,138 @@ function wkRand(seed){
 function wkClock(){
   return ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) / 1000;
 }
-/* 棍梢砸地：一次性算好"一大片"地裂的几何 —— 断裂面锯齿多边形 + 主裂 + 支裂扇 + 震中放射纹 */
+/* 棍梢砸地（★v238 重做）：按「真实石地面被重击塌陷」的形态一次性算好几何
+   结构 = 中央锯齿塌陷深坑 → 一圈被掀起的放射状石板（有厚度）→ 坑沿立起的石块 → 尘土环 → 余尘
+   形状算一遍，之后每帧只画不算。 */
 function wkBuildCrack(x, y, facing, dur){
   const R = wkRand(Math.floor((G.t || 0) * 1000) ^ Math.floor(Math.abs(x) * 71) ^ Math.floor(Math.abs(y) * 13));
-  const L = 720, N = 18;
-  const spine = [], spineWall = [];
-  for(let i = 0; i <= N; i++){
-    const u = i / N;
-    const px = facing * (u * L + (R() - 0.5) * 54);
-    const py = -u * 10 + (R() - 0.5) * 26;
-    const pw = 1 - u * 0.82;
-    spine.push({ x: px, y: py, w: pw });
-    spineWall.push({ x: px, y: py - 8, w: pw });
-  }
-  /* 断裂面：沿主裂向两侧张开的锯齿轮廓（中间最宽，两端收）——"一片"就靠它 */
-  const M = 17;
-  const top = [], bot = [];
-  for(let i = 0; i <= M; i++){
-    const u = i / M;
-    const wide = 26 + 112 * Math.sin(Math.PI * Math.min(1, u * 1.12)) * (0.6 + R() * 0.7);
-    const cx = facing * (u * L) + (R() - 0.5) * 46;
-    top.push({ x: cx + (R() - 0.5) * 40, y: -wide - R() * 16 });
-    bot.push({ x: cx + (R() - 0.5) * 40, y:  wide + R() * 16 });
-  }
-  /* 支裂：从主裂上叉出去，长短不一，让它看着是"一网"而不是"一条" */
-  const branches = [];
-  for(let b = 0; b < 14; b++){
-    const src = spine[1 + Math.floor(R() * (N - 2))];
-    const dir = (b % 2 ? 1 : -1);
-    const len = 55 + R() * 165;
-    const ang = dir * (0.30 + R() * 0.95);
-    let cx = src.x, cy = src.y;
-    const segs = [];
-    const n = 3 + Math.floor(R() * 2);
-    for(let k = 1; k <= n; k++){
-      const t = k / n;
-      cx += facing * Math.cos(ang) * len * 0.42 + (R() - 0.5) * 10;
-      cy += Math.sin(ang) * len * 0.42 * (1 - t * 0.3) + (R() - 0.5) * 8;
-      segs.push({ x: cx, y: cy, w: src.w * (1 - t * 0.7) });
-    }
-    branches.push(segs);
-  }
-  /* 震中放射纹：从落点向四周炸开的一圈短裂纹（含向后，砸点才站得住） */
-  const fan = [];
-  for(let k = 0; k < 9; k++){
-    const a0 = (k / 9) * Math.PI * 2 + R() * 0.3;
-    const len = 55 + R() * 130;
-    let cx = 0, cy = 0;
-    const segs = [];
-    for(let j = 1; j <= 3; j++){
-      const t = j / 3;
-      cx = Math.cos(a0) * len * t * 1.05 + (R() - 0.5) * 9;
-      cy = Math.sin(a0) * len * t * 0.42 + (R() - 0.5) * 7;
-      segs.push({ x: cx, y: cy, w: 1 - t * 0.6 });
-    }
-    fan.push(segs);
+  /* ---- 共用辐条：保证石板彼此咬合，只留细缝 ---- */
+  const N = 15;
+  const rawA = [];
+  let acc = 0;
+  for(let i = 0; i < N; i++){ rawA.push(acc); acc += (TAU / N) * (0.84 + R() * 0.30); }
+  const kA = TAU / acc;
+  const spoke = [];
+  for(let i = 0; i < N; i++){
+    const a = rawA[i] * kA;
+    const bias = 1 + 0.15 * Math.cos(a) * facing;
+    spoke.push({
+      a: a,
+      ri: 82 + R() * 54,
+      ro: (126 + R() * 176) * bias,
+      mj: 0.90 + R() * 0.26          /* 外缘棱的凹凸 */
+    });
   }
   const shards = [];
-  for(let i = 0; i < 24; i++){
-    const u = R();
-    shards.push({ x: facing * (30 + u * L * 1.02) + (R() - 0.5) * 70,
-                  y: (R() < 0.5 ? -1 : 1) * (14 + R() * 62),
-                  r: 5 + R() * 14, a: R() * 6.283, hot: R(),
-                  sq: 0.32 + R() * 0.24 });
+  for(let i = 0; i < N; i++){
+    const A = spoke[i], B = spoke[(i + 1) % N];
+    const P0 = { x: Math.cos(A.a) * A.ri, y: Math.sin(A.a) * A.ri * 0.42 };
+    const P1 = { x: Math.cos(B.a) * B.ri, y: Math.sin(B.a) * B.ri * 0.42 };
+    const Q1 = { x: Math.cos(B.a) * B.ro, y: Math.sin(B.a) * B.ro * 0.42 };
+    const Q0 = { x: Math.cos(A.a) * A.ro, y: Math.sin(A.a) * A.ro * 0.42 };
+    const am = (A.a + (B.a < A.a ? B.a + TAU : B.a)) * 0.5;
+    const rm = (A.ro + B.ro) * 0.5 * A.mj;
+    const M = { x: Math.cos(am) * rm, y: Math.sin(am) * rm * 0.42 };
+    const poly = [P0, P1, Q1, M, Q0];
+    /* 每块整体向内缩一点点 → 细缝（不是大缺口） */
+    let cx = 0, cy = 0;
+    for(const q of poly){ cx += q.x; cy += q.y; }
+    cx /= poly.length; cy /= poly.length;
+    const ins = 1.2 + R() * 1.8;
+    const shrink = poly.map(function(q){
+      const dx = cx - q.x, dy = cy - q.y, d = Math.max(0.001, Math.hypot(dx, dy));
+      const k = Math.min(1, ins / d);
+      return { x: q.x + dx * k, y: q.y + dy * k };
+    });
+    shards.push({ poly: shrink, inner: [shrink[0], shrink[1]], outer: [shrink[2], shrink[3], shrink[4]],
+                  mi: { x: (shrink[0].x + shrink[1].x) * 0.5, y: (shrink[0].y + shrink[1].y) * 0.5 },
+                  mo: { x: (shrink[2].x + shrink[4].x) * 0.5, y: (shrink[2].y + shrink[4].y) * 0.5 },
+                  tone: R(), lift: 4 + R() * 11 });
   }
-  /* 塌陷板块：坑里几块斜插的土层，把死黑打散成"翻起来的地" */
-  const slabs = [];
-  for(let i = 0; i < 7; i++){
-    const u = 0.08 + R() * 0.86;
-    slabs.push({ x: facing * (u * L), y: (R() - 0.5) * 90,
-                 w: 40 + R() * 90, h: 14 + R() * 26, a: (R() - 0.5) * 0.7, hot: R() });
+  /* ---- 盘外散落的碎石（贴着裂缝撒出去，不飞在天上） ---- */
+  const rocks = [];
+  for(let i = 0; i < 30; i++){
+    const a = R() * TAU;
+    const rr = 150 + R() * 330;
+    rocks.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr * 0.42,
+                 w: 4 + R() * 10, h: 3 + R() * 6, ang: (R() - 0.5) * 2.4, tone: R() });
+  }
+  /* ---- 坑口碎石（塌陷边沿被挤起来的一圈） ---- */
+  const chunks = [];
+  for(let i = 0; i < 20; i++){
+    const a = (i / 16) * TAU + (R() - 0.5) * 0.34;
+    const rr = 100 + R() * 66;
+    chunks.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr * 0.42,
+                  w: 8 + R() * 16, h: 6 + R() * 12, ang: (R() - 0.5) * 0.9,
+                  up: R() * 7, tone: R() });
+  }
+  /* ---- 中央塌陷口 + 坑壁碎面 ---- */
+  const pit = [];
+  const PN = 16;
+  for(let i = 0; i < PN; i++){
+    const a = (i / PN) * TAU;
+    const rr = 0.84 + R() * 0.30;
+    pit.push({ x: Math.cos(a) * 112 * rr, y: Math.sin(a) * 112 * rr * 0.42 });
+  }
+  const facets = [];
+  for(let i = 0; i < 5; i++){
+    const a = -2.0 + i * 0.78 + (R() - 0.5) * 0.3;
+    facets.push({ x: Math.cos(a) * (26 + R() * 16), y: Math.sin(a) * (26 + R() * 16) * 0.42 - 4,
+                  w: 18 + R() * 22, h: 9 + R() * 13, ang: (R() - 0.5) * 1.1, tone: R() });
+  }
+  /* ---- 向外放射的裂纹（主纹 + 分叉）：这是"裂"的主要可读元素 ---- */
+  const rays = [];
+  for(let i = 0; i < 20; i++){
+    const a = spoke[Math.floor(R() * N)].a + (R() - 0.5) * 0.24;
+    const len = 190 + R() * 300;
+    const pts = [];
+    let rr = 60 + R() * 60, aa = a;
+    const n = 4 + Math.floor(R() * 3);
+    for(let k = 0; k < n; k++){
+      pts.push({ x: Math.cos(aa) * rr, y: Math.sin(aa) * rr * 0.42 });
+      rr += len / n;
+      aa += (R() - 0.5) * 0.20;
+    }
+    rays.push({ pts: pts, w: 3.4 + R() * 3.0 });
+    if(R() < 0.72){
+      const b0 = pts[1 + Math.floor(R() * Math.max(1, pts.length - 2))];
+      const ba = Math.atan2(b0.y / 0.42, b0.x) + (R() < 0.5 ? -1 : 1) * (0.4 + R() * 0.4);
+      const bp = [{ x: b0.x, y: b0.y }];
+      let br = Math.hypot(b0.x, b0.y / 0.42), baa = ba;
+      const bn = 2 + Math.floor(R() * 3);
+      const blen = 70 + R() * 140;
+      for(let k = 0; k < bn; k++){
+        br += blen / bn; baa += (R() - 0.5) * 0.25;
+        bp.push({ x: Math.cos(baa) * br, y: Math.sin(baa) * br * 0.42 });
+      }
+      rays.push({ pts: bp, w: 1.8 + R() * 1.6 });
+    }
+  }
+  /* ---- 横向（环形）断裂：把"披萨块"切成不规则的碎板 ---- */
+  const arcs = [];
+  for(let i = 0; i < 11; i++){
+    const rr = 100 + R() * 120;
+    const a0 = R() * TAU;
+    const len = 0.30 + R() * 0.65;
+    arcs.push({ r: rr, a0: a0, a1: a0 + len, w: 1.4 + R() * 2.0, tone: R() });
+  }
+  /* ---- 尘土 ---- */
+  const dust = [];
+  for(let i = 0; i < 12; i++){
+    const a = R() * TAU, rr = 70 + R() * 220;
+    dust.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr * 0.42 - R() * 14,
+                r: 44 + R() * 80, ph: R() * TAU, sp: 0.3 + R() * 0.5 });
   }
   const embers = [];
-  for(let i = 0; i < 30; i++){
-    embers.push({ x: facing * (R() * L * 0.98), y: (R() - 0.5) * 96,
-                  ph: R() * 6.283, sp: 0.5 + R() * 1.1, r: 1.3 + R() * 2.4, dy: 24 + R() * 78 });
+  for(let i = 0; i < 20; i++){
+    embers.push({ x: (R() - 0.5) * 520, y: (R() - 0.5) * 130,
+                  ph: R() * TAU, sp: 0.25 + R() * 0.6, r: 1.2 + R() * 2.0, dy: 20 + R() * 56 });
   }
   return { x: x, y: y, facing: facing, t0: wkClock(), dur: dur, room: (G.roomIdx || 0),
-           spine: spine, spineWall: spineWall, top: top, bot: bot,
-           branches: branches, fan: fan, shards: shards, slabs: slabs, embers: embers };
+           shards: shards, chunks: chunks, rocks: rocks, pit: pit, facets: facets,
+           rays: rays, arcs: arcs, dust: dust, embers: embers };
 }
+
 function wkAddCrack(x, y, facing){
   if(!G) return;
   const arr = G.wkCracks || (G.wkCracks = []);
@@ -24678,107 +24865,341 @@ function wkStrokeChain(pts, lw, style){
     ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
   }
 }
+/* ★v238 巨坑贴图的「落地化」处理：把方图外缘柔化 + 压暗，否则贴上去像一块浮在地面的圆饼 */
+/* ★v238 砸地贴图的一次性处理：外缘强羽化 + 压暗，避免出现"一个圆盘浮在地面" */
+let _wkCrackTex = null;
+function wkCrackTex(){
+  if(_wkCrackTex) return _wkCrackTex;
+  const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.wk_crack : null;
+  if(!im || !im.ok || !im.naturalWidth) return null;
+  const S = 768;
+  const cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  const c2 = cv.getContext('2d');
+  c2.drawImage(im, 0, 0, S, S);
+  const g = c2.createRadialGradient(S / 2, S / 2, S * 0.30, S / 2, S / 2, S * 0.47);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(0.62, 'rgba(0,0,0,1)');
+  g.addColorStop(0.84, 'rgba(0,0,0,0.62)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  c2.globalCompositeOperation = 'destination-in';
+  c2.fillStyle = g; c2.fillRect(0, 0, S, S);
+  _wkCrackTex = cv;
+  return cv;
+}
 function wkDrawCrack(c){
   const age = wkClock() - c.t0;
   if(age > c.dur) return;
   let a = clamp(age / 0.22, 0, 1);
   let pulse = 1;
   if(isFinite(c.dur)) a *= clamp((c.dur - age) / 1.4, 0, 1);
-  else pulse = 0.84 + 0.16 * Math.sin(age * 1.9);
+  else pulse = 0.86 + 0.14 * Math.sin(age * 1.7);
   if(a <= 0.01) return;
-  const f = c.facing;
+  const T = function(r, g2, b, al){ return 'rgba(' + r + ',' + g2 + ',' + b + ',' + (al * a).toFixed(3) + ')'; };
+  const path = function(pts, dx, dy){
+    ctx.beginPath();
+    for(let i = 0; i < pts.length; i++){
+      const q = pts[i];
+      if(i === 0) ctx.moveTo(q.x + dx, q.y + dy); else ctx.lineTo(q.x + dx, q.y + dy);
+    }
+    ctx.closePath();
+  };
   ctx.save();
   ctx.translate(c.x, c.y);
-  /* 1) 焦黑陷坑（柔和外晕，把裂面和地面过渡开） */
-  const g1 = ctx.createRadialGradient(f * 320, 0, 40, f * 320, 0, 500);
-  g1.addColorStop(0, 'rgba(5,3,1,' + (0.9 * a).toFixed(3) + ')');
-  g1.addColorStop(0.55, 'rgba(11,7,3,' + (0.6 * a).toFixed(3) + ')');
-  g1.addColorStop(1, 'rgba(16,10,5,0)');
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.fillStyle = g1;
-  ctx.beginPath(); ctx.ellipse(f * 320, 0, 500, 116, 0, 0, Math.PI * 2); ctx.fill();
-  /* 2) 断裂面本体：锯齿多边形填成深坑，边沿再压一道亮土棱 */
-  ctx.beginPath();
-  ctx.moveTo(c.top[0].x, c.top[0].y);
-  for(let i = 1; i < c.top.length; i++) ctx.lineTo(c.top[i].x, c.top[i].y);
-  for(let i = c.bot.length - 1; i >= 0; i--) ctx.lineTo(c.bot[i].x, c.bot[i].y);
-  ctx.closePath();
-  const g0 = ctx.createLinearGradient(0, -140, 0, 140);
-  g0.addColorStop(0, 'rgba(26,17,10,' + (0.8 * a).toFixed(3) + ')');
-  g0.addColorStop(0.5, 'rgba(7,4,2,' + (0.9 * a).toFixed(3) + ')');
-  g0.addColorStop(1, 'rgba(26,17,10,' + (0.8 * a).toFixed(3) + ')');
-  ctx.fillStyle = g0; ctx.fill();
-  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(96,66,38,' + (0.55 * a).toFixed(3) + ')'; ctx.stroke();
-  /* 3) 支裂 + 震中放射纹的暗沟 */
-  for(const b of c.branches) wkStrokeChain(b, 18, 'rgba(4,2,1,' + (0.9 * a).toFixed(3) + ')');
-  for(const b of c.fan) wkStrokeChain(b, 13, 'rgba(4,2,1,' + (0.85 * a).toFixed(3) + ')');
-  /* 3.5) 坑里斜插的土层板块：有厚度的土，不是纯黑 */
-  for(const sl of c.slabs){
-    ctx.save();
-    ctx.translate(sl.x, sl.y);
-    ctx.rotate(sl.a);
-    ctx.fillStyle = 'rgba(46,31,18,' + (0.92 * a).toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.moveTo(-sl.w * 0.5, 0); ctx.lineTo(-sl.w * 0.34, -sl.h);
-    ctx.lineTo(sl.w * 0.42, -sl.h * 0.78); ctx.lineTo(sl.w * 0.5, sl.h * 0.12);
-    ctx.closePath(); ctx.fill();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,' + Math.round(150 + sl.hot * 80) + ',90,' + (0.16 * a).toFixed(3) + ')';
-    ctx.beginPath();
-    ctx.moveTo(-sl.w * 0.34, -sl.h); ctx.lineTo(sl.w * 0.42, -sl.h * 0.78); ctx.lineTo(sl.w * 0.3, -sl.h * 0.55);
-    ctx.closePath(); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.restore();
-  }
-  /* 4) 主裂暗沟 + 沟壁断面 */
-  wkStrokeChain(c.spine, 38, 'rgba(2,1,1,' + (0.97 * a).toFixed(3) + ')');
-  wkStrokeChain(c.spineWall, 10, 'rgba(84,58,32,' + (0.5 * a).toFixed(3) + ')');
-  /* 5) 熔金裂缝：外晕 → 橙 → 白金芯（支裂、放射纹一起亮，整片才"烧着"） */
-  ctx.globalCompositeOperation = 'lighter';
-  wkStrokeChain(c.spine, 32, 'rgba(255,108,24,' + (0.16 * a * pulse).toFixed(3) + ')');
-  wkStrokeChain(c.spine, 12, 'rgba(255,168,60,' + (0.6 * a * pulse).toFixed(3) + ')');
-  wkStrokeChain(c.spine, 4.6, 'rgba(255,240,198,' + (0.9 * a * pulse).toFixed(3) + ')');
-  for(const b of c.branches){
-    wkStrokeChain(b, 15, 'rgba(255,108,24,' + (0.13 * a * pulse).toFixed(3) + ')');
-    wkStrokeChain(b, 5.2, 'rgba(255,182,80,' + (0.58 * a * pulse).toFixed(3) + ')');
-  }
-  for(const b of c.fan){
-    wkStrokeChain(b, 11, 'rgba(255,120,30,' + (0.12 * a * pulse).toFixed(3) + ')');
-    wkStrokeChain(b, 4.2, 'rgba(255,196,110,' + (0.6 * a * pulse).toFixed(3) + ')');
-  }
-  /* 6) 落点熔核 */
-  const g2 = ctx.createRadialGradient(0, 0, 4, 0, 0, 150);
-  g2.addColorStop(0, 'rgba(255,252,232,' + (0.88 * a * pulse).toFixed(3) + ')');
-  g2.addColorStop(0.38, 'rgba(255,184,70,' + (0.34 * a * pulse).toFixed(3) + ')');
-  g2.addColorStop(1, 'rgba(255,118,18,0)');
-  ctx.fillStyle = g2;
-  ctx.beginPath(); ctx.ellipse(0, 0, 168, 70, 0, 0, Math.PI * 2); ctx.fill();
-  /* 7) 贴地碎砖（竖向压扁，不当空中飞石） */
-  for(const s of c.shards){
-    ctx.globalCompositeOperation = 'source-over';
+
+  /* ★v238 有砸地贴图就用贴图做坑体，程序化的裂纹/碎石/尘土负责接地面 */
+  const tex = (typeof wkCrackTex === 'function') ? wkCrackTex() : null;
+  if(tex){
+    const W = 780, H = W * 0.40;
+    /* 落坑暗影 */
+    const gsh0 = ctx.createRadialGradient(0, 8, 30, 0, 8, W * 0.54);
+    gsh0.addColorStop(0, T(0, 0, 0, 0.40));
+    gsh0.addColorStop(0.62, T(0, 0, 0, 0.20));
+    gsh0.addColorStop(1, T(0, 0, 0, 0));
+    ctx.fillStyle = gsh0;
+    ctx.beginPath(); ctx.ellipse(0, 10, W * 0.54, H * 0.62, 0, 0, TAU); ctx.fill();
+    /* 放射裂纹（贴图外，接着撕出去） */
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for(const ry of c.rays){
+      for(let i = 1; i < ry.pts.length; i++){
+        const p0 = ry.pts[i - 1], p1 = ry.pts[i];
+        const w = Math.max(0.7, ry.w * (1 - i / ry.pts.length));
+        ctx.strokeStyle = T(20, 18, 16, 0.52);
+        ctx.lineWidth = w;
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+        ctx.strokeStyle = T(212, 204, 190, 0.10);
+        ctx.lineWidth = Math.max(0.5, w * 0.38);
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y - 1); ctx.lineTo(p1.x, p1.y - 1); ctx.stroke();
+      }
+    }
+    /* 崩到坑外的几块碎石（只留少量，避免像飞叶子） */
+    for(let ri = 0; ri < c.rocks.length; ri += 5){
+      const r = c.rocks[ri];
+      if(Math.hypot(r.x, r.y / 0.42) < 300) continue;
+      ctx.save();
+      ctx.translate(r.x, r.y);
+      ctx.rotate(r.ang);
+      const kw = 0.70 + r.tone * 0.18;
+      ctx.fillStyle = T(Math.round(48 * kw), Math.round(45 * kw), Math.round(40 * kw), 0.85);
+      ctx.beginPath();
+      ctx.moveTo(-r.w * 0.8, 0.3); ctx.lineTo(-r.w * 0.2, r.h * 0.8); ctx.lineTo(r.w * 0.7, r.h * 0.5);
+      ctx.lineTo(r.w * 0.8, -0.2); ctx.lineTo(0, -r.h * 0.8); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    /* 坑体本身 */
     ctx.globalAlpha = a;
-    ctx.save();
-    ctx.translate(s.x, s.y);
-    ctx.scale(1, s.sq);
-    ctx.rotate(s.a);
-    ctx.fillStyle = 'rgba(24,15,9,0.96)';
-    ctx.beginPath(); ctx.moveTo(-s.r, s.r * 0.45); ctx.lineTo(-s.r * 0.4, -s.r * 0.8); ctx.lineTo(s.r * 0.9, -s.r * 0.35); ctx.lineTo(s.r * 0.6, s.r * 0.55); ctx.closePath(); ctx.fill();
+    ctx.drawImage(tex, -W / 2, -H / 2, W, H);
+    ctx.globalAlpha = 1;
+    /* 坑底余温 */
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,' + Math.round(140 + s.hot * 80) + ',70,' + (0.26 * a).toFixed(3) + ')';
-    ctx.beginPath(); ctx.moveTo(-s.r * 0.4, -s.r * 0.8); ctx.lineTo(s.r * 0.9, -s.r * 0.35); ctx.lineTo(s.r * 0.55, -s.r * 0.02); ctx.closePath(); ctx.fill();
+    const gw0 = ctx.createRadialGradient(0, -2, 4, 0, 0, 120);
+    gw0.addColorStop(0, T(255, 208, 118, 0.30 * pulse));
+    gw0.addColorStop(0.5, T(255, 146, 40, 0.10 * pulse));
+    gw0.addColorStop(1, T(255, 120, 20, 0));
+    ctx.fillStyle = gw0;
+    ctx.beginPath(); ctx.ellipse(0, -2, 120, 46, 0, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    /* 尘土：把贴图边缘糊进地面 */
+    for(const d of c.dust){
+      const dx = Math.sin(age * d.sp + d.ph) * 9;
+      const dy = -Math.cos(age * d.sp + d.ph) * 4;
+      const gd = ctx.createRadialGradient(d.x + dx, d.y + dy, d.r * 0.15, d.x + dx, d.y + dy, d.r);
+      gd.addColorStop(0, T(198, 190, 174, 0.15));
+      gd.addColorStop(1, T(198, 190, 174, 0));
+      ctx.fillStyle = gd;
+      ctx.beginPath(); ctx.arc(d.x + dx, d.y + dy, d.r, 0, TAU); ctx.fill();
+    }
+    for(const e of c.embers){
+      const ph = (age * e.sp + e.ph) % 1;
+      const al = (1 - ph) * 0.30 * pulse;
+      ctx.fillStyle = T(226, 212, 190, al);
+      ctx.beginPath();
+      ctx.arc(e.x + Math.sin(age * 1.3 + e.ph) * 5, e.y - ph * e.dy, e.r * (1 - ph * 0.4), 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+    return;
+  }
+
+  /* 1) 砸下去的地面暗影 */
+  const g0 = ctx.createRadialGradient(0, 6, 40, 0, 6, 480);
+  g0.addColorStop(0, T(0, 0, 0, 0.30));
+  g0.addColorStop(0.6, T(0, 0, 0, 0.15));
+  g0.addColorStop(1, T(0, 0, 0, 0));
+  ctx.fillStyle = g0;
+  ctx.beginPath(); ctx.ellipse(0, 8, 480, 178, 0, 0, TAU); ctx.fill();
+
+  /* 2) 放射裂纹 */
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for(const ry of c.rays){
+    for(let i = 1; i < ry.pts.length; i++){
+      const p0 = ry.pts[i - 1], p1 = ry.pts[i];
+      const w = Math.max(0.6, ry.w * (1 - i / ry.pts.length));
+      ctx.strokeStyle = T(22, 20, 18, 0.50);
+      ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+      ctx.strokeStyle = T(206, 202, 190, 0.12);
+      ctx.lineWidth = Math.max(0.5, w * 0.4);
+      ctx.beginPath(); ctx.moveTo(p0.x, p0.y - 0.9); ctx.lineTo(p1.x, p1.y - 0.9); ctx.stroke();
+    }
+  }
+
+  /* 3) 石板：先整盘铺一层底（缝隙里看到的就是它），再逐块盖上去 */
+  ctx.beginPath();
+  for(let i = 0; i < c.shards.length; i++){
+    const o = c.shards[i].outer;
+    for(let k = 0; k < o.length; k++){
+      const q = o[k];
+      if(i === 0 && k === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+    }
+  }
+  ctx.closePath();
+  const gbase = ctx.createRadialGradient(0, -10, 16, 0, 0, 250);
+  gbase.addColorStop(0, T(8, 7, 6, 0.97));
+  gbase.addColorStop(0.32, T(22, 19, 16, 0.95));
+  gbase.addColorStop(0.72, T(44, 39, 33, 0.92));
+  gbase.addColorStop(1, T(62, 56, 47, 0.80));
+  ctx.fillStyle = gbase; ctx.fill();
+
+  for(const s of c.shards){
+    const lift = s.lift;
+    /* 石板外侧的一道暗影，制造"抬起"的层次 */
+    path(s.poly, 2.5, 4.5);
+    ctx.fillStyle = T(0, 0, 0, 0.22); ctx.fill();
+    /* 厚度：下沿一段暗石色 */
+    path(s.poly, 0, 0);
+    ctx.fillStyle = T(24, 21, 17, 0.95); ctx.fill();
+    path(s.poly, 0, -lift * 0.55);
+    ctx.fillStyle = T(42, 38, 32, 0.95); ctx.fill();
+    /* 顶面：内暗外亮 + 每块不同的灰调 */
+    const k = 0.80 + s.tone * 0.22;
+    const gt = ctx.createLinearGradient(s.mi.x, s.mi.y - lift, s.mo.x, s.mo.y - lift);
+    gt.addColorStop(0, T(Math.round(58 * k), Math.round(55 * k), Math.round(49 * k), 0.98));
+    gt.addColorStop(0.55, T(Math.round(86 * k), Math.round(82 * k), Math.round(74 * k), 0.98));
+    gt.addColorStop(1, T(Math.round(114 * k), Math.round(109 * k), Math.round(99 * k), 0.98));
+    path(s.poly, 0, -lift);
+    ctx.fillStyle = gt; ctx.fill();
+    ctx.strokeStyle = T(26, 22, 18, 0.70); ctx.lineWidth = 1.3; ctx.stroke();
+    /* 抬起后的顶棱受光（只在外缘） */
+    ctx.beginPath();
+    ctx.moveTo(s.outer[0].x, s.outer[0].y - lift);
+    for(let i2 = 1; i2 < s.outer.length; i2++) ctx.lineTo(s.outer[i2].x, s.outer[i2].y - lift);
+    ctx.strokeStyle = T(214, 208, 192, 0.17); ctx.lineWidth = 1.2; ctx.stroke();
+  }
+
+  /* 3.5) 环形断裂：把放射状的"披萨块"再横切几刀 */
+  for(const ac of c.arcs){
+    const st = 0.92 + ac.tone * 0.16;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, ac.r, ac.r * 0.42, 0, ac.a0, ac.a1);
+    ctx.strokeStyle = T(14, 12, 10, 0.46);
+    ctx.lineWidth = ac.w; ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -1.2, ac.r, ac.r * 0.42, 0, ac.a0, ac.a1);
+    ctx.strokeStyle = 'rgba(' + Math.round(178 * st) + ',' + Math.round(172 * st) + ',' + Math.round(158 * st) + ',' + (0.10 * a).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(0.6, ac.w * 0.45); ctx.stroke();
+  }
+
+  /* 3.6) 盘的外缘压一层暗：不做一圈亮的轮廓线，才像陷在地里 */
+  ctx.save();
+  ctx.beginPath();
+  for(let i = 0; i < c.shards.length; i++){
+    const o = c.shards[i].outer;
+    for(let k = 0; k < o.length; k++){
+      const q = o[k];
+      if(i === 0 && k === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y);
+    }
+  }
+  ctx.closePath();
+  ctx.clip();
+  const gr = ctx.createRadialGradient(0, 0, 120, 0, 0, 400);
+  gr.addColorStop(0, T(0, 0, 0, 0));
+  gr.addColorStop(0.62, T(0, 0, 0, 0.10));
+  gr.addColorStop(1, T(0, 0, 0, 0.18));
+  ctx.fillStyle = gr;
+  ctx.beginPath(); ctx.ellipse(0, 0, 420, 176, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+
+  /* 4) 盘外碎石 */
+  for(const r of c.rocks){
+    ctx.save();
+    ctx.translate(r.x, r.y);
+    ctx.rotate(r.ang);
+    const kw = 0.82 + r.tone * 0.26;
+    ctx.fillStyle = T(Math.round(58 * kw), Math.round(53 * kw), Math.round(45 * kw), 0.94);
+    ctx.beginPath();
+    ctx.moveTo(-r.w, 0.3); ctx.lineTo(-r.w * 0.3, r.h); ctx.lineTo(r.w * 0.8, r.h * 0.6);
+    ctx.lineTo(r.w, -0.2); ctx.lineTo(0, -r.h); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = T(Math.round(132 * kw), Math.round(126 * kw), Math.round(112 * kw), 0.94);
+    ctx.beginPath();
+    ctx.moveTo(-r.w, 0.3); ctx.lineTo(0, -r.h); ctx.lineTo(r.w, -0.2);
+    ctx.lineTo(0, r.h * 0.25); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
-  ctx.globalAlpha = 1;
-  /* 8) 余烬：永久保留时也看得出"还在烧" */
+
+  /* 5) 坑沿碎石 */
+  for(const k of c.chunks){
+    ctx.save();
+    ctx.translate(k.x, k.y - k.up);
+    ctx.rotate(k.ang);
+    const w2 = k.w, h2 = k.h;
+    ctx.beginPath(); ctx.ellipse(2, k.up * 0.6 + h2 * 0.5, w2 * 0.5, h2 * 0.24, 0, 0, TAU);
+    ctx.fillStyle = T(0, 0, 0, 0.24); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-w2 * 0.5, 0); ctx.lineTo(w2 * 0.5, 0);
+    ctx.lineTo(w2 * 0.42, h2 * 0.76); ctx.lineTo(-w2 * 0.44, h2 * 0.84);
+    ctx.closePath();
+    ctx.fillStyle = T(40, 34, 28, 0.96); ctx.fill();
+    const lg2 = 0.84 + k.tone * 0.22;
+    ctx.beginPath();
+    ctx.moveTo(-w2 * 0.5, 0); ctx.lineTo(-w2 * 0.18, -h2 * 0.9);
+    ctx.lineTo(w2 * 0.30, -h2 * 0.76); ctx.lineTo(w2 * 0.5, 0);
+    ctx.closePath();
+    ctx.fillStyle = T(Math.round(138 * lg2), Math.round(132 * lg2), Math.round(118 * lg2), 0.96); ctx.fill();
+    ctx.strokeStyle = T(226, 220, 204, 0.22); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-w2 * 0.18, -h2 * 0.9); ctx.lineTo(w2 * 0.30, -h2 * 0.76); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* 6) 中央塌陷口 */
+  path(c.pit, 0, 0);
+  const gp = ctx.createRadialGradient(0, -8, 4, 0, 0, 78);
+  gp.addColorStop(0, T(2, 2, 2, 0.99));
+  gp.addColorStop(0.5, T(7, 6, 5, 0.985));
+  gp.addColorStop(0.84, T(18, 15, 12, 0.975));
+  gp.addColorStop(1, T(38, 32, 26, 0.965));
+  ctx.fillStyle = gp; ctx.fill();
+  ctx.save();
+  path(c.pit, 0, 0);
+  ctx.clip();
+  /* 坑口内侧的一圈暗，坑才有深度（否则像一滩泥） */
+  const gsh = ctx.createRadialGradient(0, 0, 34, 0, 0, 92);
+  gsh.addColorStop(0, T(0, 0, 0, 0));
+  gsh.addColorStop(0.72, T(0, 0, 0, 0.22));
+  gsh.addColorStop(1, T(0, 0, 0, 0.62));
+  ctx.fillStyle = gsh;
+  ctx.beginPath(); ctx.ellipse(0, 0, 96, 42, 0, 0, TAU); ctx.fill();
+  const gw = ctx.createLinearGradient(0, -40, 0, -4);
+  gw.addColorStop(0, T(158, 146, 124, 0.34));
+  gw.addColorStop(0.30, T(96, 86, 70, 0.12));
+  gw.addColorStop(1, T(0, 0, 0, 0));
+  ctx.fillStyle = gw; ctx.fillRect(-96, -48, 192, 60);
+  for(const f of c.facets){
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.ang);
+    const kw = 0.68 + f.tone * 0.5;
+    ctx.beginPath();
+    ctx.moveTo(-f.w * 0.5, 0); ctx.lineTo(-f.w * 0.2, -f.h); ctx.lineTo(f.w * 0.45, -f.h * 0.7);
+    ctx.lineTo(f.w * 0.5, 0); ctx.closePath();
+    ctx.fillStyle = T(Math.round(52 * kw), Math.round(45 * kw), Math.round(37 * kw), 0.85); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+  path(c.pit, 0, 0);
+  ctx.strokeStyle = T(14, 11, 9, 0.62); ctx.lineWidth = 2; ctx.stroke();
+  ctx.beginPath();
+  let started = false;
+  for(let i = 0; i < c.pit.length; i++){
+    const q = c.pit[i];
+    if(q.y < 0){
+      if(!started){ ctx.moveTo(q.x, q.y); started = true; } else ctx.lineTo(q.x, q.y);
+    }else if(started){ break; }
+  }
+  ctx.strokeStyle = T(212, 204, 186, 0.22); ctx.lineWidth = 1.6; ctx.stroke();
+
+  /* 7) 坑底余温 */
   ctx.globalCompositeOperation = 'lighter';
+  const g3 = ctx.createRadialGradient(0, -4, 3, 0, 0, 72);
+  g3.addColorStop(0, T(255, 210, 116, 0.20 * pulse));
+  g3.addColorStop(0.5, T(255, 146, 40, 0.075 * pulse));
+  g3.addColorStop(1, T(255, 120, 20, 0));
+  ctx.fillStyle = g3;
+  ctx.beginPath(); ctx.ellipse(0, -3, 72, 30, 0, 0, TAU); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+
+  /* 8) 尘土团 */
+  for(const d of c.dust){
+    const dx = Math.sin(age * d.sp + d.ph) * 8;
+    const dy = -Math.cos(age * d.sp + d.ph) * 4;
+    const gd = ctx.createRadialGradient(d.x + dx, d.y + dy, d.r * 0.15, d.x + dx, d.y + dy, d.r);
+    gd.addColorStop(0, T(196, 190, 176, 0.10));
+    gd.addColorStop(1, T(196, 190, 176, 0));
+    ctx.fillStyle = gd;
+    ctx.beginPath(); ctx.arc(d.x + dx, d.y + dy, d.r, 0, TAU); ctx.fill();
+  }
+
+  /* 9) 余尘颗粒 */
   for(const e of c.embers){
     const ph = (age * e.sp + e.ph) % 1;
-    const al = (1 - ph) * 0.5 * a * pulse;
-    ctx.fillStyle = 'rgba(255,' + Math.round(170 + 60 * (1 - ph)) + ',90,' + al.toFixed(3) + ')';
-    ctx.beginPath(); ctx.arc(e.x + Math.sin(age * 1.6 + e.ph) * 6, e.y - ph * e.dy, e.r * (1 - ph * 0.5), 0, Math.PI * 2); ctx.fill();
+    const al = (1 - ph) * 0.30 * pulse;
+    ctx.fillStyle = T(224, 212, 190, al);
+    ctx.beginPath();
+    ctx.arc(e.x + Math.sin(age * 1.3 + e.ph) * 5, e.y - ph * e.dy, e.r * (1 - ph * 0.4), 0, TAU);
+    ctx.fill();
   }
   ctx.restore();
 }
+
 function drawWkCracks(){
   if(!G || !G.wkCracks || !G.wkCracks.length) return;
   const now = wkClock();
@@ -31866,6 +32287,21 @@ function update(dt){
       G.deathShatterDelay = 2.2;
     }
     if(G.deathShatterDelay > 0) G.deathShatterDelay -= dt;
+    /* ★v238 练习模式 130 秒回合时限：到点还没人清零血条 → 剩余血量百分比高者胜，完全一样判平局
+       （判定按「当前血量 ÷ 自身最大血量」比，双方血量上限不同也公平；真人双人 PK 无 isAI，不受影响） */
+    if(G.player2 && G.player2.isAI && gameState === 'playing' && !G.pvpTimeUp
+       && !p.dead && !G.player2.dead){
+      G.pvpClock = (G.pvpClock || 0) + dt;
+      if(G.pvpClock >= PVP_PRACTICE_LIMIT){
+        G.pvpTimeUp = true;
+        const ra = Math.max(0, p.hp || 0) / Math.max(1, p.maxHp || 1);
+        const rb = Math.max(0, G.player2.hp || 0) / Math.max(1, G.player2.maxHp || 1);
+        spawnText(p.x, p.y - 224, 170, '时 间 到 · 130 秒', '#ffe9a8', 26);
+        if(Math.abs(ra - rb) < 0.002){ gameState = 'pvpEnd'; pvpWinner = 0; }
+        else if(ra > rb) enterPvpVictory(1);
+        else enterPvpVictory(2);
+      }
+    }
     if(gameState === 'playing' && (G.deathShatterDelay || 0) <= 0){
       if(p.dead && G.player2 && G.player2.dead){ gameState = 'pvpEnd'; pvpWinner = 0; }
       else if(p.dead && G.player2 && !G.player2.dead) enterPvpVictory(2);
@@ -48458,6 +48894,29 @@ function drawPvpBattleBars(){
   };
   drawSide(G.player, WEAPONS[G.player.weaponIdx], true);
   drawSide(G.player2, WEAPONS[G.player2.weaponIdx], false);
+  /* ★v238 练习模式回合时限倒计时（顶部居中，最后 20 秒转红） */
+  if(G.player2 && G.player2.isAI){
+    const left = Math.max(0, PVP_PRACTICE_LIMIT - (G.pvpClock || 0));
+    const prog = clamp(left / PVP_PRACTICE_LIMIT, 0, 1);
+    const danger = left <= 20;
+    const cxT = VW / 2, cyT = 36;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0,0,0,0.62)';
+    ctx.beginPath(); ctx.roundRect(cxT - 100, cyT - 21, 200, 42, 21); ctx.fill();
+    ctx.strokeStyle = danger ? 'rgba(255,90,90,0.95)' : 'rgba(255,255,255,0.30)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(cxT - 100, cyT - 21, 200, 42, 21); ctx.stroke();
+    ctx.fillStyle = danger ? '#ff4d4d' : '#ffd166';
+    ctx.beginPath(); ctx.roundRect(cxT - 86, cyT + 12, 172 * prog, 4, 2); ctx.fill();
+    ctx.font = 'bold 21px "Microsoft YaHei"';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+    const tstr = '练 习 · ' + Math.ceil(left) + ' 秒';
+    ctx.strokeText(tstr, cxT, cyT - 3);
+    ctx.fillStyle = danger ? '#ff6b6b' : '#fff1c9';
+    ctx.fillText(tstr, cxT, cyT - 3);
+    ctx.restore();
+  }
 }
 
 /* ★ 改进1: BOSS顶部大血条 */
