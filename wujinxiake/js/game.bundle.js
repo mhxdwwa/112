@@ -1177,15 +1177,8 @@ const FX_SKILL_MAP = {
     4:{img:"chess4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"220,210,160"},
     5:{img:"chess5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"232,225,200"},
   },
-  /* ★v93 镜师：银蓝紫 */
-  mirror: {
-    0:{img:"mirror0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"127,232,255"},
-    1:{img:"mirror1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"150,190,255"},
-    2:{img:"mirror2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"180,170,255"},
-    3:{img:"mirror3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"140,220,250"},
-    4:{img:"mirror4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"170,180,255"},
-    5:{img:"mirror5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"200,180,255"},
-  },
+  /* ★★v237 催梦师（原镜师）：技能视觉全部改为程序化自绘（铃音/梦蝶/泡影/梦魇/梦核/梦境舞台），
+     旧「碎镜片」大图(fxSprite)整体停用，避免残留的镜片美术盖住梦境演出。 */
   /* ★v93 锻造师：红橙金 */
   forge: {
     0:{img:"forge0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,122,61"},
@@ -2811,7 +2804,7 @@ const HERO_VOICE = {
   demon:        { wave:'sawtooth', base:200, glide:1.4, noise:1200, metal:0, tail:1.3 }, /* 妖圣：妖气上涌 */
   judge:        { wave:'triangle', base:330, glide:0.7, noise:1000, metal:1, tail:1.4 }, /* 判官：惊堂木+簿页 */
   chess:        { wave:'triangle', base:660, glide:1.0, noise:500,  metal:1, tail:1.2 }, /* 棋圣：落子清脆 */
-  mirror:       { wave:'sine',     base:1320,glide:1.2, noise:4200, metal:1, tail:1.5 }, /* 镜师：碎镜高频 */
+  mirror:       { wave:'sine',     base:1174,glide:1.35,noise:2600, metal:1, tail:1.7 }, /* 催梦师：引梦铃（清铃+余韵） */
   forge:        { wave:'square',   base:190, glide:0.5, noise:1100, metal:1, tail:1.1 }, /* 锻造师：铁锤锻打 */
   ball:         { wave:'sine',     base:520, glide:1.6, noise:600,  metal:0, tail:0.8 }, /* 皮球妖：弹跳啵啵 */
   wealth:       { wave:'triangle', base:1046,glide:1.3, noise:2600, metal:1, tail:1.1 }, /* 财神：铜钱叮当 */
@@ -2948,6 +2941,30 @@ function playSound(type) {
     /* 召唤失败：气散去，略带回落的失落感 */
     playTone(0.55, 230, 70, 0.20);
     playNoise(0.40, 900, 1.2, 0.10);
+    return;
+  }
+  /* ★★v237 催梦师·引梦铃 / 南柯一梦 专属音 */
+  if (type === 'dreamIn') {
+    /* 入梦：风铃两枚 + 低频沉入 + 一点纸感的沙响 */
+    playChime(1.6, 1046.5, 0.14, 0);
+    playChime(1.9, 783.99, 0.10, 0.12);
+    playTone(1.45, 118, 58, 0.16);
+    playNoise(0.9, 1400, 2.4, 0.05);
+    return;
+  }
+  if (type === 'dreamWake') {
+    /* 破梦：玻璃碎 + 急促高铃 */
+    playNoise(0.28, 3200, 4, 0.20);
+    playChime(0.42, 1567.98, 0.16, 0);
+    playChime(0.52, 2093.0, 0.10, 0.05);
+    playTone(0.20, 240, 90, 0.22);
+    return;
+  }
+  if (type === 'dreamSleep') {
+    /* 长眠：闷钟一下 + 极低频下沉，收得干净 */
+    playTone(1.5, 74, 32, 0.34);
+    playChime(1.7, 392.0, 0.13, 0.08);
+    playNoise(1.2, 420, 0.9, 0.10);
     return;
   }
   /* ★★v210 普攻音按职业重合成：旧的 swordSwing/bladeSwing/spearThrust/fistPunch
@@ -5936,15 +5953,15 @@ const WEAPONS = [
       {name:'炮·隔山',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'象棋·炮',desc:'炮棋隔山打牛，越阵轰击'},
       {name:'一子定乾坤',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'棋圣·定乾坤',desc:'天外一子落下，整盘棋子齐鸣定乾坤'}
     ] },
-  { id:'mirror', name:'照影水镜', color:'#7fe8ff', atkMul:1.04, dmgType:'magic',
+  { id:'mirror', name:'引梦铃', color:'#b3a4ff', atkMul:1.04, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:225,windup:0.05,strike:0.05,recover:0.10,kb:135,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:235,windup:0.06,strike:0.06,recover:0.12,kb:165,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:245,windup:0.08,strike:0.06,recover:0.14,kb:195,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:255,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:265,windup:0.15,strike:0.10,recover:0.30,kb:400,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'镜光刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'水镜·镜光',desc:'镜面折射两段斩击，折返命中并留下折光易伤'},
-      {name:'镜界·反照',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'镜界·反照',desc:'身前镜面格挡，数秒内反弹35%受击伤害给攻击者'},
-      {name:'碎镜千影',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'镜裂·碎片',desc:'碎镜在两面镜壁间折返，多段切割并折影迷惑'},
-      {name:'镜影分身',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'镜花·分身',desc:'映照两个实心镜像协同夹击，虚影承接锁定攻击'},
-      {name:'万镜归一',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万镜归一',desc:'众镜折射汇聚成一束镜光，轰击目标'},
-      {name:'镜花水月',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'镜花水月',desc:'水月镜界铺开，倒影迷惑敌人并折光灼烧，收拢一击定胜负'}
+      {name:'引梦铃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'引梦·铃音',desc:'摇铃三声，音波层层荡开，每声叠一层「睡意」，第三声让人眼皮发沉'},
+      {name:'梦蝶',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'入梦·梦蝶',desc:'放出三只梦蝶追袭，被扑中者幻视 0.9 秒（50% 落空）并叠睡意'},
+      {name:'黄粱一梦',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'黄粱·泡影',desc:'罩下一片梦境泡影，范围内敌人被抽进梦里僵直，并叠睡意'},
+      {name:'噩梦缠身',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'梦魇·缠身',desc:'梦魇从背后渗出连咬五口，目标睡意越多，咬得越狠'},
+      {name:'梦中之梦',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'梦中·之梦',desc:'梦里再做一个自己，3 秒内替你承下 55% 伤害，到点炸开击飞'},
+      {name:'南柯一梦',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'南柯·一梦',desc:'把敌人整个拉进梦境：限时内打不碎梦核就长眠不醒，碎核者只留一口气'}
     ] },
   { id:'forge', name:'天工锻锤', color:'#ff7a3d', atkMul:1.14, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.08,strike:0.07,recover:0.14,kb:185,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.11,strike:0.08,recover:0.18,kb:250,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.13,strike:0.09,recover:0.22,kb:310,sound:'bladeSwing'},{type:'slam',dmg:2.9,reach:245,windup:0.18,strike:0.11,recover:0.34,kb:500,launch:true,sound:'bladeSwing'} ],
@@ -6099,7 +6116,7 @@ const ROLE_STATUS_PROFILE = {
   /* ★v135 新增9职业异常状态；v138 差异化重命名（牵引/回响/替身/碎甲/弹跳/蚀本/噬印/拖拽/踉跄） */
   judge:      { element:'拘', classes:['debuff'], name:'拘魂牵引', color:'#9b6dff', dur:5, vuln:0.15 },
   chess:      { element:'响', classes:['debuff'], name:'落子回响', color:'#d8c8a0', dur:6, slow:0.80 },
-  mirror:     { element:'影', classes:['debuff'], name:'折影替身', color:'#7fe8ff', dur:5, vuln:0.12 },
+  mirror:     { element:'梦', classes:['debuff'], name:'梦蝶迷瞳', color:'#b3a4ff', dur:5, vuln:0.12 },
   forge:      { element:'甲', classes:['damage'], name:'淬火碎甲', color:'#ff7a3d', dur:5, skillDotFlatPct:0.05, trailColor:'#8b3a1f', trailR:50 },
   ball:       { element:'弹', classes:['control'], name:'弹簧失衡', color:'#ff6fae', dur:3, silenceDur:2 },
   wealth:     { element:'蚀', classes:['debuff'], name:'铜臭蚀本', color:'#ffd23f', dur:5, weaken:0.82 },
@@ -6155,7 +6172,7 @@ const ROLE_AURA_PROFILE = {
   demon:      { name:'妖气侵蚀', color:'#c04aff', element:'妖', radius:135, dotPct:0.0025 },
   judge:      { name:'拘魂慑魄', color:'#9b6dff', element:'拘', radius:135, vuln:0.08, slow:0.90 },
   chess:      { name:'落子回响', color:'#d8c8a0', element:'响', radius:135, slow:0.84 },
-  mirror:     { name:'镜面折光', color:'#7fe8ff', element:'影', radius:135, blindDur:1.5, pvpControl:false },
+  mirror:     { name:'梦蝶迷瞳', color:'#b3a4ff', element:'梦', radius:135, blindDur:1.5, pvpControl:false },
   forge:      { name:'淬火碎甲', color:'#ff7a3d', element:'甲', radius:125, dotPct:0.001, weaken:0.90 },
   ball:       { name:'弹簧失衡', color:'#ff6fae', element:'弹', radius:125, silenceDur:2, pvpControl:false },
   wealth:     { name:'铜臭蚀本', color:'#ffd23f', element:'蚀', radius:130, weaken:0.88 },
@@ -6498,8 +6515,8 @@ const BASIC_SHOT = {
   judge:    { color:'#9b6dff', glow:'#d0b0ff', core:'#f0dcff', w:22, hh:26, speed:840, pierce:0 },
   /* 棋圣：破空落下的玉棋子 */
   chess:    { color:'#d8c8a0', glow:'#f0e0b0', core:'#fff8dc', w:20, hh:22, speed:860, pierce:0 },
-  /* 镜师：折射的青蓝碎镜片 */
-  mirror:   { color:'#7fe8ff', glow:'#d0f8ff', core:'#ffffff', w:22, hh:24, speed:880, pierce:0 },
+  /* 催梦师：飘飞的紫色梦铃音符 */
+  mirror:   { color:'#b3a4ff', glow:'#d8c9ff', core:'#fff4ff', w:22, hh:24, speed:880, pierce:0 },
   /* 财神：旋飞的红色百元纸币 */
   wealth:   { color:'#e8443a', glow:'#ffd23f', core:'#fff2a0', w:24, hh:18, speed:860, pierce:0 },
   /* 吞吞兽：紫绿吞噬能量弹 */
@@ -6585,7 +6602,9 @@ const SKILL_COMBO_NAMES = {
   beast:['兽魂呼应','百兽朝宗','四象降临'], frost:['寒气凝聚','冰棱层叠','广寒封狱'],
   archer:['连珠箭','双雕贯日','后羿落日'], monkey:['棍影连扫','禅杖伏魔','金刚破阵'],
   strategist:['锦囊连计','火烧连环','星落八阵'], painter:['墨迹相生','画龙点睛','山河一卷'],
-  poet:['诗酒相连','青莲叠影','谪仙醉月'], serpent:['水势相连','断桥残雪','情深金山']
+  poet:['诗酒相连','青莲叠影','谪仙醉月'], serpent:['水势相连','断桥残雪','情深金山'],
+  /* ★★v237 催梦师：铃音→梦蝶→泡影→梦魇→梦中身→南柯一梦 */
+  mirror:['铃音引梦','梦蝶叠影','大梦无痕']
 };
 
 /* ★★ v127 全职业统一连携系统（2技能固定触发）
@@ -6631,7 +6650,7 @@ const STATUS_COMBO = {
   /* ★★ v135 新增9职业：2技能统一触发连携，kind/name/shape 各不相同 */
   judge:     { idx:1, name:'生死契印',  color:'#9b6dff', dur:3.0, bonus:0.56, radius:185, shape:'talisman', kind:'root',   desc:'生死契锁魂，下一技能伤害提升' },
   chess:     { idx:1, name:'棋盘困局',  color:'#d8c8a0', dur:3.0, bonus:0.55, radius:200, shape:'array',    kind:'root',   desc:'棋盘困敌，下一技能伤害提升' },
-  mirror:    { idx:1, name:'镜界反照',  color:'#7fe8ff', dur:5.0, bonus:0.58, radius:190, shape:'ice',      kind:'shock',  desc:'镜界反照，下一技能伤害提升' },
+  mirror:    { idx:1, name:'梦蝶困眠',  color:'#b3a4ff', dur:5.0, bonus:0.58, radius:190, shape:'ice',      kind:'shock',  desc:'梦蝶迷瞳，下一技能伤害提升' },
   forge:     { idx:1, name:'淬火锻锋',  color:'#ff7a3d', dur:5.0, bonus:0.60, radius:180, shape:'axe',      kind:'weaken', atkMul:0.60, desc:'淬火锋芒，下一技能伤害提升' },
   ball:      { idx:1, name:'蓄力弹幕',  color:'#ff6fae', dur:3.0, bonus:0.55, radius:175, shape:'ball',     kind:'root',   desc:'蓄力弹幕，下一技能伤害提升' },
   wealth:    { idx:1, name:'招财进宝',  color:'#ffd23f', dur:5.0, bonus:0.56, radius:190, shape:'coin',     kind:'weaken', atkMul:0.62, desc:'财运缠身，下一技能伤害提升' },
@@ -7347,7 +7366,7 @@ const PVP_BALANCE = {
   /* ★★ v135 新增9职业 PK 平衡（沿用统一血量量级，按定位分配攻速/智力/暴击） */
   judge:{hp:10450,mp:250,atk:32,spd:330,atkMul:1.05,crit:9,dodge:5,int:58,mpRegen:1.6,desc:'生死契约·高智控场'},
   chess:{hp:10550,mp:252,atk:31,spd:325,atkMul:1.03,crit:7,dodge:5,int:60,mpRegen:1.7,desc:'棋盘布阵·高智控场'},
-  mirror:{hp:10280,mp:248,atk:31,spd:335,atkMul:1.04,crit:9,dodge:6,int:62,mpRegen:1.7,desc:'镜界反制·高智'},
+  mirror:{hp:10280,mp:248,atk:31,spd:335,atkMul:1.04,crit:9,dodge:6,int:62,mpRegen:1.7,desc:'引梦控场·高智'},
   forge:{hp:11350,mp:225,atk:37,spd:290,atkMul:1.14,crit:8,dodge:3,int:0,mpRegen:1.0,desc:'熔火锻造·高攻高血'},
   ball:{hp:10700,mp:235,atk:34,spd:360,atkMul:1.08,crit:14,dodge:12,int:0,mpRegen:1.1,desc:'弹跳连击·高机动'},
   wealth:{hp:10850,mp:240,atk:33,spd:315,atkMul:1.05,crit:11,dodge:5,int:50,mpRegen:1.5,desc:'招财散财·高智回蓝'},
@@ -12764,12 +12783,12 @@ const CHARACTERS = [
     skillDesc:['落子', '开局·布阵', '车·横冲', '马·踏营', '炮·隔山', '一子定乾坤']
   },
   {
-    id:'mirror', name:'镜师', title:'照影法师', weaponIdx:26, weaponType:'mirror',
-    desc:'以镜反制，借力打力，反制型法师',
-    pal:{skin:'#e8d0b0', cloth:'#274a5e', cloth2:'#152e3c', belt:'#7fe8ff', hat:'#152e3c', pants:'#152e3c'},
+    id:'mirror', name:'催梦师', title:'引梦处刑人', weaponIdx:26, weaponType:'mirror',
+    desc:'以铃引梦，睡意催人，入梦处刑型法师',
+    pal:{skin:'#e8d0b0', cloth:'#3b2a5e', cloth2:'#221640', belt:'#b3a4ff', hat:'#221640', pants:'#221640'},
     hp:4600, mp:115, atk:10, spd:256, crit:5,
-    color:'#7fe8ff',
-    skillDesc:['镜光刃', '镜界·反照', '碎镜千影', '镜影分身', '万镜归一', '镜花水月']
+    color:'#b3a4ff',
+    skillDesc:['引梦铃', '梦蝶', '黄粱一梦', '噩梦缠身', '梦中之梦', '南柯一梦']
   },
   {
     id:'forge', name:'锻造师', title:'天工炉主', weaponIdx:27, weaponType:'forge',
@@ -13591,9 +13610,9 @@ function damagePvpPlayer(target,dmg,src,opt){
   if(!target || target.dead || (target.invuln>0 && !opt.noInvuln)) return;
   /* ★★ 吞吞兽硬兜底：仅6技能(带 devourBurst 标记)可造成伤害；1~5辅助招与普攻一律归零 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
-  /* ★ v138 折影替身：残影迷惑，35% 概率打空（骰子真实伤害必中，豁免） */
+  /* ★ v237 梦蝶幻视：残影迷惑，35% 概率打空（骰子真实伤害必中，豁免） */
   if(!(opt.diceBurst||opt.hoopsBurst) && !opt.trueHit && target.decoyUntil && (G.t||0) < target.decoyUntil && Math.random() < 0.35){
-    spawnText(target.x, target.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
+    spawnText(target.x, target.y - 90, 120, '梦蝶·落空', '#b3a4ff', 16); return;
   }
   /* ★v213 篮球终结者·球形态保护：敌人被变成篮球期间不吃任何非投篮伤害，
      只有 5/6 投篮（hoopsBurst）与 1技能失败的 10% 能结算，其余招式一律 0 伤害 */
@@ -13721,7 +13740,23 @@ function damagePvpPlayer(target,dmg,src,opt){
   if((opt.bombBlast || opt.devourBurst || (opt.diceBurst||opt.hoopsBurst)) && target.hp && final > target.hp*1.25) final = Math.round(target.hp*1.25);
   /* ★v202 将臣起身后的技能/普攻吸血（按最终结算伤害 final 的 30%） */
   if(typeof jiangshiPvpLifesteal === 'function') jiangshiPvpLifesteal(src, final, opt);
-  if(linkedName && !opt.silentTick) spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
+  /* ★★v237 连携飘字限流：多段技能（连咬 5 口 / 三波音波）不再每一击都刷一条，0.9 秒最多一条 */
+  if(linkedName && !opt.silentTick && !(target._lkTxtAt && (G.t||0) - target._lkTxtAt < 0.9)){
+    target._lkTxtAt = (G.t||0);
+    spawnText(target.x, target.y - 40, 150 + target.h, '连携·' + linkedName, target.statusMark.color || '#ffd166', 18);
+  }
+  /* ★★v237 催梦师·梦中之梦：梦中身替本体扛下 55% 伤害 */
+  if(target.dreamShield && !target.dreamShield.done && (G.t||0) < target.dreamShield.until
+     && !opt.pctBurst && src && src !== target){
+    const absorbed = Math.round(final * (1 - (target.dreamShield.mul === undefined ? 0.45 : target.dreamShield.mul)));
+    if(absorbed > 0){
+      final = Math.max(1, final - absorbed);
+      target.dreamShield.absorbed = (target.dreamShield.absorbed || 0) + absorbed;
+      addEffect('dreamCoreHit', target.x, target.y - 90, 0.3, {});
+    }
+  }
+  /* ★★v237 催梦师·南柯一梦：被拉进梦的人打出的命中才算「打裂梦核」 */
+  if(typeof dreamNoteHit === 'function' && src && src !== target) dreamNoteHit(src);
   /* ★v229 鬼卒撕咬（opt.silentTick）：只掉血，不给受击硬直（不打断对手施法）、不出音效/粒子/顿帧/飘字 */
   target.hp -= final;
   target.hitFlash = opt.silentTick ? Math.max(target.hitFlash || 0, 0.05) : 0.12;
@@ -13757,8 +13792,8 @@ function damagePvpPlayer(target,dmg,src,opt){
     const reflect = Math.max(1, Math.round(final * (target.cbSelf.val||0.3)));
     const isMirror = target.cbSelf.kind === 'mirror';
     src.hp -= reflect; src.hitFlash = 0.1;
-    spawnText(src.x, src.y-40, 130, (isMirror ? '镜界反照 ' : '金钟反震 ') + reflect, isMirror ? '#7fe8ff' : '#ffcf5a', 18);
-    addEffect('hitRing', src.x, src.y, 0.25, {color:isMirror ? '#7fe8ff' : '#ffcf5a', r:50});
+    spawnText(src.x, src.y-40, 130, (isMirror ? '梦影错身 ' : '金钟反震 ') + reflect, isMirror ? '#b3a4ff' : '#ffcf5a', 18);
+    addEffect('hitRing', src.x, src.y, 0.25, {color:isMirror ? '#b3a4ff' : '#ffcf5a', r:50});
   }
   if(!opt.silentTick && !opt.noSound) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音；★v232 noSound 静音 */
   if(opt.kb){
@@ -13798,9 +13833,9 @@ function damageEnemy(e,dmg,src,opt){
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
   /* ★v216 将臣真身：所有伤害 +25%（百分比裁决 pctBurst 不吃，保证 10% 尸爆精确） */
   if(src && src.isPlayer && !opt.pctBurst && (src.jiangshiTrueFormUntil || 0) > (G.t || 0)) dmg *= 1.25;
-  /* ★ v138 折影替身：目标身侧残影迷惑，35% 概率打空 */
+  /* ★ v237 梦蝶幻视：目标身侧残影迷惑，35% 概率打空 */
   if(!opt.trueHit && e.decoyUntil && (G.t||0) < e.decoyUntil && Math.random() < 0.35){
-    spawnText(e.x, e.y - 90, 120, '折影·落空', '#7fe8ff', 16); return;
+    spawnText(e.x, e.y - 90, 120, '梦蝶·落空', '#b3a4ff', 16); return;
   }
   /* ★★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★ Boss伤害统计：追踪每个技能对Boss的伤害 */
@@ -13852,7 +13887,10 @@ function damageEnemy(e,dmg,src,opt){
     linkedName = e.statusMark.name || '连携'; linkedColor = e.statusMark.color || '#ffd166';
   }
   const final = isCrit ? Math.round(dmg*critMul) : Math.round(dmg);
-  if(linkedName) spawnText(e.x + 26, e.y - 30, 150 + e.h, '连携·' + linkedName, linkedColor, 18);
+  if(linkedName && !(e._lkTxtAt && (G.t||0) - e._lkTxtAt < 0.9)){
+    e._lkTxtAt = (G.t||0);
+    spawnText(e.x + 26, e.y - 30, 150 + e.h, '连携·' + linkedName, linkedColor, 18);
+  }
   /* ★ DNF 词条：附加伤害（独立追加一段） */
   let addVal = 0;
   if(src && src.isPlayer && !blocked && !opt.hoopsBurst && !opt.pctBurst && (src.addDmgPct || 0) > 0){
@@ -13860,6 +13898,8 @@ function damageEnemy(e,dmg,src,opt){
     e.hp -= addVal;
   }
   e.hp -= final;
+  /* ★★v237 催梦师·南柯一梦：被拉进梦的人（刷图里是玩家）打出的命中算「打裂梦核」 */
+  if(typeof dreamNoteHit === 'function' && src) dreamNoteHit(src);
   e.hitFlash = opt.silentTick ? Math.max(e.hitFlash || 0, 0.05) : 0.12;
   if(!opt.silentTick) e.hurtT = blocked ? 0.05 : 0.15;   /* ★v229 鬼卒撕咬：不给受击硬直，敌人不会被打断施法 */
   /* ★v222 将臣尸变起身后的超强吸血：刷图里技能/普攻打出的实际伤害也按 30% 回血 */
@@ -14049,6 +14089,15 @@ function damagePlayer(dmg){
   /* ★v194 狼毫笔临摹「凝神」：在米字格书写期间受到伤害 -60% */
   const paintMul = (p.painterFocusUntil && (G.t||0) < p.painterFocusUntil) ? 0.4 : 1;
   let finalDmg = Math.max(1, Math.round(dmg * shieldMul * castMul * paintMul * (1 - dmgReduction) * (1 - defRed)));
+  /* ★★v237 催梦师·梦中之梦：刷图里由「梦中身」替本体扛下 55% 伤害 */
+  if(p.dreamShield && !p.dreamShield.done && (G.t||0) < p.dreamShield.until){
+    const absorbed2 = Math.round(finalDmg * (1 - (p.dreamShield.mul === undefined ? 0.45 : p.dreamShield.mul)));
+    if(absorbed2 > 0){
+      finalDmg = Math.max(1, finalDmg - absorbed2);
+      p.dreamShield.absorbed = (p.dreamShield.absorbed || 0) + absorbed2;
+      addEffect('dreamCoreHit', p.x, p.y - 90, 0.3, {});
+    }
+  }
   /* ★ v47 防秒杀护栏 —— 单次受击最多打掉 50% 生命上限
      为什么必须加：秘境 Boss 的攻击基数是普通关的十余倍
      （如鲲鹏 445 × bossAtkMul 21.5 × 难度倍率），再乘技能倍率（最高 ×4.5）
@@ -14082,6 +14131,7 @@ function damagePlayer(dmg){
     if(!G.isPvp && !(window.REVIVE && REVIVE.ask())) gameState = 'gameover';
   }
 }
+
 
 
 ;
@@ -16587,6 +16637,613 @@ function castHoopsThree(){
   playSound('skillCast');
   skCastPose(p, 1.2, '三分投篮', '#ffd24a', 30);
   hoopsSetupRun(p, 'three');
+}
+
+;
+/* ===== js/19c_dream.js ===== */
+/* ============================================================================
+   ★★v237 催梦师（原「镜师·照影水镜」→「催梦师·引梦铃」）
+   核心循环：睡意累积（1~4 技各 1 层，上限 3 层 / 每层 8 秒）
+            → 6 技「南柯一梦」把目标拉进梦境，梦核护体
+            → 做梦者必须连续命中把梦核打裂（6 / 7 / 8 / 9 次）才能醒
+            → 醒了只吃 12% 最大生命反噬，催梦师大招冷却回退到 20 秒
+            → 没醒就长眠：普通目标直接秒杀，BOSS/精英掉 60% 并破防
+   与其它英雄刻意错开：不召唤常驻单位、不叠自身层数、不概率无敌、不搬山、不落雷。
+   ============================================================================ */
+
+const DREAM_COLOR = '#b3a4ff';
+const DREAM_COLOR2 = '#ffe9a8';
+const DREAM_DARK = '#0b0714';
+const DREAM_DROWSY_MAX = 3;
+const DREAM_DROWSY_DUR = 8.0;
+const DREAM_HIT_BASE = 6;      /* 0 层睡意 → 需 6 次命中 */
+const DREAM_WAKE_PCT = 0.12;   /* 破梦反噬 */
+const DREAM_BOSS_PCT = 0.60;   /* BOSS / 精英：长眠重创 */
+const DREAM_ENTER = 0.9;       /* 入梦演出时长 */
+
+function dreamNow(){ return (G && G.t) || 0; }
+
+/* ---------- 睡意 ---------- */
+function dreamDrowsyN(tg){
+  if(!tg || !tg.dreamDrowsy) return 0;
+  return (tg.dreamDrowsy.until > dreamNow()) ? (tg.dreamDrowsy.n || 0) : 0;
+}
+function dreamRefreshDrowsy(tg){
+  if(!tg || tg.dead) return;
+  if(dreamDrowsyN(tg) > 0) tg.dreamDrowsy.until = dreamNow() + DREAM_DROWSY_DUR;
+}
+function dreamAddDrowsy(tg, n){
+  if(!tg || tg.dead || tg.alive === false) return;
+  const cur = dreamDrowsyN(tg);
+  const lv = Math.min(DREAM_DROWSY_MAX, cur + (n === undefined ? 1 : n));
+  tg.dreamDrowsy = { n: lv, until: dreamNow() + DREAM_DROWSY_DUR };
+  addEffect('dreamZzz', tg.x, tg.y - 150, 1.5, { n: lv });
+  /* 多段技能一次只报两层（第一段与叠满那一刻），避免头顶挂三行一样的「睡意」 */
+  dreamTip(tg, 'drowsy', 196 + lv * 22, 110 + lv * 10, '睡意 ' + lv, DREAM_COLOR, 16, 0.45);
+  if(lv > cur && lv === DREAM_DROWSY_MAX) playSound('statusHit');
+}
+
+/* ---------- 目标检索 ---------- */
+function dreamFoes(p){
+  const out = [];
+  if(G && G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  }
+  for(const e of (G.enemies || [])) if(e && e.alive && e !== p) out.push(e);
+  return out;
+}
+function dreamNear(p, spot, R){
+  const out = [];
+  for(const e of dreamFoes(p)){
+    const dx = e.x - spot.x, dy = (e.y - spot.y) * 2.2;
+    if(dx*dx + dy*dy < (R + 28) * (R + 28)) out.push(e);
+  }
+  return out;
+}
+function dreamDrowsyAround(p, spot, R, n){
+  for(const e of dreamNear(p, spot, R)) dreamAddDrowsy(e, n);
+}
+function dreamSpot(p){
+  if(typeof skSpot === 'function'){
+    const tg = (typeof skAim === 'function') ? skAim(p, 660) : null;
+    return skSpot(p, tg, 130, 660);
+  }
+  return { x: p.x + p.facing * 150, y: p.y };
+}
+/* ★★v237 同一目标同类提示限流：1~4 技都是多段（3~5 波），
+   每波都飘一条会把头顶糊成一片，这里按「目标+类别」压成一条。 */
+function dreamTip(e, key, dy, rise, text, color, size, gap){
+  if(!e) return;
+  const now = dreamNow();
+  const k = '_dtip_' + key;
+  if(e[k] && now - e[k] < (gap || 1.2)) return;
+  e[k] = now;
+  spawnText(e.x, e.y - dy, rise, text, color, size);
+}
+
+/* ============================================================================
+   1 技 · 引梦铃：三段铃音音波，每段命中叠 1 层睡意，第三声让人眼皮发沉
+   ============================================================================ */
+function castDreamBell(){
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[0] || 16);
+  playSound('dreamIn');
+  skCastPose(p, 0.55, '引 梦 铃', DREAM_COLOR, 34);
+  for(let w = 0; w < 3; w++){
+    skAt(80 + w * 200, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      const s = dreamSpot(p);
+      meleeAoe(p, s.x, s.y, 168, Math.round(dmg / 3), { kb: 110 });
+      addEffect('dreamBell', s.x, s.y - 72, 0.62, { w: w });
+      addEffect('hitRing', s.x, s.y - 26, 0.34, { color: DREAM_COLOR, r: 88 });
+      dreamDrowsyAround(p, s, 180, 1);
+      if(w === 2){
+        for(const e of dreamNear(p, s, 200)){
+          e.cbSlow = 0.7; e.cbSlowUntil = dreamNow() + 1.6;
+          dreamTip(e, 'slow', 124, 110, '眼皮发沉 · 减速', '#cfc0ff', 15, 1.6);
+        }
+        playSound('statusHit');
+      }
+    });
+  }
+}
+
+/* ============================================================================
+   2 技 · 梦蝶：三只梦蝶追袭，命中致盲（50% 落空 0.9 秒）并叠睡意
+   ============================================================================ */
+function castDreamMoth(){
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[1] || 24);
+  skCastPose(p, 0.6, '梦 蝶', '#c8b6ff', 32);
+  for(let w = 0; w < 3; w++){
+    skAt(90 + w * 230, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      const s = dreamSpot(p);
+      meleeAoe(p, s.x, s.y, 152, Math.round(dmg / 3), { kb: 60 });
+      addEffect('dreamMoth', s.x, s.y - 62, 0.8, { i: w });
+      for(const e of dreamNear(p, s, 172)){
+        e.cbState = { kind: 'blind', name: '梦蝶·幻视', color: '#c8b6ff', until: dreamNow() + 0.9 };
+        dreamAddDrowsy(e, 1);
+        dreamTip(e, 'blind', 116, 110, '幻视 · 50% 落空', '#c8b6ff', 15, 1.4);
+      }
+      playSound('statusHit');
+    });
+  }
+}
+
+/* ============================================================================
+   3 技 · 黄粱一梦：范围梦境泡影，罩住的敌人被抽进梦里僵直，叠睡意
+   ============================================================================ */
+function castDreamHuangLiang(){
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[2] || 30);
+  skCastPose(p, 0.72, '黄 粱 一 梦', DREAM_COLOR, 34);
+  const s0 = dreamSpot(p);
+  addEffect('dreamBubble', s0.x, s0.y - 58, 1.25, { r: 215 });
+  skAt(240, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const s = dreamSpot(p);
+    meleeAoe(p, s.x, s.y, 215, Math.round(dmg * 0.55), { kb: 40 });
+    stunFoes(p, s.x, s.y, 205, 0.8, '黄粱一梦', DREAM_COLOR);
+    dreamDrowsyAround(p, s, 232, 1);
+    addEffect('dreamBubble', s.x, s.y - 58, 0.9, { r: 200, burst: 1 });
+    playSound('statusHit');
+  });
+}
+
+/* ============================================================================
+   4 技 · 噩梦缠身：背后渗出梦魇黑影，连咬 5 口，伤害随目标睡意层数递增
+   ============================================================================ */
+function castDreamNightmare(){
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[3] || 36);
+  skCastPose(p, 0.65, '噩 梦 缠 身', '#8f7bff', 34);
+  for(let i = 0; i < 5; i++){
+    skAt(140 + i * 430, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      const s = dreamSpot(p);
+      const foe = dreamNear(p, s, 150)[0];
+      const n = dreamDrowsyN(foe);
+      const one = Math.round(dmg * (0.16 + 0.06 * n));
+      meleeAoe(p, s.x, s.y, 150, one, { kb: 30 });
+      addEffect('dreamShade', s.x, s.y, 0.62, { i: i });
+      if(foe){
+        dreamRefreshDrowsy(foe);
+        if(i === 2) spawnText(foe.x, foe.y - 210, 130, '噩梦缠身 ×' + (0.16 + 0.06 * n).toFixed(2), '#8f7bff', 16);
+      }
+      playSound('impact');
+    });
+  }
+}
+
+/* ============================================================================
+   5 技 · 梦中之梦：梦里再做一个自己，3 秒内替本体承伤 55%，到点炸开击飞
+   ============================================================================ */
+function castDreamSelf(){
+  const p = currentSkillCaster || G.player; if(!p) return;
+  const A = skillAtkVal(p);
+  const dmg = A * (V137_DMG[4] || 42);
+  skCastPose(p, 0.6, '梦 中 之 梦', DREAM_COLOR, 34);
+  const now = dreamNow();
+  p.dreamShield = { until: now + 3.0, mul: 0.45, burstDmg: Math.round(dmg * 0.5), done: false, absorbed: 0 };
+  addEffect('charClone', p.x - p.facing * 76, p.y, 3.0, {
+    facing: p.facing, weaponIdx: p.weaponIdx, anim: 'skill', alpha: 0.6, color: DREAM_COLOR
+  });
+  addEffect('dreamBubble', p.x, p.y - 56, 1.0, { r: 156 });
+  spawnText(p.x, p.y - 178, 160, '梦中身 · 3 秒内承伤 -55%', DREAM_COLOR, 18);
+  playSound('dreamIn');
+}
+
+/* ============================================================================
+   6 技 · 南柯一梦：把目标拉进梦境舞台
+   ============================================================================ */
+function castDreamNanke(){
+  const p = currentSkillCaster || G.player; if(!p) return;
+  if(G.dream && !G.dream.done) return;
+  const foes = dreamFoes(p); if(!foes.length) return;
+  let v = null, best = 1e9;
+  for(const e of foes){
+    const d = Math.abs(e.x - p.x);
+    if(d < best){ best = d; v = e; }
+  }
+  if(!v) return;
+  const now = dreamNow();
+  const n = dreamDrowsyN(v);
+  const fight = Math.max(2.6, 4.5 - 0.4 * n);
+  G.dream = {
+    p: p, v: v, t0: now, phase: 'enter', enterEnd: now + DREAM_ENTER,
+    fightEnd: now + DREAM_ENTER + fight, fightDur: fight,
+    need: DREAM_HIT_BASE + n, got: 0, drowsy: n,
+    done: false, result: '', endStamp: 0, _lastHit: 0
+  };
+  playSound('dreamIn');
+  skCastPose(p, 1.7, '南 柯 一 梦', DREAM_COLOR, 46);
+  skCastAura(p, 1.7, DREAM_COLOR, 5);
+  G.flash = Math.max(G.flash || 0, 0.16); G.hitFlashColor = DREAM_COLOR;
+  G.shake = Math.max(G.shake || 0, 7);
+  addEffect('dreamRift', v.x, v.y - 52, 1.1, { r: 152 });
+  v.rootT = Math.max(v.rootT || 0, DREAM_ENTER);
+  v.cbSlow = 0.55; v.cbSlowUntil = G.dream.fightEnd;
+  v.dreamVictim = true;
+  spawnText(v.x, v.y - 214, 180, '入 梦', DREAM_COLOR, 26);
+}
+
+/* 做梦者命中 → 打裂梦核（由伤害通道调用） */
+function dreamNoteHit(src){
+  const d = G && G.dream;
+  if(!d || d.done || d.phase !== 'fight') return;
+  if(!src || src !== d.v) return;
+  const now = dreamNow();
+  if(d._lastHit && now - d._lastHit < 0.06) return;
+  d._lastHit = now;
+  d.got++;
+  addEffect('dreamCoreHit', d.v.x + rand(-16, 16), d.v.y - 232 + rand(-12, 12), 0.42, {});
+  playSound('statusHit');
+  if(d.got >= d.need) dreamWake(d);
+}
+
+/* 破梦而醒：只吃 12% 最大生命反噬，催梦师大招冷却回退到 20 秒 */
+function dreamWake(d){
+  if(!d || d.done) return;
+  d.done = true; d.result = 'wake'; d.endStamp = dreamNow();
+  const v = d.v, p = d.p;
+  if(v){ v.dreamVictim = false; v.cbSlow = 1; v.cbSlowUntil = 0; v.rootT = 0; }
+  const cut = Math.max(1, Math.round(((v && v.maxHp) || 1000) * DREAM_WAKE_PCT));
+  const opt = {
+    pctBurst: true, accBurst: true, noCrit: true, trueHit: true, noInvuln: true,
+    ignoreBlock: true, ignoreDef: true, noLifesteal: true, noBoost: true, noCounter: true
+  };
+  if(v === G.player || v === G.player2) damagePvpPlayer(v, cut, p, opt);
+  else if(v && typeof damageEnemy === 'function') damageEnemy(v, cut, p, opt);
+  if(p && p.cds) p.cds[5] = Math.min(p.cds[5] || 0, 20);
+  if(v){
+    addEffect('dreamBreak', v.x, v.y - 56, 0.95, { big: 1 });
+    /* 「破 梦 而 醒」交给屏幕层统一出字，世界层不再重复，避免顶部两条字幕打架 */
+  }
+  playSound('dreamWake');
+  G.flash = Math.max(G.flash || 0, 0.18); G.hitFlashColor = '#ffffff';
+  skShake(10, 0.05, '#ffffff');
+}
+
+/* 长眠：普通目标秒杀，BOSS / 精英 60% 重创 + 破防 */
+function dreamSleep(d){
+  if(!d || d.done) return;
+  d.done = true; d.result = 'sleep'; d.endStamp = dreamNow();
+  const v = d.v, p = d.p;
+  if(v){ v.dreamVictim = false; v.cbSlow = 1; v.cbSlowUntil = 0; }
+  const opt = {
+    pctBurst: true, accBurst: true, noCrit: true, trueHit: true, noInvuln: true,
+    ignoreBlock: true, ignoreDef: true, noLifesteal: true, noBoost: true, noCounter: true
+  };
+  const now = dreamNow();
+  if(v){
+    const isTough = !!(v.isBoss || v.boss || v.elite || (v.def && v.def.boss));
+    if(v === G.player || v === G.player2){
+      damagePvpPlayer(v, Math.max(1, Math.round(v.hp || 1)), p, opt);
+    }else{
+      const dmg = isTough ? Math.max(1, Math.round(((v.maxHp || v.hp || 1)) * DREAM_BOSS_PCT))
+                          : Math.max(1, Math.round(v.hp || 1));
+      if(typeof damageEnemy === 'function') damageEnemy(v, dmg, p, opt);
+      if(isTough) v.statusMark = { kind: 'weaken', name: '噩梦·破防', color: DREAM_COLOR, until: now + 5, armAt: now, bonus: 0.2 };
+    }
+    addEffect('dreamAsh', v.x, v.y, 2.4, {});
+    /* 「长 眠」大字由屏幕层 drawDreamEvent 统一出，世界层不再重复 */
+  }
+  playSound('dreamSleep');
+  G.flash = Math.max(G.flash || 0, 0.5); G.hitFlashColor = DREAM_DARK;
+  skShake(14, 0.08, DREAM_COLOR);
+}
+
+/* 每帧驱动（挂在 updateWukongEvent 之后） */
+function updateDreamEvent(dt){
+  if(!G) return;
+  /* 5 技：梦中身到点炸开 */
+  const holders = [G.player, G.player2];
+  for(const q of holders){
+    if(!q || !q.dreamShield || q.dreamShield.done) continue;
+    if(dreamNow() >= q.dreamShield.until){
+      q.dreamShield.done = true;
+      addEffect('dreamBreak', q.x, q.y - 56, 0.7, {});
+      meleeAoe(q, q.x, q.y, 178, q.dreamShield.burstDmg || 60, { kb: 280, launch: true });
+      skShake(9, 0.05, DREAM_COLOR);
+      spawnText(q.x, q.y - 172, 150, '梦 中 身 · 碎 裂', DREAM_COLOR, 18);
+      playSound('explosion');
+    }
+  }
+  const d = G.dream; if(!d) return;
+  if(d.done){
+    if(d.endStamp && dreamNow() - d.endStamp > 1.9) G.dream = null;
+    return;
+  }
+  const v = d.v, p = d.p;
+  if(!v || v.dead || v.alive === false || !p || p.dead){
+    d.done = true; d.result = 'break'; d.endStamp = dreamNow();
+    if(v) v.dreamVictim = false;
+    return;
+  }
+  const now = dreamNow();
+  if(d.phase === 'enter' && now >= d.enterEnd){
+    d.phase = 'fight';
+    addEffect('dreamChain', v.x, v.y - 100, 0.9, {});
+    addEffect('dreamRift', v.x, v.y - 40, 0.8, { r: 120 });
+    playSound('dreamIn');
+  }
+  if(d.phase === 'fight' && now >= d.fightEnd) dreamSleep(d);
+}
+
+/* ============================================================================
+   世界层绘制：梦核 / 枷锁 / 地纹（挂在 drawWkCracks 之后，已带相机位移）
+   ============================================================================ */
+function drawDreamWorld(){
+  const d = G && G.dream;
+  if(!d || d.done || !d.v) return;
+  const v = d.v, now = dreamNow();
+  const el = now - d.t0;
+  const grow = clamp(el / 0.45, 0, 1);
+  const cx = v.x, cy = v.y;
+  ctx.save();
+  /* 地面梦纹：紫黑水波 + 缓慢旋转的符环 */
+  ctx.globalCompositeOperation = 'source-over';
+  const R0 = 132 * grow;
+  const gl = ctx.createRadialGradient(cx, cy, 6, cx, cy, R0);
+  gl.addColorStop(0, 'rgba(120,86,220,0.34)');
+  gl.addColorStop(0.55, 'rgba(86,60,170,0.18)');
+  gl.addColorStop(1, 'rgba(60,30,120,0)');
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = gl;
+  ctx.beginPath(); ctx.ellipse(cx, cy, R0, R0 * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+  /* 旋转符环 */
+  const rot = now * 0.7;
+  for(let ring = 0; ring < 2; ring++){
+    const rr = (ring === 0 ? 118 : 92) * grow;
+    ctx.globalAlpha = (ring === 0 ? 0.55 : 0.35);
+    ctx.strokeStyle = ring === 0 ? DREAM_COLOR : '#7b5cff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for(let i = 0; i < 22; i++){
+      const a1 = rot * (ring ? -1 : 1) + (i / 22) * Math.PI * 2;
+      const x1 = cx + Math.cos(a1) * rr, y1 = cy + Math.sin(a1) * rr * 0.34;
+      if(i === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
+    }
+    ctx.closePath(); ctx.stroke();
+    for(let i = 0; i < 8; i++){
+      const a1 = rot * (ring ? -1 : 1) + (i / 8) * Math.PI * 2;
+      const x1 = cx + Math.cos(a1) * rr, y1 = cy + Math.sin(a1) * rr * 0.34;
+      ctx.globalAlpha = 0.7 * grow;
+      ctx.fillStyle = DREAM_COLOR2;
+      ctx.beginPath(); ctx.arc(x1, y1, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  /* 梦核：悬浮在头顶，裂纹数量 = 已打裂次数 */
+  if(el >= 0.15){
+    const coreGrow = clamp((el - 0.15) / 0.4, 0, 1);
+    const kx = cx + Math.sin(now * 1.6) * 5;
+    const ky = cy - 232 + Math.sin(now * 2.1) * 8;
+    const rad = 46 * coreGrow * (1 + 0.05 * Math.sin(now * 5));
+    ctx.globalCompositeOperation = 'lighter';
+    const cg = ctx.createRadialGradient(kx, ky, 2, kx, ky, rad * 2.6);
+    cg.addColorStop(0, 'rgba(255,244,255,1)');
+    cg.addColorStop(0.24, 'rgba(205,170,255,0.78)');
+    cg.addColorStop(0.58, 'rgba(130,80,235,0.30)');
+    cg.addColorStop(1, 'rgba(80,40,160,0)');
+    ctx.globalAlpha = 0.95;
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(kx, ky, rad * 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    /* 核体 */
+    ctx.globalAlpha = 0.95;
+    const bodyG = ctx.createRadialGradient(kx - rad * 0.3, ky - rad * 0.35, 2, kx, ky, rad);
+    bodyG.addColorStop(0, '#fdf7ff');
+    bodyG.addColorStop(0.45, '#d8c4ff');
+    bodyG.addColorStop(1, '#7c52d8');
+    ctx.fillStyle = bodyG;
+    ctx.beginPath(); ctx.arc(kx, ky, rad, 0, Math.PI * 2); ctx.fill();
+    /* 裂纹 */
+    const crackN = Math.min(d.need, d.got);
+    ctx.strokeStyle = 'rgba(255,70,120,0.92)';
+    ctx.lineWidth = 1.7;
+    ctx.globalAlpha = 0.95;
+    for(let i = 0; i < crackN; i++){
+      const a0 = (i / Math.max(1, d.need)) * Math.PI * 2 + 0.4;
+      const a1 = a0 + 0.35, a2 = a1 + (i % 2 ? 0.5 : -0.45);
+      const s1 = rad * 0.95, s2 = rad * 0.44, s3 = rad * 0.1;
+      ctx.beginPath();
+      ctx.moveTo(kx + Math.cos(a0) * s1, ky + Math.sin(a0) * s1);
+      ctx.lineTo(kx + Math.cos(a1) * s2, ky + Math.sin(a1) * s2);
+      ctx.lineTo(kx + Math.cos(a2) * s3, ky + Math.sin(a2) * s3);
+      ctx.stroke();
+    }
+    /* 剩余时间环 */
+    if(d.phase === 'fight'){
+      const left = clamp((d.fightEnd - now) / d.fightDur, 0, 1);
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = left < 0.3 ? '#ff5a86' : DREAM_COLOR2;
+      ctx.lineWidth = 3.4;
+      ctx.beginPath();
+      ctx.arc(kx, ky, rad + 13, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left);
+      ctx.stroke();
+    }
+    /* 枷锁：梦核放出三道锁链缠住做梦者 */
+    ctx.globalAlpha = 0.8;
+    ctx.strokeStyle = '#bda6ff';
+    ctx.lineWidth = 2.6;
+    for(let i = 0; i < 3; i++){
+      const a1 = now * 1.2 + i * 2.1;
+      const ex = cx + Math.cos(a1) * 66, ey = cy - 96 + Math.sin(a1) * 22;
+      ctx.beginPath();
+      ctx.moveTo(kx, ky + rad * 0.7);
+      ctx.quadraticCurveTo((kx + ex) / 2 + Math.sin(now * 3 + i) * 12, (ky + ey) / 2, ex, ey);
+      ctx.stroke();
+      /* 链节亮点 */
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(240,230,255,0.9)';
+      for(let seg = 1; seg <= 5; seg++){
+        const tt2 = seg / 6;
+        const lx = kx + (ex - kx) * tt2 + Math.sin(now * 3 + i) * 12 * (1 - Math.abs(tt2 - 0.5) * 2);
+        const ly = ky + rad * 0.7 + (ey - (ky + rad * 0.7)) * tt2;
+        ctx.beginPath(); ctx.arc(lx, ly, 2.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.restore();
+}
+
+/* ============================================================================
+   屏幕层绘制：梦境舞台（降饱和 / 巨月 / 水墨晕染 / 纸蝶 / 进度 / 醒字）
+   挂在 drawWukongEvent 之后（屏幕坐标，无相机位移）
+   ============================================================================ */
+function drawDreamEvent(){
+  const d = G && G.dream;
+  if(!d) return;
+  const now = dreamNow();
+  const el = now - d.t0;
+  const fadeIn = clamp(el / 0.45, 0, 1);
+  const fadeOut = d.done ? clamp(1 - (now - (d.endStamp || now)) / 1.35, 0, 1) : 1;
+  const A = fadeIn * fadeOut;
+  if(A <= 0.02) return;
+
+  ctx.save();
+  /* 1) 底色：把整屏压成梦的靛紫 */
+  const gv = ctx.createLinearGradient(0, 0, 0, VH);
+  gv.addColorStop(0, 'rgba(14,8,32,' + (0.72 * A).toFixed(3) + ')');
+  gv.addColorStop(0.52, 'rgba(20,12,44,' + (0.52 * A).toFixed(3) + ')');
+  gv.addColorStop(1, 'rgba(8,5,20,' + (0.74 * A).toFixed(3) + ')');
+  ctx.fillStyle = gv; ctx.fillRect(0, 0, VW, VH);
+  /* 2) 四周水墨晕染 */
+  const gr = ctx.createRadialGradient(VW / 2, VH * 0.56, VW * 0.16, VW / 2, VH * 0.56, VW * 0.72);
+  gr.addColorStop(0, 'rgba(0,0,0,0)');
+  gr.addColorStop(1, 'rgba(4,2,12,' + (0.86 * A).toFixed(3) + ')');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, VW, VH);
+  /* 3) 巨月 */
+  const mx = VW * 0.79, my = VH * 0.21, mr = Math.min(VW, VH) * 0.115;
+  const mgl = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 2.5);
+  mgl.addColorStop(0, 'rgba(255,246,226,' + (0.5 * A).toFixed(3) + ')');
+  mgl.addColorStop(0.35, 'rgba(226,208,255,' + (0.18 * A).toFixed(3) + ')');
+  mgl.addColorStop(1, 'rgba(160,140,255,0)');
+  ctx.fillStyle = mgl;
+  ctx.beginPath(); ctx.arc(mx, my, mr * 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 0.85 * A;
+  const mg = ctx.createRadialGradient(mx - mr * 0.25, my - mr * 0.3, mr * 0.15, mx, my, mr);
+  mg.addColorStop(0, '#fffdf3');
+  mg.addColorStop(1, '#d9cdf0');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
+  /* 月面暗斑 */
+  ctx.globalAlpha = 0.14 * A;
+  ctx.fillStyle = '#8f80b8';
+  ctx.beginPath(); ctx.arc(mx - mr * 0.28, my - mr * 0.18, mr * 0.2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx + mr * 0.3, my + mr * 0.24, mr * 0.13, 0, Math.PI * 2); ctx.fill();
+  /* 4) 上下水墨波带 */
+  ctx.globalAlpha = 0.55 * A;
+  ctx.fillStyle = 'rgba(10,6,24,0.9)';
+  for(let band = 0; band < 2; band++){
+    ctx.beginPath();
+    const yBase = band === 0 ? 0 : VH;
+    const dir = band === 0 ? 1 : -1;
+    ctx.moveTo(0, yBase);
+    for(let x = 0; x <= VW; x += 18){
+      const yy = yBase + dir * (VH * 0.055 + Math.sin(x * 0.012 + now * 1.1 + band * 2) * 14 + Math.sin(x * 0.03 - now * 0.7) * 7);
+      ctx.lineTo(x, yy);
+    }
+    ctx.lineTo(VW, yBase);
+    ctx.closePath(); ctx.fill();
+  }
+  /* 5) 纸蝶 / 光屑飘动 */
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 16; i++){
+    const sp = 16 + (i % 5) * 9;
+    const px = ((i * 137.5 + now * sp) % (VW + 120)) - 60;
+    const py = VH * 0.3 + Math.sin(now * 0.9 + i * 1.7) * VH * 0.22 + (i % 4) * VH * 0.1;
+    const aal = (0.25 + 0.35 * Math.abs(Math.sin(now * 1.7 + i))) * A;
+    ctx.globalAlpha = aal;
+    ctx.fillStyle = i % 3 === 0 ? DREAM_COLOR2 : DREAM_COLOR;
+    ctx.beginPath(); ctx.arc(px, py, 1.8 + (i % 3) * 0.7, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  /* 6) 标题「南 柯 一 梦」 */
+  const U = Math.min(VW, VH);
+  const titleA = clamp(el / 0.3, 0, 1) * (d.done ? fadeOut : 1);
+  ctx.globalAlpha = 0.92 * titleA;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '600 ' + Math.round(U * 0.058) + 'px "Songti SC","STSong","SimSun",serif';
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillText('南 柯 一 梦', VW / 2 + 3, VH * 0.072 + 3);
+  ctx.fillStyle = '#f3ecff';
+  ctx.fillText('南 柯 一 梦', VW / 2, VH * 0.072);
+  ctx.font = '400 ' + Math.round(U * 0.019) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.globalAlpha = 0.72 * titleA;
+  ctx.fillStyle = DREAM_COLOR;
+  const sub = d.done
+    ? (d.result === 'wake' ? '梦 核 已 碎 · 醒 来' : (d.result === 'sleep' ? '再 也 没 有 醒 来' : '梦 境 中 断'))
+    : (d.phase === 'enter' ? '被 拉 入 梦 境 …' : '打 裂 梦 核 才 能 醒');
+  ctx.fillText(sub, VW / 2, VH * 0.072 + U * 0.048);
+
+  /* 7) 进度：破梦次数 + 倒计时条 */
+  if(!d.done){
+    const barW = Math.min(VW * 0.34, 440), barH = 10;
+    const bx = (VW - barW) / 2, by = VH * 0.185;
+    ctx.globalAlpha = 0.95 * A;
+    ctx.font = '600 ' + Math.round(U * 0.021) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('破 梦  ' + d.got + ' / ' + d.need, VW / 2, by - U * 0.026);
+    ctx.globalAlpha = 0.92 * A;
+    ctx.fillStyle = 'rgba(8,4,20,0.72)';
+    ctx.fillRect(bx - 3, by - 3, barW + 6, barH + 6);
+    const left = clamp((d.fightEnd - now) / d.fightDur, 0, 1);
+    const bgG = ctx.createLinearGradient(bx, 0, bx + barW, 0);
+    if(left < 0.3){ bgG.addColorStop(0, '#ff4d6d'); bgG.addColorStop(1, '#ff9f68'); }
+    else { bgG.addColorStop(0, '#8f6bff'); bgG.addColorStop(1, '#d8c4ff'); }
+    ctx.fillStyle = bgG;
+    ctx.fillRect(bx, by, barW * left, barH);
+    /* 破梦刻度 */
+    ctx.globalAlpha = 0.85 * A;
+    ctx.fillStyle = '#fff';
+    for(let i = 1; i < d.need; i++){
+      const tx = bx + barW * (i / d.need);
+      ctx.fillRect(tx - 1, by - 2, 2, barH + 4);
+    }
+    ctx.globalAlpha = 0.6 * A;
+    ctx.fillStyle = DREAM_COLOR;
+    ctx.font = '400 ' + Math.round(U * 0.017) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillText('睡意 ' + d.drowsy + ' 层 · 剩余 ' + Math.max(0, (d.fightEnd - now)).toFixed(1) + ' 秒', VW / 2, by + barH + U * 0.028);
+  }
+  /* 8) 醒来：白闪 + 「醒」字 */
+  if(d.done && d.result === 'wake'){
+    const kw = clamp((now - (d.endStamp || now)) / 0.34, 0, 1);
+    ctx.globalAlpha = (1 - kw) * 0.55;
+    ctx.fillStyle = '#f6eeff'; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = (1 - kw) * 0.95;
+    ctx.font = '700 ' + Math.round(Math.min(VW, VH) * 0.2) + 'px "Songti SC","STSong","SimSun",serif';
+    /* 字外加一圈同色暗边，压在白闪上也读得清 */
+    ctx.fillStyle = 'rgba(20,14,40,0.55)';
+    ctx.fillText('醒', VW / 2 + 4, VH * 0.5 + 4);
+    ctx.fillStyle = '#1a1230';
+    ctx.fillText('醒', VW / 2, VH * 0.5);
+  }
+  /* 9) 长眠：黑幕 + 「长 眠」 */
+  if(d.done && d.result === 'sleep'){
+    const ks = clamp((now - (d.endStamp || now)) / 0.9, 0, 1);
+    ctx.globalAlpha = 0.55 * ks * fadeOut;
+    ctx.fillStyle = DREAM_DARK; ctx.fillRect(0, 0, VW, VH);
+    ctx.globalAlpha = 0.95 * fadeOut;
+    ctx.font = '700 ' + Math.round(Math.min(VW, VH) * 0.135) + 'px "Songti SC","STSong","SimSun",serif';
+    ctx.fillStyle = '#e8dcff';
+    ctx.fillText('长 眠', VW / 2, VH * 0.52);
+    ctx.globalAlpha = 0.6 * fadeOut;
+    ctx.font = '400 ' + Math.round(Math.min(VW, VH) * 0.022) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = DREAM_COLOR;
+    ctx.fillText('梦 里 没 有 痛', VW / 2, VH * 0.52 + Math.min(VW, VH) * 0.1);
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 ;
@@ -25047,7 +25704,7 @@ const BASIC_COMBO_CFG = {
   /* ★★ v135 新增9职业普攻连击；v138 被动异常全面差异化（不再套用硬直/定身/破绽换名） */
   judge:      {need:11, mul:2.2, name:'拘魂牵引', st:'pull',     stName:'拘魂牵引', stDur:1.6, color:'#9b6dff', shape:'talisman'},
   chess:      {need:12, mul:2.0, name:'落子回响', st:'echo',     stName:'落子回响', stDur:3.0, stVal:0.012, color:'#d8c8a0', shape:'array'},
-  mirror:     {need:13, mul:2.0, name:'折影替身', st:'decoy',    stName:'折影替身', stDur:2.5, color:'#7fe8ff', shape:'ice'},
+  mirror:     {need:13, mul:2.0, name:'梦影错身', st:'decoy',    stName:'梦影错身', stDur:2.5, color:'#b3a4ff', shape:'ice'},
   forge:      {need:10, mul:3.4, name:'淬火碎甲', st:'armorBreak', stName:'淬火碎甲', stDur:5, stVal:0.20, color:'#ff7a3d', shape:'axe'},
   ball:       {need:11, mul:3.2, name:'弹簧失衡', st:'bounce',   stName:'弹簧失衡', stDur:1.2, color:'#ff6fae', shape:'ball'},
   wealth:     {need:13, mul:2.2, name:'铜臭蚀本', st:'healCut',  stName:'铜臭蚀本', stDur:5, stVal:0.60, slow:0.82, slowDur:5, color:'#ffd23f', shape:'coin'},
@@ -25199,7 +25856,7 @@ const SKILL_FUNCS = {
   /* ★★ v135 新增9职业（函数在 19b_new_skills.js，于本文件之后加载；调用时已定义） */
   judge:[castJudgeBrush, castJudgeContract, castJudgeHook, castJudgeImpartial, castJudgeGhostTrial, castJudgeFinal],
   chess:[castChessPlace, castChessOpen, castChessRook, castChessKnight, castChessCannon, castChessDecide],
-  mirror:[castMirrorBlade, castMirrorReverse, castMirrorShards, castMirrorClone, castMirrorThousand, castMirrorMoon],
+  mirror:[castDreamBell, castDreamMoth, castDreamHuangLiang, castDreamNightmare, castDreamSelf, castDreamNanke],
   forge:[castForgeHammer, castForgeQuench, castForgeSparks, castForgeAnvil, castForgeThousand, castForgeDivine],
   ball:[castBallShoot, castBallCharge, castBallCombo, castBallSlam, castBallRain, castBallLimit],
   wealth:[castWealthCoin, castWealthLucky, castWealthIngot, castWealthString, castWealthScatter, castWealthRich],
@@ -28715,7 +29372,7 @@ const SKILL_HOMING_THEME = {
   /* ★★ v135 新增9职业追踪主题 */
   judge:     { sub:'sword',      c:['#9b6dff','#d0b0ff','#f0dcff'] },
   chess:     { sub:'strategist', c:['#d8c8a0','#f0e0b0','#fff8dc'] },
-  mirror:    { sub:'frost',      c:['#7fe8ff','#d0f8ff','#ffffff'] },
+  mirror:    { sub:'frost',      c:['#b3a4ff','#d8c9ff','#fff4ff'] },
   forge:     { sub:'axe',        c:['#ff7a3d','#ffc26a','#fff0c0'] },
   ball:      { sub:'fist',       c:['#ff6fae','#ffc0dc','#ffe4f0'] },
   wealth:    { sub:'archer',     c:['#ffd23f','#fff2a0','#fffbd0'] },
@@ -28732,6 +29389,9 @@ function ensureSkillHoming(p, idx, w, fn){
   /* ★v216 将臣：伤害全部来自「咬人/扑跃/尸爆」本体演出，不补发追踪气劲，
      否则会变成看不见的额外掉血（用户明确讨厌“丢丢怪”） */
   if(w.id === 'jiangshi') return;
+  /* ★★v237 催梦师6技「南柯一梦」：伤害必须精确来自「破梦 12% / 长眠秒杀」，
+     不补发追踪气劲，否则入梦阶段先掉一截看不见的血，破坏判定读感 */
+  if(w.id === 'mirror' && idx === 5) return;
   /* ★ 不再按函数体跳过：老技能里的实体剑/虚影武器未必带 homingStr，
      统一补一组「职业主题追踪气劲」，保证 36 招每一招都有看得见的追踪。 */
   const th = SKILL_HOMING_THEME[w.id] || SKILL_HOMING_THEME.sword;
@@ -28786,7 +29446,8 @@ function applyStatusCombo(p, wid, idx){
     }
   }
   if(applied){
-    spawnText(p.x, p.y - 190, 140, '连携状态 · ' + cfg.name, cfg.color, 22);
+    /* ★★v237 催梦师：2技专属提示已由 v127 连携播报，不再重复一条「连携状态·」 */
+    if(wid !== 'mirror') spawnText(p.x, p.y - 190, 140, '连携状态 · ' + cfg.name, cfg.color, 22);
     G.flash = Math.max(G.flash || 0, 0.06); G.hitFlashColor = cfg.color;
   }
 }
@@ -29678,9 +30339,9 @@ function tryMirrorReflect(pr){
   if(pr.hitSet) pr.hitSet.clear();
   pr.color = '#7fe8ff'; pr.glow = '#bff3ff'; pr.core = '#ffffff';
   addEffect('hitRing', mir.x, mir.y - 30, 0.35, { color:'#7fe8ff', r:70 });
-  spawnParticles(mir.x, mir.y - 50, 12, { color:'#7fe8ff', shape:'mirror',
+  spawnParticles(mir.x, mir.y - 50, 12, { color:'#b3a4ff', shape:'mirror',
     spMin:120, spMax:300, lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:11, grav:-40, essential:true });
-  spawnText(mir.x, mir.y - 130, 130, '镜界反照 · 反弹', '#7fe8ff', 18);
+  spawnText(mir.x, mir.y - 130, 130, '梦影错身 · 反弹', '#b3a4ff', 18);
   return true;
 }
 
@@ -29769,6 +30430,7 @@ function update(dt){
   if(typeof updatePainterGame === 'function') updatePainterGame(dt);    /* ★v194 狼毫笔：临摹倒计时自动提交与面板同步 */
   if(typeof updateHoopsCourt === 'function') updateHoopsCourt(dt);  /* ★ 篮球场：飞球回手/窗口到期清场 */
   if(typeof updateWukongEvent === 'function') updateWukongEvent(dt); /* ★v224 妖圣：齐天召唤演出（金身/禁锢/一棍） */
+  if(typeof updateDreamEvent === 'function') updateDreamEvent(dt);   /* ★v237 催梦师：南柯一梦梦境演出 / 梦中身结算 */
   if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
@@ -31214,6 +31876,7 @@ function update(dt){
   updateSkillButtonCD();
   handleInput();
 }
+
 
 
 ;
@@ -43000,6 +43663,375 @@ function drawEffects(dt){
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
+    /* ★★v237 催梦师：睡意 Z 字 */
+    else if(ef.type === 'dreamZzz'){
+      const a0 = (k < 0.14 ? k / 0.14 : (k > 0.6 ? (1 - k) / 0.4 : 1)) * 0.9;
+      const n0 = ef.n || 1;
+      for(let i = 0; i < n0; i++){
+        const rise = k * (44 + i * 16);
+        const zx = ef.x + Math.sin(k * 5 + i * 1.6) * (10 + i * 8) + i * 13;
+        const zy = ef.y - i * 20 - rise;
+        const zs = (0.62 + i * 0.18) * sc * (0.7 + 0.3 * Math.sin(k * Math.PI));
+        ctx.globalAlpha = a0 * (1 - i * 0.16);
+        ctx.strokeStyle = '#c9b8ff';
+        ctx.lineWidth = 2.2 * zs;
+        ctx.beginPath();
+        ctx.moveTo(zx - 8 * zs, zy - 8 * zs);
+        ctx.lineTo(zx + 8 * zs, zy - 8 * zs);
+        ctx.lineTo(zx - 8 * zs, zy + 8 * zs);
+        ctx.lineTo(zx + 8 * zs, zy + 8 * zs);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师·引梦铃：铃音音波（三段） */
+    else if(ef.type === 'dreamBell'){
+      const a0 = (1 - k) * 0.95;
+      const R = (26 + k * 190) * sc;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * 0.9;
+      const g1 = ctx.createRadialGradient(ef.x, ef.y, R * 0.45, ef.x, ef.y, R);
+      g1.addColorStop(0, 'rgba(255,240,200,0)');
+      g1.addColorStop(0.55, 'rgba(214,192,255,0.55)');
+      g1.addColorStop(1, 'rgba(255,233,168,0.15)');
+      ctx.fillStyle = g1;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R, R * 0.8, 0, 0, TAU); ctx.fill();
+      /* 两道冲击波环 */
+      for(let rg = 0; rg < 2; rg++){
+        const rr = R * (rg === 0 ? 0.95 : 0.66);
+        ctx.strokeStyle = rg === 0 ? 'rgba(255,244,206,0.95)' : 'rgba(196,176,255,0.9)';
+        ctx.lineWidth = (rg === 0 ? 3.4 : 2.2) * sc * (1 - k * 0.4);
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, rr, rr * 0.74, 0, 0, TAU); ctx.stroke();
+      }
+      /* 铃音音符（三点高光） */
+      ctx.fillStyle = 'rgba(255,250,230,0.9)';
+      for(let nt = 0; nt < 3; nt++){
+        const ang = -0.9 + nt * 0.9 + k * 2;
+        const dx2 = Math.cos(ang) * R * 0.72, dy2 = Math.sin(ang) * R * 0.55;
+        ctx.globalAlpha = a0 * (0.55 + 0.4 * Math.sin(k * 12 + nt));
+        ctx.beginPath(); ctx.arc(ef.x + dx2, ef.y + dy2, (2.6 - nt * 0.5) * sc, 0, TAU); ctx.fill();
+      }
+      /* 铃铛剪影 */
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = a0 * 0.95;
+      ctx.fillStyle = '#fff3c9';
+      const bs = (16 + (ef.w || 0) * 3.5) * sc * (0.92 + 0.08 * Math.sin(k * 20));
+      ctx.beginPath();
+      ctx.moveTo(ef.x, ef.y - bs);
+      ctx.quadraticCurveTo(ef.x + bs * 1.0, ef.y - bs * 0.2, ef.x + bs * 0.7, ef.y + bs * 0.6);
+      ctx.lineTo(ef.x - bs * 0.7, ef.y + bs * 0.6);
+      ctx.quadraticCurveTo(ef.x - bs * 1.0, ef.y - bs * 0.2, ef.x, ef.y - bs);
+      ctx.fill();
+      ctx.beginPath(); ctx.arc(ef.x, ef.y + bs * 0.78, bs * 0.24, 0, TAU); ctx.fill();
+      /* 铃身暗线 */
+      ctx.strokeStyle = 'rgba(160,130,220,0.8)';
+      ctx.lineWidth = 1.4 * sc;
+      ctx.beginPath(); ctx.moveTo(ef.x - bs * 0.55, ef.y + bs * 0.2); ctx.lineTo(ef.x + bs * 0.55, ef.y + bs * 0.2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师·梦蝶：三只幻蝶扇形飞出 */
+    else if(ef.type === 'dreamMoth'){
+      const a0 = (k < 0.12 ? k / 0.12 : (k > 0.66 ? (1 - k) / 0.34 : 1));
+      const i0 = ef.i || 0;
+      for(let m = 0; m < 3; m++){
+        const ang = -Math.PI / 2 + (m - 1) * 0.5 + Math.sin(k * 3 + m) * 0.22;
+        const dist = (30 + k * 104) * sc;
+        /* ★ 三只错开站位，否则光辉叠在一起会糊成一团白 */
+        const bx = (m - 1) * 36 * sc;
+        const mx = ef.x + bx + Math.cos(ang) * dist * 1.15;
+        const my = ef.y + Math.sin(ang) * dist * 0.62 + Math.sin(k * 6 + m + i0) * 7;
+        const flap = Math.abs(Math.sin(k * 22 + m * 2));
+        const ws = (17 + 5 * flap) * sc;
+        ctx.globalAlpha = a0 * 0.42;
+        ctx.globalCompositeOperation = 'lighter';
+        const mg2 = ctx.createRadialGradient(mx, my, 1, mx, my, ws * 1.7);
+        mg2.addColorStop(0, m === 1 ? 'rgba(255,236,200,0.80)' : 'rgba(214,196,255,0.80)');
+        mg2.addColorStop(1, 'rgba(150,110,255,0)');
+        ctx.fillStyle = mg2;
+        ctx.beginPath(); ctx.arc(mx, my, ws * 1.7, 0, TAU); ctx.fill();
+        ctx.globalAlpha = a0 * 0.95;
+        ctx.fillStyle = m === 1 ? 'rgba(255,232,190,0.96)' : 'rgba(214,196,255,0.96)';
+        /* 双翼 */
+        ctx.beginPath();
+        ctx.ellipse(mx - ws * 0.58, my - ws * 0.26, ws * 0.66, ws * (0.30 + 0.36 * flap), -0.5, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(mx + ws * 0.58, my - ws * 0.26, ws * 0.66, ws * (0.30 + 0.36 * flap), 0.5, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = a0 * 0.9;
+        ctx.fillStyle = 'rgba(96,64,200,0.92)';
+        ctx.beginPath(); ctx.ellipse(mx, my, ws * 0.17, ws * 0.52, 0, 0, TAU); ctx.fill();
+        /* 拖尾 */
+        ctx.globalAlpha = a0 * 0.32;
+        ctx.strokeStyle = 'rgba(200,182,255,0.7)';
+        ctx.lineWidth = 2 * sc;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(ef.x + Math.cos(ang + 0.25) * dist * 0.75, ef.y + Math.sin(ang + 0.25) * dist * 0.4);
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师·黄粱一梦：梦境泡影 */
+    else if(ef.type === 'dreamBubble'){
+      const R = (ef.r || 210) * sc;
+      const drop = clamp(k / 0.16, 0, 1);           /* 罩下：从上方落下 */
+      const born = clamp(k / 0.18, 0, 1);
+      const a0 = (ef.burst ? (1 - k) * 0.95 : (k > 0.74 ? (1 - k) / 0.26 : 1)) * 1.0;
+      const rr = R * (ef.burst ? (1 + k * 0.18) : (0.35 + 0.65 * born));
+      const dy = -64 * sc * (1 - drop);              /* 落地前的下落位移 */
+      /* 落地尘环：罩住的一瞬压一圈梦纹 */
+      if(!ef.burst){
+        const hitK = clamp((k - 0.16) / 0.22, 0, 1);
+        if(hitK > 0){
+          ctx.globalAlpha = (1 - hitK) * 0.55;
+          ctx.strokeStyle = 'rgba(179,164,255,0.95)';
+          ctx.lineWidth = 3 * sc;
+          ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R * (0.6 + hitK * 0.7), R * 0.2 * (0.6 + hitK * 0.7), 0, 0, TAU); ctx.stroke();
+        }
+      }
+      /* 泡体：内部紫梦雾 */
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * 0.62;
+      const gb = ctx.createRadialGradient(ef.x, ef.y + dy, rr * 0.2, ef.x, ef.y + dy, rr);
+      gb.addColorStop(0, 'rgba(170,140,255,0.40)');
+      gb.addColorStop(0.62, 'rgba(120,88,230,0.22)');
+      gb.addColorStop(1, 'rgba(90,60,200,0)');
+      ctx.fillStyle = gb;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y + dy, rr, rr * 0.66, 0, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      /* 泡壁：外壁 + 内壁 + 高处高光弧（肥皂泡的辨识度全靠这三笔） */
+      ctx.globalAlpha = a0 * 0.95;
+      ctx.strokeStyle = 'rgba(214,198,255,0.96)';
+      ctx.lineWidth = 3.2 * sc;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y + dy, rr, rr * 0.66, 0, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,233,168,0.75)';
+      ctx.lineWidth = 1.5 * sc;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y + dy, rr * 0.9, rr * 0.58, 0, 0, TAU); ctx.stroke();
+      ctx.globalAlpha = a0 * 0.9;
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 3 * sc;
+      ctx.beginPath(); ctx.ellipse(ef.x - rr * 0.26, ef.y + dy - rr * 0.3, rr * 0.42, rr * 0.22, -0.6, Math.PI * 1.06, Math.PI * 1.62); ctx.stroke();
+      ctx.globalAlpha = a0 * 0.7;
+      ctx.lineWidth = 1.6 * sc;
+      ctx.beginPath(); ctx.ellipse(ef.x + rr * 0.34, ef.y + dy + rr * 0.24, rr * 0.18, rr * 0.09, 0.5, 0, TAU); ctx.stroke();
+      /* 内部游动的梦纹 */
+      ctx.globalAlpha = a0 * 0.55;
+      ctx.strokeStyle = 'rgba(200,186,255,0.85)';
+      ctx.lineWidth = 1.6 * sc;
+      for(let s = 0; s < 3; s++){
+        ctx.beginPath();
+        for(let a = 0; a <= 1.001; a += 0.06){
+          const ang = a * TAU + s * 2.1 + (ef.t || 0) * 1.4;
+          const rad = rr * (0.32 + s * 0.16) * (1 + 0.12 * Math.sin(a * 9 + s));
+          const px = ef.x + Math.cos(ang) * rad;
+          const py = ef.y + dy + Math.sin(ang) * rad * 0.6;
+          if(a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师·噩梦缠身：背后升起的梦魇黑影 + 撕咬 */
+    else if(ef.type === 'dreamShade'){
+      const a0 = (k < 0.18 ? k / 0.18 : (k > 0.62 ? (1 - k) / 0.38 : 1)) * 0.92;
+      const h = (110 + 40 * Math.sin((ef.i || 0) * 1.3)) * sc;
+      const wob = Math.sin(k * 12 + (ef.i || 0) * 2) * 0.12;
+      ctx.globalCompositeOperation = 'source-over';
+      /* 边缘光：先描一圈亮紫轮廓，黑影才能从夜里读出来 */
+      ctx.globalAlpha = a0 * 0.5;
+      const gr2 = ctx.createRadialGradient(ef.x, ef.y - h * 0.34, h * 0.3, ef.x, ef.y - h * 0.34, h * 0.95);
+      gr2.addColorStop(0, 'rgba(150,110,255,0.55)');
+      gr2.addColorStop(0.7, 'rgba(110,70,220,0.22)');
+      gr2.addColorStop(1, 'rgba(90,50,200,0)');
+      ctx.fillStyle = gr2;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y - h * 0.34, h * 0.62, h * 0.98, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a0 * 0.9;
+      const gd = ctx.createRadialGradient(ef.x, ef.y - h * 0.4, 6, ef.x, ef.y - h * 0.4, h * 1.1);
+      gd.addColorStop(0, 'rgba(28,10,44,0.96)');
+      gd.addColorStop(0.6, 'rgba(18,6,30,0.72)');
+      gd.addColorStop(1, 'rgba(10,4,18,0)');
+      ctx.fillStyle = gd;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y - h * 0.34, h * 0.52, h * 0.86, 0, 0, TAU); ctx.fill();
+      /* 爪 */
+      ctx.globalAlpha = a0 * 0.8;
+      ctx.strokeStyle = 'rgba(20,6,32,0.95)';
+      ctx.lineWidth = 3.2 * sc;
+      for(let c = 0; c < 3; c++){
+        const ang = -1.1 + c * 0.45 + wob;
+        ctx.beginPath();
+        ctx.moveTo(ef.x + Math.cos(ang) * h * 0.2, ef.y - h * 0.34 + Math.sin(ang) * h * 0.2);
+        ctx.quadraticCurveTo(
+          ef.x + Math.cos(ang) * h * 0.7, ef.y - h * 0.34 + Math.sin(ang) * h * 0.7 + wob * h * 0.4,
+          ef.x + Math.cos(ang) * h * 0.95, ef.y - h * 0.34 + Math.sin(ang) * h * 0.95
+        );
+        ctx.stroke();
+      }
+      /* 双眼 */
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * (0.6 + 0.4 * Math.sin(k * 16));
+      ctx.fillStyle = '#ff4d78';
+      ctx.beginPath(); ctx.arc(ef.x - h * 0.12, ef.y - h * 0.56, 3.2 * sc, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(ef.x + h * 0.12, ef.y - h * 0.56, 3.2 * sc, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师·南柯一梦：地面梦境裂口（吞吸） */
+    else if(ef.type === 'dreamRift'){
+      const R = (ef.r || 150) * sc;
+      const grow = clamp(k / 0.3, 0, 1);
+      const a0 = (0.55 + 0.35 * Math.sin((ef.t || 0) * 4)) * (k > 0.85 ? (1 - k) / 0.15 : 1);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = a0 * 0.9;
+      const gv2 = ctx.createRadialGradient(ef.x, ef.y, 4, ef.x, ef.y, R * grow);
+      gv2.addColorStop(0, 'rgba(6,2,14,0.95)');
+      gv2.addColorStop(0.45, 'rgba(30,12,62,0.8)');
+      gv2.addColorStop(1, 'rgba(60,30,120,0)');
+      ctx.fillStyle = gv2;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R * grow, R * 0.36 * grow, 0, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a0 * 0.75;
+      ctx.strokeStyle = 'rgba(179,164,255,0.85)';
+      ctx.lineWidth = 2 * sc;
+      for(let r2 = 0; r2 < 3; r2++){
+        const rr2 = R * grow * (0.42 + r2 * 0.22);
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, rr2, rr2 * 0.36, 0, 0, TAU); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师·南柯一梦：梦中之月（世界层） */
+    else if(ef.type === 'dreamMoon'){
+      const R = (ef.r || 118) * sc;
+      const a0 = (k < 0.12 ? k / 0.12 : (k > 0.8 ? (1 - k) / 0.2 : 1)) * 0.85;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * 0.55;
+      const gm = ctx.createRadialGradient(ef.x, ef.y, R * 0.3, ef.x, ef.y, R * 2.2);
+      gm.addColorStop(0, 'rgba(255,248,226,0.55)');
+      gm.addColorStop(0.4, 'rgba(200,180,255,0.22)');
+      gm.addColorStop(1, 'rgba(140,110,240,0)');
+      ctx.fillStyle = gm;
+      ctx.beginPath(); ctx.arc(ef.x, ef.y, R * 2.2, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = a0 * 0.9;
+      const gc = ctx.createRadialGradient(ef.x - R * 0.25, ef.y - R * 0.28, R * 0.2, ef.x, ef.y, R);
+      gc.addColorStop(0, '#fffdf4');
+      gc.addColorStop(1, '#cfc0ea');
+      ctx.fillStyle = gc;
+      ctx.beginPath(); ctx.arc(ef.x, ef.y, R, 0, TAU); ctx.fill();
+      ctx.globalAlpha = a0 * 0.16;
+      ctx.fillStyle = '#7c6aa8';
+      ctx.beginPath(); ctx.arc(ef.x - R * 0.3, ef.y - R * 0.15, R * 0.2, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(ef.x + R * 0.26, ef.y + R * 0.22, R * 0.13, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师：入梦枷锁 */
+    else if(ef.type === 'dreamChain'){
+      const a0 = (k < 0.2 ? k / 0.2 : (1 - k) / 0.8) * 0.9;
+      ctx.globalCompositeOperation = 'source-over';
+      for(let c = 0; c < 3; c++){
+        const rr = (58 + c * 16) * sc;
+        const rotc = (ef.t || 0) * (1.4 + c * 0.4) + c * 2.1;
+        ctx.globalAlpha = a0 * (0.75 - c * 0.16);
+        ctx.strokeStyle = '#9c7bff';
+        ctx.lineWidth = 2.2 * sc;
+        ctx.beginPath();
+        ctx.ellipse(ef.x, ef.y + c * 12 * sc, rr, rr * 0.34, 0, 0, TAU);
+        ctx.stroke();
+        /* 链节 */
+        for(let i = 0; i < 10; i++){
+          const ang = rotc + (i / 10) * TAU;
+          const lx = ef.x + Math.cos(ang) * rr;
+          const ly = ef.y + c * 12 * sc + Math.sin(ang) * rr * 0.34;
+          ctx.globalAlpha = a0 * 0.8;
+          ctx.fillStyle = 'rgba(220,206,255,0.9)';
+          ctx.beginPath(); ctx.arc(lx, ly, 2.1 * sc, 0, TAU); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师：梦核被击裂的闪光 */
+    else if(ef.type === 'dreamCoreHit'){
+      const a0 = (1 - k);
+      const R = (10 + k * 34) * sc;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * 0.95;
+      const gh = ctx.createRadialGradient(ef.x, ef.y, 1, ef.x, ef.y, R);
+      gh.addColorStop(0, 'rgba(255,255,255,0.95)');
+      gh.addColorStop(0.5, 'rgba(255,120,170,0.5)');
+      gh.addColorStop(1, 'rgba(180,120,255,0)');
+      ctx.fillStyle = gh;
+      ctx.beginPath(); ctx.arc(ef.x, ef.y, R, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 2 * sc;
+      for(let s = 0; s < 4; s++){
+        const ang = s * 1.57 + k * 2;
+        ctx.beginPath();
+        ctx.moveTo(ef.x + Math.cos(ang) * 4 * sc, ef.y + Math.sin(ang) * 4 * sc);
+        ctx.lineTo(ef.x + Math.cos(ang) * R * 0.95, ef.y + Math.sin(ang) * R * 0.95);
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师：破梦（玻璃碎裂） */
+    else if(ef.type === 'dreamBreak'){
+      const a0 = (1 - k) * 0.95;
+      const big = ef.big ? 1.5 : 1;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = a0 * 0.9;
+      const R = (40 + k * 150) * sc * big;
+      const gw = ctx.createRadialGradient(ef.x, ef.y, 2, ef.x, ef.y, R);
+      gw.addColorStop(0, 'rgba(255,255,255,0.85)');
+      gw.addColorStop(0.45, 'rgba(200,182,255,0.34)');
+      gw.addColorStop(1, 'rgba(140,110,240,0)');
+      ctx.fillStyle = gw;
+      ctx.beginPath(); ctx.arc(ef.x, ef.y, R, 0, TAU); ctx.fill();
+      /* 碎玻璃 */
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = 'rgba(240,236,255,0.9)';
+      ctx.fillStyle = 'rgba(210,198,255,0.28)';
+      ctx.lineWidth = 1.5 * sc;
+      for(let s = 0; s < 11; s++){
+        const ang = (s / 11) * TAU + 0.4;
+        const d1 = R * 0.35, d2 = R * (0.7 + 0.3 * ((s % 3) / 2));
+        const x1 = ef.x + Math.cos(ang - 0.14) * d1, y1 = ef.y + Math.sin(ang - 0.14) * d1;
+        const x2 = ef.x + Math.cos(ang + 0.14) * d1, y2 = ef.y + Math.sin(ang + 0.14) * d1;
+        const x3 = ef.x + Math.cos(ang) * d2, y3 = ef.y + Math.sin(ang) * d2;
+        ctx.globalAlpha = a0 * 0.75;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1); ctx.lineTo(x3, y3); ctx.lineTo(x2, y2);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+    /* ★★v237 催梦师：长眠化灰 + 梦蝶飞散 */
+    else if(ef.type === 'dreamAsh'){
+      const a0 = (k < 0.1 ? k / 0.1 : (1 - k) * 1.1);
+      ctx.globalCompositeOperation = 'source-over';
+      for(let s = 0; s < 18; s++){
+        const sp = (26 + (s % 6) * 14) * sc;
+        const px = ef.x + Math.sin(s * 2.3 + k * 3) * (16 + (s % 5) * 10) * sc;
+        const py = ef.y - 30 - k * (120 + (s % 7) * 26) * sc;
+        ctx.globalAlpha = clamp(a0, 0, 1) * 0.8;
+        ctx.fillStyle = s % 3 === 0 ? 'rgba(255,233,168,0.9)' : 'rgba(190,178,220,0.85)';
+        ctx.beginPath(); ctx.arc(px, py, (1.4 + (s % 3) * 0.9) * sc, 0, TAU); ctx.fill();
+      }
+      /* 飞出的梦蝶 */
+      ctx.globalCompositeOperation = 'lighter';
+      for(let m = 0; m < 3; m++){
+        const ang = -0.6 - m * 0.7;
+        const d = k * (110 + m * 40) * sc;
+        const mx2 = ef.x + Math.cos(ang) * d, my2 = ef.y - 40 - Math.sin(-ang) * d * 0.7;
+        const flap = Math.abs(Math.sin(k * 18 + m));
+        ctx.globalAlpha = clamp(a0, 0, 1) * 0.85;
+        ctx.fillStyle = 'rgba(220,205,255,0.9)';
+        const ws = 8 * sc;
+        ctx.beginPath(); ctx.ellipse(mx2 - ws * 0.5, my2, ws * 0.6, ws * (0.25 + 0.35 * flap), -0.5, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(mx2 + ws * 0.5, my2, ws * 0.6, ws * (0.25 + 0.35 * flap), 0.5, 0, TAU); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+    }
     /* ★v235 渡劫神雷：劫云（立体云团 + 云顶受光 + 云腹电闪） */
     else if(ef.type === 'tribCloud'){
       const W0 = (ef.w || 520) * sc;
@@ -45809,8 +46841,8 @@ function drawComboStatusBadges(ent, isPlayer){
   }
   if(ent.cbSelf && now < ent.cbSelf.until){
     const _cs = ent.cbSelf;
-    const _csName = _cs.kind === 'bell' ? '金钟反震' : (_cs.kind === 'mirror' ? '镜界反照' : '剑心通明');
-    const _csColor = _cs.kind === 'mirror' ? '#7fe8ff' : '#ffcf5a';
+    const _csName = _cs.kind === 'bell' ? '金钟反震' : (_cs.kind === 'mirror' ? '梦影错身' : '剑心通明');
+    const _csColor = _cs.kind === 'mirror' ? '#b3a4ff' : '#ffcf5a';
     list.push({n:_csName, c:_csColor, t:_cs.until-now, self:true});
   }
   /* ★★v123b 连携增伤状态牌：2技能增益持续到触发招演出结束，金色自身牌 */
@@ -46573,6 +47605,7 @@ function drawMolePhantoms(){
     ctx.restore();
   }
 }
+
 
 ;
 /* ===== js/31_portal_minimap.js ===== */
@@ -48742,6 +49775,8 @@ function loopBody(now){
   ctx.save(); ctx.translate(-camX, 0);
   /* ★v228 一棍破万法的地裂画在世界层、角色之下 */
   if(typeof drawWkCracks === 'function') drawWkCracks();
+  /* ★v237 催梦师·南柯一梦：地面梦纹 / 梦核 / 枷锁，同样在世界层、角色之下 */
+  if(typeof drawDreamWorld === 'function') drawDreamWorld();
 
   if(G){
     /* ★v137 倒地角色保留影子，视觉上明确"躺在地上" */
@@ -48898,6 +49933,8 @@ function loopBody(now){
     /* ★v224 妖圣·齐天召唤演出：世界画完之后、HUD 之前叠一层屏幕空间演出
        （先给世界去饱和，再让金色金身浮在最上层，所以"HUD 照常亮、世界失色、唯我金色"） */
     if(typeof drawWukongEvent === 'function') drawWukongEvent();
+    /* ★v237 催梦师·南柯一梦：梦境舞台（水墨压暗 / 巨月 / 纸蝶 / 破梦进度），同样在 HUD 之前 */
+    if(typeof drawDreamEvent === 'function') drawDreamEvent();
     if(G.player) drawUI();
     /* ★ 组队刷图：左上角小队面板（名字 + 血条） */
     if(window.ONLINE && window.ONLINE.drawTeamHud) window.ONLINE.drawTeamHud();
