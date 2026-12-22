@@ -17534,6 +17534,7 @@ function ggImpact(p, E, spot, opt){
   G.hitFlashColor = E.pal.hot;
   if(typeof fxHitstop === 'function') fxHitstop(0.05);
   ggImpactArr().push({ t0:G.t || 0, x:tx, y:ty, idx:E.idx, dur:opt.impDur || 1.6 });
+  if(typeof fx255Push === 'function') fx255Push('burst', tx, ty, 0.8, { idx:E.idx, big:opt.big ? 1 : 0 });
   spawnText(tx, ty - 150, 190, E.ch + ' 字 爆', E.pal.hot, 26);
 }
 
@@ -17553,6 +17554,7 @@ function ggCast(idx){
   /* 笔锋起手：一道金色笔势 */
   addEffect('inkStroke', p.x + face * 52, p.y - 118, 0.34,
     { color:E.pal.mid, color2:E.pal.hot, w:120, h:26, angle:face > 0 ? -0.35 : 0.35 });
+  if(typeof fx255Push === 'function') fx255Push('ink', p.x + face * 74, p.y - 116, 0.42, { face:face });
   /* 目标引用（PvP 时字会追人） */
   let ref = null;
   if(G.isPvp){
@@ -17629,6 +17631,7 @@ function ggCastDerive(){
     G.hitFlashColor = '#fff6d8';
     if(typeof fxHitstop === 'function') fxHitstop(0.12);
     ggImpactArr().push({ t0:G.t || 0, x:tx, y:ty, idx:0, dur:2.0 });
+    if(typeof fx255Push === 'function') fx255Push('burst', tx, ty, 1.0, { idx:0, big:1 });
     spawnText(tx, ty - 190, 240, '五 行 衍 化', '#fff6d8', 32);
     spawnText(tx, ty - 148, 200, '引爆印记 ' + marks + ' 枚', '#ffe9a8', 22);
   });
@@ -17730,6 +17733,7 @@ function kxHit(p, idx){
       addEffect('inkStroke', p.x + p.facing * 80, p.y - 70, 0.3,
         { color:'#e8c273', color2:'#fff2cc', w:150, h:40, angle:p.facing > 0 ? -0.12 : 0.12 });
       addEffect('hitRing', s.x, s.y - 40, 0.3, { color:'#e8c273', r:110 });
+      fx255Push('staff', s.x, s.y, 0.34, { rot:(p.facing > 0 ? -0.55 : 0.55) + i * 0.12, face:p.facing });
       v254Aoe(p, s.x, s.y, 135, 4.2, A * 16, { kb:i === 2 ? 280 : 80 });
       if(i === 2 && typeof skShake === 'function') skShake(7, 0.05, '#e8c273');
     });
@@ -17742,6 +17746,7 @@ function kxHit(p, idx){
       p.facing = s.x >= p.x ? 1 : -1;
       addEffect('skyPillar', s.x, s.y - 150, 0.34, { color:'#f0d28a', r:34 });
       addEffect('shockWave', s.x, s.y - 30, 0.42, { facing:p.facing, r:150, color:'#f0d28a' });
+      fx255Push('staff', s.x, s.y, 0.46, { rot:(p.facing > 0 ? -1.15 : 1.15), face:p.facing, big:1 });
       if(typeof fx137Burst === 'function')
         fx137Burst(s.x, s.y - 40, 'rock', '#f0d28a', 12, { spMin:120, spMax:340, grav:820, sizeMin:4, sizeMax:10, spin:8 });
       const list = v254Aoe(p, s.x, s.y, 150, 11, A * 40, { kb:220 });
@@ -17786,6 +17791,7 @@ function kxHit(p, idx){
       v254Aoe(p, to, p.y, 170, 8, A * 26, { kb:160 });
       if(!G.yeLotus) G.yeLotus = [];
       G.yeLotus.push({ x:to, y:p.y, t0:v254Now(), dur:3.0, owner:p, used:false });
+      fx255Push('lotus', to, p.y, 1.8, {});
     });
     return;
   }
@@ -17812,6 +17818,7 @@ function kxHit(p, idx){
         }
       }
       G.flash = Math.max(G.flash || 0, 0.22); G.hitFlashColor = '#fff6d8';
+      if(t) fx255Push('burst', t.x, t.y, 0.8, { big:1, idx:0 });
       if(typeof skShake === 'function') skShake(16, 0.08, '#ffd76a');
     });
     return;
@@ -17829,6 +17836,7 @@ function kxHit(p, idx){
     for(const e of hitList){
       v254Pay(p, e, frac, A * 34 * (frac / 22), { kb:300 });
       addEffect('groundFire', e.x, e.y, 0.9, { color:'#ff8a4a', size:34 });
+      fx255Push('burst', e.x, e.y, 0.85, { big:1, idx:3 });
       spawnText(e.x, e.y - 190, 200, '业火 · ' + Math.round(frac) + '%', '#ffb27a', 26);
     }
     addEffect('shockWave', p.x + (p.facing || 1) * 120, p.y - 30, 0.6, { facing:p.facing || 1, r:280, color:'#ff8a4a' });
@@ -17873,6 +17881,7 @@ function fgHit(p, idx){
       p.facing = s.x >= p.x ? 1 : -1;
       addEffect('skyPillar', s.x, s.y - 130, 0.22, { color:'#ff9a4a', r:26 });
       addEffect('hitRing', s.x, s.y - 34, 0.28, { color:'#ffc78a', r:105 });
+      fx255Push('hammer', s.x, s.y, 0.32, { rot:(p.facing > 0 ? -0.5 : 0.5) + i * 0.1, face:p.facing });
       if(typeof fx137Burst === 'function')
         fx137Burst(s.x, s.y - 30, 'rock', '#ffc78a', 8, { spMin:90, spMax:260, grav:900, sizeMin:3, sizeMax:8, spin:6 });
       for(const t of fgTargets(p, s.x, s.y, 130)){
@@ -17896,6 +17905,7 @@ function fgHit(p, idx){
         t.rootT = Math.max(t.rootT || 0, 0.5);
       }
       addEffect('hitRing', s.x, s.y - 40, 0.3, { color:'#d8d2c0', r:95 });
+      fx255Push('burst', s.x, s.y, 0.5, { big:0, idx:0 });
     });
     return;
   }
@@ -17912,6 +17922,7 @@ function fgHit(p, idx){
         }
       }
       addEffect('shockWave', s.x, s.y - 24, 0.4, { facing:p.facing || 1, r:150, color:'#bfe4ff' });
+      fx255Push('burst', s.x, s.y, 0.55, { big:0, idx:2 });
     });
     return;
   }
@@ -17921,6 +17932,7 @@ function fgHit(p, idx){
       const tg = skAim(p, 240), s = skSpot(p, tg, 90, 260);
       p.facing = s.x >= p.x ? 1 : -1;
       addEffect('skyPillar', s.x, s.y - 190, 0.3, { color:'#c8a35c', r:52 });
+      fx255Push('anvil', s.x, s.y, 1.9, {});
       addEffect('shockWave', s.x, s.y - 20, 0.55, { facing:p.facing, r:210, color:'#c8a35c' });
       if(typeof fx137Burst === 'function')
         fx137Burst(s.x, s.y - 20, 'rock', '#c8a35c', 16, { spMin:140, spMax:420, grav:900, sizeMin:4, sizeMax:12, spin:9 });
@@ -17950,6 +17962,7 @@ function fgHit(p, idx){
       /* 穿透剑气：一道横贯全场的金色锤气 */
       const face = p.facing || 1;
       addEffect('inkStroke', p.x + face * 240, p.y - 84, 0.5, { color:'#ffd6a8', color2:'#fff2cc', w:520, h:60, angle:0 });
+      fx255Push('hammer', p.x + face * 250, p.y - 40, 0.62, { rot:(face > 0 ? -0.62 : 0.62), face:face, big:1 });
       addEffect('shockWave', p.x + face * 200, p.y - 40, 0.6, { facing:face, r:340, color:'#ffb45a' });
       G.flash = Math.max(G.flash || 0, 0.24); G.hitFlashColor = '#fff2cc';
       if(typeof skShake === 'function') skShake(17, 0.09, '#ffb45a');
@@ -17977,9 +17990,13 @@ function arZoneArr(){
   if(!G.arZones) G.arZones = [];
   return G.arZones;
 }
-function arArrow(p, x0, y0, x1, y1, color){
+function arArrow(p, x0, y0, x1, y1, color, big){
   if(typeof heroShot === 'function'){
     heroShot(p, x0, y0, x1, y1 - 8, 0, 'ink', [color, '#fff6d8', color], { speed:1500, w:16, hh:16, scale:1.1, life:0.7 });
+  }
+  if(typeof fx255Push === 'function'){
+    const dd = Math.hypot(x1 - x0, y1 - y0);
+    fx255Push('arrow', x0, y0, Math.max(0.1, dd / 1750), { x0:x0, y0:y0, x1:x1, y1:y1, big:big ? 1 : 0 });
   }
 }
 function arHit(p, idx){
@@ -18074,6 +18091,7 @@ function arHit(p, idx){
     skAt(120, () => {
       v254Aoe(p, ax, s.y, 100, 2.5, A * 8, { kb:50 });
       addEffect('hitRing', ax, s.y - 40, 0.26, { color:'#ffcf5a', r:64 });
+      fx255Push('rain', ax, s.y, 0.42, {});
     });
   });
   skAt(1180, () => {
@@ -18081,12 +18099,177 @@ function arHit(p, idx){
     skAt(130, () => {
       v254Aoe(p, s.x, s.y, 190, 8, A * 26, { kb:320 });
       addEffect('shockWave', s.x, s.y - 30, 0.7, { facing:p.facing || 1, r:260, color:'#ffd76a' });
+      fx255Push('rain', s.x, s.y, 0.82, { big:1 });
       if(typeof fx137Burst === 'function')
         fx137Burst(s.x, s.y - 40, 'rock', '#ffd76a', 18, { spMin:140, spMax:440, grav:760, sizeMin:4, sizeMax:11, spin:9 });
       G.flash = Math.max(G.flash || 0, 0.24); G.hitFlashColor = '#fff6d8';
       if(typeof skShake === 'function') skShake(17, 0.08, '#ffd76a');
     });
   });
+}
+
+/* ============================ ★v255 实体贴图特效 ============================ */
+function fx255Img(key){
+  const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES[key] : null;
+  return (im && im.ok && im.naturalWidth) ? im : null;
+}
+const FX255_KEYS = ['gg_burst','gg_ink','kx_lotus','kx_wall','kx_staff','fg_anvil','fg_soul','fg_hammer','ar_field','ar_rain','ar_arrow'];
+function fx255Warm(){
+  if(!G) return;
+  G._fx255Warm = 1;
+  for(const k of FX255_KEYS){ try{ warmFxImg(k); }catch(e){} }
+}
+function fx255Push(kind, x, y, dur, opt){
+  if(!G) return;
+  if(!G._fx255Warm) fx255Warm();
+  if(!G.fx255) G.fx255 = [];
+  if(G.fx255.length > 44) G.fx255.shift();
+  G.fx255.push({ kind:kind, x:x, y:y, t0:G.t || 0, dur:dur || 0.6, opt:opt || {} });
+}
+const FX255_HUE = [0, 92, 200, -16, 32];
+function drawFx255World(){
+  if(!G) return;
+  const now = G.t || 0;
+  if(!G._fx255Warm) fx255Warm();
+  const arr = G.fx255;
+  if(arr && arr.length){
+    for(let i = arr.length - 1; i >= 0; i--){
+      const it = arr[i];
+      const el = now - it.t0;
+      const dur = it.dur || 0.6;
+      if(el > dur){ arr.splice(i, 1); continue; }
+      const k = clamp(el / dur, 0, 1);
+      const fade = Math.pow(1 - k, 1.6);
+      if(it.kind === 'burst'){
+        const im = fx255Img('gg_burst'); if(!im) continue;
+        const W = (it.opt.big ? 780 : 470) * (0.45 + 0.8 * k);
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        const hh = FX255_HUE[it.opt.idx || 0] || 0;
+        if(hh && typeof ctx.filter === 'string') ctx.filter = 'hue-rotate(' + hh + 'deg)';
+        ctx.globalAlpha = Math.min(1, Math.pow(1 - k, 1.1) * 0.92);
+        ctx.drawImage(im, it.x - W * 0.5, it.y - 34 - H * 0.5, W, H);
+        ctx.restore();
+      } else if(it.kind === 'ink'){
+        const im = fx255Img('gg_ink'); if(!im) continue;
+        const W = 460 * (0.85 + 0.25 * k);
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = fade * 0.95;
+        ctx.translate(it.x, it.y);
+        ctx.scale(it.opt.face || 1, 1);
+        ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
+        ctx.restore();
+      } else if(it.kind === 'lotus'){
+        const im = fx255Img('kx_lotus'); if(!im) continue;
+        const W = 236 * (0.55 + 0.6 * Math.min(1, el / 0.22));
+        const H = W * (im.naturalHeight / im.naturalWidth) * 0.62;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fade * 1.15);
+        ctx.drawImage(im, it.x - W * 0.5, it.y - H * 0.92, W, H);
+        ctx.restore();
+      } else if(it.kind === 'anvil'){
+        const im = fx255Img('fg_anvil'); if(!im) continue;
+        const W = 252 * (0.7 + 0.45 * Math.min(1, el / 0.16));
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fade * 1.2);
+        ctx.drawImage(im, it.x - W * 0.5, it.y - H, W, H);
+        ctx.restore();
+      } else if(it.kind === 'staff'){
+        const im = fx255Img('kx_staff'); if(!im) continue;
+        const W = (it.opt.big ? 580 : 442) * (1 + 0.12 * k);
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fade * 1.1);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(it.x, it.y - 42);
+        ctx.rotate(it.opt.rot || 0);
+        if((it.opt.face || 1) < 0) ctx.scale(-1, 1);
+        ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
+        ctx.restore();
+      } else if(it.kind === 'hammer'){
+        const im = fx255Img('fg_hammer'); if(!im) continue;
+        const W = (it.opt.big ? 486 : 344) * (1 + 0.1 * k);
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fade * 1.25);
+        ctx.translate(it.x, it.y - (it.opt.big ? 96 : 74));
+        ctx.rotate((it.opt.rot || 0) + 0.22 * k);
+        if((it.opt.face || 1) < 0) ctx.scale(-1, 1);
+        ctx.drawImage(im, -W * 0.42, -H * 0.5, W, H);
+        ctx.restore();
+      } else if(it.kind === 'arrow'){
+        const im = fx255Img('ar_arrow'); if(!im) continue;
+        const ax0 = it.opt.x0, ay0 = it.opt.y0, ax1 = it.opt.x1, ay1 = it.opt.y1;
+        const px2 = ax0 + (ax1 - ax0) * k, py2 = ay0 + (ay1 - ay0) * k;
+        const ang = Math.atan2(ay1 - ay0, ax1 - ax0);
+        const W = 116 * (it.opt.big ? 1.35 : 1), H = W * (im.naturalHeight / im.naturalWidth);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, 1.15 - Math.pow(k, 2.4));
+        ctx.translate(px2, py2);
+        ctx.rotate(ang);
+        ctx.drawImage(im, -W * 0.6, -H * 0.5, W, H);
+        ctx.restore();
+      } else if(it.kind === 'rain'){
+        const im = fx255Img('ar_rain'); if(!im) continue;
+        const W = (it.opt.big ? 250 : 138);
+        const H = (it.opt.big ? 620 : 470);
+        ctx.save();
+        ctx.globalAlpha = fade * 0.95;
+        ctx.drawImage(im, it.x - W * 0.5, it.y - H, W, H);
+        ctx.restore();
+      }
+    }
+  }
+  /* 持续型：苦行僧气墙 / 锻造师锻魂 */
+  for(const p of (G.isPvp ? [G.player, G.player2] : [G.player])){
+    if(!p) continue;
+    if((p.guardUntil || 0) > now && v254IsJob(p, 'monkey')){
+      const im = fx255Img('kx_wall');
+      if(im){
+        const k = clamp((p.guardUntil - now) / 1.6, 0, 1);
+        const W = 210, H = W * (im.naturalHeight / im.naturalWidth) * 0.95;
+        ctx.save();
+        ctx.globalAlpha = (0.26 + 0.07 * Math.sin(now * 7)) * (0.55 + 0.45 * k);
+        ctx.drawImage(im, p.x - W * 0.5, p.y - 10 - H, W, H);
+        ctx.restore();
+      }
+    }
+    if((p.forgeSoulUntil || 0) > now){
+      const im = fx255Img('fg_soul');
+      if(im){
+        const left = p.forgeSoulUntil - now;
+        const W = 215 * (1 + 0.03 * Math.sin(now * 6));
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        const dir = p.facing || 1;
+        ctx.save();
+        ctx.globalAlpha = (0.44 + 0.14 * Math.sin(now * 8)) * (0.35 + 0.65 * Math.min(1, left / 0.6));
+        ctx.translate(p.x - dir * 16, p.y + 4);
+        ctx.scale(dir, 1);
+        ctx.drawImage(im, -W * 0.5, -H, W, H);
+        ctx.restore();
+      }
+    }
+  }
+  /* 神弓手箭域：地面法阵贴图 */
+  if(G.arZones && G.arZones.length){
+    const im = fx255Img('ar_field');
+    if(im){
+      for(const z of G.arZones){
+        if(z.kind !== 'field') continue;
+        const el = now - z.t0;
+        if(el > z.dur) continue;
+        const a = clamp(1 - el / z.dur, 0, 1);
+        const W = 540 * (0.92 + 0.06 * Math.sin(now * 3));
+        const H = W * (im.naturalHeight / im.naturalWidth) * 0.34;
+        ctx.save();
+        ctx.globalAlpha = a * (0.55 + 0.12 * Math.sin(now * 5));
+        ctx.drawImage(im, z.x - W * 0.5, z.y - H * 0.55, W, H);
+        ctx.restore();
+      }
+    }
+  }
 }
 
 /* ============================ 统一路由 ============================ */
@@ -27176,6 +27359,18 @@ try{
   regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=253');
   regFxImgLazy('cf_stone_w', 'assets/fx/cf_stone_w.webp?v=253');
   regFxImgLazy('cf_stone_b', 'assets/fx/cf_stone_b.webp?v=253');
+  /* ★v255 四职业实体贴图特效：金字墨爆 / 金笔锋 / 金莲台 / 佛光气墙 / 铁砧 / 锻魂 / 箭域法阵 / 落星光柱 */
+  regFxImgLazy('gg_burst',  'assets/fx/gg_burst.webp?v=255');
+  regFxImgLazy('gg_ink',    'assets/fx/gg_ink.webp?v=255');
+  regFxImgLazy('kx_lotus',  'assets/fx/kx_lotus.webp?v=255');
+  regFxImgLazy('kx_wall',   'assets/fx/kx_wall.webp?v=255');
+  regFxImgLazy('fg_anvil',  'assets/fx/fg_anvil.webp?v=255');
+  regFxImgLazy('fg_soul',   'assets/fx/fg_soul.webp?v=255');
+  regFxImgLazy('ar_field',  'assets/fx/ar_field.webp?v=255');
+  regFxImgLazy('ar_rain',   'assets/fx/ar_rain.webp?v=255');
+  regFxImgLazy('kx_staff',  'assets/fx/kx_staff.webp?v=255');
+  regFxImgLazy('fg_hammer', 'assets/fx/fg_hammer.webp?v=255');
+  regFxImgLazy('ar_arrow',  'assets/fx/ar_arrow.webp?v=255');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -54665,6 +54860,7 @@ function loopBody(now){
     if(typeof drawShadowThroatWorld === 'function') drawShadowThroatWorld(); /* ★v252 影刃：割喉气弧 */
     if(typeof drawGoldenGlyphWorld === 'function') drawGoldenGlyphWorld();   /* ★v254 丹青客：五行金字飞行/爆开 */
     if(typeof drawV254ZonesWorld === 'function') drawV254ZonesWorld();       /* ★v254 苦行僧气墙/莲、锻造师锻魂、神弓手箭域 */
+    if(typeof drawFx255World === 'function') drawFx255World();               /* ★v255 四职业实体贴图：墨爆/莲台/气墙/铁砧/锻魂/箭域/落星 */
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
     if(typeof pbDrawGauge === 'function' && G.player){
       pbDrawGauge(G.player);
