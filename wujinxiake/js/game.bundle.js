@@ -16497,13 +16497,14 @@ function spinAIBrain(p, dt){
 }
 
 /* ---------- 绘制：绳 / 陀螺 / 研磨环 / 陀螺化 ---------- */
-function spDrawTopAt(x, groundY, h, rot, size, alpha){
+function spDrawTopAt(x, groundY, h, rot, size, alpha, tilt){
   const tex = spTex('spin_top');
   const H = SPIN_TOP_BASE * (size || 1);
   const W = H * SPIN_TOP_ASPECT;
   const cy = groundY - (h || 0);
   ctx.save();
   ctx.translate(x, cy);
+  if(tilt) ctx.rotate(tilt);
   ctx.globalAlpha = (alpha === undefined ? 1 : alpha);
   /* 自转伪影：整体横向压扁，模拟绕竖轴旋转 */
   const sq = 0.42 + 0.58 * Math.abs(Math.cos(rot || 0));
@@ -16651,7 +16652,8 @@ function drawSpinWorld(){
     const hand = spHandPos(p);
     /* 手里没飞出去时，陀螺就在手上转 */
     if(!p.spTop){
-      spDrawTopAt(hand.x, p.y, (p.h || 0) + 92, now * 22, 0.5, 1);
+      /* 手持：贴在腰侧手心处、朝前微倾，不要悬在头顶 */
+      spDrawTopAt(hand.x + (p.facing || 1) * 9, p.y, (p.h || 0) + 52, now * 22, 0.34, 1, (p.facing || 1) * 0.62);
     }
     /* 绳：从手到陀螺 / 到被缠住的敌人 */
     if(p.spTop){
