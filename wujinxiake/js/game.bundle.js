@@ -4078,13 +4078,12 @@ bindMobileFrame();
 /* ===== 技能图标 ===== */
 const SKILL_ICONS = {
   sword: [
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12 L18 12" stroke-width="2.6"/><path d="M18 12 L22 12" stroke-width="3.2"/><path d="M8 9.5 L8 14.5" stroke-width="2"/><path d="M3 12 L5 12" stroke-width="2.4"/><path d="M1 9 L4 9" opacity="0.5"/><path d="M1 15 L4 15" opacity="0.5"/></svg>`,
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5 L12 19" stroke-width="2.6"/><path d="M12 19 L12 22" stroke-width="3.2"/><path d="M9 8 L15 8" stroke-width="2"/><path d="M12 5 L12 3" stroke-width="2.4"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2 L12 6.5" stroke-width="2.2"/><path d="M12 17.5 L12 22" stroke-width="2.2"/><path d="M2 12 L6.5 12" stroke-width="2.2"/><path d="M17.5 12 L22 12" stroke-width="2.2"/><circle cx="12" cy="12" r="5.5" opacity="0.3"/><circle cx="12" cy="12" r="8.5" opacity="0.15"/></svg>`
-,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 2 L12 6.5" stroke-width="2.2"/><path d="M12 17.5 L12 22" stroke-width="2.2"/><path d="M2 12 L6.5 12" stroke-width="2.2"/><path d="M17.5 12 L22 12" stroke-width="2.2"/><circle cx="12" cy="12" r="5.5" opacity="0.3"/><circle cx="12" cy="12" r="8.5" opacity="0.15"/></svg>`,
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 21 L15.5 8" stroke-width="2.1"/><path d="M15.5 8 L18.6 4.9" stroke-width="3"/><path d="M6 22 L18 10" stroke-width="2.1"/><path d="M18 10 L20.4 7.6" stroke-width="3"/><path d="M10 22.6 L20 12.6" stroke-width="2.1"/><path d="M20 12.6 L22.3 10.3" stroke-width="3"/><circle cx="2.6" cy="21.6" r="1" fill="currentColor" stroke="none" opacity="0.75"/></svg>`,
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="15" height="15" rx="2" opacity="0.32" stroke-dasharray="2 3"/><path d="M12 2 L12 7.5"/><path d="M12 22 L12 16.5"/><path d="M2 12 L7.5 12"/><path d="M22 12 L16.5 12"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6" opacity="0.2"/></svg>`,
-    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2 L5 13" stroke-width="2.2"/><path d="M12 1 L12 16" stroke-width="2.6"/><path d="M19 3 L19 12" stroke-width="2.2"/><path d="M5 13 L2.5 17 L7.5 17 Z" fill="currentColor" fill-opacity="0.85" stroke="none"/><path d="M12 16 L9 21 L15 21 Z" fill="currentColor" fill-opacity="0.9" stroke="none"/><path d="M19 12 L16.5 16 L21.5 16 Z" fill="currentColor" fill-opacity="0.85" stroke="none"/></svg>`
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2 L5 13" stroke-width="2.2"/><path d="M12 1 L12 16" stroke-width="2.6"/><path d="M19 3 L19 12" stroke-width="2.2"/><path d="M5 13 L2.5 17 L7.5 17 Z" fill="currentColor" fill-opacity="0.85" stroke="none"/><path d="M12 16 L9 21 L15 21 Z" fill="currentColor" fill-opacity="0.9" stroke="none"/><path d="M19 12 L16.5 16 L21.5 16 Z" fill="currentColor" fill-opacity="0.85" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12 L18 12" stroke-width="2.6"/><path d="M18 12 L22 12" stroke-width="3.2"/><path d="M8 9.5 L8 14.5" stroke-width="2"/><path d="M3 12 L5 12" stroke-width="2.4"/><path d="M1 9 L4 9" opacity="0.5"/><path d="M1 15 L4 15" opacity="0.5"/></svg>`
   ],
   blade: [
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 Q8 12 19 4" stroke-width="2.6"/><path d="M3 20 L2 22" stroke-width="2.2"/><path d="M13 9 Q15 6 14 3 Q17 6 16 9" fill="currentColor" fill-opacity="0.3" opacity="0.85"/></svg>`,
@@ -5689,12 +5688,12 @@ const WEAPONS = [
   { id:'sword', name:'青锋剑', color:'#9fe6ff', atkMul:1.0, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.8,reach:115,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:0.9,reach:110,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:1.0,reach:120,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:1.2,reach:125,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:140,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'剑开天门',key:'1',cost:12,cd:2.5,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础剑技',desc:'裂空召唤飞剑，自九天坠落重击目标'},
-      {name:'剑二十三',key:'2',cost:22,cd:5.5,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.1,src:'基础剑技',desc:'剑意化形，二十三道剑影连续斩击'},
-      {name:'万剑归宗',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:3.8,src:'基础剑技',desc:'万剑齐发覆盖战场，大招级范围伤害'},
-      {name:'独孤九剑',key:'4',cost:26,cd:11.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:6.0,src:'金庸《笑傲江湖》· 独孤求败',desc:'分身化九，九人各执一剑；剑成齐出，九柄实剑脱手飞斩最强之敌——无招胜有招'},
-      {name:'诛仙剑阵',key:'5',cost:45,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:10.9,src:'萧鼎《诛仙》· 诛仙剑阵',desc:'四剑自天而降插入地面围成剑阵，地面剑气横向贯穿扫射，最终四剑齐鸣爆阵'},
-      {name:'剑来',key:'6',cost:70,cd:26.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'烽火戏诸侯《剑来》',desc:'天开一线，万剑垂落——天地皆为我剑'}
+      {name:'剑二十三',key:'1',cost:22,cd:5.5,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.1,src:'基础剑技',desc:'剑意化形，二十三道剑影连续斩击'},
+      {name:'万剑归宗',key:'2',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:3.8,src:'基础剑技',desc:'万剑齐发覆盖战场，大招级范围伤害'},
+      {name:'独孤九剑',key:'3',cost:26,cd:11.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:6.0,src:'金庸《笑傲江湖》· 独孤求败',desc:'分身化九，九人各执一剑；剑成齐出，九柄实剑脱手飞斩最强之敌——无招胜有招'},
+      {name:'诛仙剑阵',key:'4',cost:45,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:10.9,src:'萧鼎《诛仙》· 诛仙剑阵',desc:'四剑自天而降插入地面围成剑阵，地面剑气横向贯穿扫射，最终四剑齐鸣爆阵'},
+      {name:'剑来',key:'5',cost:70,cd:26.0,unlock:26,plannedUnlock:26,maxLv:10,spCost:18,spStep:2,power:18.0,src:'烽火戏诸侯《剑来》',desc:'天开一线，万剑垂落——天地皆为我剑'},
+      {name:'一剑开天门',key:'6',cost:80,cd:30.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:22.0,src:'剑士本命 · 天门',desc:'乌云压顶，巨剑自天门垂落——剑未至，敌已不能动；剑士自身愈残，一剑斩敌之机愈高'}
     ] },
   { id:'blade', name:'斩马刀', color:'#ff8a4a', atkMul:1.35, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.1,reach:110,windup:0.10,strike:0.08,recover:0.15,kb:180,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:120,windup:0.10,strike:0.08,recover:0.15,kb:220,sound:'bladeSwing'},{type:'upcut',dmg:1.3,reach:115,windup:0.12,strike:0.08,recover:0.18,kb:260,sound:'bladeSwing'},{type:'chop',dmg:1.5,reach:130,windup:0.15,strike:0.10,recover:0.20,kb:350,sound:'bladeSwing'},{type:'slam',dmg:3.2,reach:150,windup:0.20,strike:0.10,recover:0.40,kb:600,launch:true,sound:'bladeSwing'} ],
@@ -7390,7 +7389,7 @@ const PVP_SKILL_FRAC = [0.035, 0.050, 0.065, 0.080, 0.105, 0.210];
    六招基础额度合计 88%，再加一条 88% 的绝对上限（pvpBudget.cap），
    一套最大化连招最多让对手掉 88% 生命，不会一套打死。 */
 const PVP_SKILL_FRAC_LEGACY = {
-  sword: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
+  sword: [0.090, 0.120, 0.150, 0.190, 0.270, 0.290],   /* ★v240 改序：6 技（一剑开天门）比 5 技略高 */
   blade: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
   spear: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
   fist:  [0.060, 0.090, 0.120, 0.150, 0.190, 0.270]
@@ -7398,6 +7397,9 @@ const PVP_SKILL_FRAC_LEGACY = {
 /* 练习模式一套连招的绝对上限。刀客/枪手自带的流血、破甲会把状态伤害叠在预算之外，
    所以它们的上限扣掉这部分，保证「一套打完最多掉 88%」这条总账成立。 */
 const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.865, spear:0.858, fist:0.880 };
+/* ★v240 剑士改序后的真人 PK 份额：5 技「剑来」保留原 6 技的 21%，
+   6 技「一剑开天门」略高一点（23%），其余四招仍是原来的 5/6.5/8/10.5%。 */
+const PVP_SKILL_FRAC_BY_WID = { sword: [0.050, 0.065, 0.080, 0.105, 0.210, 0.230] };
 /* 老牌四职业练习模式技能伤害放大：原始六招只够 40%~60%，放大后由 88% 硬上限收口。
    逐职业实测标定（刀客基础伤害最低，所以倍率最高），目标是六招都能把额度吃满。 */
 const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0 };
@@ -7409,7 +7411,8 @@ const PVP_LINK_BUFF = 0.040;
    演出未结束不允许放下一招，避免粒子叠加满天飞。6技能演出最长，允许到3.2秒。
    skillCastLockMs() 统一加尾部缓冲并做上下限夹取。 */
 const SKILL_CAST_DUR = {
-  sword:[200,150,0,0,720,300], blade:[190,0,0,0,700,900],
+  /* ★v240 剑士改序：6 技「一剑开天门」整场演出 6 秒 */
+  sword:[150,0,0,720,300,6000], blade:[190,0,0,0,700,900],
   spear:[780,0,0,500,320,760], fist:[0,100,720,0,880,1950],
   herb:[270,470,1000,300,0,900], axe:[540,60,60,660,70,1000],
   talisman:[200,900,1300,620,1300,1750], cauldron:[180,560,420,620,900,800],
@@ -7433,7 +7436,9 @@ const SKILL_CAST_DUR = {
 function skillCastLockMs(wid, idx){
   const base = (typeof SKILL_CAST_DUR !== 'undefined' && SKILL_CAST_DUR[wid] && SKILL_CAST_DUR[wid][idx]) || 0;
   const raw = base + 200;                       /* 特效尾部缓冲 */
-  const hi = (idx === 5 || wid === 'dice') ? 3200 : 2000;  /* 大招上限3.2s，普通招上限2s；骰子六招均需覆盖2秒摇骰演出 */
+  /* ★v240 剑士 6 技是 6 秒长演出，单独放宽上限；其余大招仍是 3.2s */
+  const hi = (wid === 'sword' && idx === 5) ? 6300
+           : ((idx === 5 || wid === 'dice') ? 3200 : 2000);
   return Math.max(450, Math.min(hi, raw));
 }
 /* ★★ v128 持续伤害补偿：流血/灼烧/蚀魂等状态会在技能预算外继续扣血。
@@ -12586,7 +12591,7 @@ const CHARACTERS = [
     pal:{skin:'#f0d9b8', cloth:'#1e3a5f', cloth2:'#122438', belt:'#ffd166', hat:'#0d1b2e', pants:'#122438'},
     hp:5000, mp:70, atk:10, spd:250, crit:3,
     color:'#9fe6ff',
-    skillDesc:['剑开天门', '剑二十三', '万剑归宗', '独孤九剑', '诛仙剑阵', '剑来']
+    skillDesc:['剑二十三', '万剑归宗', '独孤九剑', '诛仙剑阵', '剑来', '一剑开天门']
   },
   {
     id:'blademaster', name:'剑客', title:'大刀达人', weaponIdx:1, weaponType:'blade',
@@ -17437,133 +17442,562 @@ function pvpHeal(p, amount){
   return a;
 }
 
-function castSwordQi(){
-  /* 剑开天门：锁定目标位置，天空裂开，飞剑攻击目标 */
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const atkVal = skillAtkVal(p);
-  
-  /* ★ 智能锁定目标：活坐标，施法全程跟随敌人移动 */
-  const tgt = skAim(p, 200);
-  /* 裂痕位置：目标上方（实时跟随，敌人跑到哪就劈到哪） */
-  const crackX = () => tgt.x;
-  const crackY = () => tgt.y - 200;
-  
-  spawnText(p.x, p.y, 200, '剑 开 天 门', '#9fe6ff', 38);
-  p.action = {type:'swordCharge', dur:0.5, t:0};
-  
-  /* 第一阶段：天空震颤，裂痕预兆（只留少量尘屑，不再满天光点） */
-  for(let i=0;i<6;i++){
-    setTimeout(()=>{
-      if(!G || gameState!=='playing') return;
-      const cx = crackX() + rand(-40, 40);
-      const cy = crackY() + rand(-20, 20);
-      spawnParticles(cx, cy, 2, {color:'#7f9aa8', angle:rand(0, TAU), spread:0.5, spMin:40, spMax:120, lifeMin:0.2, lifeMax:0.4, sizeMin:2, sizeMax:4, grav:-60});
-      if(i === 3) addEffect('hitRing', cx, cy, 0.3, {color:'#8fc6dd', r:16});
-    }, i*55);
-  }
-  
-  /* 第二阶段：天空裂开 */
-  setTimeout(()=>{
-    if(!G || gameState!=='playing') return;
-    playSound('thunder');
-    
-    /* 天空裂痕 */
-    addEffect('skyCrack', crackX(), crackY(), 1.5, {width:180, color:'#9fe6ff'});
-    addEffect('skyCrack', crackX()-30, crackY()+20, 1.2, {width:120, color:'#d0f0ff'});
-    addEffect('skyCrack', crackX()+30, crackY()-20, 1.2, {width:120, color:'#d0f0ff'});
-    
-    /* 裂痕粒子（原来 80 颗发光点，现在只留少量碎石尘屑） */
-    for(let i=0;i<8;i++){
-      setTimeout(()=>{
-        if(!G || gameState!=='playing') return;
-        const cx = crackX() + rand(-60, 60);
-        const cy = crackY() + rand(-30, 30);
-        spawnParticles(cx, cy, 2, {color:i%2===0?'#8fb8c8':'#c8d6dc', angle:Math.PI/2, spread:0.8, spMin:60, spMax:150, lifeMin:0.3, lifeMax:0.55, sizeMin:2, sizeMax:5, grav:320});
-      }, i*45);
-    }
-    
-    /* 第三阶段：剑从手中飞出 */
-    setTimeout(()=>{
-      if(!G || gameState!=='playing') return;
-      playSound('swordSwing');
-      if(p.action && p.action.type==='swordCharge') p.action = null;
-      
-      /* ★v76 引子剑改由 fxSprite 光球承担：删掉原 flyingSword 斜向引子剑。
-         旧版从手飞向"天空裂痕"的斜剑(剑尖朝右上)与 v76 敌处显化的横向飞剑(剑尖朝右)
-         同时出现、方向打架，是画面违和的主因。光球引路 → 天门裂痕 → 敌身横向剑显化，
-         一条动线，意象统一。 */
-      
-      /* 第四阶段：剑到达裂痕后炸裂攻击 */
-      setTimeout(()=>{
-        if(!G || gameState!=='playing') return;
-        playSound('explosion');
-        
-        /* 剑在裂痕处炸裂 */
-        addEffect('explosion', crackX(), crackY(), 0.8, {r:200, color:'#9fe6ff'});
-        addEffect('explosion', crackX(), crackY(), 0.6, {r:150, color:'#fff'});
-        
-        /* 剑气从天空劈落攻击目标 */
-        meleeAoe(p, tgt.x, tgt.y, 250, atkVal*25.0, {kb:350, launch:true});
-        
-        /* 多道剑气从天而降：16 把实体飞剑（原来 8 道，单把伤害减半，总量不变） */
-        for(let i=0;i<16;i++){
-          setTimeout(()=>{
-            if(!G || gameState!=='playing') return;
-            const angle = (i/16)*TAU;
-            const dist = rand(80, 200);
-            const sx = tgt.x + Math.cos(angle)*dist;
-            const sy = tgt.y - 320;
-            const ex = tgt.x + Math.cos(angle)*dist*0.3;
-            const ey = tgt.y;
-            
-            /* 剑气投射物：真实剑模型飞行 */
-            const dx = ex-sx, dy = ey-sy;
-            const speed = 1250;
-            const flightTime = Math.hypot(dx, dy)/speed;
-            G.projectiles.push({ kind:'realSword', x:sx, y:sy, h:60, vx:(dx/Math.hypot(dx,dy))*speed, vy:(dy/Math.hypot(dx,dy))*speed, life:flightTime+0.1, w:80, hh:50, dmg:atkVal*2.5, pierce:1, hitSet:new Set(), color:'#9fe6ff', facing:Math.sign(dx)||1, rot:Math.atan2(dy, dx), owner:p });
-            
-            /* 剑身后只留一丝气流，不再拖一长串光点 */
-            spawnParticles(sx, sy, 2, {color:'#8fb8c8', angle:Math.atan2(dy, dx), spread:0.3, spMin:60, spMax:160, lifeMin:0.15, lifeMax:0.3, sizeMin:2, sizeMax:4, grav:0});
-          }, i*32);
-        }
-        
-        /* 落地冲击：只留 5 处土石翻起（原来 12 处光爆 + 200 颗碎片） */
-        for(let i=0;i<5;i++){
-          setTimeout(()=>{
-            if(!G || gameState!=='playing') return;
-            const a = i*(TAU/5);
-            const dist = rand(50, 150);
-            const ex = tgt.x + Math.cos(a)*dist;
-            const ey = tgt.y + Math.sin(a)*dist*0.3;
-            addEffect('explosion', ex, ey, 0.45, {r:48, color:'#8fb8c8'});
-            addEffect('groundCrack', tgt.x, tgt.y, 1.0, {delay:i*0.04, angle:a, color:'#9fe6ff'});
-            spawnParticles(ex, ey, 2, {color:i%2===0?'#a8c4d0':'#8fa8b4', angle:-Math.PI/2, spread:1.0, spMin:80, spMax:220, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:520});
-          }, i*55);
-        }
-        
-        /* 碎石飞溅：8 处，每处 2 颗（原来 50 处 × 4 颗） */
-        for(let i=0;i<8;i++){
-          const a = rand(0, TAU);
-          const spd = rand(150, 420);
-          setTimeout(()=>{
-            if(!G || gameState!=='playing') return;
-            spawnParticles(tgt.x+rand(-30,30), tgt.y-20+rand(-30,30), 2, {color:i%2===0?'#b6c8d0':'#8fa8b4', angle:a, spread:1.2, spMin:spd*0.4, spMax:spd, lifeMin:0.4, lifeMax:0.85, sizeMin:2, sizeMax:6, grav:620});
-          }, i*22);
-        }
-        
-        /* 冲击波：只留两圈 */
-        for(let r=0;r<2;r++){
-          setTimeout(()=>{
-            if(!G || gameState!=='playing') return;
-            addEffect('hitRing', tgt.x, tgt.y-20, 0.45, {color:'#8fc6dd', r:60+r*50});
-          }, r*70);
-        }
-        
-        G.shake = Math.max(G.shake, 30); G.flash = 0.22; G.hitFlashColor = '#bcd8e4'; fxHitstop(0.18);
-      }, 600);
-    }, 400);
-  }, 400);
+/* ================= ★★v240 剑士 6 技 · 一剑开天门 =================
+   时间轴全部按 G.t（游戏时间）推进，暂停/结算都不会跑飞：
+     0.00  起手：天色骤沉，灰色层叠乌云从目标头顶压下来
+     0.70  巨剑自云中露头 —— 这一瞬起目标被「剑锁」钉死：不能移动、不能施法、不能普攻
+     0.70~2.45  巨剑缓缓垂落（缓出，越落越慢）
+     2.45~3.02  悬停在目标头顶，剑身符文与刃口冷光渐亮
+     3.02~3.32  猛然贯下，一剑穿透敌身
+     3.32  结算：按剑士自身气血/法力的残留程度决定「一剑斩杀」概率
+     3.32~4.60  剑身钉在地上，地面炸裂、石板翻起、碎石与尘土四散
+     4.60~6.00  剑化光尘散去，乌云退开，目标恢复行动
+   ================================================================= */
+const SG_T_CLOUD = 0.55;      /* 乌云压顶完成 */
+const SG_T_SHOW  = 0.70;      /* 巨剑露头（剑锁生效） */
+const SG_T_HOVER = 2.45;      /* 悬停于目标头顶 */
+const SG_T_STAB  = 3.02;      /* 贯下开始 */
+const SG_T_HIT   = 3.32;      /* 剑尖贯入敌身 */
+const SG_T_END   = 6.00;      /* 演出结束 */
+const SG_FREEZE  = 5.30;      /* 剑锁时长 = SG_T_END - SG_T_SHOW */
+const SG_SWORD_H = 820;       /* 巨剑绘制高度（世界像素） */
+const SG_SWORD_W = 166;       /* 巨剑绘制宽度：严格按贴图 243×1200 的原始比例，避免被拉成柱子 */
+const SG_KILL_MIN = 0.05;     /* 满血满蓝时的斩杀率 */
+const SG_KILL_MAX = 0.60;     /* 残血残蓝时的斩杀率上限 */
+
+function sgEaseOut(t){ return 1 - Math.pow(1 - t, 3); }
+function sgEaseIn(t){ return t * t * t; }
+/* 斩杀概率：剑士自身的血量与蓝量越残，剑越快 */
+function sgKillChance(p){
+  const hpFrac = clamp((p.hp || 0) / Math.max(1, p.maxHp || 1), 0, 1);
+  const mpFrac = (p.maxMp ? clamp((p.mp || 0) / p.maxMp, 0, 1) : 0);
+  const lack = clamp(0.62 * (1 - hpFrac) + 0.38 * (1 - mpFrac), 0, 1);
+  return clamp(SG_KILL_MIN + lack * (SG_KILL_MAX - SG_KILL_MIN), SG_KILL_MIN, SG_KILL_MAX);
 }
+/* 剑尖的世界 Y 坐标：露头 → 缓缓垂落 → 悬停 → 贯下 → 钉死 */
+function sgTipY(el, vy){
+  if(el < SG_T_HOVER){
+    const k = sgEaseOut(clamp((el - SG_T_SHOW) / (SG_T_HOVER - SG_T_SHOW), 0, 1));
+    return (vy - 1180) + ((vy - 135) - (vy - 1180)) * k;
+  }
+  if(el < SG_T_STAB) return vy - 135 + Math.sin(el * 2.2) * 5;
+  if(el < SG_T_HIT){
+    const k = sgEaseIn(clamp((el - SG_T_STAB) / (SG_T_HIT - SG_T_STAB), 0, 1));
+    return (vy - 135) + ((vy + 78) - (vy - 135)) * k;
+  }
+  return vy + 78;
+}
+
+/* 一剑开天门：施法入口 */
+function castSwordTianmen(){
+  const p = currentSkillCaster || G.player;
+  if(!p) return;
+  if(G.swordGate) return;                       /* 演出中不重复开演 */
+  playSound('skillCast');
+  /* 目标：只看「施法者的对面」，施法者永远不会被自己选中（v227 的老坑） */
+  let v = null;
+  if(G.isPvp){
+    const foe = (p === G.player) ? G.player2 : G.player;
+    if(foe && !foe.dead) v = foe;
+  }else{
+    const tg = (typeof skAim === 'function') ? skAim(p, 780) : null;
+    if(tg && skAlive(tg)) v = tg;
+  }
+  if(!v && typeof skAim === 'function'){
+    const tg2 = skAim(p, 780);
+    if(tg2 && skAlive(tg2)) v = tg2;
+  }
+  const vx = clamp(v ? v.x : p.x + p.facing * 300, WORLD_L + 60, WORLD_R - 60);
+  const vy = v ? v.y : p.y;
+  p.facing = (vx < p.x) ? -1 : 1;
+  G.swordGate = {
+    t0:(G.t || 0), p:p, v:v, vx:vx, vy:vy, facing:p.facing,
+    hitDone:false, frozen:false, exec:false, execP:sgKillChance(p), result:'',
+    clouds:null, seed:(Math.floor((G.t||0)*1000) ^ 0x5f3a)
+  };
+  sgBuildClouds(G.swordGate);
+  /* 施法者：全程站桩、霸体（6 技该有的分量），技能锁由 skillCastLockMs 管 */
+  p.rootT  = Math.max(p.rootT  || 0, SG_T_END + 0.15);
+  p.invuln = Math.max(p.invuln || 0, SG_T_END);
+  skCastPose(p, 1.5, '', '#cfd9e4', 50);
+  skCastAura(p, 1.2, '#9fb4c7', 3);
+  playSound('wkRise');
+  G.flash = Math.max(G.flash||0, 0.14); G.hitFlashColor = '#8fa2b4';
+  G.shake = Math.max(G.shake||0, 6);
+  addEffect('skillSigil', p.x, p.y, 1.1, {kind:'demon', r:150, h:40,
+    color:'#3a4450', color2:'#b9c9d8', color3:'#12161c', spin:0.8});
+}
+
+/* 结算：斩杀判定 + 伤害 */
+function sgResolve(ev){
+  const p = ev.p, v = ev.v;
+  const A = (typeof skillAtkVal === 'function') ? skillAtkVal(p) : 1;
+  const x = ev.vx, y = ev.vy;
+  playSound('explosion');
+  playSound('swordSwing');
+  G.shake = Math.max(G.shake||0, 36);
+  G.flash = Math.max(G.flash||0, 0.5); G.hitFlashColor = '#e8f1f8';
+  if(typeof fxHitstop === 'function') fxHitstop(0.20);
+  addEffect('hitRing', x, y - 18, 0.7, {color:'#d8e6f0', r:130});
+  addEffect('shockWave', x, y, 0.6, {facing:1, r:320, color:'#b9c8d6'});
+  addEffect('explosion', x, y - 10, 0.62, {color:'#c8d6e2', r:150});
+  spawnParticles(x, y - 20, 46, {color:'#c9d6e0', spMin:180, spMax:760,
+    lifeMin:0.35, lifeMax:1.05, sizeMin:2, sizeMax:7, grav:420});
+  spawnParticles(x, y - 40, 26, {color:'#8c9aa6', spMin:60, spMax:340,
+    lifeMin:0.5, lifeMax:1.3, sizeMin:3, sizeMax:9, grav:-40});
+  /* 地面：放射裂纹 + 翻起的石板 + 尘土（跟着演出一起淡，不落地裂常驻贴图） */
+  for(let i = 0; i < 9; i++){
+    const a = (i / 9) * TAU + rand(-0.12, 0.12);
+    addEffect('groundCrack', x, y, 1.1, {delay:i * 0.03, angle:a, color:i % 3 ? '#7f8c99' : '#cfdae4'});
+  }
+  /* 剑尖入地处的地心烧红：三道短小的暗红裂纹 + 上升余烬，冷兵器也要"烫"一下 */
+  for(let i = 0; i < 3; i++){
+    const a2 = (i / 3) * TAU + 0.5;
+    addEffect('groundCrack', x, y - 2, 0.75, {delay:0.02 + i * 0.04, angle:a2, color:'#ff7a4a'});
+  }
+  spawnParticles(x, y - 6, 18, {color:'#ffb066', spMin:40, spMax:190,
+    lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:5, grav:-150});
+  for(let i = 0; i < 14; i++){
+    const a = rand(0, TAU), d = rand(30, 190);
+    spawnParticles(x + Math.cos(a)*d, y + Math.sin(a)*d*0.4, 3,
+      {color:i%2 ? '#9aa7b3' : '#c4d0da', angle:-Math.PI/2 + rand(-0.5,0.5), spread:0.9,
+       spMin:90, spMax:340, lifeMin:0.4, lifeMax:0.95, sizeMin:3, sizeMax:9, grav:640});
+  }
+  if(!v || v.dead){ ev.result = 'none'; return; }
+  const isBoss = !!(v.isBoss || v.boss || v.elite || (v.def && v.def.boss));
+  const chance = sgKillChance(p);
+  ev.execP = chance;
+  const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
+               ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true, noCounter:true};
+  const roll = Math.random() < chance;
+  ev.exec = roll;
+  if(roll && !isBoss){
+    ev.result = 'kill';
+    if(v === G.player || v === G.player2) damagePvpPlayer(v, Math.max(1, Math.round(v.hp || 1)), p, opt);
+    else if(typeof damageEnemy === 'function') damageEnemy(v, Math.max(1, Math.round(v.hp || 1)), p, opt);
+    spawnText(v.x, v.y - 170, 190, '一 剑 · 斩', '#eef6ff', 40);
+    spawnText(v.x, v.y - 120, 150, '斩杀 ' + Math.round(chance * 100) + '%', '#ff5a6e', 22);
+    G.flash = Math.max(G.flash||0, 0.75); G.hitFlashColor = '#ffffff';
+    G.shake = Math.max(G.shake||0, 46);
+    if(typeof fxHitstop === 'function') fxHitstop(0.30);
+    addEffect('hitRing', v.x, v.y - 60, 0.9, {color:'#ffffff', r:210});
+    spawnParticles(v.x, v.y - 60, 40, {color:'#ffffff', spMin:120, spMax:620,
+      lifeMin:0.3, lifeMax:0.9, sizeMin:2, sizeMax:6, grav:180});
+    return;
+  }
+  /* BOSS / 精英：不整条命秒掉，改成重创 + 破防，避免刷图一击通关 */
+  if(isBoss && roll){
+    ev.result = 'boss';
+    const dmg = Math.max(1, Math.round((v.maxHp || v.hp || 1) * 0.60));
+    if(typeof damageEnemy === 'function') damageEnemy(v, dmg, p, opt);
+    v.statusMark = {kind:'weaken', atkMul:0.8, until:(G.t||0) + 5, armAt:(G.t||0), bonus:0.2,
+                    name:'剑创·破防', color:'#cfd9e4'};
+    spawnText(v.x, v.y - 160, 170, '剑 创 · 破 防', '#dfe9f2', 26);
+    return;
+  }
+  ev.result = 'hit';
+  meleeAoe(p, x, y - 10, 240, A * 300, {noInvuln:true, trueHit:true, kb:520, launch:true, noBoost:true});
+  spawnText(v.x, v.y - 150, 150, '斩杀 ' + Math.round(chance * 100) + '% · 未中', '#9fb4c7', 18);
+}
+
+/* 每帧推进（挂在 updateWukongEvent 之后） */
+function updateSwordGate(dt){
+  if(!G) return;
+  const ev = G.swordGate;
+  if(!ev) return;
+  const el = (G.t || 0) - ev.t0;
+  const v = ev.v;
+  /* 剑还没露出云层前，敌人还能跑 → 剑尖一直跟着他（保证"扎的就是他"） */
+  if(el < SG_T_SHOW && v && !v.dead){
+    ev.vx = clamp(v.x, WORLD_L + 60, WORLD_R - 60);
+    ev.vy = v.y;
+  }
+  /* 巨剑露头的那一瞬：剑锁落下 */
+  if(!ev.frozen && el >= SG_T_SHOW){
+    ev.frozen = true;
+    if(v && !v.dead){
+      v.rootT = Math.max(v.rootT || 0, SG_FREEZE + 0.3);
+      v.rootColor = '#9fb4c7';
+      spawnText(v.x, v.y - 150, 150, '剑 锁 · 不 能 动', '#cfd9e4', 22);
+      addEffect('hitRing', v.x, v.y, 0.5, {color:'#aebccb', r:88});
+      playSound('statusHit');
+    }
+  }
+  if(!ev.hitDone && el >= SG_T_HIT){
+    ev.hitDone = true;
+    sgResolve(ev);
+  }
+  if(el >= SG_T_END){
+    if(v && !v.dead && v.rootT) v.rootT = 0;
+    if(ev.p) ev.p.rootT = 0;
+    G.swordGate = null;
+  }
+}
+
+/* 巨剑贴图（懒加载） */
+function sgSwordTex(){
+  const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.sword_gate : null;
+  return (im && im.ok) ? im : null;
+}
+/* 剑体白模：只保留轮廓（RGB 全白、alpha 与原图同），用来在剑身后面垫一圈发光的刃边 */
+let SG_TEX_MASK = null;
+function sgSwordMask(){
+  const im = sgSwordTex();
+  if(!im) return null;
+  if(SG_TEX_MASK && SG_TEX_MASK.src === im.src && SG_TEX_MASK.ready) return SG_TEX_MASK.c;
+  try{
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const c2 = cv.getContext('2d');
+    c2.drawImage(im, 0, 0, w, h);
+    const d = c2.getImageData(0, 0, w, h);
+    const px = d.data;
+    for(let i = 0; i < px.length; i += 4){
+      if(!px[i + 3]) continue;
+      px[i] = 255; px[i + 1] = 255; px[i + 2] = 255;
+      px[i + 3] = Math.min(255, Math.round(px[i + 3] * 1.15));
+    }
+    c2.putImageData(d, 0, 0);
+    SG_TEX_MASK = {src:im.src, c:cv, ready:true};
+    return cv;
+  }catch(e){
+    SG_TEX_MASK = null;
+    return null;
+  }
+}
+/* 提亮版贴图：一次性把暗铁调亮（不能被乌云吃掉），之后每帧直接用，避免 ctx.filter 拖帧 */
+let SG_TEX_HI = null;
+function sgSwordTexHi(){
+  const im = sgSwordTex();
+  if(!im) return null;
+  if(SG_TEX_HI && SG_TEX_HI.src === im.src && SG_TEX_HI.ready) return SG_TEX_HI.c;
+  try{
+    const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const c2 = cv.getContext('2d');
+    c2.drawImage(im, 0, 0, w, h);
+    const d = c2.getImageData(0, 0, w, h);
+    const px = d.data;
+    for(let i = 0; i < px.length; i += 4){
+      const a = px[i + 3];
+      if(!a) continue;
+      /* ① 补实不透明：原图整体半透明(≈125)，剑身会被背后的光透成白雾，这里把 alpha 拉满 */
+      px[i + 3] = Math.min(255, Math.round(a * 2.35));
+      /* ② 提亮 + 轻抬暗部：暗铁在乌云前仍能看出铁色，不糊成一片 */
+      const v = px[i] * 0.34 + px[i + 1] * 0.34 + px[i + 2] * 0.32;
+      const k = 1.62 + (v < 90 ? (90 - v) / 90 * 0.30 : 0);
+      px[i]     = Math.min(255, px[i] * k + 16);
+      px[i + 1] = Math.min(255, px[i + 1] * k + 18);
+      px[i + 2] = Math.min(255, px[i + 2] * k + 22);
+    }
+    c2.putImageData(d, 0, 0);
+    SG_TEX_HI = {src:im.src, c:cv, ready:true};
+    return cv;
+  }catch(e){
+    SG_TEX_HI = null;
+    return null;
+  }
+}
+/* 无贴图时的兜底：程序化画一把剑，保证不会变成"什么都没有" */
+function sgDrawFallbackSword(W, H){
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-W * 0.20, -H * 0.13);
+  ctx.lineTo(-W * 0.16, -H * 0.80);
+  ctx.lineTo(0, -H * 0.86);
+  ctx.lineTo(W * 0.16, -H * 0.80);
+  ctx.lineTo(W * 0.20, -H * 0.13);
+  ctx.closePath();
+  const g = ctx.createLinearGradient(-W * 0.2, 0, W * 0.2, 0);
+  g.addColorStop(0, '#3a424c'); g.addColorStop(0.45, '#8d9aa6');
+  g.addColorStop(0.55, '#c9d6e2'); g.addColorStop(1, '#333b45');
+  ctx.fillStyle = g; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(20,26,32,0.9)'; ctx.stroke();
+  ctx.fillStyle = '#6c5a3a';
+  ctx.fillRect(-W * 0.46, -H * 0.16, W * 0.92, H * 0.034);
+  ctx.fillStyle = '#2a2f36';
+  ctx.fillRect(-W * 0.085, -H * 1.0, W * 0.17, H * 0.16);
+}
+
+/* 世界层：巨剑本体（画在角色之后，才能"穿透"敌人） */
+function drawSwordGateWorld(){
+  const ev = G && G.swordGate;
+  if(!ev) return;
+  const el = (G.t || 0) - ev.t0;
+  if(el < SG_T_SHOW) return;
+  const tipY = sgTipY(el, ev.vy);
+  if(tipY < -SG_SWORD_H * 0.9) return;                 /* 还在云上，整把剑都在画面外，不用画 */
+  const fade = (el > 4.55) ? clamp(1 - (el - 4.55) / 1.45, 0, 1) : 1;
+  if(fade <= 0.001) return;
+  const tex = sgSwordTex();
+  const H = SG_SWORD_H, W = SG_SWORD_W;
+  const sway = (el < SG_T_STAB) ? Math.sin(el * 2.6) : 0;
+  const x = ev.vx + sway * 4;
+  /* 垂落时带一点斜插的姿态（像参考图那样不是笔直一根），悬停时立正，贯下时笔直扎下 */
+  const leanP = clamp((el - SG_T_SHOW) / Math.max(0.001, (SG_T_HOVER - SG_T_SHOW)), 0, 1);
+  const tilt = (el < SG_T_STAB) ? (0.085 * (1 - leanP) + sway * 0.012) : 0;
+  const falling = (el >= SG_T_STAB && el < SG_T_HIT);
+  /* 刃光强度：露头就有淡光，悬停到贯下最亮 */
+  const glowK = clamp((el - SG_T_SHOW) / (SG_T_HOVER - SG_T_SHOW) * 0.9 + 0.10, 0, 1) * fade;
+  ctx.save();
+  ctx.translate(x, tipY);
+  ctx.rotate(tilt);
+  /* 高速贯下时的叠影（帧动画感：同一把剑的连续残影） */
+  if(falling){
+    for(let i = 1; i <= 3; i++){
+      const d = i * 46;
+      ctx.globalAlpha = fade * (0.22 - i * 0.055);
+      if(tex) ctx.drawImage(tex, -W/2, -H - d, W, H);
+      else { ctx.save(); ctx.translate(0, -d); sgDrawFallbackSword(W, H); ctx.restore(); }
+    }
+  }
+  ctx.globalAlpha = fade;
+  /* ① 云隙天光：剑背后那片撕开乌云的惨白亮光（参考图里最抓眼的一笔） */
+  if(glowK > 0.02){
+    const pulse = 0.80 + Math.sin(el * 7.5) * 0.12;
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.save();
+    ctx.translate(0, -H * 0.70);
+    ctx.scale(0.55, 1.20);
+    const halo = ctx.createRadialGradient(0, 0, 10, 0, 0, H * 0.44);
+    halo.addColorStop(0, 'rgba(215,232,250,' + (0.20 * glowK * pulse * fade).toFixed(3) + ')');
+    halo.addColorStop(0.34, 'rgba(160,192,224,' + (0.11 * glowK * pulse * fade).toFixed(3) + ')');
+    halo.addColorStop(0.72, 'rgba(110,145,185,' + (0.04 * glowK * pulse * fade).toFixed(3) + ')');
+    halo.addColorStop(1, 'rgba(80,115,160,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, H * 0.44, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* ② 刃边发光：白色剑形垫在剑体后面并略微放大，只在轮廓外露出一圈白光 */
+  const texHi = sgSwordTexHi() || tex;
+  const mask = sgSwordMask();
+  if(glowK > 0.02 && (mask || tex)){
+    const pulse3 = 0.80 + Math.sin(el * 7.5) * 0.14;
+    const sc = 1.026 + 0.008 * Math.sin(el * 5.1);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = fade * glowK * 0.72 * pulse3;
+    ctx.shadowColor = 'rgba(190,220,250,0.95)';
+    ctx.shadowBlur = 9;
+    const msrc = mask || tex;
+    const mw = W * sc, mh = H * sc;
+    ctx.drawImage(msrc, -mw / 2, -mh, mw, mh);
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = fade;
+  }
+  if(tex){
+    ctx.shadowColor = 'rgba(6,9,14,0.85)';
+    ctx.shadowBlur = 14;
+    ctx.drawImage(texHi, -W/2, -H, W, H);
+    ctx.shadowBlur = 0;
+  }else{
+    sgDrawFallbackSword(W, H);
+  }
+  /* 刃口冷光：沿剑身一条细亮线，越接近贯入越亮 */
+  if(glowK > 0.01){
+    const pulse2 = 0.62 + Math.sin(el * 9) * 0.18;
+    const lg = ctx.createLinearGradient(0, 0, 0, -H * 0.94);
+    lg.addColorStop(0, 'rgba(255,255,255,' + (0.58 * glowK * pulse2).toFixed(3) + ')');
+    lg.addColorStop(0.40, 'rgba(200,228,250,' + (0.28 * glowK * pulse2).toFixed(3) + ')');
+    lg.addColorStop(1, 'rgba(160,200,235,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = lg;
+    ctx.beginPath();
+    ctx.moveTo(-W * 0.042, -H * 0.11);
+    ctx.lineTo(W * 0.042, -H * 0.11);
+    ctx.lineTo(W * 0.018, -H * 0.955);
+    ctx.lineTo(-W * 0.018, -H * 0.955);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+  /* 落点：剑尖没入地面的白光与地面余温 */
+  if(el >= SG_T_HIT){
+    const it = clamp((el - SG_T_HIT) / 0.5, 0, 1);
+    const keep = (el < 4.6) ? 1 : fade;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const rr = 130 + it * 90;
+    const rg = ctx.createRadialGradient(ev.vx, ev.vy + 40, 4, ev.vx, ev.vy + 40, rr);
+    rg.addColorStop(0, 'rgba(255,255,255,' + (0.40 * (1 - it * 0.45) * keep).toFixed(3) + ')');
+    rg.addColorStop(0.45, 'rgba(180,205,228,' + (0.26 * keep).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(140,170,200,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.ellipse(ev.vx, ev.vy + 40, rr, rr * 0.42, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* 乌云：一次性算好云团，之后每帧只按时间漂移（不重算几何） */
+function sgBuildClouds(ev){
+  const R = wkRand(ev.seed | 0);
+  const arr = [];
+  for(let i = 0; i < 26; i++){
+    const deep = (i % 3 === 0);          /* 每三团里有一团压得更低，形成层叠 */
+    arr.push({
+      x: R() * VW * 1.24 - VW * 0.12,
+      y: (deep ? VH * (0.11 + R() * 0.08) : VH * (0.00 + R() * 0.10)),
+      r: (deep ? 140 : 100) + R() * 190,
+      a: (deep ? 0.42 : 0.32) + R() * 0.28,
+      sp: (0.10 + R() * 0.30) * (i % 2 ? 1 : -1),
+      ph: R() * TAU,
+      tone: R()
+    });
+  }
+  ev.clouds = arr;
+}
+
+/* 屏幕层：乌云 / 光柱 / 压暗 / 标题（画在世界之后、HUD 之前） */
+function drawSwordGateScreen(){
+  const ev = G && G.swordGate;
+  if(!ev) return;
+  const el = (G.t || 0) - ev.t0;
+  const camX = (G.camera ? G.camera.x : 0);
+  const sx = ev.vx - camX;
+  const fadeOut = clamp(1 - (el - 4.85) / 1.15, 0, 1);
+  const amt = clamp(el / SG_T_CLOUD, 0, 1) * fadeOut;
+  if(amt <= 0.002) return;
+  ctx.save();
+  /* 1) 世界去饱和 + 压暗（只压上半部与四周，脚边还看得见） */
+  if(typeof wkBlendSupported === 'function' && wkBlendSupported()){
+    ctx.globalCompositeOperation = 'saturation';
+    ctx.globalAlpha = 0.9 * amt;
+    ctx.fillStyle = '#7d7d7d';
+    ctx.fillRect(0, 0, VW, VH);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+  }
+  const vg = ctx.createRadialGradient(sx, VH * 0.52, 170, sx, VH * 0.52, VW * 0.74);
+  vg.addColorStop(0, 'rgba(10,14,20,' + (0.02 * amt).toFixed(3) + ')');
+  vg.addColorStop(0.5, 'rgba(8,11,16,' + (0.17 * amt).toFixed(3) + ')');
+  vg.addColorStop(1, 'rgba(4,6,10,' + (0.60 * amt).toFixed(3) + ')');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, VW, VH);
+  /* 2) 灰色层叠乌云：先铺一整片暗云底，再叠受光的云团（暗核 + 亮边 = 有体积） */
+  const sheet = ctx.createLinearGradient(0, 0, 0, VH * 0.30);
+  sheet.addColorStop(0, 'rgba(11,14,19,' + (0.86 * amt).toFixed(3) + ')');
+  sheet.addColorStop(0.30, 'rgba(18,22,29,' + (0.70 * amt).toFixed(3) + ')');
+  sheet.addColorStop(0.62, 'rgba(24,29,37,' + (0.44 * amt).toFixed(3) + ')');
+  sheet.addColorStop(1, 'rgba(28,34,43,0)');
+  ctx.fillStyle = sheet;
+  ctx.fillRect(0, 0, VW, VH * 0.30);
+  const clouds = ev.clouds || [];
+  ctx.globalCompositeOperation = 'source-over';
+  for(let i = 0; i < clouds.length; i++){
+    const c = clouds[i];
+    const bx = c.x + Math.sin(el * c.sp + c.ph) * 26;
+    const by = c.y + Math.cos(el * c.sp * 0.75 + c.ph) * 10 - (1 - amt) * 34;
+    /* 暗核 */
+    const gg = ctx.createRadialGradient(bx, by, c.r * 0.08, bx, by, c.r);
+    gg.addColorStop(0, 'rgba(14,17,22,' + (c.a * amt).toFixed(3) + ')');
+    gg.addColorStop(0.55, 'rgba(19,23,30,' + (c.a * 0.66 * amt).toFixed(3) + ')');
+    gg.addColorStop(1, 'rgba(24,29,37,0)');
+    ctx.fillStyle = gg;
+    ctx.beginPath();
+    ctx.arc(bx, by, c.r, 0, TAU);
+    ctx.fill();
+    /* 云顶受光的一侧：灰白亮边，立刻有"层叠翻滚"的体积感 */
+    const hx = bx - c.r * 0.26, hy = by - c.r * 0.30;
+    const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, c.r * 0.92);
+    const hi = (0.16 + c.tone * 0.22) * amt * (0.7 + 0.3 * Math.sin(el * 0.9 + c.ph));
+    hg.addColorStop(0, 'rgba(158,170,186,' + hi.toFixed(3) + ')');
+    hg.addColorStop(0.5, 'rgba(120,132,148,' + (hi * 0.45).toFixed(3) + ')');
+    hg.addColorStop(1, 'rgba(100,112,128,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.arc(hx, hy, c.r * 0.92, 0, TAU);
+    ctx.fill();
+  }
+  /* 云底压边：一条横扫的暗带，让云"有厚度"而不是一团团棉花 */
+  const bandG = ctx.createLinearGradient(0, VH * 0.02, 0, VH * 0.26);
+  bandG.addColorStop(0, 'rgba(10,13,18,' + (0.66 * amt).toFixed(3) + ')');
+  bandG.addColorStop(1, 'rgba(14,17,23,0)');
+  ctx.fillStyle = bandG;
+  ctx.fillRect(0, VH * 0.02, VW, VH * 0.24);
+  /* 云中雷光：偶尔一记闷闪，提醒"天正在开" */
+  const flick = Math.pow(Math.max(0, Math.sin(el * 2.05) * Math.sin(el * 5.7 + 1.2)), 6) * amt;
+  if(flick > 0.012){
+    const fg = ctx.createRadialGradient(sx, VH * 0.06, 20, sx, VH * 0.06, VW * 0.55);
+    fg.addColorStop(0, 'rgba(215,232,250,' + (0.30 * flick).toFixed(3) + ')');
+    fg.addColorStop(0.55, 'rgba(180,205,232,' + (0.12 * flick).toFixed(3) + ')');
+    fg.addColorStop(1, 'rgba(150,180,210,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, 0, VW, VH * 0.34);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* 3) 云隙光柱：从剑落下的那条缝里透下来 */
+  const beams = 4;
+  for(let i = 0; i < beams; i++){
+    const k = (i - (beams - 1) / 2);
+    const a0 = k * 0.115 + Math.sin(el * 1.5 + i) * 0.010;
+    const top = VH * 0.09;
+    const len = VH * (0.46 + (i % 3) * 0.06);
+    const w0 = 12 + (i % 2) * 7;
+    const w1 = w0 * 2.6;
+    const bx0 = sx + k * 20;
+    const g2 = ctx.createLinearGradient(bx0, top, bx0 + Math.tan(a0) * len, top + len);
+    const ba = (0.075 + 0.04 * Math.sin(el * 2.2 + i * 1.7)) * amt;
+    g2.addColorStop(0, 'rgba(212,230,246,' + (ba * 1.4).toFixed(3) + ')');
+    g2.addColorStop(0.55, 'rgba(190,212,232,' + (ba * 0.55).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(180,205,230,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = g2;
+    ctx.beginPath();
+    ctx.moveTo(bx0 - w0 * 0.5, top);
+    ctx.lineTo(bx0 + w0 * 0.5, top);
+    ctx.lineTo(bx0 + Math.tan(a0) * len + w1 * 0.5, top + len);
+    ctx.lineTo(bx0 + Math.tan(a0) * len - w1 * 0.5, top + len);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  /* 4) 标题：一 剑 开 天 门 */
+  const tk = clamp((el - 0.12) / 0.36, 0, 1);
+  if(tk > 0){
+    const chars = '一剑开天门'.split('');
+    const pop = 1 + (1 - sgEaseOut(tk)) * 0.5;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const by = VH * 0.155;
+    for(let i = 0; i < chars.length; i++){
+      const ck = clamp((el - 0.12 - i * 0.06) / 0.30, 0, 1);
+      if(ck <= 0) continue;
+      const cpop = 1 + (1 - sgEaseOut(ck)) * 0.85;
+      const x = VW / 2 + (i - (chars.length - 1) / 2) * 86;
+      ctx.globalAlpha = Math.min(1, ck * 1.3) * amt;
+      ctx.font = 'bold ' + Math.round(66 * cpop * pop) + 'px "Songti SC","STSong","SimSun",serif';
+      ctx.shadowColor = 'rgba(150,180,210,0.85)';
+      ctx.shadowBlur = 26;
+      ctx.fillStyle = '#eef5fb';
+      ctx.fillText(chars[i], x, by);
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(70,90,110,0.9)';
+      ctx.strokeText(chars[i], x, by);
+    }
+    /* 副标题：剑锁 + 斩杀概率（让玩家看得懂这一招在干什么） */
+    const sk2 = clamp((el - 0.75) / 0.4, 0, 1) * amt;
+    if(sk2 > 0){
+      ctx.globalAlpha = sk2;
+      ctx.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
+      ctx.fillStyle = '#b9c9d8';
+      ctx.fillText('剑 锁 · 敌 不 能 动　　斩 杀 之 机 ' + Math.round(Math.max(0, ev.execP || 0) * 100) + '%', VW / 2, by + 54);
+    }
+  }
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
 function castSwordSky(){
   /* 剑二十三：二十三柄幽灵剑影从虚空中凝聚，环绕飞舞后齐射目标 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
@@ -24385,6 +24819,8 @@ try{
   }
   /* ★v238 一棍破万法砸地的塌陷坑贴图 */
   regFxImgLazy('wk_crack', 'assets/fx/wk_crack.webp?v=238');
+  /* ★v240 一剑开天门：自天门垂落的巨剑 */
+  regFxImgLazy('sword_gate', 'assets/fx/sword_gate.webp?v=240');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -24402,6 +24838,17 @@ try{
     setTimeout(function(){ step(i+1); }, 180);
   }
   setTimeout(function(){ step(0); }, 1600);
+})();
+/* ★v240 剑士专属预热：巨剑贴图只在选了剑士/对面是剑士时后台拉 */
+(function(){
+  function stepSword(){
+    const isSword = (typeof G !== 'undefined' && G &&
+      ((G.player && WEAPONS[G.player.weaponIdx] && WEAPONS[G.player.weaponIdx].id === 'sword') ||
+       (G.player2 && WEAPONS[G.player2.weaponIdx] && WEAPONS[G.player2.weaponIdx].id === 'sword')));
+    if(!isSword){ setTimeout(stepSword, 1500); return; }
+    warmFxImg('sword_gate');
+  }
+  setTimeout(stepSword, 1400);
 })();
 /* 招来大圣：本体隐去 + 虚影出招 + 名字飘字；spot 决定虚影落点 */
 function demonSaintShift(p, kind, dur, name, color, size, lunge){
@@ -26249,7 +26696,8 @@ function triggerBasicCombo(p, basicDmg){
 }
 
 const SKILL_FUNCS = {
-  sword:[castSwordQi, castSwordSky, castSwordRain, castSwordDugu, castSwordTruthArray, castSwordCome],
+  /* ★v240 剑士改序：原 1 技「一剑开天门」升为 6 技大招，其余整体前移一位 */
+  sword:[castSwordSky, castSwordRain, castSwordDugu, castSwordTruthArray, castSwordCome, castSwordTianmen],
   blade:[castBladeFire, castBladeArray, castBladeStorm, castBladeAbyss, castBladeFrostSix, castBladeRulerFlame],
   spear:[castSpearDragon, castSpearThrust, castSpearRain, castSpearPhoenix, castSpearRainStorm, castSpearBlueSilver],
   fist:[castFistQi, castFistPalm, castFistRush, castFistEightExtremes, castFistGreatPalm, castSixPathsFist],
@@ -30049,7 +30497,10 @@ function tryUseSkill(p, idx){
       ? PVP_SKILL_FRAC_LEGACY[w.id] : null;
     /* 只在练习模式（对手是 AI）走 88% 那套规则，真人 PK 份额表不变 */
     const _legacyPractice = !!(_legacy && tgt && tgt.isAI);
-    const rawFrac = _legacyPractice ? _legacy[idx] : (PVP_SKILL_FRAC[idx] || 0.08);
+    const _widFrac = (!_legacyPractice && typeof PVP_SKILL_FRAC_BY_WID !== 'undefined'
+                      && PVP_SKILL_FRAC_BY_WID[w.id]) ? PVP_SKILL_FRAC_BY_WID[w.id] : null;
+    const rawFrac = _legacyPractice ? _legacy[idx]
+                  : ((_widFrac && _widFrac[idx] !== undefined) ? _widFrac[idx] : (PVP_SKILL_FRAC[idx] || 0.08));
     /* ★v182/v183 焦尾琴只靠6技能出伤：练习模式预算随【音符数量×消失速度×准确度】浮动，最高40%最大生命 */
     let frac = rawFrac;
     if(w.id === 'zither' && idx === 5){
@@ -30853,6 +31304,7 @@ function update(dt){
   if(typeof updateHoopsCourt === 'function') updateHoopsCourt(dt);  /* ★ 篮球场：飞球回手/窗口到期清场 */
   if(typeof updateWukongEvent === 'function') updateWukongEvent(dt); /* ★v224 妖圣：齐天召唤演出（金身/禁锢/一棍） */
   if(typeof updateDreamEvent === 'function') updateDreamEvent(dt);   /* ★v237 催梦师：南柯一梦梦境演出 / 梦中身结算 */
+  if(typeof updateSwordGate === 'function') updateSwordGate(dt);   /* ★v240 剑士：一剑开天门（乌云/垂剑/剑锁/斩杀） */
   if(typeof updateRoleAuras === 'function') updateRoleAuras(dt);    /* ★ 常驻身体周边领域 */
   if(G.comboTimer > 0){ G.comboTimer -= dt; if(G.comboTimer <= 0) G.combo = 0; }
   if(G.bannerTimer > 0) G.bannerTimer -= dt;
@@ -50328,6 +50780,8 @@ function loopBody(now){
     /* ★v233 皮球妖弹跳推进：抛物线位移在绘制前结算，落地回调当拍命中 */
     if(typeof pbTickHops === 'function') pbTickHops();
     for(const d of drawables) d.fn();
+    /* ★v240 一剑开天门：巨剑画在角色之后，才能「穿透」敌人身体 */
+    if(typeof drawSwordGateWorld === 'function') drawSwordGateWorld();
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
     if(typeof pbDrawGauge === 'function' && G.player){
       pbDrawGauge(G.player);
@@ -50392,6 +50846,7 @@ function loopBody(now){
     ctx.restore();
     /* ★v224 妖圣·齐天召唤演出：世界画完之后、HUD 之前叠一层屏幕空间演出
        （先给世界去饱和，再让金色金身浮在最上层，所以"HUD 照常亮、世界失色、唯我金色"） */
+    if(typeof drawSwordGateScreen === 'function') drawSwordGateScreen();
     if(typeof drawWukongEvent === 'function') drawWukongEvent();
     /* ★v237 催梦师·南柯一梦：梦境舞台（水墨压暗 / 巨月 / 纸蝶 / 破梦进度），同样在 HUD 之前 */
     if(typeof drawDreamEvent === 'function') drawDreamEvent();
