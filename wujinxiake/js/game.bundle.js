@@ -5737,7 +5737,7 @@ const WEAPONS = [
       {name:'万符朝宗',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'基础符法',desc:'万张符纸如雪落下，覆盖整片战场'},
       {name:'神剑御雷真诀',key:'4',cost:28,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'萧鼎《诛仙》· 青云门',desc:'以符引雷，雷化神剑，一剑破空'},
       {name:'急急如律令',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《西游记》· 道门真言',desc:'太上老君急急如律令——天兵借法，神将现身'},
-      {name:'万鬼符阵·九幽黄泉',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《聊斋志异》· 燕赤霞',desc:'九幽黄泉开，万鬼听符令，自地底爬出'}
+      {name:'渡劫神雷',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'道门雷法 · 天劫',desc:'一符通天，劫云聚顶：每波九道天雷、共落三至九波，每道雷斩去目标 1% 生命（九波共 81%）'}
     ] },
   { id:'cauldron', name:'青铜药鼎', color:'#ff7a4a', atkMul:1.18, dmgType:'magic',
     combo:[ {type:'chop',dmg:1.00,reach:118,windup:0.09,strike:0.07,recover:0.14,kb:170,sound:'bladeSwing'},{type:'sweep',dmg:1.05,reach:124,windup:0.10,strike:0.07,recover:0.15,kb:190,sound:'bladeSwing'},{type:'chop',dmg:1.15,reach:128,windup:0.11,strike:0.08,recover:0.17,kb:220,sound:'bladeSwing'},{type:'upcut',dmg:1.35,reach:132,windup:0.13,strike:0.09,recover:0.20,kb:280,sound:'bladeSwing'},{type:'slam',dmg:2.90,reach:148,windup:0.18,strike:0.11,recover:0.32,kb:520,launch:true,sound:'bladeSwing'} ],
@@ -12607,7 +12607,7 @@ const CHARACTERS = [
     pal:{skin:'#e8c8a0', cloth:'#3a3a5a', cloth2:'#20203a', belt:'#ffe066', hat:'#1a1a2e', pants:'#20203a'},
     hp:5000, mp:100, atk:11, spd:262, crit:5,
     color:'#ffe066',
-    skillDesc:['定身符', '五雷符', '万符朝宗', '神剑御雷真诀', '急急如律令', '万鬼符阵']
+    skillDesc:['定身符', '五雷符', '万符朝宗', '神剑御雷真诀', '急急如律令', '渡劫神雷']
   },
   {
     id:'danmaster', name:'丹道师', title:'炉火真君', weaponIdx:7, weaponType:'cauldron',
@@ -13561,6 +13561,8 @@ const TALISMAN_PVP_COUNTER_OTHER    = 1.20;   /* ★v206 鬼王、妖圣为 +20%
 function pvpTalismanCounterMul(src, target, opt){
   if(!(G && G.isPvp) || !src || !target || !src.isPlayer) return 1;
   if(opt && (opt.basic || opt.noBoost && opt.bombBlast)) return 1;
+  /* ★v235 渡劫神雷：每道雷固定 1% 最大生命，不吃「天生克制」倍率，保证 3~9 波 = 27%~81% 精确 */
+  if(opt && opt.noCounter) return 1;
   const sw = (typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) || null;
   if(src.charId !== 'talismanist' && (!sw || sw.id !== 'talisman')) return 1;
   const tw = (typeof WEAPONS !== 'undefined' && WEAPONS[target.weaponIdx]) || null;
@@ -19233,52 +19235,105 @@ function castTalismanCommand(){
   });
 }
 
-/* 6 万鬼符阵 */
-function castTalismanGhosts(){
+/* 6 渡劫神雷 ★v235
+   敌人头顶聚起一大片劫云 → 每波落 9 道雷，波次随机 3~9 波；
+   每波持续 1.5 秒、波间隔 0.5 秒；每道雷固定扣目标最大生命的 1%
+   （9 波 = 81%，基本必死；3 波 = 27%）。
+   走 accBurst + pctBurst 通道：不吃 3.2 倍放大、不吃暴击、不吃 8 秒预算池，
+   保证「每道 1%」精确可数。 */
+const TRIB_BOLTS = 9;        /* 每波雷数 */
+const TRIB_WAVE_MS = 1500;   /* 每波持续 */
+const TRIB_GAP_MS = 500;     /* 波间隔 */
+const TRIB_BOLT_PCT = 0.01;  /* 每道雷 = 目标最大生命 1% */
+function tribWaveCount(){
+  /* 3~9 波，权重偏向低波：9 波是小概率的「天罚」 */
+  const r = Math.random() * 100;
+  if(r < 25) return 3;
+  if(r < 45) return 4;
+  if(r < 63) return 5;
+  if(r < 77) return 6;
+  if(r < 87) return 7;
+  if(r < 95) return 8;
+  return 9;
+}
+const TRIB_CN = ['零','一','二','三','四','五','六','七','八','九'];
+function castTalismanTribulation(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p);
-  const tg = skAim(p, 200);
-  skCastPose(p, 1.9, '九 幽 黄 泉', '#b388ff', 46);
-  skCastAura(p, 1.9, '#b388ff', 4);
-  const _cx = () => clamp(tg.x, WORLD_L + 200, WORLD_R - 200);
-  addEffect('dharmaWheel', _cx(), tg.y, 2.0, {color:'#b388ff', r:300});
-  addEffect('skyGlow', _cx(), tg.y, 1.8, {color:'#6a3a9a', r:340});
-  /* ★ 九幽符阵铺开：双层逆向旋转 */
-  addEffect('runeCircle', _cx(), tg.y, 1.9, {color:'#b388ff', color2:'#d0a8ff', r:320, n:12, speed:1.5});
-  addEffect('runeCircle', _cx(), tg.y, 1.9, {color:'#6a3a9a', color2:'#cdd8e8', r:210, n:8, speed:-2.6, rot:1.2});
-  /* 符阵：外圈符纸旋转 */
-  for(let i = 0; i < 12; i++){
-    skAt(i * 90, ()=>{
-      const a = i / 12 * TAU;
-      addEffect('talisman', _cx() + Math.cos(a) * 240, tg.y + Math.sin(a) * 90, 0.8, {color:'#d0a8ff', n:1, r:0, rise:20, rot:a});
-      skBurst(_cx() + Math.cos(a) * 200, tg.y + Math.sin(a) * 80, '#b388ff', 3, {grav:-60});
+  const tg = skAim(p, 300);
+  skCastPose(p, 2.0, '渡 劫 神 雷', '#ffe066', 46);
+  skCastAura(p, 2.0, '#ffe066', 4);
+  skAt(0, ()=>{ playSound('thunder'); skShake(10, 0.05, '#c9b6ff'); G.flash = Math.max(G.flash||0, 0.10); G.hitFlashColor = '#c9b6ff'; });
+
+  const waves = tribWaveCount();
+  const total = waves * TRIB_BOLTS * TRIB_BOLT_PCT;
+  /* silentTick+showNum：只弹伤害数字，不挂元素异常、不逐道播报命中音（雷声统一在波次开头） */
+  const opt = { pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
+                ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true, noCounter:true,
+                silentTick:true, showNum:true, noSound:true };
+  spawnText(p.x, p.y - 208, 190, '劫 云 聚 顶 · ' + TRIB_CN[waves] + ' 重雷劫', '#ffe066', 26);
+  spawnText(p.x, p.y - 176, 160, '落雷 ' + (waves * TRIB_BOLTS) + ' 道 · 共 ' + Math.round(total * 100) + '% 生命', '#c9b6ff', 19);
+
+  const cxOf = () => clamp((tg && !tg.dead) ? tg.x : p.x + (p.facing||1) * 200, WORLD_L + 90, WORLD_R - 90);
+  const cyOf = () => ((tg && !tg.dead) ? tg.y : p.y);
+
+  /* 起手先压一团劫云，让玩家看见「天变了」 */
+  addEffect('tribCloud', cxOf(), cyOf() - 300, 1.1, { w: 560 });
+  addEffect('skyCrack', cxOf(), 72, 1.0, { width: 380, color: '#8f7bff' });
+
+  for(let w = 0; w < waves; w++){
+    const wStart = 700 + w * (TRIB_WAVE_MS + TRIB_GAP_MS);
+    skAt(wStart, ()=>{
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      if(!tg || tg.dead || tg.alive === false) return;             /* 目标已死：不再落雷 */
+      const cx = cxOf(), cy = cyOf();
+      addEffect('tribCloud', cx, cy - 300, 2.05, { w: 520 });
+      addEffect('runeCircle', cx, cy, 1.9, { color:'#c9b6ff', color2:'#ffe066', r: 190, n: 9, speed: 1.2 });
+      spawnText(cx, cy - 250, 120, '第 ' + TRIB_CN[w + 1] + ' 波', '#c9b6ff', 19);
+      playSound('thunder');
     });
-  }
-  /* 鬼手分三批破土 */
-  for(let wave = 0; wave < 3; wave++){
-    skAt(500 + wave * 380, ()=>{
-      addEffect('ghostHand', _cx(), tg.y + 18, 0.9, {color:'#cdd8e8', n:5, gap:56});
-      addEffect('emberBurst', _cx(), tg.y - 26, 0.7, {color:'#b388ff', r:220, n:18, rot:rand(0, TAU)});
-      /* 鬼气翻涌 */
-      spawnParticles(_cx(), tg.y - 20, 8, {color:wave % 2 ? '#b388ff' : '#cdd8e8', angle:-Math.PI / 2, spread:1.2,
-        spMin:70, spMax:280, lifeMin:0.35, lifeMax:0.85, sizeMin:3, sizeMax:8, grav:-90});
-      meleeAoe(p, _cx(), tg.y, 210, A * 42, {kb:120});
-      for(const e of G.enemies){
-        if(e.alive && Math.abs(e.x - _cx()) < 240 && Math.abs(e.y - tg.y) < 80){
-          e.rootT = Math.max(e.rootT || 0, abnDur(1.2));
+    for(let b = 0; b < TRIB_BOLTS; b++){
+      skAt(wStart + 60 + b * 160, ()=>{
+        if(!G || gameState !== 'playing' || !p || p.dead) return;
+        if(!tg || tg.dead || tg.alive === false) return;
+        const baseX = cxOf(), baseY = cyOf();
+        const bx = clamp(baseX + rand(-78, 78), WORLD_L + 20, WORLD_R - 20);
+        const by = baseY + rand(-10, 10);
+        const topY = baseY - 278 + rand(-14, 14);
+        /* 闪电本体：云底 → 地面，带分叉与逐帧抖动 */
+        addEffect('tribBolt', bx + rand(-12, 12), topY, 0.28,
+          { tx: bx + rand(-10, 10), ty: by, color: '#a992ff', core: '#ffffff', seed: Math.random() * 1000 });
+        addEffect('impactCross', bx, by - 26, 0.20, { color: '#fff6c8' });
+        addEffect('shockWave', bx, by, 0.28, { facing: 1, r: 74, color: '#c9b6ff' });
+        addEffect('hitRing', bx, by, 0.26, { color: '#ffe066', r: 62 });
+        /* 落点电屑：不用带 shape 的物象粒子，直接走普通圆点批处理（不掉帧） */
+        spawnParticles(bx, by - 14, 9, { color: '#c9b6ff', angle: -Math.PI / 2, spread: 1.35,
+          spMin: 140, spMax: 420, lifeMin: 0.16, lifeMax: 0.42, sizeMin: 2, sizeMax: 6, grav: 640 });
+        spawnParticles(bx, by - 10, 5, { color: '#ffffff', angle: -Math.PI / 2, spread: 0.9,
+          spMin: 60, spMax: 240, lifeMin: 0.12, lifeMax: 0.3, sizeMin: 2, sizeMax: 4, grav: 300 });
+        skShake(5, 0.018, '#c9b6ff');
+        if(b === 0 || b === TRIB_BOLTS - 1){ G.flash = Math.max(G.flash||0, 0.05); G.hitFlashColor = '#c9b6ff'; }
+        /* 结算：每道雷固定 1% 最大生命 */
+        for(const e of accTargets(p)){
+          if(!e || e === p || e.dead || e.alive === false) continue;
+          if(Math.abs((e.x === undefined ? bx : e.x) - bx) > 96) continue;
+          if(Math.abs((e.y === undefined ? by : e.y) - by) > 96) continue;
+          const cut = Math.max(1, Math.round((e.maxHp || 1000) * TRIB_BOLT_PCT));
+          if(e === G.player || e === G.player2) damagePvpPlayer(e, cut, p, opt);
+          else damageEnemy(e, cut, p, opt);
         }
-      }
-      skShake(10, 0.06, '#b388ff');
-      playSound('impact');
-    });
+      });
+    }
   }
-  skAt(1750, ()=>{
-    meleeAoe(p, _cx(), tg.y, 330, A * 190, {kb:460, launch:true});
-    addEffect('explosion', _cx(), tg.y, 1.1, {color:'#b388ff', r:259});
-    addEffect('skyCrack', _cx(), 80, 1.2, {width:420, color:'#b388ff'});
-    skBloom(_cx(), tg.y - 60, 210, '#b388ff', 20);
-    skShake(30, 0.45, '#b388ff');
-    fxHitstop(0.12);
+  /* 收尾：劫数落尽 */
+  skAt(700 + waves * (TRIB_WAVE_MS + TRIB_GAP_MS), ()=>{
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const cx = cxOf(), cy = cyOf();
+    addEffect('explosion', cx, cy - 20, 0.6, { color:'#c9b6ff', r: 220 });
+    addEffect('shockWave', cx, cy, 0.7, { facing: 1, r: 360, color: '#ffe066' });
+    spawnText(cx, cy - 200, 160, '劫 数 已 尽', '#ffe066', 24);
+    skShake(16, 0.07, '#c9b6ff');
+    G.flash = Math.max(G.flash||0, 0.12); G.hitFlashColor = '#ffffff';
+    playSound('thunder');
   });
 }
 
@@ -25113,7 +25168,7 @@ const SKILL_FUNCS = {
   fist:[castFistQi, castFistPalm, castFistRush, castFistEightExtremes, castFistGreatPalm, castSixPathsFist],
   herb:[castHerbPouch, castHerbVines, castHerbLifeDeath, castHerbDew, castHerbSpider, castHerbShennong],
   axe:[castAxeSplit, castAxeThree, castAxeWhirl, castAxeMountain, castAxeXingtian, castAxePangu],
-  talisman:[castTalismanBind, castTalismanThunder, castTalismanRain, castTalismanSword, castTalismanCommand, castTalismanGhosts],
+  talisman:[castTalismanBind, castTalismanThunder, castTalismanRain, castTalismanSword, castTalismanCommand, castTalismanTribulation],
   cauldron:[castCauldronFire, castCauldronSlam, castCauldronSamadhi, castCauldronPill, castCauldronDragons, castCauldronBagua],
   zither:[castZitherMountWater, castZitherEcho, castZitherAmbush, castZitherSpringSnow, castZitherHujia, castZitherGuangling],
   shadow:[castShadowDaggerReveal, castShadowStealth, castShadowSealThroat, castShadowBloodReturn, castShadowYuchang, castShadowWhiteRainbow],
@@ -42933,6 +42988,209 @@ function drawEffects(dt){
         ctx.moveTo(bx, by); ctx.lineTo(bx - c0 * 9, by - 24);
         ctx.moveTo(bx - c0 * 9, by - 24); ctx.lineTo(bx - c0 * 17, by - 16);
         ctx.moveTo(bx - c0 * 9, by - 24); ctx.lineTo(bx - c0 * 1, by - 16);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    /* ★v235 渡劫神雷：劫云（立体云团 + 云顶受光 + 云腹电闪） */
+    else if(ef.type === 'tribCloud'){
+      const W0 = (ef.w || 520) * sc;
+      const a0 = (k < 0.16 ? k / 0.16 : (k > 0.78 ? (1 - k) / 0.22 : 1)) * 0.94;
+      const tt = ef.t || 0;
+      ctx.globalCompositeOperation = 'source-over';
+      /* 云下压影 */
+      ctx.globalAlpha = a0 * 0.5;
+      const gb = ctx.createRadialGradient(ef.x, ef.y + W0 * 0.14, 4, ef.x, ef.y + W0 * 0.14, W0 * 0.58);
+      gb.addColorStop(0, 'rgba(12,9,20,0.85)');
+      gb.addColorStop(0.62, 'rgba(14,9,26,0.34)');
+      gb.addColorStop(1, 'rgba(14,9,26,0)');
+      ctx.fillStyle = gb;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y + W0 * 0.14, W0 * 0.58, W0 * 0.26, 0, 0, TAU); ctx.fill();
+
+      /* ① 云团坐标（上排大团 + 下排云腹） */
+      const lobes = [];
+      for(let i = 0; i < 9; i++){
+        const u = i / 8;
+        const bul = Math.sin(u * Math.PI);
+        lobes.push({
+          x: ef.x + (u - 0.5) * W0 * 0.90 + Math.sin(tt * 0.7 + i * 1.9) * 5 * sc,
+          y: ef.y - W0 * 0.12 * bul + Math.sin(tt * 1.1 + i * 1.3) * 4 * sc,
+          r: W0 * (0.085 + 0.070 * bul + 0.020 * Math.sin(i * 2.3 + tt * 0.6))
+        });
+      }
+      const belly = [];
+      for(let i = 0; i < 13; i++){
+        const u = i / 12;
+        belly.push({
+          x: ef.x + (u - 0.5) * W0 * 1.00 + Math.sin(tt * 0.9 + i * 2.2) * 7 * sc,
+          y: ef.y + W0 * (0.055 + 0.02 * Math.sin(i * 1.7)) + Math.sin(tt * 1.4 + i) * 5 * sc,
+          r: W0 * (0.05 + 0.035 * Math.sin(u * Math.PI) + 0.02 * Math.abs(Math.sin(i * 3.1)))
+        });
+      }
+      /* ② 整体剪影：一次填成一块云，顶亮底黑，不会出现一圈圈接缝 */
+      ctx.globalAlpha = a0;
+      const gsil = ctx.createLinearGradient(ef.x, ef.y - W0 * 0.30, ef.x, ef.y + W0 * 0.28);
+      gsil.addColorStop(0, 'rgba(64,58,90,0.97)');
+      gsil.addColorStop(0.42, 'rgba(40,35,58,0.97)');
+      gsil.addColorStop(1, 'rgba(11,9,18,0.96)');
+      ctx.fillStyle = gsil;
+      ctx.beginPath();
+      for(const L of lobes){ ctx.moveTo(L.x + L.r, L.y); ctx.arc(L.x, L.y, L.r, 0, TAU); }
+      for(const B of belly){ ctx.moveTo(B.x + B.r, B.y); ctx.arc(B.x, B.y, B.r, 0, TAU); }
+      ctx.fill();
+      /* ③ 立体高光：每团左上受光、边缘透明，只加亮不加暗，接缝自然消失 */
+      for(const L of lobes){
+        const gg = ctx.createRadialGradient(L.x - L.r * 0.30, L.y - L.r * 0.55, L.r * 0.06,
+                                            L.x - L.r * 0.10, L.y + L.r * 0.10, L.r * 1.06);
+        gg.addColorStop(0, 'rgba(148,140,186,0.32)');
+        gg.addColorStop(0.48, 'rgba(112,104,152,0.13)');
+        gg.addColorStop(1, 'rgba(60,54,88,0)');
+        ctx.fillStyle = gg;
+        ctx.beginPath(); ctx.arc(L.x, L.y, L.r * 1.04, 0, TAU); ctx.fill();
+      }
+      /* ④ 云腹沉底：底排再压一层暗，云就有了厚度 */
+      ctx.globalAlpha = a0 * 0.55;
+      const gbelly = ctx.createLinearGradient(ef.x, ef.y + W0 * 0.02, ef.x, ef.y + W0 * 0.28);
+      gbelly.addColorStop(0, 'rgba(8,6,14,0)');
+      gbelly.addColorStop(1, 'rgba(8,6,14,0.85)');
+      ctx.fillStyle = gbelly;
+      ctx.beginPath();
+      ctx.ellipse(ef.x, ef.y + W0 * 0.12, W0 * 0.52, W0 * 0.20, 0, 0, TAU);
+      ctx.fill();
+      /* 云顶受光边：每团上缘一小段冷紫亮边 */
+      ctx.globalAlpha = a0 * 0.55;
+      ctx.strokeStyle = 'rgba(176,166,214,0.85)';
+      ctx.lineWidth = Math.max(1, 2.2 * sc);
+      ctx.lineCap = 'round';
+      for(const L of lobes){
+        ctx.beginPath();
+        ctx.arc(L.x, L.y, L.r * 0.96, Math.PI * 1.18, Math.PI * 1.82);
+        ctx.stroke();
+      }
+      /* 云腹电闪 */
+      ctx.globalCompositeOperation = 'lighter';
+      const fl = Math.pow(Math.abs(Math.sin(tt * 3.1)), 5) * 0.6 + Math.pow(Math.abs(Math.sin(tt * 8.7)), 9);
+      const g1 = ctx.createRadialGradient(ef.x, ef.y + W0 * 0.06, 4, ef.x, ef.y + W0 * 0.06, W0 * 0.48);
+      g1.addColorStop(0, 'rgba(206,198,252,' + (0.46 * Math.min(1, fl)).toFixed(3) + ')');
+      g1.addColorStop(1, 'rgba(120,96,220,0)');
+      ctx.globalAlpha = a0;
+      ctx.fillStyle = g1;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y + W0 * 0.06, W0 * 0.48, W0 * 0.22, 0, 0, TAU); ctx.fill();
+      /* 云内三道游电 */
+      const fl2 = 0.25 + 0.75 * Math.abs(Math.sin(tt * 9.3));
+      ctx.strokeStyle = '#f2ecff';
+      ctx.lineCap = 'round';
+      for(let b = 0; b < 2; b++){
+        const ph = Math.floor(tt * 16) + b * 11;
+        let px = ef.x + (b ? 0.20 : -0.16) * W0 + Math.sin(ph * 1.7) * 6;
+        let py = ef.y - W0 * 0.13;
+        ctx.globalAlpha = a0 * fl2 * 0.55;
+        ctx.lineWidth = Math.max(1, 1.5 * sc);
+        ctx.beginPath(); ctx.moveTo(px, py);
+        for(let i = 1; i <= 5; i++){
+          px += (i % 2 ? 1 : -1) * (7 + 5 * Math.abs(Math.sin(ph + i))) * sc;
+          py += (7 + i * 4) * sc;
+          ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      /* 云底尘屑：细碎暗紫尘粒从云腹往下飘，强化「天要塌了」的压迫感 */
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = a0 * 0.55;
+      ctx.fillStyle = 'rgba(96,84,140,0.75)';
+      for(let i = 0; i < 14; i++){
+        const u = i / 13;
+        const spd = 26 + (i % 5) * 9;
+        const yy = ef.y + W0 * 0.10 + ((tt * spd + i * 37) % (W0 * 0.34));
+        const xx = ef.x + (u - 0.5) * W0 * 0.96 + Math.sin(tt * 1.7 + i * 2.3) * 9 * sc;
+        const ss = (1.2 + (i % 3) * 0.7) * sc;
+        ctx.beginPath(); ctx.arc(xx, yy, ss, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    /* ★v235 渡劫神雷：单道天雷（电离光柱 + 主干抖动 + 分叉 + 落地炸点） */
+    else if(ef.type === 'tribBolt'){
+      const life = Math.max(0, 1 - k);
+      const x0 = ef.x, y0 = ef.y;
+      const x1 = (ef.tx === undefined ? ef.x : ef.tx);
+      const y1 = (ef.ty === undefined ? ef.y + 280 : ef.ty);
+      const seed = ef.seed || 1;
+      const frame = Math.floor((ef.t || 0) * 30);
+      const segN = 8;
+      const pts = [];
+      for(let i = 0; i <= segN; i++){
+        const u = i / segN;
+        const edge = (i === 0 || i === segN) ? 0 : 1;
+        /* 左右硬折：奇偶段交替方向，幅度按抛物线分配（中间最宽、落地收窄） */
+        const amp = (40 * Math.sin(u * Math.PI) + 9) * sc;
+        const seedK = Math.sin(seed * 3.7 + i * 7.31 + frame * 1.93) * 0.5 + 0.5;
+        const lateral = (i % 2 ? 1 : -1) * (0.45 + 0.55 * seedK) * amp * edge;
+        pts.push([x0 + (x1 - x0) * u + lateral, y0 + (y1 - y0) * u]);
+      }
+      const strokePath = (wPx, col, alpha, join) => {
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = wPx;
+        ctx.lineJoin = join || 'round'; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for(let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.stroke();
+      };
+      ctx.globalCompositeOperation = 'lighter';
+      /* 电离通道：一道竖直的淡紫光柱，让「从云到地」这条路径成立 */
+      const gc = ctx.createLinearGradient(0, y0, 0, y1);
+      gc.addColorStop(0, 'rgba(150,124,255,0.00)');
+      gc.addColorStop(0.25, 'rgba(160,136,255,' + (0.16 * life).toFixed(3) + ')');
+      gc.addColorStop(0.9, 'rgba(190,168,255,' + (0.22 * life).toFixed(3) + ')');
+      gc.addColorStop(1, 'rgba(190,168,255,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = gc;
+      const cw = 62 * sc;
+      ctx.beginPath();
+      ctx.moveTo(x0 - cw * 0.5, y0);
+      ctx.lineTo(x0 + cw * 0.5, y0);
+      ctx.lineTo(x1 + cw * 0.85, y1);
+      ctx.lineTo(x1 - cw * 0.85, y1);
+      ctx.closePath(); ctx.fill();
+      /* 三层雷身 */
+      strokePath(30 * sc, ef.color || '#a992ff', 0.12 * life, 'miter');
+      strokePath(14 * sc, ef.color || '#a992ff', 0.26 * life, 'miter');
+      strokePath(7.0 * sc, '#ded4ff', 0.75 * life, 'miter');
+      strokePath(4.2 * sc, ef.core || '#ffffff', 1.0 * life, 'miter');
+      /* 分叉 */
+      ctx.strokeStyle = '#e2d8ff';
+      for(const [fi, dir] of [[4, 1], [8, -1]]){
+        const p0 = pts[fi];
+        let fx = p0[0], fy = p0[1];
+        ctx.globalAlpha = 0.66 * life;
+        ctx.lineWidth = Math.max(1.4, 2.6 * sc);
+        ctx.beginPath(); ctx.moveTo(fx, fy);
+        for(let i = 1; i <= 3; i++){
+          fx += dir * (13 + i * 8) * (0.6 + 0.6 * Math.sin(seed + i * 2.1));
+          fy += 24 * sc;
+          ctx.lineTo(fx, fy);
+        }
+        ctx.stroke();
+      }
+      /* 落地炸点 */
+      const g2 = ctx.createRadialGradient(x1, y1, 2, x1, y1, 96 * sc);
+      g2.addColorStop(0, 'rgba(255,255,255,' + (0.95 * life).toFixed(3) + ')');
+      g2.addColorStop(0.26, 'rgba(224,212,255,' + (0.60 * life).toFixed(3) + ')');
+      g2.addColorStop(1, 'rgba(150,128,255,0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = g2;
+      ctx.beginPath(); ctx.arc(x1, y1, 96 * sc, 0, TAU); ctx.fill();
+      /* 贴地放射光刺 */
+      ctx.globalAlpha = 0.62 * life;
+      ctx.strokeStyle = '#f4efff';
+      ctx.lineWidth = Math.max(1.2, 2.4 * sc);
+      for(let i = 0; i < 9; i++){
+        const a = -Math.PI + i / 8 * Math.PI;
+        const r0 = 14 * sc, r1 = (56 + 26 * Math.abs(Math.sin(seed + i))) * sc;
+        ctx.beginPath();
+        ctx.moveTo(x1 + Math.cos(a) * r0, y1 + Math.sin(a) * r0 * 0.42);
+        ctx.lineTo(x1 + Math.cos(a) * r1, y1 + Math.sin(a) * r1 * 0.42);
         ctx.stroke();
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
