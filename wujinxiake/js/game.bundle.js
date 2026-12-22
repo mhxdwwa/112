@@ -15041,6 +15041,56 @@ function pbImpact(x, y, i){
 }
 function pbSquash(p, r, lift){ if(p){ p.pbBallR = r || 1; p.pbLift = lift || 0; } }
 
+/* ---------- 皮球妖 AI 大脑：练习模式里会自己算招 ----------
+   优先级：满势必打 6 → 三招近身连珠 → 中距离弹射 → 势低先砸弹床攒势 → 球雨 → 蓄势弹幕
+   前置条件（CD/内力/解锁）全部自检，避免刷出「内力不足」的提示文字。 */
+function ballAIBrain(p, dt){
+  if(!G || !p || p.dead) return;
+  if(((WEAPONS[p.weaponIdx] || {}).id) !== 'ball') return;
+  const t = (G && G.t) || 0;
+  if((p.pbBallUntil || 0) > t) return;          /* 球形态中不决策 */
+  if((p.skillLockUntil || 0) > t) return;
+  if(p.action) return;
+  if((p.rootT || 0) > 0) return;
+  p.aiBallCd = (p.aiBallCd || 0) - (dt || 0.016);
+  if(p.aiBallCd > 0) return;
+
+  const foe = G.isPvp ? ((p === G.player) ? G.player2 : G.player)
+                      : ((typeof skAim === 'function') ? skAim(p, 520) : null);
+  if(!foe || foe.dead || (foe.alive === false)) return;
+  const dist = Math.abs(foe.x - p.x);
+  p.facing = (foe.x >= p.x) ? 1 : -1;
+
+  const W = WEAPONS[p.weaponIdx];
+  const can = function(i){
+    const sk = W.skills[i];
+    if(!sk) return false;
+    if((p.cds || [])[i] > 0) return false;
+    if((p.mp || 0) < (sk.cost || 0)) return false;
+    if(!p.pvpAllSkills && p.skillsUnlocked && !p.skillsUnlocked[i]) return false;
+    return true;
+  };
+  const st = pbState(p);
+  const full = st.v >= 0.995;
+  let pick = -1;
+  if(full && can(5) && dist < 520)            pick = 5;   /* 满势大招 */
+  else if(can(2) && dist < 210)               pick = 2;   /* 连珠弹：贴身滚过去 */
+  else if(can(0) && dist < 430)               pick = 0;   /* 弹射 */
+  else if(!full && st.v < 0.6 && can(3) && dist < 340) pick = 3;  /* 砸弹床攒势 */
+  else if(can(4) && dist < 460)               pick = 4;   /* 球雨 */
+  else if(can(5) && dist < 300)               pick = 5;
+  else if(can(1) && dist < 400)               pick = 1;
+
+  if(pick < 0){ p.aiBallCd = 0.4 + Math.random() * 0.3; return; }
+  /* 太远先走近，别在射程外空放 */
+  const reach = [430, 400, 210, 340, 460, 520][pick];
+  if(dist > reach){ p.aiBallCd = 0.25; return; }
+  if(dist < 96 && pick !== 2 && pick !== 5){ p.aiBallCd = 0.3; return; }
+
+  tryUseSkill(p, pick);
+  p.aiBallCd = (pick === 5 ? 1.6 : 0.8) + Math.random() * 0.6;
+}
+
 /* ---------- 弹跳引擎：球形态期间沿抛物线真的弹出去 ----------
    p.pbHop = { t0, dur, x0, x1, h, cb }，由主循环每帧 pbTickHops 推进，
    落地瞬间（u>=1）把 p.x 定死并回调（伤害在这一拍结算），同时记 pbLandT 做压扁。 */
@@ -15194,7 +15244,12 @@ function castBallShoot(){
   const p = c.p, st = pbState(p);
   const full = pbTakeFull(p);
   const s = nxSpot(c);
-  const dir = p.facing || 1;
+  let dir = p.facing || 1;
+  if(!G.isPvp && typeof skAim === 'function'){        /* ★v234 刷图：自动朝最近敌人弹 */
+    const tg = skAim(p, 560);
+    if(tg) dir = (tg.x >= p.x) ? 1 : -1;
+  }
+  p.facing = dir;
   pbBallForm(p, 0.95, 1.0);
   /* 本体跟着弹跳：先弹出去、再弹回原位，纯粹是「球在动」的手感 */
   const _homeX = p.x;
@@ -15269,7 +15324,12 @@ function castBallCombo(){
   const c = nxBegin(2, '连 珠 弹', '#ff7ab6', false);
   const p = c.p;
   const full = pbTakeFull(p);
-  const dir = p.facing || 1;
+  let dir = p.facing || 1;
+  if(!G.isPvp && typeof skAim === 'function'){        /* ★v234 刷图：朝最近敌人一路弹过去 */
+    const tg = skAim(p, 620);
+    if(tg) dir = (tg.x >= p.x) ? 1 : -1;
+  }
+  p.facing = dir;
   const startX = p.x;
   pbBallForm(p, 1.85, 1.05);
   for(let i = 0; i < 5; i++){
@@ -15374,7 +15434,12 @@ function castBallLimit(){
   const p = c.p, st = pbState(p);
   const segs = st.v >= 0.995 ? 8 : 6;
   if(st.v >= 0.995){ st.v = 0; st.t = (G && G.t) || 0; p.pbV = 0; }
-  const dir = p.facing || 1;
+  let dir = p.facing || 1;
+  if(!G.isPvp && typeof skAim === 'function'){        /* ★v234 刷图：大招也自动锁敌人方向 */
+    const tg = skAim(p, 720);
+    if(tg) dir = (tg.x >= p.x) ? 1 : -1;
+  }
+  p.facing = dir;
   const startX = p.x;
   pbBallForm(p, 2.8, 1.35);
   addEffect('runeCircle', p.x, p.y - 14, 0.6, { color:'#ff8ec0', n:6, r:122 });
@@ -31195,7 +31260,17 @@ function updatePlayer(p, dt){
       /* 守门人PK：AI自动走向玩家（横向连续，纵向按轨道切换） */
       const dx = G.player.x - p.x;
       const dist = Math.hypot(dx, G.player.y - p.y);
-      if(dist > 60){
+      /* ★v234 皮球妖 AI 大脑：自己判断该放哪一招、什么时候放 */
+      if(typeof ballAIBrain === 'function') ballAIBrain(p, dt);
+      const _ballAI = ((WEAPONS[p.weaponIdx] || {}).id === 'ball');
+      const _inBallForm = _ballAI && (p.pbBallUntil || 0) > (G.t || 0);
+      if(_inBallForm){
+        /* 球形态期间位移交给弹跳引擎，AI 不再给横向输入，免得跟抛物线打架 */
+        mx = 0;
+      } else if(_ballAI && dist < 128){
+        /* 皮球妖要保持投掷距离：贴身了就先往后弹开 */
+        mx = (dx >= 0) ? -1 : 1;
+      } else if(dist > 60){
         mx = dx / dist;
       } else {
         /* 近距离：随机攻击 */
