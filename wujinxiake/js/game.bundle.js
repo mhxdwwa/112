@@ -939,12 +939,12 @@ regFxImg('forge2', 'assets/fx/forge2.webp?v=2');
 regFxImg('forge3', 'assets/fx/forge3.webp?v=2');
 regFxImg('forge4', 'assets/fx/forge4.webp?v=2');
 regFxImg('forge5', 'assets/fx/forge5.webp?v=2');
-regFxImg('ball0', 'assets/fx/ball0.webp?v=2');
-regFxImg('ball1', 'assets/fx/ball1.webp?v=2');
-regFxImg('ball2', 'assets/fx/ball2.webp?v=2');
-regFxImg('ball3', 'assets/fx/ball3.webp?v=2');
-regFxImg('ball4', 'assets/fx/ball4.webp?v=2');
-regFxImg('ball5', 'assets/fx/ball5.webp?v=2');
+regFxImg('ball0', 'assets/fx/ball0.webp?v=232');
+regFxImg('ball1', 'assets/fx/ball1.webp?v=232');
+regFxImg('ball2', 'assets/fx/ball2.webp?v=232');
+regFxImg('ball3', 'assets/fx/ball3.webp?v=232');
+regFxImg('ball4', 'assets/fx/ball4.webp?v=232');
+regFxImg('ball5', 'assets/fx/ball5.webp?v=232');
 regFxImg('wealth0', 'assets/fx/wealth0.webp?v=2');
 regFxImg('wealth1', 'assets/fx/wealth1.webp?v=2');
 regFxImg('wealth2', 'assets/fx/wealth2.webp?v=2');
@@ -1197,12 +1197,12 @@ const FX_SKILL_MAP = {
   },
   /* ★v93 皮球妖：红金青 */
   ball: {
-    0:{img:"ball0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,111,174"},
-    1:{img:"ball1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,100,160"},
-    2:{img:"ball2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,120,180"},
-    3:{img:"ball3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,90,150"},
-    4:{img:"ball4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,130,180"},
-    5:{img:"ball5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,180,200"},
+    0:{img:"ball0",r:165,sizeMul:3.9,anchorY:0.5,flashR:125,tint:"255,111,174"},
+    1:{img:"ball1",r:165,sizeMul:3.9,anchorY:0.5,flashR:125,tint:"255,100,160"},
+    2:{img:"ball2",r:165,sizeMul:3.9,anchorY:0.5,flashR:125,tint:"255,120,180"},
+    3:{img:"ball3",r:165,sizeMul:3.9,anchorY:0.5,flashR:125,tint:"255,90,150"},
+    4:{img:"ball4",r:165,sizeMul:3.9,anchorY:0.5,flashR:125,tint:"255,130,180"},
+    5:{img:"ball5",r:250,sizeMul:5.0,anchorY:0.5,flashR:185,tint:"255,180,200"},
   },
   /* ★v93 铜钱财神：红金纸币 */
   wealth: {
@@ -2081,6 +2081,11 @@ function drawEquipBodyGlow(at, anim, prog, x, y, facing, bodyPx, part){
 function drawFighterSprite(p, scaleMul){
   const at = atlasOf(p.weaponIdx);
   if(!at) return false;
+  /* ★v232 皮球妖球形态：本体整只变成一颗滚动红皮球（1/3/4/6 技位移期） */
+  if((G.t || 0) < (p.pbBallUntil || 0) && typeof pbDrawPlayerBall === 'function'){
+    pbDrawPlayerBall(p, scaleMul);
+    return true;
+  }
   /* ★ 篮球终结者：对手被变成篮球后画成弹跳篮球，仅露出球体 */
   if(p.alive !== false && p.ballUntil && (G.t || 0) < p.ballUntil){
     const c = G._hoopsCourt;
@@ -5954,12 +5959,12 @@ const WEAPONS = [
   { id:'ball', name:'玄灵皮球', color:'#ff6fae', atkMul:1.08, dmgType:'phys',
     combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:155,sound:'fistPunch'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:190,sound:'fistPunch'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:225,sound:'fistPunch'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:280,sound:'fistPunch'},{type:'slam',dmg:2.7,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'fistPunch'} ],
     skills:[
-      {name:'弹射',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'妖灵·弹射',desc:'皮球弹射而出，追踪撞击敌人'},
-      {name:'蓄力·弹幕',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'妖灵·蓄力',desc:'蓄力鼓胀，弹幕将至强化下一招'},
-      {name:'连珠弹',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'连珠弹',desc:'皮球连环弹跳，接连撞击敌人'},
-      {name:'重磅砸落',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'重磅砸落',desc:'巨球自天砸落，重量压垮敌人'},
-      {name:'漫天球雨',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'漫天球雨',desc:'漫天皮球如雨落下，弹跳轰击'},
-      {name:'极限弹跳',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'妖灵·极限弹跳',desc:'蓄尽全身妖力全力一弹，巨球贯穿战场'}
+      {name:'弹射',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'妖灵·弹射',desc:'皮球弹出再弹回，去程回程各撞一次，命中积「势」'},
+      {name:'蓄力·弹幕',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'妖灵·蓄力',desc:'把自己压扁，前方扇形撒出六颗弹球，每颗落地再弹一跳'},
+      {name:'连珠弹',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'连珠弹',desc:'贴地连弹五段，本体随球一起滚过去（位移）'},
+      {name:'重磅砸落',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'重磅砸落',desc:'跃起化巨球砸落，地上留两秒弹床圈，踩到就被弹飞'},
+      {name:'漫天球雨',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'漫天球雨',desc:'球数由「势」决定，八至十四颗漫天倾泻'},
+      {name:'极限弹跳',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'妖灵·极限弹跳',desc:'巨球连弹六段碾过战场，满势变八段，末击全屏弹飞'}
     ] },
   { id:'wealth', name:'聚宝纸币', color:'#ffd23f', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:245,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:390,launch:true,sound:'swordSwing'} ],
@@ -13738,10 +13743,12 @@ function damagePvpPlayer(target,dmg,src,opt){
       }
     }
   }
-  if(!opt.silentTick){
+  /* ★v232 silentTick 只负责「不出硬直/不出血粒」，数字与音效各自独立开关：
+     opt.showNum=true 时照样弹伤害数字（鬼王骷髅头撕咬必须让玩家看见掉了多少血） */
+  if(!opt.silentTick || opt.showNum){
     spawnText(target.x, target.y, 100+target.h, (isCrit?'暴击 ':'')+final, isCrit?'#ff6a4a':'#ffe9a8', isCrit?28:22);
     /* ★★v119 元素被动：技能命中施加减速/灼烧/腐蚀，放大元素职业特色（普攻/引爆/吞噬爆发不触发） */
-    if(typeof applyElemPassive === 'function' && !opt.devourBurst) applyElemPassive(target, src, opt, final);
+    if(!opt.silentTick && typeof applyElemPassive === 'function' && !opt.devourBurst) applyElemPassive(target, src, opt, final);
   }
   /* ★★v104 伏魔僧「金钟反震」/ v140 镜师「镜界反照」：3秒内受击反弹n%给攻击者（不吃暴击/不再触发反震，避免递归） */
   if(target.cbSelf && (target.cbSelf.kind === 'bell' || target.cbSelf.kind === 'mirror') && src && src !== target && !src.dead && !opt.bombBlast){
@@ -13751,7 +13758,7 @@ function damagePvpPlayer(target,dmg,src,opt){
     spawnText(src.x, src.y-40, 130, (isMirror ? '镜界反照 ' : '金钟反震 ') + reflect, isMirror ? '#7fe8ff' : '#ffcf5a', 18);
     addEffect('hitRing', src.x, src.y, 0.25, {color:isMirror ? '#7fe8ff' : '#ffcf5a', r:50});
   }
-  if(!opt.silentTick) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
+  if(!opt.silentTick && !opt.noSound) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音；★v232 noSound 静音 */
   if(opt.kb){
     const kbForce = Math.min(opt.kb*0.3, 80);
     target.kx = (Math.sign(target.x-src.x)||1)*kbForce;
@@ -13871,13 +13878,13 @@ function damageEnemy(e,dmg,src,opt){
      打死算各自的 —— 掉落各掉各的、互不影响） */
   try{ if(src && src.isPlayer && window.ONLINE && ONLINE.teamHit) ONLINE.teamHit(e, final + addVal, isCrit); }catch(err){}
   /* ★ 改进8: 伤害数字差异化 - 暴击更大更醒目 */
-  if(!opt.silentTick){
+  if(!opt.silentTick || opt.showNum){
     const dmgText = (blocked?'':(isCrit?'暴击 ':''))+final+(isCrit?'!':'');
     const dmgSize = blocked?24:(isCrit?36:22);
     const dmgColor = blocked?'#88ccff':(isCrit?'#ff4444':'#ffe9a8');
     spawnText(e.x, e.y, 100+e.h, dmgText, dmgColor, dmgSize);
     if(addVal > 0) spawnText(e.x, e.y, 148+e.h, '附加 '+addVal, '#c98bff', 18);
-    if(!blocked) playSound(isCrit ? 'crit' : 'impact');   /* ★v210 暴击专属音 */
+    if(!blocked && !opt.silentTick && !opt.noSound) playSound(isCrit ? 'crit' : 'impact');   /* ★v210/v232 */
   }
   if(opt.kb && !blocked) e.kx = (Math.sign(e.x-src.x)||1)*opt.kb;
   if(opt.launch && !blocked){ e.launchT=0.5; e.vy=-500; e.h=Math.max(e.h,1); }
@@ -14971,82 +14978,372 @@ function nxWealthFx(x, y, tier){
   addEffect('runeCircle', x, y-14, 0.44, {color:'#ffd166', n:3, r:60+tier*10});
 }
 
-/* ---------------- 皮球妖：丢出去的只能是手中红色皮球 ---------------- */
-function ballImpact(c, s, w){
-  const j = c.idx;
-  fx137Orbit(s.x, s.y - 48, 42 + j * 10, 'ball', '#ff3d36', 4 + j,
-    { spMin:60, spMax:200, grav:260, spin:7, sizeMin:8, sizeMax:14 });
-  fx137Burst(s.x, s.y - 16, 'ball', '#ff6fae', 4 + j,
-    { spMin:120, spMax:340, grav:700, sizeMin:8, sizeMax:14, spin:7 });
-  addEffect('shockWave', s.x, s.y, 0.4, { facing:c.p.facing, r:80 + j * 20, color:c.color });
+/* ================= 皮球妖 v232：势 与 球形态 =================
+   设计定位：以「自我投射的物理位移」为唯一核心 —— 本体化球滚动、弹跳、
+   从地面借力；与其他英雄叠加/引爆/召唤/搬山机制完全不重复。
+   核心资源「势」：0~100%，命中/回弹/站弹床积累，久站衰减；
+   满势时下一招 ×1.4 并清零（满势那一招是玩家自己选的爆发窗口）。 */
+const PB_FULL_MUL = 1.4;        /* 满势爆发倍率 */
+
+function pbState(p){
+  const st = nxState(p, 'ball');
+  if(st.v === undefined) st.v = 0;
+  if(st.t === undefined) st.t = (G && G.t) || 0;
+  const dt = ((G && G.t) || 0) - st.t;
+  /* 站桩衰减：2.5 秒未产生新势就开始慢慢泄气（st.t = 上次长势时刻，不被本函数刷新） */
+  if(dt > 2.5 && st.v > 0){
+    st.v = Math.max(0, st.v - Math.min(1, (dt - 2.5) * 0.06 * Math.max(1, dt / 0.6)));
+    st.t = ((G && G.t) || 0) - 2.5;
+  }
+  p.pbV = st.v;
+  return st;
 }
-function ballCast(c){
-  fx137Orbit(c.p.x, c.p.y - 72, 42 + c.idx * 6, 'ball', '#ff3d36', 2 + Math.floor(c.idx / 2),
-    { spMin:50, spMax:130, grav:-30, spin:6, sizeMin:9, sizeMax:15 });
+function pbGain(p, add){
+  if(!p) return 0;
+  const st = pbState(p);
+  const was = st.v;
+  st.v = Math.max(0, Math.min(1, st.v + add));
+  st.t = (G && G.t) || 0;
+  p.pbV = st.v;
+  if(was < 0.995 && st.v >= 0.995){
+    spawnText(p.x, p.y - 132, 120, '势 · 满', '#ffd3e6', 20);
+    addEffect('runeCircle', p.x, p.y - 14, 0.6, {color:'#ff5fa2', n:6, r:96});
+    fx137Orbit(p.x, p.y - 70, 48, 'ball', '#ff8ec0', 6,
+      {spMin:60, spMax:190, grav:-20, spin:8, sizeMin:7, sizeMax:13});
+  }
+  return st.v;
+}
+function pbTakeFull(p){
+  const st = pbState(p);
+  if(st.v >= 0.995){ st.v = 0; st.t = (G && G.t) || 0; p.pbV = 0;
+    spawnText(p.x, p.y - 150, 110, '势 爆 发!', '#ffd3e6', 19); return PB_FULL_MUL; }
+  return 1;
+}
+/* 球形态：整只人变成一颗滚动红皮球（1/3/4/6 技位移期） */
+function pbBallForm(p, dur, r){
+  if(!p) return;
+  const t = (G && G.t) || 0;
+  p.pbBallUntil = t + dur;
+  p.pbBallR = r || 1;
+  p.pbLift = 0;
+}
+function pbThrow(sx, sy, tx, ty, dur, r, color, lift){
+  addEffect('pbBall', sx, sy, dur / 1000,
+    { sx:sx, sy:sy, tx:tx, ty:ty, lift:(lift===undefined?120:lift), r:r||24, color:color||'#ff3d36' });
+}
+function pbImpact(x, y, i){
+  i = i || 0;
+  fx137Orbit(x, y - 44, 40 + i * 8, 'ball', '#ff3d36', 4 + Math.min(4, i),
+    { spMin:70, spMax:210, grav:300, spin:7, sizeMin:8, sizeMax:14 });
+  fx137Burst(x, y - 14, 'ball', '#ff6fae', 4 + i,
+    { spMin:120, spMax:330, grav:720, sizeMin:8, sizeMax:14, spin:7 });
+  addEffect('hitRing', x, y - 34, 0.34, { color:'#ff5fa2', r:64 + i * 10 });
+}
+function pbSquash(p, r, lift){ if(p){ p.pbBallR = r || 1; p.pbLift = lift || 0; } }
+
+/* ---------- 「势」读数：角色头顶的圆形量表 ---------- */
+function pbDrawGauge(p){
+  if(!p || p.dead || typeof G === 'undefined' || !G) return;
+  if(((WEAPONS[p.weaponIdx] || {}).id) !== 'ball') return;
+  const st = pbState(p);
+  const v = st.v;
+  if(v <= 0.02) return;
+  const cx = p.x, cy = p.y - 196 * (p.scale || 1);
+  const R = 17;
+  const full = v >= 0.995;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.globalAlpha = 0.5;
+  ctx.strokeStyle = 'rgba(50,8,18,0.85)';
+  ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
+  ctx.globalAlpha = 0.96;
+  ctx.strokeStyle = full ? '#fff0b0' : '#ff6fae';
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * v); ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 13px "Microsoft YaHei"';
+  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(40,8,16,0.92)';
+  const label = full ? '满势' : ('势' + Math.round(v * 100));
+  ctx.strokeText(label, cx, cy);
+  ctx.fillStyle = full ? '#ffe07a' : '#ffd3e6';
+  ctx.fillText(label, cx, cy);
+  ctx.restore();
 }
 
+/* ---------- 球形态绘制：玩家走这里（精灵分支被拦下） ---------- */
+function pbDrawPlayerBall(p, scaleMul){
+  const sc = depthScale(p.y) * (scaleMul || 1);
+  const R = 40 * (p.pbBallR || 1) * sc;
+  const lift = (p.pbLift || 0) * sc;
+  ctx.save();
+  ctx.globalAlpha = 0.26; ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(p.x, p.y, R * 1.02, R * 0.34, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  /* 起跳/滞空时地面留一个淡影，强化高度感 */
+  if(lift > 8){
+    ctx.save();
+    ctx.globalAlpha = 0.16; ctx.fillStyle = '#ff6fae';
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, R * 0.7, R * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  pbDrawBallForm(p, sc);
+}
+
+/* ---------- 球形态绘制（供 drawFighter 直接调用） ---------- */
+function pbDrawBallForm(o, sc){
+  if(!o) return;
+  const t = (G && G.t) || 0;
+  const R = 44 * (o.pbBallR || 1) * (sc || 1);
+  const lift = (o.pbLift || 0) * (sc || 1);
+  const cx = o.x, cy = o.y - R * 0.94 - lift;
+  const roll = (o.x || 0) / 26 + t * 1.4;
+  ctx.save();
+  ctx.translate(cx, cy);
+  /* 球下场地的柔光，防止和背景糊在一起 */
+  ctx.globalAlpha = 0.85;
+  const halo = ctx.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 1.5);
+  halo.addColorStop(0, 'rgba(255,90,140,0.30)'); halo.addColorStop(1, 'rgba(255,90,140,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath(); ctx.arc(0, 0, R * 1.5, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.rotate(roll);
+  const g = ctx.createRadialGradient(-R*0.36, -R*0.40, R*0.08, 0, 0, R * 1.02);
+  g.addColorStop(0, '#ffe6e2'); g.addColorStop(0.30, '#ff6b74');
+  g.addColorStop(0.72, '#d81f2a'); g.addColorStop(1, '#7d0d13');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+  /* 弹力球的两道胶条（细、淡，避免篮球既视感） */
+  ctx.strokeStyle = 'rgba(255,222,232,0.55)';
+  ctx.lineWidth = Math.max(1.4, R * 0.075);
+  ctx.beginPath(); ctx.ellipse(0, 0, R * 0.92, R * 0.44, 0.42, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, R * 0.60, R * 0.92, 0.60, 0, TAU); ctx.stroke();
+  /* 边缘暗描边，压住轮廓 */
+  ctx.strokeStyle = 'rgba(90,8,14,0.55)';
+  ctx.lineWidth = Math.max(1.2, R * 0.06);
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.985, 0, TAU); ctx.stroke();
+  /* 高光 */
+  ctx.fillStyle = 'rgba(255,255,255,0.62)';
+  ctx.beginPath(); ctx.ellipse(-R*0.36, -R*0.42, R*0.26, R*0.16, -0.6, 0, TAU); ctx.fill();
+  ctx.restore();
+  /* 势的外发光 */
+  const st = (o.pbV || 0);
+  if(st > 0.03){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.16 + 0.44 * st;
+    const rg = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * (1.2 + 0.3 * st));
+    rg.addColorStop(0, 'rgba(255,120,170,0.55)'); rg.addColorStop(1, 'rgba(255,90,150,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(cx, cy, R * (1.5 + 0.35 * st), 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---------- ① 弹射：去程 / 回程两段撞击，命中回势 ---------- */
 function castBallShoot(){
   const c = nxBegin(0, '弹 射', '#ff6fae', false);
-  nxBallBounce(c, 3, 124, '#ff6fae');
+  const p = c.p, st = pbState(p);
+  const full = pbTakeFull(p);
+  const s = nxSpot(c);
+  const dir = p.facing || 1;
+  pbBallForm(p, 0.85, 1.0);
+  pbThrow(p.x + dir * 26, p.y - 74, s.x, s.y - 26, 300, 26, '#ff3d36', 130);
+  skAt(300, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    nxBlast(c, s.x, s.y, 118, 0.48 * full, { hitOpt:{ kb:150 } });
+    pbImpact(s.x, s.y, 0);
+    addEffect('shockWave', s.x, s.y, 0.36, { facing:dir, r:80, color:'#ff6fae' });
+    /* 回程：球弹回手里，第二段撞在身侧 */
+    pbThrow(s.x, s.y - 30, p.x + dir * 76, p.y - 34, 270, 24, '#ff6fae', 96);
+  });
+  skAt(580, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    /* 回程判定取「去程落点 ↔ 本体」中点，单个敌人也吃得到第二段 */
+    const mx = (s.x + p.x) / 2, my = (s.y + p.y) / 2;
+    nxBlast(c, mx, my, 140, 0.48 * full, { hitOpt:{ kb:190 } });
+    addEffect('shockWave', mx, my, 0.38, { facing:dir, r:110, color:'#ff8ec0' });
+    pbImpact(mx, my, 1);
+    pbGain(p, 0.25);
+  });
 }
+
+/* ---------- ② 蓄势弹幕：把自己压扁，前方扇形撒 6 球各落两次 ---------- */
 function castBallCharge(){
-  const c = nxBegin(1, '蓄 力 弹 幕', '#ff6fae', false);
-  const p = c.p, st = nxState(p, 'ball');
-  st.maxBounce = 6;                       /* 蓄力提升弹跳上限 */
-  p.castReduceUntil = (G.t||0) + 0.7;     /* 蓄力期受技能伤害 -10%（复用现有温和霸体） */
-  spawnText(p.x, p.y-150, 150, '蓄力·弹跳上限提升', '#ff8ec0', 18);
-  addEffect('runeCircle', p.x, p.y-20, 0.66, {color:'#ff6fae', n:4, r:76});
-  fx137Orbit(p.x, p.y-70, 40, 'ball', '#ff3d36', 5, {spMin:20, spMax:90, grav:-40, spin:7, sizeMin:9, sizeMax:15});
-  nxBallBounce(c, 5, 134, '#ff8ec0');
+  const c = nxBegin(1, '蓄 势 弹 幕', '#ff6fae', false);
+  const p = c.p;
+  const full = pbTakeFull(p);
+  const dir = p.facing || 1;
+  pbBallForm(p, 1.6, 0.72);                 /* 先把自己压成小扁球 */
+  spawnText(p.x, p.y - 140, 130, '压 缩', '#ff8ec0', 18);
+  addEffect('runeCircle', p.x, p.y - 14, 0.5, { color:'#ff6fae', n:4, r:88 });
+  fx137Orbit(p.x, p.y - 62, 38, 'ball', '#ff3d36', 5,
+    { spMin:30, spMax:120, grav:-40, spin:7, sizeMin:8, sizeMax:14 });
+  skAt(180, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    addEffect('runeCircle', p.x, p.y - 14, 0.42, { color:'#ff8ec0', n:3, r:54 });
+    fx137Burst(p.x, p.y - 50, 'ball', '#ff8ec0', 4,
+      { spMin:90, spMax:260, grav:600, sizeMin:6, sizeMax:12, spin:7 });
+  });
+  skAt(440, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    for(let i = 0; i < 6; i++){
+      const spread = (i - 2.5) * 0.19;
+      const dist = 240 + (i % 3) * 84;
+      const tx = p.x + dir * dist * Math.cos(spread);
+      const ty = p.y - 34 + Math.sin(spread) * dist * 0.5;
+      pbThrow(p.x + dir * 20, p.y - 70, tx, ty - 24, 250, 20,
+        i % 2 ? '#ff8ec0' : '#ff3d36', 108 + i * 8);
+      skAt(250, function(){
+        if(!G || gameState !== 'playing' || !p || p.dead) return;
+        nxBlast(c, tx, ty, 96, (0.62 / 6) * full, { hitOpt:{ kb:80 } });
+        pbImpact(tx, ty, 1);
+      });
+      skAt(430, function(){
+        if(!G || gameState !== 'playing' || !p || p.dead) return;
+        const bx = tx + dir * 46, by = ty;
+        nxBlast(c, bx, by, 82, (0.38 / 6) * full, { hitOpt:{ kb:60 } });
+        addEffect('shockWave', bx, by, 0.3, { facing:dir, r:56, color:'#ff8ec0' });
+      });
+    }
+    skShake(6, 0, '#ff6fae');
+  });
+  skAt(940, function(){ if(pAlive(p)) pbGain(p, 0.30); });
 }
+
+/* ---------- ③ 连珠弹：贴地 5 段加速弹跳，本体跟着滚过去（位移） ---------- */
 function castBallCombo(){
   const c = nxBegin(2, '连 珠 弹', '#ff7ab6', false);
-  const st = nxBallBounce(c, 4, 132, '#ff7ab6');
-  skAt(300, function(){
-    if(!G || !pAlive(c.p)) return;
-    const s = nxSpot(c);
-    fx137Rain(s.x, s.y-160, 70, 'ball', '#ff3d36', 8, {grav:560, spin:7, sizeMin:7, sizeMax:13});
-  });
+  const p = c.p;
+  const full = pbTakeFull(p);
+  const dir = p.facing || 1;
+  const startX = p.x;
+  pbBallForm(p, 1.75, 1.05);
+  for(let i = 0; i < 5; i++){
+    skAt(140 + i * 210, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      const x = startX + dir * (112 + i * 108);
+      p.x = clamp(x, WORLD_L + 30, WORLD_R - 30);      /* 球态位移 */
+      p.pbLift = 0; p.pbBallR = 1.05 - i * 0.02;
+      nxBlast(c, p.x, p.y, 100 + i * 12, 0.20 * full, { hitOpt:{ kb:120 + i * 30 } });
+      addEffect('shockWave', p.x, p.y, 0.36, { facing:dir, r:76 + i * 10, color:'#ff7ab6' });
+      addEffect('groundCrack', p.x, p.y, 0.5, { color:'#ff9ec4', n:3 });
+      fx137Burst(p.x, p.y - 8, 'ball', '#ff3d36', 4,
+        { spMin:90, spMax:250, grav:760, sizeMin:6, sizeMax:12, spin:7 });
+      if(i === 4){
+        nxBlast(c, p.x, p.y, 156, 0.22 * full, { launch:true, hitOpt:{ kb:320 } });
+        addEffect('explosion', p.x, p.y - 16, 0.5, { color:'#ff7ab6', r:120 });
+        skShake(12, 0.04, '#ff7ab6');
+      }
+    });
+  }
+  skAt(1520, function(){ if(pAlive(p)) pbGain(p, 0.18); });
 }
+
+/* ---------- ④ 重磅砸落：跃起化巨球砸落 + 留下 2.2 秒「弹床圈」 ---------- */
 function castBallSlam(){
   const c = nxBegin(3, '重 磅 砸 落', '#f562a4', true);
-  const p = c.p, st = nxState(p, 'ball');
-  skAt(280, function(){
-    if(!G || gameState!=='playing' || !p || p.dead) return;
-    const s = nxSpot(c);
-    st.bounces = 0;
-    nxBlast(c, s.x, s.y, 178, 1.25, {launch:true, hitOpt:{kb:260}});
-    addEffect('explosion', s.x, s.y-20, 0.55, {color:'#ff6fae', r:120});
-    addEffect('shockWave', s.x, s.y, 0.5, {facing:p.facing, r:150, color:'#ff3d36'});
-    fx137Burst(s.x, s.y-10, 'ball', '#ff3d36', 10, {spMin:120, spMax:360, grav:720, sizeMin:8, sizeMax:15, spin:8});
-    skShake(12, 0.04, '#ff6fae');
+  const p = c.p;
+  const full = pbTakeFull(p);
+  const s = nxSpot(c);
+  pbBallForm(p, 1.4, 1.0);
+  pbSquash(p, 1.15, 70);
+  skAt(140, function(){ if(pAlive(p)) pbSquash(p, 1.2, 118); });
+  skAt(320, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    pbSquash(p, 1.5, 0);
+    nxBlast(c, s.x, s.y, 180, 1.85 * full, { launch:true, hitOpt:{ kb:300 } });
+    addEffect('explosion', s.x, s.y - 20, 0.55, { color:'#ff6fae', r:132 });
+    addEffect('shockWave', s.x, s.y, 0.55, { facing:p.facing, r:172, color:'#ff3d36' });
+    addEffect('groundCrack', s.x, s.y, 0.85, { color:'#ff9ec4', n:5 });
+    fx137Burst(s.x, s.y - 10, 'ball', '#ff3d36', 12,
+      { spMin:140, spMax:380, grav:760, sizeMin:8, sizeMax:15, spin:8 });
+    skShake(16, 0.05, '#ff6fae');
+    /* 弹床圈：站进去的敌人被弹飞，自己站进去回势 */
+    addEffect('pbPad', s.x, s.y, 2.2, { r:158, color:'#ff5fa2' });
+    for(let i = 0; i < 8; i++) skAt(320 + i * 250, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      for(const e of nxTargets(p)){
+        const dx = e.x - s.x, dy = (e.y - s.y) * 2.2;
+        if(dx * dx + dy * dy < 158 * 158){
+          e.launchT = 0.5; e.vy = -430; e.h = Math.max(e.h, 1);
+          addEffect('hitRing', e.x, e.y, 0.32, { color:'#ff5fa2', r:60 });
+        }
+      }
+      if(Math.abs(p.x - s.x) < 158) pbGain(p, 0.05);
+    });
   });
+  skAt(1900, function(){ if(pAlive(p)) pbSquash(p, 1.0, 0); });
 }
+
+/* ---------- ⑤ 漫天球雨：球数由「势」决定，8~14 颗 ---------- */
 function castBallRain(){
   const c = nxBegin(4, '漫 天 球 雨', '#ff6fae', false);
-  const p = c.p;
-  for(let w=0; w<4; w++) skAt(240+w*330, function(){
-    if(!G || gameState!=='playing' || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 150, 0.27, {});
-    addEffect('shockWave', s.x, s.y, 0.36, {facing:p.facing, r:82, color:'#ff6fae'});
-    fx137Rain(s.x, s.y-170, 96, 'ball', '#ff3d36', 6, {grav:580, spin:7, sizeMin:7, sizeMax:12});
-    skShake(4, 0, '#ff6fae');
-  });
+  const p = c.p, st = pbState(p);
+  const n = 8 + Math.round(Math.min(1, st.v) * 6);   /* 8 ~ 14 颗 */
+  const full = pbTakeFull(p);
+  const s0 = nxSpot(c);
+  if(n >= 13) spawnText(p.x, p.y - 150, 120, '球 雨 · 满', '#ffd3e6', 18);
+  for(let i = 0; i < n; i++){
+    const ang = (i / n) * TAU + rand(-0.2, 0.2);
+    /* 前 3 颗锁核心（单体目标也能吃满主伤害），其余外围铺开做面 */
+    const rad = i < 3 ? 28 + rand(0, 26) : 70 + rand(0, 150);
+    const tx = s0.x + Math.cos(ang) * rad;
+    const ty = s0.y + Math.sin(ang) * rad * 0.35;
+    skAt(i * 78, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      pbThrow(tx + rand(-16, 16), ty - 430, tx, ty - 18, 260, 22,
+        i % 3 ? '#ff3d36' : '#ff8ec0', 0);
+      skAt(260, function(){
+        if(!G || gameState !== 'playing' || !p || p.dead) return;
+        const mult = i < 3 ? (1.65 / 3) * full : (0.60 / Math.max(1, n - 3)) * full;
+        nxBlast(c, tx, ty, i < 3 ? 104 : 92, mult, { hitOpt:{ kb:90 } });
+        addEffect('shockWave', tx, ty, 0.32, { facing:p.facing, r:68, color:'#ff6fae' });
+        fx137Burst(tx, ty - 8, 'ball', '#ff3d36', 4,
+          { spMin:90, spMax:250, grav:740, sizeMin:6, sizeMax:12, spin:7 });
+      });
+    });
+  }
+  skAt(n * 78 + 320, function(){ if(pAlive(p)) pbGain(p, 0.12); });
 }
+
+/* ---------- ⑥ 极限弹跳：巨球连弹 6 段（满势 8 段）碾过全场 ---------- */
 function castBallLimit(){
   const c = nxBegin(5, '极 限 弹 跳', '#ff8ec0', false);
-  const p = c.p, st = nxState(p, 'ball');
-  const n = 5, bonus = Math.min(0.5, (st.bounces||0)*0.06);  /* 读取已积攒弹跳次数加成 */
-  for(let i=0;i<n;i++) skAt(i*330, function(){
-    if(!G || gameState!=='playing' || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 158+i*12, (1/n)*(1+bonus), {launch:i===n-1, hitOpt:{kb:200}});
-    addEffect('shockWave', s.x, s.y, 0.44, {facing:p.facing, r:90+i*16, color:'#ff8ec0'});
-    fx137Orbit(s.x, s.y-28, 34+i*5, 'ball', '#ff3d36', 4+i, {spMin:80, spMax:260, grav:500, spin:8, sizeMin:8, sizeMax:15});
-    if(i===n-1){ addEffect('explosion', s.x, s.y-20, 0.6, {color:'#ff8ec0', r:160}); skShake(18, 0.05, '#ff8ec0'); }
-  });
-  st.bounces = 0;
+  const p = c.p, st = pbState(p);
+  const segs = st.v >= 0.995 ? 8 : 6;
+  if(st.v >= 0.995){ st.v = 0; st.t = (G && G.t) || 0; p.pbV = 0; }
+  const dir = p.facing || 1;
+  const startX = p.x;
+  pbBallForm(p, 2.8, 1.35);
+  addEffect('runeCircle', p.x, p.y - 14, 0.6, { color:'#ff8ec0', n:6, r:122 });
+  fx137Orbit(p.x, p.y - 76, 54, 'ball', '#ff3d36', 7,
+    { spMin:60, spMax:190, grav:-20, spin:8, sizeMin:7, sizeMax:13 });
+  spawnText(p.x, p.y - 168, 130, segs > 6 ? '极 限 · 八 段' : '极 限 弹 跳', '#ffd3e6', 19);
+  skShake(8, 0.04, '#ff8ec0');
+  for(let i = 0; i < segs; i++){
+    skAt(130 + i * 300, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead) return;
+      const x = startX + dir * (64 + i * 116);
+      p.x = clamp(x, WORLD_L + 30, WORLD_R - 30);
+      p.pbBallR = 1.35;
+      nxBlast(c, p.x, p.y, 150 + i * 10, 0.95 / segs, { hitOpt:{ kb:140 + i * 20 } });
+      addEffect('shockWave', p.x, p.y, 0.42, { facing:dir, r:96 + i * 14, color:'#ff8ec0' });
+      addEffect('groundCrack', p.x, p.y, 0.65, { color:'#ff9ec4', n:4 });
+      fx137Burst(p.x, p.y - 10, 'ball', '#ff3d36', 5,
+        { spMin:110, spMax:300, grav:740, sizeMin:7, sizeMax:14, spin:8 });
+      if(i === segs - 1){
+        for(const e of nxTargets(p)){ e.launchT = 0.6; e.vy = -520; e.h = Math.max(e.h, 1); }
+        addEffect('explosion', p.x, p.y - 20, 0.7, { color:'#ff8ec0', r:200 });
+        addEffect('shockWave', p.x, p.y, 0.7, { facing:dir, r:430, color:'#ff3d36' });
+        addEffect('groundCrack', p.x, p.y, 1.0, { color:'#ff9ec4', n:7 });
+        G.flash = Math.max(G.flash || 0, 0.12);
+        skShake(22, 0.08, '#ff8ec0');
+      }
+    });
+  }
+  skAt(130 + segs * 300 + 200, function(){ if(pAlive(p)){ pbSquash(p, 1.0, 0); } });
 }
 
 /* ---------------- 财神：丢出去的只能是红色纸币 ---------------- */
@@ -20719,11 +21016,11 @@ function updateGhostSkulls(dt){
         if((tg.stealthT || 0) <= 0 && !tg.dead){
           /* 走 basic 通道：不吃技能预算池，但受 3.2 倍 PK 基础倍率/暴击/闪避/无敌约束；
              ★v229 单颗伤害翻倍（3 → 6），并带 silentTick：不硬直、不打断施法、不出特效音效 */
-          damagePvpPlayer(tg, 6, owner, { kb: 0, basic: true, noInvuln: true, noBoost: true, silentTick: true });
+          damagePvpPlayer(tg, 6, owner, { kb: 0, basic: true, noInvuln: true, noBoost: true, silentTick: true, showNum: true, noSound: true });
         }
       } else if(tg.alive){
         const dmg = Math.max(6, Math.round(Math.max(A * 1.1, (tg.maxHp || 0) * 0.006) * GHOST_BITE_SCALE * 2));   /* ★v229 单颗翻倍 */
-        damageEnemy(tg, dmg, owner, { kb: 0, silentTick: true });
+        damageEnemy(tg, dmg, owner, { kb: 0, silentTick: true, showNum: true, noSound: true });
       }
       /* ★v229 撕咬不再出 slashArc 刀光与血粒（用户要求取消攻击频率特效与音效） */
     }
@@ -38948,6 +39245,16 @@ function drawShadow(x,y,w,alpha){
 
 function drawFighter(o){
   const sc = depthScale(o.y)*o.scale;
+  /* ★v232 皮球妖球形态：整个本体变成一颗滚动红皮球（1/3/4/6 技位移期） */
+  if((G.t||0) < (o.pbBallUntil||0) && typeof pbDrawBallForm === 'function'){
+    const _R = 40 * (o.pbBallR || 1) * sc;
+    ctx.save();
+    ctx.globalAlpha = 0.26; ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(o.x, o.y, _R*1.02, _R*0.34, 0, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    pbDrawBallForm(o, sc);
+    return;
+  }
   
   /* ★ 根据武器类型调整体型（DNF风格职业区别） */
   let bodyMul = 1.0;
@@ -42414,6 +42721,80 @@ function drawEffects(dt){
           ctx.lineTo(ef.x + c0*R*1.24,  ef.y + s0*R*0.496);
           ctx.stroke();
         }
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    /* ★v232 皮球妖：飞行中的红皮球（抛物线 + 残影 + 缝合线） */
+    else if(ef.type === 'pbBall'){
+      const kk = Math.max(0, Math.min(1, k));
+      const R = (ef.r || 24);
+      const lift = ef.lift || 0;
+      const pxAt = function(t2){
+        return [ ef.sx + (ef.tx - ef.sx) * t2,
+                 ef.sy + (ef.ty - ef.sy) * t2 - Math.sin(Math.PI * t2) * lift ];
+      };
+      /* 残影 */
+      ctx.globalCompositeOperation = 'lighter';
+      for(let i = 1; i <= 3; i++){
+        const t2 = Math.max(0, kk - i * 0.055);
+        const q = pxAt(t2);
+        ctx.globalAlpha = 0.26 / i;
+        ctx.fillStyle = '#ff8ec0';
+        ctx.beginPath(); ctx.arc(q[0], q[1], R * (1 - 0.13 * i), 0, Math.PI*2); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      const q0 = pxAt(kk);
+      const squash = 1 + Math.sin(Math.PI * kk) * 0.10;   /* 飞行中微微拉长 */
+      ctx.save();
+      ctx.translate(q0[0], q0[1]);
+      ctx.scale(1 / squash, squash);
+      const g = ctx.createRadialGradient(-R*0.32, -R*0.34, R*0.10, 0, 0, R);
+      g.addColorStop(0, '#ffd9d4');
+      g.addColorStop(0.35, ef.color || '#ff3d36');
+      g.addColorStop(1, '#8c1016');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(90,10,14,0.65)';
+      ctx.lineWidth = Math.max(1, R * 0.10);
+      ctx.beginPath(); ctx.ellipse(0, 0, R * 0.94, R * 0.32, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.beginPath(); ctx.ellipse(-R*0.32, -R*0.36, R*0.24, R*0.15, -0.6, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+    /* ★v232 皮球妖：「弹床圈」——踩上去就被弹飞的弹性地面 */
+    else if(ef.type === 'pbPad'){
+      const kk = Math.max(0, Math.min(1, k));
+      const R = ef.r || 150;
+      const a = kk > 0.8 ? (1 - kk) / 0.2 : 1;
+      const pulse = 0.5 + 0.5 * Math.sin((ef.t || 0) * 10);
+      ctx.globalCompositeOperation = 'lighter';
+      const g = ctx.createRadialGradient(ef.x, ef.y, R*0.18, ef.x, ef.y, R);
+      g.addColorStop(0, 'rgba(255,95,162,0.06)');
+      g.addColorStop(0.78, 'rgba(255,95,162,0.22)');
+      g.addColorStop(1, 'rgba(255,60,130,0)');
+      ctx.globalAlpha = a * (0.72 + 0.28 * pulse);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R, R*0.40, 0, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = a * 0.92;
+      ctx.lineWidth = 6; ctx.strokeStyle = ef.color || '#ff5fa2';
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R, R*0.40, 0, 0, Math.PI*2); ctx.stroke();
+      ctx.globalAlpha = a * 0.78;
+      ctx.lineWidth = 3; ctx.strokeStyle = '#ffd3e6';
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R*0.62, R*0.25, 0, 0, Math.PI*2); ctx.stroke();
+      /* 四根向上弹的箭头 */
+      ctx.globalAlpha = a * (0.45 + 0.55 * pulse);
+      ctx.lineWidth = 4; ctx.strokeStyle = '#ff8ec0'; ctx.lineCap = 'round';
+      for(let i = 0; i < 4; i++){
+        const ang = i * Math.PI / 2 + (ef.t || 0) * 1.5;
+        const c0 = Math.cos(ang), s0 = Math.sin(ang);
+        const bx = ef.x + c0 * R * 0.80, by = ef.y + s0 * R * 0.32;
+        ctx.beginPath();
+        ctx.moveTo(bx, by); ctx.lineTo(bx - c0 * 9, by - 24);
+        ctx.moveTo(bx - c0 * 9, by - 24); ctx.lineTo(bx - c0 * 17, by - 16);
+        ctx.moveTo(bx - c0 * 9, by - 24); ctx.lineTo(bx - c0 * 1, by - 16);
+        ctx.stroke();
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
@@ -48045,6 +48426,11 @@ function loopBody(now){
     if(window.ONLINE && window.ONLINE.collectDrawables) window.ONLINE.collectDrawables(drawables);
     drawables.sort((a,b)=>a.y-b.y);
     for(const d of drawables) d.fn();
+    /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
+    if(typeof pbDrawGauge === 'function' && G.player){
+      pbDrawGauge(G.player);
+      if(G.isPvp && G.player2) pbDrawGauge(G.player2);
+    }
 
     /* ★ 篮球终结者：变球后篮球飞回角色手上（飞途中抛物线，到位贴手） */
     drawHoopsBall();
