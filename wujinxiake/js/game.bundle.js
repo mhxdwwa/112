@@ -22247,86 +22247,143 @@ function castEarthCage(){
 
 /* 6 搬山压顶：双手插入地脉，把一整座山连根拔起搬到敌人头顶，山影遮天后脱手砸下 */
 function castEarthSeal(){
-  /* ★v230 搬山压顶：山体悬停 4 秒，敌人被山威减速 90%，3 秒内没走出山影就被压成肉泥。
-     时间轴（相对施法）：
-       0ms    地脉炸裂 + 山威（范围内减速 90%，持续 3.4s，留 3 秒逃命窗口）
-       160ms  身后大地拱起一整座山（lift）
-       900ms  山移到敌人头顶悬停，开出「山影」警戒指环；山体特效总时长 4.0s
-       3900ms 3 秒到期 → 仍在山影内的敌人直接秒杀；已逃出的只吃冲击波
-       4400ms 山崩余波 */
+  /* ★v231 搬山压顶：三档结算，秒杀范围只有山中央那一圈红灯（= 息壤领域宽 240）
+     0ms    地脉炸裂 + 山威（山脚范围移速 10%，留满 3 秒跑）
+     140ms  身后大地拱起一整座山
+     700ms  山移到敌人头顶悬停；地面亮起【超亮红色警报圈】+ 外圈山脚金线
+     3600ms 结算：
+              ① 红圈内（= 息壤领域宽） → 压·秒杀
+              ② 跑出红圈但没跑出山脚      → 总生命 -30%
+              ③ 连山脚都跑出去          → 一点血不掉
+            一个人都没砸到 → 空大返还：CD 压到 10 秒，下次大招不耗内力
+     4100ms 山崩余波（纯视觉） */
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
   const layers = earthSpendLayers(p);
   const bonus = earthEmpowerTake(p);
   const fc = p.facing || 1;
-  const R = 380 + layers*22;                 /* 山影半径：这一圈里没跑出去就死 */
-  let crushSpot = null;                      /* 900ms 时确定的山影中心，供 3900ms 判定 */
+  /* 秒杀红圈半径 = 息壤「厚土重压」领域（160）× 领域放大系数（1.5） */
+  const KILL_R = Math.round(((ROLE_AURA_PROFILE && ROLE_AURA_PROFILE.earth && ROLE_AURA_PROFILE.earth.radius) || 160)
+                            * ((typeof AURA_RADIUS_MUL !== 'undefined') ? AURA_RADIUS_MUL : 1.5));
+  const MT_W = 900 + layers*60;        /* 山体宽度（比红圈大得多，才谈得上"跑出圈还在山下"） */
+  const MT_HW = MT_W * 0.40;           /* 山脚覆盖半宽：红圈外、山脚内 → 30% */
+  const MT_HH = 195;                   /* 山脚覆盖纵深 */
+  let crushSpot = null;
   skCastPose(p, 1.1, '搬 山 压 顶', '#b8941f', 62);
   skCastAura(p, 1.1, '#c9a227', 6 + layers);
   addEffect('groundCrack', p.x, p.y, 0.95, {r:175, color:'#d8b84a'});
   earthDebris(p.x, p.y, 16, {spMin:200, spMax:460, sizeMin:6, sizeMax:13});
   skShake(16, 0.1, '#c9a227');
-  skAt(160, ()=>{
+  skAt(140, ()=>{
     if(!G || gameState!=='playing') return;
     addEffect('earthMountain', p.x - fc*200, p.y, 1.15,
       {w:470 + layers*60, h:380 + layers*45, mode:'lift', color:'#c9a227', dust:true});
     skShake(12, 0.08, '#c9a227');
   });
-  skAt(900, ()=>{
+  skAt(700, ()=>{
     if(!G || gameState!=='playing') return;
     const s2 = skSpot(p, tg, 130, 700);
     crushSpot = {x:s2.x, y:s2.y};
     const now = G.t || 0;
-    /* 山影警戒指环：3 秒内一直圈着秒杀范围，看得见才知道要跑 */
-    addEffect('hitRing', s2.x, s2.y, 3.0, {color:'#e8cf6e', r:R});
+    /* 山脚金线（30% 边界） + 中央超亮红色警报圈（秒杀范围） */
+    addEffect('alarmRing', s2.x, s2.y, 3.10, {r:MT_HW, color:'#e2c460', soft:true});
+    addEffect('alarmRing', s2.x, s2.y, 3.10, {r:KILL_R, color:'#ff2b2b'});
     addEffect('earthMountain', s2.x, s2.y, 4.0,
-      {w:760 + layers*80, h:420 + layers*45, hover:200 + layers*12, fall:0.75, color:'#c9a227', dust:true});
+      {w:MT_W, h:520 + layers*45, hover:200 + layers*12, fall:0.575, color:'#c9a227', dust:true});
     spawnText(s2.x, s2.y - 330, 190, '山 · 压 顶', '#e8cf6e', 30);
-    /* 山威：山影范围内敌人移速掉到 10%，3.4 秒后才恢复（留 3 秒逃命窗口） */
+    spawnText(s2.x, s2.y - 300, 150, '红圈内 3 秒必死 · 跑出红圈还有余震', '#ff5a5a', 19);
+    /* 山威：山脚范围内敌人移速掉到 10%，留满 3 秒逃命窗口 */
     for(const e of accTargets(p)){
       if(!e || e === p || e.dead || e.alive === false) continue;
-      if(Math.abs((e.x||s2.x) - s2.x) > R*1.15 || Math.abs((e.y||s2.y) - s2.y) > 170) continue;
-      e.cbSlow = 0.10; e.cbSlowUntil = now + 3.4;
+      if(Math.abs((e.x||s2.x) - s2.x) > MT_HW*1.05 || Math.abs((e.y||s2.y) - s2.y) > MT_HH) continue;
+      e.cbSlow = 0.10; e.cbSlowUntil = now + 3.2;
       spawnText(e.x, e.y - 96, 150, '山威 · 减速 90%', '#e8cf6e', 19);
     }
     skShake(10, 0.06, '#c9a227');
   });
-  skAt(3900, ()=>{
+  skAt(3600, ()=>{
     if(!G || gameState!=='playing') return;
     const s2 = crushSpot || skSpot(p, tg, 140, 760);
     const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
                  ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true};
+    let hitAny = false;
     for(const e of accTargets(p)){
       if(!e || e === p || e.dead || e.alive === false) continue;
-      const inZone = Math.abs((e.x||s2.x) - s2.x) <= R*0.92 && Math.abs((e.y||s2.y) - s2.y) <= 130;
-      if(!inZone) continue;
-      /* 3 秒没走出山影 → 压成肉泥（PvP 对手走玩家伤害通道，绝不反噬自己） */
-      if(e === G.player || e === G.player2){
-        if(e === p) continue;
-        damagePvpPlayer(e, Math.max(1, Math.round(e.hp||1)), p, opt);
-      }else{
-        damageEnemy(e, Math.max(1, Math.round(e.hp||1)), p, opt);
-        spawnParticles(e.x, e.y-50, 26, {color:'#ffe9a8', spMin:70, spMax:360,
-          lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:6, grav:-160});
+      const dx = Math.abs((e.x||s2.x) - s2.x), dy = Math.abs((e.y||s2.y) - s2.y);
+      /* ① 红圈内：整圈落地，直接压成肉泥（椭圆按地面透视收扁，与红圈视觉一致） */
+      const inKill = dx <= KILL_R*0.94 && dy <= KILL_R*0.42;
+      if(inKill){
+        hitAny = true;
+        if(e === G.player || e === G.player2){
+          if(e === p) continue;
+          damagePvpPlayer(e, Math.max(1, Math.round(e.hp||1)), p, opt);
+        }else{
+          damageEnemy(e, Math.max(1, Math.round(e.hp||1)), p, opt);
+          spawnParticles(e.x, e.y-50, 26, {color:'#ffe9a8', spMin:70, spMax:360,
+            lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:6, grav:-160});
+        }
+        /* 有些职业/小怪带受击减伤，按全额打过去也可能剩一丝；
+           红圈内判定为「绝对秒杀」：
+           · PvP/练习对手 → 血清零，倒地与尸变复活仍走原有流程
+           · 刷图小怪 → 继续用 damageEnemy 补刀，必须让 killEnemy 正常触发掉落 */
+        if(e.hp > 0){
+          if(e === G.player || e === G.player2){
+            e.hp = 0;
+          }else{
+            for(let _g = 0; _g < 3 && e.alive && e.hp > 0; _g++){
+              damageEnemy(e, Math.max(1, Math.round(e.hp)), p, opt);
+            }
+            if(e.alive && e.hp > 0){
+              e.hp = 0;
+              if(typeof killEnemy === 'function') killEnemy(e);
+            }
+          }
+        }
+        spawnText(e.x, e.y-160, 160, '压 · 秒杀', '#fff3b0', 25);
+        continue;
       }
-      spawnText(e.x, e.y-160, 160, '压 · 秒杀', '#fff3b0', 25);
+      /* ② 跑出红圈、但还在山脚范围里 → 被山边扫中，总生命 -30% */
+      if(dx <= MT_HW && dy <= MT_HH){
+        hitAny = true;
+        const cut = Math.max(1, Math.round((e.maxHp||0) * 0.30));
+        if(e === G.player || e === G.player2){
+          damagePvpPlayer(e, cut, p, opt);
+        }else{
+          damageEnemy(e, cut, p, opt);
+          spawnParticles(e.x, e.y-50, 18, {color:'#e8cf6e', spMin:60, spMax:300,
+            lifeMin:0.4, lifeMax:1.0, sizeMin:2, sizeMax:6, grav:400});
+        }
+        spawnText(e.x, e.y-160, 160, '被山砸中 · 总生命 -30%', '#ffd166', 22);
+        addEffect('groundCrack', e.x, e.y, 0.7, {r:130, color:'#c9a227'});
+        addEffect('explosion', e.x, e.y-10, 0.4, {color:'#e8cf6e', r:130});
+        continue;
+      }
+      /* ③ 连山脚都跑出去了：不结算任何伤害 */
     }
-    /* 逃出山影的敌人：只吃一记冲击波 */
-    meleeAoe(p, s2.x, s2.y, 340 + layers*22, Math.round(A*96*bonus), {kb:520, launch:true});
     for(let i=0;i<9;i++) addEffect('groundCrack', s2.x+(i-4)*76, s2.y, 0.8, {r:78, color:'#c9a227'});
     earthDebris(s2.x, s2.y, 22, {spMin:240, spMax:560, sizeMin:7, sizeMax:14});
-    addEffect('hitRing', s2.x, s2.y-30, 0.6, {color:'#ffe0a0', r:340});
     addEffect('shockWave', s2.x, s2.y, 0.8, {facing:fc, r:430, color:'#ffe0a0'});
     G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#d8b84a';
     skShake(26, 0.14, '#c9a227');
+    if(!hitAny) earthSealRefund(p);
   });
-  skAt(4400, ()=>{
+  skAt(4100, ()=>{
     if(!G || gameState!=='playing') return;
     const s2 = crushSpot || skSpot(p, tg, 140, 760);
-    meleeAoe(p, s2.x, s2.y, 300 + layers*18, Math.round(A*58*bonus), {kb:260});
     earthDebris(s2.x, s2.y, 12, {spMin:120, spMax:320, sizeMin:5, sizeMax:10});
     skShake(14, 0.08, '#c9a227');
   });
+}
+/* ★v231 空大返还：山落空 → 大招 CD 直接压到 10 秒，且下一次大招不耗内力 */
+function earthSealRefund(p){
+  if(!p || p.dead) return;
+  if(!p.cds) p.cds = [0,0,0,0,0,0];
+  p.cds[5] = Math.min(p.cds[5] === undefined ? 10 : p.cds[5], 10);
+  p.earthFreeUlt = true;
+  spawnText(p.x, p.y - 214, 190, '空 大 · 山 落 空', '#c8ff8a', 24);
+  spawnText(p.x, p.y - 180, 150, '大招 CD → 10秒 · 下次不耗内力', '#c8ff8a', 19);
+  addEffect('runeCircle', p.x, p.y - 18, 0.9, {color:'#c8ff8a', n:6, r:118});
+  addEffect('hitRing', p.x, p.y - 40, 0.5, {color:'#c8ff8a', r:130});
 }
 
 /* ================= ★★ v216 将臣（近战物理·吸血坦克，暗红血系） =================
@@ -28340,6 +28397,10 @@ function tryUseSkill(p, idx){
   const isDevourUlt = (w.id === 'devour' && idx === 5);
   if(isDevourUlt){
     if(!(p.devourCount || 0)){ spawnText(p.x, p.y - 92, 150, '无黑暗精灵可释放', '#b55cff', 18); return; }
+  } else if(w.id === 'earth' && idx === 5 && p.earthFreeUlt){
+    /* ★v231 息壤空大返还：这一发大招不耗内力（也不校验内力） */
+    p.earthFreeUlt = false;
+    spawnText(p.x, p.y - 176, 150, '山·未落空 · 本次不耗内力', '#c8ff8a', 18);
   } else {
     if(p.mp < sk.cost){ spawnText(p.x, p.y, 140, '内力不足', '#7fd4ff', 20); return; }
     p.mp -= sk.cost;
@@ -29191,11 +29252,15 @@ function update(dt){
     if(G.particles && G.particles.length) G.particles.length = 0;
     if(G.effects && G.effects.length){
       /* 只保留击败碎片；命中环/残影最多各留1个做点缀，避免连击残留把 eff 数堆高 */
-      let rings=0, shadows=0;
+      let rings=0, shadows=0, mounts=0, alarms=0;
       G.effects = G.effects.filter(ef=>{
         if(ef.type==='deathShatter') return true;
         if(ef.type==='hitRing') return rings++ < 1;
         if(ef.type==='afterImage') return shadows++ < 1;
+        /* ★v231 息壤搬山压顶「压死」演出：大山与红色警报圈各留一份，
+           否则击杀瞬间整座山被清空，压死只剩一句飘字 */
+        if(ef.type==='earthMountain') return mounts++ < 1;
+        if(ef.type==='alarmRing') return alarms++ < 2;
         return false;
       });
     }
@@ -30640,7 +30705,10 @@ function update(dt){
       G.flash = Math.min(G.flash||0, 0.10);
       G.hitFlashColor = '#d8e2ea';
       if(G.effects) G.effects = G.effects.filter(ef =>
-        ef.type==='deathShatter' || ef.type==='hitRing' || ef.type==='afterImage');
+        ef.type==='deathShatter' || ef.type==='hitRing' || ef.type==='afterImage'
+        /* ★v231 息壤搬山压顶：压死对手的那一帧必须保住大山与红色警报圈，
+           否则"山砸下来"瞬间被清空，只剩一句飘字，完全没有压迫感 */
+        || ef.type==='earthMountain' || ef.type==='alarmRing' || ef.type==='groundCrack');
       if(G.projectiles) G.projectiles.length = 0;   /* 剑雨/飞剑等投射物也要停，不能继续划满屏 */
       if(G.particles) G.particles.length = 0;
       /* ★ 取消分裂成碎片：死亡角色直接保留倒地帧，躺地上不再碎散 */
@@ -42278,6 +42346,76 @@ function drawEffects(dt){
       ctx.restore();
       ctx.restore();
       ctx.globalAlpha = 1;
+    }
+    else if(ef.type === 'alarmRing'){
+      /* ★v231 息壤 6 技：中央秒杀红圈（固定半径，不生长）。
+         亮红粗环 + 白热内圈 + 倒计时弧 + 旋转刻度 + 地面红光；soft=true 为山脚金线。 */
+      const R = ef.r || 240, soft = !!ef.soft;
+      const kk = clamp(k, 0, 1);
+      const pulse = 0.62 + 0.38 * Math.sin((ef.t || 0) * 9);
+      const inA = Math.min(1, kk * 10);
+      const rg = soft ? 'rgba(226,196,96' : 'rgba(255,42,42';
+      const g = ctx.createRadialGradient(ef.x, ef.y, R*0.18, ef.x, ef.y, R);
+      g.addColorStop(0, rg + ',0)');
+      g.addColorStop(0.68, rg + ',' + (soft ? 0.05 : 0.16) + ')');
+      g.addColorStop(0.94, rg + ',' + (soft ? 0.10 : 0.42) + ')');
+      g.addColorStop(1, rg + ',0)');
+      ctx.globalAlpha = inA * (soft ? 0.9 : 1);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R, R*0.40, 0, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'lighter';
+      if(soft){
+        ctx.globalAlpha = inA * 0.5;
+        ctx.lineWidth = 2.5; ctx.strokeStyle = '#e2c460';
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R, R*0.40, 0, 0, TAU); ctx.stroke();
+      } else {
+        /* 外扩红光晕（宽而亮，是"警报"的底色） */
+        ctx.globalAlpha = inA * (0.52 + 0.32*pulse);
+        ctx.lineWidth = 28; ctx.strokeStyle = 'rgba(255,52,52,0.85)';
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R*1.02, R*0.408, 0, 0, TAU); ctx.stroke();
+        /* 主红环：加粗到 10，近乎实心的亮红 */
+        ctx.globalAlpha = inA * (0.92 + 0.08*pulse);
+        ctx.lineWidth = 11; ctx.strokeStyle = '#ff1a1a';
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R, R*0.40, 0, 0, TAU); ctx.stroke();
+        /* 内侧亮红描边，把环"点亮" */
+        ctx.globalAlpha = inA * (0.75 + 0.25*pulse);
+        ctx.lineWidth = 3.5; ctx.strokeStyle = '#ff8a8a';
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R*0.958, R*0.383, 0, 0, TAU); ctx.stroke();
+        /* 白热内圈（细，只做高光，不抢红色） */
+        ctx.globalAlpha = inA * (0.28 + 0.30*pulse);
+        ctx.lineWidth = 1.8; ctx.strokeStyle = '#fff6e0';
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R*0.905, R*0.362, 0, 0, TAU); ctx.stroke();
+        /* 倒计时弧：3 秒走完一圈（暖白，细） */
+        ctx.globalAlpha = 0.92; ctx.lineWidth = 4; ctx.strokeStyle = '#ffd7a0';
+        ctx.beginPath();
+        ctx.ellipse(ef.x, ef.y, R*0.86, R*0.344, 0, -Math.PI/2, -Math.PI/2 + TAU*(1 - Math.min(1, kk/0.94)));
+        ctx.stroke();
+        /* 旋转刻度：更长更亮 */
+        ctx.globalAlpha = inA * 0.95; ctx.lineWidth = 4; ctx.strokeStyle = '#ff3a3a';
+        for(let i=0;i<12;i++){
+          const a = (ef.t || 0) * 1.2 + i * TAU/12;
+          const c0 = Math.cos(a), s0 = Math.sin(a);
+          ctx.beginPath();
+          ctx.moveTo(ef.x + c0*R*0.98,  ef.y + s0*R*0.392);
+          ctx.lineTo(ef.x + c0*R*1.13,  ef.y + s0*R*0.452);
+          ctx.stroke();
+        }
+        /* 内靶心环：再补一圈细红环，让它一眼像"死亡靶圈" */
+        ctx.globalAlpha = inA * (0.5 + 0.3*pulse);
+        ctx.lineWidth = 5; ctx.strokeStyle = '#ff4d4d';
+        ctx.beginPath(); ctx.ellipse(ef.x, ef.y, R*0.55, R*0.22, 0, 0, TAU); ctx.stroke();
+        /* 四个方向的大尖角，远处也能一眼看到 */
+        ctx.globalAlpha = inA * (0.7 + 0.3*pulse); ctx.lineWidth = 6; ctx.strokeStyle = '#ff1f1f';
+        for(let i=0;i<4;i++){
+          const a = i * TAU/4 - Math.PI/2;
+          const c0 = Math.cos(a), s0 = Math.sin(a);
+          ctx.beginPath();
+          ctx.moveTo(ef.x + c0*R*0.80,  ef.y + s0*R*0.320);
+          ctx.lineTo(ef.x + c0*R*1.24,  ef.y + s0*R*0.496);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
     else if(ef.type === 'hitRing'){
       ctx.globalCompositeOperation = 'source-over';
