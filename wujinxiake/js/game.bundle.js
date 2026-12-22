@@ -24870,7 +24870,7 @@ try{
   /* ★v240 一剑开天门：自天门垂落的巨剑 */
   regFxImgLazy('sword_gate', 'assets/fx/sword_gate.webp?v=240');
   /* ★v244 刀客裂岳一刀：短柄锯齿背巨刀 */
-  regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=247');
+  regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=248');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -28736,7 +28736,7 @@ const BR_T_FADE  = 4.30;    /* 巨刀开始化灰 */
 const BR_T_END   = 5.20;    /* 演出结束 */
 const BR_H       = 820;     /* 巨刀绘制高度（世界单位） */
 const BR_ASPECT  = 0.1694;  /* 贴图宽高比（正立版：刀身竖直、刀尖朝下） */
-const BR_TIP_X   = 0.0577;  /* 刀尖锚点：(0.5 + BR_TIP_X/BR_ASPECT, 0.5 + BR_TIP_Y) = 贴图内刀尖归一化坐标 */
+const BR_TIP_X   = -0.0577; /* 刀尖锚点：(0.5 + BR_TIP_X/BR_ASPECT, 0.5 + BR_TIP_Y) = 贴图内刀尖归一化坐标（贴图已水平翻转，刃口朝下）*/
 const BR_TIP_Y   = 0.4857;
 const BR_TIP_ANG = 0;       /* 贴图已正立，刀尖正对竖直向下，不再需要偏角 */
 const BR_RIFT_HALF = 430;   /* 裂谷半宽（也是持续伤害判定半宽） */
