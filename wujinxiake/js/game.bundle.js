@@ -6012,15 +6012,17 @@ const WEAPONS = [
       {name:'饕餮回春',key:'5',cost:46,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'饕餮回春',desc:'按已损失血量比例回血，越残血回复越多'},
       {name:'万噬齐发',key:'6',cost:0,cd:20.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'万噬齐发',desc:'无需内力，有精灵即可爆发；精灵按乘方成长、不设上限，练习模式可秒杀，CD受装备冷却缩减'}
     ] },
-  { id:'spin', name:'旋灵陀螺', color:'#3fe0c0', atkMul:1.09, dmgType:'phys',
-    combo:[ {type:'sweep',dmg:1.0,reach:205,windup:0.05,strike:0.06,recover:0.11,kb:165,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:215,windup:0.06,strike:0.06,recover:0.13,kb:195,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:225,windup:0.08,strike:0.07,recover:0.15,kb:225,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:235,windup:0.10,strike:0.09,recover:0.19,kb:285,sound:'bladeSwing'},{type:'slam',dmg:2.8,reach:245,windup:0.15,strike:0.11,recover:0.31,kb:465,launch:true,sound:'bladeSwing'} ],
+  { id:'spin', name:'旋灵双兵', color:'#3fe0c0', atkMul:1.09, dmgType:'phys',
+    /* ★v249 双武器重做：主手陀螺、副手陀螺绳。普攻改成五段半远程甩绳；
+       第 3 段（idx=2）「抛陀」是真飞行物，打到的是锁定那一瞬的位置，走位能躲。 */
+    combo:[ {type:'thrust',dmg:0.85,reach:320,windup:0.06,strike:0.06,recover:0.13,kb:150,sound:'bladeSwing'},{type:'thrust',dmg:0.95,reach:340,windup:0.07,strike:0.06,recover:0.14,kb:170,sound:'bladeSwing'},{type:'slam',dmg:1.15,reach:380,windup:0.09,strike:0.07,recover:0.18,kb:200,sound:'bladeSwing'},{type:'thrust',dmg:1.25,reach:360,windup:0.10,strike:0.07,recover:0.17,kb:250,sound:'bladeSwing'},{type:'sweep',dmg:2.60,reach:400,windup:0.14,strike:0.10,recover:0.30,kb:420,launch:true,sound:'bladeSwing'} ],
     skills:[
-      {name:'陀螺击',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'旋灵·陀螺击',desc:'陀螺旋飞而出，追踪切割敌人'},
-      {name:'旋力·加速',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'旋力·加速',desc:'旋力加速蓄势，强化下一招'},
-      {name:'旋风斩',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'旋风斩',desc:'旋身成风刃，横扫周身敌人'},
-      {name:'陀螺突进',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'陀螺突进',desc:'化作巨型陀螺突进，撞飞敌人'},
-      {name:'风眼',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'台风风眼',desc:'掀起台风风眼，卷扯绞杀敌人'},
-      {name:'天旋地转',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'天旋地转',desc:'天地为之旋转，巨型陀螺风暴吞噬一切'}
+      {name:'抽陀·上弦',key:'1',cost:14,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'旋灵·抽陀',desc:'甩绳抽陀上弦：转速+1档（+16%/档），前方一记鞭击，研磨 +4'},
+      {name:'旋陀·飞击',key:'2',cost:30,cd:7.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'旋陀·飞击',desc:'陀螺脱手飞出，粘在敌人身上连撞3下、碾着转1.2秒再飞回手中；贴着转的这1.2秒是研磨涨得最快的时候'},
+      {name:'缠绳·牵',key:'3',cost:34,cd:10.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'缠绳·牵',desc:'甩绳缠住敌人拽到面前浮空，落地补一记甩陀'},
+      {name:'陀壁·旋护',key:'4',cost:38,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'陀壁·旋护',desc:'陀螺绕身高速护壁2.6秒：自身减伤40%，贴身的敌人被一圈圈弹开并掉血'},
+      {name:'人陀合一',key:'5',cost:44,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'人陀合一',desc:'整个人钻进陀螺高速穿身4段，收招陀螺炸开'},
+      {name:'众生皆陀螺',key:'6',cost:72,cd:30.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'众生皆陀螺',desc:'把敌人抽成一颗陀螺定在原地，13鞭手动节拍（普攻卡在节拍上=完美抽击）；研磨值满100即「碾成肉酱」' }
     ] },
   { id:'mole', name:'捶地鼠', color:'#c89a5a', atkMul:1.15, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:200,windup:0.08,strike:0.07,recover:0.14,kb:190,sound:'bladeSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.09,strike:0.07,recover:0.16,kb:225,sound:'bladeSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.11,strike:0.08,recover:0.18,kb:255,sound:'bladeSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.13,strike:0.09,recover:0.22,kb:315,sound:'bladeSwing'},{type:'slam',dmg:2.9,reach:240,windup:0.18,strike:0.11,recover:0.34,kb:510,launch:true,sound:'bladeSwing'} ],
@@ -7409,17 +7411,20 @@ const PVP_SKILL_FRAC_LEGACY = {
   spear: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
   fist:  [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
   /* ★v243 影刃加强：六招合计 92%，一套打满后对手只剩 8% 血 */
-  shadow:[0.075, 0.105, 0.140, 0.170, 0.215, 0.215]
+  shadow:[0.075, 0.105, 0.140, 0.170, 0.215, 0.215],
+  /* ★v249 陀螺侠重做：练习模式一套合计 80%，由 80% 硬上限动态托底
+     （废招/打空的份额自动让给后续伤害招，不会白丢额度也不会超发） */
+  spin:  [0.055, 0.085, 0.105, 0.135, 0.170, 0.250]
 };
 /* 练习模式一套连招的绝对上限。刀客/枪手自带的流血、破甲会把状态伤害叠在预算之外，
    所以它们的上限扣掉这部分，保证「一套打完最多掉 88%」这条总账成立。 */
-const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.865, spear:0.858, fist:0.880, shadow:0.920 };
+const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.865, spear:0.858, fist:0.880, shadow:0.920, spin:0.800 };
 /* ★v240 剑士改序后的真人 PK 份额：5 技「剑来」保留原 6 技的 21%，
    6 技「一剑开天门」略高一点（23%），其余四招仍是原来的 5/6.5/8/10.5%。 */
 const PVP_SKILL_FRAC_BY_WID = { sword: [0.050, 0.065, 0.080, 0.105, 0.210, 0.230] };
 /* 老牌四职业练习模式技能伤害放大：原始六招只够 40%~60%，放大后由 88% 硬上限收口。
    逐职业实测标定（刀客基础伤害最低，所以倍率最高），目标是六招都能把额度吃满。 */
-const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0, shadow:6.0 };
+const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0, shadow:6.0, spin:3.0 };
 const PVP_NEXT_SKILL_BOOST = 0.500;
 const PVP_MIN_LEFT_FRAC = 0.350;
 /* 兼容旧验证脚本；v127 起实际伤害计算不再读取下面两个常量。 */
@@ -7446,7 +7451,9 @@ const SKILL_CAST_DUR = {
   judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
   mirror:[340,340,430,430,820,1140], forge:[340,340,430,430,820,1140],
   ball:[340,340,430,430,820,1140], wealth:[340,340,430,430,820,1140],
-  devour:[340,340,430,430,820,1140], spin:[340,340,430,430,820,1140],
+  devour:[340,340,430,430,820,1140],
+  /* ★v249 陀螺侠 6 技「众生皆陀螺」：13 鞭手动节拍 + 收招对撞，演出 6.2 秒 */
+  spin:[340,340,430,430,820,6200],
   mole:[340,340,430,430,820,1140],
   dice:[2000,2000,2000,2000,2000,2000],
   hoops:[800,800,1000,1500,1200,1200]
@@ -7456,7 +7463,8 @@ function skillCastLockMs(wid, idx){
   const raw = base + 200;                       /* 特效尾部缓冲 */
   /* ★v240 剑士 6 技是 6 秒长演出，单独放宽上限；其余大招仍是 3.2s */
   const hi = (wid === 'sword' && idx === 5) ? 6300
-           : ((idx === 5 || wid === 'dice') ? 3200 : 2000);
+           : ((wid === 'spin' && idx === 5) ? 6500
+           : ((idx === 5 || wid === 'dice') ? 3200 : 2000));
   return Math.max(450, Math.min(hi, raw));
 }
 /* ★★ v128 持续伤害补偿：流血/灼烧/蚀魂等状态会在技能预算外继续扣血。
@@ -12847,11 +12855,11 @@ const CHARACTERS = [
   },
   {
     id:'spin', name:'陀螺侠', title:'旋风暴客', weaponIdx:31, weaponType:'spin',
-    desc:'旋身化刃，越转越快，近战旋风型',
+    desc:'双武器：陀螺离手碾人、陀螺绳缠人，把对手抽成陀螺再碾成肉酱',
     pal:{skin:'#d8c0a0', cloth:'#1e4a44', cloth2:'#102c28', belt:'#3fe0c0', hat:'#102c28', pants:'#102c28'},
     hp:4850, mp:98, atk:11, spd:266, crit:6,
     color:'#3fe0c0',
-    skillDesc:['陀螺击', '旋力·加速', '旋风斩', '陀螺突进', '风眼', '天旋地转']
+    skillDesc:['抽陀·上弦', '旋陀·飞击', '缠绳·牵', '陀壁·旋护', '人陀合一', '众生皆陀螺']
   },
   {
     id:'mole', name:'捶地鼠', title:'穿山力士', weaponIdx:32, weaponType:'mole',
@@ -13661,6 +13669,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★ 篮球终结者1技能施法期间：10%伤害减免（霸体站桩，非无敌） */
   if(target.castReduceUntil && (G.t||0) < target.castReduceUntil && !opt.hoopsBurst) dmg *= 0.9;
   /* ★v194 狼毫笔临摹「凝神」：书写期间受到伤害 -60% */
+  /* ★v249 陀螺侠「陀壁·旋护」：陀螺绕身的 2.6 秒里受到伤害 -40% */
+  if(target.spWallUntil && (G.t||0) < target.spWallUntil && !opt.hoopsBurst) dmg *= 0.6;
   if(target.painterFocusUntil && (G.t||0) < target.painterFocusUntil && !opt.hoopsBurst) dmg *= 0.4;
   /* ★ 吞吞兽增伤叠层已取消：devourCount 仅作6技能计数，不再乘入任何伤害 */
   /* ★v216 将臣真身：伤害 +25%（百分比裁决 pctBurst 不吃，保证 10% 尸爆精确） */
@@ -14455,6 +14465,8 @@ function spinStart(p, dur, speed, dashDur, dashVx, dmg, opt){
 function spinUpdate(p, dt){
   if(!p) return;
   const now = G.t || 0;
+  /* ★v249 陀螺侠：飞行陀螺 / 研磨值 / 处决 / 陀螺化 每帧推进 */
+  if(typeof spTick === 'function') spTick(p, dt);
   if(now < (p.spinUntil || 0)){
     p.spinAngle = (p.spinAngle || 0) + (p.spinSpeed || 14) * dt;
     if(now < (p.spinDashUntil || 0)){
@@ -15962,121 +15974,775 @@ function castDevourSky(){
   p.devourCount = 0;
 }
 
-/* ---------------- 陀螺侠：本体化身陀螺旋转冲撞（参照捶地鼠突进） ---------------- */
-/* 陀螺侠参数：dur 自转时长 / speed 角速度(rad/s) / dashDur 冲刺时长 / dashVx 冲刺速度
-   ★ 龙卷风档：角速度拉到 24~32 rad/s（每秒翻面 4~5 次），自转时长整体拉长到 0.85~1.5s */
-const SPIN_PARAMS = [
-  { dur:0.85, speed:26, dashDur:0.40, dashVx:470 },  /* 0 陀螺击：贴身小旋斩 */
-  { dur:1.05, speed:24, dashDur:0.12, dashVx:300 },  /* 1 旋力加速：原地蓄力 */
-  { dur:1.00, speed:28, dashDur:0.48, dashVx:560 },  /* 2 旋风斩：中距旋斩 */
-  { dur:1.15, speed:30, dashDur:0.72, dashVx:720 },  /* 3 陀螺突进：直线长冲撞 */
-  { dur:1.30, speed:28, dashDur:0.20, dashVx:360 },  /* 4 风眼：原地大风眼 */
-  { dur:1.50, speed:32, dashDur:0.80, dashVx:640 },  /* 5 天旋地转：旋转风暴 */
-];
-/* 触碰命中风环余韵（不站桩放大图） */
-function spinImpactFx(p, color){
-  if(!p) return;
-  fx137Orbit(p.x, p.y-44, 34, 'top', color, 4,
-    { spMin:90, spMax:230, grav:160, spin:10, sizeMin:7, sizeMax:12 });
-  fx137Vortex(p.x, p.y-48, 56, '#3fe0c0', 8,
-    { spin:9, grav:-30, sizeMin:5, sizeMax:11 });
+/* =====================================================================
+   ★v249 陀螺侠重做 —— 双武器：主手【陀螺】、副手【陀螺绳】
+   ---------------------------------------------------------------------
+   普攻：五段半远程甩绳（reach 320/340/380/360/400），第 3 段「抛陀」是
+         真飞行物，会打到敌人锁定时的位置，走位能躲。
+   1 抽陀·上弦   甩绳抽陀，转速 +1 档，前方一鞭
+   2 旋陀·飞击   把陀螺扔出去，粘在敌人身上连撞 3 下，碾着转 1.2 秒再飞回
+   3 缠绳·牵     绳子缠住敌人拽到面前浮空，落地补一记甩陀
+   4 陀壁·旋护   陀螺绕身高速旋转护壁 2.6 秒，弹开贴身敌人并减伤 40%
+   5 人陀合一   整个人钻进陀螺，高速穿身 4 段
+   6 众生皆陀螺 敌人被抽成陀螺，13 鞭手动节拍（可完美），收招双陀对撞
+   ---------------------------------------------------------------------
+   额外伤害：研磨处决（0~100）
+     陀螺贴脸碾 +8/s、6 技每鞭 +6（完美 +9）、普攻抛陀 +5
+     陀螺离身 2 秒后每秒 -12；25 秒不涨再每秒 -4
+     满 100 → 0.45 秒前摇（可被拉开 220px 打断）→ 1.2 秒碾杀，血量清零
+    ===================================================================== */
+const SPIN_TOP_ASPECT   = 340 / 512;
+const SPIN_TOP_ANCHOR_X = 0.4608;   /* 陀螺锥尖在贴图里的归一化位置 */
+const SPIN_TOP_ANCHOR_Y = 0.9941;
+const SPIN_TOP_BASE     = 88;       /* 陀螺绘制基准高度（世界像素） */
+const SPIN_GRIND_MAX    = 100;
+const SPIN_GRIND_FULL   = 100;
+const SPIN_EXEC_WIND    = 0.45;     /* 处决前摇 */
+const SPIN_EXEC_KILL    = 1.20;     /* 碾杀演出 */
+const SPIN_EXEC_CD      = 12.0;     /* 处决落空后的空转冷却 */
+const SPIN_LASH_BEAT    = 0.42;     /* 6 技节拍间隔 */
+const SPIN_LASH_N       = 13;       /* 6 技总鞭数 */
+const SPIN_LASH_WINDOW  = 0.22;     /* 完美节拍判定窗口 */
+
+function spTex(key){
+  const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES[key] : null;
+  if(im && !im.ok && typeof warmFxImg === 'function'){ try{ warmFxImg(key); }catch(e){} }
+  return (im && im.ok) ? im : null;
 }
-/* 起手：模型先像陀螺一样快速弹射跃到敌人身边，再贴身自转碾击，触碰敌人造成接触伤害（不再站桩丢投射物/大图） */
-function spinPounce(c){
-  const p = c && c.p; if(!p) return;
-  const j = c.idx;
-  const tg = skAim(p, 240);
-  if(tg) p.facing = tg.x > p.x ? 1 : -1;
-  const P = SPIN_PARAMS[j] || SPIN_PARAMS[0];
-  const dmg = c.A * c.dmg;
-  const opt = { kb:170 };
-  if(j === 1) opt.stun = 0.9;
-  if(j === 5){ opt.launch = true; opt.stun = 1.0; }
-  /* ★ 陀螺式弹射：除「旋力加速(1)」「风眼(4)」原地技能外，本体先快速跃到敌人身边（残影留位），再贴身旋转碾击 */
-  const leap = !!(tg && j !== 1 && j !== 4);
-  if(leap){
-    addEffect('afterImage', p.x, p.y, 0.35, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.5, color:'#3fe0c0'});
-    p.x = clamp(tg.x - p.facing * 46, WORLD_L + 30, WORLD_R - 30);
-    addEffect('afterImage', p.x, p.y, 0.35, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#3fe0c0'});
+/* 自转冲撞（spinUpdate 里用）的接触火花：老实现随旧招式块一起删掉了，这里补回 */
+function spinImpactFx(p, color){
+  addEffect('hitRing', p.x, p.y - 34, 0.24, { color: color || '#3fe0c0', r: 58 });
+  fx137Orbit(p.x, p.y - 36, 36, 'top', color || '#3fe0c0', 4,
+    { spMin: 70, spMax: 210, grav: 110, spin: 11, sizeMin: 6, sizeMax: 12 });
+}
+function spIsSpin(p){
+  if(!p || p.weaponIdx === undefined) return false;
+  const w = WEAPONS[p.weaponIdx];
+  return !!(w && w.id === 'spin');
+}
+function spHandPos(p){
+  const f = p.facing || 1;
+  return { x: p.x + f * 26, y: p.y - (p.h || 0) - 96 };
+}
+/* 研磨值：0~100，满值进入处决。cap 在执行过一次处决后临时压到 60 */
+function spGrindCap(p, foe){
+  const now = G.t || 0;
+  return (p && (p.spGrindCapUntil || 0) > now) ? 60 : SPIN_GRIND_MAX;
+}
+function spAddGrind(p, foe, amt, label){
+  if(!p || !foe || foe.dead || amt <= 0) return 0;
+  const now = G.t || 0;
+  const cap = spGrindCap(p, foe);
+  const before = foe.spGrind || 0;
+  foe.spGrind = clamp(before + amt, 0, cap);
+  foe.spGrindAt = now;
+  if(label && foe.spGrind - before >= 0.5){
+    if(!foe._spGrT || now - foe._spGrT > 0.7){
+      foe._spGrT = now;
+      spawnText(foe.x, foe.y - 132, 120, '研磨 ' + Math.round(foe.spGrind), '#ff8a5a', 15);
+    }
   }
-  spinStart(p, P.dur, P.speed, P.dashDur, P.dashVx, dmg, opt);
-  fx137Orbit(p.x, p.y-40, 30+j*8, 'top', c.color, 3+j,
-    { spMin:50, spMax:140, grav:120, spin:9, sizeMin:7, sizeMax:12 });
-  addEffect('afterImage', p.x, p.y, 0.42, {facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#3fe0c0'});
+  if(foe.spGrind >= cap && cap >= SPIN_GRIND_FULL) spTryExec(p, foe);
+  return foe.spGrind;
+}
+/* 陀螺飞行体（画在 drawSpinWorld 里；伤害由各招自己结算或 spTick 结算） */
+function spTopLaunch(p, opt){
+  opt = opt || {};
+  const now = G.t || 0;
+  const hand = spHandPos(p);
+  p.spTop = {
+    mode: opt.mode || 'fly', t0: now, dur: Math.max(0.08, opt.dur || 0.42),
+    x0: (opt.x0 === undefined ? hand.x : opt.x0), x1: (opt.x1 === undefined ? hand.x : opt.x1),
+    h0: (opt.h0 === undefined ? 86 : opt.h0), h1: (opt.h1 === undefined ? 24 : opt.h1),
+    x: hand.x, h: 86, rot: 0, spin: opt.spin || 30,
+    foe: opt.foe || null, then: opt.then || 'return',
+    dmg: opt.dmg || 0, basic: !!opt.basic, hitR: opt.hitR || 62, hit: false,
+    grind: opt.grind || 0, size: opt.size || 1
+  };
+}
+function spTopClear(p){ if(p) p.spTop = null; }
+/* 每帧推进：飞行体 / 研磨 / 处决 / 陀螺化 */
+function spTick(p, dt){
+  if(!p || !G || !G.player) return;
+  const now = G.t || 0;
+  const f = p.facing || 1;
+  /* ---- 陀螺飞行体 ---- */
+  const T = p.spTop;
+  if(T){
+    T.rot = (T.rot || 0) + (T.spin || 30) * dt;
+    const hand = spHandPos(p);
+    if(T.mode === 'fly' || T.mode === 'throw'){
+      const k = clamp((now - T.t0) / T.dur, 0, 1);
+      const e = 1 - Math.pow(1 - k, 2.0);
+      T.x = T.x0 + (T.x1 - T.x0) * e;
+      T.h = T.h0 + (T.h1 - T.h0) * e;
+      T.y = p.y;
+      /* 抛陀命中：只判定一次，敌人走开就打空 */
+      if(T.dmg > 0 && !T.hit && T.foe && !T.foe.dead
+         && Math.abs(T.foe.x - T.x) < T.hitR && Math.abs((T.foe.y || p.y) - p.y) < 120){
+        T.hit = true;
+        meleeAoe(p, T.foe.x, T.foe.y - 20, 74, T.dmg, { basic:T.basic, kb:150 });
+        fx137Orbit(T.x, p.y - 26, 40, 'top', '#7ff0d8', 4,
+          { spMin:80, spMax:220, grav:120, spin:12, sizeMin:6, sizeMax:11 });
+        if(T.basic) spAddGrind(p, T.foe, 5, true);
+      }
+      if(k >= 1){
+        if(T.then === 'grind' && T.foe && !T.foe.dead){
+          T.mode = 'grind'; T.t0 = now; T.dur = T.grind || 1.2;
+        } else if(T.then === 'hold'){
+          T.mode = 'hold'; T.t0 = now;
+        } else {
+          T.mode = 'return'; T.t0 = now; T.x0 = T.x; T.h0 = T.h; T.dur = 0.34;
+        }
+      }
+    } else if(T.mode === 'grind'){
+      /* 贴脸碾：跟着目标，研磨 +8/s */
+      if(T.foe && !T.foe.dead){
+        T.x = T.foe.x; T.y = T.foe.y; T.h = 46;
+        spAddGrind(p, T.foe, 8 * dt, false);
+        if(Math.random() < dt * 26)
+          fx137Burst(T.x, T.y - 24, 'spark', '#ffd08a', 2,
+            { spMin:110, spMax:320, grav:640, sizeMin:3, sizeMax:6, spin:6 });
+        if(now - T.t0 >= T.dur){
+          T.mode = 'return'; T.t0 = now; T.x0 = T.x; T.h0 = T.h; T.dur = 0.34;
+        }
+      } else { T.mode = 'return'; T.t0 = now; T.x0 = T.x; T.h0 = T.h; T.dur = 0.34; }
+    } else if(T.mode === 'return'){
+      const k = clamp((now - T.t0) / T.dur, 0, 1);
+      const e = k * k;
+      T.x = T.x0 + (hand.x - T.x0) * e;
+      T.h = T.h0 + ((p.h || 0) + 96 - T.h0) * e;
+      if(k >= 1) p.spTop = null;
+    } else if(T.mode === 'hold'){
+      T.x = T.x0; T.h = T.h0;
+    }
+  }
+  /* ---- 陀螺护壁：每 0.45 秒弹开贴身敌人 ---- */
+  if((p.spWallUntil || 0) > now){
+    if(!p.spWallNext) p.spWallNext = now;
+    if(now >= p.spWallNext){
+      p.spWallNext = now + 0.45;
+      const foes = nxTargets(p);
+      for(const e of foes){
+        if(Math.abs(e.x - p.x) > 178) continue;
+        meleeAoe(p, e.x, e.y - 20, 84, p.spWallDmg || 30, { kb:230 });
+        spAddGrind(p, e, 2.2, false);
+        addEffect('hitRing', e.x, e.y - 30, 0.26, { color:'#7ff0d8', r:52 });
+        fx137Orbit(e.x, e.y - 30, 34, 'top', '#3fe0c0', 3,
+          { spMin:70, spMax:200, grav:100, spin:12, sizeMin:5, sizeMax:10 });
+      }
+    }
+  }
+  /* ---- 研磨衰减 ---- */
+  const foes2 = nxTargets(p);
+  for(const e of foes2){
+    if(!e.spGrind) continue;
+    const idle = now - (e.spGrindAt || 0);
+    const beingGrind = !!(T && T.mode === 'grind' && T.foe === e);
+    if(beingGrind) continue;
+    if(idle > 2) e.spGrind = Math.max(0, e.spGrind - 12 * dt);
+    if(idle > 25) e.spGrind = Math.max(0, e.spGrind - 4 * dt);
+  }
+  /* ---- 处决前摇 / 碾杀 ---- */
+  const X = p.spExec;
+  if(X){
+    const foe = X.foe;
+    if(X.phase === 'wind'){
+      if(!foe || foe.dead){ p.spExec = null; }
+      else if(Math.abs((foe.x || 0) - X.x0) > 220){
+        /* 被打断：处决落空，研磨清零，进空转冷却 */
+        p.spExec = null;
+        foe.spGrind = 0; foe.spGrindAt = now;
+        p.spExecCool = now + SPIN_EXEC_CD;
+        spawnText(p.x, p.y - 170, 150, '处决落空 · 空转 ' + Math.round(SPIN_EXEC_CD) + 's', '#9fb4c7', 20);
+        fx137Burst(p.x, p.y - 40, 'spark', '#9fb4c7', 6,
+          { spMin:80, spMax:240, grav:520, sizeMin:4, sizeMax:8, spin:6 });
+      } else if(now - X.t0 >= SPIN_EXEC_WIND){
+        X.phase = 'kill'; X.t0 = now;
+        spawnText(foe.x, foe.y - 132, 96, '碾 成 肉 酱', '#ff4a3a', 26);
+        G.flash = Math.max(G.flash || 0, 0.3); G.hitFlashColor = '#ff4433';
+        G.shake = Math.max(G.shake || 0, 26);
+        G.hitstop = Math.max(G.hitstop || 0, 0.18);
+        playSound('explosion');
+        addEffect('hitRing', foe.x, foe.y - 40, 0.6, { color:'#ff4a3a', r:150 });
+        fx137Vortex(foe.x, foe.y - 46, 120, '#ff5a3a', 14,
+          { turns:2, spin:16, grav:-30, sizeMin:7, sizeMax:14 });
+        /* 真斩通道：无视减伤 / 护盾 / 无敌，血量清零 */
+        const isBoss = !!(foe.boss || foe.isBoss || foe.typeKey === 'boss');
+        if(isBoss){
+          if(typeof pbCutHp === 'function') pbCutHp(p, foe, (foe.maxHp || 1) * 0.25);
+          foe.rootT = Math.max(foe.rootT || 0, 1.2);
+          foe.rootColor = '#ff5a3a';
+          foe.spBreakUntil = now + 8; foe.spBreakMul = 1.2;
+          spawnText(foe.x, foe.y - 150, 160, 'Boss 失衡 · 受创 +20%', '#ffb08a', 18);
+        } else if(typeof pbPattyKill === 'function'){
+          pbPattyKill(p, foe);
+          if(typeof foe.hp === 'number' && foe.hp < 0) foe.hp = 0;   /* 血条不出现负数 */
+        }
+        foe.spGrind = 0; foe.spGrindAt = now;
+        p.spGrindCapUntil = now + 25;      /* 25 秒内上限压到 60，防连杀 */
+        p.spExecCool = now + 2;
+      }
+    } else if(now - X.t0 >= SPIN_EXEC_KILL){
+      p.spExec = null;
+    }
+  }
+  /* ---- 陀螺化结束清理 ---- */
+  if((p.spTopFormClean || 0) && now > p.spTopFormClean) p.spTopFormClean = 0;
+}
+function spTryExec(p, foe){
+  const now = G.t || 0;
+  if(!p || !foe || foe.dead) return false;
+  if(p.spExec) return false;
+  if((p.spExecCool || 0) > now) return false;
+  p.spExec = { phase:'wind', t0:now, foe:foe, x0: foe.x || 0 };
+  spawnText(p.x, p.y - 176, 150, '研磨满 · 压陀处决', '#ff6a4a', 20);
+  addEffect('hitRing', p.x, p.y - 40, 0.4, { color:'#ff6a4a', r:110 });
+  return true;
 }
 
-function castSpinTop(){
-  const c = nxBegin(0, '陀 螺 击', '#3fe0c0', true);
+/* ---------- 普攻第 3 段：抛陀（真飞行物） ---------- */
+function spThrowTopBasic(p, c){
+  const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
+  const dir = p.facing || 1;
+  const dist = foe ? clamp(Math.abs(foe.x - p.x) + 40, 140, 460) : 300;
+  const dmg = (typeof playerAtk === 'function' ? playerAtk() : 40) * (c.dmg || 1.2) * 0.92;
+  spTopLaunch(p, { mode:'throw', x0: p.x + dir * 34, x1: p.x + dir * dist,
+                   h0: 74, h1: 20, dur: dist / 1500 + 0.16,
+                   foe: foe, dmg: dmg, basic: true, hitR: 64, then:'return', spin: 34 });
+  addEffect('afterImage', p.x, p.y, 0.3, { facing:dir, weaponIdx:p.weaponIdx, anim:'attack', alpha:0.45, color:'#3fe0c0' });
+  playSound('dart');
+}
+/* 普攻命中瞬间的火花（绳形本体由 spDrawWhip 每帧绘制，这里只补打击感） */
+function spBasicVisual(p, c, ext){
+  const hx = p.x + p.facing * (c.reach * 0.92), hy = p.y - 76;
+  for(let i = 0; i < 3; i++){
+    spawnParticles(hx, hy + rand(-8, 8), 1,
+      { color:i % 2 ? '#fff6da' : '#ffd08a', angle:p.facing > 0 ? 0.2 : Math.PI - 0.2, spread:0.7,
+        spMin:90, spMax:230, lifeMin:0.14, lifeMax:0.3, sizeMin:2, sizeMax:4, grav:320 });
+  }
+  G.shake = Math.max(G.shake, c.dmg > 1.5 ? 9 : 4);
+}
+
+/* ---------- 1 技 抽陀·上弦 ---------- */
+function castSpinWind(){
+  const c = nxBegin(0, '抽 陀 · 上 弦', '#3fe0c0', true);
+  if(!c) return;
+  const p = c.p;
+  const tier = nxSpinUp(p, 1);
+  const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
+  if(foe) p.facing = foe.x >= p.x ? 1 : -1;
+  /* 鞭梢抽在陀螺上：转速 → 离心力，前方一记横扫 */
+  skAt(90, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const s = nxSpot(c);
+    nxBlast(c, s.x, s.y, 132, 0.58, { hitOpt:{ kb:150 } });
+    addEffect('slashArc', s.x, s.y - 40, 0.22, { facing:p.facing, color:'#8ff0e0', size:1.15, typeStr:'stab' });
+    fx137Orbit(s.x, s.y - 30, 42, 'top', '#5ff0d0', 5,
+      { spMin:90, spMax:240, grav:140, spin:13, sizeMin:6, sizeMax:11 });
+    spawnText(p.x, p.y - 150, 150, '转速 ' + tier + ' 档 · 鞭劲', '#5ff0d0', 18);
+    if(foe) spAddGrind(p, foe, 4, true);
+    /* 手里的陀螺被抽得飞快：飞出去半圈再收回来 */
+    spTopLaunch(p, { mode:'fly', x0: p.x + p.facing * 30, x1: p.x + p.facing * 120,
+                     h0: 78, h1: 34, dur: 0.22, foe: foe, then:'return', spin: 40 });
+  });
+  skShake(5, 0, '#3fe0c0');
+}
+/* ---------- 2 技 旋陀·飞击 ---------- */
+function castSpinThrow(){
+  const c = nxBegin(1, '旋 陀 · 飞 击', '#45e8c4', true);
+  if(!c) return;
+  const p = c.p;
+  const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
+  if(foe) p.facing = foe.x >= p.x ? 1 : -1;
+  spTopLaunch(p, { mode:'fly', x0: p.x + p.facing * 30, x1: foe ? foe.x : p.x + p.facing * 320,
+                   h0: 86, h1: 26, dur: 0.34, foe: foe, then:'grind', grind: 1.25, spin: 34 });
+  playSound('dart');
+  /* 三段撞击 */
+  for(let i = 0; i < 3; i++) skAt(340 + i * 300, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const f2 = (foe && !foe.dead) ? foe : (typeof pbFoeObj === 'function' ? pbFoeObj(p) : null);
+    if(!f2) return;
+    meleeAoe(p, f2.x, f2.y - 20, 92, c.A * c.dmg * 0.34, { kb: i === 2 ? 210 : 90 });
+    addEffect('hitRing', f2.x, f2.y - 34, 0.26, { color:'#7ff0d8', r:58 + i * 10 });
+    fx137Orbit(f2.x, f2.y - 30, 40 + i * 8, 'top', '#5ff0d0', 4,
+      { spMin:90, spMax:250, grav:120, spin:13, sizeMin:6, sizeMax:12 });
+    spawnParticles(f2.x, f2.y - 30, 6, { color:'#d8fff8', angle:-Math.PI / 2, spread:2.4,
+      spMin:70, spMax:220, lifeMin:0.18, lifeMax:0.4, sizeMin:2, sizeMax:5, grav:520 });
+    if(i === 2) skShake(9, 0, '#45e8c4');
+  });
+  skShake(4, 0, '#45e8c4');
+}
+/* ---------- 3 技 缠绳·牵 ---------- */
+function castSpinBind(){
+  const c = nxBegin(2, '缠 绳 · 牵', '#3fd8c0', true);
+  if(!c) return;
+  const p = c.p;
+  const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
+  if(foe) p.facing = foe.x >= p.x ? 1 : -1;
+  /* 绳子缠上去：视觉由 drawSpinWorld 用 p.spBind 画 */
+  p.spBind = { foe: foe, t0: G.t || 0, until: (G.t || 0) + 0.5 };
+  if(foe) spAddGrind(p, foe, 4, true);
+  skAt(300, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const f2 = (foe && !foe.dead) ? foe : (typeof pbFoeObj === 'function' ? pbFoeObj(p) : null);
+    if(!f2) return;
+    /* 拽到面前：位移 + 浮空，落点就在自己身前 110px */
+    const tx = clamp(p.x + (p.facing || 1) * 110, WORLD_L + 30, WORLD_R - 30);
+    addEffect('afterImage', f2.x, f2.y, 0.28, { color:'#3fd8c0', facing:f2.facing || 1 });
+    f2.x = tx; f2.y = p.y;
+    f2.floatT = Math.max(f2.floatT || 0, 0.85);
+    f2.rootT = Math.max(f2.rootT || 0, 0.85);
+    f2.rootColor = '#3fd8c0';
+    spawnText(f2.x, f2.y - 140, 140, '缠住·扯近', '#3fd8c0', 20);
+    addEffect('hitRing', f2.x, f2.y - 30, 0.34, { color:'#3fd8c0', r:80 });
+    for(let i = 0; i < 7; i++) spawnParticles(f2.x + rand(-30, 30), f2.y - rand(10, 70), 1,
+      { color:'#8ff0e0', angle:rand(0, TAU), spread:1.2, spMin:60, spMax:180,
+        lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:5, grav:420 });
+    /* 落地那一记甩陀 */
+    skAt(0, function(){
+      if(!G || gameState !== 'playing' || !p || p.dead || !f2 || f2.dead) return;
+      meleeAoe(p, f2.x, f2.y - 26, 108, c.A * c.dmg * 0.78, { kb:250, launch:false });
+      fx137Vortex(f2.x, f2.y - 40, 96, '#5ff0d0', 9,
+        { turns:1.6, spin:15, grav:-20, sizeMin:6, sizeMax:12 });
+      addEffect('hitRing', f2.x, f2.y - 30, 0.4, { color:'#8ff0e0', r:110 });
+      skShake(11, 0.05, '#3fd8c0');
+      spAddGrind(p, f2, 3, false);
+    });
+  });
+}
+/* ---------- 4 技 陀壁·旋护 ---------- */
+function castSpinWall(){
+  const c = nxBegin(3, '陀 壁 · 旋 护', '#5fe8d8', true);
+  if(!c) return;
+  const p = c.p;
+  const now = G.t || 0;
+  p.spWallUntil = now + 2.6;
+  p.spWallNext = now + 0.15;
+  p.spWallDmg = c.A * c.dmg * 0.19;
+  spawnText(p.x, p.y - 160, 150, '陀壁 · 减伤 40% · 2.6s', '#5fe8d8', 20);
+  addEffect('runeCircle', p.x, p.y - 20, 0.6, { color:'#5fe8d8', n:5, r:120, spin:15 });
+  for(let i = 0; i < 3; i++)
+    fx137Orbit(p.x, p.y - 48, 70 + i * 20, 'top', '#5fe8d8', 5,
+      { spMin:60, spMax:190, grav:-20, spin:14, sizeMin:6, sizeMax:12 });
+  /* 收招：环刃外扩 */
+  skAt(2500, function(){
+    if(!G || !p || p.dead) return;
+    addEffect('shockWave', p.x, p.y, 0.45, { facing:p.facing, r:150, color:'#5fe8d8' });
+    skShake(8, 0, '#5fe8d8');
+  });
+}
+/* ---------- 5 技 人陀合一 ---------- */
+function castSpinFuse(){
+  const c = nxBegin(4, '人 陀 合 一', '#35d8b8', true);
+  if(!c) return;
+  const p = c.p;
   const st = nxSpinState(c);
-  c.dmg = Math.round(c.dmg * (1 + st.tier*0.16));
-  spinPounce(c);
-  nxSpinFx(c, st.tier);
-}
-function castSpinAccel(){
-  const c = nxBegin(1, '旋 力 加 速', '#3fe0c0', true);
-  const p = c.p, tier = nxSpinUp(p, 1);
-  spawnText(p.x, p.y-150, 150, '转速 '+tier+' 档', '#5ff0d0', 20);
-  addEffect('runeCircle', p.x, p.y-20, 0.8, {color:'#3fe0c0', n:5, r:80+tier*18, spin:11});
-  fx137Vortex(p.x, p.y-48, 70, '#3fe0c0', 9, {turns:1.8, spin:12, grav:-30, sizeMin:6, sizeMax:12});
-  /* 升档同时给一记小范围风刃，避免纯增益无伤害 */
-  skAt(240, function(){
+  const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
+  if(foe) p.facing = foe.x >= p.x ? 1 : -1;
+  p.spFuseUntil = (G.t || 0) + 1.25;
+  /* 复用本体自转冲锋：4 段接触伤害 */
+  spinStart(p, 1.15, 30 + st.tier * 2, 0.72, 720, c.A * c.dmg * 0.26,
+            { kb:220, stun: 0.35 });
+  p.spinHitSet = new Set();
+  p._spFuseHits = 0;
+  addEffect('afterImage', p.x, p.y, 0.4, { facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.6, color:'#35d8b8' });
+  spawnText(p.x, p.y - 160, 150, '人陀合一 · ' + (st.tier + 1) + ' 段', '#35d8b8', 20);
+  /* 每次接触额外累研磨 */
+  skAt(1150, function(){
     if(!G || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 112, 0.6, {});
-    fx137Orbit(s.x, s.y-40, 50, 'top', '#5ff0d0', 6, {spMin:80, spMax:220, grav:120, spin:12, sizeMin:7, sizeMax:13});
+    p.spFuseUntil = 0;
+    const f2 = (foe && !foe.dead) ? foe : (typeof pbFoeObj === 'function' ? pbFoeObj(p) : null);
+    if(f2) spAddGrind(p, f2, 12, true);
+    addEffect('shockWave', p.x, p.y, 0.5, { facing:p.facing, r:170, color:'#35d8b8' });
+    fx137Burst(p.x, p.y - 40, 'spark', '#8ff0e0', 10,
+      { spMin:120, spMax:380, grav:640, sizeMin:5, sizeMax:11, spin:7 });
+    skShake(14, 0.06, '#35d8b8');
+    spawnText(p.x, p.y - 170, 150, '陀螺炸开', '#8ff0e0', 20);
   });
 }
-function castSpinSlash(){
-  const c = nxBegin(2, '旋 风 斩', '#45e8c4', true);
-  const p = c.p, st = nxSpinState(c), rings = 2 + st.tier;
-  for(let i=0;i<rings;i++) skAt(220+i*300, function(){
-    if(!G || gameState!=='playing' || !p || p.dead) return;
-    const a = (i/rings)*TAU;
-    nxBlast(c, p.x+Math.cos(a)*46, p.y-40, 128, 1/rings, {launch:i===rings-1});
-    addEffect('runeCircle', p.x, p.y-20, 0.4, {color:'#45e8c4', n:4, r:96, spin:12});
-    fx137Orbit(p.x, p.y-44, 48, 'top', '#3fe0c0', 6, {spMin:80, spMax:230, grav:120, spin:12, sizeMin:7, sizeMax:13});
-  });
-  skShake(8, 0, '#45e8c4');
-}
-function castSpinRush(){
-  const c = nxBegin(3, '陀 螺 突 进', '#35d8b8', true);
-  const p = c.p, st = nxSpinState(c);
-  c.dmg = Math.round(c.dmg * (1 + st.tier*0.16));
-  spinPounce(c);
-  nxSpinFx(c, st.tier);
-  skAt(160, function(){
-    if(!G || !p || p.dead) return;
-    fx137Vortex(p.x, p.y-48, 70, '#35d8b8', 10, {turns:2, spin:13, grav:-30, sizeMin:6, sizeMax:13});
-    skShake(10, 0, '#35d8b8');
-  });
-}
-function castSpinEye(){
-  const c = nxBegin(4, '风 眼', '#3fe0c0', true);
-  const p = c.p, st = nxSpinState(c), pulls = 3 + st.tier;
-  for(let i=0;i<pulls;i++) skAt(200+i*320, function(){
-    if(!G || gameState!=='playing' || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 96, 0.8/pulls, {hitOpt:{kb:-90}});   /* 负击退=吸附 */
-    addEffect('runeCircle', s.x, s.y-20, 0.5, {color:'#3fe0c0', n:4, r:70, spin:-13});
-    fx137Vortex(s.x, s.y-46, 72, '#5ff0d0', 9, {turns:2.2, spin:14, grav:-30, sizeMin:5, sizeMax:11});
-  });
-}
-function castSpinHeaven(){
-  const c = nxBegin(5, '天 旋 地 转', '#5ff0d0', true);
-  const p = c.p, st = nxSpinState(c), tier = st.tier;
-  skAt(420, function(){
-    if(!G || !p || p.dead) return;
-    const s = nxSpot(c);
-    const R = 200 + tier*44;
-    nxBlast(c, s.x, s.y, R, 1.2+tier*0.2, {launch:true, hitOpt:{kb:300}});
-    for(let i=0;i<4;i++){
-      addEffect('runeCircle', p.x, p.y-20, 0.8+i*0.1, {color:'#5ff0d0', n:6, r:80+i*46, spin:14});
-      fx137Vortex(p.x, p.y-48, 96+i*36, '#3fe0c0', 11, {turns:2.2, spin:15, grav:-40, sizeMin:6, sizeMax:13});
+/* ---------- 6 技 众生皆陀螺 ---------- */
+function spLashBeatDamage(p, c, beatIdx, perfect, foe){
+  const mul = perfect ? 0.105 : 0.075;
+  const gain = perfect ? 9 : 6;
+  if(foe && !foe.dead && Math.abs(foe.x - p.x) < 400){
+    meleeAoe(p, foe.x, foe.y - 20, 96, c.A * c.dmg * mul, { kb: perfect ? 130 : 70 });
+    spAddGrind(p, foe, gain, false);
+    addEffect('hitRing', foe.x, foe.y - 30, 0.2, { color: perfect ? '#fff0a8' : '#7ff0d8', r: perfect ? 74 : 54 });
+    fx137Orbit(foe.x, foe.y - 30, 38, 'top', perfect ? '#ffe08a' : '#5ff0d0', perfect ? 5 : 3,
+      { spMin:70, spMax:220, grav:90, spin:14, sizeMin:5, sizeMax:11 });
+    if(perfect){
+      spawnText(foe.x, foe.y - 120, 140, '完美抽击!', '#ffe08a', 19);
+      G.hitstop = Math.max(G.hitstop || 0, 0.05);
+      G.shake = Math.max(G.shake || 0, 8);
     }
-    spawnText(p.x, p.y-170, 170, '天旋地转 · '+tier+' 档', '#5ff0d0', 22);
-    skShake(22, 0.07, '#5ff0d0');
-    st.tier = 0;
+  } else if(foe && !foe.dead && beatIdx === 0){
+    spawnText(p.x, p.y - 150, 140, '绳子够不着', '#9fb4c7', 16);
+  }
+}
+function castSpinAllTops(){
+  const c = nxBegin(5, '众 生 皆 陀 螺', '#5ff0d0', true);
+  if(!c) return;
+  const p = c.p;
+  const now = G.t || 0;
+  const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
+  if(foe) p.facing = foe.x >= p.x ? 1 : -1;
+  p.spLash = { t0: now, i: 0, perfect: {}, lastInput: 0, until: now + 0.55 + SPIN_LASH_BEAT * SPIN_LASH_N + 0.5 };
+  p.spLashFoe = foe;
+  /* 起手：陀螺飞过去，把敌人抽成一颗陀螺 */
+  spTopLaunch(p, { mode:'fly', x0: p.x + p.facing * 30, x1: foe ? foe.x : p.x + p.facing * 260,
+                   h0: 96, h1: 34, dur: 0.34, foe: foe, then:'hold', spin: 36 });
+  skAt(420, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    const f2 = (foe && !foe.dead) ? foe : (typeof pbFoeObj === 'function' ? pbFoeObj(p) : null);
+    if(!f2) return;
+    p.spLashFoe = f2;
+    f2.spTopFormUntil = (G.t || 0) + 5.6;
+    f2.rootT = Math.max(f2.rootT || 0, 2.6);
+    f2.rootColor = '#5ff0d0';
+    f2.spTopFormAng = 0;
+    spawnText(f2.x, f2.y - 170, 170, '众生皆陀螺 · 抽!', '#5ff0d0', 24);
+    G.flash = Math.max(G.flash || 0, 0.16); G.hitFlashColor = '#5ff0d0';
+    addEffect('hitRing', f2.x, f2.y - 34, 0.5, { color:'#5ff0d0', r:120 });
+    fx137Vortex(f2.x, f2.y - 44, 96, '#3fd8c0', 8,
+      { turns:2, spin:16, grav:-20, sizeMin:5, sizeMax:10 });
   });
+  /* 13 鞭：每 0.42 秒一鞭；玩家在判定窗里按普攻 = 完美抽击 */
+  for(let i = 0; i < SPIN_LASH_N; i++) skAt(550 + i * SPIN_LASH_BEAT * 1000, function(){
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    if(!p.spLash) return;
+    p.spLash.i = i;
+    const f2 = (p.spLashFoe && !p.spLashFoe.dead) ? p.spLashFoe
+             : (typeof pbFoeObj === 'function' ? pbFoeObj(p) : null);
+    if(f2) p.spLashFoe = f2;
+    const perfect = !!(p.spLash.perfect && p.spLash.perfect[i]);
+    spLashBeatDamage(p, c, i, perfect, f2);
+    /* 绳子视觉：抽击瞬间的紧绷 */
+    p.spLashHitAt = G.t || 0;
+  });
+  /* 收招：双陀对撞 */
+  skAt(550 + SPIN_LASH_N * SPIN_LASH_BEAT * 1000, function(){
+    if(!G || !p || p.dead) return;
+    const f2 = p.spLashFoe;
+    p.spLash = null;
+    if(f2 && !f2.dead){
+      f2.spTopFormUntil = 0;
+      meleeAoe(p, f2.x, f2.y - 20, 150, c.A * c.dmg * 0.9, { kb:320, launch:true });
+      fx137Burst(f2.x, f2.y - 40, 'spark', '#ffe08a', 14,
+        { spMin:140, spMax:420, grav:620, sizeMin:6, sizeMax:13, spin:7 });
+      addEffect('shockWave', f2.x, f2.y, 0.6, { facing:p.facing, r:210, color:'#5ff0d0' });
+      spawnText(f2.x, f2.y - 180, 180, '双陀对撞', '#ffe08a', 24);
+      G.shake = Math.max(G.shake || 0, 22); G.flash = Math.max(G.flash || 0, 0.2);
+      G.hitFlashColor = '#ffe08a';
+    }
+    spTopClear(p);
+  });
+  skShake(6, 0, '#5ff0d0');
+}
+/* 6 技手动节拍：普攻键 = 抽一鞭（返回 true 表示这次输入被 6 技吃掉） */
+function spLashInput(p){
+  const now = G.t || 0;
+  const L = p && p.spLash;
+  if(!L || now > L.until) return false;
+  if(now - (L.lastInput || 0) < 0.12) return true;
+  L.lastInput = now;
+  const k = Math.round((now - (L.t0 + 0.55)) / SPIN_LASH_BEAT);
+  if(k >= 0 && k < SPIN_LASH_N && Math.abs(now - (L.t0 + 0.55 + k * SPIN_LASH_BEAT)) <= SPIN_LASH_WINDOW){
+    if(!L.perfect[k]){ L.perfect[k] = true; }
+    spawnText(p.x, p.y - 140, 130, '节拍·', '#ffe08a', 16);
+    addEffect('hitRing', p.x, p.y - 60, 0.22, { color:'#ffe08a', r:56 });
+    playSound('bladeSwing');
+  } else {
+    if(!L._missT || now - L._missT > 0.4){
+      L._missT = now;
+      spawnText(p.x, p.y - 140, 130, '空抽', '#9fb4c7', 15);
+    }
+  }
+  return true;
+}
+/* ---------- 陀螺侠 AI：练习模式自己打这套连招 ---------- */
+function spinAIBrain(p, dt){
+  if(!G || !p || p.dead) return;
+  if(!spIsSpin(p)) return;
+  const t = G.t || 0;
+  if((p.skillLockUntil || 0) > t) return;
+  if(p.action) return;
+  if((p.rootT || 0) > 0) return;
+  p.aiSpinCd = (p.aiSpinCd || 0) - (dt || 0.016);
+  if(p.aiSpinCd > 0) return;
+  const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
+  if(!foe) return;
+  const dist = Math.abs(foe.x - p.x);
+  p.facing = foe.x >= p.x ? 1 : -1;
+  const W = WEAPONS[p.weaponIdx];
+  const can = function(i){
+    const sk = W.skills[i];
+    if(!sk) return false;
+    if((p.cds || [])[i] > 0) return false;
+    if((p.mp || 0) < (sk.cost || 0)) return false;
+    if(!p.pvpAllSkills && p.skillsUnlocked && !p.skillsUnlocked[i]) return false;
+    return true;
+  };
+  let pick = -1;
+  if(can(1) && dist < 420) pick = 1;                 /* 飞陀先上研磨 */
+  else if(can(2) && dist > 280) pick = 2;            /* 远了先拽过来 */
+  else if(can(0) && dist < 300) pick = 0;            /* 抽陀攒转速 */
+  else if(can(5) && dist < 380) pick = 5;            /* 众生皆陀螺 */
+  else if(can(3) && dist < 170) pick = 3;            /* 陀壁 */
+  else if(can(4) && dist < 260) pick = 4;            /* 人陀合一 */
+  else if(can(0)) pick = 0;
+  if(pick < 0){ p.aiSpinCd = 0.5; return; }
+  tryUseSkill(p, pick);
+  p.aiSpinCd = (pick === 5 ? 2.4 : 0.85) + Math.random() * 0.7;
+}
+
+/* ---------- 绘制：绳 / 陀螺 / 研磨环 / 陀螺化 ---------- */
+function spDrawTopAt(x, groundY, h, rot, size, alpha){
+  const tex = spTex('spin_top');
+  const H = SPIN_TOP_BASE * (size || 1);
+  const W = H * SPIN_TOP_ASPECT;
+  const cy = groundY - (h || 0);
+  ctx.save();
+  ctx.translate(x, cy);
+  ctx.globalAlpha = (alpha === undefined ? 1 : alpha);
+  /* 自转伪影：整体横向压扁，模拟绕竖轴旋转 */
+  const sq = 0.42 + 0.58 * Math.abs(Math.cos(rot || 0));
+  ctx.scale(sq, 1);
+  if(tex){
+    const tx = W * (SPIN_TOP_ANCHOR_X - 0.5), ty = H * (SPIN_TOP_ANCHOR_Y - 0.5);
+    ctx.drawImage(tex, -W / 2 - tx, -H / 2 - ty, W, H);
+  } else {
+    /* 兜底：程序化陀螺（贴图没拉下来也不能是空气） */
+    const g = ctx.createLinearGradient(-W * 0.5, 0, W * 0.5, 0);
+    g.addColorStop(0, '#1a3d38'); g.addColorStop(0.5, '#7ff0d8'); g.addColorStop(1, '#1a3d38');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-W * 0.5, -H * 0.52);
+    ctx.lineTo(W * 0.5, -H * 0.52);
+    ctx.lineTo(W * 0.18, -H * 0.06);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(-W * 0.18, -H * 0.06);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(220,255,250,0.7)'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  ctx.restore();
+  /* 锥尖接触点的火花 */
+  if(h < 60 && Math.random() < 0.35){
+    spawnParticles(x + rand(-6, 6), cy + rand(-4, 4), 1, { color:'#ffe9a8', angle:rand(0, TAU),
+      spread:1.2, spMin:60, spMax:200, lifeMin:0.12, lifeMax:0.3, sizeMin:1.5, sizeMax:3, grav:520 });
+  }
+}
+function spDrawRope(x0, y0, x1, y1, taut, color, alpha){
+  const dur = Math.hypot(x1 - x0, y1 - y0);
+  const sag = taut ? Math.min(10, dur * 0.02) : Math.min(78, dur * 0.16);
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag;
+  ctx.save();
+  ctx.globalAlpha = (alpha === undefined ? 1 : alpha);
+  /* 绳影 */
+  ctx.beginPath();
+  ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1);
+  ctx.lineWidth = 5.4; ctx.strokeStyle = 'rgba(8,26,24,0.5)'; ctx.lineCap = 'round';
+  ctx.stroke();
+  /* 绳身 */
+  ctx.beginPath();
+  ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my - 1.8, x1, y1);
+  ctx.lineWidth = 3.4; ctx.strokeStyle = color || '#a9763f';
+  ctx.stroke();
+  /* 高光丝 */
+  ctx.beginPath();
+  ctx.moveTo(x0, y0 - 1); ctx.quadraticCurveTo(mx, my - 3.2, x1, y1 - 1);
+  ctx.lineWidth = 1.1; ctx.strokeStyle = 'rgba(255,240,205,0.5)';
+  ctx.stroke();
+  ctx.restore();
+}
+/* 研磨环：敌人身上的红色进度圈（>60 才醒目，满值转成跳动的处决圈） */
+function spDrawGrindRing(foe, now){
+  const g = foe.spGrind || 0;
+  if(g < 1) return;
+  const cap = 100;
+  const k = clamp(g / cap, 0, 1);
+  const R = 46 + 10 * k;
+  const cx = foe.x, cy = (foe.y || 0) - 62;
+  const hot = k >= 0.6;
+  ctx.save();
+  ctx.globalAlpha = hot ? 0.95 : 0.7;
+  /* 底圈 */
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU);
+  ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(30,10,8,0.55)'; ctx.stroke();
+  /* 进度弧 */
+  const a0 = -Math.PI / 2;
+  ctx.beginPath(); ctx.arc(cx, cy, R, a0, a0 + TAU * k);
+  ctx.lineWidth = 4.2;
+  ctx.strokeStyle = hot ? '#ff4a3a' : '#ff9a5a';
+  ctx.stroke();
+  /* 满值：外扩脉冲 */
+  if(k >= 1){
+    const pu = (Math.sin(now * 12) * 0.5 + 0.5);
+    ctx.beginPath(); ctx.arc(cx, cy, R + 6 + pu * 8, 0, TAU);
+    ctx.lineWidth = 2.2; ctx.strokeStyle = 'rgba(255,80,60,' + (0.25 + 0.4 * pu).toFixed(3) + ')';
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+/* 敌人陀螺化：脚下旋风 + 头顶小陀螺 */
+function spDrawTopForm(foe, now){
+  if((foe.spTopFormUntil || 0) <= now) return;
+  const a = (foe.spTopFormAng || 0) + now * 26;
+  foe.spTopFormAng = a;
+  ctx.save();
+  /* 脚下旋风圈 */
+  ctx.globalAlpha = 0.65;
+  for(let i = 0; i < 3; i++){
+    const rr = 40 + i * 16 + Math.sin(now * 14 + i) * 4;
+    ctx.beginPath();
+    ctx.ellipse(foe.x, (foe.y || 0) - 8, rr, rr * 0.34, 0, 0, TAU);
+    ctx.lineWidth = 2 - i * 0.4;
+    ctx.strokeStyle = 'rgba(95,240,208,' + (0.55 - i * 0.14).toFixed(3) + ')';
+    ctx.stroke();
+  }
+  ctx.restore();
+  spDrawTopAt(foe.x, (foe.y || 0) - 120, 46, a, 0.62, 0.85);
+}
+function spDrawFish(x, y, ang, size, alpha){
+  const tex = spTex('spin_fish');
+  const w = (size || 30), h = w * (96 / 242);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(ang || 0);
+  ctx.globalAlpha = (alpha === undefined ? 1 : alpha);
+  if(tex){
+    ctx.drawImage(tex, -w / 2, -h / 2, w, h);
+  } else {
+    ctx.fillStyle = '#c8914a';
+    ctx.beginPath(); ctx.ellipse(0, 0, w * 0.34, h * 0.42, 0, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
+/* 普攻甩绳：一段带鱼坠的鞭形，蓄力回带 → 抽击绷直 → 收绳回位 */
+function spDrawWhip(p, hand){
+  const a = p.action;
+  if(!a || a.type !== 'attack' || !a.c) return;
+  const c = a.c, t = a.t || 0;
+  const wU = Math.max(0.02, c.windup || 0.06), sT = Math.max(0.02, c.strike || 0.06), rU = Math.max(0.05, c.recover || 0.15);
+  let ext, tilt;
+  if(t < wU){ const k = t / wU; ext = 0.20 + 0.26 * k; tilt = -0.16 + 0.10 * k; }
+  else if(t < wU + sT){ const k = (t - wU) / sT; ext = 0.46 + 0.54 * (1 - Math.pow(1 - k, 2)); tilt = -0.06 + 0.34 * k; }
+  else { const k = clamp((t - wU - sT) / rU, 0, 1); ext = Math.max(0.30, 1.0 - 0.7 * k); tilt = 0.28 - 0.16 * k; }
+  const reach = (c.reach || 320) * ext;
+  const tipX = p.x + (p.facing || 1) * reach;
+  const tipY = p.y - 78 + Math.sin(tilt) * reach * 0.10;
+  spDrawRope(hand.x, hand.y, tipX, tipY, t >= wU, '#a8773f', 1);
+  spDrawFish(tipX, tipY, (p.facing || 1) > 0 ? 0.28 : Math.PI - 0.28, 34, 1);
+  if(t >= wU && t < wU + sT + 0.05){
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.arc(tipX, tipY, 26, 0, TAU);
+    ctx.lineWidth = 3; ctx.strokeStyle = '#fff2c8'; ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawSpinWorld(){
+  if(!G || !G.player) return;
+  const now = G.t || 0;
+  const list = [G.player];
+  if(G.isPvp && G.player2) list.push(G.player2);
+  for(const p of list){
+    if(!p || !spIsSpin(p)) continue;
+    const hand = spHandPos(p);
+    /* 手里没飞出去时，陀螺就在手上转 */
+    if(!p.spTop){
+      spDrawTopAt(hand.x, p.y, (p.h || 0) + 92, now * 22, 0.5, 1);
+    }
+    /* 绳：从手到陀螺 / 到被缠住的敌人 */
+    if(p.spTop){
+      const T = p.spTop;
+      spDrawRope(hand.x, hand.y, T.x, p.y - (T.h || 0), true, '#9c6c38', 1);
+      spDrawTopAt(T.x, p.y, T.h || 0, T.rot || 0, T.mode === 'grind' ? 1.18 : (T.size || 1), 1);
+      /* 碾在地上时给一圈压地尘环，读得出来「它就压在这儿转」 */
+      if(T.mode === 'grind'){
+        ctx.save();
+        ctx.globalAlpha = 0.42 + 0.18 * Math.sin(now * 22);
+        ctx.beginPath();
+        ctx.ellipse(T.x, p.y - 4, 46, 15, 0, 0, TAU);
+        ctx.lineWidth = 3; ctx.strokeStyle = '#ffd08a'; ctx.stroke();
+        ctx.restore();
+      }
+      /* 陀螺边缘的旋转残影 */
+      if((T.mode === 'fly' || T.mode === 'throw') && Math.random() < 0.5){
+        ctx.save(); ctx.globalAlpha = 0.22;
+        ctx.beginPath(); ctx.arc(T.x, p.y - (T.h || 0) - 12, 20, 0, TAU);
+        ctx.fillStyle = '#8ff0e0'; ctx.fill(); ctx.restore();
+      }
+    } else if(p.spBind && now < (p.spBind.until || 0) && p.spBind.foe && !p.spBind.foe.dead){
+      spDrawRope(hand.x, hand.y, p.spBind.foe.x, (p.spBind.foe.y || p.y) - 62, true, '#9c6c38', 1);
+    } else if(p.spLash && p.spLashFoe && !p.spLashFoe.dead){
+      /* 6 技：绳子一直牵着被抽成陀螺的敌人 */
+      const f2 = p.spLashFoe;
+      spDrawRope(hand.x, hand.y, f2.x, (f2.y || p.y) - 92, true, '#a8773f', 1);
+    } else {
+      /* 普攻甩绳：绳 + 铜鱼坠的鞭形 */
+      spDrawWhip(p, hand);
+    }
+    /* 护壁 */
+    if((p.spWallUntil || 0) > now){
+      ctx.save();
+      const k = clamp((p.spWallUntil - now) / 2.6, 0, 1);
+      ctx.globalAlpha = 0.30 + 0.18 * Math.sin(now * 16);
+      for(let i = 0; i < 2; i++){
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y - 46 - i * 26, 84 - i * 18, 30 - i * 8, 0, 0, TAU);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = i ? '#d8fff8' : '#5fe8d8';
+        ctx.stroke();
+      }
+      ctx.restore();
+      if(Math.random() < 0.3){
+        const a = now * 18;
+        spDrawTopAt(p.x + Math.cos(a) * 78, p.y - 20, 30 + Math.sin(a * 1.3) * 10, a * 3, 0.34, 0.9);
+      }
+    }
+    /* 人陀合一：整个人套在大陀螺里 */
+    if((p.spFuseUntil || 0) > now){
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      spDrawTopAt(p.x, p.y, 150, now * 26, 1.55, 0.7);
+      ctx.restore();
+    }
+    /* 处决：陀螺死死压在敌人身上 */
+    if(p.spExec && p.spExec.foe){
+      const f2 = p.spExec.foe;
+      const X = p.spExec;
+      const k = X.phase === 'wind' ? clamp((now - X.t0) / SPIN_EXEC_WIND, 0, 1) : 1;
+      const hh = X.phase === 'wind' ? (150 * (1 - k) + 34) : 34;
+      if(X.phase === 'kill'){
+        ctx.save();
+        const glow = 0.45 + 0.35 * Math.sin(now * 26);
+        const g = ctx.createRadialGradient(f2.x, f2.y - 60, 4, f2.x, f2.y - 60, 118);
+        g.addColorStop(0, 'rgba(255,236,200,' + (0.55 + 0.2 * glow).toFixed(3) + ')');
+        g.addColorStop(0.45, 'rgba(255,110,70,' + (0.30 + 0.15 * glow).toFixed(3) + ')');
+        g.addColorStop(1, 'rgba(120,20,10,0)');
+        ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.arc(f2.x, f2.y - 60, 118, 0, TAU); ctx.fillStyle = g; ctx.fill();
+        ctx.restore();
+      }
+      spDrawTopAt(f2.x, f2.y, hh, now * 40, (1.2 + 0.3 * k), 1);
+      if(X.phase === 'kill'){
+        ctx.save();
+        ctx.globalAlpha = 0.5 + 0.3 * Math.sin(now * 30);
+        ctx.beginPath(); ctx.arc(f2.x, f2.y - 60, 96, 0, TAU);
+        ctx.lineWidth = 5; ctx.strokeStyle = '#ff4a3a'; ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+  /* 敌人身上的研磨环 / 陀螺化 */
+  for(const p of list){
+    if(!p || !spIsSpin(p)) continue;
+    for(const e of nxTargets(p)){
+      spDrawGrindRing(e, now);
+      spDrawTopForm(e, now);
+    }
+  }
 }
 
 /* ---------------- 地鼠锤：石锤砸地 + 碎石冲击 ---------------- */
@@ -24871,6 +25537,10 @@ try{
   regFxImgLazy('sword_gate', 'assets/fx/sword_gate.webp?v=240');
   /* ★v244 刀客裂岳一刀：短柄锯齿背巨刀 */
   regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=248');
+  /* ★v249 陀螺侠双武器：陀螺本体 / 绳柄 / 铜鱼坠 */
+  regFxImgLazy('spin_top',  'assets/fx/spin_top.webp?v=249');
+  regFxImgLazy('spin_grip', 'assets/fx/spin_grip.webp?v=249');
+  regFxImgLazy('spin_fish', 'assets/fx/spin_fish.webp?v=249');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -26792,7 +27462,7 @@ const SKILL_FUNCS = {
   ball:[castBallShoot, castBallCharge, castBallCombo, castBallSlam, castBallRain, castBallLimit],
   wealth:[castWealthCoin, castWealthLucky, castWealthIngot, castWealthString, castWealthScatter, castWealthRich],
   devour:[castDevourBite, castDevourHunger, castDevourRend, castDevourSuck, castDevourHorde, castDevourSky],
-  spin:[castSpinTop, castSpinAccel, castSpinSlash, castSpinRush, castSpinEye, castSpinHeaven],
+  spin:[castSpinWind, castSpinThrow, castSpinBind, castSpinWall, castSpinFuse, castSpinAllTops],
   mole:[castMoleHammer, castMoleDig, castMoleSpike, castMoleRush, castMoleQuake, castMoleShake],
   dice:[castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll],
   hoops:[castHoopsBall, castHoopsDrink, castHoopsPass, castHoopsRest, castHoopsTwo, castHoopsThree]
@@ -32150,6 +32820,8 @@ function tryUseSkill(p, idx){
 }
 function tryPlayerAttack(p){
   if(p.dead) return;
+  /* ★v249 陀螺侠 6 技「众生皆陀螺」：节拍窗口里按普攻 = 完美抽击（这次输入被技能吃掉） */
+  if(typeof spLashInput === 'function' && spLashInput(p)) return;
   /* ★★ v64 连携状态：被禁锢期间无法普攻 */
   if((p.rootT || 0) > 0) return;
   /* ★★v106 连击硬直：与技能入口一致，期间普攻被拦截 */
@@ -34392,6 +35064,7 @@ function updatePlayer(p, dt){
       const dist = Math.hypot(dx, G.player.y - p.y);
       /* ★v234 皮球妖 AI 大脑：自己判断该放哪一招、什么时候放 */
       if(typeof ballAIBrain === 'function') ballAIBrain(p, dt);
+      if(typeof spinAIBrain === 'function') spinAIBrain(p, dt);   /* ★v249 陀螺侠 AI */
       const _ballAI = ((WEAPONS[p.weaponIdx] || {}).id === 'ball');
       const _inBallForm = _ballAI && (p.pbBallUntil || 0) > (G.t || 0);
       if(_inBallForm){
@@ -34777,6 +35450,9 @@ function updatePlayer(p, dt){
         if(RANGED_BASIC_WEAPONS[w.id]){
           /* 远程普攻：发射投射物，取代近身矩形判定 */
           fireBasicProjectile(p, c);
+        } else if(w.id === 'spin' && p.action.idx === 2){
+          /* ★v249 陀螺侠普攻第 3 段「抛陀」：真飞行物，锁定出手机那一刻的位置，走位可躲 */
+          spThrowTopBasic(p, c);
         } else {
           let hitCx = p.x + p.facing*(c.reach*0.6), hitCy = p.y, hitW = c.reach*1.1, hitH = 80;
           if(c.type === 'thrust'){ hitW = c.reach*1.3; hitH = 50; }
@@ -34899,6 +35575,9 @@ function updatePlayer(p, dt){
             spawnParticles(hx + p.facing*14, hy, 1, {color:i % 2 ? '#9fffe0' : '#ffffff', angle:ang, spread:0.35,
               spMin:90, spMax:180, lifeMin:0.18, lifeMax:0.34, sizeMin:2, sizeMax:4, grav:140});
           }
+        } else if(w.id === 'spin'){
+          /* ★v249 陀螺侠：半远程甩绳鞭痕（鞭梢在命中前缘，看得见够不够得着） */
+          spBasicVisual(p, c, ext);
         } else {
           /* ★★v109 普攻弧刃修正：
              ① 远程职业（zither/frost/archer/strategist/painter/serpent/wind/ghost）已有
@@ -52340,6 +53019,7 @@ function loopBody(now){
     if(typeof drawSpearCageWorld === 'function') drawSpearCageWorld();   /* ★v245 霸王枪枪牢 */
     if(typeof drawFistQiWorld === 'function') drawFistQiWorld();         /* ★v245 格斗家炁珠 */
     if(typeof drawBladeRiftWorld === 'function') drawBladeRiftWorld();
+    if(typeof drawSpinWorld === 'function') drawSpinWorld();   /* ★v249 陀螺侠：绳 / 飞陀 / 研磨环 */
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
     if(typeof pbDrawGauge === 'function' && G.player){
       pbDrawGauge(G.player);
