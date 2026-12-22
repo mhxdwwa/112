@@ -6446,6 +6446,8 @@ function emitRoleStatusParticles(ent, kind, color, now, heavy){
 function tickRoleStatuses(ent, dt){
   if(!ent || ent.dead === true || ent.alive === false) return;
   const now = G ? (G.t||0) : 0;
+  /* ★v242 绝对无敌（剑士「一剑开天门」演出中）：流血 / 灼烧 / 丹火等持续伤害一并停跳 */
+  if((ent.absInvulnUntil || 0) > now) return;
   if(ent.roleFxList && ent.roleFxList.length){
     for(let i=ent.roleFxList.length-1;i>=0;i--){
       const fx = ent.roleFxList[i];
@@ -13628,6 +13630,14 @@ function jiangshiPvpLifesteal(src, final, opt){
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || (target.invuln>0 && !opt.noInvuln)) return;
+  /* ★v242 绝对无敌：剑士「一剑开天门」演出 6 秒内万法不侵——连 noInvuln 的真实伤害也挡 */
+  if((target.absInvulnUntil || 0) > (G.t || 0)){
+    if(!target._absImmShown){
+      target._absImmShown = true;
+      if(typeof spawnText === 'function') spawnText(target.x, target.y - 96, 120, '剑锁·万法不侵', '#cfe6ff', 16);
+    }
+    return;
+  }
   /* ★★ 吞吞兽硬兜底：仅6技能(带 devourBurst 标记)可造成伤害；1~5辅助招与普攻一律归零 */
   if(src && typeof devourFighterId === 'function' && devourFighterId(src) === 'devour' && !opt.devourBurst){ dmg = 0; }
   /* ★ v237 梦蝶幻视：残影迷惑，35% 概率打空（骰子真实伤害必中，豁免） */
@@ -14069,6 +14079,8 @@ function killEnemy(e){
 function damagePlayer(dmg){
   const p = G.player;
   if(p.invuln > 0 || p.dead) return;
+  /* ★v242 绝对无敌：剑士「一剑开天门」演出期间，陷阱/毒火/怪物的真实伤害一并无效 */
+  if((p.absInvulnUntil || 0) > (G.t || 0)) return;
   /* ★ 藏形匿影：隐身中无法被怪物 / BOSS 命中 */
   if(p.stealthT > 0){ spawnText(p.x, p.y, 150, '匿影闪避', '#ff5fa2', 18); return; }
   /* ★ 格挡机制：在格挡窗口内受击触发格挡 */
@@ -17532,6 +17544,9 @@ function castSwordTianmen(){
   /* 施法者：全程站桩、霸体（6 技该有的分量），技能锁由 skillCastLockMs 管 */
   p.rootT  = Math.max(p.rootT  || 0, SG_T_END + 0.15);
   p.invuln = Math.max(p.invuln || 0, SG_T_END);
+  /* ★v242 绝对无敌：整段 6 秒演出万法不侵（damagePvpPlayer / damagePlayer 都认这条，含 noInvuln 真实伤害） */
+  p.absInvulnUntil = Math.max(p.absInvulnUntil || 0, (G.t || 0) + SG_T_END + 0.05);
+  p._absImmShown = false;
   skCastPose(p, 1.5, '', '#cfd9e4', 50);
   skCastAura(p, 1.2, '#9fb4c7', 3);
   playSound('wkRise');
@@ -32818,11 +32833,13 @@ function updatePlayer(p, dt){
     p.statusMark = null;
   }
   /* ★★v104 普攻连击特色状态递减：dot持续伤害 / slow缓速 / blind致盲 / silence禁技 / chaos混乱 */
+  /* ★v242 绝对无敌（剑士一剑开天门演出中）期间，这些按最大生命的 dot 也照旧不掉血 */
+  const _absImm = (p.absInvulnUntil || 0) > (G.t || 0);
   if(p.cbState){
     const cs = p.cbState, nowT = G.t || 0;
     if((cs.kind === 'dot' || cs.kind === 'echo' || cs.kind === 'mark') && nowT >= (cs.nextTick||0)){
       cs.nextTick = nowT + 0.5;
-      p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * cs.val));
+      if(!_absImm) p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * cs.val));
     }
     if(nowT >= cs.until){
       p.cbState = null; p.cbBlindUntil = 0; p.cbSilenceUntil = 0; p.cbChaosUntil = 0;
@@ -32836,7 +32853,7 @@ function updatePlayer(p, dt){
     const fx = p.elemFx, nowT = G.t || 0;
     if(fx.dot > 0 && nowT >= (fx.nextTick||0)){
       fx.nextTick = nowT + 0.5;
-      p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * fx.dot));
+      if(!_absImm) p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * fx.dot));
     }
     if(nowT >= fx.until) p.elemFx = null;
   }
