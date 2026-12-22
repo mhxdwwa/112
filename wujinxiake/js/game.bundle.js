@@ -24870,7 +24870,7 @@ try{
   /* ★v240 一剑开天门：自天门垂落的巨剑 */
   regFxImgLazy('sword_gate', 'assets/fx/sword_gate.webp?v=240');
   /* ★v244 刀客裂岳一刀：短柄锯齿背巨刀 */
-  regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=246');
+  regFxImgLazy('blade_rift', 'assets/fx/blade_rift.webp?v=247');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -28767,23 +28767,23 @@ function brBladePose(el, vy){
      左右站位，不改"刀柄朝哪边"。theta 取正值 = 刀柄偏施法者一侧、刀尖压在敌人身上——这才是"劈下来"的方向。 */
   let tipY, theta, alpha = 1, glow = 0.30, sc = 1;
   if(el < BR_T_STAND){
-    /* 垂落：刀自血云里探出，刀柄吊在施法者斜上方，刃口朝下（theta 1.02 → 0.78 = 刀身斜 58°→45°） */
+    /* 垂落：刀自血云里探出，一路翻到近乎横置，横挂在天上（theta 1.15 → 1.45 = 66°→83°） */
     const k = brEaseOut(clamp((el - BR_T_WIND) / (BR_T_STAND - BR_T_WIND), 0, 1));
-    tipY = (vy - 620) + 420 * k;
-    theta = 1.02 - 0.24 * k;
+    tipY = (vy - 620) + 300 * k;
+    theta = 1.15 + 0.30 * k;
     alpha = clamp(k * 2.2, 0, 1);
     glow = 0.22 + 0.42 * k;
     sc = 0.42 + 0.13 * k;
   }else if(el < BR_T_SLASH){
-    /* 下劈：刀尖自上砸落，刀身一路收到 33° 斜劈（theta 0.78 → 0.58） */
+    /* 下劈：横刀翻腕自上向下劈落，刃口始终朝敌，随落势放大（theta 1.45 → 0.75 = 83°→43°） */
     const k = brEaseIn(clamp((el - BR_T_STAND) / (BR_T_SLASH - BR_T_STAND), 0, 1));
-    tipY = (vy - 200) + 214 * k;
-    theta = 0.78 - 0.20 * k;
+    tipY = (vy - 320) + 334 * k;
+    theta = 1.45 - 0.70 * k;
     glow = 0.64 + 0.36 * k;
     sc = 0.55 + 0.45 * k;
   }else{
     tipY = vy + 14;
-    theta = 0.58;        /* 收势：刀尖钉进敌人脚下，刀柄立在施法者这一侧的斜上方 */
+    theta = 0.75;        /* 收势：刀尖钉进敌人脚下，刀柄甩在施法者头顶斜上方 */
     sc = 1.0;
     const wob = Math.max(0, 1 - (el - BR_T_SLASH) / 0.75);
     theta += Math.sin((el - BR_T_SLASH) * 24) * 0.013 * wob;
