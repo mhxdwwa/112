@@ -19242,8 +19242,9 @@ function castTalismanCommand(){
    走 accBurst + pctBurst 通道：不吃 3.2 倍放大、不吃暴击、不吃 8 秒预算池，
    保证「每道 1%」精确可数。 */
 const TRIB_BOLTS = 9;        /* 每波雷数 */
-const TRIB_WAVE_MS = 1500;   /* 每波持续 */
-const TRIB_GAP_MS = 500;     /* 波间隔 */
+const TRIB_WAVE_MS = 2000;   /* ★v236 每波持续 2 秒（原 1.5s，太急） */
+const TRIB_GAP_MS = 1000;    /* ★v236 波间隔 1 秒（原 0.5s） */
+const TRIB_BOLT_STEP = 200;  /* ★v236 波内 9 道雷均布 2 秒 */
 const TRIB_BOLT_PCT = 0.01;  /* 每道雷 = 目标最大生命 1% */
 function tribWaveCount(){
   /* 3~9 波，权重偏向低波：9 波是小概率的「天罚」 */
@@ -19286,13 +19287,13 @@ function castTalismanTribulation(){
       if(!G || gameState !== 'playing' || !p || p.dead) return;
       if(!tg || tg.dead || tg.alive === false) return;             /* 目标已死：不再落雷 */
       const cx = cxOf(), cy = cyOf();
-      addEffect('tribCloud', cx, cy - 300, 2.05, { w: 520 });
-      addEffect('runeCircle', cx, cy, 1.9, { color:'#c9b6ff', color2:'#ffe066', r: 190, n: 9, speed: 1.2 });
+      addEffect('tribCloud', cx, cy - 300, TRIB_WAVE_MS/1000 + 0.55, { w: 520 });
+      addEffect('runeCircle', cx, cy, TRIB_WAVE_MS/1000 + 0.35, { color:'#c9b6ff', color2:'#ffe066', r: 190, n: 9, speed: 1.2 });
       spawnText(cx, cy - 250, 120, '第 ' + TRIB_CN[w + 1] + ' 波', '#c9b6ff', 19);
       playSound('thunder');
     });
     for(let b = 0; b < TRIB_BOLTS; b++){
-      skAt(wStart + 60 + b * 160, ()=>{
+      skAt(wStart + 60 + b * TRIB_BOLT_STEP, ()=>{
         if(!G || gameState !== 'playing' || !p || p.dead) return;
         if(!tg || tg.dead || tg.alive === false) return;
         const baseX = cxOf(), baseY = cyOf();
@@ -23917,6 +23918,13 @@ function wkRand(seed){
   let s = ((seed | 0) >>> 0) || 88172645;
   return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 }
+/* ★v236 地裂改用「墙钟」计时：练习模式一棍秒杀对手后 gameState 会切到 pvpVictory/pvpEnd，
+   这些状态不再推进 G.t，而地裂原来只按 G.t 算年龄 → 年龄永远停在 0、alpha 为 0，
+   于是"右边玩家放大招成功后地面没有出现裂缝"（左侧能看见只是死前多走了几帧的巧合）。
+   墙钟计时不受 gameState 冻结影响，裂缝在所有状态下都能正常淡入、常驻与淡出。 */
+function wkClock(){
+  return ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) / 1000;
+}
 /* 棍梢砸地：一次性算好"一大片"地裂的几何 —— 断裂面锯齿多边形 + 主裂 + 支裂扇 + 震中放射纹 */
 function wkBuildCrack(x, y, facing, dur){
   const R = wkRand(Math.floor((G.t || 0) * 1000) ^ Math.floor(Math.abs(x) * 71) ^ Math.floor(Math.abs(y) * 13));
@@ -23993,7 +24001,7 @@ function wkBuildCrack(x, y, facing, dur){
     embers.push({ x: facing * (R() * L * 0.98), y: (R() - 0.5) * 96,
                   ph: R() * 6.283, sp: 0.5 + R() * 1.1, r: 1.3 + R() * 2.4, dy: 24 + R() * 78 });
   }
-  return { x: x, y: y, facing: facing, t0: (G.t || 0), dur: dur, room: (G.roomIdx || 0),
+  return { x: x, y: y, facing: facing, t0: wkClock(), dur: dur, room: (G.roomIdx || 0),
            spine: spine, spineWall: spineWall, top: top, bot: bot,
            branches: branches, fan: fan, shards: shards, slabs: slabs, embers: embers };
 }
@@ -24014,7 +24022,7 @@ function wkStrokeChain(pts, lw, style){
   }
 }
 function wkDrawCrack(c){
-  const age = (G.t || 0) - c.t0;
+  const age = wkClock() - c.t0;
   if(age > c.dur) return;
   let a = clamp(age / 0.22, 0, 1);
   let pulse = 1;
@@ -24116,7 +24124,7 @@ function wkDrawCrack(c){
 }
 function drawWkCracks(){
   if(!G || !G.wkCracks || !G.wkCracks.length) return;
-  const now = (G.t || 0);
+  const now = wkClock();
   for(let i = G.wkCracks.length - 1; i >= 0; i--){
     const c = G.wkCracks[i];
     /* 换房间（刷图过门）就回收：不能让上一间房的裂痕画到新房间里 */
