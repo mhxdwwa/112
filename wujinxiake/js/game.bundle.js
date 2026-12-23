@@ -13002,6 +13002,7 @@ function restoreSingleGIfNeeded(){
   savedSingleG = null;
   if(G){
     G.isPvp = false;
+    G.pvpGuard = false; /* v288：离开对局就撤掉练习保护标记，别让它漏进刷图 */
     G.player2 = null;
     if(!G.camera) G.camera = { x:0, y:0 };
     if(!G.drops) G.drops = [];
@@ -38969,7 +38970,7 @@ function update(dt){
     /* ★v266 修复：倒计时不再因为「有人倒地」就停表（原来一旦某方死亡就整段跳过，
        回合又不结束，看起来就是"130 秒计时没生效"）；到点一律按血量百分比判，倒地方算 0 */
     /* ★v288 练习保护标记也算：从「双人同屏选角」进去的对局以前 isAI 为空 → 130 秒计时不跑 */
-    if(G.player2 && (G.player2.isAI || G.player2.pvpGuard || G.pvpGuard) && gameState === 'playing' && !G.pvpTimeUp){
+    if(G.isPvp && G.player2 && (G.player2.isAI || G.player2.pvpGuard) && gameState === 'playing' && !G.pvpTimeUp){
       G.pvpClock = (G.pvpClock || 0) + dt;
       if(G.pvpClock >= PVP_PRACTICE_LIMIT){
         G.pvpTimeUp = true;
