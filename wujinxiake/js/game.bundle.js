@@ -17112,23 +17112,23 @@ const GG_CHARS = {
 /* ---- 2. 五行配置 ---- */
 const GG_ELEMS = [
   { ch:'金', name:'金', title:'金 · 锐 锋 破 甲', pose:0.52, range:560, write:0.55, fly:0.36, size:176,
-    aoe:170, pvpFrac:12, flatMul:46, shake:10,
+    aoe:170, pvpFrac:10, flatMul:46, shake:10,
     pal:{ hot:'#fffbe8', mid:'#f2d98a', dark:'#a8812f', glow:'#ffd76a' },
     st:{ st:'armorBreak', stName:'锐金·裂甲', stDur:5, stVal:0.30 } },
   { ch:'木', name:'木', title:'木 · 缠 藤 缚 身', pose:0.52, range:600, write:0.55, fly:0.40, size:176,
-    aoe:165, pvpFrac:12, flatMul:46, shake:9,
+    aoe:165, pvpFrac:10, flatMul:46, shake:9,
     pal:{ hot:'#f0ffe0', mid:'#a9d96a', dark:'#4f7f2c', glow:'#9fe36a' },
     st:{ st:'root', stName:'青木·缠藤', stDur:1.2 } },
   { ch:'水', name:'水', title:'水 · 玄 波 滞 流', pose:0.52, range:620, write:0.55, fly:0.42, size:176,
-    aoe:175, pvpFrac:12, flatMul:46, shake:9,
+    aoe:175, pvpFrac:10, flatMul:46, shake:9,
     pal:{ hot:'#eaf7ff', mid:'#8ccdf5', dark:'#2f6390', glow:'#7fd0ff' },
     st:{ st:'slow', stName:'玄水·滞流', stDur:3, stVal:0.70, slowDur:3 } },
   { ch:'火', name:'火', title:'火 · 朱 焰 焚 身', pose:0.52, range:580, write:0.55, fly:0.38, size:176,
-    aoe:185, pvpFrac:12, flatMul:46, shake:11,
+    aoe:185, pvpFrac:10, flatMul:46, shake:11,
     pal:{ hot:'#fff0d0', mid:'#ff9a4a', dark:'#a83a12', glow:'#ff7a3d' },
     st:{ st:'dot', stName:'朱火·焚身', stDur:4, stVal:0.012, elem:'fire' } },
   { ch:'土', name:'土', title:'土 · 厚 土 震 骨', pose:0.52, range:540, write:0.55, fly:0.34, size:176,
-    aoe:200, pvpFrac:12, flatMul:46, shake:12,
+    aoe:200, pvpFrac:10, flatMul:46, shake:12,
     pal:{ hot:'#fff6da', mid:'#dcb970', dark:'#7a5a26', glow:'#e8c273' },
     st:{ st:'hurt', stName:'厚土·震骨', stDur:0.9 } }
 ];
@@ -17571,12 +17571,12 @@ function ggCast(idx){
     if(!G || !p) return;
     if(typeof fx255Push === 'function'){
       fx255Push('omenRise', p.x + (p.facing || 1) * 40, p.y - 210, 0.66, {});
-      fx255Push('omen', s.x, gy + 8, GG_RISE + GG_DROP, { img:OM.key, w:OM.w });
+      fx255Push('omen', s.x, s.y - 18, GG_RISE + GG_DROP, { img:OM.key, w:OM.w });
     }
     addEffect('hitRing', p.x + (p.facing || 1) * 40, p.y - 230, 0.5, { color:E.pal.mid, r:130 });
   });
   skAt(hitMs, () => {
-    if(typeof fx255Push === 'function') fx255Push('omen', s.x, gy + 8, 0.32, { img:OM.key, w:OM.w, stay:true });
+    if(typeof fx255Push === 'function') fx255Push('omen', s.x, s.y - 18, 0.32, { img:OM.key, w:OM.w, stay:true });
     ggImpact(p, E, { x:s.x, y:s.y - 96 }, {});
   });
 }
@@ -17609,8 +17609,8 @@ function ggCastDerive(){
       fx255Push('omenRise', p.x + (p.facing || 1) * 30, p.y - 250, 1.0, {});
       for(let k = 0; k < 5; k++){
         const OM2 = GG_OMEN[k];
-        const dx = (k - 2) * 76;
-        fx255Push('omen', s.x + dx, p.y + 8 - Math.abs(k - 2) * 10, 0.55 + k * 0.055,
+        const dx = (k - 2) * 18;
+        fx255Push('omen', s.x + dx, s.y - 18 - Math.abs(k - 2) * 12, 0.55 + k * 0.055,
           { img:OM2.key, w:Math.round(OM2.w * 0.86), stay:(k === 4) });
       }
     }
@@ -17627,7 +17627,7 @@ function ggCastDerive(){
       if(t && !t.dead){
         tx = t.x; ty = t.y - 120;
         marks = Math.min(3, (t.ggMarks || []).filter(m => m && m.until > (G.t||0)).length);
-        let dmg = Math.round((t.maxHp || 1) * (0.12 + 0.03 * marks));
+        let dmg = Math.round((t.maxHp || 1) * (0.10 + 0.025 * marks));
         if(typeof v254Clamp === 'function') dmg = v254Clamp(p, t, dmg);
         if(dmg > 0) damagePvpPlayer(t, dmg, p, opt);
         t.ggMark = null; t.ggMarks = []; t.ggSame = 0;
@@ -18156,8 +18156,8 @@ function arHit(p, idx){
       p257Spawn('pierce', s.x, s.y - 30, 6, {});
       p257Spawn('feather', s.x, s.y - 120, 6, {});
       for(let k = 0; k < 6; k++){
-        const ax = s.x + (k - 2.5) * 62;
-        arArrow(p, ax, s.y - 520, ax, s.y, '#ffe9a8');
+        const ax = s.x + (k - 2.5) * 24;
+        arArrow(p, ax, s.y - 520, ax, s.y - 96, '#ffe9a8');
       }
       if(typeof skShake === 'function') skShake(10, 0.06, '#ffcf5a');
     });
@@ -18168,25 +18168,26 @@ function arHit(p, idx){
   const tg = skAim(p, 700), s = skSpot(p, tg, 180, 780);
   p.facing = s.x >= p.x ? 1 : -1;
   for(let k = 0; k < 9; k++) skAt(180 + k * 95, () => {
-    const ax = s.x + rand(-140, 140);
-    arArrow(p, ax, s.y - 620, ax, s.y, '#ffe9a8');
+    const ax = s.x + rand(-42, 42);
+    arArrow(p, ax, s.y - 620, ax, s.y - 96, '#ffe9a8');
     skAt(120, () => {
       v254Aoe(p, ax, s.y, 100, 2.5, A * 8, { kb:50 });
-      addEffect('hitRing', ax, s.y - 40, 0.26, { color:'#ffcf5a', r:64 });
-      fx255Push('rain', ax, s.y, 0.42, {});
-      p257Spawn('pierce', ax, s.y - 30, 3, {});
-      p257Spawn('feather', ax, s.y - 60, 5, {});
+      addEffect('hitRing', ax, s.y - 96, 0.26, { color:'#ffcf5a', r:64 });
+      fx255Push('rain', ax, s.y - 16, 0.42, {});
+      p257Spawn('pierce', ax, s.y - 96, 3, {});
+      p257Spawn('feather', ax, s.y - 126, 5, {});
     });
   });
   skAt(1180, () => {
-    arArrow(p, s.x, s.y - 700, s.x, s.y, '#fff6d8');
+    arArrow(p, s.x, s.y - 700, s.x, s.y - 96, '#fff6d8');
     skAt(130, () => {
       v254Aoe(p, s.x, s.y, 190, 8, A * 26, { kb:320 });
       addEffect('shockWave', s.x, s.y - 30, 0.7, { facing:p.facing || 1, r:260, color:'#ffd76a' });
-      fx255Push('rain', s.x, s.y, 0.82, { big:1 });
-      p257Spawn('pierce', s.x, s.y - 60, 10, {});
+      addEffect('hitRing', s.x, s.y - 96, 0.5, { color:'#fff6d8', r:120 });
+      fx255Push('rain', s.x, s.y - 16, 0.82, { big:1 });
+      p257Spawn('pierce', s.x, s.y - 96, 10, {});
       p257Spawn('feather', s.x, s.y - 140, 24, {});
-      p257Spawn('wind', s.x, s.y - 30, 14, { ang:0, len:260 });
+      p257Spawn('wind', s.x, s.y - 96, 14, { ang:0, len:260 });
       G.flash = Math.max(G.flash || 0, 0.24); G.hitFlashColor = '#fff6d8';
       if(typeof skShake === 'function') skShake(17, 0.08, '#ffd76a');
     });
