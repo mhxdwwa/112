@@ -14668,6 +14668,8 @@ function spinUpdate(p, dt){
   const now = G.t || 0;
   /* ★v249 陀螺侠：飞行陀螺 / 研磨值 / 处决 / 陀螺化 每帧推进 */
   if(typeof spTick === 'function') spTick(p, dt);
+  /* ★v291 研磨场 / 驻留陀 / 绕身刃环 的周期结算 */
+  if(typeof spFieldTick === 'function') spFieldTick(p, dt);
   if(now < (p.spinUntil || 0)){
     p.spinAngle = (p.spinAngle || 0) + (p.spinSpeed || 14) * dt;
     if(now < (p.spinDashUntil || 0)){
@@ -16645,7 +16647,130 @@ function spTierAdd(p, n){
   return st.tier;
 }
 function spTierClear(p){ const st = spTierSt(p); st.tier = 0; st.tierUntil = 0; }
-function spTierMul(p){ return 1 + 0.16 * spTierGet(p); }
+/* ★v291 转速就是伤害源：每一档给陀螺伤害 +12%（普攻也算），满 3 档 = ×1.36 */
+function spTierMul(p){ return 1 + 0.12 * spTierGet(p); }
+
+/* =====================================================================
+   ★★v291 陀螺侠新伤害模型：统一「陀体接触结算 + 研磨层」
+   ---------------------------------------------------------------------
+   以前六招各写各的 meleeAoe 系数，2 技和 5 技都是"把陀扔出去"、4 技几乎是纯防守、
+   6 技巨陀跑开 200px 就落空 —— 打起来就是"扔一下、看数字"，没有爽点也没有节奏。
+
+   新模型只有一条主伤害通道：
+   · spinDeal()：任何陀体接触（甩陀/踢陀/绕陀/分裂陀/场地研磨/本体自转）都从这里结算，
+     同一目标 0.35 秒内只吃一次，杜绝多段招把单发上限乘穿；
+   · 每次接触给目标叠 1 层「研磨」：每层让它受到的陀螺伤害 +4%，最多 5 层，持续 6 秒；
+   · 转速（0~3 档）乘在每一段上，普攻也吃 —— 于是玩法变成
+     「先攒转速 → 把陀丢在敌人脚下/把他卷进来 → 研磨叠满 → 6 技收尾」。
+   ===================================================================== */
+function spinGrindMul(t){
+  if(!t) return 1;
+  const g = t.spGrind;
+  if(!g || (G.t || 0) > g.until) return 1;
+  return 1 + 0.04 * (g.stacks || 0);
+}
+function spinAddGrind(t, n){
+  if(!t || t.dead) return;
+  const now = G.t || 0;
+  const g = t.spGrind || (t.spGrind = { stacks:0, until:0 });
+  if(now > g.until) g.stacks = 0;
+  g.stacks = Math.min(5, (g.stacks || 0) + (n || 1));
+  g.until = now + 6;
+}
+/* ★★v291 陀螺侠「单招总预算」（练习/PK 专用）
+   以前六招都没挂自己的池子，全靠 _legacyPractice 的「动态均摊」=(上限-已花)/剩余招数，
+   而陀螺每招原始伤害都远超均摊额 → 六招每招都吃满 13.3%，玩家看到的数字一模一样，
+   打起来就是「放哪个技能都一样」，完全没手感差异。
+   现在按招式给不同额度（合计 90%，整套打完还要剩 10% 左右）：
+     1技 6%  2技 13%  3技 15%(含场地研磨)  4技 10%(含刃环)  5技 16%(含驻留)  6技 30% */
+const SP_PK_FRAC = [0.05, 0.13, 0.14, 0.09, 0.17, 0.30];
+const SP_PK_DUR  = [1.2, 1.6, 3.3, 2.2, 2.8, 3.0];
+function spPkBudget(p, idx){
+  if(!(typeof G !== 'undefined' && G && G.isPvp && p)) return;
+  const foe = (p === G.player) ? G.player2 : G.player;
+  if(!foe || !foe.maxHp) return;
+  const now = G.t || 0;
+  const frac = SP_PK_FRAC[idx] || 0;
+  const room = Math.round(foe.maxHp * frac);
+  if(!(room > 0)) return;
+  const dur = SP_PK_DUR[idx] || 1.6;
+  /* 单招池：这一招的命中依次从这里扣，扣完不再结算 */
+  p.pvpHitBudget = { until: now + dur, left: room, tag: 'spin' };
+  /* 同时接管这一招的 pvpBudget（否则 _legacyPractice 的「均摊」会把它压成统一的 13.3%，
+     六招数字一模一样，玩起来就没有轻重之分了）。cap 与 room 相等 = 本招只吃自己的额度。 */
+  p.pvpBudget = {
+    left: room, max: room, until: now + dur + 0.4, cap: room, spent: 0,
+    burstUntil: now + dur + 0.4,
+    legacyMul: (typeof PVP_LEGACY_DMG_MUL !== 'undefined' && PVP_LEGACY_DMG_MUL.spin) ? PVP_LEGACY_DMG_MUL.spin : 3.0
+  };
+}
+
+/* 陀体接触统一结算：r=判定半径，opt 透传给 meleeAoe（kb/launch/basic…） */
+function spinDeal(p, t, dmg, opt){
+  opt = opt || {};
+  if(!p || !t || t.dead || !(dmg > 0)) return 0;
+  const now = G.t || 0;
+  if(!opt.noLock){
+    if((t._spLock || 0) > now) return 0;
+    t._spLock = now + 0.35;
+  }
+  const d = Math.max(1, Math.round(dmg * spinGrindMul(t)));
+  meleeAoe(p, t.x, t.y - 26, opt.r || 80, d, Object.assign({ kb:120 }, opt));
+  spinAddGrind(t, 1);
+  addEffect('hitRing', t.x, t.y - 32, 0.2, { color:'#3fe0c0', r:44 + 8 * ((t.spGrind && t.spGrind.stacks) || 0) });
+  return d;
+}
+/* 场地/驻留研磨的周期推进（研磨场 3 技、驻留陀 5 技、绕身陀 4 技） */
+function spFieldTick(p, dt){
+  if(!p || !G) return;
+  const now = G.t || 0;
+  const foes = (typeof nxTargets === 'function') ? nxTargets(p) : [];
+  /* 3 技：砸陀留下的研磨场 */
+  const f = p.spField;
+  if(f){
+    if(now > f.until){ p.spField = null; }
+    else if(now >= (f.next || 0)){
+      f.next = now + 0.45;
+      for(const e of foes){
+        if(!e || e.dead) continue;
+        if(Math.abs(e.x - f.x) > f.r || Math.abs((e.y || 0) - f.y) > 150) continue;
+        spinDeal(p, e, f.dmg, { kb:60, r:76 });
+        fx137Orbit(e.x, e.y - 30, 40, 'top', '#3fd8c0', 2,
+          { spMin:70, spMax:190, grav:120, spin:12, sizeMin:4, sizeMax:8 });
+      }
+    }
+  }
+  /* 5 技：踢出去的陀驻留在敌人脚下继续研磨 */
+  const g = p.spGrindFoe;
+  if(g){
+    const foe = g.foe;
+    if(now > g.until || !foe || foe.dead || Math.abs((foe.x||0) - (g.x||0)) > 260){ p.spGrindFoe = null; }
+    else if(now >= (g.next || 0)){
+      g.next = now + 0.45;
+      spinDeal(p, foe, g.dmg, { kb:30, r:70 });
+      spTopBurst(foe.x, foe.y - 40, '#35e0b0');
+    }
+  }
+  /* 4 技：绕身刃环，每 0.3 秒把贴身的人吃一段并往身上拉 */
+  const o = p.spOrbit;
+  if(o){
+    if(now > o.t0 + o.dur){ p.spOrbit = null; }
+    else if(now >= (o.next || 0)){
+      o.next = now + 0.3;
+      for(const e of foes){
+        if(!e || e.dead) continue;
+        if(Math.abs(e.x - p.x) > 165) continue;
+        const dir = (e.x >= p.x) ? 1 : -1;
+        spinDeal(p, e, o.dmg, { kb:60, r:90 });
+        e.x = clamp((e.x || 0) - dir * 34, WORLD_L + 20, WORLD_R - 20);   /* 反向拉回，粘住不弹远 */
+        if(typeof stunFoes === 'function') stunFoes(p, e.x, e.y, 90, 0.16, '陀·卷入', '#2fd0b8');
+        fx137Orbit(e.x, e.y - 30, 46, 'top', '#2fd0b8', 3,
+          { spMin:90, spMax:240, grav:120, spin:14, sizeMin:5, sizeMax:10 });
+      }
+      skShake(5, 0, '#2fd0b8');
+    }
+  }
+}
 
 /* ---------------- 手里的陀螺飞出去（甩陀 / 踢陀 / 普攻三段 / 6 技共用） ---------------- */
 function spTopLaunch(p, opt){
@@ -16684,14 +16809,14 @@ function spTick(p, dt){
           if(!e2 || e2.dead || T.hitSet.has(e2)) continue;
           if(Math.abs(e2.x - T.x) < T.hitR && Math.abs((e2.y || p.y) - p.y) < 150){
             T.hitSet.add(e2);
-            meleeAoe(p, e2.x, e2.y - 22, 78, T.dmg, { kb: 240, basic: T.basic });
+            spinDeal(p, e2, T.dmg, { kb: 240, r:78, basic: T.basic });
             spTopBurst(T.x, p.y - T.h, '#7ff0d8');
           }
         }
       } else if(!T.hit && T.foe && !T.foe.dead
                 && Math.abs(T.foe.x - T.x) < T.hitR && Math.abs((T.foe.y || p.y) - p.y) < 130){
         T.hit = true;
-        meleeAoe(p, T.foe.x, T.foe.y - 22, 76, T.dmg, { kb: 170, basic: T.basic });
+        spinDeal(p, T.foe, T.dmg, { kb: 170, r:76, basic: T.basic });
         spTopBurst(T.x, p.y - T.h, '#7ff0d8');
       }
     }
@@ -16711,7 +16836,7 @@ function spTick(p, dt){
     if(T.dmg2 > 0 && !T.hit2 && T.foe && !T.foe.dead
        && Math.abs(T.foe.x - T.x) < T.hitR && Math.abs((T.foe.y || p.y) - p.y) < 130){
       T.hit2 = true;
-      meleeAoe(p, T.foe.x, T.foe.y - 22, 76, T.dmg2, { kb: 150 });
+      spinDeal(p, T.foe, T.dmg2, { kb: 150, r:76, noLock:true });
       spTopBurst(T.x, p.y - T.h, '#a8fff0');
     }
     if(k >= 1) p.spTop = null;
@@ -16756,6 +16881,7 @@ function castSpinWhip(){
   const c = nxBegin(0, '抽 陀', '#3fe0c0', true);
   if(!c) return;
   const p = c.p;
+  spPkBudget(p, 0);
   const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
   if(foe) p.facing = foe.x >= p.x ? 1 : -1;
   spWhipFx(p, 0.34, 340);
@@ -16763,7 +16889,8 @@ function castSpinWhip(){
   skAt(80, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
     const s = nxSpot(c);
-    const tier = spTierAdd(p, 1);
+    /* ★v291 1 技就是「起转」：一次 +2 档，后面的招都吃转速 */
+    const tier = spTierAdd(p, 2);
     nxBlast(c, s.x + p.facing * 96, s.y - 30, 128, 0.50, { hitOpt:{ kb:150 } });
     addEffect('slashArc', s.x + p.facing * 110, s.y - 44, 0.22, { facing:p.facing, color:'#8ff0e0', size:1.1, typeStr:'stab' });
     fx137Orbit(s.x + p.facing * 90, s.y - 34, 44, 'top', '#5ff0d0', 5,
@@ -16784,14 +16911,17 @@ function castSpinBoomerang(){
   const c = nxBegin(1, '甩 陀', '#45e8c4', true);
   if(!c) return;
   const p = c.p;
+  spPkBudget(p, 1);
   const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
   if(foe) p.facing = foe.x >= p.x ? 1 : -1;
+  const tier = spTierAdd(p, 1);
   const dmg = c.A * c.dmg * 0.55 * spTierMul(p);
   const x1 = foe ? (foe.x + p.facing * 60) : (p.x + p.facing * 420);
   spTopLaunch(p, { mode:'fly', x0: p.x + p.facing * 30, x1: x1,
                    h0: 78, h1: 40, dur: 0.40, foe: foe,
-                   dmg: dmg, dmg2: dmg * 0.95, hitR: 70, then:'return', spin: 40 });
+                   dmg: dmg, dmg2: dmg * 0.6, hitR: 70, then:'return', spin: 40 });
   playSound('dart');
+  spawnText(p.x, p.y - 150, 140, '甩陀 · 转速 ' + tier + ' / 3', '#45e8c4', 16);
   addEffect('afterImage', p.x, p.y, 0.32, { facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.5, color:'#45e8c4' });
   skShake(4, 0, '#45e8c4');
 }
@@ -16801,18 +16931,30 @@ function castSpinSlam(){
   const c = nxBegin(2, '砸 陀', '#3fd8c0', true);
   if(!c) return;
   const p = c.p;
+  spPkBudget(p, 2);
   const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
   if(foe) p.facing = foe.x >= p.x ? 1 : -1;
   const tx = foe ? foe.x : (p.x + p.facing * 90);
   const ty = foe ? foe.y : p.y;
+  const tier = spTierAdd(p, 1);
   /* 人先跃起，陀从手里被举到高点，再一起砸下来 */
   p.spSlam = { t0: G.t || 0, dur: 0.62, x: tx, y: ty, h: 160 };
   p.jumpT = 0.55; p.state = 'jump';
   playSound('bladeSwing');
+  spawnText(p.x, p.y - 150, 140, '砸陀 · 转速 ' + tier + ' / 3', '#3fd8c0', 16);
   skAt(300, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
     p.x = clamp(tx - p.facing * 40, WORLD_L + 30, WORLD_R - 30);
-    meleeAoe(p, tx, ty, 165, c.A * c.dmg * 1.05 * spTierMul(p), { kb: 380, launch:false });
+    /* ★v291 砸陀 = 落点即「研磨场」：落地先吃一记，随后 2.4 秒里每 0.45 秒再磨一段 */
+    for(const e of nxTargets(p)){
+      if(!e || e.dead) continue;
+      if(Math.abs(e.x - tx) > 165 || Math.abs((e.y || 0) - ty) > 150) continue;
+      spinDeal(p, e, c.A * c.dmg * 1.05 * spTierMul(p), { kb:380, r:120 });
+    }
+    p.spField = {
+      x: tx, y: ty, r: 150, until: (G.t || 0) + 2.4, next: (G.t || 0) + 0.4,
+      dmg: c.A * c.dmg * 0.16 * spTierMul(p)
+    };
     addEffect('shockWave', tx, ty, 0.5, { facing:p.facing, r:155, color:'#3fd8c0' });
     addEffect('hitRing', tx, ty - 24, 0.42, { color:'#8ff0e0', r:132 });
     fx137Burst(tx, ty - 8, 'rock', '#b9c9c0', 9,
@@ -16828,24 +16970,14 @@ function castSpinOrbit(){
   const c = nxBegin(3, '绕 陀', '#2fd0b8', true);
   if(!c) return;
   const p = c.p;
-  p.spOrbit = { t0: G.t || 0, dur: 1.15, r: 96 };
+  spPkBudget(p, 3);
+  const tier = spTierAdd(p, 1);
+  /* ★v291 绕陀不再是「弹开保命」，改成「卷入绞杀」：1.5 秒刃环，每 0.3 秒把贴身的人磨一段并往身上拉 */
+  p.spOrbit = { t0: G.t || 0, dur: 1.5, r: 96, next: (G.t || 0) + 0.2,
+                dmg: c.A * c.dmg * 0.14 * spTierMul(p) };
   playSound('bladeSwing');
-  spawnText(p.x, p.y - 152, 148, '陀绕身 · 弹开', '#2fd0b8', 18);
-  for(let i = 0; i < 3; i++) skAt(120 + i * 340, function(){
-    if(!G || gameState !== 'playing' || !p || p.dead) return;
-    const now = G.t || 0;
-    if(now > (p.spOrbit ? p.spOrbit.t0 + p.spOrbit.dur : 0)) return;
-    for(const e of nxTargets(p)){
-      if(!e || e.dead) continue;
-      if(Math.abs(e.x - p.x) > 150) continue;
-      meleeAoe(p, e.x, e.y - 26, 96, c.A * c.dmg * 0.10, { kb: 330 });
-      stunFoes(p, e.x, e.y, 96, 0.28, '陀·弹开', '#2fd0b8');
-      addEffect('hitRing', e.x, e.y - 34, 0.26, { color:'#2fd0b8', r:50 });
-      fx137Orbit(e.x, e.y - 30, 46, 'top', '#2fd0b8', 3,
-        { spMin:110, spMax:280, grav:120, spin:14, sizeMin:6, sizeMax:11 });
-    }
-    skShake(6, 0, '#2fd0b8');
-  });
+  spawnText(p.x, p.y - 152, 148, '陀绕身 · 卷入研磨（转速 ' + tier + '/3）', '#2fd0b8', 17);
+  addEffect('hitRing', p.x, p.y - 40, 0.4, { color:'#2fd0b8', r:110 });
 }
 
 /* ---------- 5 技 踢陀（直线穿透） ---------- */
@@ -16853,12 +16985,20 @@ function castSpinKick(){
   const c = nxBegin(4, '踢 陀', '#35e0b0', true);
   if(!c) return;
   const p = c.p;
+  spPkBudget(p, 4);
   const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
   if(foe) p.facing = foe.x >= p.x ? 1 : -1;
+  const tier = spTierAdd(p, 1);
   const dist = 520 + spTierGet(p) * 60;
+  /* ★v291 踢陀 = 「钉住」：穿透命中的那一刻，陀会留在敌人脚下继续磨 2 秒（多段小额，不是一发大伤） */
   spTopLaunch(p, { mode:'fly', x0: p.x + p.facing * 30, x1: p.x + p.facing * dist,
                    h0: 56, h1: 40, dur: 0.30, foe: foe, dmg: c.A * c.dmg * 0.95 * spTierMul(p),
                    hitR: 74, pierce: true, then:'return', spin: 48 });
+  p.spGrindFoe = (foe && !foe.dead) ? {
+    foe: foe, x: foe.x, until: (G.t || 0) + 2.0, next: (G.t || 0) + 0.5,
+    dmg: c.A * c.dmg * 0.20 * spTierMul(p)
+  } : null;
+  spawnText(p.x, p.y - 150, 140, '踢陀 · 钉住研磨（转速 ' + tier + '/3）', '#35e0b0', 16);
   addEffect('afterImage', p.x, p.y, 0.3, { facing:p.facing, weaponIdx:p.weaponIdx, anim:'skill', alpha:0.5, color:'#35e0b0' });
   addEffect('slashArc', p.x + p.facing * 60, p.y - 34, 0.2, { facing:p.facing, color:'#35e0b0', size:1.05, typeStr:'kick' });
   playSound('dart');
@@ -16884,8 +17024,12 @@ function castSpinAll(){
                     burstUntil: (G.t || 0) + 8,
                     legacyMul: (typeof PVP_LEGACY_DMG_MUL !== 'undefined' && PVP_LEGACY_DMG_MUL.spin) ? PVP_LEGACY_DMG_MUL.spin : 3.0 };
   }
+  /* ★v291 6 技自己的单招池：30%（与上面的 30% 房间额同源，防止分裂陀多段叠穿） */
+  spPkBudget(p, 5);
   const cx = foe ? foe.x : (p.x + p.facing * 120);
   const cy = foe ? (foe.y || p.y) : p.y;
+  const tierUsed = spTierGet(p);
+  const ultMul = 1 + 0.12 * tierUsed;
   p.spAll = { t0: G.t || 0, cx: cx, cy: cy, dur: 1.75, phase: 'rain' };
   spTierClear(p);
   spTopClear(p);
@@ -16897,32 +17041,28 @@ function castSpinAll(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
     const f2 = (foe && !foe.dead) ? foe : ((typeof pbFoeObj === 'function') ? pbFoeObj(p) : null);
     if(!f2) return;
-    meleeAoe(p, f2.x, f2.y - 26, 104, c.A * c.dmg * 0.11 * spTierMul(p), { kb: 40 });
+    spinDeal(p, f2, c.A * c.dmg * 0.11 * ultMul, { kb:40, r:104, noLock:true });
     addEffect('hitRing', f2.x, f2.y - 36, 0.24, { color:'#8fffe8', r:60 + i * 8 });
     fx137Orbit(f2.x, f2.y - 32, 54 + i * 6, 'top', '#5ff0d0', 5,
       { spMin:110, spMax:300, grav:120, spin:15, sizeMin:6, sizeMax:12 });
     skShake(7, 0, '#5ff0d0');
   });
-  /* 2) 巨陀压顶（敌人跑开 200px 就砸空，只剩前五撞的伤害） */
+  /* 2) 巨陀压顶：★v291 锁定敌人实时位置 —— 必中，不再因为跑开 200px 直接落空 */
   skAt(880, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
     if(p.spAll) p.spAll.phase = 'fall';
     const f2 = (foe && !foe.dead) ? foe : ((typeof pbFoeObj === 'function') ? pbFoeObj(p) : null);
-    const miss = !f2 || Math.abs((f2.x || 0) - cx) > 200;
-    const tx = miss ? cx : f2.x;
-    const ty = miss ? cy : (f2.y || cy);
-    if(miss){
-      spawnText(cx, cy - 190, 140, '巨陀落空', '#9fb4c7', 20);
-    } else {
-      meleeAoe(p, tx, ty, 190, c.A * c.dmg * 0.48 * spTierMul(p), { kb: 420, launch:true });
-      spawnText(tx, ty - 150, 160, '巨 陀 压 顶', '#ffd166', 24);
-      G.flash = Math.max(G.flash || 0, 0.18); G.hitFlashColor = '#8fffe8';
-    }
+    const tx = f2 ? f2.x : cx;
+    const ty = f2 ? (f2.y || cy) : cy;
+    if(f2 && !f2.dead) spinDeal(p, f2, c.A * c.dmg * 0.44 * ultMul, { kb:420, launch:true, r:190, noLock:true });
+    else meleeAoe(p, tx, ty, 190, c.A * c.dmg * 0.44 * ultMul, { kb: 420, launch:true });
+    spawnText(tx, ty - 150, 160, '巨 陀 压 顶 · 转速 ×' + Math.max(1, tierUsed), '#ffd166', 24);
+    G.flash = Math.max(G.flash || 0, 0.18); G.hitFlashColor = '#8fffe8';
     addEffect('shockWave', tx, ty, 0.55, { facing:p.facing, r:185, color:'#5ff0d0' });
     addEffect('hitRing', tx, ty - 20, 0.5, { color:'#8fffe8', r:165 });
     fx137Vortex(tx, ty - 30, 125, 'top', '#5ff0d0', 12, { turns:2, spin:16, grav:-40, sizeMin:7, sizeMax:15 });
     fx137Burst(tx, ty - 6, 'rock', '#cfe8e0', 11, { spMin:160, spMax:460, grav:900, sizeMin:6, sizeMax:14, spin:8 });
-    skShake(miss ? 8 : 24, 0.1, '#5ff0d0');
+    skShake(24, 0.1, '#5ff0d0');
     spawnParticles(tx, ty - 30, 20, { color:'#d8fff8', angle:-Math.PI / 2, spread:2.6,
       spMin:120, spMax:420, lifeMin:0.25, lifeMax:0.6, sizeMin:3, sizeMax:7, grav:620 });
   });
