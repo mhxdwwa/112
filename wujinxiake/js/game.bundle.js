@@ -5955,12 +5955,12 @@ const WEAPONS = [
   { id:'chess', name:'纹枰棋盘', color:'#d8c8a0', atkMul:1.03, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:205,windup:0.06,strike:0.05,recover:0.11,kb:145,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:215,windup:0.07,strike:0.06,recover:0.13,kb:175,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:225,windup:0.09,strike:0.07,recover:0.15,kb:205,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:235,windup:0.11,strike:0.09,recover:0.19,kb:265,sound:'swordSwing'},{type:'slam',dmg:2.7,reach:245,windup:0.16,strike:0.11,recover:0.31,kb:435,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'落子',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'弈道·落子',desc:'一枚奕子破空落下，精准命中敌人'},
-      {name:'开局·布阵',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'棋经·布阵',desc:'五身位化为棋盘，落子成阵强化下一招'},
-      {name:'车·横冲',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'象棋·车',desc:'车棋横冲直撞，沿轨道碾压敌人'},
-      {name:'马·踏营',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'象棋·马',desc:'马走日字踏营，跳跃突袭敌阵'},
-      {name:'炮·隔山',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'象棋·炮',desc:'炮棋隔山打牛，越阵轰击'},
-      {name:'一子定乾坤',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'棋圣·定乾坤',desc:'天色转白，天外落下一根食指，指尖托着随机白子或黑子缓缓按向敌人：白子抽干内力且回蓝减半（小怪即死/BOSS 掉 80%），黑子碎其气血（小怪即死/BOSS 掉 60%）'}
+      {name:'落子',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:0.8,src:'弈道·落子',desc:'一枚奕子破空落下，落子回气：命中后回复 17 点内力（净赚 5 点），伤害很低，专门攒蓝'},
+      {name:'开局·布阵',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:1.0,src:'棋经·布阵',desc:'五身位化为棋盘，困住敌人并结成「棋阵」：9 秒内一子定乾坤伤害 +30%，同时回 8 点内力'},
+      {name:'车·横冲',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:1.4,src:'象棋·车',desc:'车棋横冲直撞，把敌人撞晕 1.2 秒；伤害只到辅助级，价值在控场'},
+      {name:'马·踏营',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:1.8,src:'象棋·马',desc:'马走日字踏营，命中者破防：5 秒内受到的所有伤害 +20%（给大招铺伤害）'},
+      {name:'炮·隔山',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:2.6,src:'象棋·炮',desc:'炮棋隔山打牛：命中者 6 秒内受伤 +15%，并让一子定乾坤立刻少 8 秒冷却'},
+      {name:'一子定乾坤',key:'6',cost:72,cd:45.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'棋圣·定乾坤',desc:'天色转白，天外落下一根食指，指尖托着随机白子或黑子缓缓按向敌人：白子扣除 38% 最大生命并抽干内力、回蓝减半；黑子扣除 50% 最大生命（小怪即死 / BOSS 掉 80%~60%）'}
     ] },
   { id:'mirror', name:'引梦铃', color:'#b3a4ff', atkMul:1.04, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:225,windup:0.05,strike:0.05,recover:0.10,kb:135,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:235,windup:0.06,strike:0.06,recover:0.12,kb:165,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:245,windup:0.08,strike:0.06,recover:0.14,kb:195,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:255,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:265,windup:0.15,strike:0.10,recover:0.30,kb:400,launch:true,sound:'swordSwing'} ],
@@ -7420,7 +7420,11 @@ const PVP_SKILL_FRAC_LEGACY = {
 const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.865, spear:0.858, fist:0.880, shadow:0.920, spin:0.800 };
 /* ★v240 剑士改序后的真人 PK 份额：5 技「剑来」保留原 6 技的 21%，
    6 技「一剑开天门」略高一点（23%），其余四招仍是原来的 5/6.5/8/10.5%。 */
-const PVP_SKILL_FRAC_BY_WID = { sword: [0.050, 0.065, 0.080, 0.105, 0.210, 0.230] };
+const PVP_SKILL_FRAC_BY_WID = {
+  sword: [0.050, 0.065, 0.080, 0.105, 0.210, 0.230],
+  /* ★v269 棋圣：1~5 只吃很小的预算（辅助招），伤害全部由 6 技的百分比结算 */
+  chess: [0.020, 0.025, 0.030, 0.035, 0.045, 0.210]
+};
 /* 老牌四职业练习模式技能伤害放大：原始六招只够 40%~60%，放大后由 88% 硬上限收口。
    逐职业实测标定（刀客基础伤害最低，所以倍率最高），目标是六招都能把额度吃满。 */
 const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0, shadow:6.0, spin:3.0 };
@@ -7477,6 +7481,8 @@ const PVP_DOT_BUDGET_COMP = {
 const PVP_ULTI_BURST = 0.140;
 /* ★★ v83 练习模式大招CD固定1分钟；单人冒险仍用 WEAPONS[].skills[5].cd。 */
 const PVP_ULTI_CD = 60;
+/* ★v269 个别职业大招冷却单独定（棋圣一子定乾坤 45 秒） */
+const PVP_ULTI_CD_BY_WID = { chess: 45 };
 
 
 ;
@@ -13743,7 +13749,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   const jsFirstLife = !!(target && !target.jiangshiRevived && target.weaponIdx !== undefined
       && typeof WEAPONS !== 'undefined' && WEAPONS[target.weaponIdx]
       && WEAPONS[target.weaponIdx].id === 'jiangshi');
-  if(!opt.accBurst && !opt.basic && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst) && !jsFirstLife && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
+  /* ★v269 棋圣「一子定乾坤」是同职业唯一输出通道，百分比裁决不吃 8 秒预算池（否则 38%/50% 会被截成 21%） */
+  if(!opt.accBurst && !opt.chessBurst && !opt.basic && !opt.bombBlast && !opt.devourBurst && !(opt.diceBurst||opt.hoopsBurst) && !jsFirstLife && src && src.pvpBudget && (G.t || 0) < (src.pvpBudget.until || 0)){
     if(src.pvpBudget.left <= 0) return;
     /* ★★ v82：单次命中最多扣「一份常规招式额度」，防止多段技能一次吃光整个累加池
        （-spear 曾出现单段2586把池子清空、后续招式无伤害）。大招爆发额另外允许。 */
@@ -14551,7 +14558,8 @@ function v137Hit(c, waves, w, opt){
   opt = opt || {};
   const s = v137Spot(c);
   const R = (opt.radius || 145) + c.idx * 22;
-  meleeAoe(c.p, s.x, s.y, R, c.A * c.dmg / waves, {
+  const _mul = (opt.dmgMul === undefined) ? 1 : opt.dmgMul;   /* ★v269 辅助技单独压伤害 */
+  meleeAoe(c.p, s.x, s.y, R, c.A * c.dmg * _mul / waves, {
     kb: 120 + c.idx * 45,
     launch: !!opt.launch && w === waves - 1
   });
@@ -14750,34 +14758,106 @@ function chessCast(c){
     { spMin:30, spMax:90, grav:-30, spin:3, sizeMin:4, sizeMax:8 });
 }
 
+/* ================= ★★v269 棋圣 1~5 技：全部改为「喂大招」的辅助招 =================
+   用户口径：棋圣的最大伤害必须来自 6 技，小技能只负责回内力、增伤、控场、破防、压 CD。
+   所以 1~5 的伤害统一压到原来的 3~5 成（dmgMul），价值放到附加效果上。 */
+function chessRestoreMp(p, n){
+  if(!p) return 0;
+  const before = p.mp || 0;
+  p.mp = Math.min(p.maxMp || before, before + n);
+  return Math.round(p.mp - before);
+}
+/* 给命中范围里的敌人挂「受伤加成」状态（复用连携易伤通道 shock/bonus） */
+function chessMarkFoes(p, sx, bonus, name, dur, color, radius){
+  if(!G) return;
+  const now = G.t || 0;
+  const list = [];
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t && !t.dead) list.push(t);
+  } else {
+    const R = radius || 300;
+    for(const e of (G.enemies || [])) if(e && e.alive && Math.abs(e.x - sx) < R) list.push(e);
+  }
+  for(const t of list){
+    t.statusMark = { kind:'shock', name:name, color:color, until:now + dur, armAt:now, bonus:bonus };
+    spawnText(t.x, t.y - 168, 140, name + ' · 受伤 +' + Math.round(bonus * 100) + '%', color, 18);
+  }
+}
+function chessUlTcut(p, sec){
+  if(!p) return;
+  p.cds[5] = Math.max(0, (p.cds[5] || 0) - sec);
+}
 function castChessPlace(){
-  return v137Cast(v137Begin(0, '天 元 落 子', '#d8c8a0', false), {
+  /* 1 天元落子：廉价落子 + 回气（净回内力，攒蓝等大招） */
+  const c = v137Begin(0, '天 元 落 子', '#d8c8a0', false);
+  if(!c) return;
+  v137Cast(c, {
     shape:'chess', shots:2, delay:280, impact:chessImpact, onCast:chessCast,
-    hit:{ radius:142 }
+    hit:{ radius:142, dmgMul:0.45 }
+  });
+  skAt(640, function(){
+    const p = c.p;
+    if(!p || p.dead || !G || gameState !== 'playing') return;
+    const got = chessRestoreMp(p, 17);
+    spawnText(p.x, p.y - 152, 130, '天 元 · 回 气 +' + got, '#d8c8a0', 18);
+    addEffect('hitRing', p.x, p.y - 40, 0.4, { color:'#d8c8a0', r:62 });
   });
 }
 function castChessOpen(){
-  return v137Cast(v137Begin(1, '棋 盘 困 局', '#d8c8a0', false), {
+  /* 2 棋盘困局：落阵困住敌人 + 给自身「棋阵」，9 秒内大招伤害 +30% */
+  const c = v137Begin(1, '棋 盘 困 局', '#d8c8a0', false);
+  if(!c) return;
+  v137Cast(c, {
     shape:'chess', shots:3, delay:300, impact:chessImpact, onCast:chessCast,
-    hit:{ radius:152, stun:0.9, stunColor:'#d8c8a0' }
+    hit:{ radius:152, stun:0.9, stunColor:'#d8c8a0', dmgMul:0.40 }
+  });
+  skAt(720, function(){
+    const p = c.p;
+    if(!p || p.dead || !G || gameState !== 'playing') return;
+    p.chessBoard = { mul:1.30, until:(G.t || 0) + 9 };
+    const got = chessRestoreMp(p, 8);
+    spawnText(p.x, p.y - 176, 142, '棋 阵 · 成　大 招 +30% · 回 气 +' + got, '#f0dfae', 19);
+    addEffect('skillSigil', p.x, p.y, 0.85,
+      { kind:'demon', r:132, h:34, color:'#4a4128', color2:'#f0dfae', color3:'#141008', spin:0.9 });
   });
 }
 function castChessRook(){
-  return v137Cast(v137Begin(2, '车 · 横 冲', '#e0d0a8', false), {
+  /* 3 车·横冲：横冲控场，撞晕 1.2 秒，伤害压到辅助级 */
+  const c = v137Begin(2, '车 · 横 冲', '#e0d0a8', false);
+  if(!c) return;
+  v137Cast(c, {
     shape:'chess', shots:4, delay:310, impact:chessImpact, onCast:chessCast,
-    hit:{ radius:166 }
+    hit:{ radius:166, stun:1.2, stunColor:'#e0d0a8', dmgMul:0.32 }
   });
 }
 function castChessKnight(){
-  return v137Cast(v137Begin(3, '马 · 踏 营', '#cfbc90', false), {
+  /* 4 马·踏营：踏营破防 —— 命中的敌人 5 秒内受伤 +20% */
+  const c = v137Begin(3, '马 · 踏 营', '#cfbc90', false);
+  if(!c) return;
+  v137Cast(c, {
     shape:'chess', shots:4, delay:300, waves:2, gap:360, impact:chessImpact, onCast:chessCast,
-    hit:{ radius:176, shake:true }
+    hit:{ radius:176, shake:true, dmgMul:0.34 }
   });
+  skAt(700, function(){ const s = v137Spot(c); chessMarkFoes(c.p, s.x, 0.20, '马 踏 · 破 防', 5, '#cfbc90', 320); });
 }
 function castChessCannon(){
-  return v137Cast(v137Begin(4, '炮 · 隔 山', '#e2d2aa', false), {
+  /* 5 炮·隔山：隔山易伤 + 一发炮响替大招卸掉 8 秒冷却 */
+  const c = v137Begin(4, '炮 · 隔 山', '#e2d2aa', false);
+  if(!c) return;
+  v137Cast(c, {
     shape:'board', shots:3, delay:300, waves:2, gap:350, impact:chessImpact, onCast:chessCast,
-    hit:{ radius:186, shake:true }
+    hit:{ radius:186, shake:true, dmgMul:0.42 }
+  });
+  skAt(760, function(){
+    const s = v137Spot(c);
+    chessMarkFoes(c.p, s.x, 0.15, '炮 隔 · 易 伤', 6, '#e2d2aa', 330);
+  });
+  skAt(1000, function(){
+    const p = c.p;
+    if(!p || p.dead || !G || gameState !== 'playing') return;
+    chessUlTcut(p, 8);
+    spawnText(p.x, p.y - 152, 132, '炮 响 · 定 乾 坤 冷 却 -8s', '#e2d2aa', 18);
   });
 }
 function castChessDecide(){
@@ -16854,7 +16934,7 @@ function cfRift(cx, cy, halfH, halfW, alpha){
 /* ---------------- 棋圣：天外一根食指，按下白子或黑子 ---------------- */
 function chessDecideResolve(p, F){
   if(!G || !p || !F) return;
-  const opt = { pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true,
+  const opt = { pctBurst:true, chessBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true,
                 ignoreDef:true, ignoreBlock:true, noLifesteal:true, kb:0 };
   const white = F.white;
   const list = [];
@@ -16881,17 +16961,19 @@ function chessDecideResolve(p, F){
     const isPlayerTgt = (t === G.player || t === G.player2);
     const isBoss = !!(t.isBoss || t.boss || t.elite || (t.def && t.def.boss));
     let dmg = 0, tag = '';
+    const _boardMul = (p.chessBoard && (G.t || 0) < p.chessBoard.until) ? p.chessBoard.mul : 1;
     if(white){
       t.mp = 0;
       t.mpRegenMul = Math.max(0.1, (t.mpRegenMul === undefined ? 1 : t.mpRegenMul) * 0.5);
-      if(isPlayerTgt){ dmg = Math.round(maxHp * 0.18); tag = '白子·抽髓夺魂'; }
+      if(isPlayerTgt){ dmg = Math.round(maxHp * 0.38); tag = '白子·抽髓夺魂'; }
       else if(isBoss){ dmg = Math.round(maxHp * 0.80); tag = '白子·抽髓（巨兽重创 80%）'; }
       else { dmg = Math.round((t.hp || maxHp) + 1); tag = '白子·抽髓（一击毙命）'; }
     } else {
-      if(isPlayerTgt){ dmg = Math.round(maxHp * 0.35); tag = '黑子·崩魄'; }
+      if(isPlayerTgt){ dmg = Math.round(maxHp * 0.50); tag = '黑子·崩魄'; }
       else if(isBoss){ dmg = Math.round(maxHp * 0.60); tag = '黑子·崩魄（巨兽重创 60%）'; }
       else { dmg = Math.round((t.hp || maxHp) + 1); tag = '黑子·崩魄（一击毙命）'; }
     }
+    if(_boardMul !== 1) dmg = Math.round(dmg * _boardMul);   /* ★v269 棋阵：大招增伤 */
     if(isPlayerTgt) damagePvpPlayer(t, dmg, p, opt);
     else if(typeof damageEnemy === 'function') damageEnemy(t, dmg, p, opt);
     t.rootT = Math.max(t.rootT || 0, 1.1);
@@ -35324,7 +35406,10 @@ function tryUseSkill(p, idx){
   const baseCd = isDevourUlt ? ((G && G.isPvp) ? 20 : sk.cd) : ((w.id === 'dice' && G && G.isPvp) ? 30 : sk.cd);
   p.cds[idx] = isSpinUlt ? 0 : baseCd * cdMul;
   /* ★★ v83：练习模式大招固定1分钟CD；单人冒险仍按 WEAPONS 原始CD。（吞吞兽/骰灵童/篮球终结者除外，走自身注册CD：篮球终结者5、6招均15秒） */
-  if(G && G.isPvp && idx === 5 && !isSpinUlt && w.id !== 'devour' && w.id !== 'dice' && w.id !== 'hoops' && w.id !== 'zither' && typeof PVP_ULTI_CD !== 'undefined') p.cds[idx] = PVP_ULTI_CD * cdMul;
+  if(G && G.isPvp && idx === 5 && !isSpinUlt && w.id !== 'devour' && w.id !== 'dice' && w.id !== 'hoops' && w.id !== 'zither' && typeof PVP_ULTI_CD !== 'undefined'){
+    const _ucd = (typeof PVP_ULTI_CD_BY_WID !== 'undefined' && PVP_ULTI_CD_BY_WID[w.id]) || PVP_ULTI_CD;
+    p.cds[idx] = _ucd * cdMul;
+  }
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
@@ -35427,6 +35512,8 @@ function tryUseSkill(p, idx){
        否则这些功能招会偷偷攒下 5%~10% 的额度，被后面的命中花掉，看起来像「按 2/3/4 也在掉血」。 */
     if(w.id === 'hoops'){
       /* 不入池 */
+    } else if(w.id === 'chess' && idx === 5){
+      /* ★v269 棋圣大招：奶/辅助招攒的额度不该被大招抢走，大招自己也不占池（伤害走精确百分比） */
     } else if(_legacyPractice){
       /* ★v229 老牌四职业（练习模式）动态均摊额度：
          一轮上限 = 对手最大生命 × 88%，每招分到「剩余上限 ÷ 剩余招数」。
