@@ -13012,7 +13012,8 @@ function startPvpWithChar(char1Idx, char2Idx){
   const bal1 = PVP_BALANCE[w1.id], bal2 = PVP_BALANCE[w2.id];
   G = { t:0, player:null, player2:null, enemies:[], projectiles:[], particles:[], effects:[], texts:[],
     levelIdx:0, waveIdx:0, waveState:'fight', waveTimer:0,
-    combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0, bannerText:'', bannerTimer:0, isPvp:true };
+    combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0, bannerText:'', bannerTimer:0, isPvp:true,
+    pvpClock:0, pvpTimeUp:false };   /* ★v266 练习模式 130 秒倒计时每局从 0 起算 */
   /* ★★v109 每次开战随机一套环境地图 */
   if(typeof pickPvpEnv === 'function') G.pvpEnv = pickPvpEnv();
   G.player = makePvpPlayerWithChar(1, char1, bal1);
@@ -16705,9 +16706,9 @@ function cfFinger(tipX, tipY, len, wTip, alpha, tilt){
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(tipX, tipY);
     ctx.rotate(-0.012 + tilt);
-    /* ★v265 换成用户参考图里那根白雾巨指（从原图抠出、摆正成指尖朝下）：
-       锚点取指尖质心 0.4310 / 0.9957，落点即指尖；贴图宽高比 415:1600 */
-    ctx.drawImage(_fi, -W * 0.4310, -H * 0.9957, W, H);
+    /* ★v266 用户参考图里的白雾巨指（抠图 + 边框渐隐 + 玉白冷光调色，指尖朝下）：
+       锚点取指尖质心 0.4706 / 0.9939，落点即指尖；贴图 460x1600 */
+    ctx.drawImage(_fi, -W * 0.4854, -H * 0.9926, W, H);
     ctx.restore();
     return;
   }
@@ -16973,7 +16974,7 @@ function drawChessFingerWorld(){
       ctx.fillStyle = '#20303a'; ctx.fill();
       ctx.restore();
     }
-    cfFinger(ax, tipY, 920, 238, alpha, tilt);   /* ★v265 按新贴图比例放宽，避免拉长变形 */
+    cfFinger(ax, tipY, 880, 420, alpha, tilt);   /* ★v266 按新贴图 460:1600 的比例定宽 */
     const glow = (el < 1.30) ? clamp((el - 0.72) / 0.42, 0, 1) : clamp(1 - (el - 1.30) / 0.5, 0, 1);
     cfStone(F.white, ax, tipY + stoneR * 0.92, stoneR, alpha, glow);
     if(el < 2.75 && alpha > 0.45){
@@ -27883,7 +27884,7 @@ try{
   regFxImgLazy('spin_grip', 'assets/fx/spin_grip.webp?v=249');
   regFxImgLazy('spin_fish', 'assets/fx/spin_fish.webp?v=249');
   /* ★v253 棋圣一子定乾坤：天外食指 / 白子 / 黑子（实体透明贴图） */
-  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=265');   /* ★v265 换成用户参考图里那根白雾巨指 */
+  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=266');   /* ★v265 换成用户参考图里那根白雾巨指 */
   /* ★v265 剑气模型：直接从剑士角色图集里抠出来的那把剑 */
   regFxImgLazy('sw_blade',   'assets/fx/sw_blade.webp?v=265');
   regFxImgLazy('cf_stone_w', 'assets/fx/cf_stone_w.webp?v=253');
@@ -29110,41 +29111,78 @@ const SQV_DIVE_T = 0.17;   /* 俯冲扎下 */
 function sqvSpawn(p, target, basicDmg, opt){
   const now = G.t || 0;
   const list = [];
+  /* ★v266b 美学重排：5 把剑既不是并排一条线，也不是都挤在头顶，
+     而是散在「角色身前的一片弧面」上——离身远近、悬停高低各不相同，
+     剑尖朝上、各自向外张开成扇，最后从不同角度依次斜扎向敌人。 */
+  const face = ((p.facing === undefined ? 1 : p.facing) >= 0) ? 1 : -1;
+  const FWD  = [ 96, 178, 238, 312, 398];    /* 悬停位离身往前的距离 */
+  const HIGH = [336, 288, 252, 288, 342];    /* 悬停高度：中间最低、两头最高，成一片弧 */
+  const SIDE = [-2, -1, 0, 1, 2];            /* 扇面外张系数 */
   for(let i = 0; i < SQV_N; i++){
-    const k = i - (SQV_N - 1) / 2;                     /* -2 .. 2 */
+    const k = SIDE[i];
+    const sx = p.x + face * (8 + i * 6);      /* 起手贴着身边散开，别从同一个点冒出来 */
+    const sy = p.y - 46 + (i % 2 ? 6 : -4);
+    const hx = p.x + face * FWD[i] + (i % 2 ? 9 : -7);
+    const hy = p.y - HIGH[i];
+    const tA = (target ? target.y - 92 : p.y - 200);
+    const xA = (target ? target.x : p.x + face * (FWD[i] + 240)) + k * 26;
     list.push({
       k: k,
-      bx: p.x + k * 24,
-      by: p.y - 46 + Math.abs(k) * 7,
-      ph: Math.random() * 6.283,
-      x: p.x + k * 24, y: p.y - 46, rot: -Math.PI / 2
+      face: face,
+      ang: k * 0.34,                            /* 外张角：中间正、两边各偏 */
+      delay: Math.abs(k) * 0.026,               /* 中间先起、两边稍慢，错峰成一道波 */
+      sx: sx, sy: sy,
+      hx: hx, hy: hy,
+      restRot: -Math.PI / 2 + k * 0.20,         /* 剑尖朝上，整体外翻成扇 */
+      aim: Math.atan2(tA - hy, xA - hx),        /* 蓄势末了先转到的「瞄准角」，避免扎下去时突然翻面 */
+      ph: (i * 1.7) % 6.283,
+      x: sx, y: sy, rot: -Math.PI / 2 + k * 0.5
     });
   }
   G.sqv = { t0: now, p: p, tg: target, dmg: basicDmg, list: list, done: false, opt: opt || null };
 }
 /* t：从出手开始的秒数；返回剑尖坐标与指向角（rot：0=右，PI/2=下，-PI/2=上） */
 function sqvPos(q, t, ev){
-  if(t < SQV_RISE_T){
-    const u = clamp(t / SQV_RISE_T, 0, 1), e = 1 - Math.pow(1 - u, 3);
-    return { x: q.bx - q.k * 5 * e, y: q.by - 330 * e + Math.sin(u * 9) * 6, rot: -Math.PI / 2 };
+  const tt = Math.max(0, t - q.delay);
+  /* ① 起手：从角色身侧各自的角度斜着窜上去，边升边把剑尖转正成朝上 */
+  if(tt < SQV_RISE_T){
+    const u = clamp(tt / SQV_RISE_T, 0, 1), e = 1 - Math.pow(1 - u, 3);
+    return {
+      x: q.sx + (q.hx - q.sx) * e + Math.sin(u * 6.0 + q.ph) * 4,
+      y: q.sy + (q.hy - q.sy) * e + Math.cos(u * 6.0 + q.ph) * 3,
+      rot: q.restRot + q.ang * (1 - e) * 0.95
+    };
   }
-  if(t < SQV_RISE_T + SQV_HOLD_T){
-    const u = clamp((t - SQV_RISE_T) / SQV_HOLD_T, 0, 1);
+  /* ② 悬停蓄势 0.5s：剑尖从朝上缓缓转到瞄准敌人的方向，五把停在弧面不同位置、不同倾角 */
+  if(tt < SQV_RISE_T + SQV_HOLD_T){
+    const u = clamp((tt - SQV_RISE_T) / SQV_HOLD_T, 0, 1);
     const e = u * u * (3 - 2 * u);
-    return { x: q.bx - q.k * 5 + Math.sin(t * 7 + q.ph) * 3,
-             y: q.by - 330 + Math.sin(t * 6 + q.ph) * 5,
-             rot: -Math.PI / 2 + Math.PI * e };          /* 蓄势：剑尖由朝上缓缓转到朝下 */
+    let d = q.aim - q.restRot;
+    while(d > Math.PI) d -= TAU; while(d < -Math.PI) d += TAU;
+    return {
+      x: q.hx + Math.sin(tt * 5.0 + q.ph) * 4,
+      y: q.hy + Math.sin(tt * 4.4 + q.ph * 1.3) * 6 - 6 * e,
+      rot: q.restRot + d * e
+    };
   }
-  const u = clamp((t - SQV_RISE_T - SQV_HOLD_T) / SQV_DIVE_T, 0, 1);
-  const e = u * u * u;                                   /* 越扎越快 */
+  /* ③ 斜扎：各自走一条外弧加速轨迹，落点散在敌人躯干不同位置 */
+  const u = clamp((tt - SQV_RISE_T - SQV_HOLD_T) / SQV_DIVE_T, 0, 1);
+  const e = u * u;                                        /* 越扎越快，最后一下最狠 */
   const tg = ev.tg;
   const alive = (tg && typeof skAlive === 'function' && skAlive(tg));
-  const tx = (alive ? tg.x : q.bx) + q.k * 13;
-  const ty = (alive ? tg.y - 62 : q.by + 150);
-  const sx2 = q.bx - q.k * 5, sy2 = q.by - 330;
-  return { x: sx2 + (tx - sx2) * e, y: sy2 + (ty - sy2) * e,
-           rot: Math.atan2(ty - sy2, tx - sx2) };
+  const hx2 = q.hx, hy2 = q.hy;
+  const tx = (alive ? tg.x : q.hx) + q.k * 26;
+  const ty = (alive ? tg.y - 92 - Math.abs(q.k) * 9 : q.hy + 250);
+  const cx = hx2 + (tx - hx2) * 0.38 - q.k * 20;          /* 中途外弧，不是直挺挺一条线 */
+  const cy = hy2 + (ty - hy2) * 0.44 - 26;
+  const b1 = (1 - e) * (1 - e), b2 = 2 * (1 - e) * e, b3 = e * e;
+  const px = b1 * hx2 + b2 * cx + b3 * tx;
+  const py = b1 * hy2 + b2 * cy + b3 * ty;
+  const dxp = 2 * (1 - e) * (cx - hx2) + 2 * e * (tx - cx);
+  const dyp = 2 * (1 - e) * (cy - hy2) + 2 * e * (ty - cy);
+  return { x: px, y: py, rot: Math.atan2(dyp, dxp) };
 }
+
 function sqvTick(dt){
   if(!G || !G.sqv) return;
   const ev = G.sqv;
@@ -37608,13 +37646,15 @@ function update(dt){
     if(G.deathShatterDelay > 0) G.deathShatterDelay -= dt;
     /* ★v238 练习模式 130 秒回合时限：到点还没人清零血条 → 剩余血量百分比高者胜，完全一样判平局
        （判定按「当前血量 ÷ 自身最大血量」比，双方血量上限不同也公平；真人双人 PK 无 isAI，不受影响） */
-    if(G.player2 && G.player2.isAI && gameState === 'playing' && !G.pvpTimeUp
-       && !p.dead && !G.player2.dead){
+    /* ★v266 修复：倒计时不再因为「有人倒地」就停表（原来一旦某方死亡就整段跳过，
+       回合又不结束，看起来就是"130 秒计时没生效"）；到点一律按血量百分比判，倒地方算 0 */
+    if(G.player2 && G.player2.isAI && gameState === 'playing' && !G.pvpTimeUp){
       G.pvpClock = (G.pvpClock || 0) + dt;
       if(G.pvpClock >= PVP_PRACTICE_LIMIT){
         G.pvpTimeUp = true;
-        const ra = Math.max(0, p.hp || 0) / Math.max(1, p.maxHp || 1);
-        const rb = Math.max(0, G.player2.hp || 0) / Math.max(1, G.player2.maxHp || 1);
+        const ra = p.dead ? 0 : Math.max(0, p.hp || 0) / Math.max(1, p.maxHp || 1);
+        const rb = G.player2.dead ? 0 : Math.max(0, G.player2.hp || 0) / Math.max(1, G.player2.maxHp || 1);
+        G.bannerText = '时 间 到 · 130 秒'; G.bannerTimer = 1.4;
         spawnText(p.x, p.y - 224, 170, '时 间 到 · 130 秒', '#ffe9a8', 26);
         if(Math.abs(ra - rb) < 0.002){ gameState = 'pvpEnd'; pvpWinner = 0; }
         else if(ra > rb) enterPvpVictory(1);
