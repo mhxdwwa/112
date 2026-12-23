@@ -13956,8 +13956,10 @@ function damagePvpPlayer(target,dmg,src,opt){
     final = Math.round(target.maxHp * 0.12);
   }
   /* ★v283 刀客「五龙御天刀」(2技) 单发总预算：五柄刀走投射物 + 收刀AOE 两条通路，
-     暴击/倍率都可能把它顶高，所以这一发挂一个 18% 的池子，命中按顺序从池里扣，扣完不再结算。 */
-  if(src && src.pvpHitBudget && !opt.execKill && src !== target
+     暴击/倍率都可能把它顶高，所以这一发挂一个 18% 的池子，命中按顺序从池里扣，扣完不再结算。
+     ★v287 这个池子现在由 bladePkBudget() 给每一招都挂（6/15/10/13/13%，6技另走百分比通道 30%），
+     并且普攻不再从池里扣——池子只属于「技能本身」，普攻打不掉技能额度。 */
+  if(src && src.pvpHitBudget && !opt.execKill && !opt.basic && src !== target
      && (G.t || 0) <= src.pvpHitBudget.until && src.pvpHitBudget.left > 0){
     const _bud = src.pvpHitBudget;
     if(final > _bud.left) final = _bud.left;
@@ -22222,10 +22224,27 @@ function castSwordRain(){
   G.shake = Math.max(G.shake, 16); G.flash = 0.18; G.hitFlashColor = '#cfe0e8';
 }
 
+/* ★★v287 刀客「单招总预算」（练习/PK 专用）
+   问题：以前只在 damagePvpPlayer 里给「单次命中」封 12%，可 3/4/5 技都是多段——
+   5 技「傲寒六诀」是 6 道穿透刀气 + 1 次冰爆 = 7 次命中，每次都能吃满 12%，
+   装备攻击力一高，光 5 技自己就能打掉 80%+，于是「2 技 + 6 技 + 5 技」直接秒人。
+   做法：每一招起手时挂一个按【目标最大生命】算的总池子，本招所有命中（含暴击、含刀势加压）
+   依次从池里扣，扣完不再结算；普攻不进池、斩杀通道(execKill)不受限，刷图完全不受影响。
+   六招额度（合计 87%，整套打完还得剩 10% 以上）：
+     1技 6%  2技 15%  3技 10%  4技 13%  5技 13%  6技 30%（走 PVP_ULT_FRAC 百分比通道） */
+function bladePkBudget(p, frac, dur){
+  if(!(typeof G !== 'undefined' && G && G.isPvp && p)) return;
+  const foe = (p === G.player) ? G.player2 : G.player;
+  const wid = (typeof WEAPONS !== 'undefined' && WEAPONS[p.weaponIdx]) ? WEAPONS[p.weaponIdx].id : '';
+  if(wid !== 'blade' || !foe || !foe.maxHp) return;
+  p.pvpHitBudget = { until: (G.t || 0) + (dur || 1.6), left: Math.round(foe.maxHp * frac), tag:'blade' };
+}
+
 function castBladeFire(){
   /* 修罗斩：锁定目标，蓄力后挥出巨大血红刀芒 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const atkVal = skillAtkVal(p);
+  bladePkBudget(p, 0.06, 1.2);
   
   /* ★ 智能锁定目标位置 */
   const tgt = skAim(p, 150);            /* 活坐标 */
@@ -22318,7 +22337,9 @@ function castBladeArray(){
      单靠改系数仍可能溢出。这里给这一发挂一个「总预算 18%」，所有命中都从同一个池子里扣，
      扣完就不再结算——保证 2 技一个人吃不满，2 技+6 技也咬不掉半条以上。 */
   if(_pk){
-    p.pvpHitBudget = { until: (G.t || 0) + 1.4, left: Math.round(_mxB * 0.180), tag: 'bladeArray' };
+    /* ★v287 统一走 bladePkBudget：2 技整招 15%（原来是 18%），和 6 技 30% 相加约 45%，
+       仍是最震撼的两连，但一定打不死人 */
+    bladePkBudget(p, 0.150, 1.6);
   }
   /* 起手：刀身一亮（一个光爆，替代原来 30 帧汇聚粒子） */
   addEffect('lightBloom', p.x + p.facing * 52, p.y - 66, 0.35, {r:70, rays:10, color:'#ff8a4a'});
@@ -22362,6 +22383,7 @@ function castBladeArray(){
 function castBladeStorm(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const atkVal = skillAtkVal(p);
+  bladePkBudget(p, 0.10, 2.6);
   const isEnemyCaster = !p.isPlayer;
   p.action = {type:'storm', dur:2.0, t:0};
   addEffect('stormAura', p.x, p.y, 2.0, {follow:p});
@@ -23193,6 +23215,7 @@ function castSwordCome(){
 function castBladeAbyss(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
+  bladePkBudget(p, 0.13, 1.8);
   spawnText(p.x, p.y, 205, '阿 鼻 道 三 刀', '#ff2a4a', 40);
   p.action = { type:'bladeCharge', dur:0.42, t:0 };
   const MUL = [30, 36, 80];
@@ -23232,6 +23255,8 @@ function castBladeAbyss(){
 function castBladeFrostSix(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
+  /* ★v287 5 技是 6 道穿透刀气 + 冰爆，最容易「一招生吃大半条血」，整招压到 13% */
+  bladePkBudget(p, 0.13, 2.6);
   const tg0 = skAim(p, 290);            /* 活坐标 */
   if(tg0) p.facing = tg0.x > p.x ? 1 : -1;
   const dir = p.facing;
