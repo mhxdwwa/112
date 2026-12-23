@@ -16705,9 +16705,9 @@ function cfFinger(tipX, tipY, len, wTip, alpha, tilt){
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(tipX, tipY);
     ctx.rotate(-0.012 + tilt);
-    /* ★v263 换成重绘的巨指：指甲长在指背、朝上，最末端是肉感指尖朝下按人；
-       锚点取新贴图指尖（底部）质心 0.514 / 0.986，落点即指尖 */
-    ctx.drawImage(_fi, -W * 0.514, -H * 0.986, W, H);
+    /* ★v265 换成用户参考图里那根白雾巨指（从原图抠出、摆正成指尖朝下）：
+       锚点取指尖质心 0.4310 / 0.9957，落点即指尖；贴图宽高比 415:1600 */
+    ctx.drawImage(_fi, -W * 0.4310, -H * 0.9957, W, H);
     ctx.restore();
     return;
   }
@@ -16973,7 +16973,7 @@ function drawChessFingerWorld(){
       ctx.fillStyle = '#20303a'; ctx.fill();
       ctx.restore();
     }
-    cfFinger(ax, tipY, 920, 196, alpha, tilt);
+    cfFinger(ax, tipY, 920, 238, alpha, tilt);   /* ★v265 按新贴图比例放宽，避免拉长变形 */
     const glow = (el < 1.30) ? clamp((el - 0.72) / 0.42, 0, 1) : clamp(1 - (el - 1.30) / 0.5, 0, 1);
     cfStone(F.white, ax, tipY + stoneR * 0.92, stoneR, alpha, glow);
     if(el < 2.75 && alpha > 0.45){
@@ -27883,7 +27883,9 @@ try{
   regFxImgLazy('spin_grip', 'assets/fx/spin_grip.webp?v=249');
   regFxImgLazy('spin_fish', 'assets/fx/spin_fish.webp?v=249');
   /* ★v253 棋圣一子定乾坤：天外食指 / 白子 / 黑子（实体透明贴图） */
-  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=263');
+  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=265');   /* ★v265 换成用户参考图里那根白雾巨指 */
+  /* ★v265 剑气模型：直接从剑士角色图集里抠出来的那把剑 */
+  regFxImgLazy('sw_blade',   'assets/fx/sw_blade.webp?v=265');
   regFxImgLazy('cf_stone_w', 'assets/fx/cf_stone_w.webp?v=253');
   regFxImgLazy('cf_stone_b', 'assets/fx/cf_stone_b.webp?v=253');
   /* ★v255 四职业实体贴图特效：金字墨爆 / 金笔锋 / 金莲台 / 佛光气墙 / 铁砧 / 锻魂 / 箭域法阵 / 落星光柱 */
@@ -27933,6 +27935,7 @@ try{
        (G.player2 && WEAPONS[G.player2.weaponIdx] && WEAPONS[G.player2.weaponIdx].id === 'sword')));
     if(!isSword){ setTimeout(stepSword, 1500); return; }
     warmFxImg('sword_gate');
+    warmFxImg('sw_blade');     /* ★v265 被动剑气模型，开局就备好 */
   }
   setTimeout(stepSword, 1400);
 })();
@@ -29178,6 +29181,20 @@ function sqvTick(dt){
 }
 /* 飞剑绘制：剑尖在 (x,y)，rot 为剑尖指向 */
 function sqvDrawBlade(x, y, rot, alpha, len, wid){
+  /* ★v265 剑气本体直接复用「剑士手里那把剑」的模型（从角色图集抠出的透明贴图），
+     不再程序化画剑；剑尖为锚点，剑身沿飞行反方向拖出 */
+  const _sb = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.sw_blade : null;
+  if(_sb && _sb.ok && _sb.naturalWidth){
+    const H2 = len;
+    const W2 = H2 * (_sb.naturalWidth / _sb.naturalHeight);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot - Math.PI / 2);
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(_sb, -W2 * 0.6652, -H2 * 0.9979, W2, H2);
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot - Math.PI / 2);      /* 基准姿态：剑尖在下、剑身朝上 */
