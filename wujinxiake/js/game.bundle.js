@@ -3991,8 +3991,12 @@ function updateSkillButtonCD(){
       const btn = document.getElementById(prefix+'skill'+(i+1));
       if(!btn || !w.skills[i]) continue;
       const cd = p.cds[i] || 0, mpCost = w.skills[i].cost;
-      /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，按钮不再置灰，改发绿光 */
-      const freeUlt = (w.id === 'sword' && i === 5 && (p.hp || 0) < (p.maxHp || 1) * 0.30);
+      /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，按钮不再置灰，改发绿光
+         ★v282 妖圣「残血自开」：气血 <20% 时 6 技同样免冷却免内力（每局一次），
+         原来这里只认剑士 → 妖圣残血时按钮还按「内力不足」压暗，玩家不知道这一发能白给 */
+      const _hpFrac = (p.hp || 0) / Math.max(1, p.maxHp || 1);
+      const freeUlt = (w.id === 'sword' && i === 5 && _hpFrac < 0.30)
+                   || (w.id === 'demon' && i === 5 && _hpFrac < 0.20 && p.demonFreeReady !== false);
       /* ★v272 判官：不耗内力（不吃内力门槛）；已判过的罪、以及没有罪恶时的大招 —— 置灰不亮 */
       const isJudge = (w.id === 'judge');
       const jdFoe = isJudge ? ((p === G.player) ? G.player2 : G.player) : null;
@@ -4002,7 +4006,13 @@ function updateSkillButtonCD(){
         else jdBlocked = !((jdFoe.jdSin || 0) > 0);
       }
       const old = btn.querySelector('.cd-overlay'); if(old) old.remove();
-      if(cd>0){
+      if(freeUlt){
+        /* ★v282 残血自开优先于冷却/内力判定：这一发免冷却免消耗，直接点亮发绿光 */
+        btn.classList.remove('on-cd');
+        btn.style.opacity = '0.95';
+        btn.style.filter = '';
+        btn.style.boxShadow = '0 0 16px rgba(110,255,170,0.95), inset 0 0 12px rgba(110,255,170,0.45)';
+      } else if(cd>0){
         btn.classList.add('on-cd');
         btn.style.boxShadow = '';
         btn.style.filter = '';
@@ -4015,7 +4025,7 @@ function updateSkillButtonCD(){
         btn.style.opacity = '0.28';
         btn.style.filter = 'grayscale(1)';
         btn.style.boxShadow = '';
-      } else if(p.mp < mpCost && !freeUlt && !isJudge){
+      } else if(p.mp < mpCost && !isJudge){
         btn.classList.add('on-cd'); 
         btn.style.opacity='0.38';
         btn.style.filter = '';
@@ -4024,7 +4034,7 @@ function updateSkillButtonCD(){
       else {
         btn.classList.remove('on-cd'); btn.style.opacity='0.58';
         btn.style.filter = '';
-        btn.style.boxShadow = freeUlt ? '0 0 14px rgba(110,255,170,0.9), inset 0 0 10px rgba(110,255,170,0.35)' : '';
+        btn.style.boxShadow = '';
       }
     }
   };
@@ -22260,6 +22270,16 @@ function castBladeArray(){
   const ty = () => clamp(tgt.y, GY_TOP + 20, GY_BOTTOM);
   spawnText(p.x, p.y, 200, '五 龙 御 天 刀', '#ff8a4a', 38);
   p.action = {type:'bladeCharge', dur:0.8, t:0};
+  /* ★v282 练习/PK：五柄刀的伤害改成「目标最大生命」的百分比（小刀 1.2%、主刀 5%、收刀 AOE 5%），
+     原来 atkVal×14 / ×40 会随装备攻击力暴涨（atk 400 时一套 2 技就能撸掉一半血，
+     2 技 + 6 技直接秒人）；刷图保持原伤害。 */
+  const _pkFoe = (typeof G !== 'undefined' && G && G.isPvp) ? ((p === G.player) ? G.player2 : G.player) : null;
+  const _pkWid = (typeof WEAPONS !== 'undefined' && WEAPONS[p.weaponIdx]) ? WEAPONS[p.weaponIdx].id : '';
+  const _pk = !!(_pkFoe && _pkWid === 'blade');
+  const _mxB = _pk ? (_pkFoe.maxHp || 12000) : 0;
+  const _dSmall = _pk ? Math.round(_mxB * 0.012) : atkVal * 14;
+  const _dMain  = _pk ? Math.round(_mxB * 0.050) : atkVal * 40;
+  const _dAoe   = _pk ? Math.round(_mxB * 0.050) : atkVal * 20;
   /* 起手：刀身一亮（一个光爆，替代原来 30 帧汇聚粒子） */
   addEffect('lightBloom', p.x + p.facing * 52, p.y - 66, 0.35, {r:70, rays:10, color:'#ff8a4a'});
 
@@ -22281,7 +22301,7 @@ function castBladeArray(){
         vx:Math.cos(ang) * spd, vy:Math.sin(ang) * spd,
         life: Math.min(0.75, dist / spd + 0.08),
         w: isLast ? 150 : 105, hh: isLast ? 120 : 78,
-        dmg: atkVal * (isLast ? 40 : 14), pierce: isLast ? 3 : 1,
+        dmg: (isLast ? _dMain : _dSmall), pierce: isLast ? 3 : 1,
         hitSet:new Set(), rot:ang, scale: isLast ? 2.3 : 1.5,
         color:'#ff8a4a', owner:p
       });
@@ -22290,7 +22310,7 @@ function castBladeArray(){
       if(isLast){
         addEffect('lightBloom', tx(), ty() - 30, 0.55, {r:170, rays:16, color:'#ff8a4a'});
         addEffect('hitRing', tx(), ty(), 0.5, {color:'#ffd08a', r:160});
-        meleeAoe(p, tx(), ty(), 160, atkVal * 20, {kb:420, launch:true});
+        meleeAoe(p, tx(), ty(), 160, _dAoe, {kb:420, launch:true, pctBurst:_pk});
         skShake(18, 0.26, '#ff8a4a');
         fxHitstop(0.07);
       } else {
@@ -33996,14 +34016,14 @@ function slDrawLord(ev, el, out, now){
   const W = H * (fx.naturalWidth / fx.naturalHeight);
   const bx = (ev.lx || p.x) - (ev.face0 || p.facing || 1) * 26;
   const by = (ev.by || p.y) + 44 + 18 * press;
-  /* ★v280 虚影镜像：sl_lord 贴图原生是「手臂推向画面左侧」，
-     所以施法者面向右（敌人站右边）时要镜像，面向左时不镜像，
-     保证霸王的双臂推压方向永远朝着敌人，而不是背对敌人。 */
+  /* ★v282 虚影朝向（修正）：sl_lord 贴图原生是「头脸与臂膀都推向画面右侧」，
+     实测抓帧确认：原来 scale(-_face) 会把脸推向敌人背面（角色在左却朝左、在右却朝右）。
+     现在直接 scale(_face) —— 敌人在右（face0=1）就用原图朝右，敌人在左（face0=-1）就镜像朝左。 */
   const _face = (ev.face0 || p.facing || 1);
   ctx.save();
   ctx.globalAlpha = a;
   ctx.translate(bx, by);
-  ctx.scale(-_face, 1);
+  ctx.scale(_face, 1);
   ctx.drawImage(fx, -W * 0.5, -H, W, H);
   ctx.restore();
   /* 虚影周身金红光雾（lighter，压在贴图外面一圈） */
@@ -34510,9 +34530,14 @@ function castSpearCage(){
     }
   }
   if(typeof warmFxImg === 'function'){ warmFxImg('sl_ruin'); warmFxImg('sl_ruin_dim'); warmFxImg('sl_lord'); warmFxImg('sl_spear'); }
+  /* ★v282 霸王虚影的朝向一律按「敌人在哪一侧」定，不看角色当前的 sprite 朝向：
+     角色站左边 → 虚影朝右压；角色站右边 → 虚影朝左压（镜像），永远是朝着敌人的。 */
+  const _foeNow = target || null;
+  const _faceLord = (_foeNow && Math.abs((_foeNow.x || 0) - p.x) > 24)
+    ? ((_foeNow.x >= p.x) ? 1 : -1) : (p.facing || 1);
   G.spearCage = {
     t0: now, p: p, v: target, cx: cx, cy: cy,
-    lx: p.x, by: p.y, face0: (p.facing || 1),
+    lx: p.x, by: p.y, face0: _faceLord,
     hitDone: false, hoverDone: false, pointDone: false, lordDone: false, killed: false,
     ix: cx, iy: (target ? target.y - (target.h || 90) * 0.92 : cy), cracks: null
   };
@@ -34661,6 +34686,7 @@ function updateFistQi(dt){
   if(G.player && fqIsFist(G.player)) fqLayers(G.player);
   if(G.isPvp && G.player2 && fqIsFist(G.player2)) fqLayers(G.player2);
 }
+
 
 
 ;
@@ -44422,6 +44448,20 @@ function drawTownHud(){
       ctx.strokeStyle = lit ? 'rgba(255,209,102,0.55)' : 'rgba(90,100,112,0.42)';
       ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.roundRect(x + 0.5, sy + 0.5, SS - 1, SS - 1, 5); ctx.stroke();
+      /* ★v282 残血自开（剑士 <30% / 妖圣 <20%）：6 技这一发免冷却免消耗，
+         在快捷键上点亮绿环，别让玩家以为"内力不够放不出来" */
+      {
+        const _hpFracHud = (p.hp || 0) / Math.max(1, p.maxHp || 1);
+        const _freeUltHud = (w.id === 'sword' && i === 5 && _hpFracHud < 0.30)
+                         || (w.id === 'demon' && i === 5 && _hpFracHud < 0.20 && p.demonFreeReady !== false);
+        if(_freeUltHud){
+          ctx.save();
+          ctx.shadowBlur = 12; ctx.shadowColor = 'rgba(110,255,170,0.95)';
+          ctx.strokeStyle = 'rgba(120,255,180,0.98)'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.roundRect(x + 0.6, sy + 0.6, SS - 1.2, SS - 1.2, 5); ctx.stroke();
+          ctx.restore();
+        }
+      }
       /* 快捷键 */
       ctx.fillStyle = 'rgba(0,0,0,0.82)';
       ctx.beginPath(); ctx.roundRect(x + 2, sy + SS - 13, 12, 11, 2); ctx.fill();
