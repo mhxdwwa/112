@@ -530,13 +530,18 @@ if(document.readyState === 'loading'){
       active++;
       const img = new Image();
       let settled = false;
+      let to = 0;
       const settle = function(){
         if(settled) return;
         settled = true;
+        if(to) clearTimeout(to);
         active--; loaded += it[1]; paint(); pump();
       };
       img.onload = settle;
       img.onerror = settle;
+      /* ★v282 关键修复：图片请求"挂住"（既没 onload 也没 onerror，常见于代理/弱网/CDN 卡流）时，
+         旧代码的 active 永远不减 → 进度死死停在 0%，界面看着像死机。现在单张图 8 秒算超时、按已加载记账。 */
+      to = setTimeout(settle, 8000);
       img.src = it[0];
     }
     if(idx >= QUEUE.length && active === 0){
@@ -563,7 +568,10 @@ if(document.readyState === 'loading'){
       if(tipEl) tipEl.textContent = '已跳过，剩余资源后台继续加载…';
       release();
     };
-  }, 9000);
+  }, 5000);
+  /* ★v282 兜底放行：弱网/资源服务器抽风时，25 秒后无论下到多少都先进游戏，
+     免得玩家一直停在「0%」的载入页里以为游戏坏了 */
+  setTimeout(function(){ if(!released) release(); }, 25000);
 
   paint();
   pump();
@@ -13931,6 +13939,15 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★v281 取消「一套上限·免伤」硬闸：改成直接压各职业的技能百分比（见 PVP_LEGACY_CAP_FRAC /
      BR_MAIN_FRAC），保证每一招都能掉血、整套打完仍在 85% 左右，不再出现「前两招打完后面全免伤」。 */
+  /* ★v283 刀客「五龙御天刀」(2技) 单发总预算：五柄刀走投射物 + 收刀AOE 两条通路，
+     暴击/倍率都可能把它顶高，所以这一发挂一个 18% 的池子，命中按顺序从池里扣，扣完不再结算。 */
+  if(src && src.pvpHitBudget && !opt.execKill && src !== target
+     && (G.t || 0) <= src.pvpHitBudget.until && src.pvpHitBudget.left > 0){
+    const _bud = src.pvpHitBudget;
+    if(final > _bud.left) final = _bud.left;
+    _bud.left = Math.max(0, _bud.left - final);
+    if(_bud.left <= 0) src.pvpHitBudget = null;
+  }
   target.hp -= final;
   target.hitFlash = opt.silentTick ? Math.max(target.hitFlash || 0, 0.05) : 0.12;
   if(!opt.silentTick) target.hurtT = 0.15;
@@ -22280,6 +22297,12 @@ function castBladeArray(){
   const _dSmall = _pk ? Math.round(_mxB * 0.012) : atkVal * 14;
   const _dMain  = _pk ? Math.round(_mxB * 0.050) : atkVal * 40;
   const _dAoe   = _pk ? Math.round(_mxB * 0.050) : atkVal * 20;
+  /* ★v283 2 技硬预算：五柄刀分散在两条伤害通路（投射物 + 收刀AOE），还可能暴击/被 legacy 倍率放大，
+     单靠改系数仍可能溢出。这里给这一发挂一个「总预算 18%」，所有命中都从同一个池子里扣，
+     扣完就不再结算——保证 2 技一个人吃不满，2 技+6 技也咬不掉半条以上。 */
+  if(_pk){
+    p.pvpHitBudget = { until: (G.t || 0) + 1.4, left: Math.round(_mxB * 0.180), tag: 'bladeArray' };
+  }
   /* 起手：刀身一亮（一个光爆，替代原来 30 帧汇聚粒子） */
   addEffect('lightBloom', p.x + p.facing * 52, p.y - 66, 0.35, {r:70, rays:10, color:'#ff8a4a'});
 
