@@ -7427,7 +7427,9 @@ const PVP_SKILL_FRAC = [0.035, 0.050, 0.065, 0.080, 0.105, 0.210];
    一套最大化连招最多让对手掉 88% 生命，不会一套打死。 */
 const PVP_SKILL_FRAC_LEGACY = {
   sword: [0.090, 0.120, 0.150, 0.190, 0.270, 0.290],   /* ★v240 改序：6 技（一剑开天门）比 5 技略高 */
-  blade: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
+  /* ★v277 刀客：6 技改成百分比裁决后，1~5 技合计收到 42%（原 61%），
+     让「1~5 技 + 6 技」一整套正好压在 90% 附近，打完敌人还剩约十分之一血 */
+  blade: [0.045, 0.060, 0.080, 0.100, 0.135, 0.220],
   spear: [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
   fist:  [0.060, 0.090, 0.120, 0.150, 0.190, 0.270],
   /* ★v243 影刃加强：六招合计 92%，一套打满后对手只剩 8% 血 */
@@ -7437,7 +7439,10 @@ const PVP_SKILL_FRAC_LEGACY = {
 };
 /* 练习模式一套连招的绝对上限。刀客/枪手自带的流血、破甲会把状态伤害叠在预算之外，
    所以它们的上限扣掉这部分，保证「一套打完最多掉 88%」这条总账成立。 */
-const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.865, spear:0.858, fist:0.880, shadow:0.920, spin:0.800 };
+const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.540, spear:0.858, fist:0.880, shadow:0.920, spin:0.800 };
+/* ★v277 刀客为何单独压到 54%：他的 6 技「裂岳一刀」走 pctBurst 百分比通道，
+   不占 8 秒预算池，所以 1~5 技吃到的额度（54% 里的 5/6）+ 6 技自带的 30%×刀势1.25
+   + 裂谷持续伤害，才能把「一套六招总账」压在 90% 左右。 */
 /* ★v240 剑士改序后的真人 PK 份额：5 技「剑来」保留原 6 技的 21%，
    6 技「一剑开天门」略高一点（23%），其余四招仍是原来的 5/6.5/8/10.5%。 */
 const PVP_SKILL_FRAC_BY_WID = {
@@ -33054,8 +33059,9 @@ const BR_RIFT_HALF = 430;   /* 裂谷半宽（也是持续伤害判定半宽） 
 const BR_RIFT_DUR  = 8.0;   /* 裂谷存活秒数 */
 const BR_RIFT_STEP = 1.0;   /* 裂谷掉血间隔 */
 const BR_RIFT_FRAC = 0.012; /* 裂谷每秒掉最大生命的比例 */
-const BR_RIFT_CAP  = 0.080; /* 整段裂谷对同一目标的累计上限 */
-const BR_MAIN_FRAC = 0.32;  /* ★v276 巨刀主斩：目标最大生命的 32%（百分比裁决，不再一刀必死） */
+const BR_RIFT_CAP  = 0.055;  /* ★v277 1.2%×8 次太多，整段封到 5.5% */ /* 整段裂谷对同一目标的累计上限 */
+const BR_MAIN_FRAC = 0.30;  /* ★v277 巨刀主斩：目标最大生命的 30%（百分比裁决） */
+const BR_LINK_MUL  = 1.50;  /* ★v277「2+6 爆发」：2 技挂上连携后接 6 技，主斩 ×1.5 */
 const BR_MAIN_FLOOR= 30;    /* 主斩保底：至少 攻击基数 × 30（刷图打小怪不至于像挠痒痒） */
 const BR_VULN_DUR  = 8.0;   /* 刀势持续时间 */
 const BR_VULN_MUL  = 1.25;  /* 刀势：受伤放大 */
@@ -33605,7 +33611,11 @@ function brResolve(ev){
      现在只有「反应堆到的残血目标」才会被一刀收掉。 ---- */
   const _mv = ev.v;
   const _mx = (_mv && _mv.maxHp) ? _mv.maxHp : 0;
-  const _main = Math.max(Math.round(_mx * BR_MAIN_FRAC), Math.round(A * BR_MAIN_FLOOR));
+  /* ★v277「2 技 → 6 技爆发」：2 技挂上连携（pvpBudget.burstUntil）时才按 1.5 倍结算，
+     单放 6 技仍是 30%，保证「一整套六招不会把人打死」与「2+6 很震撼」两边都成立 */
+  const _link = !!(p && p.pvpBudget && (G.t || 0) < (p.pvpBudget.burstUntil || 0));
+  const _frac = BR_MAIN_FRAC * (_link ? BR_LINK_MUL : 1);
+  const _main = Math.max(Math.round(_mx * _frac), Math.round(A * BR_MAIN_FLOOR));
   meleeAoe(p, x, y, 330, _main,
     { pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true, kb:620, launch:true });
 }
@@ -33770,21 +33780,21 @@ function castBladeRift(){
      0.00  立字「力 拔 山 兮」，时空为之一滞（主目标禁锢、四周敌人迟滞），全场压暗泛金红
      0.00~1.30  霸王虚影自地脉拔起（一张透明贴图 sl_lord，从脚下涌出、渐显、双臂下压）
      0.60~2.40  一杆巨枪在天顶显形，竖直悬停，枪尖聚出一粒金红光核
-     2.40~3.55  巨枪【缓缓斜着下压】：枪身倾到 24°，枪尖一点点逼近敌人头顶（蓄势）
-     3.55~3.92  骤然贯落，枪尖钉在敌人头顶正上方
+     2.40~2.95  巨枪【竖直悬停蓄势】：枪身始终竖直（零倾角），枪尖离地 470，光核越聚越亮
+     2.95~3.92  骤然【垂直贯落】：枪尖自敌人头顶垂直插下去，穿过身躯直扎进脚下地面
      3.92       贯地炸裂：25% 最大生命 + 破防 20%，熔金碎地贴图（sl_ruin）炸开
      4.45~5.60  枪身自枪尖向上化光散去；碎地转为暗痕（sl_ruin_dim）常驻到 10 秒
    ============================================================ */
 const SL_T_LORD   = 1.30;   /* 虚影显形完成 */
 const SL_T_HOVER  = 2.40;   /* 巨枪悬停到位 */
-const SL_T_POINT  = 3.55;   /* 缓缓斜压到位（蓄势满） */
+const SL_T_POINT  = 2.95;   /* ★v277 松手贯落（畜势满，开始自由落体） */
 const SL_T_HIT    = 3.92;   /* 贯落命中 */
 const SL_T_HOLD   = 4.45;   /* 枪钉在地上，开始化光 */
 const SL_T_END    = 6.60;   /* 演出结束 */
 const SL_RESIDUE  = 10.0;   /* 碎地留存（世界层只画地面痕迹） */
 const SL_R        = 520;    /* 法阵/余波半径 */
 const SL_AHEAD    = 0.46;   /* 地面椭圆压扁 */
-const SL_TILT     = 0.70;   /* 最终倾角（约 40°）：枪自施法者一侧斜插下来 */
+const SL_TILT     = 0;      /* ★v277 垂直贯落：全程零倾角（不再斜插） */
 const SL_BREAK_DUR = 8.0;
 const SL_BREAK_MUL = 1.20;
 const SL_DMG_FRAC  = 0.30;   /* ★v272 敌人最大生命的 30% */
@@ -33896,7 +33906,7 @@ function slSpearPose(ev, el, now){
   const facing = ev.face0 || (ev.p && ev.p.facing) || 1;
   const gx = (v && !v.dead) ? v.x : ev.ix;
   const groundY = (v && !v.dead) ? v.y : ev.iy;      /* 落点＝敌人脚下的地面 */
-  const tFull = -SL_TILT * facing;                   /* 枪自施法者一侧斜插下来，枪尖朝敌人 */
+  const tFull = 0;                                   /* ★v277 垂直：枪身始终竖直，零倾角 */
   if(el >= SL_T_HIT){
     /* ★v276 插入瞬间拍死的姿态：位置 + 倾角都是定值，不再每帧重算 */
     const pt = (ev.plantTilt === undefined) ? tFull : ev.plantTilt;
@@ -33905,25 +33915,26 @@ function slSpearPose(ev, el, now){
   }
   const appear = clamp((el - 0.55) / 0.9, 0, 1);
   if(appear <= 0) return null;
-  /* 悬停 → 缓压 → 贯落 */
-  let tipY, tilt, len;
+  /* ★v277 竖直落体：显形上方就位 → 悬停畜势 → 自由落体直插入地
+     水平坐标始终钉在敌人正上方（gx），零倾角，画面上就是一杆长枪笔直往下扎 */
+  const TOP = 350;                                   /* 悬停时枪尖离地高度（保证枪杆在画面里看得见） */
+  let tipY;
   if(el < SL_T_HOVER){
-    tipY = groundY - 430;
-    tilt = tFull * 0.18;
-    len = 0.62 + 0.20 * clamp(el / SL_T_HOVER, 0, 1);
+    /* 显形：自更高处落到悬停位（与淡入同时进行） */
+    const k = slSmooth(clamp((el - 0.5) / 1.0, 0, 1));
+    tipY = groundY - (TOP + 150) + 150 * k;
   } else if(el < SL_T_POINT){
-    const k = slSmooth((el - SL_T_HOVER) / (SL_T_POINT - SL_T_HOVER));
-    tipY = (groundY - 430) + 270 * k;
-    tilt = tFull * (0.18 + 0.82 * k);
-    len = 0.82 + 0.18 * k;
+    /* 悬停畜势：只往下沉 26px，几乎钉在敌人头顶 */
+    const k = slSmooth((el - SL_T_HOVER) / Math.max(0.02, SL_T_POINT - SL_T_HOVER));
+    tipY = groundY - TOP + 26 * k;
   } else {
-    const k = slEaseIn((el - SL_T_POINT) / Math.max(0.02, SL_T_HIT - SL_T_POINT));
-    tipY = (groundY - 160) + 160 * k;
-    tilt = tFull;
-    len = 1.0;
+    /* 自由落体：加速直落，枪尖穿过敌人身体扎进地面 */
+    const k = clamp((el - SL_T_POINT) / Math.max(0.02, SL_T_HIT - SL_T_POINT), 0, 1);
+    const fall = k * k;
+    tipY = (groundY - (TOP - 26)) + (TOP - 26) * fall;
   }
-  return { x: gx, y: tipY, tilt: tilt, len: len,
-           a: appear, glow: el > SL_T_HOVER ? clamp((el - SL_T_HOVER) / (SL_T_POINT - SL_T_HOVER), 0, 1) : 0 };
+  return { x: gx, y: tipY, tilt: tFull, len: 1,
+           a: appear, glow: el > SL_T_HOVER ? clamp((el - SL_T_HOVER) / Math.max(0.02, SL_T_POINT - SL_T_HOVER), 0, 1) : 0 };
 }
 
 /* ---------- 霸王虚影（透明贴图 sl_lord） ---------- */
@@ -34342,6 +34353,35 @@ function updateSpearCage(dt){
           spawnParticles(pose.x + Math.cos(an) * rr, pose.y + Math.sin(an) * rr * 0.7, 1,
             { color: i ? '#ffd96a' : '#fff2c8', angle: an + Math.PI, spread: 0.4,
               spMin: 120, spMax: 300, lifeMin: 0.22, lifeMax: 0.5, sizeMin: 2, sizeMax: 5, grav: 0 });
+        }
+      }
+    }
+  }
+  /* ★v277 枪尖穿过敌人身躯的那一瞬：先一记贯穿闪光，再继续扎进地面 */
+  if(!ev.pierceDone && el >= SL_T_POINT && el < SL_T_HIT && v && !v.dead){
+    const pz = slSpearPose(ev, el, now);
+    const headY = v.y - (v.h || 90) * 0.92;
+    if(pz && pz.y >= headY){
+      ev.pierceDone = true;
+      addEffect('hitRing', v.x, headY, 0.34, { color:'#fff2c8', r: 96 });
+      addEffect('lightBloom', v.x, headY, 0.28, { r: 96, rays: 12, color:'#ffd96a' });
+      skBloom(v.x, headY, 96, '#fff2c8', 12);
+      skShake(10, 0.18, '#ffd96a');
+      playSound('impact');
+    }
+  }
+  /* ★v277 落体阶段：枪身两侧拉出下坠风痕（贴着枪身向上飘，显出速度） */
+  if(el >= SL_T_POINT && el < SL_T_HIT){
+    ev._fst = (ev._fst || 0) + dt;
+    if(ev._fst > 0.025){
+      ev._fst = 0;
+      const pose = slSpearPose(ev, el, now);
+      if(pose){
+        for(let i = 0; i < 2; i++){
+          const side = Math.random() < 0.5 ? -1 : 1;
+          spawnParticles(pose.x + side * rand(6, 26), pose.y - rand(60, 420), 1,
+            { color: i ? '#fff2c8' : '#ffd96a', angle: -Math.PI / 2, spread: 0.10,
+              spMin: 260, spMax: 620, lifeMin: 0.12, lifeMax: 0.30, sizeMin: 2, sizeMax: 6, grav: -420 });
         }
       }
     }
