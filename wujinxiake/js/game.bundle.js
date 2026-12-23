@@ -7454,6 +7454,19 @@ const PVP_SKILL_FRAC_BY_WID = {
    逐职业实测标定（刀客基础伤害最低，所以倍率最高），目标是六招都能把额度吃满。 */
 const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0, shadow:6.0, spin:3.0 };
 const PVP_NEXT_SKILL_BOOST = 0.500;
+/* ★v279 练习/PK「一套伤害上限 85%」：对同一目标、8.5 秒窗口内技能累计封顶 85% 最大生命，
+   普攻不计数（留给补刀）。只有设计上就该秒人的职业豁免，见下表。 */
+const PVP_ROT_CAP_FRAC = 0.820;   /* 名义 85%：留约 3% 余量给不吃这套计数的状态伤害（流血/灼烧 tick） */
+const PVP_ROT_EXEMPT = {
+  devour:1,    /* 吞吞兽：黑暗精灵乘方成长、万噬齐发本就该秒 */
+  dice:1,      /* 骰灵童：真实伤害裁定 */
+  hoops:1,     /* 篮球终结者：1/2、2/3 投篮裁决 */
+  mole:1,      /* 捶地鼠：十一连必杀 */
+  chess:1,     /* 棋圣：白子 38% / 黑子 50% 的斩杀式结算 */
+  judge:1,     /* 判官：罪满 100% 秒杀 */
+  poet:1,      /* 诗剑仙：四连对递增至 97% */
+  jiangshi:1   /* 将臣：尸王之躯自带 90%/99% 收口 */
+};
 const PVP_MIN_LEFT_FRAC = 0.350;
 /* 兼容旧验证脚本；v127 起实际伤害计算不再读取下面两个常量。 */
 const PVP_LINK_BUFF = 0.040;
@@ -13895,6 +13908,31 @@ function damagePvpPlayer(target,dmg,src,opt){
     /* ★v263 修 bug：血线已经到地板（或更低）时封顶失效，否则残血敌人会被"一套上限"
        保护成技能打不死、只能普攻收人头 */
     if(_room >= 1 && final > _room) final = _room;
+  }
+  /* ★v279 练习/PK 全局一套伤害上限：对同一目标 8.5 秒窗口内技能累计最多 85% 最大生命
+     （普攻不计数，留给补刀；斩杀死/不限制伤害职业见 PVP_ROT_EXEMPT）。 */
+  if(G && G.isPvp && src && src !== target && (!opt.basic || opt.pctBurst) && !opt.noRotCap){
+    const _rw = (typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) || null;
+    const _rid = _rw ? _rw.id : '';
+    const _rexc = !!(typeof PVP_ROT_EXEMPT !== 'undefined' && PVP_ROT_EXEMPT[_rid]);
+    if(!_rexc){
+      const _rt = G.t || 0;
+      /* 窗口按「连续出招」顺延：最后一击后 12 秒内没有新的技能命中才重置，
+         这样一整套六招（含 2.6 秒大招演出）始终算一套，不会被演出时长切成两套 */
+      if(_rt >= (target.pvpRotUntil || 0)){ target.pvpRotUntil = _rt + 12; target.pvpRotUsed = 0; }
+      else target.pvpRotUntil = Math.max(target.pvpRotUntil, _rt + 12);
+      const _rcap = Math.round((target.maxHp || 1) * ((typeof PVP_ROT_CAP_FRAC === 'number') ? PVP_ROT_CAP_FRAC : 0.85));
+      const _rleft = _rcap - (target.pvpRotUsed || 0);
+      if(_rleft <= 0){
+        if(!target._rotCapShown || _rt > target._rotCapShown){
+          target._rotCapShown = _rt + 0.9;
+          if(typeof spawnText === 'function') spawnText(target.x, target.y - 92, 130, '一套上限·免伤', '#9fe8ff', 17);
+        }
+        return;
+      }
+      if(final > _rleft) final = _rleft;
+      target.pvpRotUsed = (target.pvpRotUsed || 0) + final;
+    }
   }
   target.hp -= final;
   target.hitFlash = opt.silentTick ? Math.max(target.hitFlash || 0, 0.05) : 0.12;
