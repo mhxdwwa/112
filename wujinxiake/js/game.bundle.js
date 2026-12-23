@@ -14791,7 +14791,8 @@ function castChessDecide(){
   /* ★v253 施法瞬间预热三张贴图，让食指一落下来就是实体图 */
   try{ warmFxImg('cf_finger'); warmFxImg('cf_stone_w'); warmFxImg('cf_stone_b'); }catch(e){}
   const white = Math.random() < 0.5;
-  p.chessFinger = { t0: G.t || 0, ref: tg.ref || null, cx: tg.x, cy: tg.y, white: white, done: false };
+  p.chessFinger = { t0: G.t || 0, ref: tg.ref || null, cx: tg.x, cy: tg.y, white: white, done: false,
+                    tiltSign: (p.x <= tg.x ? -1 : 1) };
   playSound('skillCast');
   skShake(10, 0.12, '#f0dfae');
   G.flash = Math.max(G.flash || 0, 0.18); G.hitFlashColor = '#ffffff';
@@ -16691,7 +16692,10 @@ function cfStone(white, x, y, r, alpha, glow){
   ctx.restore();
 }
 /* 天外一根食指：y 是指尖，向上延伸 len（指节褶 + 指甲 + 侧光） */
-function cfFinger(tipX, tipY, len, wTip, alpha){
+function cfFinger(tipX, tipY, len, wTip, alpha, tilt){
+  /* ★v259 斜着按：tilt 为手指的倾斜角（0=垂直天降），旋转中心是指尖，
+     所以指尖仍精确按在敌人身上，只是指身斜着伸下来，和参考图一致 */
+  tilt = tilt || 0;
   /* ★v253 实体手指上位：一张透明手指贴图，只做位移/旋转/淡出（程序化版留作兜底） */
   const _fi = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.cf_finger : null;
   if(_fi && _fi.ok && _fi.naturalWidth){
@@ -16699,7 +16703,7 @@ function cfFinger(tipX, tipY, len, wTip, alpha){
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(tipX, tipY);
-    ctx.rotate(-0.012);
+    ctx.rotate(-0.012 + tilt);
     ctx.drawImage(_fi, -W * 0.5, -H, W, H);
     ctx.restore();
     return;
@@ -16721,6 +16725,7 @@ function cfFinger(tipX, tipY, len, wTip, alpha){
   const M = 46, maxHalf = wTip * 0.5;
   ctx.save();
   ctx.globalAlpha = alpha;
+  if(tilt){ ctx.translate(tipX, tipY); ctx.rotate(tilt); ctx.translate(-tipX, -tipY); }
   /* ---- 指身轮廓 ---- */
   const axis = (k)=>tipX + len * 0.012 * k * k;   /* 轴心微微右偏，手指才有活感 */
   ctx.beginPath();
@@ -16928,10 +16933,11 @@ function drawChessFingerWorld(){
       ctx.restore();
     }
     /* 指尖高度：垂落 → 悬停 → 按下 → 拔起 */
-    let tipY, alpha = 1, press = 0;
+    let tipY, alpha = 1, press = 0, slide = 0;
     if(el < 0.95){
       const k = 1 - Math.pow(1 - clamp(el / 0.95, 0, 1), 2.2);
       tipY = cy - 760 + 610 * k;
+      slide = (1 - k) * 132;                 /* ★v259 斜着滑下来，不是笔直落下 */
     } else if(el < 1.30){
       tipY = cy - 168 + Math.sin((el - 0.95) * 7) * 2.5;
     } else if(el < 1.46){
@@ -16944,16 +16950,19 @@ function drawChessFingerWorld(){
       tipY = cy - 110 - 540 * k * k; alpha = 1 - k * 0.96;
     }
     const stoneR = 42 + press * 4;
+    const tiltSign = F.tiltSign || 1;
+    const tilt = 0.30 * tiltSign;
+    const ax = cx + slide * tiltSign;
     if(alpha > 0.02){
       ctx.save();
       ctx.globalAlpha = 0.16 * alpha;
-      ctx.beginPath(); ctx.ellipse(cx, cy + 6, 118 + press * 24, 24, 0, 0, TAU);
+      ctx.beginPath(); ctx.ellipse(ax, cy + 6, 118 + press * 24, 24, 0, 0, TAU);
       ctx.fillStyle = '#20303a'; ctx.fill();
       ctx.restore();
     }
-    cfFinger(cx, tipY, 700, 150, alpha);
+    cfFinger(ax, tipY, 700, 150, alpha, tilt);
     const glow = (el < 1.30) ? clamp((el - 0.72) / 0.42, 0, 1) : clamp(1 - (el - 1.30) / 0.5, 0, 1);
-    cfStone(F.white, cx, tipY + stoneR * 0.92, stoneR, alpha, glow);
+    cfStone(F.white, ax, tipY + stoneR * 0.92, stoneR, alpha, glow);
     if(el < 2.3 && alpha > 0.45){
       ctx.save();
       ctx.globalAlpha = 0.92 * alpha;
@@ -18200,12 +18209,13 @@ function fx255Img(key){
   return (im && im.ok && im.naturalWidth) ? im : null;
 }
 const FX255_KEYS = ['gg_burst','gg_ink','gg_omen_gold','gg_omen_wood','gg_omen_water','gg_omen_fire','gg_omen_earth','gg_omen_sky',
-  'kx_lotus','kx_wall','kx_staff','fg_anvil','fg_soul','fg_hammer','ar_field','ar_rain','ar_arrow'];
+  'kx_lotus','kx_wall','kx_staff','fg_anvil','fg_soul','fg_hammer','ar_field','ar_rain','ar_arrow','fp_palm'];
 const FX255_BY_JOB = {
   painter: ['gg_burst','gg_ink','gg_omen_gold','gg_omen_wood','gg_omen_water','gg_omen_fire','gg_omen_earth','gg_omen_sky'],
   monkey:  ['kx_staff','kx_lotus','kx_wall'],
   forge:   ['fg_hammer','fg_anvil','fg_soul'],
-  archer:  ['ar_arrow','ar_field','ar_rain']
+  archer:  ['ar_arrow','ar_field','ar_rain'],
+  fist:    ['fp_palm']
 };
 function fx255Warm(){
   if(!G) return;
@@ -18259,6 +18269,47 @@ function drawFx255World(){
         ctx.scale(it.opt.face || 1, 1);
         ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
         ctx.restore();
+      } else if(it.kind === 'palm'){
+        /* ★v259b 天帝掌：金佛掌实体贴图自高空压到敌人头顶。
+           注意：这张图本身自带金雾，不能再用 lighter 叠（会过曝成一团白），
+           改成 source-over 画本体 + 背后一层低透明金色光晕。 */
+        const im = fx255Img('fp_palm'); if(!im) continue;
+        const kk = Math.min(1, k / 0.38);
+        const ease = 1 - Math.pow(1 - kk, 3);
+        const W = (it.opt.w || 400) * 0.86 * (1.26 - 0.26 * ease);
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        const yy = it.y - (1 - ease) * 600;
+        const a2 = (kk < 1) ? Math.min(1, kk * 3.0) : Math.max(0, 1 - (k - 0.38) / 0.60);
+        /* 背后金色光晕（轻） */
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a2 * 0.30;
+        const hg = ctx.createRadialGradient(it.x, yy - H * 0.30, 8, it.x, yy - H * 0.30, W * 0.62);
+        hg.addColorStop(0, 'rgba(255,232,168,0.85)');
+        hg.addColorStop(1, 'rgba(255,170,60,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(it.x, yy - H * 0.30, W * 0.62, 0, TAU); ctx.fill();
+        ctx.restore();
+        /* 掌本体 */
+        ctx.save();
+        ctx.globalAlpha = a2 * 0.98;
+        ctx.translate(it.x, yy - H * 0.38 + 26);
+        ctx.rotate(Math.sin(k * 8.5) * 0.012);
+        ctx.shadowColor = 'rgba(255,196,86,0.75)';
+        ctx.shadowBlur = 22;
+        ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
+        ctx.restore();
+        if(k > 0.34){
+          const pk = (k - 0.34) / 0.66;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.max(0, 1 - pk) * 0.55;
+          ctx.strokeStyle = '#ffe6a0'; ctx.lineWidth = 4 * (1 - pk) + 1;
+          ctx.beginPath();
+          ctx.ellipse(it.x, it.y + 8, 130 + pk * 260, 42 + pk * 76, 0, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
       } else if(it.kind === 'lotus'){
         const im = fx255Img('kx_lotus'); if(!im) continue;
         const W = 236 * (0.55 + 0.6 * Math.min(1, el / 0.22));
@@ -20331,8 +20382,8 @@ const SG_T_STAB  = 3.02;      /* 贯下开始 */
 const SG_T_HIT   = 3.32;      /* 剑尖贯入敌身 */
 const SG_T_END   = 6.00;      /* 演出结束 */
 const SG_FREEZE  = 5.30;      /* 剑锁时长 = SG_T_END - SG_T_SHOW */
-const SG_SWORD_H = 820;       /* 巨剑绘制高度（世界像素） */
-const SG_SWORD_W = 166;       /* 巨剑绘制宽度：严格按贴图 243×1200 的原始比例，避免被拉成柱子 */
+const SG_SWORD_H = 672;       /* 巨剑绘制高度（世界像素）：★v259 820→672 收小一档，更压人 */
+const SG_SWORD_W = 136;       /* 巨剑绘制宽度：严格按贴图 243×1200 的原始比例（★v259 166→136） */
 const SG_KILL_MIN = 0.05;     /* 满血满蓝时的斩杀率 */
 const SG_KILL_MAX = 0.60;     /* 残血残蓝时的斩杀率上限 */
 
@@ -20611,7 +20662,9 @@ function drawSwordGateWorld(){
   const x = ev.vx + sway * 4;
   /* 垂落时带一点斜插的姿态（像参考图那样不是笔直一根），悬停时立正，贯下时笔直扎下 */
   const leanP = clamp((el - SG_T_SHOW) / Math.max(0.001, (SG_T_HOVER - SG_T_SHOW)), 0, 1);
-  const tilt = (el < SG_T_STAB) ? (0.085 * (1 - leanP) + sway * 0.012) : 0;
+  /* ★v259 斜着贯下：不再笔直插，剑身按参考图那样斜插（剑尖仍精确落在敌人身上） */
+  const tilt = (el < SG_T_STAB) ? (0.085 * (1 - leanP) + sway * 0.012)
+                                : (-0.245 * (ev.facing || 1));
   const falling = (el >= SG_T_STAB && el < SG_T_HIT);
   /* 刃光强度：露头就有淡光，悬停到贯下最亮 */
   const glowK = clamp((el - SG_T_SHOW) / (SG_T_HOVER - SG_T_SHOW) * 0.9 + 0.10, 0, 1) * fade;
@@ -21153,7 +21206,7 @@ function castBladeStorm(){
         let tx, ty;
         if(G.isPvp){
           const o = p===G.player?G.player2:G.player;
-          if(o && !o.dead){ tx=o.x+rand(-40,40); ty=o.y+rand(-15,15); }
+          if(o && !o.dead){ tx=o.x+rand(-26,26); ty=o.y-46+rand(-12,12); }
           else { const a=rand(0,TAU); tx=p.x+Math.cos(a)*300; ty=p.y+Math.sin(a)*100; }
         } else if(isEnemyCaster){
           const t = G.player;
@@ -21166,11 +21219,17 @@ function castBladeStorm(){
         }
         const startAng = rand(0,TAU), startR = 100+rand(0,60);
         let sx = p.x+Math.cos(startAng)*startR;
-        let sy = p.y-50+Math.sin(startAng)*startR*0.5;
+        let sy = p.y-24+Math.sin(startAng)*startR*0.16;
         let dx = tx-sx, dy = ty-sy, dist = Math.hypot(dx,dy);
         if(dist < 140){ const ang = dist>1?Math.atan2(dy,dx):rand(0,TAU); sx = tx-Math.cos(ang)*140; sy = ty-Math.sin(ang)*140; dx = tx-sx; dy = ty-sy; dist = 140; }
         const flightTime = 0.28;
-        G.projectiles.push({ kind:'realBlade', x:sx, y:sy, h:60, vx:dx/flightTime, vy:dy/flightTime, life:flightTime, w:80, hh:40, dmg:atkVal*3.0, pierce:1, hitSet:new Set(), color:'#ff8a4a', rot:Math.atan2(dy,dx), owner:p });
+        /* ★v259 每 3 把里 1 把是真刀：穿过受击无敌连续结算，形成「刀雨持续掉血」；
+           其余 2 把只做视觉，保证 28 把刀不会瞬间把人打干 */
+        const real = (i % 3 === 0);
+        G.projectiles.push({ kind:'realBlade', x:sx, y:sy, h:60, vx:dx/flightTime, vy:dy/flightTime, life:flightTime,
+          w:real ? 96 : 80, hh:real ? 130 : 60,
+          dmg: atkVal*4.2, pierce:1, hitSet:new Set(), color:'#ff8a4a', rot:Math.atan2(dy,dx), owner:p,
+          chainDmg: real, noHit: !real });
         addEffect('slashArc', sx, sy, 0.2, {facing:Math.sign(dx)||1, color:'#ff8a4a', size:1.2, typeStr:'blade'});
         spawnParticles(sx, sy, 2, {color:i%2===0?'#ff6600':'#ffaa00', angle:Math.atan2(dy,dx), spread:0.5, spMin:80, spMax:200, lifeMin:0.2, lifeMax:0.5, sizeMin:3, sizeMax:7, grav:100});
       }, i*35);
@@ -22417,7 +22476,10 @@ function castSixPathsFist(){
         const cy = tg ? tg.y : p.y;
         meleeAoe(p, cx, cy, 150, A*15, {kb:60});
         addEffect('hitRing', cx, cy, 0.45, { color:PATHS[i%6].col, r:96 });
-        skBloom(cx, cy - 30, 100, PATHS[i%6].col, 12, 0.45);
+        /* ★v259 六道琉璃：金舍利光点 + 六色琉璃片向上炸开（替掉原来的白色圆团） */
+        p257Spawn('sarira', cx, cy - 44, 9, {});
+        p257Spawn('chip', cx, cy - 44, 6, { col: (i % 2 ? '#ffe6a0' : '#f4f9ff'), ang:-Math.PI/2 });
+        addEffect('hitRing', cx, cy - 44, 0.3, { color:'#fff2c8', r:42 });
         skShake(6, 0.06, PATHS[i%6].col);
       });
     }
@@ -22435,7 +22497,12 @@ function castSixPathsFist(){
       addEffect('punchWave', p.x + p.facing*70, p.y, 0.3, { facing:p.facing, color:PATHS[i%6].col, len:150 });
       addEffect('hitRing', cx, cy, 0.4, { color:PATHS[i%6].col, r:80 + i*8 });
       meleeAoe(p, cx, cy, 165, A*24, { kb:160 + i*20 });
-      skBloom(cx, cy - 40, 125, PATHS[i%6].col, 14, 0.5);
+      /* ★v259b 命中炸裂：一道干净的白金冲击环 + 金舍利 + 金白碎屑（不再堆一堆彩圈和彩方块） */
+      addEffect('hitRing', cx, cy - 50, 0.30, { color:'#fff6d8', r: 68 + i * 7 });
+      addEffect('hitRing', cx, cy - 50, 0.40, { color:PATHS[i%6].col, r: 44 + i * 5 });
+      p257Spawn('sarira', cx, cy - 52, 12, {});
+      p257Spawn('chip', cx, cy - 52, 8, { col: (i % 2 ? '#ffe6a0' : '#f4f9ff'), ang:-Math.PI/2 });
+      p257Spawn('ember', cx, cy - 52, 6, {});
       skShake(9 + i, 0.08, PATHS[i%6].col);
       if(i === 5){ skShake(20, 0.3, '#ff7a4a'); fxHitstop(0.08); }
     });
@@ -22447,7 +22514,17 @@ function castSixPathsFist(){
     const cx = tg ? tg.x : p.x + p.facing*220;
     const cy = tg ? tg.y : p.y;
     playSound('explosion');
-    addEffect('palmPrint', cx, cy - 40, 0.9, { color:'#ffd86b', scale:1.4 });
+    /* ★v259 天帝掌：金佛掌实体贴图自高空压到敌人头顶（弃用几何手掌） */
+    fx255Push('palm', cx, cy - 96, 1.0, { w: 400 });
+    skAt(370, ()=>{
+      if(!G || gameState !== 'playing') return;
+      p257Spawn('sarira', cx, cy - 62, 22, {});
+      p257Spawn('chip', cx, cy - 62, 18, { col:'#ffd86b', ang:-Math.PI/2 });
+      /* 只留两道压地环，别把画面糊成一堆圈 */
+      addEffect('hitRing', cx, cy - 58, 0.34, { color:'#fff6d8', r: 118 });
+      addEffect('hitRing', cx, cy - 58, 0.46, { color:'#ffd86b', r: 196 });
+      addEffect('lightBloom', cx, cy - 62, 0.55, { r: 180, rays: 14, color:'#ffe6a0' });
+    });
     addEffect('samsaraVortex', cx, cy, 0.9, { color:'#ff5a3c', big:true });
     addEffect('explosion', cx, cy, 1.0, { color:'#ffce6b', r:300 });
     addEffect('hitRing', cx, cy, 0.8, { color:'#ffd86b', r:300 });
@@ -27807,6 +27884,8 @@ try{
   regFxImgLazy('gg_omen_fire',  'assets/fx/gg_omen_fire.webp?v=256');
   regFxImgLazy('gg_omen_earth', 'assets/fx/gg_omen_earth.webp?v=256');
   regFxImgLazy('gg_omen_sky',   'assets/fx/gg_omen_sky.webp?v=256');
+  /* ★v259 格斗家六道归一·天帝掌：金佛掌实体贴图 */
+  regFxImgLazy('fp_palm',    'assets/fx/fp_palm.webp?v=259');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -28981,6 +29060,155 @@ function drawWukongEvent(){
 const SWORD_QI_NEED = 10;        /* 连续普攻次数 */
 const SWORD_QI_DUR  = 0.85;      /* 化剑持续（角色消失+无敌），秒 */
 const SWORD_QI_MUL  = 5;         /* 伤害=单次普攻的5倍 */
+/* ===== ★v259 剑士被动「十连剑气」重做：周身散剑 → 冲天 → 空中蓄势 0.5s → 猛然斜扎 =====
+   用户口径：原来的全屏交叉散剑「像随手丢出去、没有威力」，
+   改成 5 把实实在在的飞剑，先冲天、在空中停半秒蓄势（剑尖由上缓缓转到朝下），
+   再猛地加速斜着扎进敌人身上。总伤害仍是 5 倍普攻，一把 1 倍。 */
+const SQV_N      = 5;      /* 飞剑数量 */
+const SQV_RISE_T = 0.30;   /* 冲天时间 */
+const SQV_HOLD_T = 0.50;   /* 空中蓄势停顿 */
+const SQV_DIVE_T = 0.17;   /* 俯冲扎下 */
+
+function sqvSpawn(p, target, basicDmg){
+  const now = G.t || 0;
+  const list = [];
+  for(let i = 0; i < SQV_N; i++){
+    const k = i - (SQV_N - 1) / 2;                     /* -2 .. 2 */
+    list.push({
+      k: k,
+      bx: p.x + k * 24,
+      by: p.y - 46 + Math.abs(k) * 7,
+      ph: Math.random() * 6.283,
+      x: p.x + k * 24, y: p.y - 46, rot: -Math.PI / 2
+    });
+  }
+  G.sqv = { t0: now, p: p, tg: target, dmg: basicDmg, list: list, done: false };
+}
+/* t：从出手开始的秒数；返回剑尖坐标与指向角（rot：0=右，PI/2=下，-PI/2=上） */
+function sqvPos(q, t, ev){
+  if(t < SQV_RISE_T){
+    const u = clamp(t / SQV_RISE_T, 0, 1), e = 1 - Math.pow(1 - u, 3);
+    return { x: q.bx - q.k * 5 * e, y: q.by - 330 * e + Math.sin(u * 9) * 6, rot: -Math.PI / 2 };
+  }
+  if(t < SQV_RISE_T + SQV_HOLD_T){
+    const u = clamp((t - SQV_RISE_T) / SQV_HOLD_T, 0, 1);
+    const e = u * u * (3 - 2 * u);
+    return { x: q.bx - q.k * 5 + Math.sin(t * 7 + q.ph) * 3,
+             y: q.by - 330 + Math.sin(t * 6 + q.ph) * 5,
+             rot: -Math.PI / 2 + Math.PI * e };          /* 蓄势：剑尖由朝上缓缓转到朝下 */
+  }
+  const u = clamp((t - SQV_RISE_T - SQV_HOLD_T) / SQV_DIVE_T, 0, 1);
+  const e = u * u * u;                                   /* 越扎越快 */
+  const tg = ev.tg;
+  const alive = (tg && typeof skAlive === 'function' && skAlive(tg));
+  const tx = (alive ? tg.x : q.bx) + q.k * 13;
+  const ty = (alive ? tg.y - 62 : q.by + 150);
+  const sx2 = q.bx - q.k * 5, sy2 = q.by - 330;
+  return { x: sx2 + (tx - sx2) * e, y: sy2 + (ty - sy2) * e,
+           rot: Math.atan2(ty - sy2, tx - sx2) };
+}
+function sqvTick(dt){
+  if(!G || !G.sqv) return;
+  const ev = G.sqv;
+  const t = (G.t || 0) - ev.t0;
+  const total = SQV_RISE_T + SQV_HOLD_T + SQV_DIVE_T;
+  for(const q of ev.list){
+    const r = sqvPos(q, t, ev);
+    q.x = r.x; q.y = r.y; q.rot = r.rot;
+  }
+  if(!ev.done && t >= total){
+    ev.done = true;
+    const tg = ev.tg, p = ev.p;
+    const each = Math.max(1, Math.round(ev.dmg * SWORD_QI_MUL / SQV_N));
+    if(tg && typeof skAlive === 'function' && skAlive(tg)){
+      spawnText(tg.x, tg.y - 128, '十 连 剑 气', '#9fe6ff', 26);
+      for(const q of ev.list){
+        if(tg.isPlayer && G.isPvp && typeof damagePvpPlayer === 'function'){
+          damagePvpPlayer(tg, each, p, { basic:true, kb:90, noInvuln:true, noCrit:true });
+        } else if(typeof damageEnemy === 'function'){
+          damageEnemy(tg, each, p, { basic:true, kb:90, noInvuln:true });
+        }
+        addEffect('hitRing', q.x, q.y - 30, 0.34, { color:'#dff2ff', r:56 });
+        addEffect('groundCrack', q.x, (tg.y || q.y), 0.8, { angle:q.rot, color:'#9fe6ff' });
+        spawnParticles(q.x, q.y - 26, 7, { color:'#cfe8ff', spMin:90, spMax:340,
+          lifeMin:0.22, lifeMax:0.55, sizeMin:2, sizeMax:5, grav:280 });
+      }
+      G.shake = Math.max(G.shake || 0, 20);
+      G.flash = Math.max(G.flash || 0, 0.26); G.hitFlashColor = '#9fe6ff';
+      if(typeof fxHitstop === 'function') fxHitstop(0.06);
+    }
+  }
+  if(t > total + 0.5) G.sqv = null;
+}
+/* 飞剑绘制：剑尖在 (x,y)，rot 为剑尖指向 */
+function sqvDrawBlade(x, y, rot, alpha, len, wid){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot - Math.PI / 2);      /* 基准姿态：剑尖在下、剑身朝上 */
+  ctx.globalAlpha = alpha;
+  /* 剑身（细长菱形，越靠尖越亮） */
+  const lg = ctx.createLinearGradient(0, 0, 0, -len);
+  lg.addColorStop(0, 'rgba(255,255,255,0.98)');
+  lg.addColorStop(0.4, 'rgba(196,232,255,0.92)');
+  lg.addColorStop(1, 'rgba(140,186,224,0.55)');
+  ctx.fillStyle = lg;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(wid * 0.5, -len * 0.20);
+  ctx.lineTo(wid * 0.34, -len * 0.80);
+  ctx.lineTo(0, -len);
+  ctx.lineTo(-wid * 0.34, -len * 0.80);
+  ctx.lineTo(-wid * 0.5, -len * 0.20);
+  ctx.closePath();
+  ctx.fill();
+  /* 中脊冷光 */
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, -len * 0.06); ctx.lineTo(0, -len * 0.96); ctx.stroke();
+  /* 剑格 + 剑柄 */
+  ctx.fillStyle = 'rgba(226,240,252,0.95)';
+  ctx.fillRect(-wid * 0.95, -len * 0.84, wid * 1.9, 4);
+  ctx.fillRect(-wid * 0.34, -len * 0.84, wid * 0.68, len * 0.16);
+  /* 剑尖一点寒星 */
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawSwordQiVolleyWorld(){
+  if(!G || !G.sqv) return;
+  const ev = G.sqv;
+  const t = (G.t || 0) - ev.t0;
+  const total = SQV_RISE_T + SQV_HOLD_T + SQV_DIVE_T;
+  const fade = (t > total) ? clamp(1 - (t - total) / 0.45, 0, 1) : 1;
+  if(fade <= 0.01) return;
+  /* 蓄势聚光：悬停阶段剑后一团青白光，越接近俯冲越亮 */
+  if(t > SQV_RISE_T){
+    const hold = clamp((t - SQV_RISE_T) / (SQV_HOLD_T + SQV_DIVE_T), 0, 1);
+    for(const q of ev.list){
+      const r = sqvPos(q, Math.min(t, total - 0.01), ev);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const rr = 46 + 26 * hold;
+      const rg = ctx.createRadialGradient(r.x, r.y - 26, 2, r.x, r.y - 26, rr);
+      rg.addColorStop(0, 'rgba(220,244,255,' + (0.42 * hold * fade).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(120,190,240,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(r.x, r.y - 26, rr, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+  }
+  for(const q of ev.list){
+    /* 残影：沿同一轨迹回推几帧，做出「加速扎下」的速度感 */
+    for(let i = 3; i >= 1; i--){
+      const tt = Math.max(0, t - i * 0.024);
+      const rr = sqvPos(q, tt, ev);
+      sqvDrawBlade(rr.x, rr.y, rr.rot, 0.16 * fade * (1 - i * 0.22), 128, 15);
+    }
+    const r2 = sqvPos(q, Math.min(t, total), ev);
+    sqvDrawBlade(r2.x, r2.y, r2.rot, fade, 142, 17);
+  }
+}
+
 function triggerSwordQiBarrage(p, basicDmg){
   if(!p || p.dead || p.isPlayer === false) return;
   if(p.swordQiT > 0) return;               /* 化剑期间不重复累计、不重复触发 */
@@ -29005,55 +29233,14 @@ function triggerSwordQiBarrage(p, basicDmg){
   /* 无敌：覆盖整个化剑期（敌人技能/接触伤害均走 invuln 判定） */
   p.invuln = Math.max(p.invuln||0, SWORD_QI_DUR + 0.05);
 
-  /* ★v102 世界坐标：drawEffects 外层已 translate(-camX)，且屏外剔除按世界坐标判定，
-     光线必须存世界坐标，否则在地图右侧会被误剔除或画到屏幕外。 */
-  const camX = (G && G.camera) ? G.camera.x : 0;
-  const tx = target.x, ty = (target.y||oy) - 110;
-
-  /* ★v103 参考抖音「剑气特效素材」重做：黑底青白月牙弧刃从中心迸射扩散，
-     10 条交错剑气，其中 1 条曲线精确穿过目标身体（贝塞尔 t=0.5 落在目标上）。 */
-  const lines = [];
-  const N = 10;
-  const bx = ox + (tx - ox) * 0.35;
-  const by = oy + (ty - oy) * 0.35;
-  for(let i=0;i<N;i++){
-    const core = i === 0;
-    const ang = core ? rand(0, Math.PI*2) : (i/N)*Math.PI*2 + rand(-0.35, 0.35);
-    const dirx = Math.cos(ang), diry = Math.sin(ang);
-    const px = -diry, py = dirx;                 /* 弧的垂直方向 */
-    const L = core ? rand(880, 1120) : rand(520, 900);
-    const off = core ? rand(70, 125) : rand(-180, 180);
-    const baseX = core ? tx : bx, baseY = core ? ty : by;
-    const x0 = baseX - dirx*L*0.5 + px*off;
-    const y0 = baseY - diry*L*0.5 + py*off;
-    const x1 = baseX + dirx*L*0.5 + px*off;
-    const y1 = baseY + diry*L*0.5 + py*off;
-    /* 控制点反偏 off：二次贝塞尔 t=0.5 恰为 (P0+2C+P1)/4 = base（必中） */
-    const cx = baseX - px*off, cy = baseY - py*off;
-    lines.push({ x0, y0, x1, y1, cx, cy,
-                 w: core ? 56 : rand(30, 54),
-                 white: (i % 3 === 1),
-                 delay: (i % 5) * 0.035,
-                 core });
-  }
-  addEffect('swordQiBarrage', bx, by, SWORD_QI_DUR,
-    { lines, tx, ty, camX, mul:SWORD_QI_MUL, burstX:bx, burstY:by });
-
-  /* 伤害结算：化剑中段（0.3秒）落地，只结算一次，固定必中，普攻通道不吃技能预算池 */
-  skAt(300, ()=>{
-    if(!G || gameState !== 'playing') return;
-    if(!skAlive(target)) return;
-    const dmg = Math.round(basicDmg * SWORD_QI_MUL);
-    spawnText(target.x, target.y - 60, '十连剑气', '#9fe6ff', 22);
-    if(target.isPlayer && G.isPvp){
-      damagePvpPlayer(target, dmg, p, {basic:true, kb:120, forceCrit:false});
-    } else {
-      damageEnemy(target, dmg, p, {basic:true, kb:120});
-    }
-    G.shake = Math.max(G.shake||0, 16);
-    G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#9fe6ff';
-    addEffect('hitRing', target.x, target.y-20, 0.45, {color:'#9fe6ff', r:130});
-  });
+  /* ★v259 重做（用户口径）：不再是「全屏乱丢的散剑」——
+     5 把实体飞剑从角色周身散出 → 冲天 → 空中蓄势停顿 0.5 秒 → 突然转向、加速斜扎敌人。
+     总伤害不变：仍是 5 倍普攻（每把 1 倍，同帧结算）。 */
+  sqvSpawn(p, target, basicDmg);
+  playSound('swordSwing');
+  G.shake = Math.max(G.shake||0, 10);
+  G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#9fe6ff';
+  addEffect('hitRing', p.x, p.y - 64, 0.5, { color:'#9fe6ff', r:108 });
   /* 结束：角色回到消失位置（位置本就没动，这里显式归位并清计时） */
   skAt(Math.round(SWORD_QI_DUR*1000)+40, ()=>{
     if(!p || p.dead) return;
@@ -29480,6 +29667,7 @@ function swordQiLaunch(owner){
 }
 function updateSwordQiPassive(dt){
   if(!G) return;
+  if(typeof sqvTick === 'function') sqvTick(dt);   /* ★v259 十连剑气·五剑冲天斜扎 */
   if(G.isPvp && G.skillSeal){ if(G.swordQi) G.swordQi.length = 0; if(G.swordQiHits) G.swordQiHits.length = 0; return; }
   const playing = (typeof gameState === 'undefined') || gameState === 'playing';
   const owners = [];
@@ -32392,7 +32580,10 @@ const SC_POSTS     = 12;     /* 枪杆数量 */
 const SC_AHEAD     = 0.26;   /* 地面椭圆的纵向压扁比 */
 const SC_BREAK_DUR = 8.0;    /* 破防持续 */
 const SC_BREAK_MUL = 1.20;   /* 破防：受到伤害 +20% */
-const SC_DMG_FRAC  = 0.25;   /* 主枪贯顶：25% 最大生命 */
+const SC_DMG_FRAC  = 0.30;   /* 主枪贯顶：30% 最大生命 */
+const SC_T_POISON  = 2.75;   /* 蓝银草破土 / 毒气开始弥漫 */
+const SC_POISON_FRAC = 0.016;/* 毒气每跳：1.6% 最大生命 */
+const SC_POISON_STEP = 0.48; /* 毒气跳伤间隔 */
 
 function scEase(k){ k = clamp(k, 0, 1); return 1 - Math.pow(1 - k, 2.4); }
 function scPostAt(ev, i){
@@ -32720,6 +32911,80 @@ function scDrawGiantSpear(ev, el, now){
   ctx.restore();
 }
 
+/* ---------- 蓝银草（v259）：从地面破土、向牢心缠过去 ---------- */
+function scDrawGrass(ev, el, out, now){
+  const gs = ev.grass;
+  if(!gs) return;
+  if(el < SC_T_POISON) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  for(let i = 0; i < gs.length; i++){
+    const b = gs[i];
+    const grow = clamp((el - SC_T_POISON - b.delay) / 0.5, 0, 1);
+    if(grow <= 0) continue;
+    const bx = ev.cx + b.dx, by = ev.cy + b.dy;
+    const h = b.h * grow;
+    const sway = Math.sin(now * 2.1 + b.ph) * 9;
+    const tipX = bx + b.lean * h * 0.6 + sway;
+    const tipY = by - h;
+    const lg = ctx.createLinearGradient(bx, by, tipX, tipY);
+    lg.addColorStop(0,     'rgba(46,96,178,' + (0.9 * out).toFixed(3) + ')');
+    lg.addColorStop(0.5,   'rgba(140,208,255,' + (0.95 * out).toFixed(3) + ')');
+    lg.addColorStop(1,     'rgba(230,248,255,' + (0.92 * out).toFixed(3) + ')');
+    ctx.strokeStyle = lg;
+    ctx.lineWidth = b.w;
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(bx + b.lean * h * 0.18 + sway * 0.5, by - h * 0.58, tipX, tipY);
+    ctx.stroke();
+    /* 叶：沿茎三片，越靠尖越小 */
+    ctx.fillStyle = 'rgba(196,236,255,' + (0.85 * out).toFixed(3) + ')';
+    for(let j = 1; j <= 3; j++){
+      const t = j / 4;
+      const px2 = bx + (tipX - bx) * t + b.lean * h * 0.1 * t;
+      const py2 = by - h * t;
+      const leaf = (6 + 4 * (1 - t)) * grow;
+      const side = (j % 2) ? 1 : -1;
+      ctx.beginPath();
+      ctx.ellipse(px2 + side * leaf * 0.7, py2 - leaf * 0.2, leaf, leaf * 0.36, side * 0.7, 0, TAU);
+      ctx.fill();
+    }
+    /* 锋端蓝银芒 */
+    ctx.globalAlpha = (0.55 + 0.45 * Math.sin(now * 7 + b.ph)) * out;
+    ctx.fillStyle = '#dff2ff';
+    ctx.beginPath(); ctx.arc(tipX, tipY, 2.4, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+/* ---------- 绿色毒气：圈内一层翻涌的毒雾 ---------- */
+function scDrawPoison(ev, el, out, now){
+  if(el < SC_T_POISON) return;
+  const k = clamp((el - SC_T_POISON) / 0.6, 0, 1);
+  const a = 0.20 * k * out * (0.82 + 0.18 * Math.sin(now * 3.1));
+  if(a <= 0.004) return;
+  ctx.save();
+  const g = ctx.createRadialGradient(ev.cx, ev.cy - 26, SC_R * 0.10, ev.cx, ev.cy - 26, SC_R * 1.04);
+  g.addColorStop(0,    'rgba(150,255,170,' + (a * 1.35).toFixed(3) + ')');
+  g.addColorStop(0.45, 'rgba(86,216,124,' + a.toFixed(3) + ')');
+  g.addColorStop(1,    'rgba(28,138,86,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.ellipse(ev.cx, ev.cy - 8, SC_R * 1.04, SC_R * SC_AHEAD * 1.85, 0, 0, TAU);
+  ctx.fill();
+  /* 贴着毒雾边缘翻的三团浓雾 */
+  for(let i = 0; i < 3; i++){
+    const ph = now * 0.9 + i * 2.1;
+    const dx = Math.cos(ph) * SC_R * 0.55;
+    const dy = Math.sin(ph * 1.3) * SC_R * SC_AHEAD * 0.5;
+    const g2 = ctx.createRadialGradient(ev.cx + dx, ev.cy + dy - 24, 4, ev.cx + dx, ev.cy + dy - 24, 96);
+    g2.addColorStop(0, 'rgba(120,244,150,' + (a * 0.9).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(60,190,110,0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.arc(ev.cx + dx, ev.cy + dy - 24, 96, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+}
 /* ---------- 世界层 ---------- */
 function drawSpearCageWorld(){
   const ev = G && G.spearCage;
@@ -32730,6 +32995,7 @@ function drawSpearCageWorld(){
   const out = clamp(1 - (el - SC_T_LOOSE) / (SC_T_END - SC_T_LOOSE), 0, 1);
   scDrawFloor(ev, el, out, now);
   scDrawCracks(ev, el);
+  scDrawGrass(ev, el, out, now);
   scDrawWall(ev, el, out, now);
   /* 枪杆按纵深排序（后画前排） */
   const order = [];
@@ -32738,6 +33004,7 @@ function drawSpearCageWorld(){
   for(const o of order) scDrawPost(ev, o.i, el, out, now);
   /* 主枪压在最上层（从天上砸到敌人头顶） */
   scDrawGiantSpear(ev, el, now);
+  scDrawPoison(ev, el, out, now);
   if(ev.v && !ev.v.dead && now < (ev.v.spearBreakUntil || 0)) scDrawBreakMark(ev.v, now);
 }
 
@@ -32831,6 +33098,39 @@ function scImpact(ev){
   }
 }
 
+/* ---------- 毒气结算（v259）：圈内每秒腐蚀，附加减速 ---------- */
+function scPoisonTick(ev){
+  const p = ev.p || G.player;
+  const now = G.t || 0;
+  const list = [];
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t && !t.dead) list.push(t);
+  } else {
+    for(const e of (G.enemies || [])) if(e && e.alive) list.push(e);
+  }
+  let hit = false;
+  for(const t of list){
+    if(Math.abs((t.x || 0) - ev.cx) > SC_R) continue;
+    const dmg = Math.max(1, Math.round((t.maxHp || 3000) * SC_POISON_FRAC));
+    if(G.isPvp){
+      damagePvpPlayer(t, dmg, p, { pctBurst:true, noCrit:true, noBoost:true, trueHit:true,
+                                  noInvuln:true, kb:0, silentTick:true });
+    } else {
+      damageEnemy(t, dmg, p, { noInvuln:true, noBoost:true });
+    }
+    t.cbSlow = Math.min(t.cbSlow || 1, 0.7);
+    t.cbSlowUntil = Math.max(t.cbSlowUntil || 0, now + 0.9);
+    hit = true;
+  }
+  if(hit) addEffect('hitRing', ev.cx, ev.cy - 10, 0.42, { color:'#7ce87a', r: SC_R * 0.82 });
+  for(let i = 0; i < 9; i++){
+    spawnParticles(ev.cx + rand(-SC_R * 0.85, SC_R * 0.85), ev.cy + rand(-26, 16), 2,
+      { color: i % 3 ? '#7ce87a' : '#c8ffb0', angle: -Math.PI / 2, spread: 1.0,
+        spMin: 18, spMax: 86, lifeMin: 0.7, lifeMax: 1.5, sizeMin: 5, sizeMax: 13, grav: -26 });
+  }
+}
+
 /* ---------- 锁位置（每帧都夹一遍，跳动/突进/位移都出不去） ---------- */
 function scClampTarget(ev, now){
   const v = ev.v;
@@ -32877,6 +33177,31 @@ function updateSpearCage(dt){
   if(!ev.hitDone && el >= SC_T_HIT){
     ev.hitDone = true;
     scImpact(ev);
+  }
+  /* 蓝银草破土：缠住敌人（定身 1.2 秒） */
+  if(!ev.grassDone && el >= SC_T_POISON){
+    ev.grassDone = true;
+    if(v && !v.dead){
+      v.rootT = Math.max(v.rootT || 0, 1.2);
+      v.rootColor = '#9fd8ff';
+      spawnText(v.x, v.y - 168, 160, '蓝 银 缠 身', '#bfe4ff', 24);
+      addEffect('hitRing', v.x, v.y - 40, 0.5, { color: '#9fd8ff', r: 108 });
+    }
+    playSound('portal');
+    skShake(9, 0.18, '#9fd8ff');
+    /* ★v259 蓝银草缠身：勒紧的一记（3% 最大生命，走百分比通道不吃预算） */
+    if(v && !v.dead){
+      const bindDmg = Math.max(1, Math.round((v.maxHp || 3000) * 0.03));
+      if(G.isPvp) damagePvpPlayer(v, bindDmg, ev.p || G.player,
+        { pctBurst:true, noCrit:true, noBoost:true, trueHit:true, noInvuln:true, kb:0 });
+      else damageEnemy(v, bindDmg, ev.p || G.player, { noInvuln:true, noBoost:true });
+      spawnText(v.x, v.y - 120, 150, '蓝银绞·3%', '#bfe4ff', 20);
+    }
+  }
+  /* 绿色毒气：每 0.55 秒腐蚀一次 */
+  if(el >= SC_T_POISON && el < SC_T_LOOSE && now >= (ev.poisonNext || 0)){
+    ev.poisonNext = now + SC_POISON_STEP;
+    scPoisonTick(ev);
   }
   /* 余烬：圈内金色火星往上翻 */
   if(el >= SC_T_RISE && el < SC_T_LOOSE){
@@ -32930,7 +33255,24 @@ function castSpearCage(){
   G.spearCage = {
     t0: now, p: p, v: target, cx: cx, cy: cy,
     hitDone: false, dropDone: false, looseDone: false,
-    seed: (Math.random() * 1e9) | 0, cracks: null, ix: cx, iy: cy
+    seed: (Math.random() * 1e9) | 0, cracks: null, ix: cx, iy: cy,
+    grassDone: false, poisonNext: now + SC_T_POISON, grass: (() => {
+      const g = [];
+      for(let i = 0; i < 14; i++){
+        const an = (i / 14) * TAU + Math.random() * 0.35;
+        const rr = SC_R * (0.34 + Math.random() * 0.62);
+        g.push({
+          dx: Math.cos(an) * rr,
+          dy: Math.sin(an) * rr * SC_AHEAD,
+          h: 62 + Math.random() * 96,
+          w: 2.6 + Math.random() * 2.4,
+          lean: -Math.cos(an) * 0.55,
+          ph: Math.random() * 6.283,
+          delay: Math.random() * 0.28
+        });
+      }
+      return g;
+    })()
   };
   spawnText(p.x, p.y - 208, 180, '霸 王 枪 牢', '#ffd96a', 36);
   skShake(12, 0.3, '#ffd96a');
@@ -36802,7 +37144,7 @@ function update(dt){
           }
           if(G.isPvp && !hitEnemy){
             const t = projSrc===G.player?G.player2:G.player;
-            if(t && !t.dead && t.invuln<=0){
+            if(t && !t.dead && (t.invuln<=0 || pr.chainDmg)){
               const ok = pr.basic && pr.lane !== undefined
                 ? entLane(t) === pr.lane && Math.abs(t.x-pr.x) < pr.w*0.5+30
                 : Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25;
@@ -37042,7 +37384,7 @@ function update(dt){
                 spawnText(e.x, e.y - 60, 120, '眩晕·定身1.5秒', '#ffd700', 18);
               }
             }
-            else if(pr.subKind !== 'devour') damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear', forceCrit: !!pr.forceCrit});
+            else if(pr.subKind !== 'devour') damageEnemy(e, pr.dmg, projSrc, {kb: pr.kind==='realSpear'?550:200, launch: pr.kind==='realSpear', forceCrit: !!pr.forceCrit, noInvuln: !!pr.chainDmg});
             if(pr.basic) markBasicHit(e);
             if(pr.hitSet) pr.hitSet.add(e);
             if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
@@ -37073,7 +37415,7 @@ function update(dt){
                   }
                 }
               }
-              else if(pr.subKind !== 'devour') damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic, forceCrit: !!pr.forceCrit}); /* ★ v82：远程普攻不吃技能预算 */
+              else if(pr.subKind !== 'devour') damagePvpPlayer(t, pr.dmg, projSrc, {kb:200, basic:!!pr.basic, forceCrit: !!pr.forceCrit, noInvuln: !!pr.chainDmg}); /* ★ v82：远程普攻不吃技能预算 */
               if(pr.basic) markBasicHit(t);
               if(pr.hitSet) pr.hitSet.add(t);
               if(pr.pierce !== undefined){ pr.pierce--; if(pr.pierce < 0) removed = true; } else removed = true;
@@ -50490,12 +50832,12 @@ function drawEffects(dt){
       cg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = cg;
       ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.fill();
-      /* 六色螺旋臂（对应六道） */
-      const cols = ['#ffd86b','#ff8a3c','#ff2a4a','#9b5cff','#6bffb0','#4ab8ff'];
-      ctx.lineWidth = 5;
+      /* ★v259b 螺旋臂统一为金色系（原来六彩太花，看着像彩虹圈，不成法器） */
+      const cols = ['#ffd86b','#ffeab0','#ffc23c','#ffd86b','#ffeab0','#ffc23c'];
+      ctx.lineWidth = 3.2;
       for(let c=0;c<6;c++){
         ctx.strokeStyle = cols[c];
-        ctx.globalAlpha = clamp(va,0,1)*0.85;
+        ctx.globalAlpha = clamp(va,0,1)*0.55;
         ctx.beginPath();
         for(let s=0;s<=40;s++){
           const tt = s/40;
@@ -50508,7 +50850,7 @@ function drawEffects(dt){
       }
       /* 外环 */
       ctx.globalAlpha = clamp(va,0,1)*0.7;
-      ctx.strokeStyle = ef.color || '#ff5a3c'; ctx.lineWidth = 3;
+      ctx.strokeStyle = ef.color || '#ffcf6b'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(0,0,R,0,TAU); ctx.stroke();
       /* 中央六道星点（六色，对应六道） */
       ctx.globalAlpha = clamp(va,0,1);
@@ -55293,6 +55635,7 @@ function loopBody(now){
     if(typeof drawSwordGateWorld === 'function') drawSwordGateWorld();
     /* ★v244 裂岳一刀：熔岩裂谷 + 巨刀，同样画在角色之后 */
     if(typeof drawSpearCageWorld === 'function') drawSpearCageWorld();   /* ★v245 霸王枪枪牢 */
+  if(typeof drawSwordQiVolleyWorld === 'function') drawSwordQiVolleyWorld(); /* ★v259 剑士十连剑气·五剑冲天斜扎 */
     if(typeof drawFistQiWorld === 'function') drawFistQiWorld();         /* ★v245 格斗家炁珠 */
     if(typeof drawBladeRiftWorld === 'function') drawBladeRiftWorld();
     if(typeof drawSpinWorld === 'function') drawSpinWorld();   /* ★v249 陀螺侠：绳 / 飞陀 / 研磨环 */
