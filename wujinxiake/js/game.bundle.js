@@ -12645,7 +12645,7 @@ const CHARACTERS = [
     skillDesc:['剑二十三', '万剑归宗', '独孤九剑', '诛仙剑阵', '剑来', '一剑开天门']
   },
   {
-    id:'blademaster', name:'剑客', title:'大刀达人', weaponIdx:1, weaponType:'blade',
+    id:'blademaster', name:'刀客', title:'大刀达人', weaponIdx:1, weaponType:'blade',
     desc:'大刀刚猛，一击必杀，高攻击型',
     pal:{skin:'#d8b48a', cloth:'#5f1e1e', cloth2:'#381212', belt:'#ffd166', hat:'#2e0d0d', pants:'#381212'},
     hp:5000, mp:60, atk:14, spd:220, crit:2,
@@ -20141,6 +20141,7 @@ const ST_CARD_KINDS = [
 const ST_FIRE_LIFE  = 9.0;
 const ST_ARRAY_LIFE = 12.0;
 const ST_BAND       = 150;
+const ST_RIVER_H    = 256;   /* ★v276 天河纵向长度：只覆盖角色上下可走的四格（64×4），不再跟着角色上下漂 */
 const ST_COST = [8, 22, 34, 26, 40, 72];
 const ST_CDS  = [2.2, 6.0, 9.0, 11.0, 16.5, 24.0];
 
@@ -20163,6 +20164,20 @@ function stBoundary(){
   if(a != null && b != null && Math.abs(b - a) > 260) G.stMidX = (a + b) / 2;
   else G.stMidX = 640;
   return G.stMidX;
+}
+/* ★v276 天河几何：位置固定在场地纵向中线，长度只有角色可走的四格 */
+function stRiverGeo(){
+  let cyc = 567;
+  if(typeof GY_TOP === 'number' && typeof GY_BOTTOM === 'number') cyc = (GY_TOP + GY_BOTTOM) * 0.5;
+  return { yTop: cyc - ST_RIVER_H * 0.5, yBot: cyc + ST_RIVER_H * 0.5,
+           L: ST_RIVER_H, wTop: 92, wBot: 392 };
+}
+/* ★v276 该高度上河面的半宽（河道下宽上窄）：用来按真实河面夹住角色 */
+function stRiverHalfAt(y){
+  const g = stRiverGeo();
+  let t0 = (y - g.yTop) / g.L;
+  if(t0 < 0) t0 = 0; else if(t0 > 1) t0 = 1;
+  return (g.wTop + (g.wBot - g.wTop) * t0) * 0.5;
 }
 function stRepel(ent, now){
   if(!ent) return;
@@ -20256,9 +20271,11 @@ function stratTick(dt){
   G.stFade = wantRiver ? Math.min(1, G.stFade + fadeStep) : Math.max(0, G.stFade - fadeStep);
   if(G.stFade <= 0.01) return;          /* 天河已散：不再夹取，玩家可以走去传送门 */
   const leftBase = !!G.stStratLeft;
-  const padL = mid - ST_BAND * 0.5, padR = mid + ST_BAND * 0.5;
+  /* ★v276 按「该高度上的河面宽度」夹取：河道下宽上窄，角色再也走不进水里 */
   const clampSide = function(ent, toLeft){
     if(!ent || ent.dead) return;
+    const half = stRiverHalfAt(ent.y) + 14;
+    const padL = mid - half, padR = mid + half;
     if(toLeft){ if(ent.x > padL){ ent.x = padL; stRepel(ent, now); } }
     else { if(ent.x < padR){ ent.x = padR; stRepel(ent, now); } }
   };
@@ -20409,10 +20426,11 @@ function drawStratWorld(){
   /* ---- 天河弱水界：贴图河道（梯形透视，水面向下流动） ---- */
   {
     const fade = (G.stFade === undefined) ? 1 : G.stFade;
-    const gy = (G.player ? G.player.y : 575);
-    const yTop = gy - 246, yBot = gy + 196;
-    const wTop = 92, wBot = 392;
-    const L = yBot - yTop;
+    /* ★v276 天河位置固定：不再取角色 y，角色上下走时河道纹丝不动 */
+    const geo = stRiverGeo();
+    const yTop = geo.yTop, yBot = geo.yBot;
+    const wTop = geo.wTop, wBot = geo.wBot;
+    const L = geo.L;
     const img = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.st_river : null;
     const imgOk = !!(img && img.ok && img.naturalWidth > 0);
     /* 梯形河道路径（近大远小） */
@@ -20425,7 +20443,8 @@ function drawStratWorld(){
       ctx.closePath();
     };
     const widthAt = function(t0){ return wTop + (wBot - wTop) * t0; };
-    const topFade = function(t0){ return t0 < 0.46 ? Math.pow(t0 / 0.46, 1.7) : 1; };
+    const topFade = function(t0){ return t0 < 0.40 ? Math.pow(t0 / 0.40, 1.6) : 1; };
+    const endFade = function(t0){ return t0 > 0.86 ? Math.max(0, (1 - t0) / 0.14) : 1; };
     ctx.save();
     ctx.globalAlpha = fade;
     if(imgOk){
@@ -20444,9 +20463,8 @@ function drawStratWorld(){
           const sy = (t0 * imgH + scroll) % (imgH - sh);
           if(pass === 0){
             let a = 0.94;
-            if(t0 < 0.46) a = 0.94 * Math.pow(t0 / 0.46, 1.7);
-            if(t0 > 0.9) a = 0.94 - 0.22 * ((t0 - 0.9) / 0.1);
-            ctx.globalAlpha = fade * a;
+            if(t0 < 0.40) a = 0.94 * Math.pow(t0 / 0.40, 1.6);
+            ctx.globalAlpha = fade * a * endFade(t0);
           }
           ctx.drawImage(img, 0, sy, imgW, sh, mid - wBot / 2, y0, wBot, dh + 1.4);
         }
@@ -20463,7 +20481,7 @@ function drawStratWorld(){
           bg.addColorStop(0, 'rgba(2,10,20,0.66)');
           bg.addColorStop(1, 'rgba(2,10,20,0)');
           ctx.fillStyle = bg;
-          ctx.globalAlpha = fade * topFade(t0) * 0.9;
+          ctx.globalAlpha = fade * topFade(t0) * endFade(t0) * 0.9;
           const x0 = sgn < 0 ? mid - w / 2 : mid + w * 0.2;
           ctx.fillRect(x0, y0, w * 0.3, dh);
         }
@@ -20484,7 +20502,8 @@ function drawStratWorld(){
       eg.addColorStop(0, 'rgba(150,215,255,0)');
       eg.addColorStop(0.5, 'rgba(150,215,255,0)');
       eg.addColorStop(0.72, 'rgba(170,228,255,0.40)');
-      eg.addColorStop(1, 'rgba(240,252,255,0.85)');
+      eg.addColorStop(0.92, 'rgba(240,252,255,0.85)');
+      eg.addColorStop(1, 'rgba(240,252,255,0)');
       ctx.strokeStyle = eg;
       ctx.lineCap = 'round';
       ctx.globalAlpha = fade * 0.85; ctx.lineWidth = 2;
@@ -20507,12 +20526,24 @@ function drawStratWorld(){
       ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
+    /* ★v276 两端水雾：让河头/河尾融进地面，而不是一刀切 */
+    {
+      const mistAt = function(cy, rw){
+        const mg = ctx.createRadialGradient(mid, cy, 6, mid, cy, rw);
+        mg.addColorStop(0, 'rgba(196,230,255,' + (0.26 * fade).toFixed(3) + ')');
+        mg.addColorStop(1, 'rgba(196,230,255,0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.ellipse(mid, cy, rw, rw * 0.34, 0, 0, TAU); ctx.fill();
+      };
+      mistAt(yTop + 16, 168);
+      mistAt(yBot - 10, 290);
+    }
     /* 界名 */
-    ctx.globalAlpha = fade * 0.3;
+    ctx.globalAlpha = fade * 0.26;
     ctx.fillStyle = '#eaf8ff';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 20px "Microsoft YaHei"';
-    ctx.fillText('天 河 弱 水 界', mid, yBot - 14);
+    ctx.fillText('天 河 弱 水 界', mid, yBot - 30);
     ctx.restore();
   }
   /* ---- 星落五丈原：自绘流星长尾 ---- */
@@ -33024,6 +33055,8 @@ const BR_RIFT_DUR  = 8.0;   /* 裂谷存活秒数 */
 const BR_RIFT_STEP = 1.0;   /* 裂谷掉血间隔 */
 const BR_RIFT_FRAC = 0.012; /* 裂谷每秒掉最大生命的比例 */
 const BR_RIFT_CAP  = 0.080; /* 整段裂谷对同一目标的累计上限 */
+const BR_MAIN_FRAC = 0.32;  /* ★v276 巨刀主斩：目标最大生命的 32%（百分比裁决，不再一刀必死） */
+const BR_MAIN_FLOOR= 30;    /* 主斩保底：至少 攻击基数 × 30（刷图打小怪不至于像挠痒痒） */
 const BR_VULN_DUR  = 8.0;   /* 刀势持续时间 */
 const BR_VULN_MUL  = 1.25;  /* 刀势：受伤放大 */
 
@@ -33567,8 +33600,13 @@ function brResolve(ev){
     spawnText(v.x, v.y - 150, 150, '刀 势 · 受 创 加 深', '#ffb060', 22);
     addEffect('hitRing', v.x, v.y, 0.5, { color:'#ff8a4a', r:96 });
   }
-  /* ---- 直伤：走 88% 预算里 6 技那一份 ---- */
-  meleeAoe(p, x, y, 330, A * 320,
+  /* ---- 直伤：★v276 改成「目标最大生命 32%」的百分比裁决（与霸王枪 6 技同一口径）
+     旧版 A×320 走 pctBurst 通道不受 PK 预算约束，实测一刀 34.5k（对手 16.8k 生命的 205%）→ 一定死。
+     现在只有「反应堆到的残血目标」才会被一刀收掉。 ---- */
+  const _mv = ev.v;
+  const _mx = (_mv && _mv.maxHp) ? _mv.maxHp : 0;
+  const _main = Math.max(Math.round(_mx * BR_MAIN_FRAC), Math.round(A * BR_MAIN_FLOOR));
+  meleeAoe(p, x, y, 330, _main,
     { pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true, kb:620, launch:true });
 }
 
@@ -33854,12 +33892,15 @@ function scSpearUp(h, o){
 /* ---------- 巨枪姿态：tip（枪尖世界坐标）+ 倾角 + 长度 + 透明度 ---------- */
 function slSpearPose(ev, el, now){
   const v = ev.v;
-  const facing = (ev.p && ev.p.facing) || 1;
+  /* ★v276 倾角锁定在起手那一刻的朝向：插地后角色再怎么转身，长枪也不跟着摆 */
+  const facing = ev.face0 || (ev.p && ev.p.facing) || 1;
   const gx = (v && !v.dead) ? v.x : ev.ix;
   const groundY = (v && !v.dead) ? v.y : ev.iy;      /* 落点＝敌人脚下的地面 */
   const tFull = -SL_TILT * facing;                   /* 枪自施法者一侧斜插下来，枪尖朝敌人 */
   if(el >= SL_T_HIT){
-    return { x: ev.ix, y: ev.iy, tilt: tFull, len: 1.0, a: 1,
+    /* ★v276 插入瞬间拍死的姿态：位置 + 倾角都是定值，不再每帧重算 */
+    const pt = (ev.plantTilt === undefined) ? tFull : ev.plantTilt;
+    return { x: ev.ix, y: ev.iy, tilt: pt, len: 1.0, a: 1,
              glow: clamp(1 - (el - SL_T_HIT) / 0.6, 0, 1) };
   }
   const appear = clamp((el - 0.55) / 0.9, 0, 1);
@@ -33898,7 +33939,7 @@ function slDrawLord(ev, el, out, now){
   const press = el > SL_T_HOVER ? clamp((el - SL_T_HOVER) / (SL_T_HIT - SL_T_HOVER), 0, 1) : 0;
   const H = 600 * (0.86 + 0.14 * slEase(ink)) * (1 + 0.03 * press);
   const W = H * (fx.naturalWidth / fx.naturalHeight);
-  const bx = (ev.lx || p.x) - (p.facing || 1) * 26;
+  const bx = (ev.lx || p.x) - (ev.face0 || p.facing || 1) * 26;
   const by = (ev.by || p.y) + 44 + 18 * press;
   ctx.save();
   ctx.globalAlpha = a;
@@ -34067,11 +34108,73 @@ function scDrawBreakMark(v, now){
   ctx.restore();
 }
 
+/* ---------- ★v276「留世长枪」：插地后与施法者解绑，变成固定地景 ---------- */
+const SL_KEEP_MAX = 8;
+function slPushKeep(ev){
+  if(!G || !ev) return;
+  if(!G.spearKeeps) G.spearKeeps = [];
+  G.spearKeeps.push(ev);
+  while(G.spearKeeps.length > SL_KEEP_MAX) G.spearKeeps.shift();
+}
+function slKeepSpearLive(k, el){
+  if(!k) return false;
+  if(k.killed) return true;                  /* 插死：钉在尸体上，直到回主菜单 */
+  return el < SL_T_HIT + SL_PERSIST;         /* 未插死：留世 15 秒 */
+}
+function slKeepRuinLive(k, el){
+  if(!k) return false;
+  return el <= ((G && G.isPvp) ? 1e9 : SL_RESIDUE);
+}
+function slTickKeeps(dt){
+  const arr = (G && G.spearKeeps);
+  if(!arr || !arr.length) return;
+  const now = G.t || 0;
+  const keep = [];
+  for(const k of arr){
+    const el = now - k.t0;
+    const sp = slKeepSpearLive(k, el), ru = slKeepRuinLive(k, el);
+    if(!sp && !ru) continue;
+    keep.push(k);
+    if(!sp) continue;
+    /* 长枪还立着：自身四路 +30%、范围内敌人破甲 +20%（锚点固定在插入点） */
+    const c = k.p;
+    if(c && !c.dead) c.slBuffUntil = now + 0.22;
+    if(k.v && !k.v.dead && Math.abs(k.v.x - k.ix) < SL_BUFF_R){
+      k.v.spearBreakUntil = now + 0.22; k.v.spearBreakMul = SL_BREAK_MUL;
+    }
+    for(const e of (G.enemies || [])){
+      if(e && e.alive && Math.abs(e.x - k.ix) < SL_BUFF_R){
+        e.spearBreakUntil = now + 0.22; e.spearBreakMul = SL_BREAK_MUL;
+      }
+    }
+  }
+  G.spearKeeps = keep;
+}
+function slDrawKeepsSpears(now){
+  const arr = (G && G.spearKeeps);
+  if(!arr || !arr.length) return;
+  for(const k of arr){
+    const el = now - k.t0;
+    if(!slKeepSpearLive(k, el)) continue;
+    slDrawSpear(k, el, now);
+  }
+}
+function slDrawKeepsRuins(now){
+  const arr = (G && G.spearKeeps);
+  if(!arr || !arr.length) return;
+  for(const k of arr){
+    const el = now - k.t0;
+    if(!slKeepRuinLive(k, el)) continue;
+    slDrawRuin(k, el, now);
+  }
+}
+
 /* ---------- 世界层 ---------- */
 function drawSpearCageWorld(){
+  const now = (G && G.t) || 0;
+  slDrawKeepsSpears(now);                    /* ★v276 已插地的长枪：固定在插入点 */
   const ev = G && G.spearCage;
   if(!ev) return;
-  const now = G.t || 0;
   const el = now - ev.t0;
   if(el < 0) return;
   const resT = (G.isPvp ? 1e9 : SL_RESIDUE);
@@ -34087,9 +34190,10 @@ function drawSpearCageWorld(){
 
 /* ---------- 地面痕迹层（在角色之前画，碎地永远压在脚下） ---------- */
 function drawSpearRuinWorld(){
+  const now = (G && G.t) || 0;
+  slDrawKeepsRuins(now);                     /* ★v276 已插地长枪的碎地 */
   const ev = G && G.spearCage;
   if(!ev) return;
-  const now = G.t || 0;
   const el = now - ev.t0;
   const resT = (G.isPvp ? 1e9 : SL_RESIDUE);
   if(el < SL_T_HIT || el > resT) return;
@@ -34138,6 +34242,8 @@ function slImpact(ev){
     iy = v.y;                       /* ★v272 枪尖插在敌人脚下的地面 */
   }
   ev.ix = ix; ev.iy = iy;
+  /* ★v276 「保持初始插入状态」：将此刻的位置与倾角写死成定值 */
+  ev.plantTilt = -SL_TILT * (ev.face0 || p.facing || 1);
   playSound('spearThrust');
   playSound('explosion');
   addEffect('skyPillar', ix, iy, 0.85, { height: 700, color: '#ffd96a' });
@@ -34196,7 +34302,7 @@ function clampSpearCageTarget(){
 function updateSpearCage(dt){
   if(!G) return;
   const ev = G.spearCage;
-  if(!ev) return;
+  if(!ev){ slTickKeeps(dt); return; }
   const now = G.t || 0;
   const el = now - ev.t0;
   const v = ev.v;
@@ -34278,10 +34384,13 @@ function updateSpearCage(dt){
           spMin: 40, spMax: 150, lifeMin: 0.5, lifeMax: 1.1, sizeMin: 2, sizeMax: 5, grav: -120 });
     }
   }
-  if(el >= Math.max(stickT, (G.isPvp ? 1e9 : SL_RESIDUE))){
+  /* ★v276 演出结束即「解绑」：插地长枪交给固定地景，不再占着 G.spearCage 挡下一次 6 技 */
+  if(el >= SL_T_END){
     if(v && !v.dead) v.spearCageUntil = 0;
+    if(el >= SL_T_HIT) slPushKeep(ev);
     G.spearCage = null;
   }
+  slTickKeeps(dt);
 }
 
 /* ---------- 起手 ---------- */
@@ -34312,7 +34421,7 @@ function castSpearCage(){
   if(typeof warmFxImg === 'function'){ warmFxImg('sl_ruin'); warmFxImg('sl_ruin_dim'); warmFxImg('sl_lord'); warmFxImg('sl_spear'); }
   G.spearCage = {
     t0: now, p: p, v: target, cx: cx, cy: cy,
-    lx: p.x, by: p.y,
+    lx: p.x, by: p.y, face0: (p.facing || 1),
     hitDone: false, hoverDone: false, pointDone: false, lordDone: false, killed: false,
     ix: cx, iy: (target ? target.y - (target.h || 90) * 0.92 : cy), cracks: null
   };
