@@ -5856,12 +5856,12 @@ const WEAPONS = [
   { id:'strategist', name:'羽扇', color:'#8fd0ff', atkMul:1.0, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:100,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:130,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:160,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:380,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'锦囊妙计',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《三国演义》· 诸葛亮',desc:'锦囊化金光飞出，算无遗策'},
-      {name:'借东风',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《三国演义》· 赤壁',desc:'呼啸东风卷起，风刃割裂敌阵'},
-      {name:'火烧赤壁',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《三国演义》· 赤壁之战',desc:'连环船起火，火海吞噬连环'},
-      {name:'八阵图',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《三国演义》· 诸葛亮',desc:'八门金锁阵现，困敌于阵中'},
-      {name:'空城计',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《三国演义》· 诸葛亮',desc:'抚琴退敌，琴音化阵震慑群雄'},
-      {name:'星落五丈原',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《三国演义》· 诸葛亮殒星',desc:'将星陨落，天火焚尽五丈原'}
+      {name:'锦囊妙计',key:'1',cost:8,cd:2.2,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'《三国演义》· 诸葛亮',desc:'抽一张计牌（风/火/石/雾），最多存 3 张，每张给六技 +1 颗星；空城计之后下一计免 CD 免内力'},
+      {name:'借东风',key:'2',cost:22,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'《三国演义》· 赤壁',desc:'3.2 秒内自身法伤 +30%，场上所有火区半径 ×1.6、灼烧翻倍'},
+      {name:'火烧赤壁',key:'3',cost:34,cd:9.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《三国演义》· 赤壁之战',desc:'目标脚下埋一片火区，持续灼烧 9 秒；六技收尾会把它整片引爆'},
+      {name:'八阵图',key:'4',cost:26,cd:11.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《三国演义》· 诸葛亮',desc:'铺一座八阵图（12 秒）：阵内敌人减速 40%，阵内自己受伤 -30%'},
+      {name:'空城计',key:'5',cost:40,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《三国演义》· 诸葛亮',desc:'万法不侵 1.2 秒 + 隐身 2.2 秒，且下一个技能免 CD 免内力'},
+      {name:'星落五丈原',key:'6',cost:72,cd:24.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《三国演义》· 诸葛亮殒星',desc:'落星 7 颗（手里每张计牌 +1 颗），收尾同时引爆场上所有火区与阵盘'}
     ] },
   { id:'painter', name:'狼毫笔', color:'#ff7a8a', atkMul:1.02, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:100,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:130,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:160,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.5,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:380,launch:true,sound:'swordSwing'} ],
@@ -12742,7 +12742,7 @@ const CHARACTERS = [
   },
   {
     id:'strategist', name:'卧龙', title:'诸葛武侯', weaponIdx:14, weaponType:'strategist',
-    desc:'羽扇纶巾，运筹帷幄，远程阵法控场型',
+    desc:'羽扇纶巾，运筹帷幄；被动·天河弱水界将战场一分为二，敌我各据一边',
     pal:{skin:'#f0d9b8', cloth:'#1e3358', cloth2:'#12213b', belt:'#cfe4ff', hat:'#0d1a2e', pants:'#12213b'},
     hp:4700, mp:120, atk:10, spd:255, crit:4,
     color:'#8fd0ff',
@@ -20131,6 +20131,436 @@ function castHoopsThree(){
   hoopsSetupRun(p, 'three');
 }
 
+/* ===================== 卧龙 v273 子系统：天河弱水界 · 计牌 · 火区 · 八阵图 ===================== */
+const ST_CARD_KINDS = [
+  { k:'wind', name:'风', color:'#8fd0ff' },
+  { k:'fire', name:'火', color:'#ff7a3a' },
+  { k:'rock', name:'石', color:'#d8c8a0' },
+  { k:'fog',  name:'雾', color:'#c9a6ff' }
+];
+const ST_FIRE_LIFE  = 9.0;
+const ST_ARRAY_LIFE = 12.0;
+const ST_BAND       = 150;
+const ST_COST = [8, 22, 34, 26, 40, 72];
+const ST_CDS  = [2.2, 6.0, 9.0, 11.0, 16.5, 24.0];
+
+function stNow(){ return (G && G.t) || 0; }
+function stIsStrat(p){
+  return !!(p && typeof WEAPONS !== 'undefined' && WEAPONS[p.weaponIdx] && WEAPONS[p.weaponIdx].id === 'strategist');
+}
+function stMul(p){ return (p && stNow() < (p.stWindUntil || 0)) ? 1.30 : 1; }
+function stEnsure(){
+  if(!G) return;
+  if(!G.stFire) G.stFire = [];
+  if(G.stArray === undefined) G.stArray = null;
+}
+function stBoundary(){
+  if(!G) return 640;
+  if(G.stMidX) return G.stMidX;
+  let a = (G.player && !G.player.dead) ? G.player.x : null, b = null;
+  if(G.isPvp && G.player2 && !G.player2.dead) b = G.player2.x;
+  else if(G.enemies){ for(const e of G.enemies){ if(e && e.alive){ b = e.x; break; } } }
+  if(a != null && b != null && Math.abs(b - a) > 260) G.stMidX = (a + b) / 2;
+  else G.stMidX = 640;
+  return G.stMidX;
+}
+function stRepel(ent, now){
+  if(!ent) return;
+  if((ent.stRepelT || 0) > now) return;
+  ent.stRepelT = now + 1.6;
+  if(typeof spawnText === 'function') spawnText(ent.x, ent.y - 104, 110, '弱水界 · 逐归', '#8fd0ff', 16);
+  if(typeof spawnParticles === 'function')
+    spawnParticles(ent.x, ent.y - 40, 12, {color:'#cfe8ff', spMin:80, spMax:220,
+      lifeMin:0.25, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:260});
+}
+function stAddFire(p, x, y, r, life){
+  stEnsure();
+  G.stFire.push({ x:x, y:y, r:r, r0:r, t:life, tick:0, owner:p });
+  while(G.stFire.length > 3) G.stFire.shift();
+}
+function stDrawCard(p){
+  if(!p || !G) return;
+  if(!p.stCards) p.stCards = [];
+  if(p.stCards.length >= 3){
+    if(typeof spawnText === 'function') spawnText(p.x, p.y - 176, 120, '锦囊已满 3/3', '#8fd0ff', 18);
+    return;
+  }
+  const c = ST_CARD_KINDS[Math.floor(Math.random() * ST_CARD_KINDS.length)];
+  p.stCards.push(c);
+  if(typeof spawnText === 'function')
+    spawnText(p.x, p.y - 176, 130, '锦囊 · ' + c.name + '（' + p.stCards.length + '/3）', c.color, 22);
+  if(typeof spawnParticles === 'function')
+    spawnParticles(p.x, p.y - 150, 14, {color:c.color, spMin:60, spMax:200,
+      lifeMin:0.3, lifeMax:0.7, sizeMin:3, sizeMax:7, grav:-60});
+}
+function stAfterCast(p, idx){
+  if(!p || !G) return;
+  if(p.stFreeNext && idx !== 4){
+    p.stFreeNext = false;
+    p.mp = Math.min(p.maxMp || 0, (p.mp || 0) + (ST_COST[idx] || 0));
+    if(p.cds) p.cds[idx] = 0;
+    if(typeof spawnText === 'function')
+      spawnText(p.x, p.y - 194, 120, '空城 · 一计既出（免CD免内力）', '#cfe8ff', 18);
+  }
+}
+function stDetonateAll(p){
+  if(!G) return;
+  const sp = p || G.player;
+  const A = (typeof skillAtkVal === 'function') ? skillAtkVal(sp) : 0;
+  const mul = stMul(sp), wind = stNow() < (sp.stWindUntil || 0);
+  if(G.stFire && G.stFire.length){
+    for(const f of G.stFire){
+      addEffect('explosion', f.x, f.y - 10, 0.85, {color:'#ff7a3a', r:Math.round(f.r * 1.6)});
+      addEffect('magmaErupt', f.x, f.y, 0.9, {color:'#ff7a3a', r:Math.round(f.r * 1.2),
+        seed:Math.floor(Math.random() * 9999)});
+      heroBurst(f.x, f.y, '#ff6a2a', '#ffcf5a', 180);
+      meleeAoe(sp, f.x, f.y, Math.round(f.r * 1.3), A * 34 * mul * (wind ? 1.6 : 1), {kb:220});
+    }
+    G.stFire.length = 0;
+  }
+  if(G.stArray){
+    const ar = G.stArray;
+    addEffect('runeCircle', ar.x, ar.y, 0.95, {color:'#cfe8ff', color2:'#ffffff', r:ar.r, n:10, speed:-3.4});
+    heroBurst(ar.x, ar.y, '#8fd0ff', '#ffffff', 220);
+    meleeAoe(sp, ar.x, ar.y, ar.r, A * 28 * mul, {kb:260});
+    G.stArray = null;
+  }
+  skShake(20, 0.16, '#ffb04a');
+  G.flash = Math.max(G.flash || 0, 0.2); G.hitFlashColor = '#ffcf5a';
+}
+/* 每帧：分界强制 + 火区灼烧 + 八阵图控场 */
+function stratTick(dt){
+  stEnsure();
+  if(!G || !G.player) return;
+  if(G._stRef !== G){ G._stRef = G; G.stMidX = 0; G.stStratLeft = null; }
+  const p = G.player, q = G.isPvp ? G.player2 : null;
+  const sp = stIsStrat(p) ? p : ((q && stIsStrat(q)) ? q : null);
+  G.stOn = !!sp;
+  if(!sp){ if(G.stFire) G.stFire.length = 0; G.stArray = null; return; }
+  const now = stNow();
+  const mid = stBoundary();
+  if(G.stStratLeft === null || G.stStratLeft === undefined) G.stStratLeft = (sp.x <= mid);
+  const leftBase = !!G.stStratLeft;
+  const padL = mid - ST_BAND * 0.5, padR = mid + ST_BAND * 0.5;
+  const clampSide = function(ent, toLeft){
+    if(!ent || ent.dead) return;
+    if(toLeft){ if(ent.x > padL){ ent.x = padL; stRepel(ent, now); } }
+    else { if(ent.x < padR){ ent.x = padR; stRepel(ent, now); } }
+  };
+  if(G.isPvp){
+    clampSide(sp, leftBase);
+    const other = (sp === p) ? q : p;
+    clampSide(other, !leftBase);
+  } else {
+    clampSide(p, leftBase);
+    if(G.enemies) for(const e of G.enemies) if(e.alive) clampSide(e, !leftBase);
+  }
+  /* 火区 */
+  const A = (typeof skillAtkVal === 'function') ? skillAtkVal(sp) : 0;
+  const wind = now < (sp.stWindUntil || 0);
+  for(let i = G.stFire.length - 1; i >= 0; i--){
+    const f = G.stFire[i];
+    f.t -= dt;
+    if(f.t <= 0){ G.stFire.splice(i, 1); continue; }
+    f.r = (f.r0 || f.r) * (wind ? 1.6 : 1);
+    f.tick = (f.tick || 0) - dt;
+    if(f.tick <= 0){
+      f.tick = 0.5;
+      const dm = A * 2.4 * stMul(sp) * (wind ? 2 : 1);
+      if(dm > 0) meleeAoe(sp, f.x, f.y, f.r, dm, {kb:0});
+      if(typeof spawnParticles === 'function')
+        spawnParticles(f.x + rand(-f.r * 0.6, f.r * 0.6), f.y - rand(0, 18), 4,
+          {color:'#ffb04a', spMin:40, spMax:160, lifeMin:0.3, lifeMax:0.7,
+            sizeMin:2, sizeMax:5, grav:-120});
+    }
+  }
+  /* 八阵图 */
+  const ar = G.stArray;
+  if(ar){
+    ar.t -= dt;
+    if(ar.t <= 0){ G.stArray = null; }
+    else {
+      const owner = ar.owner || sp;
+      const inside = function(ent){
+        return !!ent && !ent.dead && Math.hypot(ent.x - ar.x, (ent.y - ar.y) * 2.2) < ar.r;
+      };
+      const foes = [];
+      if(G.isPvp){ const o = (owner === G.player) ? G.player2 : G.player; if(o) foes.push(o); }
+      else if(G.enemies) for(const e of G.enemies) if(e.alive) foes.push(e);
+      for(const f of foes){
+        if(inside(f)){
+          f.cbSlowUntil = Math.max(f.cbSlowUntil || 0, now + 0.2);
+          f.cbSlow = Math.min(f.cbSlow || 1, 0.60);
+        }
+      }
+      if(inside(owner)){
+        owner.guardUntil = Math.max(owner.guardUntil || 0, now + 0.2);
+        owner.guardCut = 0.30;
+      }
+    }
+  }
+}
+/* 世界层绘制：天河弱水界 / 火区 / 八阵图 / 锦囊牌位 */
+function drawStratWorld(){
+  if(!G || !G.stOn) return;
+  const now = stNow();
+  const mid = G.stMidX || 640;
+  const sp = (G.player && stIsStrat(G.player)) ? G.player
+    : ((G.isPvp && G.player2 && stIsStrat(G.player2)) ? G.player2 : null);
+  const wind = !!(sp && now < (sp.stWindUntil || 0));
+  ctx.save();
+  /* ---- 火区（半透明暖色，不做全屏过曝） ---- */
+  for(const f of G.stFire || []){
+    const r = f.r || 160, ry = r * 0.36;
+    const fade = Math.min(1, f.t / 0.7);
+    ctx.save();
+    ctx.globalAlpha = 0.55 * fade;
+    const g = ctx.createRadialGradient(f.x, f.y, 6, f.x, f.y, r);
+    g.addColorStop(0, 'rgba(255,170,90,0.40)');
+    g.addColorStop(0.5, 'rgba(214,84,38,0.22)');
+    g.addColorStop(1, 'rgba(90,24,8,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(f.x, f.y, r, ry, 0, 0, Math.PI * 2); ctx.fill();
+    for(let i = 0; i < 12; i++){
+      const a = (i / 12) * Math.PI * 2 + now * 0.7;
+      const px = f.x + Math.cos(a) * r * 0.68;
+      const py = f.y + Math.sin(a) * ry * 0.68;
+      const hgt = (26 + 18 * Math.sin(now * 6.5 + i * 1.9)) * fade * (wind ? 1.45 : 1);
+      const wob = Math.sin(now * 5 + i) * 7;
+      ctx.globalAlpha = (0.40 + 0.16 * Math.sin(now * 9 + i)) * fade;
+      const gg = ctx.createLinearGradient(px, py, px + wob, py - hgt);
+      gg.addColorStop(0, 'rgba(255,196,110,0.92)');
+      gg.addColorStop(0.55, 'rgba(255,120,50,0.50)');
+      gg.addColorStop(1, 'rgba(255,80,30,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.moveTo(px - 5, py);
+      ctx.quadraticCurveTo(px - 2 + wob, py - hgt * 0.6, px + wob, py - hgt);
+      ctx.quadraticCurveTo(px + 2 + wob, py - hgt * 0.6, px + 5, py);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (0.24 + 0.08 * Math.sin(now * 7)) * fade;
+    const cg = ctx.createRadialGradient(f.x, f.y - 14, 4, f.x, f.y - 14, r * 0.5);
+    cg.addColorStop(0, 'rgba(255,210,140,0.5)');
+    cg.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.ellipse(f.x, f.y - 14, r * 0.5, r * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  /* ---- 八阵图 ---- */
+  const ar = G.stArray;
+  if(ar){
+    const fade = Math.min(1, ar.t / 0.9);
+    const rr = ar.r || 215;
+    ctx.save();
+    ctx.globalAlpha = 0.9 * fade;
+    const g2 = ctx.createRadialGradient(ar.x, ar.y, 10, ar.x, ar.y, rr);
+    g2.addColorStop(0, 'rgba(190,225,255,0.16)');
+    g2.addColorStop(0.7, 'rgba(120,170,255,0.10)');
+    g2.addColorStop(1, 'rgba(60,90,180,0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.ellipse(ar.x, ar.y, rr, rr * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    for(let ring = 0; ring < 2; ring++){
+      const r2 = ring ? rr * 0.74 : rr;
+      const rot = now * (ring ? -0.9 : 0.6);
+      ctx.strokeStyle = ring ? '#cfe8ff' : '#8fd0ff';
+      ctx.lineWidth = ring ? 1.6 : 2.4;
+      ctx.globalAlpha = (ring ? 0.40 : 0.62) * fade;
+      ctx.beginPath();
+      for(let i = 0; i < 32; i++){
+        const a = rot + (i / 32) * Math.PI * 2;
+        const x = ar.x + Math.cos(a) * r2, y = ar.y + Math.sin(a) * r2 * 0.36;
+        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    const glyphs = ['乾','兑','离','震','巽','坎','艮','坤'];
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 22px "Microsoft YaHei"';
+    for(let i = 0; i < 8; i++){
+      const a = now * 0.5 + (i / 8) * Math.PI * 2;
+      const x = ar.x + Math.cos(a) * rr * 0.86;
+      const y = ar.y + Math.sin(a) * rr * 0.86 * 0.36;
+      ctx.globalAlpha = 0.80 * fade;
+      ctx.fillStyle = i % 2 ? '#cfe8ff' : '#ffffff';
+      ctx.fillText(glyphs[i], x, y - 34);
+    }
+    ctx.restore();
+  }
+  /* ---- 天河弱水界：竖立水幕 + 界河水面，贴地强、向上渐隐 ---- */
+  {
+    const bw = ST_BAND, hw = bw * 0.55;
+    const baseY = (G && G.player) ? (G.player.y + 10) : 620;
+    const topY = baseY - 300;
+    ctx.save();
+    /* 水幕本体 */
+    const body = ctx.createLinearGradient(0, topY, 0, baseY);
+    body.addColorStop(0, 'rgba(120,190,255,0)');
+    body.addColorStop(0.40, 'rgba(120,190,255,0.16)');
+    body.addColorStop(0.76, 'rgba(140,210,255,0.38)');
+    body.addColorStop(1, 'rgba(195,236,255,0.55)');
+    ctx.fillStyle = body;
+    ctx.fillRect(mid - hw, topY, hw * 2, baseY - topY);
+    /* 横向水纹（下半强） */
+    ctx.lineWidth = 1.4;
+    for(let k = 0; k < 9; k++){
+      const yy = topY + ((k + 0.5) / 9) * (baseY - topY);
+      const tt = (yy - topY) / (baseY - topY);
+      if(tt < 0.2) continue;
+      ctx.globalAlpha = 0.10 + 0.28 * tt;
+      ctx.strokeStyle = '#dff2ff';
+      ctx.beginPath();
+      for(let x = mid - hw; x <= mid + hw; x += 6){
+        const wv = Math.sin(x * 0.055 + now * 3.2 + k * 1.7) * 3.4 * tt;
+        if(x === mid - hw) ctx.moveTo(x, yy + wv); else ctx.lineTo(x, yy + wv);
+      }
+      ctx.stroke();
+    }
+    /* 竖向水流 */
+    for(let k = 0; k < 10; k++){
+      const x = mid - hw + (k / 9) * hw * 2;
+      ctx.globalAlpha = 0.07 + 0.13 * (0.5 + 0.5 * Math.sin(now * 2.2 + k));
+      const sg = ctx.createLinearGradient(0, topY + 70, 0, baseY);
+      sg.addColorStop(0, 'rgba(220,242,255,0)');
+      sg.addColorStop(0.7, 'rgba(220,242,255,0.45)');
+      sg.addColorStop(1, 'rgba(255,255,255,0.70)');
+      ctx.strokeStyle = sg;
+      ctx.lineWidth = 1.2 + (k % 3) * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x + Math.sin(now * 1.6 + k) * 4, topY + 70);
+      ctx.lineTo(x, baseY);
+      ctx.stroke();
+    }
+    /* 两侧界棱 */
+    ctx.globalCompositeOperation = 'lighter';
+    for(let sgn = -1; sgn <= 1; sgn += 2){
+      const x = mid + sgn * hw;
+      const eg = ctx.createLinearGradient(0, topY, 0, baseY);
+      eg.addColorStop(0, 'rgba(140,210,255,0)');
+      eg.addColorStop(0.55, 'rgba(160,222,255,0.62)');
+      eg.addColorStop(1, 'rgba(245,253,255,0.98)');
+      ctx.strokeStyle = eg;
+      ctx.globalAlpha = 0.95; ctx.lineWidth = 3.0;
+      ctx.beginPath();
+      ctx.moveTo(x, topY + 20);
+      ctx.lineTo(x + Math.sin(now * 2 + sgn) * 2, baseY);
+      ctx.stroke();
+      ctx.globalAlpha = 0.20; ctx.lineWidth = 16;
+      ctx.stroke();
+    }
+    /* 界河水面（贴地椭圆） */
+    ctx.globalAlpha = 1;
+    const rg = ctx.createRadialGradient(mid, baseY, 6, mid, baseY, hw * 1.5);
+    rg.addColorStop(0, 'rgba(228,248,255,0.50)');
+    rg.addColorStop(0.6, 'rgba(150,210,255,0.22)');
+    rg.addColorStop(1, 'rgba(120,190,255,0)');
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.ellipse(mid, baseY, hw * 1.5, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    /* 河面流动高光 */
+    ctx.globalCompositeOperation = 'lighter';
+    for(let k = 0; k < 3; k++){
+      const oy = baseY - 16 + k * 9;
+      ctx.globalAlpha = 0.10 + 0.10 * Math.sin(now * 2.6 + k * 2);
+      const lg = ctx.createLinearGradient(mid - hw * 1.5, 0, mid + hw * 1.5, 0);
+      lg.addColorStop(0, 'rgba(150,210,255,0)');
+      lg.addColorStop(0.5, 'rgba(235,250,255,1)');
+      lg.addColorStop(1, 'rgba(150,210,255,0)');
+      ctx.fillStyle = lg;
+      ctx.fillRect(mid - hw * 1.5, oy, hw * 3, 2.4);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    /* 断裂处的波纹圈 */
+    ctx.strokeStyle = 'rgba(225,245,255,0.55)';
+    ctx.lineWidth = 1.5;
+    for(let i = 0; i < 3; i++){
+      const rr = hw * (0.5 + i * 0.32) + Math.sin(now * 2 + i) * 5;
+      ctx.globalAlpha = 0.5 - i * 0.12;
+      ctx.beginPath();
+      ctx.ellipse(mid, baseY, rr, rr * 0.17, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    /* 星屑 */
+    for(let i = 0; i < 14; i++){
+      const y = topY + 80 + ((i / 14) * (baseY - topY - 80) + now * 30) % (baseY - topY - 80);
+      const x = mid + Math.sin(i * 2.3 + now * 1.5) * hw * 0.9;
+      ctx.globalAlpha = 0.16 + 0.3 * Math.abs(Math.sin(now * 3 + i));
+      ctx.fillStyle = '#eaf6ff';
+      ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
+    }
+    /* 界名 */
+    ctx.globalAlpha = 0.30;
+    ctx.fillStyle = '#eaf6ff';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = 'bold 20px "Microsoft YaHei"';
+    ctx.fillText('天 河 弱 水 界', mid, baseY + 46);
+    ctx.restore();
+  }
+  /* ---- 星落五丈原：自绘流星长尾 ---- */
+  if(G.stStars && G.stStars.length){
+    for(const st of G.stStars){
+      const tt = (now - st.t0) / st.dur;
+      /* 地面预警圈 */
+      if(tt > -0.25){
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const wr = 46 + 18 * Math.sin(now * 9);
+        ctx.globalAlpha = 0.5;
+        ctx.strokeStyle = '#cfe8ff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(st.x, st.y1, wr, wr * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.18;
+        ctx.beginPath(); ctx.ellipse(st.x, st.y1, wr * 1.7, wr * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      if(tt < 0 || tt > 1) continue;
+      const yStart = -60, yNow = yStart + (st.y1 - yStart) * tt;
+      const tail = 200 + 90 * Math.sin(tt * Math.PI);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const lg = ctx.createLinearGradient(st.x, yNow - tail, st.x, yNow);
+      lg.addColorStop(0, 'rgba(80,140,255,0)');
+      lg.addColorStop(0.35, 'rgba(110,168,255,0.45)');
+      lg.addColorStop(0.78, 'rgba(175,218,255,0.9)');
+      lg.addColorStop(1, 'rgba(255,255,255,1)');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 15 * (0.5 + tt * 0.9);
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(st.x, yNow - tail); ctx.lineTo(st.x, yNow); ctx.stroke();
+      const hg = ctx.createRadialGradient(st.x, yNow, 1, st.x, yNow, 26);
+      hg.addColorStop(0, 'rgba(255,255,255,1)');
+      hg.addColorStop(0.4, 'rgba(190,228,255,0.85)');
+      hg.addColorStop(1, 'rgba(90,150,255,0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.arc(st.x, yNow, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+  /* ---- 锦囊牌位 ---- */
+  if(sp && sp.stCards && sp.stCards.length){
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for(let i = 0; i < 3; i++){
+      const x = sp.x - 54 + i * 54, y = sp.y - 218;
+      const has = i < sp.stCards.length;
+      ctx.globalAlpha = 0.92;
+      ctx.fillStyle = has ? 'rgba(18,36,64,0.86)' : 'rgba(18,28,46,0.35)';
+      ctx.fillRect(x - 18, y - 26, 36, 46);
+      ctx.strokeStyle = has ? (sp.stCards[i].color || '#8fd0ff') : 'rgba(140,170,210,0.35)';
+      ctx.lineWidth = has ? 2 : 1;
+      ctx.strokeRect(x - 18, y - 26, 36, 46);
+      if(has){
+        ctx.fillStyle = sp.stCards[i].color || '#8fd0ff';
+        ctx.font = 'bold 20px "Microsoft YaHei"';
+        ctx.fillText(sp.stCards[i].name, x, y - 2);
+      }
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 ;
 /* ===== js/19c_dream.js ===== */
 /* ============================================================================
@@ -26397,130 +26827,146 @@ function castMonkeyBuddha(){
   });
 }
 
-/* ===================== 卧龙（羽扇 · 阵法） ===================== */
-/* 1 锦囊妙计 */
+/* ===================== 卧龙（羽扇 · 布子成局）★v273 ===================== */
+/* 1 锦囊妙计：抽一张「计」牌（风/火/石/雾），最多存 3 张，每张给六技 +1 颗星 */
 function castStratPouch(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 300);
   skCastPose(p, 0.42, '锦 囊 妙 计', '#8fd0ff', 34);
-  /* ★ v56 职业签名阵：strategist · array */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'array', r:170, h:52,
-    color:'#8fd0ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.25});
-  skAt(180, ()=>{
-    heroShot(p, p.x+p.facing*36, p.y-56, tg.x, tg.y, A*29, 'talisman',
-      ['#8fd0ff','#cfe8ff','#eaf6ff'], {speed:950, w:22, hh:26, scale:1.3});
-    addEffect('runeCircle', tg.x, tg.y, 0.4, {color:'#8fd0ff', color2:'#cfe8ff', r:70, n:6, speed:3});
+  skCastAura(p, 0.52, '#8fd0ff', 4);
+  skAt(160, function(){
+    if(!G || gameState !== 'playing') return;
+    stDrawCard(p);
   });
+  stAfterCast(p, 0);
 }
-/* 2 借东风 */
+/* 2 借东风：3.2 秒内自身法伤 +30%，场上火区半径 ×1.6、灼烧翻倍 */
 function castStratWind(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 320);
   skCastPose(p, 0.56, '借 东 风', '#8fd0ff', 40);
   skCastAura(p, 0.55, '#8fd0ff', 4);
-  for(let i=0;i<3;i++) skAt(280+i*470, ()=>{
-    const s = skSpot(p, tg, 100, 700);
-    heroShot(p, p.x+p.facing*36, p.y-58, s.x, s.y, A*26, 'wind',
-      ['#8fd0ff','#cfe8ff','#ffffff'], {speed:1020, w:28, hh:24, scale:1.6, pierce:2});
-    addEffect('shockWave', s.x, s.y+2, 0.45, {facing:p.facing, r:200, color:'#cfe8ff'});
-    meleeAoe(p, s.x, s.y, 180, A*30, {kb:140});
-    skShake(8, 0.04, '#8fd0ff');
+  p.stWindUntil = (G.t || 0) + 3.2;
+  spawnText(p.x, p.y - 178, 120, '东风 · 法伤 +30%　火势 ×1.6', '#8fd0ff', 22);
+  for(let i = 0; i < 5; i++) skAt(i * 90, function(){
+    if(!G || gameState !== 'playing') return;
+    const s = skSpot(p, tg, 80 + i * 20, 760);
+    addEffect('shockWave', s.x, s.y + 2, 0.5, {facing:p.facing, r:250, color:'#cfe8ff'});
+    for(let k = 0; k < 3; k++)
+      heroShot(p, p.x + p.facing * 36, p.y - 58 - k * 14, s.x, s.y - 20,
+        A * 9 * stMul(p), 'wind', ['#8fd0ff','#cfe8ff','#ffffff'],
+        {speed:1150, w:26, hh:22, scale:1.5, pierce:2});
   });
+  skAt(560, function(){
+    if(!G || gameState !== 'playing') return;
+    meleeAoe(p, p.x + p.facing * 240, p.y, 265, A * 16 * stMul(p), {kb:120});
+    skShake(8, 0.03, '#8fd0ff');
+  });
+  stAfterCast(p, 1);
 }
-/* 3 火烧赤壁 */
+/* 3 火烧赤壁：目标脚下埋一片火区（半径随东风放大），持续灼烧 9 秒 */
 function castStratFire(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 360);
+  const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.7, '火 烧 赤 壁', '#ff7a3a', 44);
-  /* ★ v56 职业签名阵：strategist · array */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'array', r:170, h:52,
-    color:'#8fd0ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.25});
-  for(let i=0;i<6;i++) skAt(i*85, ()=>{
-    const s = skSpot(p, tg, 100, 740);
-    addEffect('groundFire', s.x + rand(-140,140), s.y, 0.6, {color:'#ff7a3a'});
-    addEffect('flameDragon', s.x, s.y, 0.8, {color:'#ff7a3a', r:80, n:18, h:420});
+  skCastAura(p, 0.52, '#8fd0ff', 4);
+  skAt(180, function(){
+    if(!G || gameState !== 'playing') return;
+    stEnsure();
+    const s = skSpot(p, tg, 60, 780);
+    addEffect('hitRing', s.x, s.y, 0.34, {color:'#ffc78f', r:170});
+    addEffect('hitRing', s.x, s.y, 0.5, {color:'#ff9a50', r:110});
+    stAddFire(p, s.x, s.y, 180, ST_FIRE_LIFE);
+    meleeAoe(p, s.x, s.y, 180, A * 20, {kb:120});
+    skShake(12, 0.06, '#ff7a3a');
   });
-  for(let w=0; w<2; w++) skAt(560+w*490, ()=>{
-    const s = skSpot(p, tg, 110, 760);
-    /* ★★ v64 火焰地裂：放射熔岩裂纹 + 中心火柱升腾（分层透明度，非粒子乱堆） */
-    addEffect('magmaErupt', s.x, s.y, 0.95, {color:'#ff7a3a', r:190, seed:Math.floor((G.t||0)*1000)%9999});
-    heroBurst(s.x, s.y, '#ff6a2a', '#ffcf5a', 200);
-    meleeAoe(p, s.x, s.y, 235, A*52, {kb:220});
-    skShake(14, 0.07, '#ff7a3a');
-  });
+  stAfterCast(p, 2);
 }
-/* 4 八阵图 */
+/* 4 八阵图：铺一座阵盘（12 秒），阵内敌人减速 40%，阵内自己减伤 30% */
 function castStratArray(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.66, '八 阵 图', '#8fd0ff', 44);
-  skAt(220, ()=>{
-    const s = skSpot(p, tg, 110, 780);
-    for(let k=0;k<8;k++){
-      const a = k/8*TAU;
-      addEffect('runeCircle', s.x + Math.cos(a)*140, s.y + Math.sin(a)*70, 1.1,
-        {color:'#8fd0ff', color2:'#cfe8ff', r:90, n:8, speed:k%2?2.6:-2.6});
+  skAt(200, function(){
+    if(!G || gameState !== 'playing') return;
+    stEnsure();
+    const s = skSpot(p, tg, 60, 700);
+    G.stArray = { x:s.x, y:s.y, r:215, t:ST_ARRAY_LIFE, owner:p };
+    for(let k = 0; k < 8; k++){
+      const a = k / 8 * TAU;
+      addEffect('runeCircle', s.x + Math.cos(a) * 150, s.y + Math.sin(a) * 54, 0.9,
+        {color:'#8fd0ff', color2:'#cfe8ff', r:70, n:6, speed:k % 2 ? 2.6 : -2.6});
     }
-    addEffect('runeCircle', s.x, s.y, 1.2, {color:'#cfe8ff', color2:'#ffffff', r:220, n:8, speed:-1.8});
-    meleeAoe(p, s.x, s.y, 230, A*34, {kb:100});
-    stunFoes(p, s.x, s.y, 230, 1.2, '八阵', '#8fd0ff');
+    addEffect('runeCircle', s.x, s.y, 1.0, {color:'#cfe8ff', color2:'#ffffff', r:215, n:8, speed:-1.8});
+    meleeAoe(p, s.x, s.y, 215, A * 16, {kb:80});
+    spawnText(s.x, s.y - 196, 120, '八 阵 图 · 敌减速 40% ／ 自身减伤 30%', '#8fd0ff', 20);
+    skShake(10, 0.05, '#8fd0ff');
   });
-  skAt(760, ()=>{
-    const s = skSpot(p, tg, 110, 780);
-    heroBurst(s.x, s.y, '#8fd0ff', '#ffffff', 200);
-    meleeAoe(p, s.x, s.y, 220, A*44, {kb:280, launch:true});
-    skShake(13, 0.07, '#8fd0ff');
-  });
+  stAfterCast(p, 3);
 }
-/* 5 空城计 */
+/* 5 空城计：1.2 秒万法不侵 + 2.2 秒隐身，下一个技能免 CD 免内力 */
 function castStratEmpty(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
   skCastPose(p, 0.76, '空 城 计', '#8fd0ff', 46);
-  /* 抚琴：琴音波纹四散 */
-  for(let i=0;i<7;i++) skAt(i*90, ()=>{
-    addEffect('soundRipple', p.x+p.facing*40, p.y-58, 0.5,
-      {rings:3, color:'#8fd0ff', color2:'#cfe8ff', maxR:200});
+  p.invuln = Math.max(p.invuln || 0, 1.2);
+  p.dsHideUntil = Math.max(p.dsHideUntil || 0, (G.t || 0) + 2.2);
+  p.stFreeNext = true;
+  for(let i = 0; i < 7; i++) skAt(i * 90, function(){
+    if(!G || gameState !== 'playing') return;
+    addEffect('soundRipple', p.x + p.facing * 40, p.y - 58, 0.5,
+      {rings:3, color:'#8fd0ff', color2:'#cfe8ff', maxR:220});
   });
-  for(let w=0; w<2; w++) skAt(600+w*480, ()=>{
-    const s = skSpot(p, tg, 110, 780);
-    heroBurst(s.x, s.y, '#8fd0ff', '#ffffff', 210);
-    addEffect('soundRipple', s.x, s.y, 0.6, {rings:4, color:'#cfe8ff', color2:'#ffffff', maxR:280});
-    meleeAoe(p, s.x, s.y, 240, A*48, {kb:240});
-    stunFoes(p, s.x, s.y, 240, 1.0, '琴音', '#8fd0ff');
-    /* 以静制动：回复自身 */
-    p.mp = Math.min(p.maxMp, p.mp + 24);
-    skShake(12, 0.06, '#8fd0ff');
-  });
+  spawnText(p.x, p.y - 188, 120, '空城 · 万法不侵 ／ 下一计免费', '#cfe8ff', 22);
+  stAfterCast(p, 4);
 }
-/* 6 星落五丈原 */
+/* 6 星落五丈原：落星 7 颗 + 手里每张计牌 +1 颗，收尾引爆场上所有火区与阵盘 */
 function castStratStarfall(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
+  const cards = Math.min(3, (p.stCards || []).length);
+  const stars = 7 + cards;
   skCastPose(p, 1.0, '星 落 五 丈 原', '#6ea8ff', 54);
-  /* ★ v56 职业签名阵：strategist · array */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'array', r:170, h:52,
-    color:'#8fd0ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.25});
-  for(let i=0;i<7;i++) skAt(i*80, ()=>{
-    const s = skSpot(p, tg, 120, 840);
-    addEffect('skyCrack', s.x + rand(-140,140), 110, 0.9, {width:200, color:'#8fd0ff'});
-    addEffect('skillSigil', s.x, s.y, 0.7, {kind:'array', r:150, h:40, color:'#cfe8ff', color2:'#ff7a3a', color3:'#eaf6ff', spin:1.3});
+  skCastAura(p, 0.52, '#8fd0ff', 4);
+  spawnText(p.x, p.y - 206, 120, '计牌 ' + cards + ' 张 · 落星 ' + stars + ' 颗', '#cfe8ff', 20);
+  p.stCards = [];
+  /* ★v273 落星横向铺成一片流星雨：以目标为中线，左右错落撒满敌阵 */
+  const base = skSpot(p, tg, 60, 860);
+  const spread = 460;
+  const spots = [];
+  for(let i = 0; i < stars; i++){
+    const f = stars > 1 ? (i / (stars - 1) - 0.5) : 0;
+    spots.push({
+      x: base.x + f * spread + rand(-26, 26),
+      y: base.y + rand(-30, 30)
+    });
+  }
+  /* ★v273 自绘流星：每颗星登记下落轨迹（长尾 + 地面预警圈） */
+  G.stStars = [];
+  for(let i = 0; i < stars; i++){
+    G.stStars.push({ x:spots[i].x, y1:spots[i].y, t0:(G.t || 0) + 0.12 + i * 0.11, dur:0.42 });
+  }
+  for(let i = 0; i < stars; i++){
+    const s = spots[i];
+    skAt(120 + i * 110, function(){
+      if(!G || gameState !== 'playing') return;
+      addEffect('skyCrack', s.x + rand(-90, 90), 110, 0.9, {width:200, color:'#8fd0ff'});
+      addEffect('lightBloom', s.x, s.y - 30, 0.4, {color:'#cfe8ff', r:150});
+      for(let k = 0; k < 2; k++)
+        heroShot(p, s.x + rand(-60, 60), s.y - 300, s.x, s.y, A * 14 * stMul(p), 'beam',
+          ['#6ea8ff','#cfe8ff','#ffffff'], {speed:1500, w:34, hh:30, scale:2.2, life:0.8});
+    });
+    skAt(330 + i * 110, function(){
+      if(!G || gameState !== 'playing') return;
+      addEffect('runeCircle', s.x, s.y, 0.8, {color:'#8fd0ff', color2:'#ffffff', r:210, n:8, speed:-3.2});
+      heroBurst(s.x, s.y, '#6ea8ff', '#cfe8ff', 200);
+      meleeAoe(p, s.x, s.y, 265, A * 30 * stMul(p), {kb:260, launch:i === stars - 1});
+      skShake(12, 0.07, '#8fd0ff');
+    });
+  }
+  skAt(330 + stars * 110 + 240, function(){
+    if(!G || gameState !== 'playing') return;
+    stDetonateAll(p);
   });
-  const shocks = [820, 1520, 2260];
-  for(let w=0; w<shocks.length; w++) skAt(shocks[w], ()=>{
-    const s = skSpot(p, tg, 120, 860);
-    for(let k=0;k<5;k++){
-      heroShot(p, s.x+rand(-180,180), s.y-360, s.x, s.y, A*36, 'beam',
-        ['#6ea8ff','#cfe8ff','#ffffff'], {speed:1300, w:26, hh:24, scale:1.6, life:0.9});
-    }
-    addEffect('runeCircle', s.x, s.y, 0.8, {color:'#8fd0ff', color2:'#ffffff', r:240, n:8, speed:-3.2});
-    heroBurst(s.x, s.y, '#6ea8ff', '#cfe8ff', 270);
-    meleeAoe(p, s.x, s.y, 290, A*62, {kb:380, launch:w===2});
-    stunFoes(p, s.x, s.y, 270, 0.9, '殒星', '#8fd0ff');
-    skShake(19, 0.12, '#8fd0ff');
-    G.flash = Math.max(G.flash||0, 0.2); G.hitFlashColor = '#cfe8ff';
-    fxHitstop(0.08);
-  });
+  stAfterCast(p, 5);
 }
 
 /* ===================== 丹青客（毛笔 · 水墨） ===================== */
@@ -35620,6 +36066,9 @@ function ensureSkillHoming(p, idx, w, fn){
   /* ★★v272 判官：1~5 技只判罪（零伤害），6 技自己按罪恶百分比精确结算，
      绝不能再补发这 4 道紫色气劲，否则每放一招都会偷偷掉一两百血 */
   if(w.id === 'judge') return;
+  /* ★★v273 卧龙：伤害全部来自「火区灼烧 / 八阵图 / 星落五丈原」自结算，
+     不补发 4 道追踪气劲，否则每招都会在敌营炸一团白色爆浆、伤害对不上 */
+  if(w.id === 'strategist') return;
   /* ★ 不再按函数体跳过：老技能里的实体剑/虚影武器未必带 homingStr，
      统一补一组「职业主题追踪气劲」，保证 36 招每一招都有看得见的追踪。 */
   const th = SKILL_HOMING_THEME[w.id] || SKILL_HOMING_THEME.sword;
@@ -56053,6 +56502,8 @@ function loopBody(now){
     }
   }
   if((gameState === 'playing' || gameState === 'stageClear') && !(typeof G !== 'undefined' && G && G.awaitRevive)) update(dt);
+  /* ★v273 卧龙：天河弱水界分界强制 / 火区灼烧 / 八阵图控场 */
+  if((gameState === 'playing') && typeof stratTick === 'function') stratTick(dt);
   /* ★ 练习模式胜利演出：胜者升空放大 1.6 秒后进入结算画面 */
   if(gameState === 'pvpVictory' && G){
     G._victoryT = (G._victoryT || 0) + dt;
@@ -56254,6 +56705,8 @@ function loopBody(now){
   if(typeof drawSpearRuinWorld === 'function') drawSpearRuinWorld();
   /* ★v237 催梦师·南柯一梦：地面梦纹 / 梦核 / 枷锁，同样在世界层、角色之下 */
   if(typeof drawDreamWorld === 'function') drawDreamWorld();
+  /* ★v273 卧龙：天河弱水界 / 火区 / 八阵图 / 锦囊牌位（世界层、角色之下） */
+  if(typeof drawStratWorld === 'function') drawStratWorld();
 
   if(G){
     /* ★v137 倒地角色保留影子，视觉上明确"躺在地上" */
