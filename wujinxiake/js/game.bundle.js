@@ -20406,109 +20406,113 @@ function drawStratWorld(){
     }
     ctx.restore();
   }
-  /* ---- 天河弱水界：贴图河道（近大远小，水面向下流动） ---- */
+  /* ---- 天河弱水界：贴图河道（梯形透视，水面向下流动） ---- */
   {
     const fade = (G.stFade === undefined) ? 1 : G.stFade;
     const gy = (G.player ? G.player.y : 575);
-    const yTop = gy - 296, yBot = gy + 196;
-    const wTop = 104, wBot = 392;
+    const yTop = gy - 246, yBot = gy + 196;
+    const wTop = 92, wBot = 392;
+    const L = yBot - yTop;
     const img = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.st_river : null;
     const imgOk = !!(img && img.ok && img.naturalWidth > 0);
-    const NF = 22;
+    /* 梯形河道路径（近大远小） */
+    const riverPath = function(){
+      ctx.beginPath();
+      ctx.moveTo(mid - wTop / 2, yTop);
+      ctx.lineTo(mid + wTop / 2, yTop);
+      ctx.lineTo(mid + wBot / 2, yBot);
+      ctx.lineTo(mid - wBot / 2, yBot);
+      ctx.closePath();
+    };
+    const widthAt = function(t0){ return wTop + (wBot - wTop) * t0; };
+    const topFade = function(t0){ return t0 < 0.46 ? Math.pow(t0 / 0.46, 1.7) : 1; };
     ctx.save();
     ctx.globalAlpha = fade;
     if(imgOk){
       const imgH = img.naturalHeight, imgW = img.naturalWidth;
-      const L = yBot - yTop;
       const scroll = (now * 46) % imgH;
+      const NS = 26;
+      ctx.save();
+      riverPath(); ctx.clip();          /* 裁成梯形：两侧边缘不再有阶梯毛边 */
       for(let pass = 0; pass < 2; pass++){
-        if(pass === 1){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.28; }
-        for(let i = 0; i < NF; i++){
-          const t0 = i / NF;
+        if(pass === 1){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.26; }
+        for(let i = 0; i < NS; i++){
+          const t0 = i / NS;
           const y0 = yTop + L * t0;
-          const dh = L / NF;
-          const w = wTop + (wBot - wTop) * (t0 + 0.5 / NF);
-          const sh = Math.max(8, (dh / L) * imgH * 1.6);
+          const dh = L / NS;
+          const sh = Math.max(10, (dh / L) * imgH * 1.7);
           const sy = (t0 * imgH + scroll) % (imgH - sh);
           if(pass === 0){
             let a = 0.94;
-            if(t0 < 0.26) a = 0.94 * Math.pow(t0 / 0.26, 1.5);      /* 顶端彻底淡出，不露硬边 */
+            if(t0 < 0.46) a = 0.94 * Math.pow(t0 / 0.46, 1.7);
             if(t0 > 0.9) a = 0.94 - 0.22 * ((t0 - 0.9) / 0.1);
             ctx.globalAlpha = fade * a;
           }
-          ctx.drawImage(img, 0, sy, imgW, sh, mid - w / 2, y0, w, dh + 1.2);
+          ctx.drawImage(img, 0, sy, imgW, sh, mid - wBot / 2, y0, wBot, dh + 1.4);
         }
       }
+      /* 河床暗边 */
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = fade;
-      /* 河床暗边：两岸压暗，让水面看起来是凹下去的 */
       for(let sgn = -1; sgn <= 1; sgn += 2){
-        for(let i = 0; i < NF; i++){
-          const t0 = i / NF;
-          const y0 = yTop + (yBot - yTop) * t0;
-          const dh = (yBot - yTop) / NF + 1;
-          const w = wTop + (wBot - wTop) * (t0 + 0.5 / NF);
-          const bg = ctx.createLinearGradient(mid + sgn * w / 2, 0, mid + sgn * w * 0.22, 0);
-          bg.addColorStop(0, 'rgba(3,12,22,0.62)');
-          bg.addColorStop(1, 'rgba(3,12,22,0)');
+        for(let i = 0; i < NS; i++){
+          const t0 = i / NS;
+          const y0 = yTop + L * t0;
+          const dh = L / NS + 1.5;
+          const w = widthAt(t0 + 0.5 / NS);
+          const bg = ctx.createLinearGradient(mid + sgn * w / 2, 0, mid + sgn * w * 0.2, 0);
+          bg.addColorStop(0, 'rgba(2,10,20,0.66)');
+          bg.addColorStop(1, 'rgba(2,10,20,0)');
           ctx.fillStyle = bg;
-          ctx.globalAlpha = fade * (t0 < 0.26 ? Math.pow(t0 / 0.26, 1.5) : 1) * 0.85;
-          const x0 = sgn < 0 ? mid - w / 2 : mid + w * 0.22;
-          ctx.fillRect(x0, y0, w * 0.28, dh);
+          ctx.globalAlpha = fade * topFade(t0) * 0.9;
+          const x0 = sgn < 0 ? mid - w / 2 : mid + w * 0.2;
+          ctx.fillRect(x0, y0, w * 0.3, dh);
         }
       }
+      ctx.restore();
       ctx.globalAlpha = fade;
     } else {
-      /* 贴图还没加载完：先用一层水色兜底 */
       const g = ctx.createLinearGradient(0, yTop, 0, yBot);
       g.addColorStop(0, 'rgba(120,190,255,0)');
       g.addColorStop(0.6, 'rgba(120,196,255,0.26)');
       g.addColorStop(1, 'rgba(200,240,255,0.44)');
       ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.moveTo(mid - wTop / 2, yTop); ctx.lineTo(mid + wTop / 2, yTop);
-      ctx.lineTo(mid + wBot / 2, yBot); ctx.lineTo(mid - wBot / 2, yBot);
-      ctx.closePath(); ctx.fill();
+      riverPath(); ctx.fill();
     }
-    /* 两岸水光：沿透视边缘描一条发光亮线 */
+    /* 两岸水光 */
     for(let sgn = -1; sgn <= 1; sgn += 2){
       const eg = ctx.createLinearGradient(0, yTop, 0, yBot);
       eg.addColorStop(0, 'rgba(150,215,255,0)');
-      eg.addColorStop(0.5, 'rgba(170,228,255,0.5)');
-      eg.addColorStop(1, 'rgba(240,252,255,0.95)');
+      eg.addColorStop(0.5, 'rgba(150,215,255,0)');
+      eg.addColorStop(0.72, 'rgba(170,228,255,0.40)');
+      eg.addColorStop(1, 'rgba(240,252,255,0.85)');
       ctx.strokeStyle = eg;
       ctx.lineCap = 'round';
-      ctx.globalAlpha = fade * 0.9; ctx.lineWidth = 2.4;
+      ctx.globalAlpha = fade * 0.85; ctx.lineWidth = 2;
       ctx.beginPath();
-      for(let i = 0; i <= NF; i++){
-        const t0 = i / NF;
-        const w = wTop + (wBot - wTop) * t0;
-        const x = mid + sgn * w / 2 + Math.sin(now * 2.2 + t0 * 6) * 2.5;
-        const y = yTop + (yBot - yTop) * t0;
-        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
+      ctx.moveTo(mid + sgn * wTop / 2, yTop + 4);
+      ctx.lineTo(mid + sgn * wBot / 2, yBot);
       ctx.stroke();
-      ctx.globalAlpha = fade * 0.16; ctx.lineWidth = 12;
+      ctx.globalAlpha = fade * 0.13; ctx.lineWidth = 11;
       ctx.stroke();
     }
-    /* 河面星屑（贴图之外的动态亮点） */
+    /* 河面动态星屑 */
     ctx.globalCompositeOperation = 'lighter';
-    for(let i = 0; i < 16; i++){
-      const t0 = ((i / 16) * 1.0 + (now * 0.10 + i * 0.061)) % 1;
-      const w = wTop + (wBot - wTop) * t0;
-      const x = mid + Math.sin(i * 2.7 + now * 1.3) * w * 0.36;
-      const y = yTop + (yBot - yTop) * t0;
-      ctx.globalAlpha = fade * (0.20 + 0.34 * Math.abs(Math.sin(now * 3.1 + i * 1.7)));
+    for(let i = 0; i < 18; i++){
+      const t0 = ((i / 18) + (now * 0.10 + i * 0.055)) % 1;
+      const w = widthAt(t0), tf = topFade(t0);
+      const x = mid + Math.sin(i * 2.7 + now * 1.3) * w * 0.34;
+      const y = yTop + L * t0;
+      ctx.globalAlpha = fade * tf * (0.18 + 0.34 * Math.abs(Math.sin(now * 3.1 + i * 1.7)));
       ctx.fillStyle = '#eaf8ff';
       ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
     /* 界名 */
-    ctx.globalAlpha = fade * 0.34;
+    ctx.globalAlpha = fade * 0.3;
     ctx.fillStyle = '#eaf8ff';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 20px "Microsoft YaHei"';
-    ctx.fillText('天 河 弱 水 界', mid, yBot - 16);
+    ctx.fillText('天 河 弱 水 界', mid, yBot - 14);
     ctx.restore();
   }
   /* ---- 星落五丈原：自绘流星长尾 ---- */
