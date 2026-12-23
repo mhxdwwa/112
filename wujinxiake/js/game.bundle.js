@@ -20389,7 +20389,7 @@ function pvpHeal(p, amount){
      0.70~2.45  巨剑缓缓垂落（缓出，越落越慢）
      2.45~3.02  悬停在目标头顶，剑身符文与刃口冷光渐亮
      3.02~3.32  猛然贯下，一剑穿透敌身
-     3.32  结算：按剑士自身气血/法力的残留程度决定「一剑斩杀」概率
+     3.32  结算：按【敌人已掉血量】决定「一剑斩杀」概率（掉 90% ≈ 90% 斩杀）
      3.32~4.60  剑身钉在地上，地面炸裂、石板翻起、碎石与尘土四散
      4.60~6.00  剑化光尘散去，乌云退开，目标恢复行动
    ================================================================= */
@@ -20402,17 +20402,21 @@ const SG_T_END   = 6.00;      /* 演出结束 */
 const SG_FREEZE  = 5.30;      /* 剑锁时长 = SG_T_END - SG_T_SHOW */
 const SG_SWORD_H = 760;       /* 巨剑绘制高度（世界像素）：★v259b 672→760，斜插需要更长的剑身 */
 const SG_SWORD_W = 154;       /* 巨剑绘制宽度：贴图 243×1200 原始比例（★v259b 136→154） */
-const SG_KILL_MIN = 0.05;     /* 满血满蓝时的斩杀率 */
-const SG_KILL_MAX = 0.60;     /* 残血残蓝时的斩杀率上限 */
+const SG_EXEC_FLOOR = 0.05;   /* 目标满血时的保底斩杀率（留一点赌的余地） */
+const SG_EXEC_CAP   = 0.95;   /* 上限：掉血 95% 以上基本就是必杀 */
+const SG_EXEC_BOSS  = 0.75;   /* BOSS/精英封顶（它们不会被秒，成功也只重创） */
 
 function sgEaseOut(t){ return 1 - Math.pow(1 - t, 3); }
 function sgEaseIn(t){ return t * t * t; }
-/* 斩杀概率：剑士自身的血量与蓝量越残，剑越快 */
-function sgKillChance(p){
-  const hpFrac = clamp((p.hp || 0) / Math.max(1, p.maxHp || 1), 0, 1);
-  const mpFrac = (p.maxMp ? clamp((p.mp || 0) / p.maxMp, 0, 1) : 0);
-  const lack = clamp(0.62 * (1 - hpFrac) + 0.38 * (1 - mpFrac), 0, 1);
-  return clamp(SG_KILL_MIN + lack * (SG_KILL_MAX - SG_KILL_MIN), SG_KILL_MIN, SG_KILL_MAX);
+/* ★v267 斩杀之机：只看【敌人已经掉了多少血】——掉 90% 就是 90% 概率，
+   掉得越狠越接近必杀；不再看剑士自己的血量/内力（用户口径）。 */
+function sgKillChance(p, v){
+  const mx = Math.max(1, (v && v.maxHp) || 1);
+  const hpFrac = clamp(((v && v.hp) || 0) / mx, 0, 1);
+  const lost = clamp(1 - hpFrac, 0, 1);
+  const isBoss = !!(v && (v.isBoss || v.boss || v.elite || (v.def && v.def.boss)));
+  const cap = isBoss ? SG_EXEC_BOSS : SG_EXEC_CAP;
+  return clamp(lost, SG_EXEC_FLOOR, cap);
 }
 /* 剑尖的世界 Y 坐标：露头 → 缓缓垂落 → 悬停 → 贯下 → 钉死 */
 function sgTipY(el, vy){
@@ -20452,7 +20456,7 @@ function castSwordTianmen(){
   p.facing = (vx < p.x) ? -1 : 1;
   G.swordGate = {
     t0:(G.t || 0), p:p, v:v, vx:vx, vy:vy, facing:p.facing,
-    hitDone:false, frozen:false, exec:false, execP:sgKillChance(p), result:'',
+    hitDone:false, frozen:false, exec:false, execP:sgKillChance(p, v), result:'',
     clouds:null, seed:(Math.floor((G.t||0)*1000) ^ 0x5f3a)
   };
   sgBuildClouds(G.swordGate);
@@ -20508,7 +20512,7 @@ function sgResolve(ev){
   }
   if(!v || v.dead){ ev.result = 'none'; return; }
   const isBoss = !!(v.isBoss || v.boss || v.elite || (v.def && v.def.boss));
-  const chance = sgKillChance(p);
+  const chance = sgKillChance(p, v);
   ev.execP = chance;
   const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
                ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true, noCounter:true};
@@ -20940,7 +20944,8 @@ function drawSwordGateScreen(){
       ctx.globalAlpha = sk2;
       ctx.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
       ctx.fillStyle = '#b9c9d8';
-      ctx.fillText('剑 锁 · 敌 不 能 动　　斩 杀 之 机 ' + Math.round(Math.max(0, ev.execP || 0) * 100) + '%', VW / 2, by + 54);
+      const _ep = sgKillChance(ev.p, ev.v);
+      ctx.fillText('剑 锁 · 敌 不 能 动　　斩 杀 之 机 ' + Math.round(clamp(_ep, 0, 1) * 100) + '%', VW / 2, by + 54);
     }
   }
   ctx.globalAlpha = 1;
@@ -27886,7 +27891,7 @@ try{
   /* ★v253 棋圣一子定乾坤：天外食指 / 白子 / 黑子（实体透明贴图） */
   regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=266');   /* ★v265 换成用户参考图里那根白雾巨指 */
   /* ★v265 剑气模型：直接从剑士角色图集里抠出来的那把剑 */
-  regFxImgLazy('sw_blade',   'assets/fx/sw_blade.webp?v=265');
+  regFxImgLazy('sw_blade',   'assets/fx/sw_blade.webp?v=267');
   regFxImgLazy('cf_stone_w', 'assets/fx/cf_stone_w.webp?v=253');
   regFxImgLazy('cf_stone_b', 'assets/fx/cf_stone_b.webp?v=253');
   /* ★v255 四职业实体贴图特效：金字墨爆 / 金笔锋 / 金莲台 / 佛光气墙 / 铁砧 / 锻魂 / 箭域法阵 / 落星光柱 */
@@ -29229,7 +29234,7 @@ function sqvDrawBlade(x, y, rot, alpha, len, wid){
     ctx.translate(x, y);
     ctx.rotate(rot - Math.PI / 2);
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    ctx.drawImage(_sb, -W2 * 0.6652, -H2 * 0.9979, W2, H2);
+    ctx.drawImage(_sb, -W2 * 0.4950, -H2 * 0.9786, W2, H2);
     ctx.restore();
     return;
   }
@@ -35294,7 +35299,19 @@ function tryUseSkill(p, idx){
     spawnText(p.x, p.y - 100, 140, '转速未满 3 档 · 先抽陀', '#7fd4ff', 18);
     return;
   }
-  if(p.cds[idx] > 0) return;
+  /* ★v267 剑士「斩杀之机」：目标气血跌破 20% 时，6 技「一剑开天门」无条件可用【一次】
+     —— 无视冷却、不耗内力；用掉后回到正常冷却与耗蓝，目标回血到 20% 以上才重新上膛。 */
+  let sgFreeUlt = false;
+  if(w.id === 'sword' && idx === 5){
+    let foe = null;
+    if(G && G.isPvp){ foe = (p === G.player) ? G.player2 : G.player; }
+    else if(typeof skAim === 'function'){ foe = skAim(p, 900); }
+    const foeAlive = !!(foe && !foe.dead && !(typeof skAlive === 'function' && !skAlive(foe)));
+    const fFrac = foeAlive ? clamp((foe.hp || 0) / Math.max(1, foe.maxHp || 1), 0, 1) : 1;
+    if(fFrac >= 0.20) p.swordFreeReady = true;     /* 回到 20% 以上 → 重新上膛 */
+    sgFreeUlt = (fFrac < 0.20 && p.swordFreeReady !== false);
+  }
+  if(p.cds[idx] > 0 && !sgFreeUlt) return;
   /* ★v241 剑士「残躯」：气血低于 30% 时，6 技「一剑开天门」不耗内力（冷却照常计算） */
   const isSwordFreeUlt = (w.id === 'sword' && idx === 5
                           && (p.hp || 0) < (p.maxHp || 1) * 0.30);
@@ -35308,6 +35325,12 @@ function tryUseSkill(p, idx){
     /* ★v231 息壤空大返还：这一发大招不耗内力（也不校验内力） */
     p.earthFreeUlt = false;
     spawnText(p.x, p.y - 176, 150, '山·未落空 · 本次不耗内力', '#c8ff8a', 18);
+  } else if(sgFreeUlt){
+    /* ★v267 斩杀之机：这一发既不校验也不扣内力，用完即消耗（CD 照常重新计） */
+    p.swordFreeReady = false;
+    p.swordFreeUltT = (G.t || 0) + 1.6;
+    spawnText(p.x, p.y - 186, 150, '斩 杀 之 机 · 冷 尽 内 无', '#ff8a9a', 21);
+    addEffect('hitRing', p.x, p.y - 40, 0.55, {color:'#ff8a9a', r:84});
   } else if(isSwordFreeUlt){
     /* ★v241 残躯免蓝：不扣内力、不校验内力，CD 走下面同一套计算 */
     p.swordFreeUltT = (G.t || 0) + 1.4;
