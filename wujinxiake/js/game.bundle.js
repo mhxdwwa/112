@@ -16704,7 +16704,9 @@ function cfFinger(tipX, tipY, len, wTip, alpha, tilt){
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(tipX, tipY);
     ctx.rotate(-0.012 + tilt);
-    ctx.drawImage(_fi, -W * 0.5, -H, W, H);
+    /* ★v261 贴图里指身/指甲偏在左侧（实测横向质心 0.339），按指甲中心对齐落点，
+       否则指尖会歪出敌人头顶一大截 */
+    ctx.drawImage(_fi, -W * 0.339, -H * 0.94, W, H);
     ctx.restore();
     return;
   }
@@ -17120,23 +17122,23 @@ const GG_CHARS = {
 
 /* ---- 2. 五行配置 ---- */
 const GG_ELEMS = [
-  { ch:'金', name:'金', title:'金 · 锐 锋 破 甲', pose:0.52, range:560, write:0.55, fly:0.36, size:176,
+  { ch:'金', name:'金', title:'金 · 锐 锋 破 甲', pose:0.52, range:1200, write:0.55, fly:0.36, size:176,
     aoe:170, pvpFrac:10, flatMul:46, shake:10,
     pal:{ hot:'#fffbe8', mid:'#f2d98a', dark:'#a8812f', glow:'#ffd76a' },
     st:{ st:'armorBreak', stName:'锐金·裂甲', stDur:5, stVal:0.30 } },
-  { ch:'木', name:'木', title:'木 · 缠 藤 缚 身', pose:0.52, range:600, write:0.55, fly:0.40, size:176,
+  { ch:'木', name:'木', title:'木 · 缠 藤 缚 身', pose:0.52, range:1200, write:0.55, fly:0.40, size:176,
     aoe:165, pvpFrac:10, flatMul:46, shake:9,
     pal:{ hot:'#f0ffe0', mid:'#a9d96a', dark:'#4f7f2c', glow:'#9fe36a' },
     st:{ st:'root', stName:'青木·缠藤', stDur:1.2 } },
-  { ch:'水', name:'水', title:'水 · 玄 波 滞 流', pose:0.52, range:620, write:0.55, fly:0.42, size:176,
+  { ch:'水', name:'水', title:'水 · 玄 波 滞 流', pose:0.52, range:1200, write:0.55, fly:0.42, size:176,
     aoe:175, pvpFrac:10, flatMul:46, shake:9,
     pal:{ hot:'#eaf7ff', mid:'#8ccdf5', dark:'#2f6390', glow:'#7fd0ff' },
     st:{ st:'slow', stName:'玄水·滞流', stDur:3, stVal:0.70, slowDur:3 } },
-  { ch:'火', name:'火', title:'火 · 朱 焰 焚 身', pose:0.52, range:580, write:0.55, fly:0.38, size:176,
+  { ch:'火', name:'火', title:'火 · 朱 焰 焚 身', pose:0.52, range:1200, write:0.55, fly:0.38, size:176,
     aoe:185, pvpFrac:10, flatMul:46, shake:11,
     pal:{ hot:'#fff0d0', mid:'#ff9a4a', dark:'#a83a12', glow:'#ff7a3d' },
     st:{ st:'dot', stName:'朱火·焚身', stDur:4, stVal:0.012, elem:'fire' } },
-  { ch:'土', name:'土', title:'土 · 厚 土 震 骨', pose:0.52, range:540, write:0.55, fly:0.34, size:176,
+  { ch:'土', name:'土', title:'土 · 厚 土 震 骨', pose:0.52, range:1200, write:0.55, fly:0.34, size:176,
     aoe:200, pvpFrac:10, flatMul:46, shake:12,
     pal:{ hot:'#fff6da', mid:'#dcb970', dark:'#7a5a26', glow:'#e8c273' },
     st:{ st:'hurt', stName:'厚土·震骨', stDur:0.9 } }
@@ -17597,8 +17599,8 @@ function ggCastDerive(){
   const now = G.t || 0;
   const A = skillAtkVal(p);
   if(typeof playSound === 'function') playSound('skillCast');
-  const tg = skAim(p, 700);
-  const s = skSpot(p, tg, 180, 760);
+  const tg = skAim(p, 1400);
+  const s = skSpot(p, tg, 180, 1400);
   p.facing = (s.x >= p.x) ? 1 : -1;
   skCastPose(p, 1.55, '五 行 衍 化', '#ffd76a', 46);
   /* 书写全程霸体 */
@@ -27862,7 +27864,7 @@ try{
   regFxImgLazy('spin_grip', 'assets/fx/spin_grip.webp?v=249');
   regFxImgLazy('spin_fish', 'assets/fx/spin_fish.webp?v=249');
   /* ★v253 棋圣一子定乾坤：天外食指 / 白子 / 黑子（实体透明贴图） */
-  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=253');
+  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=261');
   regFxImgLazy('cf_stone_w', 'assets/fx/cf_stone_w.webp?v=253');
   regFxImgLazy('cf_stone_b', 'assets/fx/cf_stone_b.webp?v=253');
   /* ★v255 四职业实体贴图特效：金字墨爆 / 金笔锋 / 金莲台 / 佛光气墙 / 铁砧 / 锻魂 / 箭域法阵 / 落星光柱 */
