@@ -3914,7 +3914,7 @@ function setupTouchControls(){
           /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，触屏也别拦 */
           const _freeUlt = (WEAPONS[p.weaponIdx].id === 'sword' && idx === 5
                             && (p.hp || 0) < (p.maxHp || 1) * 0.30);
-          if(p.mp < sk.cost && !_freeUlt){
+          if(p.mp < sk.cost && !_freeUlt && WEAPONS[p.weaponIdx].id !== 'judge'){
             showToast('内力不足（需要 ' + sk.cost + '）', '#7fd4ff');
             return;
           }
@@ -3993,20 +3993,37 @@ function updateSkillButtonCD(){
       const cd = p.cds[i] || 0, mpCost = w.skills[i].cost;
       /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，按钮不再置灰，改发绿光 */
       const freeUlt = (w.id === 'sword' && i === 5 && (p.hp || 0) < (p.maxHp || 1) * 0.30);
+      /* ★v272 判官：不耗内力（不吃内力门槛）；已判过的罪、以及没有罪恶时的大招 —— 置灰不亮 */
+      const isJudge = (w.id === 'judge');
+      const jdFoe = isJudge ? ((p === G.player) ? G.player2 : G.player) : null;
+      let jdBlocked = false;
+      if(isJudge && jdFoe){
+        if(i < 5) jdBlocked = !!(jdFoe.jdJudged && jdFoe.jdJudged[i]);
+        else jdBlocked = !((jdFoe.jdSin || 0) > 0);
+      }
       const old = btn.querySelector('.cd-overlay'); if(old) old.remove();
       if(cd>0){
         btn.classList.add('on-cd');
         btn.style.boxShadow = '';
+        btn.style.filter = '';
         const ov = document.createElement('div');
         ov.className = 'cd-overlay'; ov.textContent = cd.toFixed(1);
         btn.appendChild(ov);
-      } else if(p.mp < mpCost && !freeUlt){ 
+      } else if(jdBlocked){
+        /* 已判之罪 / 无罪恶可判：灰掉，不再发光 */
+        btn.classList.add('on-cd');
+        btn.style.opacity = '0.28';
+        btn.style.filter = 'grayscale(1)';
+        btn.style.boxShadow = '';
+      } else if(p.mp < mpCost && !freeUlt && !isJudge){
         btn.classList.add('on-cd'); 
         btn.style.opacity='0.38';
+        btn.style.filter = '';
         btn.style.boxShadow = '';
       }
       else {
         btn.classList.remove('on-cd'); btn.style.opacity='0.58';
+        btn.style.filter = '';
         btn.style.boxShadow = freeUlt ? '0 0 14px rgba(110,255,170,0.9), inset 0 0 10px rgba(110,255,170,0.35)' : '';
       }
     }
@@ -5724,7 +5741,7 @@ const WEAPONS = [
       {name:'万枪归宗',key:'3',cost:40,cd:13.5,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:3.9,src:'基础枪技',desc:'万枪自天而降，覆盖整片战场'},
       {name:'百鸟朝凤枪',key:'4',cost:26,cd:9.5,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.4,src:'三国 · 童渊传赵云',desc:'枪尖化百鸟，朝凤而鸣——百鸟绕身，一枪穿心'},
       {name:'暴雨梨花枪',key:'5',cost:46,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:10.2,src:'杨家枪法 · 《说唐》',desc:'枪影如暴雨梨花，密不透风，无处可避'},
-      {name:'力拔山兮·霸王扛鼎',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:17.0,src:'楚汉 · 西楚霸王 · 《垓下歌》',desc:'霸王虚影自地脉临世，时空为之一滞；一杆巨枪悬于敌人头顶缓缓斜压，随后贯落大地——25% 最大生命、破防 20%，落点炸出熔金碎地并留存 10 秒'}
+      {name:'力拔山兮·霸王扛鼎',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:17.0,src:'楚汉 · 西楚霸王 · 《垓下歌》',desc:'霸王虚影自地脉临世，时空为之一滞；手中长枪自天顶缓缓斜压、贯入敌人脚下的地面——30% 最大生命。未插死则长枪插地留世 15 秒：自身攻速/攻击/移速/回血回蓝 +30%，敌人破甲受创 +20%；一枪插死则长枪钉在尸体上不散'}
     ] },
   { id:'fist', name:'龙拳', color:'#ffcc33', atkMul:0.95, dmgType:'phys',
     combo:[ {type:'wardOff',dmg:0.8,reach:115,windup:0.12,strike:0.05,recover:0.07,kb:100,sound:'fistPunch'},{type:'rollback',dmg:0.8,reach:110,windup:0.11,strike:0.05,recover:0.06,kb:110,sound:'fistPunch'},{type:'press',dmg:1.0,reach:120,windup:0.13,strike:0.06,recover:0.08,kb:150,sound:'fistPunch'},{type:'push',dmg:1.3,reach:125,windup:0.15,strike:0.07,recover:0.10,kb:220,sound:'fistPunch'},{type:'cloudHands',dmg:2.4,reach:135,windup:0.20,strike:0.10,recover:0.18,kb:400,launch:true,sound:'fistPunch'} ],
@@ -5946,11 +5963,11 @@ const WEAPONS = [
   { id:'judge', name:'判官笔', color:'#9b6dff', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:210,windup:0.06,strike:0.05,recover:0.11,kb:150,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:220,windup:0.07,strike:0.06,recover:0.13,kb:180,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:230,windup:0.09,strike:0.07,recover:0.15,kb:210,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:240,windup:0.11,strike:0.09,recover:0.19,kb:270,sound:'swordSwing'},{type:'slam',dmg:2.7,reach:250,windup:0.16,strike:0.11,recover:0.31,kb:440,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'判罪·卸甲',key:'1',cost:0,cd:1.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'阴司判官笔 · 一罪',desc:'朱笔在敌人身上写下第一条罪状：防御 -18%，罪恶 +18%（普攻墨滴每滴再 +1%）· 不耗内力'},
-      {name:'判罪·夺锋',key:'2',cost:0,cd:3.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'阴司生死簿 · 二罪',desc:'第二条罪状：攻击力 -16%，罪恶 +16%（墨滴另计）· 不耗内力'},
-      {name:'判罪·锁腕',key:'3',cost:0,cd:4.4,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'黑白无常·勾魂索 · 三罪',desc:'第三条罪状：攻击速度 -17%，罪恶 +17%（墨滴另计）· 不耗内力'},
-      {name:'判罪·钉足',key:'4',cost:0,cd:6.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'判官铁面 · 四罪',desc:'第四条罪状：移动速度 -18%，罪恶 +18%（墨滴另计）· 不耗内力'},
-      {name:'判罪·绝祀',key:'5',cost:0,cd:8.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'阴司万鬼 · 五罪',desc:'第五条罪状：回复力 -20%，罪恶 +20%（墨滴另计）· 不耗内力'},
+      {name:'判罪·卸甲',key:'1',cost:0,cd:1.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'阴司判官笔 · 一罪',desc:'朱笔写下第一条罪状：只削防御 -15%~20%（随机）、罪恶 +15%~20%，本身零伤害 · 普攻墨滴每滴 +1%（最多 +5%）· 不耗内力'},
+      {name:'判罪·夺锋',key:'2',cost:0,cd:3.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'阴司生死簿 · 二罪',desc:'第二条罪状：只削防御 -15%~20%（随机）、罪恶 +15%~20%，本身零伤害 · 墨滴另计 · 不耗内力'},
+      {name:'判罪·锁腕',key:'3',cost:0,cd:4.4,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'黑白无常·勾魂索 · 三罪',desc:'第三条罪状：只削防御 -15%~20%（随机）、罪恶 +15%~20%，本身零伤害 · 墨滴另计 · 不耗内力'},
+      {name:'判罪·钉足',key:'4',cost:0,cd:6.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'判官铁面 · 四罪',desc:'第四条罪状：只削防御 -15%~20%（随机）、罪恶 +15%~20%，本身零伤害 · 墨滴另计 · 不耗内力'},
+      {name:'判罪·绝祀',key:'5',cost:0,cd:8.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'阴司万鬼 · 五罪',desc:'第五条罪状：只削防御 -15%~20%（随机）、罪恶 +15%~20%，本身零伤害 · 墨滴另计 · 不耗内力'},
       {name:'生死·罪不容赦',key:'6',cost:0,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'十殿阎罗·终审',desc:'五罪加身，总和即判：按目标累积的罪恶百分比扣其最大生命，满 100% 当场勾魂（普通小怪直接判死）；判后罪状清零 · 不耗内力'}
     ] },
   { id:'chess', name:'纹枰棋盘', color:'#d8c8a0', atkMul:1.03, dmgType:'magic',
@@ -6073,7 +6090,7 @@ const BASIC_ATK_GAP = {
   poet:0.42, serpent:0.50, bomber:0.58, wind:0.38, earth:0.64,
   jiangshi:0.56, ghost:0.50, demon:0.48,
   /* ★v135 新增9职业攻速梯度 */
-  judge:0.50, chess:0.52, mirror:0.48, wealth:0.52, forge:0.62, ball:0.42, devour:0.58, spin:0.40, mole:0.66, dice:0.50
+  judge:1.00, chess:0.52, mirror:0.48, wealth:0.52, forge:0.62, ball:0.42, devour:0.58, spin:0.40, mole:0.66, dice:0.50
 };
 function basicAtkGap(p){
   const w = p && WEAPONS[p.weaponIdx];
@@ -6081,6 +6098,8 @@ function basicAtkGap(p){
   /* ★★v128 攻速削弱：atkSlowMul=0.5 表示攻速减半，所以实际普攻间隔翻倍。 */
   const now = G ? (G.t||0) : 0;
   if(p && (p.atkSlowUntil||0) > now) gap /= (p.atkSlowMul || 0.5);
+  /* ★v272 霸王枪「长枪留世」：攻速 +30% */
+  if(p && (p.slBuffUntil||0) > now) gap /= 1.30;
   return gap;
 }
 
@@ -13662,6 +13681,8 @@ function damagePvpPlayer(target,dmg,src,opt){
     }
     return;
   }
+  /* ★v272 霸王枪「长枪留世」：攻击力 +30% */
+  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= 1.30;
   /* ★★v271 判官「以罪量刑」：按最大生命百分比精确结算，不吃防御/护盾/破防/连携/预算任何倍率 */
   if(opt.exactPct && target.hp !== undefined){
     const _ed = Math.max(1, Math.round(dmg));
@@ -13926,6 +13947,8 @@ function damagePvpPlayer(target,dmg,src,opt){
 function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
   if(!e.alive) return;
+  /* ★v272 霸王枪「长枪留世」：攻击力 +30% */
+  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= 1.30;
   /* ★★v271 判官「以罪量刑」：刷图侧同样精确百分比（不吃防御减伤/格挡/护盾） */
   if(opt.exactPct){
     const _ed = Math.max(1, Math.round(dmg));
@@ -14592,10 +14615,13 @@ function v137Hit(c, waves, w, opt){
   const s = v137Spot(c);
   const R = (opt.radius || 145) + c.idx * 22;
   const _mul = (opt.dmgMul === undefined) ? 1 : opt.dmgMul;   /* ★v269 辅助技单独压伤害 */
-  meleeAoe(c.p, s.x, s.y, R, c.A * c.dmg * _mul / waves, {
-    kb: 120 + c.idx * 45,
-    launch: !!opt.launch && w === waves - 1
-  });
+  /* ★v272 判官 1~5 技：纯判罪，零伤害、不击退，只削防御与加罪恶 */
+  if(!opt.noDamage){
+    meleeAoe(c.p, s.x, s.y, R, c.A * c.dmg * _mul / waves, {
+      kb: 120 + c.idx * 45,
+      launch: !!opt.launch && w === waves - 1
+    });
+  }
   if(opt.stun && w === 0){
     stunFoes(c.p, s.x, s.y, R, opt.stun, opt.label || c.label, opt.stunColor || c.color);
   }
@@ -14775,32 +14801,20 @@ function judgeApplySin(p, t, idx){
   t.jdJudged = t.jdJudged || [false, false, false, false, false];
   if(t.jdJudged[idx]) return;            /* 每个敌人每条罪只判一次 */
   t.jdJudged[idx] = true;
-  const ink  = (p.jdInk || 0);
+  /* ★★v272 每条罪的削减幅度与罪恶值都在 15~20 之间随机；墨滴最多 +5%，
+     所以「每一招之前普攻 5 次」就绝对能把这一招顶到满 20%。 */
+  const base = 15 + Math.floor(Math.random() * 6);      /* 15~20 */
+  const ink  = Math.min(5, (p.jdInk || 0));
   const gear = Math.floor(((p.statStatusPower) || 0) / 4);
-  const gain = cfg.pct + ink + gear;
+  const gain = base + ink + gear;
   p.jdInk = 0;
   const now = G.t || 0;
   t.jdSin = Math.min(JD_SIN_CAP, (t.jdSin || 0) + gain);
-  /* ---- 真实削属性（持久到本场战斗结束） ---- */
-  if(idx === 0) t.jdDefFrac = Math.min(0.60, (t.jdDefFrac || 0) + cfg.pct / 100);
-  if(idx === 1) t.jdAtkFrac = Math.min(0.60, (t.jdAtkFrac || 0) + cfg.pct / 100);
-  if(idx === 2){
-    t.atkSlowUntil = Math.max(t.atkSlowUntil || 0, now + 9999);
-    t.atkSlowMul = Math.max(0.30, (t.atkSlowMul || 1) * (1 - cfg.pct / 100));
-  }
-  if(idx === 3){
-    t.elemFx = Object.assign({}, t.elemFx || {}, {
-      kind:'judge', name:'钉足', color:'#9b6dff',
-      slow: Math.max(0.30, ((t.elemFx && t.elemFx.slow) || 1) * (1 - cfg.pct / 100)),
-      dot:0, until: now + 9999, nextTick: now + 30
-    });
-    t.cbSlow = Math.max(0.30, (t.cbSlow || 1) * (1 - cfg.pct / 100));
-    t.cbSlowUntil = Math.max(t.cbSlowUntil || 0, now + 9999);
-  }
-  if(idx === 4) t.jdRegenFrac = Math.min(0.80, (t.jdRegenFrac || 0) + cfg.pct / 100);
+  /* ---- ★v272 每条罪只削【防御】（可叠，封顶 -60%），零伤害、不动其它属性 ---- */
+  t.jdDefFrac = Math.min(0.60, (t.jdDefFrac || 0) + base / 100);
   /* ---- 表现 ---- */
-  spawnText(t.x, t.y - 152, 150, '罪·' + cfg.short + '　' + cfg.attr + ' -' + cfg.pct + '%', cfg.color, 21);
-  spawnText(t.x, t.y - 122, 150, '罪恶 ' + Math.round(t.jdSin) + '%' + (ink ? '（墨 +' + ink + '）' : ''), '#c69cff', 19);
+  spawnText(t.x, t.y - 152, 150, '罪·' + cfg.short + '　防御 -' + base + '%', cfg.color, 22);
+  spawnText(t.x, t.y - 120, 150, '罪恶 ' + Math.round(t.jdSin) + '%' + (ink ? '（墨 +' + ink + '）' : ''), '#c69cff', 26);
   addEffect('hitRing', t.x, t.y - 40, 0.42, { color: cfg.color, r: 96 });
   fx137Burst(t.x, t.y - 70, 'page', cfg.color, 10, { spMin: 80, spMax: 260 });
   skShake(6, 0.08, cfg.color);
@@ -14905,31 +14919,31 @@ function judgeCast(c){
 function castJudgeBrush(){
   return v137Cast(v137Begin(0, '判 罪 · 卸 甲', '#ff8a5a', false), {
     shape:'page', shots:3, delay:260, impact:judgeImpact, onCast:judgeCast,
-    hit:{ radius:150, dmgMul:0.35 }
+    hit:{ radius:150, dmgMul:0, noDamage:true }
   });
 }
 function castJudgeContract(){
   return v137Cast(v137Begin(1, '判 罪 · 夺 锋', '#ff6f5a', false), {
     shape:'page', shots:3, delay:280, impact:judgeImpact, onCast:judgeCast,
-    hit:{ radius:158, dmgMul:0.35 }
+    hit:{ radius:158, dmgMul:0, noDamage:true }
   });
 }
 function castJudgeHook(){
   return v137Cast(v137Begin(2, '判 罪 · 锁 腕', '#ffb04a', false), {
     shape:'chain', shots:4, delay:300, impact:judgeImpact, onCast:judgeCast,
-    hit:{ radius:166, dmgMul:0.35 }
+    hit:{ radius:166, dmgMul:0, noDamage:true }
   });
 }
 function castJudgeImpartial(){
   return v137Cast(v137Begin(3, '判 罪 · 钉 足', '#9b6dff', false), {
     shape:'page', shots:4, delay:300, impact:judgeImpact, onCast:judgeCast,
-    hit:{ radius:172, shake:true, dmgMul:0.35 }
+    hit:{ radius:172, shake:true, dmgMul:0, noDamage:true }
   });
 }
 function castJudgeGhostTrial(){
   return v137Cast(v137Begin(4, '判 罪 · 绝 祀', '#c69cff', false), {
     shape:'chain', shots:5, delay:300, impact:judgeImpact, onCast:judgeCast,
-    hit:{ radius:180, shake:true, dmgMul:0.35 }
+    hit:{ radius:180, shake:true, dmgMul:0, noDamage:true }
   });
 }
 /* 6 技：生死·罪不容赦（自定义演出：生死簿翻开 → 落判） */
@@ -28485,6 +28499,7 @@ try{
   regFxImgLazy('sl_lord',     'assets/fx/sl_lord.webp?v=271');
   regFxImgLazy('sl_ruin',     'assets/fx/sl_ruin.webp?v=271');
   regFxImgLazy('sl_ruin_dim', 'assets/fx/sl_ruin_dim.webp?v=271');
+regFxImgLazy('sl_spear',    'assets/fx/sl_spear.webp?v=272');
 }catch(e){}
 /* 后台预热：只给妖圣开小灶，其它职业一张都不多下 */
 (function(){
@@ -33268,11 +33283,14 @@ const SL_T_END    = 6.60;   /* 演出结束 */
 const SL_RESIDUE  = 10.0;   /* 碎地留存（世界层只画地面痕迹） */
 const SL_R        = 520;    /* 法阵/余波半径 */
 const SL_AHEAD    = 0.46;   /* 地面椭圆压扁 */
-const SL_TILT     = 0.42;   /* 最终倾角（约 24°） */
+const SL_TILT     = 0.70;   /* 最终倾角（约 40°）：枪自施法者一侧斜插下来 */
 const SL_BREAK_DUR = 8.0;
 const SL_BREAK_MUL = 1.20;
-const SL_DMG_FRAC  = 0.25;
-const SL_SPEAR_L   = 300;   /* 巨枪长度（像素）：整杆要能看全，才读得出是「枪」 */
+const SL_DMG_FRAC  = 0.30;   /* ★v272 敌人最大生命的 30% */
+const SL_SPEAR_L   = 620;    /* 巨枪长度：直接用角色手里那杆长枪的贴图整杆画出 */
+const SL_PERSIST   = 15.0;   /* 未击杀时长枪留在地图的秒数 */
+const SL_BUFF      = 1.30;   /* 长枪留世：攻速/攻击/移速/回血回蓝 +30% */
+const SL_BUFF_R    = 560;    /* 破甲光环半径 */
 
 function slEase(k){ k = clamp(k, 0, 1); return 1 - Math.pow(1 - k, 2.6); }
 function slEaseIn(k){ k = clamp(k, 0, 1); return Math.pow(k, 2.6); }
@@ -33373,33 +33391,34 @@ function scSpearUp(h, o){
 /* ---------- 巨枪姿态：tip（枪尖世界坐标）+ 倾角 + 长度 + 透明度 ---------- */
 function slSpearPose(ev, el, now){
   const v = ev.v;
-  const headY = (v && !v.dead) ? (v.y - (v.h || 90) * 0.92) : ev.iy;
-  const headX = (v && !v.dead) ? v.x : ev.ix;
-  /* 命中之后钉在原地 */
+  const facing = (ev.p && ev.p.facing) || 1;
+  const gx = (v && !v.dead) ? v.x : ev.ix;
+  const groundY = (v && !v.dead) ? v.y : ev.iy;      /* 落点＝敌人脚下的地面 */
+  const tFull = -SL_TILT * facing;                   /* 枪自施法者一侧斜插下来，枪尖朝敌人 */
   if(el >= SL_T_HIT){
-    const fade = el < SL_T_HOLD ? 1 : clamp(1 - (el - SL_T_HOLD) / 1.15, 0, 1);
-    return { x: ev.ix, y: ev.iy, tilt: SL_TILT, len: 1.0, a: fade, glow: clamp(1 - (el - SL_T_HIT) / 0.5, 0, 1) };
+    return { x: ev.ix, y: ev.iy, tilt: tFull, len: 1.0, a: 1,
+             glow: clamp(1 - (el - SL_T_HIT) / 0.6, 0, 1) };
   }
   const appear = clamp((el - 0.55) / 0.9, 0, 1);
   if(appear <= 0) return null;
   /* 悬停 → 缓压 → 贯落 */
   let tipY, tilt, len;
   if(el < SL_T_HOVER){
-    tipY = headY - 300;
-    tilt = -0.06;
+    tipY = groundY - 430;
+    tilt = tFull * 0.18;
     len = 0.62 + 0.20 * clamp(el / SL_T_HOVER, 0, 1);
   } else if(el < SL_T_POINT){
     const k = slSmooth((el - SL_T_HOVER) / (SL_T_POINT - SL_T_HOVER));
-    tipY = (headY - 300) + (300 - 120) * k;
-    tilt = -0.06 + (SL_TILT + 0.06) * k;
+    tipY = (groundY - 430) + 270 * k;
+    tilt = tFull * (0.18 + 0.82 * k);
     len = 0.82 + 0.18 * k;
   } else {
     const k = slEaseIn((el - SL_T_POINT) / Math.max(0.02, SL_T_HIT - SL_T_POINT));
-    tipY = (headY - 120) + 120 * k;
-    tilt = SL_TILT;
+    tipY = (groundY - 160) + 160 * k;
+    tilt = tFull;
     len = 1.0;
   }
-  return { x: headX, y: tipY, tilt: tilt, len: len,
+  return { x: gx, y: tipY, tilt: tilt, len: len,
            a: appear, glow: el > SL_T_HOVER ? clamp((el - SL_T_HOVER) / (SL_T_POINT - SL_T_HOVER), 0, 1) : 0 };
 }
 
@@ -33467,12 +33486,13 @@ function slDrawFloor(ev, el, out, now){
   ctx.restore();
 }
 
-/* ---------- 巨枪本体 ---------- */
+/* ---------- 巨枪本体：★v272 直接用角色手里那杆长枪的贴图 ---------- */
 function slDrawSpear(ev, el, now){
   const pose = slSpearPose(ev, el, now);
   if(!pose || pose.a <= 0.01) return;
+  const fx = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.sl_spear : null;
   const L = SL_SPEAR_L * pose.len;
-  /* 枪尖光核：悬停时越亮，命中瞬间爆开 */
+  /* 枪尖光核：悬停时越亮，插地瞬间爆开 */
   if(pose.glow > 0.01){
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -33485,19 +33505,39 @@ function slDrawSpear(ev, el, now){
     ctx.beginPath(); ctx.arc(pose.x, pose.y, r, 0, TAU); ctx.fill();
     ctx.restore();
   }
-  ctx.save();
-  ctx.translate(pose.x, pose.y);
-  ctx.rotate(pose.tilt);
-  ctx.scale(1, -1);
-  ctx.translate(0, L);
-  /* 枪身外发光：贴在枪身两侧（shadowBlur 跟着枪走，不会飘出独立的方条） */
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.shadowColor = 'rgba(255,190,90,' + (0.55 * pose.a).toFixed(3) + ')';
-  ctx.shadowBlur = 34;
-  scSpearUp(L, { headH: L * 0.30, wHead: L * 0.12, wBase: L * 0.05, wTop: L * 0.042,
-                 alpha: pose.a, now: now, outline: true });
-  ctx.shadowBlur = 0;
-  ctx.restore();
+  if(fx && fx.complete && fx.naturalWidth){
+    const H = L;
+    const W = H * (fx.naturalWidth / fx.naturalHeight);
+    ctx.save();
+    ctx.translate(pose.x, pose.y);
+    ctx.rotate(pose.tilt);
+    ctx.globalAlpha = clamp(pose.a, 0, 1);
+    ctx.shadowColor = 'rgba(255,196,96,' + (0.60 * Math.min(1, pose.a)).toFixed(3) + ')';
+    ctx.shadowBlur = 28;
+    ctx.save();
+    ctx.scale(1, -1);                       /* 图片上端是枪尖：翻上来后枪尖钉在锚点、枪杆朝天 */
+    ctx.drawImage(fx, -W * 0.5, 0, W, H);
+    ctx.restore();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  /* 插地之后：枪脚的神兵光圈 + 破甲符（一直画到长枪消失） */
+  if(el >= SL_T_HIT){
+    const pulse = 0.72 + 0.28 * Math.sin(now * 3.4);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const rx = 132 + 10 * pulse, ry = rx * SL_AHEAD;
+    const g2 = ctx.createRadialGradient(ev.ix, ev.iy, 6, ev.ix, ev.iy, rx);
+    g2.addColorStop(0, 'rgba(255,226,150,' + (0.30 * pulse).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(255,140,40,0)');
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.ellipse(ev.ix, ev.iy, rx, ry, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,236,176,' + (0.55 * pulse).toFixed(3) + ')';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(ev.ix, ev.iy, rx, ry, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
 }
 
 /* ---------- 落地碎地（亮版 → 暗痕，留存到 10 秒） ---------- */
@@ -33570,12 +33610,14 @@ function drawSpearCageWorld(){
   if(!ev) return;
   const now = G.t || 0;
   const el = now - ev.t0;
+  if(el < 0) return;
   const resT = (G.isPvp ? 1e9 : SL_RESIDUE);
-  if(el < 0 || el > resT) return;
+  const stickT = ev.killed ? 1e9 : (SL_T_HIT + SL_PERSIST);
+  if(el > Math.max(resT, stickT, SL_T_END + 1)) return;
   const out = clamp(1 - (el - (SL_T_END - 1.2)) / 1.2, 0, 1);   /* 虚影/法阵在 6.6 秒前后收干净 */
-  slDrawFloor(ev, el, out, now);
+  if(el < SL_T_END) slDrawFloor(ev, el, out, now);
   if(el < SL_T_END + 0.1) slDrawLord(ev, el, out, now);
-  if(el < SL_T_END) slDrawSpear(ev, el, now);
+  if(el < stickT) slDrawSpear(ev, el, now);
   const v = ev.v;
   if(v && !v.dead && now < (v.spearBreakUntil || 0)) scDrawBreakMark(v, now);
 }
@@ -33630,7 +33672,7 @@ function slImpact(ev){
   let ix = ev.ix, iy = ev.iy;
   if(v && !v.dead){
     ix = v.x;
-    iy = v.y - (v.h || 90) * 0.92;
+    iy = v.y;                       /* ★v272 枪尖插在敌人脚下的地面 */
   }
   ev.ix = ix; ev.iy = iy;
   playSound('spearThrust');
@@ -33649,11 +33691,13 @@ function slImpact(ev){
   skShake(34, 0.55, '#ffd96a');
   fxHitstop(0.15);
   G.flash = Math.max(G.flash || 0, 0.30); G.hitFlashColor = '#ffd96a';
-  /* 25% 最大生命：百分比裁决，不吃 3.2 倍放大 / 暴击 / 连携 */
+  /* ★v272 敌人最大生命的 30%：百分比裁决，不吃 3.2 倍放大 / 暴击 / 连携 */
   const budHp = (v && v.maxHp) ? v.maxHp : 3000;
   const dmg = Math.max(1, Math.round(budHp * SL_DMG_FRAC));
   const opt = { pctBurst:true, noCrit:true, noBoost:true, trueHit:true, noInvuln:true, kb:0 };
   meleeAoe(p, ix, iy, 280, dmg, opt);
+  /* 没插死 → 长枪插在地图上；插死了 → 长枪留在尸体上 */
+  if(v && (v.dead || (v.hp || 0) <= 0)) ev.killed = true;
   /* 破防：8 秒内受到的一切伤害 +20% */
   if(v && !v.dead){
     v.spearBreakUntil = now + SL_BREAK_DUR;
@@ -33754,7 +33798,24 @@ function updateSpearCage(dt){
           spMin: 40, spMax: 160, lifeMin: 0.5, lifeMax: 1.2, sizeMin: 2, sizeMax: 5, grav: -80 });
     }
   }
-  if(el >= (G.isPvp ? 1e9 : SL_RESIDUE)){
+  /* ★v272「长枪留世」：未击杀时插地 15 秒，期间给霸王枪攻速/攻击/移速/回血回蓝 +30%，
+     范围内敌人破甲（受创 +20%）；插死了则一直插在尸体上（练习/PK 到回主菜单为止）。 */
+  const stickT = ev.killed ? 1e9 : (SL_T_HIT + SL_PERSIST);
+  if(el >= SL_T_HIT && el < stickT){
+    const p = ev.p;
+    if(p && !p.dead) p.slBuffUntil = now + 0.22;
+    const mark = (e)=>{ if(e && !e.dead){ e.spearBreakUntil = now + 0.22; e.spearBreakMul = SL_BREAK_MUL; } };
+    mark(v);
+    for(const e of (G.enemies || [])){ if(e && e.alive && Math.abs(e.x - ev.ix) < SL_BUFF_R) mark(e); }
+    ev._bt = (ev._bt || 0) + dt;
+    if(ev._bt > 0.10){
+      ev._bt = 0;
+      spawnParticles(ev.ix + rand(-46, 46), ev.iy - rand(0, 18), 1,
+        { color: Math.random() < 0.5 ? '#ffd96a' : '#fff2c8', angle: -Math.PI / 2 + rand(-0.5, 0.5), spread: 0.5,
+          spMin: 40, spMax: 150, lifeMin: 0.5, lifeMax: 1.1, sizeMin: 2, sizeMax: 5, grav: -120 });
+    }
+  }
+  if(el >= Math.max(stickT, (G.isPvp ? 1e9 : SL_RESIDUE))){
     if(v && !v.dead) v.spearCageUntil = 0;
     G.spearCage = null;
   }
@@ -33785,11 +33846,11 @@ function castSpearCage(){
       e.cbSlowUntil = Math.max(e.cbSlowUntil || 0, now + SL_T_HIT);
     }
   }
-  if(typeof warmFxImg === 'function'){ warmFxImg('sl_ruin'); warmFxImg('sl_ruin_dim'); warmFxImg('sl_lord'); }
+  if(typeof warmFxImg === 'function'){ warmFxImg('sl_ruin'); warmFxImg('sl_ruin_dim'); warmFxImg('sl_lord'); warmFxImg('sl_spear'); }
   G.spearCage = {
     t0: now, p: p, v: target, cx: cx, cy: cy,
     lx: p.x, by: p.y,
-    hitDone: false, hoverDone: false, pointDone: false, lordDone: false,
+    hitDone: false, hoverDone: false, pointDone: false, lordDone: false, killed: false,
     ix: cx, iy: (target ? target.y - (target.h || 90) * 0.92 : cy), cracks: null
   };
   spawnText(p.x, p.y - 214, 190, '力 拔 山 兮', '#ffd96a', 40);
@@ -35556,6 +35617,9 @@ function ensureSkillHoming(p, idx, w, fn){
   if(w.id === 'spear' && idx === 5) return;
   /* ★★v245 格斗家6技「炁体源流」：六拳+天帝拳已铺满全屏，伤害按炁层结算，不补发气劲 */
   if(w.id === 'fist' && idx === 5) return;
+  /* ★★v272 判官：1~5 技只判罪（零伤害），6 技自己按罪恶百分比精确结算，
+     绝不能再补发这 4 道紫色气劲，否则每放一招都会偷偷掉一两百血 */
+  if(w.id === 'judge') return;
   /* ★ 不再按函数体跳过：老技能里的实体剑/虚影武器未必带 homingStr，
      统一补一组「职业主题追踪气劲」，保证 36 招每一招都有看得见的追踪。 */
   const th = SKILL_HOMING_THEME[w.id] || SKILL_HOMING_THEME.sword;
@@ -38043,7 +38107,12 @@ function update(dt){
   for(let i=0;i<6;i++) p.cds[i] = Math.max(0, (p.cds[i]||0)-dt);
   /* ★ Roguelike: 内力回复加成 */
   const mpRegenMul = p.mpRegenMul || 1;
-  const mpRate = (G.isPvp ? 1.5 : 5) * mpRegenMul;
+  /* ★v272 霸王枪「长枪留世」：回血 1.2%/秒、回蓝 +30% */
+  const _spBuff = (G.t||0) < (p.slBuffUntil||0);
+  if(_spBuff && p.hp !== undefined){
+    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.012 * dt);
+  }
+  const mpRate = (G.isPvp ? 1.5 : 5) * mpRegenMul * (_spBuff ? 1.30 : 1);
   p.mp = Math.min(p.maxMp, p.mp+mpRate*dt);
   if(p.invuln > 0) p.invuln -= dt;
   if(p.hitFlash > 0) p.hitFlash -= dt;
@@ -38232,7 +38301,8 @@ function updatePlayer(p, dt){
   if(_bound) canMove = false;
   /* ★★v104 水灵仙连击「水龙绞杀」缓速 + ★★v128 冰属性30%移动减速 */
   const _elemSlow = (p.elemFx && G && (G.t||0) < p.elemFx.until) ? (p.elemFx.slow||1) : 1;
-  const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow;
+  const _spearBuff = (G && (G.t||0) < (p.slBuffUntil||0)) ? 1.30 : 1;   /* ★v272 长枪留世：移速 +30% */
+  const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow * _spearBuff;
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){
@@ -53270,6 +53340,28 @@ function drawEntityHealthBars(){
     ctx.fillStyle = hpGrd; ctx.fillRect(-35,0,hpW,6);
     const mpW = 70*clamp(ent.mp/ent.maxMp,0,1);
     ctx.fillStyle = '#c96bff'; ctx.fillRect(-35,8,mpW,4);
+    /* ★v272 判官「罪恶」常驻读数：压在血条上方，字号放大、带描边 */
+    if((ent.jdSin || 0) > 0){
+      const sinTxt = '罪恶 ' + Math.round(ent.jdSin) + '%';
+      ctx.font = 'bold 20px "Microsoft YaHei"';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(20,6,32,0.92)'; ctx.lineWidth = 5;
+      ctx.strokeText(sinTxt, 0, -26);
+      const gg = ctx.createLinearGradient(0, -42, 0, -20);
+      gg.addColorStop(0, '#f0dcff'); gg.addColorStop(1, '#b98cff');
+      ctx.fillStyle = gg;
+      ctx.fillText(sinTxt, 0, -26);
+      const full = (ent.jdSin || 0) >= 100;
+      ctx.fillStyle = 'rgba(10,4,18,0.75)';
+      ctx.fillRect(-40, -18, 80, 5);
+      ctx.fillStyle = full ? '#ff4b6a' : '#a97bff';
+      ctx.fillRect(-40, -18, 80 * clamp((ent.jdSin || 0) / 100, 0, 1), 5);
+      ctx.strokeStyle = full ? 'rgba(255,120,140,0.9)' : 'rgba(180,140,255,0.55)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-40, -18, 80, 5);
+    }
     /* ★★v112 炸弹指示器：刷图用「全局雷场」——炸弹铺满全图，只在玩家头顶画一次汇总，
        怪物头顶不再重复画一排(否则满屏标记杂乱)；PK 仍是单体挂弹，画在对手头顶。 */
     if(isPvpMode || !isBomber) drawBombMarksOn(ent);
@@ -54653,17 +54745,23 @@ function drawBottomUI(){
       const awake = i >= 3;
       /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，格子亮绿边并标注「残躯·无耗」 */
       const freeUlt = (w.id === 'sword' && i === 5 && (p.hp || 0) < (p.maxHp || 1) * 0.30);
-      ctx.fillStyle = cd>0 ? 'rgba(30,30,30,0.9)' : (freeUlt ? 'rgba(20,70,50,0.92)' : (awake ? 'rgba(70,45,20,0.92)' : 'rgba(40,60,90,0.9)'));
+      /* ★v272 判官：已判之罪 / 无罪恶可判 → 整格灰掉 */
+      const _jdFoe = (w.id === 'judge') ? ((p === G.player) ? G.player2 : G.player) : null;
+      let _jdOff = false;
+      if(_jdFoe){ _jdOff = (i < 5) ? !!(_jdFoe.jdJudged && _jdFoe.jdJudged[i]) : !((_jdFoe.jdSin || 0) > 0); }
+      ctx.fillStyle = (cd>0 || _jdOff) ? 'rgba(30,30,30,0.9)' : (freeUlt ? 'rgba(20,70,50,0.92)' : (awake ? 'rgba(70,45,20,0.92)' : 'rgba(40,60,90,0.9)'));
       ctx.beginPath(); ctx.roundRect(sx, panelY+5, 72, panelH-10, 5); ctx.fill();
-      ctx.strokeStyle = cd>0 ? 'rgba(100,100,100,0.5)' : (freeUlt ? '#6cffa8' : (awake ? '#ffb84d' : w.color));
-      ctx.lineWidth = (freeUlt || awake) && cd<=0 ? 2 : 1.5; ctx.stroke();
-      ctx.fillStyle = cd>0 ? '#666' : (freeUlt ? '#b6ffd0' : (awake ? '#ffd88a' : '#fff'));
+      ctx.strokeStyle = (cd>0 || _jdOff) ? 'rgba(100,100,100,0.5)' : (freeUlt ? '#6cffa8' : (awake ? '#ffb84d' : w.color));
+      ctx.lineWidth = (freeUlt || awake) && cd<=0 && !_jdOff ? 2 : 1.5; ctx.stroke();
+      ctx.fillStyle = (cd>0 || _jdOff) ? '#666' : (freeUlt ? '#b6ffd0' : (awake ? '#ffd88a' : '#fff'));
       ctx.font = 'bold 10px "Microsoft YaHei"';
       const nm = sk.name.length > 5 ? sk.name.slice(0,5) : sk.name;
       ctx.fillText(nm, sx+36, panelY+22);
       ctx.font = '9px "Microsoft YaHei"';
       if(cd>0){ ctx.fillStyle = '#ff6a4a'; ctx.fillText(`冷却 ${cd.toFixed(1)}s`, sx+36, panelY+38); }
+      else if(_jdOff){ ctx.fillStyle = '#7b6a8f'; ctx.fillText('已判 / 无罪', sx+36, panelY+38); }
       else if(freeUlt){ ctx.fillStyle = '#8dffb0'; ctx.fillText('残躯·无耗', sx+36, panelY+38); }
+      else if(w.id === 'judge'){ ctx.fillStyle = '#c69cff'; ctx.fillText('无耗内力', sx+36, panelY+38); }
       else { ctx.fillStyle = '#7fd4ff'; ctx.fillText(`MP ${sk.cost}`, sx+36, panelY+38); }
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.font = 'bold 10px "Microsoft YaHei"';
@@ -54765,13 +54863,21 @@ function drawPvpBattleBars(){
       ctx.setLineDash([]);
       void label;
     };
+    const isJudgeHud = !!(w && w.id === 'judge');   /* ★v272 判官：无内力条 */
     bar(hpY, hpR, '#e63946', 'HP');
-    bar(mpY, mpR, '#4aa8ff', 'MP');
+    if(!isJudgeHud) bar(mpY, mpR, '#4aa8ff', 'MP');
 
     ctx.fillStyle = '#fff'; ctx.font = 'bold 12px "Microsoft YaHei"';
     ctx.fillText(`HP ${Math.ceil(pl.hp || 0)} / ${pl.maxHp || 0}`, textX, mpY + barH + 15);
-    ctx.fillStyle = '#9fd8ff';
-    ctx.fillText(`MP ${Math.floor(pl.mp || 0)} / ${pl.maxMp || 0}`, textX, mpY + barH + 31);
+    if(isJudgeHud){
+      const jdFoe = (pl === G.player) ? G.player2 : G.player;
+      const sin = jdFoe ? Math.round(jdFoe.jdSin || 0) : 0;
+      ctx.fillStyle = '#c69cff';
+      ctx.fillText(`罪恶 ${sin}% / 100%　无需内力`, textX, mpY + barH + 31);
+    } else {
+      ctx.fillStyle = '#9fd8ff';
+      ctx.fillText(`MP ${Math.floor(pl.mp || 0)} / ${pl.maxMp || 0}`, textX, mpY + barH + 31);
+    }
     /* ★v241 剑士「残躯」：气血 <30% 时 6 技免内力、冷却照算 → 血条下挂一枚呼吸绿牌 */
     if(w && w.id === 'sword'){
       const lowHp = hpR < 0.30;
