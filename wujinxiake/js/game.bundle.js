@@ -6098,8 +6098,8 @@ function basicAtkGap(p){
   /* ★★v128 攻速削弱：atkSlowMul=0.5 表示攻速减半，所以实际普攻间隔翻倍。 */
   const now = G ? (G.t||0) : 0;
   if(p && (p.atkSlowUntil||0) > now) gap /= (p.atkSlowMul || 0.5);
-  /* ★v272 霸王枪「长枪留世」：攻速 +30% */
-  if(p && (p.slBuffUntil||0) > now) gap /= 1.30;
+  /* ★v272 霸王枪「长枪留世」：攻速 +30%（★v278 练习/PK 减半为 +15%，刷图不变） */
+  if(p && (p.slBuffUntil||0) > now) gap /= (G && G.isPvp ? 1.15 : 1.30);
   return gap;
 }
 
@@ -13686,8 +13686,8 @@ function damagePvpPlayer(target,dmg,src,opt){
     }
     return;
   }
-  /* ★v272 霸王枪「长枪留世」：攻击力 +30% */
-  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= 1.30;
+  /* ★v272 霸王枪「长枪留世」：攻击力 +30%（★v278 练习/PK 减半，刷图不变） */
+  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.15 : 1.30);
   /* ★★v271 判官「以罪量刑」：按最大生命百分比精确结算，不吃防御/护盾/破防/连携/预算任何倍率 */
   if(opt.exactPct && target.hp !== undefined){
     const _ed = Math.max(1, Math.round(dmg));
@@ -13952,8 +13952,8 @@ function damagePvpPlayer(target,dmg,src,opt){
 function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
   if(!e.alive) return;
-  /* ★v272 霸王枪「长枪留世」：攻击力 +30% */
-  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= 1.30;
+  /* ★v272 霸王枪「长枪留世」：攻击力 +30%（★v278 练习/PK 减半，刷图不变） */
+  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.15 : 1.30);
   /* ★★v271 判官「以罪量刑」：刷图侧同样精确百分比（不吃防御减伤/格挡/护盾） */
   if(opt.exactPct){
     const _ed = Math.max(1, Math.round(dmg));
@@ -33062,7 +33062,10 @@ const BR_RIFT_FRAC = 0.012; /* 裂谷每秒掉最大生命的比例 */
 const BR_RIFT_CAP  = 0.055;  /* ★v277 1.2%×8 次太多，整段封到 5.5% */ /* 整段裂谷对同一目标的累计上限 */
 const BR_MAIN_FRAC = 0.30;  /* ★v277 巨刀主斩：目标最大生命的 30%（百分比裁决） */
 const BR_LINK_MUL  = 1.50;  /* ★v277「2+6 爆发」：2 技挂上连携后接 6 技，主斩 ×1.5 */
-const BR_MAIN_FLOOR= 30;    /* 主斩保底：至少 攻击基数 × 30（刷图打小怪不至于像挠痒痒） */
+/* ★v278 主斩保底只在刷图（PVE）生效：至少 攻击基数 × 30，打小怪不至于像挠痒痒；
+   练习/PK 里它会被装备攻击力抬到超过百分比（atk260 时 A×30=10530 > 30%×17130=5139），
+   直接把「2+6+小技能」变成秒杀，所以必须隔离。 */
+const BR_MAIN_FLOOR= 30;
 const BR_VULN_DUR  = 8.0;   /* 刀势持续时间 */
 const BR_VULN_MUL  = 1.25;  /* 刀势：受伤放大 */
 
@@ -33615,7 +33618,10 @@ function brResolve(ev){
      单放 6 技仍是 30%，保证「一整套六招不会把人打死」与「2+6 很震撼」两边都成立 */
   const _link = !!(p && p.pvpBudget && (G.t || 0) < (p.pvpBudget.burstUntil || 0));
   const _frac = BR_MAIN_FRAC * (_link ? BR_LINK_MUL : 1);
-  const _main = Math.max(Math.round(_mx * _frac), Math.round(A * BR_MAIN_FLOOR));
+  /* ★v278 练习/PK：严格按百分比结算，不让装备攻击力把 6 技抬成秒杀；刷图才用保底 */
+  const _isPk = !!(G && G.isPvp);
+  const _main = _isPk ? Math.round(_mx * _frac)
+                      : Math.max(Math.round(_mx * _frac), Math.round(A * BR_MAIN_FLOOR));
   meleeAoe(p, x, y, 330, _main,
     { pctBurst:true, noCrit:true, trueHit:true, noInvuln:true, noBoost:true, kb:620, launch:true });
 }
@@ -38724,10 +38730,11 @@ function update(dt){
   const mpRegenMul = p.mpRegenMul || 1;
   /* ★v272 霸王枪「长枪留世」：回血 1.2%/秒、回蓝 +30% */
   const _spBuff = (G.t||0) < (p.slBuffUntil||0);
+  const _spK = G.isPvp ? 0.5 : 1;   /* ★v278 练习/PK：长枪留世四路增益减半，刷图不变 */
   if(_spBuff && p.hp !== undefined){
-    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.012 * dt);
+    p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.012 * _spK * dt);
   }
-  const mpRate = (G.isPvp ? 1.5 : 5) * mpRegenMul * (_spBuff ? 1.30 : 1);
+  const mpRate = (G.isPvp ? 1.5 : 5) * mpRegenMul * (_spBuff ? (1 + 0.30 * _spK) : 1);
   p.mp = Math.min(p.maxMp, p.mp+mpRate*dt);
   if(p.invuln > 0) p.invuln -= dt;
   if(p.hitFlash > 0) p.hitFlash -= dt;
@@ -38916,7 +38923,7 @@ function updatePlayer(p, dt){
   if(_bound) canMove = false;
   /* ★★v104 水灵仙连击「水龙绞杀」缓速 + ★★v128 冰属性30%移动减速 */
   const _elemSlow = (p.elemFx && G && (G.t||0) < p.elemFx.until) ? (p.elemFx.slow||1) : 1;
-  const _spearBuff = (G && (G.t||0) < (p.slBuffUntil||0)) ? 1.30 : 1;   /* ★v272 长枪留世：移速 +30% */
+  const _spearBuff = (G && (G.t||0) < (p.slBuffUntil||0)) ? (G.isPvp ? 1.15 : 1.30) : 1;   /* ★v272 长枪留世：移速 +30%（★v278 练习/PK 减半） */
   const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow * _spearBuff;
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
