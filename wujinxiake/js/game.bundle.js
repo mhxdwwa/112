@@ -29104,7 +29104,7 @@ const SQV_RISE_T = 0.30;   /* 冲天时间 */
 const SQV_HOLD_T = 0.50;   /* 空中蓄势停顿 */
 const SQV_DIVE_T = 0.17;   /* 俯冲扎下 */
 
-function sqvSpawn(p, target, basicDmg){
+function sqvSpawn(p, target, basicDmg, opt){
   const now = G.t || 0;
   const list = [];
   for(let i = 0; i < SQV_N; i++){
@@ -29117,7 +29117,7 @@ function sqvSpawn(p, target, basicDmg){
       x: p.x + k * 24, y: p.y - 46, rot: -Math.PI / 2
     });
   }
-  G.sqv = { t0: now, p: p, tg: target, dmg: basicDmg, list: list, done: false };
+  G.sqv = { t0: now, p: p, tg: target, dmg: basicDmg, list: list, done: false, opt: opt || null };
 }
 /* t：从出手开始的秒数；返回剑尖坐标与指向角（rot：0=右，PI/2=下，-PI/2=上） */
 function sqvPos(q, t, ev){
@@ -29156,12 +29156,13 @@ function sqvTick(dt){
     const tg = ev.tg, p = ev.p;
     const each = Math.max(1, Math.round(ev.dmg * SWORD_QI_MUL / SQV_N));
     if(tg && typeof skAlive === 'function' && skAlive(tg)){
-      spawnText(tg.x, tg.y - 128, '十 连 剑 气', '#9fe6ff', 26);
+      spawnText(tg.x, tg.y - 128, '剑 气 纵 横', '#9fe6ff', 26);
+      const dopt = Object.assign({ basic:true, kb:90, noInvuln:true, noCrit:true }, ev.opt || {});
       for(const q of ev.list){
         if(tg.isPlayer && G.isPvp && typeof damagePvpPlayer === 'function'){
-          damagePvpPlayer(tg, each, p, { basic:true, kb:90, noInvuln:true, noCrit:true });
+          damagePvpPlayer(tg, each, p, dopt);
         } else if(typeof damageEnemy === 'function'){
-          damageEnemy(tg, each, p, { basic:true, kb:90, noInvuln:true });
+          damageEnemy(tg, each, p, dopt);
         }
         addEffect('hitRing', q.x, q.y - 30, 0.34, { color:'#dff2ff', r:56 });
         addEffect('groundCrack', q.x, (tg.y || q.y), 0.8, { angle:q.rot, color:'#9fe6ff' });
@@ -29184,8 +29185,9 @@ function sqvDrawBlade(x, y, rot, alpha, len, wid){
   /* 剑身（细长菱形，越靠尖越亮） */
   const lg = ctx.createLinearGradient(0, 0, 0, -len);
   lg.addColorStop(0, 'rgba(255,255,255,0.98)');
-  lg.addColorStop(0.4, 'rgba(196,232,255,0.92)');
-  lg.addColorStop(1, 'rgba(140,186,224,0.55)');
+  lg.addColorStop(0.35, 'rgba(204,228,244,0.96)');
+  lg.addColorStop(0.75, 'rgba(146,186,216,0.92)');
+  lg.addColorStop(1, 'rgba(92,130,166,0.80)');
   ctx.fillStyle = lg;
   ctx.beginPath();
   ctx.moveTo(0, 0);
@@ -29201,9 +29203,11 @@ function sqvDrawBlade(x, y, rot, alpha, len, wid){
   ctx.lineWidth = 1.6;
   ctx.beginPath(); ctx.moveTo(0, -len * 0.06); ctx.lineTo(0, -len * 0.96); ctx.stroke();
   /* 剑格 + 剑柄 */
-  ctx.fillStyle = 'rgba(226,240,252,0.95)';
-  ctx.fillRect(-wid * 0.95, -len * 0.84, wid * 1.9, 4);
-  ctx.fillRect(-wid * 0.34, -len * 0.84, wid * 0.68, len * 0.16);
+  ctx.fillStyle = 'rgba(232,244,255,0.98)';
+  ctx.fillRect(-wid * 1.05, -len * 0.855, wid * 2.1, 5.5);      /* 剑格 */
+  ctx.fillRect(-wid * 0.30, -len * 0.86, wid * 0.60, len * 0.155);  /* 剑柄 */
+  ctx.fillStyle = 'rgba(150,186,214,0.95)';
+  ctx.beginPath(); ctx.arc(0, -len * 0.845, wid * 0.20, 0, TAU); ctx.fill();  /* 剑首 */
   /* 剑尖一点寒星 */
   ctx.fillStyle = '#ffffff';
   ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, TAU); ctx.fill();
@@ -29240,7 +29244,7 @@ function drawSwordQiVolleyWorld(){
       sqvDrawBlade(rr.x, rr.y, rr.rot, 0.16 * fade * (1 - i * 0.22), 128, 15);
     }
     const r2 = sqvPos(q, Math.min(t, total), ev);
-    sqvDrawBlade(r2.x, r2.y, r2.rot, fade, 142, 17);
+    sqvDrawBlade(r2.x, r2.y, r2.rot, fade, 158, 26);   /* ★v264c 剑气本体做实，不再半透明飘着 */
   }
 }
 
@@ -29268,14 +29272,55 @@ function triggerSwordQiBarrage(p, basicDmg){
   /* 无敌：覆盖整个化剑期（敌人技能/接触伤害均走 invuln 判定） */
   p.invuln = Math.max(p.invuln||0, SWORD_QI_DUR + 0.05);
 
-  /* ★v259 重做（用户口径）：不再是「全屏乱丢的散剑」——
-     5 把实体飞剑从角色周身散出 → 冲天 → 空中蓄势停顿 0.5 秒 → 突然转向、加速斜扎敌人。
-     总伤害不变：仍是 5 倍普攻（每把 1 倍，同帧结算）。 */
-  sqvSpawn(p, target, basicDmg);
-  playSound('swordSwing');
-  G.shake = Math.max(G.shake||0, 10);
-  G.flash = Math.max(G.flash||0, 0.16); G.hitFlashColor = '#9fe6ff';
-  addEffect('hitRing', p.x, p.y - 64, 0.5, { color:'#9fe6ff', r:108 });
+  /* ★v102 世界坐标：drawEffects 外层已 translate(-camX)，且屏外剔除按世界坐标判定，
+     光线必须存世界坐标，否则在地图右侧会被误剔除或画到屏幕外。 */
+  const camX = (G && G.camera) ? G.camera.x : 0;
+  const tx = target.x, ty = (target.y||oy) - 110;
+
+  /* ★v103 参考抖音「剑气特效素材」重做：黑底青白月牙弧刃从中心迸射扩散，
+     10 条交错剑气，其中 1 条曲线精确穿过目标身体（贝塞尔 t=0.5 落在目标上）。 */
+  const lines = [];
+  const N = 10;
+  const bx = ox + (tx - ox) * 0.35;
+  const by = oy + (ty - oy) * 0.35;
+  for(let i=0;i<N;i++){
+    const core = i === 0;
+    const ang = core ? rand(0, Math.PI*2) : (i/N)*Math.PI*2 + rand(-0.35, 0.35);
+    const dirx = Math.cos(ang), diry = Math.sin(ang);
+    const px = -diry, py = dirx;                 /* 弧的垂直方向 */
+    const L = core ? rand(880, 1120) : rand(520, 900);
+    const off = core ? rand(70, 125) : rand(-180, 180);
+    const baseX = core ? tx : bx, baseY = core ? ty : by;
+    const x0 = baseX - dirx*L*0.5 + px*off;
+    const y0 = baseY - diry*L*0.5 + py*off;
+    const x1 = baseX + dirx*L*0.5 + px*off;
+    const y1 = baseY + diry*L*0.5 + py*off;
+    /* 控制点反偏 off：二次贝塞尔 t=0.5 恰为 (P0+2C+P1)/4 = base（必中） */
+    const cx = baseX - px*off, cy = baseY - py*off;
+    lines.push({ x0, y0, x1, y1, cx, cy,
+                 w: core ? 56 : rand(30, 54),
+                 white: (i % 3 === 1),
+                 delay: (i % 5) * 0.035,
+                 core });
+  }
+  addEffect('swordQiBarrage', bx, by, SWORD_QI_DUR,
+    { lines, tx, ty, camX, mul:SWORD_QI_MUL, burstX:bx, burstY:by });
+
+  /* 伤害结算：化剑中段（0.3秒）落地，只结算一次，固定必中，普攻通道不吃技能预算池 */
+  skAt(300, ()=>{
+    if(!G || gameState !== 'playing') return;
+    if(!skAlive(target)) return;
+    const dmg = Math.round(basicDmg * SWORD_QI_MUL);
+    spawnText(target.x, target.y - 60, '十连剑气', '#9fe6ff', 22);
+    if(target.isPlayer && G.isPvp){
+      damagePvpPlayer(target, dmg, p, {basic:true, kb:120, forceCrit:false});
+    } else {
+      damageEnemy(target, dmg, p, {basic:true, kb:120});
+    }
+    G.shake = Math.max(G.shake||0, 16);
+    G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#9fe6ff';
+    addEffect('hitRing', target.x, target.y-20, 0.45, {color:'#9fe6ff', r:130});
+  });
   /* 结束：角色回到消失位置（位置本就没动，这里显式归位并清计时） */
   skAt(Math.round(SWORD_QI_DUR*1000)+40, ()=>{
     if(!p || p.dead) return;
@@ -29309,6 +29354,7 @@ function triggerSwordQiBarrage(p, basicDmg){
      药露 + 藤  → 回血花（绽放并治疗施法者）
    火来自 3 技能「七毒噬骨」的毒火与 6 技能「神农百草」的归毒之火。 */
 const HERB_FIELD_MAX = 12;
+
 function herbAtk(owner){
   const w = WEAPONS[owner && owner.weaponIdx];
   return (owner && owner.atk ? owner.atk : 20) * (w ? w.atkMul : 1);
@@ -29641,64 +29687,29 @@ const SWORD_QI_TOTAL_MUL = 2;
 function swordQiLaunch(owner){
   if(!G || !owner || owner.dead) return;
   if(G.isPvp && G.skillSeal) return;
+  if(G.sqv) return;                       /* 上一轮宝剑还在天上，不叠加 */
   const foes = swordQiFoes(owner);
   if(!foes.length) return;
   let tg = foes[0], bd = Infinity;
   for(const f of foes){ const d = Math.abs(f.x - owner.x) + Math.abs(f.y - owner.y) * 0.6; if(d < bd){ bd = d; tg = f; } }
-  if(!G.swordQi) G.swordQi = [];
-  while(G.swordQi.length >= 40) G.swordQi.shift();
-  const face = (tg.x >= owner.x) ? 1 : -1;
   const A = herbAtk(owner);
-  /* 旧版单把伤害，总伤害取其 2 倍后按整数分摊到 12 把（余数分给前几把，确保合计精确=2倍） */
-  let total;
-  let pvpNoBoost = false;
+  /* ★v264 用户口径：这套「周身散出宝剑 → 冲天 → 空中停顿 0.5 秒蓄势 → 猛然斜扎」的剑气，
+     本来就是「自动从角色周边散发的宝剑模型剑气」，不属于普攻十连（普攻十连已还原成无敌剑气）。 */
+  let total, opt = null;
   if(G.isPvp){
     const oldRaw = Math.max(4, Math.round(A * 0.6));
     total = Math.round(oldRaw * PVP_DAMAGE_BOOST * SWORD_QI_TOTAL_MUL);
-    pvpNoBoost = true;
+    opt = { noBoost:true };
   } else {
     const oldRaw = Math.max(8, Math.round(A * 1.4));
     total = oldRaw * SWORD_QI_TOTAL_MUL;
   }
-  const baseDmg = Math.floor(total / SWORD_QI_COUNT);
-  const rem = total - baseDmg * SWORD_QI_COUNT;
-  /* 起手整体旋转角：让 12 把剑像剑轮一样依次绽放，而不是同一平面摊开 */
-  const spinBase = (face > 0 ? -0.35 : Math.PI + 0.35) + rand(-0.12, 0.12);
-  for(let i = 0; i < SWORD_QI_COUNT; i++){
-    const ang = (i / SWORD_QI_COUNT) * TAU;
-    /* 从剑士周身一圈飞出 */
-    const sx = owner.x + Math.cos(ang) * 38;
-    const sy = owner.y - 66 + Math.sin(ang) * 32;
-    /* 每把剑从目标四周不同方位汇入：形成向心花瓣式合围 */
-    const phi = spinBase + ang;
-    const rIn = rand(16, 60);
-    const txOff = Math.cos(phi) * rIn;
-    const tyOff = Math.sin(phi) * rIn * 0.55;
-    const tx = tg.x + txOff, ty = tg.y - 56 + tyOff;
-    /* ★v180 圆弧形大弧：把起止弦向量分别朝同侧旋转 θ 作为两端控制手柄 →
-       每把剑都划出一道饱满的弯月弧线，末段顺势斜着扎入目标（θ 交替 ± 形成剑轮花瓣） */
-    const ddx = tx - sx, ddy = ty - sy;
-    /* 全部向上鼓出（屏幕 y 向下，按目标方向取反号）：偶数把走低平弯月、奇数把走高扬大弧，
-       剑群从上方不同陡度斜刺入体，不会出现往地下钻的弧线 */
-    const mag = (i % 2 === 0) ? rand(0.50, 0.64) : rand(0.92, 1.15);
-    const bend = -Math.sign(ddx || 1) * mag;
-    const cs = Math.cos(bend), sn = Math.sin(bend);
-    /* 两端手柄朝相反方向旋转：整条曲线向同一侧鼓出成饱满弯月弧 */
-    const rx1 = (ddx * cs - ddy * sn) / 3, ry1 = (ddx * sn + ddy * cs) / 3;
-    const rx2 = (ddx * cs + ddy * sn) / 3, ry2 = (-ddx * sn + ddy * cs) / 3;
-    const x1 = sx + rx1, y1 = sy + ry1 - rand(25, 70);
-    const x2 = tx - rx2, y2 = ty - ry2 - rand(15, 45);
-    G.swordQi.push({ owner, tg, ox:txOff, oy:tyOff,
-      x0:sx, y0:sy, x1, y1, x2, y2, fx:tx, fy:ty,
-      t:0, delay:i * 0.03, life:SWORD_QI_LIFE + rand(-0.08, 0.12),
-      x:sx, y:sy, rot:(face > 0 ? -0.7 : Math.PI + 0.7), trail:[],
-      phase:rand(0, TAU), col:(i % 3 === 0 ? '#d6f6ff' : (i % 3 === 1 ? '#9fe6ff' : '#7fd8ff')),
-      dmg: baseDmg + (i < rem ? 1 : 0), pvpNoBoost, idx:i, phi });
-  }
+  const each = Math.max(1, Math.round(total / SQV_N));
+  sqvSpawn(owner, tg, each, opt);
   playSound('swordSwing');
   addEffect('hitRing', owner.x, owner.y - 30, 0.3, {color:'#9fe6ff', r:56});
   addEffect('hitRing', owner.x, owner.y - 30, 0.45, {color:'#d6f6ff', r:26});
-  spawnParticles(owner.x, owner.y - 60, 10, {color:'#bff0ff', angle:rand(0, TAU), spread:2.4, spMin:40, spMax:160, lifeMin:0.2, lifeMax:0.45, sizeMin:1.5, sizeMax:3.5, grav:0});
+  spawnParticles(owner.x, owner.y - 60, 12, {color:'#bff0ff', angle:rand(0, TAU), spread:2.4, spMin:60, spMax:200, lifeMin:0.2, lifeMax:0.5, sizeMin:1.5, sizeMax:3.5, grav:0});
 }
 function updateSwordQiPassive(dt){
   if(!G) return;
