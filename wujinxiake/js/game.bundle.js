@@ -16937,7 +16937,7 @@ function drawChessFingerWorld(){
     if(el < 0.95){
       const k = 1 - Math.pow(1 - clamp(el / 0.95, 0, 1), 2.2);
       tipY = cy - 760 + 610 * k;
-      slide = (1 - k) * 132;                 /* ★v259 斜着滑下来，不是笔直落下 */
+      slide = (1 - k) * 210;                 /* ★v259b 从左上斜滑到敌人头顶 */
     } else if(el < 1.30){
       tipY = cy - 168 + Math.sin((el - 0.95) * 7) * 2.5;
     } else if(el < 1.46){
@@ -16951,7 +16951,7 @@ function drawChessFingerWorld(){
     }
     const stoneR = 42 + press * 4;
     const tiltSign = F.tiltSign || 1;
-    const tilt = 0.30 * tiltSign;
+    const tilt = 1.05 * tiltSign;   /* ★v259c 参考图那样近乎横向斜插（0.62 还是偏竖） */
     const ax = cx + slide * tiltSign;
     if(alpha > 0.02){
       ctx.save();
@@ -16960,7 +16960,7 @@ function drawChessFingerWorld(){
       ctx.fillStyle = '#20303a'; ctx.fill();
       ctx.restore();
     }
-    cfFinger(ax, tipY, 700, 150, alpha, tilt);
+    cfFinger(ax, tipY, 920, 196, alpha, tilt);
     const glow = (el < 1.30) ? clamp((el - 0.72) / 0.42, 0, 1) : clamp(1 - (el - 1.30) / 0.5, 0, 1);
     cfStone(F.white, ax, tipY + stoneR * 0.92, stoneR, alpha, glow);
     if(el < 2.3 && alpha > 0.45){
@@ -20382,8 +20382,8 @@ const SG_T_STAB  = 3.02;      /* 贯下开始 */
 const SG_T_HIT   = 3.32;      /* 剑尖贯入敌身 */
 const SG_T_END   = 6.00;      /* 演出结束 */
 const SG_FREEZE  = 5.30;      /* 剑锁时长 = SG_T_END - SG_T_SHOW */
-const SG_SWORD_H = 672;       /* 巨剑绘制高度（世界像素）：★v259 820→672 收小一档，更压人 */
-const SG_SWORD_W = 136;       /* 巨剑绘制宽度：严格按贴图 243×1200 的原始比例（★v259 166→136） */
+const SG_SWORD_H = 760;       /* 巨剑绘制高度（世界像素）：★v259b 672→760，斜插需要更长的剑身 */
+const SG_SWORD_W = 154;       /* 巨剑绘制宽度：贴图 243×1200 原始比例（★v259b 136→154） */
 const SG_KILL_MIN = 0.05;     /* 满血满蓝时的斩杀率 */
 const SG_KILL_MAX = 0.60;     /* 残血残蓝时的斩杀率上限 */
 
@@ -20663,8 +20663,8 @@ function drawSwordGateWorld(){
   /* 垂落时带一点斜插的姿态（像参考图那样不是笔直一根），悬停时立正，贯下时笔直扎下 */
   const leanP = clamp((el - SG_T_SHOW) / Math.max(0.001, (SG_T_HOVER - SG_T_SHOW)), 0, 1);
   /* ★v259 斜着贯下：不再笔直插，剑身按参考图那样斜插（剑尖仍精确落在敌人身上） */
-  const tilt = (el < SG_T_STAB) ? (0.085 * (1 - leanP) + sway * 0.012)
-                                : (-0.245 * (ev.facing || 1));
+  /* ★v259c 全程斜姿：露头、悬停、贯下都是同一斜角（原来只有贯下 0.3 秒才斜，看着几乎竖直一根） */
+  const tilt = (0.44 * (ev.facing || 1)) + sway * 0.010;
   const falling = (el >= SG_T_STAB && el < SG_T_HIT);
   /* 刃光强度：露头就有淡光，悬停到贯下最亮 */
   const glowK = clamp((el - SG_T_SHOW) / (SG_T_HOVER - SG_T_SHOW) * 0.9 + 0.10, 0, 1) * fade;
