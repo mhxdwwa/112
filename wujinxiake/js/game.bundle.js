@@ -13839,8 +13839,9 @@ function damagePvpPlayer(target,dmg,src,opt){
      一套技能最多打掉设定比例，普攻不受限（留给补刀）。 */
   if(src && src._v254Floor && src._v254Who === target && !opt.basic){
     const _room = Math.round((target.hp || 0) - src._v254Floor);
-    if(_room <= 0) return;
-    if(final > _room) final = _room;
+    /* ★v263 修 bug：血线已经到地板（或更低）时封顶失效，否则残血敌人会被"一套上限"
+       保护成技能打不死、只能普攻收人头 */
+    if(_room >= 1 && final > _room) final = _room;
   }
   target.hp -= final;
   target.hitFlash = opt.silentTick ? Math.max(target.hitFlash || 0, 0.05) : 0.12;
@@ -14782,7 +14783,7 @@ function castChessDecide(){
   /* ★v252「一子定乾坤」重做：天色转白 → 云中落下一根食指 → 指尖托着随机白/黑子缓缓按向敌人。
      白子：抽干内力 + 本局回蓝减半（小怪直接毙命 / Boss 掉 80% 血 / 玩家 18% 血 + 抽干蓝）
      黑子：小怪直接毙命 / Boss 掉 60% 血 / 玩家掉 35% 血
-     演出 3.4 秒，敌人在按下的瞬间被定住 1.1 秒。 */
+     演出 3.6 秒，开招巨指即悬空、缓缓斜按，敌人在按下的瞬间被定住 1.1 秒。 */
   const c = nxBegin(5, '一 子 定 乾 坤', '#f0dfae', false);
   if(!c) return;
   const p = c.p;
@@ -14796,14 +14797,14 @@ function castChessDecide(){
   playSound('skillCast');
   skShake(10, 0.12, '#f0dfae');
   G.flash = Math.max(G.flash || 0, 0.18); G.hitFlashColor = '#ffffff';
-  skAt(1420, function(){
+  skAt(1830, function(){
     if(!G || gameState !== 'playing' || !p || p.dead) return;
     const F = p.chessFinger;
     if(!F || F.done) return;
     F.done = true;
     chessDecideResolve(p, F);
   });
-  skAt(3350, function(){ if(p) p.chessFinger = null; });
+  skAt(3700, function(){ if(p) p.chessFinger = null; });
 }
 
 /* ---------------- 镜师：镜相反制型 —— 反射 / 镜像 / 折射 / 幻境 ---------------- */
@@ -16704,9 +16705,9 @@ function cfFinger(tipX, tipY, len, wTip, alpha, tilt){
     ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.translate(tipX, tipY);
     ctx.rotate(-0.012 + tilt);
-    /* ★v261 贴图里指身/指甲偏在左侧（实测横向质心 0.339），按指甲中心对齐落点，
-       否则指尖会歪出敌人头顶一大截 */
-    ctx.drawImage(_fi, -W * 0.339, -H * 0.94, W, H);
+    /* ★v263 换成重绘的巨指：指甲长在指背、朝上，最末端是肉感指尖朝下按人；
+       锚点取新贴图指尖（底部）质心 0.514 / 0.986，落点即指尖 */
+    ctx.drawImage(_fi, -W * 0.514, -H * 0.986, W, H);
     ctx.restore();
     return;
   }
@@ -16917,12 +16918,12 @@ function drawChessFingerWorld(){
     const F = p && p.chessFinger;
     if(!F) continue;
     const el = now - F.t0;
-    if(el > 3.4){ p.chessFinger = null; continue; }
+    if(el > 3.62){ p.chessFinger = null; continue; }
     const live = (F.ref && !F.ref.dead) ? F.ref : null;
     const cx = live ? live.x : F.cx;
     const cy = live ? live.y : F.cy;
     /* 天色泛白：按下前 0.4 秒开始铺满上方天幕，收招时退去 */
-    const skyK = clamp(el / 0.42, 0, 1) * clamp((3.2 - el) / 0.95, 0, 1);
+    const skyK = clamp(el / 0.42, 0, 1) * clamp((3.45 - el) / 0.95, 0, 1);
     if(skyK > 0.01){
       const sg = ctx.createLinearGradient(0, cy - 980, 0, cy - 110);
       sg.addColorStop(0, 'rgba(255,255,255,' + (0.92 * skyK).toFixed(3) + ')');
@@ -16936,20 +16937,30 @@ function drawChessFingerWorld(){
     }
     /* 指尖高度：垂落 → 悬停 → 按下 → 拔起 */
     let tipY, alpha = 1, press = 0, slide = 0;
-    if(el < 0.95){
-      const k = 1 - Math.pow(1 - clamp(el / 0.95, 0, 1), 2.2);
-      tipY = cy - 760 + 610 * k;
-      slide = (1 - k) * 210;                 /* ★v259b 从左上斜滑到敌人头顶 */
-    } else if(el < 1.30){
-      tipY = cy - 168 + Math.sin((el - 0.95) * 7) * 2.5;
-    } else if(el < 1.46){
-      const k = clamp((el - 1.30) / 0.16, 0, 1);
-      tipY = cy - 168 + 58 * k; press = k;
-    } else if(el < 2.05){
+    /* ★v262 节奏重排：出招瞬间巨指就"悬在空中"（0.3s 淡入成型、轻轻浮沉），
+       再用 1.25 秒缓缓斜着压向敌人头顶，定住 → 按下 → 拔起淡出。
+       不再有"先掉下来"的一段，也不会开局闪出一根几何手指。 */
+    if(el < 0.30){
+      const k = clamp(el / 0.30, 0, 1);
+      tipY = cy - 520 + Math.sin(el * 5) * 6;
+      slide = 230 - 8 * k;
+      alpha = 0.12 + 0.88 * k;
+    } else if(el < 1.55){
+      const k = clamp((el - 0.30) / 1.25, 0, 1);
+      const e = (k < 0.5) ? (2 * k * k) : (1 - Math.pow(-2 * k + 2, 2) * 0.5);
+      tipY = cy - 520 + 352 * e + Math.sin(el * 4.2) * 5;      /* cy-520 → cy-168 */
+      slide = 8 + 222 * (1 - e);                              /* 230 → 8，斜着压过来 */
+    } else if(el < 1.74){
+      tipY = cy - 168 + Math.sin((el - 1.55) * 7) * 2.5;
+      slide = 8;
+    } else if(el < 1.92){
+      const k = clamp((el - 1.74) / 0.18, 0, 1);
+      tipY = cy - 168 + 58 * k; press = k; slide = 8 * (1 - k);
+    } else if(el < 2.55){
       tipY = cy - 110; press = 1;
     } else {
-      const k = clamp((el - 2.05) / 1.15, 0, 1);
-      tipY = cy - 110 - 540 * k * k; alpha = 1 - k * 0.96;
+      const k = clamp((el - 2.55) / 1.0, 0, 1);
+      tipY = cy - 110 - 560 * k * k; alpha = 1 - k * 0.96;
     }
     const stoneR = 42 + press * 4;
     const tiltSign = F.tiltSign || 1;
@@ -16965,7 +16976,7 @@ function drawChessFingerWorld(){
     cfFinger(ax, tipY, 920, 196, alpha, tilt);
     const glow = (el < 1.30) ? clamp((el - 0.72) / 0.42, 0, 1) : clamp(1 - (el - 1.30) / 0.5, 0, 1);
     cfStone(F.white, ax, tipY + stoneR * 0.92, stoneR, alpha, glow);
-    if(el < 2.3 && alpha > 0.45){
+    if(el < 2.75 && alpha > 0.45){
       ctx.save();
       ctx.globalAlpha = 0.92 * alpha;
       ctx.font = 'bold 30px "Microsoft YaHei","PingFang SC",sans-serif';
@@ -17727,11 +17738,15 @@ function v254Clamp(p, t, dmg){
     p._v254WinUntil = now + 8.5;
     const _mx = t.maxHp || 1;
     const _abs = Math.round(_mx * (1 - capFrac));
-    /* 满血起手 → 地板固定在「剩 (1-cap)」；残血起手 → 允许直接打死（地板降到 1） */
-    p._v254Floor = Math.max(1, Math.min(Math.round((t.hp || 1) - _mx * capFrac), _abs));
+    /* 满血起手 → 地板固定在「剩 (1-cap)」；残血起手 → 地板降到 0，允许直接打死
+       （★v263 原来下限写 1，等于给残血目标挂了一张"技能打不死"的护身符） */
+    p._v254Floor = Math.max(0, Math.min(Math.round((t.hp || 1) - _mx * capFrac), _abs));
   }
-  const room = Math.round((t.hp || 1) - Math.max(1, p._v254Floor || 1));
-  if(room <= 0) return 0;
+  const floor = Math.max(0, p._v254Floor || 0);
+  const room = Math.round((t.hp || 1) - floor);
+  /* ★v263 修 bug：血线已经压到地板（或更低，比如被普攻/别的来源打下来）时，
+     封顶必须失效——否则残血目标会被这套封顶变成"技能永远打不死、只能普攻收人头" */
+  if(room < 1) return dmg;
   return Math.round(Math.min(dmg, room));
 }
 function v254Around(x, y, R){  const out = [];
@@ -20661,12 +20676,16 @@ function drawSwordGateWorld(){
   const tex = sgSwordTex();
   const H = SG_SWORD_H, W = SG_SWORD_W;
   const sway = (el < SG_T_STAB) ? Math.sin(el * 2.6) : 0;
-  const x = ev.vx + sway * 4;
   /* 垂落时带一点斜插的姿态（像参考图那样不是笔直一根），悬停时立正，贯下时笔直扎下 */
   const leanP = clamp((el - SG_T_SHOW) / Math.max(0.001, (SG_T_HOVER - SG_T_SHOW)), 0, 1);
   /* ★v259 斜着贯下：不再笔直插，剑身按参考图那样斜插（剑尖仍精确落在敌人身上） */
   /* ★v259c 全程斜姿：露头、悬停、贯下都是同一斜角（原来只有贯下 0.3 秒才斜，看着几乎竖直一根） */
   const tilt = (0.44 * (ev.facing || 1)) + sway * 0.010;
+  /* ★v262 顺着剑尖的方向扎：剑尖必须沿着剑身轴线滑下去（原来轨迹是竖直的，
+     剑身斜着却被硬推下来，看着"扎的方向"和剑尖朝向不一致）。
+     dropY = 剑尖离最终钉点还有多高；轴线水平投影 = dropY * tan(tilt) */
+  const dropY = (ev.vy + 78) - tipY;
+  const x = ev.vx + sway * 4 + dropY * Math.tan(tilt) * 0.92;
   const falling = (el >= SG_T_STAB && el < SG_T_HIT);
   /* 刃光强度：露头就有淡光，悬停到贯下最亮 */
   const glowK = clamp((el - SG_T_SHOW) / (SG_T_HOVER - SG_T_SHOW) * 0.9 + 0.10, 0, 1) * fade;
@@ -27864,7 +27883,7 @@ try{
   regFxImgLazy('spin_grip', 'assets/fx/spin_grip.webp?v=249');
   regFxImgLazy('spin_fish', 'assets/fx/spin_fish.webp?v=249');
   /* ★v253 棋圣一子定乾坤：天外食指 / 白子 / 黑子（实体透明贴图） */
-  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=261');
+  regFxImgLazy('cf_finger',  'assets/fx/cf_finger.webp?v=263');
   regFxImgLazy('cf_stone_w', 'assets/fx/cf_stone_w.webp?v=253');
   regFxImgLazy('cf_stone_b', 'assets/fx/cf_stone_b.webp?v=253');
   /* ★v255 四职业实体贴图特效：金字墨爆 / 金笔锋 / 金莲台 / 佛光气墙 / 铁砧 / 锻魂 / 箭域法阵 / 落星光柱 */
@@ -27927,6 +27946,20 @@ try{
     warmFxImg('blade_rift');
   }
   setTimeout(stepBlade, 1500);
+})();
+/* ★v262 棋圣专属预热：只要场上有棋圣，开局就把巨指/棋子贴图拉下来，
+   否则第一次按 6 技时贴图还没到，会先闪出程序化的几何手指 */
+(function(){
+  const KEYS = ['cf_finger', 'cf_stone_w', 'cf_stone_b'];
+  let done = 0;
+  function stepChess(){
+    const isChess = (typeof G !== 'undefined' && G &&
+      ((G.player && WEAPONS[G.player.weaponIdx] && WEAPONS[G.player.weaponIdx].id === 'chess') ||
+       (G.player2 && WEAPONS[G.player2.weaponIdx] && WEAPONS[G.player2.weaponIdx].id === 'chess')));
+    if(!isChess){ setTimeout(stepChess, 1200); return; }
+    warmFxImg(KEYS[0]); warmFxImg(KEYS[1]); warmFxImg(KEYS[2]);
+  }
+  setTimeout(stepChess, 900);
 })();
 /* 招来大圣：本体隐去 + 虚影出招 + 名字飘字；spot 决定虚影落点 */
 function demonSaintShift(p, kind, dur, name, color, size, lunge){
