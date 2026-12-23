@@ -6119,6 +6119,8 @@ const BASIC_ATK_GAP = {
 };
 function basicAtkGap(p){
   const w = p && WEAPONS[p.weaponIdx];
+  /* ★v290 判官练习/PK：硬性 1 秒一次普攻，任何攻速加成/加速都不生效 */
+  if(w && w.id === 'judge' && G && G.isPvp) return 1.00;
   let gap = (w && BASIC_ATK_GAP[w.id]) ? BASIC_ATK_GAP[w.id] : 0.36;
   /* ★★v128 攻速削弱：atkSlowMul=0.5 表示攻速减半，所以实际普攻间隔翻倍。 */
   const now = G ? (G.t||0) : 0;
@@ -14958,10 +14960,12 @@ function judgeSentencing(p, t){
   if(typeof spawnParticles === 'function') spawnParticles(t.x, t.y - 70, 40, { color:'#9b6dff', spMin: 160, spMax: 520, lifeMin: 0.4, lifeMax: 0.9, sizeMin: 3, sizeMax: 9, grav: 620 });
   skShake(20, 0.34, '#c69cff');
 }
-/* 判官普攻：智能追踪墨滴（每滴 +1% 罪恶；命中 99 点，对 BOSS 削 1% 最大生命） */
+/* 判官普攻：智能追踪墨滴（每滴 +1% 罪恶；练习/PK 命中固定 60 点，刷图 99 点，对 BOSS 削 1% 最大生命） */
 function judgeInkAttack(p, c){
   if(!G || !p) return;
-  const n = (Math.random() < judgeDoubleChance(p)) ? 2 : 1;
+  /* ★v290 练习/PK：判官普攻一次只出一滴，不再按神话装备概率二连（用户要求「不能触发 2 次普通攻击」） */
+  const _pkBasic = !!(G && G.isPvp);
+  const n = (!_pkBasic && Math.random() < judgeDoubleChance(p)) ? 2 : 1;
   for(let i = 0; i < n; i++){
     skAt(i * 80, function(){
       if(!G || gameState !== 'playing' || !G.projectiles) return;
@@ -14994,7 +14998,8 @@ function judgeInkHit(t, p){
   p.jdInk = Math.min(99, (p.jdInk || 0) + 1);
   const mx = t.maxHp || 3000;
   const isBoss = !!(t.def && t.def.boss);
-  const dmg = isBoss ? Math.max(1, Math.round(mx * 0.01)) : JD_BASIC_DMG;
+  /* ★v290 练习/PK：判官普攻固定 60 点（刷图仍是 99 点 / BOSS 削 1%） */
+  const dmg = isBoss ? Math.max(1, Math.round(mx * 0.01)) : (G && G.isPvp ? 60 : JD_BASIC_DMG);
   damageByOwner(p, t, dmg, { basic:true, noCrit:true, noBoost:true, trueHit:true, kb:0, noLifesteal:false });
   spawnText(t.x, t.y - 116, 118, (isBoss ? '削 1% 命 · ' : '') + '墨滴 +1%（下一罪 ' + (p.jdInk) + '%）', '#c69cff', 17);
   addEffect('hitRing', t.x, t.y - 56, 0.28, { color:'#9b6dff', r: 52 });
@@ -38809,7 +38814,9 @@ function update(dt){
         if(removed){ G.projectiles.splice(i,1); continue; }
         if(G.isPvp && !removed){
           const t = projSrc===G.player?G.player2:G.player;
-          if(t && !t.dead && t.invuln<=0){
+          /* ★v290 同一颗弹对同一目标只结算一次（敌人分支本来就有 hitSet 判定，PvP 分支以前漏了 →
+             判官墨滴这类 pierce 弹会在目标无敌帧结束后二次命中，看起来就是「一次普攻打两下」） */
+          if(t && !t.dead && t.invuln<=0 && !(pr.hitSet && pr.hitSet.has(t))){
             const ok = pr.basic && pr.lane !== undefined
               ? entLane(t) === pr.lane && Math.abs(t.x-pr.x) < pr.w*0.5+30
               : Math.abs(t.x-pr.x) < pr.w*0.5+30 && Math.abs((t.y-pr.y)*2.2) < pr.hh*0.5+25;
