@@ -20236,10 +20236,25 @@ function stratTick(dt){
   const p = G.player, q = G.isPvp ? G.player2 : null;
   const sp = stIsStrat(p) ? p : ((q && stIsStrat(q)) ? q : null);
   G.stOn = !!sp;
-  if(!sp){ if(G.stFire) G.stFire.length = 0; G.stArray = null; return; }
+  if(!sp){ if(G.stFire) G.stFire.length = 0; G.stArray = null; G.stFade = 0; return; }
+  /* 首次上手卧龙就预热天河贴图 */
+  if(!G._stRiverWarm){
+    G._stRiverWarm = 1;
+    try{ if(typeof warmFxImg === 'function') warmFxImg('st_river'); }catch(e){}
+  }
   const now = stNow();
   const mid = stBoundary();
   if(G.stStratLeft === null || G.stStratLeft === undefined) G.stStratLeft = (sp.x <= mid);
+  /* ★v274 天河存续：练习模式常驻；刷图模式一旦小怪全灭就撤界（否则过不去下一张图） */
+  let wantRiver = true;
+  if(!G.isPvp){
+    const alive = (G.enemies || []).some(function(e){ return e && !e.dead && e.alive !== false; });
+    wantRiver = alive;
+  }
+  const fadeStep = dt / 0.55;
+  if(G.stFade === undefined) G.stFade = wantRiver ? 1 : 0;
+  G.stFade = wantRiver ? Math.min(1, G.stFade + fadeStep) : Math.max(0, G.stFade - fadeStep);
+  if(G.stFade <= 0.01) return;          /* 天河已散：不再夹取，玩家可以走去传送门 */
   const leftBase = !!G.stStratLeft;
   const padL = mid - ST_BAND * 0.5, padR = mid + ST_BAND * 0.5;
   const clampSide = function(ent, toLeft){
@@ -20300,9 +20315,11 @@ function stratTick(dt){
     }
   }
 }
+try{ if(typeof regFxImgLazy === 'function') regFxImgLazy('st_river', 'assets/fx/st_river.webp?v=274'); }catch(e){}
 /* 世界层绘制：天河弱水界 / 火区 / 八阵图 / 锦囊牌位 */
 function drawStratWorld(){
   if(!G || !G.stOn) return;
+  if((G.stFade || 0) <= 0.002) return;
   const now = stNow();
   const mid = G.stMidX || 640;
   const sp = (G.player && stIsStrat(G.player)) ? G.player
@@ -20389,113 +20406,109 @@ function drawStratWorld(){
     }
     ctx.restore();
   }
-  /* ---- 天河弱水界：竖立水幕 + 界河水面，贴地强、向上渐隐 ---- */
+  /* ---- 天河弱水界：贴图河道（近大远小，水面向下流动） ---- */
   {
-    const bw = ST_BAND, hw = bw * 0.55;
-    const baseY = (G && G.player) ? (G.player.y + 10) : 620;
-    const topY = baseY - 300;
+    const fade = (G.stFade === undefined) ? 1 : G.stFade;
+    const gy = (G.player ? G.player.y : 575);
+    const yTop = gy - 296, yBot = gy + 196;
+    const wTop = 104, wBot = 392;
+    const img = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.st_river : null;
+    const imgOk = !!(img && img.ok && img.naturalWidth > 0);
+    const NF = 22;
     ctx.save();
-    /* 水幕本体 */
-    const body = ctx.createLinearGradient(0, topY, 0, baseY);
-    body.addColorStop(0, 'rgba(120,190,255,0)');
-    body.addColorStop(0.40, 'rgba(120,190,255,0.16)');
-    body.addColorStop(0.76, 'rgba(140,210,255,0.38)');
-    body.addColorStop(1, 'rgba(195,236,255,0.55)');
-    ctx.fillStyle = body;
-    ctx.fillRect(mid - hw, topY, hw * 2, baseY - topY);
-    /* 横向水纹（下半强） */
-    ctx.lineWidth = 1.4;
-    for(let k = 0; k < 9; k++){
-      const yy = topY + ((k + 0.5) / 9) * (baseY - topY);
-      const tt = (yy - topY) / (baseY - topY);
-      if(tt < 0.2) continue;
-      ctx.globalAlpha = 0.10 + 0.28 * tt;
-      ctx.strokeStyle = '#dff2ff';
+    ctx.globalAlpha = fade;
+    if(imgOk){
+      const imgH = img.naturalHeight, imgW = img.naturalWidth;
+      const L = yBot - yTop;
+      const scroll = (now * 46) % imgH;
+      for(let pass = 0; pass < 2; pass++){
+        if(pass === 1){ ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = fade * 0.28; }
+        for(let i = 0; i < NF; i++){
+          const t0 = i / NF;
+          const y0 = yTop + L * t0;
+          const dh = L / NF;
+          const w = wTop + (wBot - wTop) * (t0 + 0.5 / NF);
+          const sh = Math.max(8, (dh / L) * imgH * 1.6);
+          const sy = (t0 * imgH + scroll) % (imgH - sh);
+          if(pass === 0){
+            let a = 0.94;
+            if(t0 < 0.26) a = 0.94 * Math.pow(t0 / 0.26, 1.5);      /* 顶端彻底淡出，不露硬边 */
+            if(t0 > 0.9) a = 0.94 - 0.22 * ((t0 - 0.9) / 0.1);
+            ctx.globalAlpha = fade * a;
+          }
+          ctx.drawImage(img, 0, sy, imgW, sh, mid - w / 2, y0, w, dh + 1.2);
+        }
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = fade;
+      /* 河床暗边：两岸压暗，让水面看起来是凹下去的 */
+      for(let sgn = -1; sgn <= 1; sgn += 2){
+        for(let i = 0; i < NF; i++){
+          const t0 = i / NF;
+          const y0 = yTop + (yBot - yTop) * t0;
+          const dh = (yBot - yTop) / NF + 1;
+          const w = wTop + (wBot - wTop) * (t0 + 0.5 / NF);
+          const bg = ctx.createLinearGradient(mid + sgn * w / 2, 0, mid + sgn * w * 0.22, 0);
+          bg.addColorStop(0, 'rgba(3,12,22,0.62)');
+          bg.addColorStop(1, 'rgba(3,12,22,0)');
+          ctx.fillStyle = bg;
+          ctx.globalAlpha = fade * (t0 < 0.26 ? Math.pow(t0 / 0.26, 1.5) : 1) * 0.85;
+          const x0 = sgn < 0 ? mid - w / 2 : mid + w * 0.22;
+          ctx.fillRect(x0, y0, w * 0.28, dh);
+        }
+      }
+      ctx.globalAlpha = fade;
+    } else {
+      /* 贴图还没加载完：先用一层水色兜底 */
+      const g = ctx.createLinearGradient(0, yTop, 0, yBot);
+      g.addColorStop(0, 'rgba(120,190,255,0)');
+      g.addColorStop(0.6, 'rgba(120,196,255,0.26)');
+      g.addColorStop(1, 'rgba(200,240,255,0.44)');
+      ctx.fillStyle = g;
       ctx.beginPath();
-      for(let x = mid - hw; x <= mid + hw; x += 6){
-        const wv = Math.sin(x * 0.055 + now * 3.2 + k * 1.7) * 3.4 * tt;
-        if(x === mid - hw) ctx.moveTo(x, yy + wv); else ctx.lineTo(x, yy + wv);
+      ctx.moveTo(mid - wTop / 2, yTop); ctx.lineTo(mid + wTop / 2, yTop);
+      ctx.lineTo(mid + wBot / 2, yBot); ctx.lineTo(mid - wBot / 2, yBot);
+      ctx.closePath(); ctx.fill();
+    }
+    /* 两岸水光：沿透视边缘描一条发光亮线 */
+    for(let sgn = -1; sgn <= 1; sgn += 2){
+      const eg = ctx.createLinearGradient(0, yTop, 0, yBot);
+      eg.addColorStop(0, 'rgba(150,215,255,0)');
+      eg.addColorStop(0.5, 'rgba(170,228,255,0.5)');
+      eg.addColorStop(1, 'rgba(240,252,255,0.95)');
+      ctx.strokeStyle = eg;
+      ctx.lineCap = 'round';
+      ctx.globalAlpha = fade * 0.9; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for(let i = 0; i <= NF; i++){
+        const t0 = i / NF;
+        const w = wTop + (wBot - wTop) * t0;
+        const x = mid + sgn * w / 2 + Math.sin(now * 2.2 + t0 * 6) * 2.5;
+        const y = yTop + (yBot - yTop) * t0;
+        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
-    }
-    /* 竖向水流 */
-    for(let k = 0; k < 10; k++){
-      const x = mid - hw + (k / 9) * hw * 2;
-      ctx.globalAlpha = 0.07 + 0.13 * (0.5 + 0.5 * Math.sin(now * 2.2 + k));
-      const sg = ctx.createLinearGradient(0, topY + 70, 0, baseY);
-      sg.addColorStop(0, 'rgba(220,242,255,0)');
-      sg.addColorStop(0.7, 'rgba(220,242,255,0.45)');
-      sg.addColorStop(1, 'rgba(255,255,255,0.70)');
-      ctx.strokeStyle = sg;
-      ctx.lineWidth = 1.2 + (k % 3) * 0.7;
-      ctx.beginPath();
-      ctx.moveTo(x + Math.sin(now * 1.6 + k) * 4, topY + 70);
-      ctx.lineTo(x, baseY);
+      ctx.globalAlpha = fade * 0.16; ctx.lineWidth = 12;
       ctx.stroke();
     }
-    /* 两侧界棱 */
+    /* 河面星屑（贴图之外的动态亮点） */
     ctx.globalCompositeOperation = 'lighter';
-    for(let sgn = -1; sgn <= 1; sgn += 2){
-      const x = mid + sgn * hw;
-      const eg = ctx.createLinearGradient(0, topY, 0, baseY);
-      eg.addColorStop(0, 'rgba(140,210,255,0)');
-      eg.addColorStop(0.55, 'rgba(160,222,255,0.62)');
-      eg.addColorStop(1, 'rgba(245,253,255,0.98)');
-      ctx.strokeStyle = eg;
-      ctx.globalAlpha = 0.95; ctx.lineWidth = 3.0;
-      ctx.beginPath();
-      ctx.moveTo(x, topY + 20);
-      ctx.lineTo(x + Math.sin(now * 2 + sgn) * 2, baseY);
-      ctx.stroke();
-      ctx.globalAlpha = 0.20; ctx.lineWidth = 16;
-      ctx.stroke();
-    }
-    /* 界河水面（贴地椭圆） */
-    ctx.globalAlpha = 1;
-    const rg = ctx.createRadialGradient(mid, baseY, 6, mid, baseY, hw * 1.5);
-    rg.addColorStop(0, 'rgba(228,248,255,0.50)');
-    rg.addColorStop(0.6, 'rgba(150,210,255,0.22)');
-    rg.addColorStop(1, 'rgba(120,190,255,0)');
-    ctx.fillStyle = rg;
-    ctx.beginPath(); ctx.ellipse(mid, baseY, hw * 1.5, 26, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
-    /* 河面流动高光 */
-    ctx.globalCompositeOperation = 'lighter';
-    for(let k = 0; k < 3; k++){
-      const oy = baseY - 16 + k * 9;
-      ctx.globalAlpha = 0.10 + 0.10 * Math.sin(now * 2.6 + k * 2);
-      const lg = ctx.createLinearGradient(mid - hw * 1.5, 0, mid + hw * 1.5, 0);
-      lg.addColorStop(0, 'rgba(150,210,255,0)');
-      lg.addColorStop(0.5, 'rgba(235,250,255,1)');
-      lg.addColorStop(1, 'rgba(150,210,255,0)');
-      ctx.fillStyle = lg;
-      ctx.fillRect(mid - hw * 1.5, oy, hw * 3, 2.4);
+    for(let i = 0; i < 16; i++){
+      const t0 = ((i / 16) * 1.0 + (now * 0.10 + i * 0.061)) % 1;
+      const w = wTop + (wBot - wTop) * t0;
+      const x = mid + Math.sin(i * 2.7 + now * 1.3) * w * 0.36;
+      const y = yTop + (yBot - yTop) * t0;
+      ctx.globalAlpha = fade * (0.20 + 0.34 * Math.abs(Math.sin(now * 3.1 + i * 1.7)));
+      ctx.fillStyle = '#eaf8ff';
+      ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.6, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalCompositeOperation = 'source-over';
-    /* 断裂处的波纹圈 */
-    ctx.strokeStyle = 'rgba(225,245,255,0.55)';
-    ctx.lineWidth = 1.5;
-    for(let i = 0; i < 3; i++){
-      const rr = hw * (0.5 + i * 0.32) + Math.sin(now * 2 + i) * 5;
-      ctx.globalAlpha = 0.5 - i * 0.12;
-      ctx.beginPath();
-      ctx.ellipse(mid, baseY, rr, rr * 0.17, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    /* 星屑 */
-    for(let i = 0; i < 14; i++){
-      const y = topY + 80 + ((i / 14) * (baseY - topY - 80) + now * 30) % (baseY - topY - 80);
-      const x = mid + Math.sin(i * 2.3 + now * 1.5) * hw * 0.9;
-      ctx.globalAlpha = 0.16 + 0.3 * Math.abs(Math.sin(now * 3 + i));
-      ctx.fillStyle = '#eaf6ff';
-      ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
-    }
     /* 界名 */
-    ctx.globalAlpha = 0.30;
-    ctx.fillStyle = '#eaf6ff';
+    ctx.globalAlpha = fade * 0.34;
+    ctx.fillStyle = '#eaf8ff';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = 'bold 20px "Microsoft YaHei"';
-    ctx.fillText('天 河 弱 水 界', mid, baseY + 46);
+    ctx.fillText('天 河 弱 水 界', mid, yBot - 16);
     ctx.restore();
   }
   /* ---- 星落五丈原：自绘流星长尾 ---- */
