@@ -36563,6 +36563,9 @@ function tryUseSkill(p, idx){
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
+  /* ★v283 上一招的单发伤害预算（刀客 2 技）在出新招时立刻作废，
+     否则紧接着的 6 技会被上一发剩下的池子截断，变成「大招只掉 2%」 */
+  p.pvpHitBudget = null;
   /* ★ 影刃「藏形匿影」：隐身中释放其它技能立即破隐，且这一招必定暴击 */
   if(wasStealth && !(w.id === 'shadow' && idx === 1)){
     p.stealthT = 0;
