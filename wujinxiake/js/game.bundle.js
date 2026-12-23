@@ -20389,7 +20389,7 @@ function pvpHeal(p, amount){
      0.70~2.45  巨剑缓缓垂落（缓出，越落越慢）
      2.45~3.02  悬停在目标头顶，剑身符文与刃口冷光渐亮
      3.02~3.32  猛然贯下，一剑穿透敌身
-     3.32  结算：按【敌人已掉血量】决定「一剑斩杀」概率（掉 90% ≈ 90% 斩杀）
+     3.32  结算：按【剑士自己已掉血量】决定「一剑斩杀」概率（自己剩 10% ≈ 90% 斩杀）
      3.32~4.60  剑身钉在地上，地面炸裂、石板翻起、碎石与尘土四散
      4.60~6.00  剑化光尘散去，乌云退开，目标恢复行动
    ================================================================= */
@@ -20402,21 +20402,20 @@ const SG_T_END   = 6.00;      /* 演出结束 */
 const SG_FREEZE  = 5.30;      /* 剑锁时长 = SG_T_END - SG_T_SHOW */
 const SG_SWORD_H = 760;       /* 巨剑绘制高度（世界像素）：★v259b 672→760，斜插需要更长的剑身 */
 const SG_SWORD_W = 154;       /* 巨剑绘制宽度：贴图 243×1200 原始比例（★v259b 136→154） */
-const SG_EXEC_FLOOR = 0.05;   /* 目标满血时的保底斩杀率（留一点赌的余地） */
-const SG_EXEC_CAP   = 0.95;   /* 上限：掉血 95% 以上基本就是必杀 */
+const SG_EXEC_FLOOR = 0.05;   /* 自己满血时的保底斩杀率（留一点赌的余地） */
+const SG_EXEC_CAP   = 0.95;   /* 上限：自己残血 95% 以上基本就是必杀 */
 const SG_EXEC_BOSS  = 0.75;   /* BOSS/精英封顶（它们不会被秒，成功也只重创） */
 
 function sgEaseOut(t){ return 1 - Math.pow(1 - t, 3); }
 function sgEaseIn(t){ return t * t * t; }
-/* ★v267 斩杀之机：只看【敌人已经掉了多少血】——掉 90% 就是 90% 概率，
-   掉得越狠越接近必杀；不再看剑士自己的血量/内力（用户口径）。 */
+/* ★v268 斩杀之机：与妖圣摇签同一套口径 —— 看【剑士自己还剩多少血】，
+   自己只剩 10% 血就是 90% 斩杀率，越残越接近必杀（不再看敌人血量、也不看内力）。 */
 function sgKillChance(p, v){
-  const mx = Math.max(1, (v && v.maxHp) || 1);
-  const hpFrac = clamp(((v && v.hp) || 0) / mx, 0, 1);
-  const lost = clamp(1 - hpFrac, 0, 1);
+  const hpFrac = clamp(((p && p.hp) || 0) / Math.max(1, (p && p.maxHp) || 1), 0, 1);
+  const lack = clamp(1 - hpFrac, 0, 1);
   const isBoss = !!(v && (v.isBoss || v.boss || v.elite || (v.def && v.def.boss)));
   const cap = isBoss ? SG_EXEC_BOSS : SG_EXEC_CAP;
-  return clamp(lost, SG_EXEC_FLOOR, cap);
+  return clamp(lack, SG_EXEC_FLOOR, cap);
 }
 /* 剑尖的世界 Y 坐标：露头 → 缓缓垂落 → 悬停 → 贯下 → 钉死 */
 function sgTipY(el, vy){
@@ -20482,34 +20481,11 @@ function sgResolve(ev){
   const x = ev.vx, y = ev.vy;
   playSound('explosion');
   playSound('swordSwing');
-  G.shake = Math.max(G.shake||0, 36);
-  G.flash = Math.max(G.flash||0, 0.5); G.hitFlashColor = '#e8f1f8';
-  if(typeof fxHitstop === 'function') fxHitstop(0.20);
-  addEffect('hitRing', x, y - 18, 0.7, {color:'#d8e6f0', r:130});
-  addEffect('shockWave', x, y, 0.6, {facing:1, r:320, color:'#b9c8d6'});
-  addEffect('explosion', x, y - 10, 0.62, {color:'#c8d6e2', r:150});
-  spawnParticles(x, y - 20, 46, {color:'#c9d6e0', spMin:180, spMax:760,
-    lifeMin:0.35, lifeMax:1.05, sizeMin:2, sizeMax:7, grav:420});
-  spawnParticles(x, y - 40, 26, {color:'#8c9aa6', spMin:60, spMax:340,
-    lifeMin:0.5, lifeMax:1.3, sizeMin:3, sizeMax:9, grav:-40});
-  /* 地面：放射裂纹 + 翻起的石板 + 尘土（跟着演出一起淡，不落地裂常驻贴图） */
-  for(let i = 0; i < 9; i++){
-    const a = (i / 9) * TAU + rand(-0.12, 0.12);
-    addEffect('groundCrack', x, y, 1.1, {delay:i * 0.03, angle:a, color:i % 3 ? '#7f8c99' : '#cfdae4'});
-  }
-  /* 剑尖入地处的地心烧红：三道短小的暗红裂纹 + 上升余烬，冷兵器也要"烫"一下 */
-  for(let i = 0; i < 3; i++){
-    const a2 = (i / 3) * TAU + 0.5;
-    addEffect('groundCrack', x, y - 2, 0.75, {delay:0.02 + i * 0.04, angle:a2, color:'#ff7a4a'});
-  }
-  spawnParticles(x, y - 6, 18, {color:'#ffb066', spMin:40, spMax:190,
-    lifeMin:0.5, lifeMax:1.2, sizeMin:2, sizeMax:5, grav:-150});
-  for(let i = 0; i < 14; i++){
-    const a = rand(0, TAU), d = rand(30, 190);
-    spawnParticles(x + Math.cos(a)*d, y + Math.sin(a)*d*0.4, 3,
-      {color:i%2 ? '#9aa7b3' : '#c4d0da', angle:-Math.PI/2 + rand(-0.5,0.5), spread:0.9,
-       spMin:90, spMax:340, lifeMin:0.4, lifeMax:0.95, sizeMin:3, sizeMax:9, grav:640});
-  }
+  /* ★v268 敌人身上不画任何图片特效：只留顿帧 + 一记轻微震屏，画面交给天空与巨剑 */
+  G.shake = Math.max(G.shake||0, 14);
+  if(typeof fxHitstop === 'function') fxHitstop(0.10);
+  /* ★v268 用户口径：6 技只保留「天空乌云 + 巨剑」两套特效，
+     敌人身上不再叠任何图片/粒子演出（命中反馈只剩顿帧与轻微震屏）。 */
   if(!v || v.dead){ ev.result = 'none'; return; }
   const isBoss = !!(v.isBoss || v.boss || v.elite || (v.def && v.def.boss));
   const chance = sgKillChance(p, v);
@@ -20524,12 +20500,9 @@ function sgResolve(ev){
     else if(typeof damageEnemy === 'function') damageEnemy(v, Math.max(1, Math.round(v.hp || 1)), p, opt);
     spawnText(v.x, v.y - 170, 190, '一 剑 · 斩', '#eef6ff', 40);
     spawnText(v.x, v.y - 120, 150, '斩杀 ' + Math.round(chance * 100) + '%', '#ff5a6e', 22);
-    G.flash = Math.max(G.flash||0, 0.75); G.hitFlashColor = '#ffffff';
-    G.shake = Math.max(G.shake||0, 46);
-    if(typeof fxHitstop === 'function') fxHitstop(0.30);
-    addEffect('hitRing', v.x, v.y - 60, 0.9, {color:'#ffffff', r:210});
-    spawnParticles(v.x, v.y - 60, 40, {color:'#ffffff', spMin:120, spMax:620,
-      lifeMin:0.3, lifeMax:0.9, sizeMin:2, sizeMax:6, grav:180});
+    G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#eef6ff';
+    G.shake = Math.max(G.shake||0, 26);
+    if(typeof fxHitstop === 'function') fxHitstop(0.24);
     return;
   }
   /* BOSS / 精英：不整条命秒掉，改成重创 + 破防，避免刷图一击通关 */
@@ -20566,7 +20539,7 @@ function updateSwordGate(dt){
       v.rootT = Math.max(v.rootT || 0, SG_FREEZE + 0.3);
       v.rootColor = '#9fb4c7';
       spawnText(v.x, v.y - 150, 150, '剑 锁 · 不 能 动', '#cfd9e4', 22);
-      addEffect('hitRing', v.x, v.y, 0.5, {color:'#aebccb', r:88});
+      /* ★v268 剑锁不再在敌人身上套光圈（只留文字提示） */
       playSound('statusHit');
     }
   }
@@ -35299,19 +35272,17 @@ function tryUseSkill(p, idx){
     spawnText(p.x, p.y - 100, 140, '转速未满 3 档 · 先抽陀', '#7fd4ff', 18);
     return;
   }
-  /* ★v267 剑士「斩杀之机」：目标气血跌破 20% 时，6 技「一剑开天门」无条件可用【一次】
-     —— 无视冷却、不耗内力；用掉后回到正常冷却与耗蓝，目标回血到 20% 以上才重新上膛。 */
-  let sgFreeUlt = false;
-  if(w.id === 'sword' && idx === 5){
-    let foe = null;
-    if(G && G.isPvp){ foe = (p === G.player) ? G.player2 : G.player; }
-    else if(typeof skAim === 'function'){ foe = skAim(p, 900); }
-    const foeAlive = !!(foe && !foe.dead && !(typeof skAlive === 'function' && !skAlive(foe)));
-    const fFrac = foeAlive ? clamp((foe.hp || 0) / Math.max(1, foe.maxHp || 1), 0, 1) : 1;
-    if(fFrac >= 0.20) p.swordFreeReady = true;     /* 回到 20% 以上 → 重新上膛 */
-    sgFreeUlt = (fFrac < 0.20 && p.swordFreeReady !== false);
+  /* ★v268 「残血自开」：剑士 / 妖圣【自己】气血跌破 20% 时，6 技可无冷却、无消耗放【一次】；
+     用掉后回到正常冷却与耗蓝，自己回血到 20% 以上才重新上膛。 */
+  let freeUlt = false, freeUltKey = '';
+  if((w.id === 'sword' || w.id === 'demon') && idx === 5){
+    const myFrac = clamp((p.hp || 0) / Math.max(1, p.maxHp || 1), 0, 1);
+    const flag = (w.id === 'sword') ? 'swordFreeReady' : 'demonFreeReady';
+    if(myFrac >= 0.20) p[flag] = true;             /* 回血到 20% 以上 → 重新上膛 */
+    freeUlt = (myFrac < 0.20 && p[flag] !== false);
+    freeUltKey = flag;
   }
-  if(p.cds[idx] > 0 && !sgFreeUlt) return;
+  if(p.cds[idx] > 0 && !freeUlt) return;
   /* ★v241 剑士「残躯」：气血低于 30% 时，6 技「一剑开天门」不耗内力（冷却照常计算） */
   const isSwordFreeUlt = (w.id === 'sword' && idx === 5
                           && (p.hp || 0) < (p.maxHp || 1) * 0.30);
@@ -35325,12 +35296,17 @@ function tryUseSkill(p, idx){
     /* ★v231 息壤空大返还：这一发大招不耗内力（也不校验内力） */
     p.earthFreeUlt = false;
     spawnText(p.x, p.y - 176, 150, '山·未落空 · 本次不耗内力', '#c8ff8a', 18);
-  } else if(sgFreeUlt){
-    /* ★v267 斩杀之机：这一发既不校验也不扣内力，用完即消耗（CD 照常重新计） */
-    p.swordFreeReady = false;
-    p.swordFreeUltT = (G.t || 0) + 1.6;
-    spawnText(p.x, p.y - 186, 150, '斩 杀 之 机 · 冷 尽 内 无', '#ff8a9a', 21);
-    addEffect('hitRing', p.x, p.y - 40, 0.55, {color:'#ff8a9a', r:84});
+  } else if(freeUlt){
+    /* ★v268 残血自开：这一发既不校验也不扣内力，用完即消耗（CD 照常重新计） */
+    p[freeUltKey] = false;
+    if(w.id === 'sword'){
+      p.swordFreeUltT = (G.t || 0) + 1.6;
+      spawnText(p.x, p.y - 186, 150, '斩 杀 之 机 · 冷 尽 内 无', '#ff8a9a', 21);
+    }else{
+      p.wkFreeUltT = (G.t || 0) + 1.6;
+      spawnText(p.x, p.y - 186, 150, '残 血 齐 天 · 无 耗 无 冷', '#ffd76a', 21);
+    }
+    addEffect('hitRing', p.x, p.y - 40, 0.55, {color:(w.id === 'sword' ? '#ff8a9a' : '#ffd76a'), r:84});
   } else if(isSwordFreeUlt){
     /* ★v241 残躯免蓝：不扣内力、不校验内力，CD 走下面同一套计算 */
     p.swordFreeUltT = (G.t || 0) + 1.4;
