@@ -6507,6 +6507,14 @@ function tickRoleStatuses(ent, dt){
         let dmg = 0;
         if(fx.perTickFlat) dmg += fx.perTickFlat;
         if(fx.perTickMaxHp) dmg += Math.max(1, Math.round((ent.maxHp||ent.hp||0) * fx.perTickMaxHp));
+        /* ★★v288 对流血的收口：这里以前是直接 `ent.hp -= dmg`，完全绕过 damagePvpPlayer 的
+           一套预算 / 单发上限 / 6 技上限——刀客「血刃流血」按技能实伤 5%/秒结算，
+           在高伤害连招里会变成预算外的第二条命脉，是「2+6+5 秒人」的帮凶。
+           练习/PK 里持续伤害每跳最多 1% 最大生命（约 0.5 秒一跳）。 */
+        if(dmg > 0 && G && G.isPvp && ent.isPlayer){
+          const _dotCap = Math.max(1, Math.round((ent.maxHp || ent.hp || 1) * 0.01));
+          if(dmg > _dotCap) dmg = _dotCap;
+        }
         if(dmg > 0) ent.hp -= dmg;
       }
     }
@@ -13183,6 +13191,11 @@ function startPvpVsAI(charIdx){
   G.player = makePvpPlayerWithChar(1, char1, bal1);
   G.player2 = makePvpPlayerWithChar(2, char2, bal2);
   G.player2.isAI = true; /* AI自动行动 */
+  /* ★v288 练习保护标记：所有「练习/PK 伤害收口」都以 target.isAI 为条件，
+     而另一条入口 startPvpFight（双人同屏选角开战）从来不设 isAI →
+     那套 88% 一套上限、刀客单发 12% 上限、6技 PVP_ULT_FRAC 上限、130 秒计时全部失效。
+     这里给对局打一个统一标记，两条入口都认，避免"从选角进就是秒人"。 */
+  G.pvpGuard = true; G.player.pvpGuard = true; G.player2.pvpGuard = true;
 
   G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
   G.player2.x = VW*0.75; G.player2.y = laneY(2); G.player2.facing = -1;
@@ -13228,6 +13241,15 @@ function startPvpFight(){
   const w1 = WEAPONS[pvpSelect[0]], w2 = WEAPONS[pvpSelect[1]];
   G.player = makePvpPlayer(1, pvpSelect[0], PVP_BALANCE[w1.id]);
   G.player2 = makePvpPlayer(2, pvpSelect[1], PVP_BALANCE[w2.id]);
+  /* ★★v288 关键修复：这条入口（双人同屏选角 → 确认开战）以前【没有】给 player2 打 isAI，
+     而练习模式的伤害收口全都写在 `target.isAI` 上，于是从选角进去：
+       · 一套 88% 上限 / 老牌职业放大 / 刀客单发 12% 上限 / 6 技 PVP_ULT_FRAC 6 个上限全部静默失效
+       · 130 秒回合计时也不跑
+     表现就是「从主页练习进去没事，从选角进去 2+6+5 直接秒人 + 130 秒不见了」。
+     现在统一打 pvpGuard：不改变 P2 是不是真人（双人同屏仍可用小键盘操作），
+     但只要是对战，就一律套用练习模式的伤害收口。 */
+  G.pvpGuard = true;
+  G.player.pvpGuard = true; G.player2.pvpGuard = true;
   G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
   G.player2.x = VW*0.75; G.player2.y = laneY(2); G.player2.facing = -1;
   gameState = 'playing';
@@ -13939,7 +13961,7 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★v281 6 技单招上限：练习/PK 里大招只准打掉目标这么点血（按职业给），
      保证「1~5 技 + 6 技」整套 ≈85%、每招都掉血；斩杀调用带 execKill 直接放行。 */
-  if(opt.pctBurst && !opt.execKill && target && target.isAI && src && src !== target
+  if(opt.pctBurst && !opt.execKill && target && (target.isAI || target.pvpGuard) && src && src !== target
      && typeof PVP_ULT_FRAC !== 'undefined' && typeof WEAPONS !== 'undefined'
      && WEAPONS[src.weaponIdx] && target.maxHp){
     const _uf = PVP_ULT_FRAC[WEAPONS[src.weaponIdx].id];
@@ -13950,16 +13972,19 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★v285 刀客非百分比通路（1~5 技里的普通刀气/AOE）单次命中上限 12%：
      这些招吃 atk 与 legacy 倍率，装备越好越容易单发爆表；
      6 技走 pctBurst 通道不在这里收口（另有 PVP_ULT_FRAC 管），所以不会把大招削平。 */
-  if(!opt.pctBurst && !opt.execKill && target && target.isAI && src && src !== target
+  if(!opt.pctBurst && !opt.execKill && target && (target.isAI || target.pvpGuard) && src && src !== target
      && typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx] && WEAPONS[src.weaponIdx].id === 'blade'
      && target.maxHp && final > target.maxHp * 0.12){
     final = Math.round(target.maxHp * 0.12);
   }
   /* ★v283 刀客「五龙御天刀」(2技) 单发总预算：五柄刀走投射物 + 收刀AOE 两条通路，
      暴击/倍率都可能把它顶高，所以这一发挂一个 18% 的池子，命中按顺序从池里扣，扣完不再结算。
-     ★v287 这个池子现在由 bladePkBudget() 给每一招都挂（6/15/10/13/13%，6技另走百分比通道 30%），
-     并且普攻不再从池里扣——池子只属于「技能本身」，普攻打不掉技能额度。 */
-  if(src && src.pvpHitBudget && !opt.execKill && !opt.basic && src !== target
+     ★v287 这个池子现在由 bladePkBudget() 给每一招都挂（6/15/10/13/13%，6技另走百分比通道 30%）。
+     ★★v288 回滚「普攻不进池」这条：刀客大量技能命中在调用时带的是 {basic:true}
+     （出血/刀气/多段 AOE 都是这么传的），所以按 opt.basic 跳过会让这些命中完全绕过单招池，
+     5 技 6 道穿透刀气照样能每道吃满 12%。池子只在本招窗口（1~2.6 秒）内存在，
+     这段时间里的普攻从池里扣一点是可接受的代价，绝不能让技能伤害逃出池子。 */
+  if(src && src.pvpHitBudget && !opt.execKill && src !== target
      && (G.t || 0) <= src.pvpHitBudget.until && src.pvpHitBudget.left > 0){
     const _bud = src.pvpHitBudget;
     if(final > _bud.left) final = _bud.left;
@@ -16842,7 +16867,7 @@ function castSpinAll(){
   const foe = (typeof pbFoeObj === 'function') ? pbFoeObj(p) : null;
   if(foe) p.facing = foe.x >= p.x ? 1 : -1;
   /* 练习模式：本招固定只吃 30% 额度（无 CD 无蓝，不能一次吃满整轮预算） */
-  if(G && G.isPvp && foe && foe.isAI){
+  if(G && G.isPvp && foe && (foe.isAI || foe.pvpGuard)){
     const maxHp = foe.maxHp || 3000;
     const capFrac = (typeof PVP_LEGACY_CAP_FRAC === 'object' && PVP_LEGACY_CAP_FRAC.spin) ? PVP_LEGACY_CAP_FRAC.spin : 0.80;
     const capHp = maxHp * capFrac;
@@ -33733,7 +33758,7 @@ function brResolve(ev){
     /* ★v285 练习/PK：刀势的受伤加深从 +25% 收到 +5%（仍是 8 秒）。
        25% 太狠——2 技 + 6 技挂上刀势之后，随便一个小技能都被放大四分之一，
        等于「2+6+任意一招」直接秒；刷图保持原来的 +25%。 */
-    const _vulnPk = !!(G && G.isPvp && v.isAI);
+    const _vulnPk = !!(G && G.isPvp && (v.isAI || v.pvpGuard));
     v.bladeVulnMul = _vulnPk ? 1.05 : BR_VULN_MUL;
     spawnText(v.x, v.y - 150, 150, _vulnPk ? '刀 势 · 受 创 加 深 5%' : '刀 势 · 受 创 加 深', '#ffb060', 22);
     addEffect('hitRing', v.x, v.y, 0.5, { color:'#ff8a4a', r:96 });
@@ -36672,8 +36697,8 @@ function tryUseSkill(p, idx){
     /* ★v229 老牌四职业（剑士/刀客/枪手/格斗家）：走 88% 专属额度表 */
     const _legacy = (typeof PVP_SKILL_FRAC_LEGACY !== 'undefined' && PVP_SKILL_FRAC_LEGACY[w.id])
       ? PVP_SKILL_FRAC_LEGACY[w.id] : null;
-    /* 只在练习模式（对手是 AI）走 88% 那套规则，真人 PK 份额表不变 */
-    const _legacyPractice = !!(_legacy && tgt && tgt.isAI);
+    /* 只在练习模式（对手是 AI，或本局打了 pvpGuard 标记）走 88% 那套规则，真人 PK 份额表不变 */
+    const _legacyPractice = !!(_legacy && tgt && (tgt.isAI || tgt.pvpGuard));
     const _widFrac = (!_legacyPractice && typeof PVP_SKILL_FRAC_BY_WID !== 'undefined'
                       && PVP_SKILL_FRAC_BY_WID[w.id]) ? PVP_SKILL_FRAC_BY_WID[w.id] : null;
     const rawFrac = _legacyPractice ? _legacy[idx]
@@ -38943,7 +38968,8 @@ function update(dt){
        （判定按「当前血量 ÷ 自身最大血量」比，双方血量上限不同也公平；真人双人 PK 无 isAI，不受影响） */
     /* ★v266 修复：倒计时不再因为「有人倒地」就停表（原来一旦某方死亡就整段跳过，
        回合又不结束，看起来就是"130 秒计时没生效"）；到点一律按血量百分比判，倒地方算 0 */
-    if(G.player2 && G.player2.isAI && gameState === 'playing' && !G.pvpTimeUp){
+    /* ★v288 练习保护标记也算：从「双人同屏选角」进去的对局以前 isAI 为空 → 130 秒计时不跑 */
+    if(G.player2 && (G.player2.isAI || G.player2.pvpGuard || G.pvpGuard) && gameState === 'playing' && !G.pvpTimeUp){
       G.pvpClock = (G.pvpClock || 0) + dt;
       if(G.pvpClock >= PVP_PRACTICE_LIMIT){
         G.pvpTimeUp = true;
