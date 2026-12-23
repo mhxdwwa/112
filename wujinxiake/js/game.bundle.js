@@ -33996,11 +33996,18 @@ function slDrawLord(ev, el, out, now){
   const W = H * (fx.naturalWidth / fx.naturalHeight);
   const bx = (ev.lx || p.x) - (ev.face0 || p.facing || 1) * 26;
   const by = (ev.by || p.y) + 44 + 18 * press;
+  /* ★v280 虚影镜像：sl_lord 贴图原生是「手臂推向画面左侧」，
+     所以施法者面向右（敌人站右边）时要镜像，面向左时不镜像，
+     保证霸王的双臂推压方向永远朝着敌人，而不是背对敌人。 */
+  const _face = (ev.face0 || p.facing || 1);
   ctx.save();
   ctx.globalAlpha = a;
-  ctx.drawImage(fx, bx - W * 0.5, by - H, W, H);
-  ctx.globalAlpha = 1;
+  ctx.translate(bx, by);
+  ctx.scale(-_face, 1);
+  ctx.drawImage(fx, -W * 0.5, -H, W, H);
+  ctx.restore();
   /* 虚影周身金红光雾（lighter，压在贴图外面一圈） */
+  ctx.save();
   ctx.globalCompositeOperation = 'lighter';
   const g = ctx.createRadialGradient(bx, by - H * 0.55, 10, bx, by - H * 0.55, H * 0.62);
   g.addColorStop(0, 'rgba(255,176,72,' + (0.10 * a).toFixed(3) + ')');
