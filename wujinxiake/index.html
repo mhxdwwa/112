@@ -391,6 +391,33 @@
 <script defer src="js/vendor/qrcode.min.js?v=40"></script>
 <script defer src="js/vendor/jsqr.min.js?v=40"></script>
 <!-- ★v215 首屏优化：原来 50 个 js 文件在 HTTP/1.1 + no-store 的服务器上要排队 30~40 秒，合并成一个 bundle -->
-<script defer src="js/game.bundle.js?v=284"></script>
+<script defer src="js/game.bundle.js?v=285"></script>
+<!-- ★v285 版本自愈 + 版本角标：
+     浏览器/代理把旧的 game.bundle.js 留在缓存里时，玩家会一直跑旧代码（改半天看着像没改）。
+     这里读一次不做缓存的 version.json，和本页引用的 ?v= 对不上就自动带 cache-buster 重进一次（最多 2 次）。
+     右下角那个小字是当前真正在跑的版本号，截图就能看到，不用再猜。 -->
+<div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;pointer-events:none;
+     font:11px/1.2 'Microsoft YaHei',sans-serif;color:rgba(190,215,235,0.45);letter-spacing:0.5px;">v285</div>
+<script>
+(function(){
+  var tag = document.querySelector('script[src*="game.bundle.js"]');
+  var m = tag && tag.getAttribute('src').match(/[?&]v=(\d+)/);
+  var local = m ? m[1] : '';
+  if(!local) return;
+  var tries = 0;
+  try { tries = parseInt(sessionStorage.getItem('jx_verfix') || '0', 10) || 0; } catch(e) {}
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(function(r){ return r.json(); })
+    .then(function(v){
+      if(!v || !v.v || String(v.v) === local) { try { sessionStorage.removeItem('jx_verfix'); } catch(e) {} return; }
+      if(tries < 2){
+        try { sessionStorage.setItem('jx_verfix', String(tries + 1)); } catch(e) {}
+        var u = location.pathname + '?fresh=' + Date.now();
+        location.replace(u);
+      }
+    })
+    .catch(function(){});
+})();
+</script>
 </body>
 </html>

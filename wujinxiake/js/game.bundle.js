@@ -491,8 +491,12 @@ if(document.readyState === 'loading'){
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
+  /* ★v285 放行门槛只看「首屏那几张小图」（约 60KB），
+     大图集/背景（合计 7MB，且要 250+ 个请求）全部转后台慢慢下。
+     之前是「必须把 7MB 全下完才放行」，弱网或源站卡一下就是几十秒、进度条死死停在个位数。 */
+  const GATE = PREVIEWS.reduce(function(s, it){ return s + it[1]; }, 0);
   let loaded = 0, idx = 0, active = 0, released = false, allDone = false;
-  const MAX_PARALLEL = 4;
+  const MAX_PARALLEL = 6;
   const t0 = Date.now();
 
   /* 外部可读：用于登录页底部显示进度 / 判断是否已放行 */
@@ -535,7 +539,10 @@ if(document.readyState === 'loading'){
         if(settled) return;
         settled = true;
         if(to) clearTimeout(to);
-        active--; loaded += it[1]; paint(); pump();
+        active--; loaded += it[1]; paint();
+        /* ★v285 首屏小图下完就放行，剩下的继续后台灌 */
+        if(!released && loaded >= GATE) release();
+        pump();
       };
       img.onload = settle;
       img.onerror = settle;
@@ -6117,7 +6124,7 @@ function basicAtkGap(p){
   const now = G ? (G.t||0) : 0;
   if(p && (p.atkSlowUntil||0) > now) gap /= (p.atkSlowMul || 0.5);
   /* ★v272 霸王枪「长枪留世」：攻速 +30%（★v278 练习/PK 减半为 +15%，刷图不变） */
-  if(p && (p.slBuffUntil||0) > now) gap /= (G && G.isPvp ? 1.15 : 1.30);
+  if(p && (p.slBuffUntil||0) > now) gap /= (G && G.isPvp ? 1.075 : 1.30);
   return gap;
 }
 
@@ -6577,6 +6584,7 @@ const BASIC_SHOT = {
   /* 篮球终结者：橙色篮球（黑色筋沟） */
   hoops:    { color:'#ff8a3d', glow:'#ffc078', core:'#5a2c10', w:22, hh:22, speed:840, pierce:0 }
 };
+
 
 
 ;
@@ -13720,7 +13728,7 @@ function damagePvpPlayer(target,dmg,src,opt){
     return;
   }
   /* ★v272 霸王枪「长枪留世」：攻击力 +30%（★v278 练习/PK 减半，刷图不变） */
-  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.15 : 1.30);
+  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.075 : 1.30);
   /* ★★v271 判官「以罪量刑」：按最大生命百分比精确结算，不吃防御/护盾/破防/连携/预算任何倍率 */
   if(opt.exactPct && target.hp !== undefined){
     const _ed = Math.max(1, Math.round(dmg));
@@ -13939,6 +13947,14 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★v281 取消「一套上限·免伤」硬闸：改成直接压各职业的技能百分比（见 PVP_LEGACY_CAP_FRAC /
      BR_MAIN_FRAC），保证每一招都能掉血、整套打完仍在 85% 左右，不再出现「前两招打完后面全免伤」。 */
+  /* ★v285 刀客非百分比通路（1~5 技里的普通刀气/AOE）单次命中上限 12%：
+     这些招吃 atk 与 legacy 倍率，装备越好越容易单发爆表；
+     6 技走 pctBurst 通道不在这里收口（另有 PVP_ULT_FRAC 管），所以不会把大招削平。 */
+  if(!opt.pctBurst && !opt.execKill && target && target.isAI && src && src !== target
+     && typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx] && WEAPONS[src.weaponIdx].id === 'blade'
+     && target.maxHp && final > target.maxHp * 0.12){
+    final = Math.round(target.maxHp * 0.12);
+  }
   /* ★v283 刀客「五龙御天刀」(2技) 单发总预算：五柄刀走投射物 + 收刀AOE 两条通路，
      暴击/倍率都可能把它顶高，所以这一发挂一个 18% 的池子，命中按顺序从池里扣，扣完不再结算。 */
   if(src && src.pvpHitBudget && !opt.execKill && src !== target
@@ -14005,7 +14021,7 @@ function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
   if(!e.alive) return;
   /* ★v272 霸王枪「长枪留世」：攻击力 +30%（★v278 练习/PK 减半，刷图不变） */
-  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.15 : 1.30);
+  if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.075 : 1.30);
   /* ★★v271 判官「以罪量刑」：刷图侧同样精确百分比（不吃防御减伤/格挡/护盾） */
   if(opt.exactPct){
     const _ed = Math.max(1, Math.round(dmg));
@@ -14347,6 +14363,7 @@ function damagePlayer(dmg){
     if(!G.isPvp && !(window.REVIVE && REVIVE.ask())) gameState = 'gameover';
   }
 }
+
 
 
 
@@ -33576,7 +33593,9 @@ function drawBladeRiftScreen(){
         ctx.globalAlpha = sk2;
         ctx.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
         ctx.fillStyle = '#ffcda0';
-        ctx.fillText('刀 势 · 受 创 加 深 25%　　裂 岳 裂 谷 · 焚 敌 8 秒', VW / 2, by + 54);
+        /* ★v285 练习/PK 里刀势只 +5%，字幕跟着改，别写着 25% 实际只给 5% */
+        const _vulnPctTxt = (G && G.isPvp) ? '5%' : '25%';
+        ctx.fillText('刀 势 · 受 创 加 深 ' + _vulnPctTxt + '　　裂 岳 裂 谷 · 焚 敌 8 秒', VW / 2, by + 54);
       }
     }
     ctx.globalAlpha = 1;
@@ -33686,8 +33705,12 @@ function brResolve(ev){
     v.rootColor = '#ff8a4a';
     ev.rootBy = 'blade';
     v.bladeVulnUntil = (G.t || 0) + BR_VULN_DUR;
-    v.bladeVulnMul = BR_VULN_MUL;
-    spawnText(v.x, v.y - 150, 150, '刀 势 · 受 创 加 深', '#ffb060', 22);
+    /* ★v285 练习/PK：刀势的受伤加深从 +25% 收到 +5%（仍是 8 秒）。
+       25% 太狠——2 技 + 6 技挂上刀势之后，随便一个小技能都被放大四分之一，
+       等于「2+6+任意一招」直接秒；刷图保持原来的 +25%。 */
+    const _vulnPk = !!(G && G.isPvp && v.isAI);
+    v.bladeVulnMul = _vulnPk ? 1.05 : BR_VULN_MUL;
+    spawnText(v.x, v.y - 150, 150, _vulnPk ? '刀 势 · 受 创 加 深 5%' : '刀 势 · 受 创 加 深', '#ffb060', 22);
     addEffect('hitRing', v.x, v.y, 0.5, { color:'#ff8a4a', r:96 });
   }
   /* ---- 直伤：★v276 改成「目标最大生命 32%」的百分比裁决（与霸王枪 6 技同一口径）
@@ -38828,7 +38851,7 @@ function update(dt){
   const mpRegenMul = p.mpRegenMul || 1;
   /* ★v272 霸王枪「长枪留世」：回血 1.2%/秒、回蓝 +30% */
   const _spBuff = (G.t||0) < (p.slBuffUntil||0);
-  const _spK = G.isPvp ? 0.5 : 1;   /* ★v278 练习/PK：长枪留世四路增益减半，刷图不变 */
+  const _spK = G.isPvp ? 0.25 : 1;   /* ★v278 练习/PK 减半 → ★v285 再砍半（只剩 1/4），刷图不变 */
   if(_spBuff && p.hp !== undefined){
     p.hp = Math.min(p.maxHp, p.hp + p.maxHp * 0.012 * _spK * dt);
   }
@@ -38918,6 +38941,7 @@ function update(dt){
   updateSkillButtonCD();
   handleInput();
 }
+
 
 
 
@@ -39021,7 +39045,7 @@ function updatePlayer(p, dt){
   if(_bound) canMove = false;
   /* ★★v104 水灵仙连击「水龙绞杀」缓速 + ★★v128 冰属性30%移动减速 */
   const _elemSlow = (p.elemFx && G && (G.t||0) < p.elemFx.until) ? (p.elemFx.slow||1) : 1;
-  const _spearBuff = (G && (G.t||0) < (p.slBuffUntil||0)) ? (G.isPvp ? 1.15 : 1.30) : 1;   /* ★v272 长枪留世：移速 +30%（★v278 练习/PK 减半） */
+  const _spearBuff = (G && (G.t||0) < (p.slBuffUntil||0)) ? (G.isPvp ? 1.075 : 1.30) : 1;   /* ★v272 长枪留世：移速 +30%（★v278 练习/PK 减半） */
   const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow * _spearBuff;
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
@@ -39939,6 +39963,7 @@ function startWave(){
     G.bannerTimer = 2.5;
   }
 }
+
 
 ;
 /* ===== js/23_town_sys.js ===== */
