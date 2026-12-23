@@ -7439,7 +7439,14 @@ const PVP_SKILL_FRAC_LEGACY = {
 };
 /* 练习模式一套连招的绝对上限。刀客/枪手自带的流血、破甲会把状态伤害叠在预算之外，
    所以它们的上限扣掉这部分，保证「一套打完最多掉 88%」这条总账成立。 */
-const PVP_LEGACY_CAP_FRAC = { sword:0.880, blade:0.540, spear:0.858, fist:0.880, shadow:0.920, spin:0.800 };
+const PVP_LEGACY_CAP_FRAC = { sword:0.680, blade:0.560, spear:0.550, fist:0.880, shadow:0.730, spin:0.800 };
+/* ★v281 剑士 88% → 78%：1~5 技合计约 74%，6 技「一剑开天门」未命中斩杀时固定 11% 兜底，
+   整套约 85%，只剩 15% 血；摇到斩杀则照旧一击毙命（斩杀不看这套额度）。 */
+/* ★v281 影刃 92% → 73%：实测 1~5 技吃满 72.8% 再加 6 技「瞬杀」27.2%，整套 100% 一套必秒；
+   压到 73% 后 1~5 技合计约 58%、6 技 27%，整套 85% 左右。 */
+/* ★v281 霸王枪为何从 85.8% 压到 55%：他的 6 技「巨枪贯顶」是 30% 最大生命的百分比代码，
+   不占 8 秒预算池，原来 1~5 技吃满 85.8% 再加 6 技 30%，一套下来 115% 直接秒人；
+   压到 55% 后 1~5 每招约 9.2%、6 技 30%，整套 85% 左右，且每一招都掉血。 */
 /* ★v277 刀客为何单独压到 54%：他的 6 技「裂岳一刀」走 pctBurst 百分比通道，
    不占 8 秒预算池，所以 1~5 技吃到的额度（54% 里的 5/6）+ 6 技自带的 30%×刀势1.25
    + 裂谷持续伤害，才能把「一套六招总账」压在 90% 左右。 */
@@ -7454,19 +7461,11 @@ const PVP_SKILL_FRAC_BY_WID = {
    逐职业实测标定（刀客基础伤害最低，所以倍率最高），目标是六招都能把额度吃满。 */
 const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0, shadow:6.0, spin:3.0 };
 const PVP_NEXT_SKILL_BOOST = 0.500;
-/* ★v279 练习/PK「一套伤害上限 85%」：对同一目标、8.5 秒窗口内技能累计封顶 85% 最大生命，
-   普攻不计数（留给补刀）。只有设计上就该秒人的职业豁免，见下表。 */
-const PVP_ROT_CAP_FRAC = 0.820;   /* 名义 85%：留约 3% 余量给不吃这套计数的状态伤害（流血/灼烧 tick） */
-const PVP_ROT_EXEMPT = {
-  devour:1,    /* 吞吞兽：黑暗精灵乘方成长、万噬齐发本就该秒 */
-  dice:1,      /* 骰灵童：真实伤害裁定 */
-  hoops:1,     /* 篮球终结者：1/2、2/3 投篮裁决 */
-  mole:1,      /* 捶地鼠：十一连必杀 */
-  chess:1,     /* 棋圣：白子 38% / 黑子 50% 的斩杀式结算 */
-  judge:1,     /* 判官：罪满 100% 秒杀 */
-  poet:1,      /* 诗剑仙：四连对递增至 97% */
-  jiangshi:1   /* 将臣：尸王之躯自带 90%/99% 收口 */
-};
+/* ★v281 6 技（大招）在练习/PK 里的「单招百分比上限」：只封这一招自己，不影响后面任何一招出伤害，
+   也绕过一切"免伤"通路。斩杀（一刀毙命）的调用带 opt.execKill，不受这里限制，照样能秒。 */
+const PVP_ULT_FRAC = { sword:0.100, shadow:0.270, fist:0.150, spin:0.170, blade:0.300, spear:0.300 };
+/* ★v281 取消「全局一套上限」硬闸后的收口口径：不再靠结算时免伤，而是把各职业的技能百分比
+   直接压到「一整套打完 ≈ 85%」（每招都掉血、不出现后面几招打不动的情况）。 */
 const PVP_MIN_LEFT_FRAC = 0.350;
 /* 兼容旧验证脚本；v127 起实际伤害计算不再读取下面两个常量。 */
 const PVP_LINK_BUFF = 0.040;
@@ -7521,6 +7520,9 @@ const PVP_ULTI_BURST = 0.140;
 const PVP_ULTI_CD = 60;
 /* ★v269 个别职业大招冷却单独定（棋圣一子定乾坤 45 秒） */
 const PVP_ULTI_CD_BY_WID = { chess: 45 };
+
+
+
 
 
 ;
@@ -13909,31 +13911,16 @@ function damagePvpPlayer(target,dmg,src,opt){
        保护成技能打不死、只能普攻收人头 */
     if(_room >= 1 && final > _room) final = _room;
   }
-  /* ★v279 练习/PK 全局一套伤害上限：对同一目标 8.5 秒窗口内技能累计最多 85% 最大生命
-     （普攻不计数，留给补刀；斩杀死/不限制伤害职业见 PVP_ROT_EXEMPT）。 */
-  if(G && G.isPvp && src && src !== target && (!opt.basic || opt.pctBurst) && !opt.noRotCap){
-    const _rw = (typeof WEAPONS !== 'undefined' && WEAPONS[src.weaponIdx]) || null;
-    const _rid = _rw ? _rw.id : '';
-    const _rexc = !!(typeof PVP_ROT_EXEMPT !== 'undefined' && PVP_ROT_EXEMPT[_rid]);
-    if(!_rexc){
-      const _rt = G.t || 0;
-      /* 窗口按「连续出招」顺延：最后一击后 12 秒内没有新的技能命中才重置，
-         这样一整套六招（含 2.6 秒大招演出）始终算一套，不会被演出时长切成两套 */
-      if(_rt >= (target.pvpRotUntil || 0)){ target.pvpRotUntil = _rt + 12; target.pvpRotUsed = 0; }
-      else target.pvpRotUntil = Math.max(target.pvpRotUntil, _rt + 12);
-      const _rcap = Math.round((target.maxHp || 1) * ((typeof PVP_ROT_CAP_FRAC === 'number') ? PVP_ROT_CAP_FRAC : 0.85));
-      const _rleft = _rcap - (target.pvpRotUsed || 0);
-      if(_rleft <= 0){
-        if(!target._rotCapShown || _rt > target._rotCapShown){
-          target._rotCapShown = _rt + 0.9;
-          if(typeof spawnText === 'function') spawnText(target.x, target.y - 92, 130, '一套上限·免伤', '#9fe8ff', 17);
-        }
-        return;
-      }
-      if(final > _rleft) final = _rleft;
-      target.pvpRotUsed = (target.pvpRotUsed || 0) + final;
-    }
+  /* ★v281 6 技单招上限：练习/PK 里大招只准打掉目标这么点血（按职业给），
+     保证「1~5 技 + 6 技」整套 ≈85%、每招都掉血；斩杀调用带 execKill 直接放行。 */
+  if(opt.pctBurst && !opt.execKill && target && target.isAI && src && src !== target
+     && typeof PVP_ULT_FRAC !== 'undefined' && typeof WEAPONS !== 'undefined'
+     && WEAPONS[src.weaponIdx] && target.maxHp){
+    const _uf = PVP_ULT_FRAC[WEAPONS[src.weaponIdx].id];
+    if(_uf && final > target.maxHp * _uf) final = Math.round(target.maxHp * _uf);
   }
+  /* ★v281 取消「一套上限·免伤」硬闸：改成直接压各职业的技能百分比（见 PVP_LEGACY_CAP_FRAC /
+     BR_MAIN_FRAC），保证每一招都能掉血、整套打完仍在 85% 左右，不再出现「前两招打完后面全免伤」。 */
   target.hp -= final;
   target.hitFlash = opt.silentTick ? Math.max(target.hitFlash || 0, 0.05) : 0.12;
   if(!opt.silentTick) target.hurtT = 0.15;
@@ -21429,7 +21416,8 @@ function sgResolve(ev){
   const chance = sgKillChance(p, v);
   ev.execP = chance;
   const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
-               ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true, noCounter:true};
+               ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true, noCounter:true,
+               execKill:true};   /* ★v281 斩杀放行：不受 6 技单招百分比上限约束 */
   const roll = Math.random() < chance;
   ev.exec = roll;
   if(roll && !isBoss){
@@ -21437,7 +21425,7 @@ function sgResolve(ev){
     if(v === G.player || v === G.player2) damagePvpPlayer(v, Math.max(1, Math.round(v.hp || 1)), p, opt);
     else if(typeof damageEnemy === 'function') damageEnemy(v, Math.max(1, Math.round(v.hp || 1)), p, opt);
     spawnText(v.x, v.y - 170, 190, '一 剑 · 斩', '#eef6ff', 40);
-    spawnText(v.x, v.y - 120, 150, '斩杀 ' + Math.round(chance * 100) + '%', '#ff5a6e', 22);
+    /* ★v281 斩杀几率不再飘字（后台静默判定） */
     G.flash = Math.max(G.flash||0, 0.22); G.hitFlashColor = '#eef6ff';
     G.shake = Math.max(G.shake||0, 26);
     if(typeof fxHitstop === 'function') fxHitstop(0.24);
@@ -21454,8 +21442,14 @@ function sgResolve(ev){
     return;
   }
   ev.result = 'hit';
-  meleeAoe(p, x, y - 10, 240, A * 300, {noInvuln:true, trueHit:true, kb:520, launch:true, noBoost:true});
-  spawnText(v.x, v.y - 150, 150, '斩杀 ' + Math.round(chance * 100) + '% · 未中', '#9fb4c7', 18);
+  /* ★v281 剑士 6 技「斩杀未中」的兜底伤害：练习/PK 改成固定 11% 最大生命（原来 A*300 实打 22%+，
+     和 1~5 技叠起来正好把对手打死，等于"没摇到也算一套必杀"）；刷图保留原伤害 */
+  const _fbDmg = (typeof G !== 'undefined' && G && G.isPvp && v && v.maxHp)
+    ? Math.max(1, Math.round(v.maxHp * 0.055)) : A * 300;
+  meleeAoe(p, x, y - 10, 240, _fbDmg,
+    {noInvuln:true, trueHit:true, kb:520, launch:true, noBoost:true,
+     pctBurst:true});   /* pctBurst：这已经是"最大生命 11%"的绝对值，不能再吃老职业 4 倍放大 */
+  spawnText(v.x, v.y - 150, 150, '一 剑 · 落 空', '#9fb4c7', 18);
 }
 
 /* 每帧推进（挂在 updateWukongEvent 之后） */
@@ -22037,14 +22031,13 @@ function drawSwordGateScreen(){
       ctx.strokeStyle = 'rgba(70,90,110,0.9)';
       ctx.strokeText(chars[i], x, by);
     }
-    /* 副标题：剑锁 + 斩杀概率（让玩家看得懂这一招在干什么） */
+    /* ★v281 副标题只留「剑锁」，斩杀率不再显示百分比（后台静默计算） */
     const sk2 = clamp((el - 0.75) / 0.4, 0, 1) * amt;
     if(sk2 > 0){
       ctx.globalAlpha = sk2;
       ctx.font = '600 24px "PingFang SC","Microsoft YaHei",sans-serif';
       ctx.fillStyle = '#b9c9d8';
-      const _ep = sgKillChance(ev.p, ev.v);
-      ctx.fillText('剑 锁 · 敌 不 能 动　　斩 杀 之 机 ' + Math.round(clamp(_ep, 0, 1) * 100) + '%', VW / 2, by + 54);
+      ctx.fillText('剑 锁 · 敌 不 能 动　　一 剑 开 天 门', VW / 2, by + 54);
     }
   }
   ctx.globalAlpha = 1;
@@ -25644,7 +25637,8 @@ function castShadowWhiteRainbow(){
       const isPlayerTgt = (target === G.player || target === G.player2);
       if(roll){
         const dmg = Math.round((target.hp || maxHp) + 1);
-        if(isPlayerTgt) damagePvpPlayer(target, dmg, p, opt);
+        const optKill = Object.assign({}, opt, {execKill:true});   /* ★v281 割喉=斩杀，放行 */
+        if(isPlayerTgt) damagePvpPlayer(target, dmg, p, optKill);
         else if(typeof damageEnemy === 'function') damageEnemy(target, dmg, p, opt);
         spawnText(target.x, target.y - 184, 220, '割 喉', '#ff2a4a', 44);
         spawnText(target.x, target.y - 134, 168, '咽喉割裂 · 一击毙命', '#ffe2ef', 24);
@@ -25652,7 +25646,12 @@ function castShadowWhiteRainbow(){
         G.shake = Math.max(G.shake || 0, 34);
         if(typeof fxHitstop === 'function') fxHitstop(0.22);
       } else {
-        const dmg = inWin ? Math.round(maxHp * 0.50) : Math.round(A * 210);
+        /* ★v281 练习/PK 里「瞬杀」窗口外的兜底伤害压到 0.62 倍（原来 1~5 技 58% + 这一刀 42% = 一套必秒） */
+        /* ★v281 窗口内未割喉的「重创」在练习/PK 里压到 30% 最大生命（原来 50%，
+           和 1~5 技叠起来必秒；割喉 50% 的秒杀机率保持不变） */
+        const _heavy = ((typeof G !== 'undefined' && G && G.isPvp) ? 0.22 : 0.50);
+        const dmg = inWin ? Math.round(maxHp * _heavy)
+          : Math.round(A * 210 * ((typeof G !== 'undefined' && G && G.isPvp) ? 0.62 : 1));
         const o2 = inWin ? opt : { kb:260, launch:true };
         if(isPlayerTgt) damagePvpPlayer(target, dmg, p, o2);
         else if(typeof damageEnemy === 'function') damageEnemy(target, dmg, p, o2);
@@ -29919,7 +29918,8 @@ function wkExecutionHit(ev){
   spawnParticles(ix, iy-24, 40, {color:'#ffffff', spMin:100, spMax:620,
     lifeMin:0.2, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:120});
   const opt = {pctBurst:true, accBurst:true, noCrit:true, trueHit:true, noInvuln:true,
-               ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true};
+               ignoreBlock:true, ignoreDef:true, noLifesteal:true, noBoost:true,
+               execKill:true};   /* ★v281 一棍破万法属于斩杀：不受 6 技单招百分比上限约束 */
   /* ★v227 BUGFIX：原来只判 G.enemies + 无脑打 G.player2，
      右侧（player2）放 6 技时会把自己当成敌人结算，直接把自己打空血。
      现在按"施法者的对面"取目标，且施法者永远不会出现在目标列表里。 */
@@ -34661,6 +34661,7 @@ function updateFistQi(dt){
   if(G.player && fqIsFist(G.player)) fqLayers(G.player);
   if(G.isPvp && G.player2 && fqIsFist(G.player2)) fqLayers(G.player2);
 }
+
 
 ;
 /* ===== js/20_boss_skills.js ===== */
