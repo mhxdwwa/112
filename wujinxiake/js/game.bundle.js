@@ -13146,6 +13146,7 @@ function startSingleWithChar(charIdx){
     drops: [], clearedLevels: [], skillDamageStats: {} };
   // 先进入命名界面，命名完成后再进城镇
   gameState = 'nameInput';
+  if(typeof frostIceWorldClear === 'function') frostIceWorldClear();   /* ★v297 新开一局：冰面不跨局残留 */
   nameInputActive = true;
   playerName = '';
   nameInputBox.value = '';
@@ -13339,6 +13340,10 @@ function startPvpFight(){
   G.player.pvpGuard = true; G.player2.pvpGuard = true;
   G.player.x = VW*0.25; G.player.y = laneY(2); G.player.facing = 1;
   G.player2.x = VW*0.75; G.player2.y = laneY(2); G.player2.facing = -1;
+  if(typeof frostIceWorldClear === 'function') frostIceWorldClear();   /* ★v297 新开一局：冰面清场 */
+  G.player.vacHidden = false; G.player2.vacHidden = false;             /* ★v297 收摄状态不跨局 */
+  G.player.vacOX = 0; G.player.vacOY = 0; G.player.vacAlpha = 1;
+  G.player2.vacOX = 0; G.player2.vacOY = 0; G.player2.vacAlpha = 1;
   gameState = 'playing';
   G.waveState = 'fight';
   G.bannerText = '对决开始！'; G.bannerTimer = 1.5;
@@ -13850,6 +13855,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   }
   /* ★v272 霸王枪「长枪留世」：攻击力 +30%（★v278 练习/PK 减半，刷图不变） */
   if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.075 : 1.30);
+  /* ★v297 冰封万里：站在冰面上出手的人攻击力 -10%（施法者本人除外） */
+  if(src && src !== target && typeof frostIceSlowMul === 'function' && frostIceSlowMul(src) < 1 && !opt.pctBurst) dmg *= 0.9;
   /* ★★v271 判官「以罪量刑」：按最大生命百分比精确结算，不吃防御/护盾/破防/连携/预算任何倍率 */
   if(opt.exactPct && target.hp !== undefined){
     const _ed = Math.max(1, Math.round(dmg));
@@ -19996,6 +20003,8 @@ function updatePets(dt){
   if(!owner){ G.pets.length = 0; return; }
   for(let i=G.pets.length-1;i>=0;i--){
     const pt = G.pets[i];
+    /* ★v297 被丹炉收摄：3 秒内不动、不扑咬（寿命照常走） */
+    if(pt.vacHideUntil && pt.vacHideUntil > (G.t || 0)){ pt.life -= dt; continue; }
     pt.life -= dt;
     if(pt.life <= 0 || !owner || owner.dead){ G.pets.splice(i,1); continue; }
     pt.t += dt;
@@ -25026,7 +25035,7 @@ const PILL_GOD_BASE_PCT = 0.10;          /* 神丹自身基础占比（还没算
 const PILL_GOD_BASE_PVE = 110;           /* 神丹自身基础伤害（× 技能攻击力） */
 const PILL_ROLL_W = [40, 30, 22, 8];
 const PILL_STUCK_MAX = 12;
-const PILL_GOD_MAX = 4;                  /* 神丹最多叠 4 层（吸 4 敌） */
+const PILL_GOD_MAX = 6;                  /* ★v297 神丹最多叠 6 层（5 技吸得越多，神丹越大越狠） */
 
 function pillBagOf(p){ if(!p) return []; if(!Array.isArray(p.pillBag)) p.pillBag = []; return p.pillBag; }
 function pillRollQ(){
@@ -25329,46 +25338,112 @@ function castCauldronPill(){
 }
 
 /* 5 炼化万物：炉鼎升空倒置，收入全部敌人炼成神品丹药 → 5 技旁 攻 / 防 二选一 */
+/* 5 技「炼化万物」（★v297 重做）
+   ① 丹炉自手中飞出 → 飞到前方身位上方空中
+   ② 炉口倒悬、吸力可见（气旋 + 丹气被卷上去）
+   ③ 敌人 / 召唤物（尸傀、灵兽、骷髅一类）被统统卷进鼎中：消失 3 秒、期间不可动不可操作
+   ④ 3 秒后回到原位置
+   ⑤ 鼎下凝出神丹：吸入越多，神丹越大、威力越高（威力结算仍走 pillOpenChoice 的神丹层数） */
 function castCauldronDragons(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   spawnText(p.x, p.y, 215, '炼 化 万 物', '#ff5a2a', 44);
-  p.action = { type:'cast', dur:1.8, t:0 };
-  skCastAura(p, 1.2, '#ff5a2a', 3);
-  const targets = pillTargets(p).slice();
-  const n = Math.max(1, targets.length);
-  /* ★v294 真实素材：丹炉倒悬、炉口朝下吸摄全场（炉体是图片，气旋是程序化） */
-  addEffect('cauldronVortex', p.x, p.y, 1.85,
-    {color:'#ffb04a', color2:'#ffd166', scale:1.5, lift:250, r:210, absorb:n});
-  addEffect('dharmaWheel', p.x, p.y, 1.8, {color:'#ff7a4a', r:320});
-  spawnText(p.x, p.y - 252, 200, '炉鼎倒悬 · 收 摄 万 物', '#ffd166', 24);
-  /* 敌人被吸向炉口（锁住行动，视觉上被拉着往上走） */
-  for(let step = 0; step < 6; step++){
-    skAt(120 + step * 110, ()=>{
-      if(!G || gameState !== 'playing') return;
-      for(const e of targets){
-        if(!e || e.dead || e.alive === false) continue;
-        e.x += (p.x - e.x) * 0.24;
-        e.rootT = Math.max(e.rootT || 0, abnDur(1.2));
-        if(step === 2 || step === 4){
-          addEffect('pillOrbit', e.x, e.y - 70, 0.3, {color:'#ffd166', color2:'#ffb04a', n:2, r:36, h:50, size:10, speed:4.5});
-        }
+  p.action = { type:'cast', dur:2.2, t:0 };
+  skCastAura(p, 1.4, '#ff5a2a', 4);
+  /* ★ 5 技是「只吸不打」：全程零伤害，只负责收摄与成丹 */
+  const dir = p.facing || 1;
+  const WW = (G && G.worldWidth) ? G.worldWidth : ((typeof worldWidth !== 'undefined') ? worldWidth : 1280);
+  const hoverX = Math.max(200, Math.min(WW - 200, p.x + dir * 360));
+  const hoverY = p.y - 470;
+  addEffect('skillSigil', p.x, p.y, 1.2, {kind:'cauldron', r:250, h:64,
+    color:'#ffb347', color2:'#ff5a2a', color3:'#ffe9b0', spin:1.15});
+  addEffect('dharmaWheel', p.x, p.y, 1.6, {color:'#ff7a4a', r:320});
+  spawnText(p.x, p.y - 252, 200, '炉 鼎 离 手 · 悬 空 倒 悬', '#ffd166', 22);
+  /* 被收摄的对象清单（敌人 / 对手 / 召唤物） */
+  let entList = [], summonList = [];
+  const HIDE = 3.0;
+  skAt(560, ()=>{
+    if(!G || gameState !== 'playing') return;
+    entList = []; summonList = [];
+    if(G.isPvp){
+      const opp = (p === G.player) ? G.player2 : G.player;
+      if(opp && !opp.dead) entList.push(opp);
+    } else {
+      for(const e of (G.enemies || [])){
+        if(e && e.alive && !e.dead) entList.push(e);
       }
+    }
+    if(G.ghouls) for(const g of G.ghouls) if(g) summonList.push(g);
+    if(G.pets) for(const pt of G.pets) if(pt) summonList.push(pt);
+    const n = entList.length + summonList.length;
+    /* ① 炉鼎飞到空中 + 倒悬吸力（一个特效包住整段演出） */
+    addEffect('cauldronRitual', hoverX, hoverY, 5.0,
+      {sx: p.x - dir * 8, sy: p.y - 80, n: n, dur: 5.0, r: 320,
+       color:'#ffb04a', color2:'#ffd166'});
+    if(n > 0) skShake(8, 0.08, '#ffb347');
+    /* ② 被吸上去：用绘制偏移做位移，不动逻辑坐标（不影响站位/碰撞） */
+    let idx = 0;
+    const all = entList.slice();
+    for(const e of all){
+      const i0 = idx++;
+      const x0 = e.x, y0 = e.y;
+      e.rootT = Math.max(e.rootT || 0, abnDur(0.6 + HIDE + 0.8));
+      e.rootColor = '#ffd166';
+      if(typeof e.frozenStatueUntil === 'number') e.frozenStatueUntil = 0;
+      const steps = 7;
+      for(let s = 0; s < steps; s++){
+        skAt(140 + i0 * 55 + s * 70, ()=>{
+          if(!G || gameState !== 'playing') return;
+          if(!e || e.dead || e.alive === false){ return; }
+          const k2 = (s + 1) / steps;
+          const kk = k2 * k2;
+          e.vacOX = (hoverX - x0) * kk;
+          e.vacOY = (hoverY + 40 - y0) * kk;
+          e.vacAlpha = Math.max(0, 1 - k2 * 0.8);
+          if(s % 2 === 0){
+            addEffect('pillOrbit', x0 + e.vacOX, y0 + e.vacOY - 46, 0.3, {color:'#ffd166', color2:'#ffb04a', n:2, r:40, h:52, size:10, speed:4.6});
+          }
+        });
+      }
+      /* 隐去：3 秒不可见、不可动 */
+      const tHide = 140 + i0 * 55 + steps * 70;
+      skAt(tHide, ()=>{
+        if(!G || gameState !== 'playing') return;
+        if(!e) return;
+        e.vacHidden = true;
+        e.vacAlpha = 0;
+        addEffect('lightBloom', hoverX, hoverY + 40, 0.4, {r:120, rays:12, color:'#ffd166'});
+      });
+      /* 3 秒后回原位 */
+      skAt(tHide + HIDE * 1000, ()=>{
+        if(!G || gameState !== 'playing') return;
+        if(!e) return;
+        e.vacHidden = false;
+        e.vacOX = 0; e.vacOY = 0;
+        e.vacAlpha = 1;
+        addEffect('hitRing', x0, y0 - 30, 0.45, {color:'#ffd166', r:90});
+        addEffect('lightBloom', x0, y0 - 70, 0.4, {r:110, rays:10, color:'#ffe6b0'});
+      });
+    }
+    /* 召唤物：尸傀 / 常驻灵兽 —— 一并收进鼎里（隐藏 3 秒后归位） */
+    for(const s2 of summonList){
+      s2.vacHideUntil = (G.t || 0) + HIDE;
+      addEffect('pillOrbit', s2.x, s2.y - 40, 0.45, {color:'#ffd166', color2:'#ff5a2a', n:3, r:46, h:54, size:11, speed:5});
+      skAt(HIDE * 1000, ()=>{
+        if(!G || gameState !== 'playing') return;
+        if(s2) s2.vacHideUntil = 0;
+      });
+    }
+    /* ③ 成丹 + 记下吸入数量（神丹威力按数量与品阶结算） */
+    addEffect('shockWave', hoverX, hoverY + 40, 0.6, {facing:1, r:280, color:'#ffd166'});
+    addEffect('lightBloom', hoverX, hoverY + 40, 0.6, {r:230, rays:22, color:'#ffd166'});
+    spawnText(hoverX, hoverY + 30, 200, '神 品 金 丹 · 吸 ' + n + ' 灵 而 成', '#ffd166', 25);
+    skShake(n > 0 ? 18 : 10, 0.2, '#ffd166');
+    /* ④ 弹出「攻 / 防」抉择（贴在 5 技槽旁） */
+    skAt(1100, ()=>{
+      if(!G || gameState !== 'playing') return;
+      if(p.action && p.action.type === 'cast') p.action = null;
+      pillOpenChoice(p, Math.max(1, n));
     });
-  }
-  skAt(900, ()=>{
-    if(!G || gameState !== 'playing') return;
-    playSound('explosion');
-    addEffect('cauldron', p.x, p.y - 250, 1.0, {color:'#ffd166', scale:2.2, invert:true, spin:true});
-    addEffect('pillOrbit', p.x, p.y - 200, 1.2,
-      {color:'#ffd166', color2:'#ff5a2a', n:6 + Math.min(6, n * 2), r:110 + n * 12, h:80, size:18 + Math.min(6, n), speed:1.8});
-    addEffect('lightBloom', p.x, p.y - 210, 0.8, {r:240, rays:24, color:'#ffd166'});
-    spawnText(p.x, p.y - 276, 200, '神品金丹 · 吸 ' + n + ' 敌 而 成', '#ffd166', 26);
-    skShake(18, 0.2, '#ffd166');
-  });
-  skAt(1600, ()=>{
-    if(!G || gameState !== 'playing') return;
-    if(p.action && p.action.type === 'cast') p.action = null;
-    pillOpenChoice(p, n);
   });
 }
 
@@ -25385,6 +25460,12 @@ function castCauldronBagua(){
   skCastAura(p, 1.2, '#ffd166', 3);
   addEffect('cauldron', p.x, p.y - 8, 1.1, {color:'#ff5a2a', scale:1.8, spin:true});
   addEffect('dharmaWheel', p.x, p.y, 1.4, {color:'#ff5a2a', r:280});
+  /* ★v297 天象：丹劫压顶 —— 劫云先在头顶压住，随后天火贯落 */
+  const _GYT = (typeof GY_TOP !== 'undefined') ? GY_TOP : (p.y - 320);
+  addEffect('tribCloud', p.x + (targets.length ? (targets[0].x - p.x) * 0.5 : 0), _GYT - 300, 1.6, {w:940});
+  addEffect('skyGlow', p.x, _GYT - 120, 1.2, {color:'#ffb04a', r:420});
+  G.flash = Math.max(G.flash || 0, 0.24); G.hitFlashColor = '#ffb04a';
+  skShake(6, 0.06, '#ffb04a');
   let count = 0, k = 0;
   for(const e of targets){
     const arr = e.pillStuck;
@@ -25428,9 +25509,21 @@ function castCauldronBagua(){
       const live = (e && !e.dead && e.alive !== false) ? e : null;
       if(!live) return;
       const bx = live.x, by = live.y - 30;
+      /* ★v297 终极炸裂：天火贯落 → 丹炉炸开 → 地火残痕（长留地面） */
+      addEffect('pillApocalypse', live.x, live.y, 1.4, {color:'#ff7a2a', color2:'#ffd166'});
+      addEffect('pillScorch', live.x, live.y, 9.0, {scale:1.05});
+      addEffect('groundFire', live.x - 46, live.y + 4, 4.6, {size:34, color:'#ff6a20'});
+      addEffect('groundFire', live.x + 52, live.y + 6, 4.2, {size:30, color:'#ff8a3a'});
       addEffect('cauldron', bx, by, 1.0, {color:'#ff5a2a', scale:2.0, spin:true});
       addEffect('fireLotus', bx, by - 10, 0.9, {scale:1.7, spin:1.4, bloomDur:0.28});
       addEffect('shockWave', bx, by + 2, 0.7, {facing:1, r:340, color:'#ffd166'});
+      addEffect('explosion', bx, by + 10, 0.8, {color:'#ffb04a', r:330});
+      addEffect('lightBloom', bx, by - 20, 0.7, {r:300, rays:26, color:'#ffe6b0'});
+      for(let k2 = 0; k2 < 3; k2++){
+        spawnParticles(live.x + rand(-90, 90), live.y + rand(-30, 10), 4,
+          {color: k2 ? '#ffb04a' : '#fff0c0', angle:-Math.PI/2, spread:1.4, spMin:120, spMax:420,
+           lifeMin:0.4, lifeMax:0.95, sizeMin:2, sizeMax:6, grav:220});
+      }
       const isPl = (live.isPlayer || live === (G.player) || live === (G.player2));
       if(isPl){
         /* 练习/PK：走 pctBurst 百分比通道，不吃 8 秒预算池、不吃暴击与放大 */
@@ -26835,21 +26928,27 @@ function castFrostGuanghan(){
       const chill = (typeof frostClearChill === 'function') ? frostClearChill(t) : 0;
       const mul = 1 + FROST_CHILL_PER * chill;
       _burstMul.set(t, mul);
-      const dur = _pk ? (abnDur(3.0) + chill * 0.18) : (3.4 + chill * 0.3);
+      /* ★v297 用户口径：一律冰封 3 秒 */
+      const dur = 3.0;
       if(dur > _maxDur) _maxDur = dur;
       t.rootT = Math.max(t.rootT || 0, dur);
       t.rootColor = '#bfe0ff';
+      /* ★v297 冰雕：目标本体直接被冻成一座冰雕（冷色凝光 + 冰棱 + 霜华扫光），不再是几何冰块 */
+      t.frozenStatueUntil = now + dur;
       /* 受创加深：刷图 +25% / 练习·PK +5%，8 秒（与刀客刀势同口径） */
       t.statusMark = { kind:'shock', bonus: _pk ? 0.05 : 0.25, until: now + 8, armAt: now,
         by: (typeof WEAPONS !== 'undefined' && WEAPONS[p.weaponIdx] ? WEAPONS[p.weaponIdx].id : 'frost'),
         name: _pk ? '冰封·受创加深5%' : '冰封·受创加深25%', color:'#8fd6ff' };
-      iceShape(t.x, t.y, Math.max(0.9, Math.min(2.2, dur)), {shape:'prison', r:150, scale:1.15});
+      /* 冻住的一瞬：脚边炸开一圈冰棱（贴着地，不是把身体套进方块） */
+      iceShape(t.x, t.y, 0.9, {shape:'spike', n:5, scale:1.0});
       addEffect('explosion', t.x, t.y, 0.6, {color:'#bfe0ff', r:200});
-      spawnText(t.x, t.y - 140, 150, '冰 封 ' + dur.toFixed(1) + ' 秒', '#eaf6ff', 22);
+      addEffect('shockWave', t.x, t.y + 2, 0.5, {facing:p.facing, r:190, color:'#eaf6ff'});
+      spawnText(t.x, t.y - 140, 150, '冰 封 3 秒', '#eaf6ff', 22);
       if(chill > 0) spawnText(t.x, t.y - 178, 120, '寒霜 ' + chill + ' 层 → 冰爆 ×' + mul.toFixed(2), '#8fd6ff', 17);
     }
-    /* ★v294 冰封万里：整张地图的可行走区域（五条身位轨道）一次性封冻 */
-    if(typeof frostIceWorldSet === 'function') frostIceWorldSet(p, Math.max(1.8, _maxDur + 0.9));
+    /* ★v297 冰封万里：整张地图可行走区域（含练习四条身位轨道）一次性封冻，
+       练习持续到本局结束、刷图该房间一直存在；冰面内除了施法者自己，移速/攻速 -30%、攻击 -10% */
+    if(typeof frostIceWorldSet === 'function') frostIceWorldSet(p, 0, {persist:true});
     G.flash = Math.max(G.flash||0, 0.3); G.hitFlashColor = '#eaf6ff';
     skShake(20, 0.16, '#7fb2ff');
     playSound('impact');
@@ -29153,6 +29252,8 @@ function updateGhouls(dt){
       ghoulPoof(g); pool.splice(i, 1); continue;
     }
     const tf = (owner.jiangshiTrueFormUntil || 0) > now;
+    /* ★v297 被丹炉收摄：3 秒内不动、不咬 */
+    if(g.vacHideUntil && g.vacHideUntil > now) continue;
     g.t += dt;
     if(g.tagT > 0) g.tagT -= dt;
     if(g.state === 'rise'){
@@ -29278,11 +29379,15 @@ function pushGhoulDrawables(drawables){
       window.__ghoulAtlasWarned = true;
       console.warn('[尸傀] 图集加载失败，暂用应急显示：' + at.url);
     }
-    for(const g of G.ghouls) drawables.push({ y: g.y, fn: ()=>{ drawGhoulNoArt(g); } });
+    for(const g of G.ghouls){
+      if(g.vacHideUntil && g.vacHideUntil > (G.t || 0)) continue;   /* ★v297 被丹炉收摄中 */
+      drawables.push({ y: g.y, fn: ()=>{ drawGhoulNoArt(g); } });
+    }
     return;
   }
   const n = G.ghouls.length;
   for(const g of G.ghouls){
+    if(g.vacHideUntil && g.vacHideUntil > (G.t || 0)) continue;   /* ★v297 被丹炉收摄中 */
     drawables.push({ y: g.y, fn: ()=>{
       const a = ghoulAnimFor(g);
       const sc = depthScale(g.y);
@@ -38600,8 +38705,17 @@ function update(dt){
     if(G.wkLockUntil && (G.t||0) < G.wkLockUntil){ e.action = null; continue; }
     /* ★★v128 统一异常状态 tick + 攻速削弱：atkSlowMul=0.5 时敌人冷却推进速度减半。 */
     const nowT = G.t || 0;
+    /* ★v297 冰封万里：冰面内的敌人移速/攻速 -30%、攻击力 -10% */
+    const _iceM = (typeof frostIceSlowMul === 'function') ? frostIceSlowMul(e) : 1;
+    if(_iceM < 1){
+      if(!e._iceAtkOn){ e._iceAtkOn = true; e._iceAtkSaved = e.atk; e.atk = e.atk * 0.9; }
+    } else if(e._iceAtkOn){
+      e._iceAtkOn = false;
+      if(typeof e._iceAtkSaved === 'number') e.atk = e._iceAtkSaved;
+    }
     const atkRate = ((e.atkSlowUntil||0) > nowT ? (e.atkSlowMul || 0.5) : 1)
-                 * ((e.staggerUntil && nowT < e.staggerUntil) ? 0.55 : 1);
+                 * ((e.staggerUntil && nowT < e.staggerUntil) ? 0.55 : 1)
+                 * _iceM;
     if(typeof tickRoleStatuses === 'function') tickRoleStatuses(e, dt);
     if(Math.abs(e.kx) > 1){ const _camL = (G.camera) ? G.camera.x : 0; e.x += e.kx*dt; e.kx *= Math.pow(0.0015,dt); e.x = clamp(e.x, Math.max(WORLD_L, _camL - 60), enemyMaxX); }
     /* ★v171 风鸣羽扇：风口浮空（悬停空中，无法行动，由 rootT 同步锁定） */
@@ -38682,8 +38796,8 @@ function update(dt){
 
     const maxDist = VW*0.4;
     const _eSlow = (e.elemFx && (G.t||0) < e.elemFx.until) ? (e.elemFx.slow||1) : 1;  /* ★v119 元素减速 */
-    let moveSpeed = e.def.spd * (e.cbSlow || 1) * _eSlow;   /* ★v104 水龙绞杀缓速 + v128 职业减速 */
-    if(adx > maxDist){ const mul = 1+Math.min((adx-maxDist)/maxDist, 0.8); moveSpeed = e.def.spd*mul*(e.cbSlow||1)*_eSlow; }
+    let moveSpeed = e.def.spd * (e.cbSlow || 1) * _eSlow * _iceM;   /* ★v104 水龙绞杀缓速 + v128 职业减速 + v297 冰面减速 */
+    if(adx > maxDist){ const mul = 1+Math.min((adx-maxDist)/maxDist, 0.8); moveSpeed = e.def.spd*mul*(e.cbSlow||1)*_eSlow*_iceM; }
     /* ★★v128 束缚：不能移动，但仍可攻击/放技能；与 root/freeze 的全禁锢区分开。 */
     if((e.bindUntil||0) > nowT) moveSpeed = 0;
     
@@ -39723,7 +39837,8 @@ function updatePlayer(p, dt){
   /* ★★v104 水灵仙连击「水龙绞杀」缓速 + ★★v128 冰属性30%移动减速 */
   const _elemSlow = (p.elemFx && G && (G.t||0) < p.elemFx.until) ? (p.elemFx.slow||1) : 1;
   const _spearBuff = (G && (G.t||0) < (p.slBuffUntil||0)) ? (G.isPvp ? 1.075 : 1.30) : 1;   /* ★v272 长枪留世：移速 +30%（★v278 练习/PK 减半） */
-  const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow * _spearBuff;
+  const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow * _spearBuff
+                    * ((typeof frostIceSlowMul === 'function') ? frostIceSlowMul(p) : 1);   /* ★v297 冰面 -30% 移速 */
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){
@@ -40563,6 +40678,8 @@ function startWave(){
   G.currentHpMul = hpMul; G.currentAtkMul = atkMul; G.currentSpdMul = spdMul;
   G.currentLvlCfg = lvl;                 /* ★ 供 spawnWaveEnemies 读取每波增量 */
   G.roomTotal = bossWaveIdx + 1;
+  /* ★v297 换房间：上一间房的冰封不带过来（刷图里冰封只在本房间一直存在） */
+  if(typeof frostIceWorldClear === 'function') frostIceWorldClear();
   /* ★ v78 房间元数据：类型 / 限时 / 精英与隐藏标记 */
   const room = (lvl.rooms && lvl.rooms[waveIdx]) || null;
   G.currentRoom = room;
@@ -51002,6 +51119,260 @@ function drawEffects(dt){
       }
       ctx.restore();
     }
+    /* ★v297 5 技「炼化万物」：丹炉自手中飞出 → 悬于前方上空倒悬 → 可见吸力 → 炉下凝出神丹 */
+    else if(ef.type === 'cauldronRitual'){
+      const potImg3 = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.cauldronPot : null;
+      const dur = Math.max(0.2, ef.dur || 4.6);
+      const fl = clamp(ef.t / 0.44, 0, 1);
+      const fe = fl * fl * (3 - 2 * fl);
+      const fade = ef.t > dur - 0.55 ? Math.max(0, (dur - ef.t) / 0.55) : 1;
+      const px = ef.sx + (ef.x - ef.sx) * fe;
+      const bob = fe >= 1 ? Math.sin(ef.t * 2.1) * 7 : 0;
+      const n = ef.n || 0;
+      const potH = (152 + 13 * Math.min(8, n)) * (0.62 + 0.38 * fe);
+      const potW = potH * (potImg3 && potImg3.ok ? ((potImg3.width || 425) / (potImg3.height || 560)) : 0.78);
+      const cy = ef.sy + (ef.y - ef.sy) * fe + bob;
+      const mouthY = cy + potH * 0.34;
+      /* ① 飞出的火尾（只在飞行段） */
+      if(fl < 1){
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for(let i = 0; i < 10; i++){
+          const q = i / 9;
+          const tx2 = ef.sx + (ef.x - ef.sx) * fe * (1 - q * 0.55);
+          const ty2 = ef.sy + (ef.y - ef.sy) * fe * (1 - q * 0.55);
+          ctx.globalAlpha = (1 - q) * 0.5 * (1 - fl * 0.4);
+          ctx.fillStyle = (i % 2) ? (ef.color2 || '#ffd166') : (ef.color || '#ffb04a');
+          ctx.beginPath(); ctx.arc(tx2 + Math.sin(i * 2.3) * 8, ty2 + q * 26, 8 - q * 5, 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      }
+      /* ② 吸力气旋：一圈圈往炉口收的椭圆 + 被卷上去的丹气 */
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const R = (ef.r || 300) * (0.5 + 0.5 * Math.min(1, ef.t / 1.1));
+      for(let i = 0; i < 6; i++){
+        const pr = ((ef.t * 0.95 + i * 0.17) % 1);
+        const rr = R * (1.30 - pr * 1.10);
+        if(rr <= 5) continue;
+        ctx.globalAlpha = fade * (0.42 - pr * 0.34);
+        ctx.strokeStyle = (i % 2) ? (ef.color2 || '#ffd166') : (ef.color || '#ffb04a');
+        ctx.lineWidth = 5 * (1 - pr * 0.6);
+        ctx.beginPath(); ctx.ellipse(px, mouthY, rr, rr * 0.30, 0, 0, TAU); ctx.stroke();
+      }
+      for(let i = 0; i < 14; i++){
+        const ph = ((ef.t * 1.5 + i * 0.29) % 1);
+        const rx = R * (0.95 - ph * 0.85);
+        const ang = i * 2.1 + ef.t * (2.4 - ph);
+        ctx.globalAlpha = fade * (1 - ph) * 0.6;
+        ctx.fillStyle = (i % 3) ? 'rgba(255,215,120,0.95)' : 'rgba(255,255,240,0.95)';
+        ctx.beginPath();
+        ctx.arc(px + Math.cos(ang) * rx, mouthY + Math.sin(ang) * rx * 0.30 - ph * 12, 2.8 * (1 - ph * 0.6), 0, TAU);
+        ctx.fill();
+      }
+      /* ③ 炉口吞光 */
+      const inc = Math.min(1, Math.max(0, (ef.t - 0.5) / 1.0));
+      if(inc > 0.01){
+        const gr = 64 + 46 * inc;
+        const mg = ctx.createRadialGradient(px, mouthY, 2, px, mouthY, gr);
+        mg.addColorStop(0, 'rgba(255,252,236,0.95)');
+        mg.addColorStop(0.36, 'rgba(255,196,96,' + (0.72 * fade).toFixed(2) + ')');
+        mg.addColorStop(1, 'rgba(255,90,20,0)');
+        ctx.globalAlpha = fade;
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(px, mouthY, gr, 0, TAU); ctx.fill();
+      }
+      /* ④ 倒悬炉体（真图上下翻转，炉口朝下） */
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = fade;
+      ctx.translate(px, cy);
+      ctx.scale(1, -1);
+      if(fl >= 1) ctx.rotate(Math.sin(ef.t * 1.4) * 0.04);
+      if(potImg3 && potImg3.ok){
+        ctx.drawImage(potImg3, -potW / 2, -potH / 2, potW, potH);
+      } else {
+        const cg3 = ctx.createLinearGradient(0, -potH / 2, 0, potH / 2);
+        cg3.addColorStop(0, '#8a6a3a'); cg3.addColorStop(0.6, '#5a4222'); cg3.addColorStop(1, '#2e2010');
+        ctx.fillStyle = cg3;
+        ctx.beginPath(); ctx.ellipse(0, 0, potW * 0.42, potH * 0.40, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#d8b050'; ctx.lineWidth = 3; ctx.stroke();
+      }
+      ctx.restore();
+      /* ⑤ 炉下凝出的神丹：吸入越多越大 */
+      const grow = Math.min(1, Math.max(0, (ef.t - 1.15) / 0.9));
+      if(grow > 0.01 && fade > 0.02){
+        const rr = (13 + 7.2 * Math.min(9, n)) * (0.35 + 0.65 * grow);
+        const gy = mouthY + rr + 26;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fade;
+        const hg = ctx.createRadialGradient(px, gy, 1, px, gy, rr * 2.6);
+        hg.addColorStop(0, 'rgba(255,255,240,0.95)');
+        hg.addColorStop(0.32, 'rgba(255,214,110,0.62)');
+        hg.addColorStop(1, 'rgba(255,120,20,0)');
+        ctx.fillStyle = hg;
+        ctx.beginPath(); ctx.arc(px, gy, rr * 2.6, 0, TAU); ctx.fill();
+        const spin = ef.t * 2.2;
+        for(let i = 0; i < 3; i++){
+          const a2 = spin + i * TAU / 3;
+          ctx.globalAlpha = fade * 0.5;
+          ctx.strokeStyle = 'rgba(255,236,170,0.9)'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.ellipse(px, gy, rr * 1.7, rr * 0.55, a2 * 0.35, 0, TAU);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = fade;
+        const pg2 = ctx.createRadialGradient(px - rr * 0.3, gy - rr * 0.35, 1, px, gy, rr);
+        pg2.addColorStop(0, 'rgba(255,255,255,1)');
+        pg2.addColorStop(0.45, 'rgba(255,226,140,1)');
+        pg2.addColorStop(1, 'rgba(226,132,26,1)');
+        ctx.fillStyle = pg2;
+        ctx.beginPath(); ctx.arc(px, gy, rr, 0, TAU); ctx.fill();
+        ctx.globalAlpha = fade * 0.9;
+        ctx.strokeStyle = 'rgba(255,246,205,0.9)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, gy, rr, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    /* ★v297 6 技「丹火引爆」：天火贯落 + 丹炉炸裂 + 地火残痕 */
+    else if(ef.type === 'pillApocalypse'){
+      const dur = Math.max(0.2, ef.dur || 1.35);
+      const u = clamp(ef.t / dur, 0, 1);
+      const x = ef.x, y = ef.y;
+      const col = ef.color || '#ff7a2a';
+      const col2 = ef.color2 || '#ffd166';
+      /* ① 天火贯落：一道从极高处砸下来的火柱 */
+      if(u < 0.42){
+        const kk = u / 0.42;
+        const wTop = 26, wBot = 120 * (0.4 + 0.6 * kk);
+        const topY = y - 1000;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const lg = ctx.createLinearGradient(x, topY, x, y);
+        lg.addColorStop(0, 'rgba(255,120,40,0)');
+        lg.addColorStop(0.55, 'rgba(255,168,66,' + (0.55 * (1 - kk * 0.4)).toFixed(2) + ')');
+        lg.addColorStop(1, 'rgba(255,248,220,' + (0.9 * (1 - kk * 0.3)).toFixed(2) + ')');
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.moveTo(x - wTop, topY);
+        ctx.lineTo(x + wTop, topY);
+        ctx.lineTo(x + wBot, y);
+        ctx.lineTo(x - wBot, y);
+        ctx.closePath(); ctx.fill();
+        /* 气旋收束环 */
+        ctx.globalAlpha = (1 - kk) * 0.85;
+        ctx.strokeStyle = col2; ctx.lineWidth = 4;
+        const rr0 = 300 * (1 - kk * 0.75);
+        ctx.beginPath(); ctx.ellipse(x, y - 40, rr0, rr0 * 0.32, 0, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
+      /* ② 主炸：白热内核 + 火球 + 尖刺爆裂 */
+      if(u > 0.18 && u < 0.78){
+        const b = (u - 0.18) / 0.6;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const R = 190 * (0.25 + b * 1.05);
+        const cg = ctx.createRadialGradient(x, y - 46, 2, x, y - 46, R);
+        cg.addColorStop(0, 'rgba(255,255,245,' + (1 - b).toFixed(2) + ')');
+        cg.addColorStop(0.30, 'rgba(255,206,110,' + (0.92 * (1 - b * 0.7)).toFixed(2) + ')');
+        cg.addColorStop(0.68, 'rgba(255,110,32,' + (0.72 * (1 - b * 0.85)).toFixed(2) + ')');
+        cg.addColorStop(1, 'rgba(180,40,0,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(x, y - 46, R, 0, TAU); ctx.fill();
+        /* 爆裂尖刺：8 根火舌向外扎 */
+        ctx.globalAlpha = (1 - b) * 0.85;
+        ctx.strokeStyle = col2;
+        for(let i = 0; i < 10; i++){
+          const ang = i * TAU / 10 + 0.3;
+          const len = R * (1.05 + 0.35 * Math.sin(i * 2.7));
+          ctx.lineWidth = 3.2 * (1 - b * 0.6);
+          ctx.beginPath();
+          ctx.moveTo(x + Math.cos(ang) * R * 0.45, y - 46 + Math.sin(ang) * R * 0.30);
+          ctx.lineTo(x + Math.cos(ang) * len, y - 46 + Math.sin(ang) * len * 0.62);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      /* ③ 地面冲击环：两层椭圆往外推 */
+      if(u > 0.22 && u < 0.95){
+        const b = (u - 0.22) / 0.73;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for(let i = 0; i < 2; i++){
+          const bb = clamp(b - i * 0.18, 0, 1);
+          const rr = 120 + bb * 360;
+          ctx.globalAlpha = (1 - bb) * 0.55;
+          ctx.strokeStyle = i ? 'rgba(255,246,210,0.9)' : col;
+          ctx.lineWidth = 7 * (1 - bb) + 1;
+          ctx.beginPath(); ctx.ellipse(x, y + 2, rr, rr * 0.30, 0, 0, TAU); ctx.stroke();
+        }
+        ctx.restore();
+      }
+      /* ④ 飞溅火屑 + 上升余烬 */
+      if(u > 0.2){
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const rnd = _frostRndFn((Math.floor(x) * 131 + 17) | 0);
+        for(let i = 0; i < 16; i++){
+          const a1 = rnd() * TAU;
+          const sp1 = 120 + rnd() * 320;
+          const life = 0.45 + rnd() * 0.5;
+          const tt = clamp((u - 0.2) / life, 0, 1);
+          if(tt <= 0 || tt >= 1) continue;
+          const ex = x + Math.cos(a1) * sp1 * tt;
+          const ey = y - 40 + Math.sin(a1) * sp1 * tt * 0.55 + 460 * tt * tt;
+          ctx.globalAlpha = (1 - tt) * 0.9;
+          ctx.fillStyle = (i % 3) ? col2 : '#fff2c8';
+          ctx.beginPath(); ctx.arc(ex, ey, 3.4 * (1 - tt * 0.5), 0, TAU); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+    /* ★v297 6 技地火残痕：炸完地面留下的焦坑 + 熔火裂纹（长留） */
+    else if(ef.type === 'pillScorch'){
+      const dur = Math.max(0.2, ef.dur || 8);
+      const u = clamp(ef.t / dur, 0, 1);
+      const fadeIn = clamp(ef.t / 0.25, 0, 1);
+      const fadeOut = clamp((dur - ef.t) / 0.9, 0, 1);
+      const A2 = fadeIn * fadeOut;
+      const x = ef.x, y = ef.y, S = ef.scale || 1;
+      const pulse = 0.72 + 0.28 * Math.sin(ef.t * 3.1 + x * 0.01);
+      ctx.save();
+      /* 焦坑 */
+      ctx.globalAlpha = A2 * 0.62;
+      const cg2 = ctx.createRadialGradient(x, y, 4, x, y, 120 * S);
+      cg2.addColorStop(0, 'rgba(18,10,8,0.95)');
+      cg2.addColorStop(0.55, 'rgba(34,18,12,0.55)');
+      cg2.addColorStop(1, 'rgba(30,16,10,0)');
+      ctx.fillStyle = cg2;
+      ctx.beginPath(); ctx.ellipse(x, y, 120 * S, 40 * S, 0, 0, TAU); ctx.fill();
+      /* 熔火裂纹 */
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = A2 * 0.85 * pulse;
+      ctx.strokeStyle = 'rgba(255,140,40,0.95)';
+      const rnd2 = _frostRndFn((Math.floor(x) * 977 + 31) | 0);
+      for(let i = 0; i < 9; i++){
+        const a3 = rnd2() * TAU;
+        const len = (30 + rnd2() * 78) * S;
+        ctx.lineWidth = 1.6 + rnd2() * 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(a3) * len * 0.55, y + Math.sin(a3) * len * 0.22);
+        ctx.lineTo(x + Math.cos(a3) * len, y + Math.sin(a3) * len * 0.34);
+        ctx.stroke();
+      }
+      /* 余烬上飘 */
+      for(let i = 0; i < 8; i++){
+        const ph = ((ef.t * 0.45 + i * 0.13) % 1);
+        ctx.globalAlpha = A2 * (1 - ph) * 0.7;
+        ctx.fillStyle = (i % 2) ? '#ffb04a' : '#ffe6a8';
+        ctx.beginPath();
+        ctx.arc(x + Math.sin(i * 2.7 + ef.t * 0.8) * 70 * S, y - ph * 90 * S, 2.6 * (1 - ph * 0.5), 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
     else if(ef.type === 'axeWave'){
       /* 斧气：半月形冲击波，朝 facing 方向扩散 */
       ctx.save();
@@ -55746,18 +56117,116 @@ function drawMolePhantoms(){
    实现：世界层按素材铺一张真冰面 + 五条轨道霜带 + 放射裂纹 + 背景冰锥列；
         屏幕层再压一层霜花暗角，让整屏「进冰窖」。
    状态存在 G.frostIce，跟着 G.t 自动淡入淡出，不会漏成永久冻结。 */
-function frostIceWorldSet(p, holdSec){
+function frostIceWorldSet(p, holdSec, opt){
   if(!G) return null;
+  opt = opt || {};
   const now = G.t || 0;
   const w = G.worldWidth || (typeof VW !== 'undefined' ? VW : 1280);
+  /* ★v297 用户口径：练功房一直冻到本局结束，刷图该房间一直存在 —— 不再按时长化掉 */
+  const persist = (opt.persist !== undefined) ? !!opt.persist : true;
   G.frostIce = {
-    t0: now, until: now + Math.max(1.0, holdSec || 2.2),
+    t0: now, until: persist ? 1e9 : now + Math.max(1.0, holdSec || 2.2),
+    persist: persist,
+    caster: (p && p.isPlayer) ? p : null,
     x0: -70, x1: w + 70,
     cx: (p && isFinite(p.x)) ? p.x : w / 2,
     seed: Math.floor(now * 977) % 99991,
     cracks: null
   };
   return G.frostIce;
+}
+/* 冰封清场：换局 / 换房间时调用，冰面不会跨场残留 */
+function frostIceWorldClear(){
+  if(G) G.frostIce = null;
+  if(G && G.enemies){
+    for(const e of G.enemies){ if(e){ e._iceAtkOn = false; e.frozenStatueUntil = 0; } }
+  }
+  if(G && G.player) G.player.frozenStatueUntil = 0;
+  if(G && G.player2) G.player2.frozenStatueUntil = 0;
+}
+/* 站在冰面上的人：除施法者本人外，移速 / 攻速 ×0.7、攻击力 ×0.9 */
+function frostIceSlowMul(ent){
+  if(!G || !G.frostIce || !ent) return 1;
+  const fi = G.frostIce;
+  const now = G.t || 0;
+  if(now < (fi.t0 || 0) + 0.35) return 1;
+  if(fi.caster && ent === fi.caster) return 1;
+  if(ent.x < fi.x0 || ent.x > fi.x1) return 1;
+  return 0.7;
+}
+/* 冰雕：冻结期间目标本体就是一块冰雕（冷色凝光 + 冰棱 + 霜华扫光），不再套几何冰块 */
+function iceStatueOn(ent){
+  if(!ent) return false;
+  const until = ent.frozenStatueUntil || 0;
+  return until > (G ? (G.t || 0) : 0);
+}
+function drawIceStatueFX(ent, hgt){
+  const h = Math.max(60, hgt || 120);
+  const t = G ? (G.t || 0) : 0;
+  const x = ent.x, y = ent.y;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  /* ⓪ 全身冷光洗一遍：让本体看起来「透出冰的青白光」，不是套方块 */
+  const wash = ctx.createRadialGradient(x, y - h * 0.55, 2, x, y - h * 0.55, h * 0.62);
+  wash.addColorStop(0, 'rgba(198,236,255,0.40)');
+  wash.addColorStop(0.55, 'rgba(160,214,255,0.22)');
+  wash.addColorStop(1, 'rgba(120,180,240,0)');
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = wash;
+  ctx.beginPath(); ctx.ellipse(x, y - h * 0.55, h * 0.42, h * 0.62, 0, 0, TAU); ctx.fill();
+  /* ① 脚边冰棱：从地面长出来的碎冰，贴着脚 */
+  const nS = 5;
+  for(let i = 0; i < nS; i++){
+    const ox = x + (i - (nS - 1) / 2) * (h * 0.13);
+    const hh = h * (0.10 + 0.07 * Math.abs(Math.sin(i * 1.7 + 1.1)));
+    ctx.globalAlpha = 0.45 + 0.12 * Math.sin(t * 3 + i);
+    const grd = ctx.createLinearGradient(ox, y - hh, ox, y + 4);
+    grd.addColorStop(0, 'rgba(255,255,255,0.95)');
+    grd.addColorStop(0.55, 'rgba(186,226,255,0.72)');
+    grd.addColorStop(1, 'rgba(120,180,240,0.10)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.moveTo(ox - h * 0.045, y + 4);
+    ctx.lineTo(ox, y - hh);
+    ctx.lineTo(ox + h * 0.045, y + 4);
+    ctx.closePath(); ctx.fill();
+  }
+  /* ② 体表霜华：躯干上几团白霜（不是包裹盒子的方框） */
+  const spots = [[0, 0.62, 0.20], [-0.13, 0.72, 0.15], [0.14, 0.70, 0.16], [0.02, 0.86, 0.13]];
+  for(let i = 0; i < spots.length; i++){
+    const sx = x + spots[i][0] * h, sy = y - spots[i][1] * h, rr = spots[i][2] * h;
+    const g2 = ctx.createRadialGradient(sx, sy, 1, sx, sy, rr);
+    g2.addColorStop(0, 'rgba(255,255,255,0.55)');
+    g2.addColorStop(0.5, 'rgba(196,232,255,0.34)');
+    g2.addColorStop(1, 'rgba(140,200,255,0)');
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.arc(sx, sy, rr, 0, TAU); ctx.fill();
+  }
+  /* ③ 冰壳扫光：一道斜向反光顺着身体缓慢扫下来，显出「冰的质感」 */
+  const sweep = ((t * 0.55) % 1);
+  const gy = y - h * (1.05 - sweep * 0.95);
+  ctx.globalAlpha = 0.30 + 0.22 * Math.sin(sweep * Math.PI);
+  const sg = ctx.createLinearGradient(x - h * 0.4, gy, x + h * 0.4, gy + h * 0.14);
+  sg.addColorStop(0, 'rgba(255,255,255,0)');
+  sg.addColorStop(0.5, 'rgba(236,250,255,0.95)');
+  sg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sg;
+  ctx.fillRect(x - h * 0.45, gy, h * 0.9, Math.max(3, h * 0.05));
+  /* ④ 头顶寒气 */
+  ctx.globalAlpha = 0.28 + 0.10 * Math.sin(t * 2.3);
+  const mg = ctx.createRadialGradient(x, y - h * 1.02, 1, x, y - h * 1.02, h * 0.3);
+  mg.addColorStop(0, 'rgba(255,255,255,0.75)');
+  mg.addColorStop(1, 'rgba(150,210,255,0)');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(x, y - h * 1.02, h * 0.3, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+/* 敌人 / 对手被冻成冰雕时统一走这层包装：原样绘制 → 冰棱霜华冷光（不套几何冰块、不用 canvas filter，避免掉帧） */
+function iceStatueWrap(ent, drawFn, hgt){
+  if(!iceStatueOn(ent)){ drawFn(); return; }
+  drawFn();
+  drawIceStatueFX(ent, hgt);
 }
 function _frostRndFn(seed){
   let st = (seed | 0) || 1;
@@ -55772,101 +56241,136 @@ function drawFrostWorldIce(){
   if(typeof ctx === 'undefined' || !ctx) return;
   const now = G.t || 0;
   if(now >= st.until){ G.frostIce = null; return; }
-  const fi = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.frostIceField : null;
-  const fs = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.frostIceSpikes : null;
   const inK = Math.min(1, (now - st.t0) / 0.42);
-  const outK = Math.min(1, Math.max(0, (st.until - now) / 0.75));
+  const outK = st.persist ? 1 : Math.min(1, Math.max(0, (st.until - now) / 0.75));
   const A = Math.max(0, Math.min(inK, outK));
   if(A <= 0.001) return;
-  /* 冻结从施法者脚下向两侧蔓延 */
+  const yT = GY_TOP + 2, yB = GY_BOTTOM + 26, hh = yB - yT;
+  /* 静态层缓存（★v297）：冰面贴图 / 压光 / 裂纹 / 冰锥只在第一次烘焙成一张离屏图，
+     之后每帧只 drawImage 一次 + 五条会呼吸的霜带。冰封要挂到对局结束也不掉帧。 */
+  const WIN = 2600;
+  const w0 = Math.round(Math.max(st.x0, Math.min(Math.max(st.x0, st.x1 - 200), st.cx - WIN / 2)));
+  const w1 = Math.round(Math.min(st.x1, w0 + WIN));
+  if(!st._cv || st._w0 !== w0 || st._hgt !== Math.round(hh)){
+    const fi2 = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.frostIceField : null;
+    const fs2 = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.frostIceSpikes : null;
+    /* 裂纹只生成一次，冻住期间不会乱跳 */
+    if(!st.cracks){
+      const rnd = _frostRndFn(st.seed);
+      const arr = [];
+      for(let i = 0; i < 26; i++){
+        const ax = st.x0 + rnd() * (st.x1 - st.x0);
+        const ay = yT + 8 + rnd() * (hh - 16);
+        const lines = [];
+        const nSeg = 3 + Math.floor(rnd() * 4);
+        let px = ax, py = ay;
+        for(let j = 0; j < nSeg; j++){
+          const ang = rnd() * TAU;
+          const len = 20 + rnd() * 90;
+          const nx = px + Math.cos(ang) * len;
+          const ny = py + Math.sin(ang) * len * 0.42;
+          lines.push([px, py, nx, ny]);
+          px = nx; py = ny;
+        }
+        arr.push(lines);
+      }
+      st.cracks = arr;
+    }
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(32, w1 - w0);
+    cv.height = Math.max(32, Math.round(hh));
+    const c2 = cv.getContext('2d');
+    c2.save();
+    c2.translate(-w0, -yT);
+    /* ① 冰面本体 */
+    if(fi2 && fi2.ok){
+      c2.globalAlpha = 0.92;
+      c2.drawImage(fi2, w0, yT, w1 - w0, hh);
+      c2.globalAlpha = 1;
+    } else {
+      c2.globalAlpha = 0.55;
+      c2.fillStyle = '#9fd3ff';
+      c2.fillRect(w0, yT, w1 - w0, hh);
+      c2.globalAlpha = 1;
+    }
+    /* ② 冷蓝压光 */
+    const og = c2.createLinearGradient(0, yT, 0, yB);
+    og.addColorStop(0, 'rgba(150,200,255,0.44)');
+    og.addColorStop(0.45, 'rgba(120,175,240,0.20)');
+    og.addColorStop(1, 'rgba(196,230,255,0.38)');
+    c2.fillStyle = og; c2.fillRect(w0, yT, w1 - w0, hh);
+    /* ③ 五条身位轨道（静态底子） */
+    if(typeof LANE_Y !== 'undefined' && typeof LANE_COUNT !== 'undefined'){
+      c2.globalCompositeOperation = 'lighter';
+      for(let i = 0; i < LANE_COUNT; i++){
+        const ly = (typeof laneY === 'function') ? laneY(i) : LANE_Y[i];
+        const lg = c2.createLinearGradient(0, ly - 16, 0, ly + 16);
+        lg.addColorStop(0, 'rgba(120,180,255,0)');
+        lg.addColorStop(0.5, 'rgba(198,234,255,0.30)');
+        lg.addColorStop(1, 'rgba(120,180,255,0)');
+        c2.fillStyle = lg;
+        c2.fillRect(w0, ly - 16, w1 - w0, 32);
+        c2.globalAlpha = 0.42;
+        c2.strokeStyle = 'rgba(232,248,255,0.80)'; c2.lineWidth = 1.3;
+        c2.beginPath(); c2.moveTo(w0, ly); c2.lineTo(w1, ly); c2.stroke();
+        c2.globalAlpha = 1;
+      }
+      c2.globalCompositeOperation = 'source-over';
+    }
+    /* ④ 放射状冰裂纹 */
+    if(st.cracks){
+      c2.globalCompositeOperation = 'lighter';
+      c2.strokeStyle = 'rgba(226,246,255,0.85)';
+      c2.lineWidth = 1.15;
+      c2.globalAlpha = 0.62;
+      c2.beginPath();
+      for(const lines of st.cracks){
+        for(const sg of lines){
+          c2.moveTo(sg[0], sg[1]);
+          c2.lineTo(sg[2], sg[3]);
+        }
+      }
+      c2.stroke();
+      c2.globalCompositeOperation = 'source-over';
+      c2.globalAlpha = 1;
+    }
+    /* ⑤ 冰锥列 */
+    if(fs2 && fs2.ok){
+      const sh = hh * 0.62;
+      c2.globalAlpha = 0.94;
+      c2.drawImage(fs2, w0 - 24, yT - sh * 0.72, (w1 - w0) + 48, sh);
+      c2.globalAlpha = 1;
+    }
+    c2.restore();
+    st._cv = cv; st._w0 = w0; st._w1 = w1; st._hgt = Math.round(hh);
+  }
+  /* 蔓延：从施法者脚下向两侧铺开 */
   const span = Math.max(st.cx - st.x0, st.x1 - st.cx);
   const reach = span * (0.14 + 0.86 * inK);
   const xa = Math.max(st.x0, st.cx - reach), xb = Math.min(st.x1, st.cx + reach);
   if(xb - xa < 14) return;
-  const yT = GY_TOP + 2, yB = GY_BOTTOM + 26, hh = yB - yT;
-  /* 裂纹只生成一次，冻住期间不会乱跳 */
-  if(!st.cracks){
-    const rnd = _frostRndFn(st.seed);
-    const arr = [];
-    const nC = 26;
-    for(let i = 0; i < nC; i++){
-      const ax = st.x0 + rnd() * (st.x1 - st.x0);
-      const ay = yT + 8 + rnd() * (hh - 16);
-      const lines = [];
-      const nSeg = 3 + Math.floor(rnd() * 4);
-      let px = ax, py = ay;
-      for(let j = 0; j < nSeg; j++){
-        const ang = rnd() * TAU;
-        const len = 20 + rnd() * 90;
-        const nx = px + Math.cos(ang) * len;
-        const ny = py + Math.sin(ang) * len * 0.42;
-        lines.push([px, py, nx, ny]);
-        px = nx; py = ny;
-      }
-      arr.push(lines);
-    }
-    st.cracks = arr;
-  }
   ctx.save();
   ctx.beginPath();
   ctx.rect(xa, yT, xb - xa, hh);
   ctx.clip();
-  /* ① 冰面本体（真实素材，铺满可行走纵带） */
-  if(fi && fi.ok){
-    ctx.globalAlpha = A * 0.92;
-    ctx.drawImage(fi, xa, yT, xb - xa, hh);
-    ctx.globalAlpha = 1;
-  } else {
-    ctx.globalAlpha = A * 0.55;
-    ctx.fillStyle = '#9fd3ff';
-    ctx.fillRect(xa, yT, xb - xa, hh);
-    ctx.globalAlpha = 1;
-  }
-  /* ② 冷蓝压光：把冰面压进场景的冷色光里，不突兀 */
-  const og = ctx.createLinearGradient(0, yT, 0, yB);
-  og.addColorStop(0, 'rgba(150,200,255,0.44)');
-  og.addColorStop(0.45, 'rgba(120,175,240,0.20)');
-  og.addColorStop(1, 'rgba(196,230,255,0.38)');
   ctx.globalAlpha = A;
-  ctx.fillStyle = og; ctx.fillRect(xa, yT, xb - xa, hh);
-  /* ③ 五条身位轨道：冻成一条条发亮的霜带（练习里 4 个人走的就是这几条） */
+  ctx.drawImage(st._cv, st._w0, yT, Math.max(1, st._w1 - st._w0), hh);
+  ctx.globalAlpha = 1;
+  /* 会呼吸的霜带：每帧只画五条，几乎不花钱 */
   if(typeof LANE_Y !== 'undefined' && typeof LANE_COUNT !== 'undefined'){
     ctx.globalCompositeOperation = 'lighter';
     for(let i = 0; i < LANE_COUNT; i++){
       const ly = (typeof laneY === 'function') ? laneY(i) : LANE_Y[i];
-      const fade = 0.26 + 0.14 * Math.sin(now * 2.2 + i * 1.1);
+      const fade = 0.14 + 0.10 * Math.sin(now * 2.2 + i * 1.1);
+      ctx.globalAlpha = A * fade;
       const lg = ctx.createLinearGradient(0, ly - 16, 0, ly + 16);
       lg.addColorStop(0, 'rgba(120,180,255,0)');
-      lg.addColorStop(0.5, 'rgba(198,234,255,' + (A * fade).toFixed(3) + ')');
+      lg.addColorStop(0.5, 'rgba(210,240,255,1)');
       lg.addColorStop(1, 'rgba(120,180,255,0)');
       ctx.fillStyle = lg;
       ctx.fillRect(xa, ly - 16, xb - xa, 32);
-      ctx.globalAlpha = A * 0.50;
-      ctx.strokeStyle = 'rgba(232,248,255,0.80)'; ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.moveTo(xa, ly); ctx.lineTo(xb, ly); ctx.stroke();
-      ctx.globalAlpha = A;
     }
     ctx.globalCompositeOperation = 'source-over';
-  }
-  /* ④ 放射状冰裂纹 */
-  if(st.cracks){
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(226,246,255,0.85)';
-    ctx.lineWidth = 1.15;
-    ctx.globalAlpha = A * 0.62;
-    ctx.beginPath();
-    for(const lines of st.cracks){
-      for(const sg of lines){ ctx.moveTo(sg[0], sg[1]); ctx.lineTo(sg[2], sg[3]); }
-    }
-    ctx.stroke();
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-  }
-  /* ⑤ 冰锥列：沿最远那条轨道的后缘立起来（真图，横向平铺） */
-  if(fs && fs.ok){
-    const sh = hh * 0.62;
-    ctx.globalAlpha = A * 0.94;
-    ctx.drawImage(fs, xa - 24, yT - sh * 0.72, (xb - xa) + 48, sh);
     ctx.globalAlpha = 1;
   }
   /* ⑥ 地表寒气：贴着下缘的一层白雾，把「冻住了」的感觉收到脚边 */
@@ -55877,31 +56381,43 @@ function drawFrostWorldIce(){
   ctx.fillRect(xa, yB - 40, xb - xa, 50);
   ctx.restore();
 }
-/* 屏幕层：整屏霜花暗角（HUD 之下，不挡血条与技能栏） */
+/* 屏幕层：整屏霜花暗角（HUD 之下，不挡血条与技能栏）
+   ★v297：霜花图 + 全屏冷色滤镜一次性烘成离屏图，之后每帧只按透明度叠一张，
+   冰封要挂到对局结束也不会变成每帧两层全屏混合的开销 */
+let _frostVigCv = null;
 function drawFrostScreenVignette(){
   const st = G && G.frostIce;
   if(!st) return;
   if(typeof ctx === 'undefined' || !ctx) return;
   const now = G.t || 0;
   if(now >= st.until) return;
-  const vg = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.frostVignette : null;
   const inK = Math.min(1, (now - st.t0) / 0.5);
-  const outK = Math.min(1, Math.max(0, (st.until - now) / 0.8));
+  const outK = st.persist ? 1 : Math.min(1, Math.max(0, (st.until - now) / 0.8));
   const A = Math.max(0, Math.min(inK, outK));
   if(A <= 0.001) return;
-  ctx.save();
-  if(vg && vg.ok){
-    ctx.globalAlpha = A * 0.86;
-    ctx.drawImage(vg, 0, 0, VW, VH);
-    ctx.globalAlpha = 1;
+  const wPx = Math.max(64, Math.round(VW)), hPx = Math.max(64, Math.round(VH));
+  if(!_frostVigCv || _frostVigCv.width !== wPx || _frostVigCv.height !== hPx){
+    const cv = document.createElement('canvas');
+    cv.width = wPx; cv.height = hPx;
+    const c2 = cv.getContext('2d');
+    const vg = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.frostVignette : null;
+    if(vg && vg.ok){
+      c2.globalAlpha = 0.86;
+      c2.drawImage(vg, 0, 0, wPx, hPx);
+      c2.globalAlpha = 1;
+    }
+    const rg = c2.createRadialGradient(wPx / 2, hPx * 0.46, Math.min(wPx, hPx) * 0.34,
+                                       wPx / 2, hPx * 0.46, Math.max(wPx, hPx) * 0.72);
+    rg.addColorStop(0, 'rgba(150,205,255,0)');
+    rg.addColorStop(1, 'rgba(120,180,255,0.30)');
+    c2.fillStyle = rg;
+    c2.fillRect(0, 0, wPx, hPx);
+    _frostVigCv = cv;
   }
-  /* 全屏冷色滤镜：中央轻、四角重 */
-  const rg = ctx.createRadialGradient(VW / 2, VH * 0.46, Math.min(VW, VH) * 0.34,
-                                      VW / 2, VH * 0.46, Math.max(VW, VH) * 0.72);
-  rg.addColorStop(0, 'rgba(150,205,255,0)');
-  rg.addColorStop(1, 'rgba(120,180,255,' + (0.30 * A).toFixed(3) + ')');
-  ctx.fillStyle = rg;
-  ctx.fillRect(0, 0, VW, VH);
+  ctx.save();
+  ctx.globalAlpha = A;
+  ctx.drawImage(_frostVigCv, 0, 0, VW, VH);
+  ctx.globalAlpha = 1;
   ctx.restore();
 }
 
@@ -58208,15 +58724,24 @@ function loopBody(now){
     const drawables = [];
     /* ★v102 剑士十连剑气：化剑期间角色消失（连影子一起隐藏，见下方影子绘制处）
        ★v224 妖圣齐天召唤成功：本体隐去，只留金身虚影 */
-    if(G.player && !(G.player.swordQiT > 0) && !G.player.wkHide && !((G.player.dsHideUntil||0) > (G.t||0))){
+    if(G.player && !(G.player.swordQiT > 0) && !G.player.wkHide && !((G.player.dsHideUntil||0) > (G.t||0)) && !G.player.vacHidden){
       const playerPal = getPlayerPalette(G.player);
       const p1UseSprite = !!atlasOf(G.player.weaponIdx);
       drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
     }
-    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0)){
+    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0) && !G.player2.vacHidden){
       const player2Pal = getPlayerPalette(G.player2);
       const p2UseSprite = !!atlasOf(G.player2.weaponIdx);
-      drawables.push({ y:G.player2.y, fn: p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1*(G.player2.scale||1)) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1*(G.player2.scale||1), pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal })});
+      const _p2Draw = p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1*(G.player2.scale||1)) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1*(G.player2.scale||1), pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal });
+      drawables.push({ y:G.player2.y, fn:()=>{
+        const _vx = G.player2.vacOX || 0, _vy = G.player2.vacOY || 0;
+        ctx.save();
+        if(_vx || _vy) ctx.translate(_vx, _vy);
+        ctx.globalAlpha = (G.player2.vacAlpha === undefined) ? 1 : G.player2.vacAlpha;
+        if(typeof iceStatueWrap === 'function') iceStatueWrap(G.player2, _p2Draw, Math.max(80, (G.player2.h || 130) * 1.05));
+        else _p2Draw();
+        ctx.restore();
+      }});
     }
     for(const e of G.enemies){
       /* ★ 修复：敌人姿态根据状态动态计算，不再使用固定角度 */
@@ -58249,15 +58774,30 @@ function loopBody(now){
           eUpperArm = 1.1 + breathe; eForeArm = -1.1; eBodyLean = 0.05 + breathe * 0.3;
         }
       }
+      if(e.vacHidden) continue;   /* ★v297 被丹炉收摄：3 秒内不可见 */
       const _mat = monsterAtlasOf(e.typeKey);
-      if(_mat && _mat.ready){
-        drawables.push({ y:e.y, fn:()=>drawMonsterSprite(e) });
-      } else {
-        drawables.push({ y:e.y, fn:()=>drawFighter({ x:e.x, y:e.y - breatheBob, h:e.h, facing:e.facing, scale:e.def.scale, pose:ePose, upperArmAng:eUpperArm, foreArmAng:eForeArm, backUpperArmAng:eUpperArm - 0.15, backForeArmAng:eForeArm - 0.1, weaponAng:eWeaponAng, bodyLean:eBodyLean, kneeBend:eKneeBend, legPose:0, weapon:e.def.weapon, walkPhase:e.walkPhase, pal:e.def.pal })});
-      }
+      const _eH = Math.max(70, (e.h || 130) * ((e.def && e.def.scale) ? e.def.scale : 1));
+      const _eDraw = () => {
+        if(_mat && _mat.ready){
+          drawMonsterSprite(e);
+        } else {
+          drawFighter({ x:e.x, y:e.y - breatheBob, h:e.h, facing:e.facing, scale:e.def.scale, pose:ePose, upperArmAng:eUpperArm, foreArmAng:eForeArm, backUpperArmAng:eUpperArm - 0.15, backForeArmAng:eForeArm - 0.1, weaponAng:eWeaponAng, bodyLean:eBodyLean, kneeBend:eKneeBend, legPose:0, weapon:e.def.weapon, walkPhase:e.walkPhase, pal:e.def.pal });
+        }
+      };
+      drawables.push({ y:e.y, fn:()=>{
+        const _vx = e.vacOX || 0, _vy = e.vacOY || 0;
+        const _va = (e.vacAlpha === undefined) ? 1 : e.vacAlpha;
+        ctx.save();
+        if(_vx || _vy) ctx.translate(_vx, _vy);
+        ctx.globalAlpha = _va;
+        if(typeof iceStatueWrap === 'function') iceStatueWrap(e, _eDraw, _eH);
+        else _eDraw();
+        ctx.restore();
+      }});
     }
     /* ★ 驭兽师常驻灵兽：与角色/怪物按 y 互相遮挡 */
     if(G.pets) for(const pt of G.pets){
+      if(pt.vacHideUntil && pt.vacHideUntil > (G.t || 0)) continue;   /* ★v297 被丹炉收摄中：暂时隐去 */
       drawables.push({ y:pt.y, fn:()=>{
         ctx.save();
         ctx.globalAlpha = clamp(pt.life<2?pt.life/2:1, 0, 1);
