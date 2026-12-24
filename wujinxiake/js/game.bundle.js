@@ -5985,7 +5985,7 @@ const WEAPONS = [
       {name:'投丹',key:'3',cost:4,cd:1.0,unlock:1,plannedUnlock:1,maxLv:12,spCost:8,spStep:1,power:4.4,src:'《西游记》· 太上老君',desc:'从右往左把最右一枚丹药投向敌人身上挂住（1 秒冷却，有丹就能投）；敌人头顶显示各品阶挂丹数量（只报枚数，不报伤害），等 6 技一起引爆'},
       {name:'炼化自己',key:'4',cost:20,cd:12.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《西游记》· 太上老君',desc:'投身丹炉以炉火炼体：防御力大幅提升（受伤 -35%，持续 8 秒），并回复大量内力（五成上限）'},
       {name:'炼化万物',key:'5',cost:50,cd:20.0,unlock:1,plannedUnlock:1,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《封神演义》· 太乙真人',desc:'炉鼎升空倒置，把场上敌人全部吸入炉中炼成神品金丹（吸入越多、丹越大）；成丹后 5 技旁弹出「攻 / 防」：攻＝神丹附到敌人身上（本招不出伤，留给 6 技一起引爆），防＝神丹护体，自己第一条血被打光时原地重生且属性翻倍。练习 40 秒冷却'},
-      {name:'丹火引爆',key:'6',cost:0,cd:26.0,unlock:1,plannedUnlock:1,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《西游记》· 太上老君',desc:'引爆所有敌人身上挂着的丹药：伤害只按「丹的数量 × 品阶 × 连携 × 混合 × 神丹倍率 × 技能等级」后台结算，不显示合计伤害；算到 100% 及以上直接秒杀。不耗内力，敌人身上有丹就能引爆。★刷图：杂兵任意品阶引爆即秒杀，Boss 按最大生命百分比掉血（练习口径的一半）'}
+      {name:'丹火引爆',key:'6',cost:0,cd:26.0,unlock:1,plannedUnlock:1,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《西游记》· 太上老君',desc:'引爆所有敌人身上挂着的丹药：伤害＝基础 15% + 每枚丹（下品 2% / 中品 5% / 上品 10% / 极品 20%）+ 神丹每层 25%，纯加法、不显示合计伤害；算到 100% 及以上直接秒杀。不耗内力，敌人身上有丹就能引爆。★刷图：杂兵任意品阶引爆即秒杀，Boss 按最大生命百分比掉血（练习口径的一半）'}
     ] },
   { id:'zither', name:'焦尾琴', color:'#b388ff', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'sweep',dmg:0.80,reach:118,windup:0.05,strike:0.05,recover:0.09,kb:110,sound:'swordSwing'},{type:'thrust',dmg:0.85,reach:124,windup:0.06,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'sweep',dmg:0.95,reach:128,windup:0.07,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'chop',dmg:1.15,reach:134,windup:0.09,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:148,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
@@ -7664,9 +7664,9 @@ const PVP_SKILL_FRAC_BY_WID = {
   /* ★v269 棋圣：1~5 只吃很小的预算（辅助招），伤害全部由 6 技的百分比结算 */
   chess: [0.020, 0.025, 0.030, 0.035, 0.045, 0.210],
   /* ★v294 丹道师：1/2/3/4/5 技【全部零伤害】（3 技投丹不再砸人、5 技「攻」只把神丹附到敌人身上），
-     整套伤害只由 6 技「丹火引爆」一发结算：Σ(每枚丹) × 连携 × 混合 × 神丹倍率 × 技能等级。
-     ★v296 用户口径：不再设单招百分比封顶，公式算到 100% 及以上直接秒杀（execKill 放行），
-     否则按算出来的百分比掉血；单招上限同步抬到 100%（PVP_ULT_FRAC.cauldron），不再截断。
+     整套伤害只由 6 技「丹火引爆」一发结算。
+     ★v299 口径（用户拍板方案 B）：15% 基础 + 每枚 下2%/中5%/上10%/极20% + 神丹每层 25%，纯加法，
+     连携/混合/神丹倍率/技能等级都不再参与百分比；算满 100% 及以上直接秒杀（execKill 放行）。
      1~5 技仍留一点点预算额度，保证普攻/丹火 DoT 也能掉血。 */
   cauldron: [0, 0, 0, 0, 0.020, 0.060]
 };
@@ -25108,8 +25108,11 @@ function castTalismanTribulation(){
         攻：神丹【附到敌人身上】，本招不直接出伤，等 6 技一起引爆；
         防：神丹护体，【自己第一条血被打光时才触发】——原地重生 + 属性翻倍。
    ⑥ 6 技 丹火引爆：把敌人身上所有挂丹（含神丹）一起炸 —— 本角色唯一的伤害大招。
-      伤害 = Σ(每枚丹基础值) × 连携(枚数) × 混合(品阶种类) × 神丹倍率
-      连携：每多一枚 +5%；混合：每多一种品阶 +10%；神丹：×1.35 起，每多吸一敌 +0.10（封 4 层）
+      ★v299 口径（方案 B · 固定单价纯加法）：
+        伤害% = 引爆基础 15% + 每枚 下2% / 中5% / 上10% / 极20% + 神丹每层 25%
+        连携 / 混合 / 神丹倍率 / 技能等级【一律不再参与百分比】（等级只影响刷图数值伤害）
+        校验：15 + 3×20 + 25 = 100%（3 枚极品 + 1 神丹必死）
+              15 + 12×5 + 25 = 100%（12 枚中品 + 1 神丹必死）
    ※ ★v296 用户口径：
       · 伤害只按「丹的数量 + 公式」在后台算，界面不显示任何合计伤害/百分比；
       · 算到 100% 及以上 → 直接秒杀（走 execKill，预算池与单招上限一律放行）；
@@ -25123,11 +25126,14 @@ const PILL_Q = [
   { id:'high', name:'上品', short:'上', color:'#8fd0ff', color2:'#e4f5ff', atk:1.42, dur:10, heal:0.030, boom:38 },
   { id:'top',  name:'极品', short:'极', color:'#ffd166', color2:'#fff8d2', atk:1.60, dur:12, heal:0.040, boom:52 }
 ];
-/* ★v294 6 技「丹火引爆」的练习/PK 百分比账：每一枚丹按最大生命的百分比结算 */
-const PILL_PCT = [0.030, 0.046, 0.064, 0.085];
+/* ★★v299 6 技「丹火引爆」练习/PK 百分比账（用户拍板：方案 B — 每种丹固定一个百分比）
+   基础 15% + 下 2% / 中 5% / 上 10% / 极 20% 每枚 + 神丹每层 25%；
+   连携、混合、神丹倍率、技能等级一律不再参与百分比，算满 100% 即秒杀。 */
+const PILL_PCT = [0.020, 0.050, 0.100, 0.200];
+const PILL_BASE_PCT = 0.15;              /* 引爆基础伤害（固定，与挂什么丹无关） */
 const PILL_PCT_CAP = 1.00;               /* ★v296 已取消封顶：公式算满 100% 即秒杀，这里只作展示口径 */
-const PILL_GOD_BASE_PCT = 0.10;          /* 神丹自身基础占比（还没算倍率） */
-const PILL_GOD_BASE_PVE = 110;           /* 神丹自身基础伤害（× 技能攻击力） */
+const PILL_GOD_BASE_PCT = 0.25;          /* ★v299 神丹每层固定 25%（不再吃倍率） */
+const PILL_GOD_BASE_PVE = 110;           /* 神丹自身基础伤害（× 技能攻击力，刷图数值通道） */
 const PILL_ROLL_W = [40, 30, 22, 8];
 const PILL_STUCK_MAX = 12;
 const PILL_GOD_MAX = 6;                  /* ★v297 神丹最多叠 6 层（5 技吸得越多，神丹越大越狠） */
@@ -25200,9 +25206,10 @@ function pillMainTarget(p){
   }
   return best;
 }
-/* ★★v296 6 技结算公式：数量（连携）× 品阶（混合）× 神丹（倍率）× 技能等级成长
-   用户口径：不再设「单招百分比封顶」，公式算出来是多少就是多少；
-   算到 100% 及以上 = 直接秒杀（见 castCauldronBagua 里的 execKill 通道）。 */
+/* ★★v299 6 技结算（用户拍板方案 B：每种丹药固定一个百分比，纯加法，算满 100% 即秒杀）
+   · 练习/PK 百分比通道：15% 基础 + 每枚固定单价 + 神丹每层 25%，不吃任何倍率与等级；
+   · 刷图数值通道 pve：仍然吃连携/混合/神丹倍率/技能等级（它只影响非玩家目标的数值伤害）；
+   · 算到 100% 及以上 → castCauldronBagua 里走 execKill 秒杀。 */
 function cauldronBurstOf(e, A, mul){
   const arr = (e && e.pillStuck) ? e.pillStuck : [];
   const cnt = [0, 0, 0, 0];
@@ -25210,22 +25217,18 @@ function cauldronBurstOf(e, A, mul){
   for(const q of arr){ cnt[q] = (cnt[q] || 0) + 1; n++; }
   let kinds = 0; for(let q = 0; q < 4; q++) if(cnt[q] > 0) kinds++;
   const god = Math.min(PILL_GOD_MAX, pillGodOf(e));
-  const combo = 1 + 0.05 * Math.max(0, n - 1);            /* 挂得越多，连携越狠 */
-  const mix = 1 + 0.10 * Math.max(0, kinds - 1);          /* 品阶越杂，爆得越响 */
-  const godMul = god > 0 ? (1.35 + 0.10 * god) : 1;       /* 神丹：系数级放大 */
-  let pve = 0, pct = 0;
-  for(let q = 0; q < 4; q++){
-    pve += cnt[q] * (A || 0) * PILL_Q[q].boom;
-    pct += cnt[q] * PILL_PCT[q];
-  }
-  if(god > 0){
-    pve += (A || 0) * PILL_GOD_BASE_PVE * god;
-    pct += PILL_GOD_BASE_PCT * god;
-  }
-  /* ★v296 技能等级成长：6 技每级 +15%（同全职业口径），封 2 倍，练到满也就翻倍 */
+  const combo = 1 + 0.05 * Math.max(0, n - 1);            /* 仅刷图数值通道 */
+  const mix = 1 + 0.10 * Math.max(0, kinds - 1);          /* 仅刷图数值通道 */
+  const godMul = god > 0 ? (1.35 + 0.10 * god) : 1;       /* 仅刷图数值通道 */
+  let pve = 0;
+  for(let q = 0; q < 4; q++) pve += cnt[q] * (A || 0) * PILL_Q[q].boom;
+  if(god > 0) pve += (A || 0) * PILL_GOD_BASE_PVE * god;
   const lvMul = Math.min(2.0, Math.max(0.5, mul || 1));
   pve = pve * combo * mix * godMul * lvMul;
-  pct = pct * combo * mix * godMul * lvMul;
+  /* ★v299 百分比通道：纯加法，不乘 combo / mix / godMul / lvMul */
+  let pct = PILL_BASE_PCT;
+  for(let q = 0; q < 4; q++) pct += cnt[q] * PILL_PCT[q];
+  if(god > 0) pct += PILL_GOD_BASE_PCT * god;
   return { n:n, kinds:kinds, god:god, combo:combo, mix:mix, godMul:godMul, lvMul:lvMul,
            pve:Math.round(pve), pct:pct, kill:(pct >= 1.0) };
 }
