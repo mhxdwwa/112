@@ -496,7 +496,8 @@ if(document.readyState === 'loading'){
     ['assets/fx/frostIceField.webp', 184],
     ['assets/fx/frostIceSpikes.webp', 192],
     ['assets/fx/frostVignette.webp', 311],
-    ['assets/fx/pillEmberSky.webp', 184]
+    ['assets/fx/pillEmberSky.webp', 184],
+    ['assets/fx/thunderCloud.webp', 138]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS, WARMFX);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
@@ -819,6 +820,7 @@ regFxImg('frostIceField',   'assets/fx/frostIceField.webp?v=1');
 regFxImg('frostIceSpikes',  'assets/fx/frostIceSpikes.webp?v=1');
 regFxImg('frostVignette',   'assets/fx/frostVignette.webp?v=1');
 regFxImg('pillEmberSky',    'assets/fx/pillEmberSky.webp?v=1');
+regFxImg('thunderCloud',    'assets/fx/thunderCloud.webp?v=1');
 
 
 /* ★v74 其余15职业技能美术素材：85张 */
@@ -52605,107 +52607,68 @@ function drawEffects(dt){
     }
     /* ★v235 渡劫神雷：劫云（立体云团 + 云顶受光 + 云腹电闪） */
     else if(ef.type === 'tribCloud'){
-      const W0 = (ef.w || 520) * sc;
-      const a0 = (k < 0.16 ? k / 0.16 : (k > 0.78 ? (1 - k) / 0.22 : 1)) * 0.94;
+      /* ★v301 劫云改成真图（独立素材 thunderCloud.webp）：
+         整团图直接铺开、轻微翻涌漂移；彻底去掉以前用几何圆拼的云腹和所有椭圆亮/暗弧。 */
+      const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.thunderCloud : null;
+      const W0 = (ef.w || 520) * sc * 1.22;
+      const a0 = (k < 0.16 ? k / 0.16 : (k > 0.78 ? (1 - k) / 0.22 : 1)) * 0.96;
       const tt = ef.t || 0;
+      const bobY = Math.sin(tt * 1.15) * 5 * sc;
+      const bobX = Math.sin(tt * 0.62 + 0.7) * 7 * sc;
       ctx.globalCompositeOperation = 'source-over';
-      /* 云下压影 */
-      ctx.globalAlpha = a0 * 0.5;
-      const gb = ctx.createRadialGradient(ef.x, ef.y + W0 * 0.14, 4, ef.x, ef.y + W0 * 0.14, W0 * 0.58);
-      gb.addColorStop(0, 'rgba(12,9,20,0.85)');
-      gb.addColorStop(0.62, 'rgba(14,9,26,0.34)');
-      gb.addColorStop(1, 'rgba(14,9,26,0)');
-      ctx.fillStyle = gb;
-      ctx.beginPath(); ctx.ellipse(ef.x, ef.y + W0 * 0.14, W0 * 0.58, W0 * 0.26, 0, 0, TAU); ctx.fill();
-
-      /* ① 云团坐标（上排大团 + 下排云腹） */
-      const lobes = [];
-      for(let i = 0; i < 9; i++){
-        const u = i / 8;
-        const bul = Math.sin(u * Math.PI);
-        lobes.push({
-          x: ef.x + (u - 0.5) * W0 * 0.90 + Math.sin(tt * 0.7 + i * 1.9) * 5 * sc,
-          y: ef.y - W0 * 0.12 * bul + Math.sin(tt * 1.1 + i * 1.3) * 4 * sc,
-          r: W0 * (0.085 + 0.070 * bul + 0.020 * Math.sin(i * 2.3 + tt * 0.6))
-        });
-      }
-      const belly = [];
-      for(let i = 0; i < 13; i++){
-        const u = i / 12;
-        belly.push({
-          x: ef.x + (u - 0.5) * W0 * 1.00 + Math.sin(tt * 0.9 + i * 2.2) * 7 * sc,
-          y: ef.y + W0 * (0.055 + 0.02 * Math.sin(i * 1.7)) + Math.sin(tt * 1.4 + i) * 5 * sc,
-          r: W0 * (0.05 + 0.035 * Math.sin(u * Math.PI) + 0.02 * Math.abs(Math.sin(i * 3.1)))
-        });
-      }
-      /* ② 整体剪影：一次填成一块云，顶亮底黑，不会出现一圈圈接缝 */
-      ctx.globalAlpha = a0;
-      const gsil = ctx.createLinearGradient(ef.x, ef.y - W0 * 0.30, ef.x, ef.y + W0 * 0.28);
-      gsil.addColorStop(0, 'rgba(64,58,90,0.97)');
-      gsil.addColorStop(0.42, 'rgba(40,35,58,0.97)');
-      gsil.addColorStop(1, 'rgba(11,9,18,0.96)');
-      ctx.fillStyle = gsil;
-      ctx.beginPath();
-      for(const L of lobes){ ctx.moveTo(L.x + L.r, L.y); ctx.arc(L.x, L.y, L.r, 0, TAU); }
-      for(const B of belly){ ctx.moveTo(B.x + B.r, B.y); ctx.arc(B.x, B.y, B.r, 0, TAU); }
-      ctx.fill();
-      /* ③ 立体高光：每团左上受光、边缘透明，只加亮不加暗，接缝自然消失 */
-      for(const L of lobes){
-        const gg = ctx.createRadialGradient(L.x - L.r * 0.30, L.y - L.r * 0.55, L.r * 0.06,
-                                            L.x - L.r * 0.10, L.y + L.r * 0.10, L.r * 1.06);
-        gg.addColorStop(0, 'rgba(148,140,186,0.32)');
-        gg.addColorStop(0.48, 'rgba(112,104,152,0.13)');
-        gg.addColorStop(1, 'rgba(60,54,88,0)');
-        ctx.fillStyle = gg;
-        ctx.beginPath(); ctx.arc(L.x, L.y, L.r * 1.04, 0, TAU); ctx.fill();
-      }
-      /* 云顶受光边：每团上缘一小段冷紫亮边 */
-      ctx.globalAlpha = a0 * 0.55;
-      ctx.strokeStyle = 'rgba(176,166,214,0.85)';
-      ctx.lineWidth = Math.max(1, 2.2 * sc);
-      ctx.lineCap = 'round';
-      for(const L of lobes){
+      if(im && im.ok){
+        const pulse = 1 + Math.sin(tt * 1.7) * 0.014;
+        const w2 = W0 * pulse, h2 = W0 * (im.height / im.width) * pulse;
+        ctx.globalAlpha = a0;
+        ctx.drawImage(im, ef.x - w2 / 2 + bobX, ef.y - h2 / 2 + bobY, w2, h2);
+      } else {
+        /* 图还没下完时的降级：几团圆叠成云影，不含任何椭圆弧 */
+        ctx.globalAlpha = a0;
+        const gd = ctx.createLinearGradient(ef.x, ef.y - W0 * 0.26, ef.x, ef.y + W0 * 0.22);
+        gd.addColorStop(0, 'rgba(98,88,134,0.95)');
+        gd.addColorStop(0.55, 'rgba(52,44,74,0.95)');
+        gd.addColorStop(1, 'rgba(20,16,30,0.85)');
+        ctx.fillStyle = gd;
         ctx.beginPath();
-        ctx.arc(L.x, L.y, L.r * 0.96, Math.PI * 1.18, Math.PI * 1.82);
-        ctx.stroke();
+        for(let i = 0; i < 9; i++){
+          const u = i / 8, bul = Math.sin(u * Math.PI);
+          const lx = ef.x + (u - 0.5) * W0 * 0.86;
+          const ly = ef.y - W0 * 0.10 * bul;
+          const rr = W0 * (0.10 + 0.075 * bul);
+          ctx.moveTo(lx + rr, ly);
+          ctx.arc(lx, ly, rr, 0, TAU);
+        }
+        ctx.fill();
       }
-      /* 云腹电闪 */
+      /* 云内游电（细碎折线，不是发光椭圆） */
       ctx.globalCompositeOperation = 'lighter';
-      const fl = Math.pow(Math.abs(Math.sin(tt * 3.1)), 5) * 0.6 + Math.pow(Math.abs(Math.sin(tt * 8.7)), 9);
-      const g1 = ctx.createRadialGradient(ef.x, ef.y + W0 * 0.06, 4, ef.x, ef.y + W0 * 0.06, W0 * 0.48);
-      g1.addColorStop(0, 'rgba(206,198,252,' + (0.46 * Math.min(1, fl)).toFixed(3) + ')');
-      g1.addColorStop(1, 'rgba(120,96,220,0)');
-      ctx.globalAlpha = a0;
-      ctx.fillStyle = g1;
-      ctx.beginPath(); ctx.ellipse(ef.x, ef.y + W0 * 0.06, W0 * 0.48, W0 * 0.22, 0, 0, TAU); ctx.fill();
-      /* 云内三道游电 */
       const fl2 = 0.25 + 0.75 * Math.abs(Math.sin(tt * 9.3));
       ctx.strokeStyle = '#f2ecff';
       ctx.lineCap = 'round';
-      for(let b = 0; b < 2; b++){
-        const ph = Math.floor(tt * 16) + b * 11;
-        let px = ef.x + (b ? 0.20 : -0.16) * W0 + Math.sin(ph * 1.7) * 6;
+      for(let b2 = 0; b2 < 2; b2++){
+        const ph = Math.floor(tt * 16) + b2 * 11;
+        let px = ef.x + (b2 ? 0.20 : -0.16) * W0 + Math.sin(ph * 1.7) * 6;
         let py = ef.y - W0 * 0.13;
         ctx.globalAlpha = a0 * fl2 * 0.55;
         ctx.lineWidth = Math.max(1, 1.5 * sc);
         ctx.beginPath(); ctx.moveTo(px, py);
-        for(let i = 1; i <= 5; i++){
-          px += (i % 2 ? 1 : -1) * (7 + 5 * Math.abs(Math.sin(ph + i))) * sc;
-          py += (7 + i * 4) * sc;
+        for(let i2 = 1; i2 <= 5; i2++){
+          px += (i2 % 2 ? 1 : -1) * (7 + 5 * Math.abs(Math.sin(ph + i2))) * sc;
+          py += (7 + i2 * 4) * sc;
           ctx.lineTo(px, py);
         }
         ctx.stroke();
       }
-      /* 云底尘屑：细碎暗紫尘粒从云腹往下飘，强化「天要塌了」的压迫感 */
+      /* 云底尘屑 */
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = a0 * 0.55;
+      ctx.globalAlpha = a0 * 0.5;
       ctx.fillStyle = 'rgba(96,84,140,0.75)';
-      for(let i = 0; i < 14; i++){
-        const u = i / 13;
-        const spd = 26 + (i % 5) * 9;
-        const yy = ef.y + W0 * 0.10 + ((tt * spd + i * 37) % (W0 * 0.34));
-        const xx = ef.x + (u - 0.5) * W0 * 0.96 + Math.sin(tt * 1.7 + i * 2.3) * 9 * sc;
-        const ss = (1.2 + (i % 3) * 0.7) * sc;
+      for(let i3 = 0; i3 < 14; i3++){
+        const u2 = i3 / 13;
+        const spd = 26 + (i3 % 5) * 9;
+        const yy = ef.y + W0 * 0.10 + ((tt * spd + i3 * 37) % (W0 * 0.34));
+        const xx = ef.x + (u2 - 0.5) * W0 * 0.96 + Math.sin(tt * 1.7 + i3 * 2.3) * 9 * sc;
+        const ss = (1.2 + (i3 % 3) * 0.7) * sc;
         ctx.beginPath(); ctx.arc(xx, yy, ss, 0, TAU); ctx.fill();
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
