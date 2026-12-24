@@ -5885,12 +5885,12 @@ const WEAPONS = [
   { id:'cauldron', name:'青铜药鼎', color:'#ff7a4a', atkMul:1.18, dmgType:'magic',
     combo:[ {type:'chop',dmg:1.00,reach:118,windup:0.09,strike:0.07,recover:0.14,kb:170,sound:'bladeSwing'},{type:'sweep',dmg:1.05,reach:124,windup:0.10,strike:0.07,recover:0.15,kb:190,sound:'bladeSwing'},{type:'chop',dmg:1.15,reach:128,windup:0.11,strike:0.08,recover:0.17,kb:220,sound:'bladeSwing'},{type:'upcut',dmg:1.35,reach:132,windup:0.13,strike:0.09,recover:0.20,kb:280,sound:'bladeSwing'},{type:'slam',dmg:2.90,reach:148,windup:0.18,strike:0.11,recover:0.32,kb:520,launch:true,sound:'bladeSwing'} ],
     skills:[
-      {name:'开炉炼丹',key:'1',cost:10,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础丹术',desc:'本命鼎开炉，一次炼出 6 枚丹药（下品/中品/上品/极品随机），丹药在头顶从左到右排开、按品阶上色。此招不造成任何伤害'},
+      {name:'开炉炼丹',key:'1',cost:10,cd:5.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础丹术',desc:'本命鼎开炉，一次炼出 6 枚丹药（下品/中品/上品/极品随机），丹药在头顶从左到右排开、按品阶上色。此招不造成任何伤害。★刷图 5 秒冷却 / 练习 20 秒冷却'},
       {name:'服丹·强化',key:'2',cost:6,cd:2.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础丹术',desc:'从右往左服下最右一枚丹药：攻击力大幅提升并回复少量气血（下品 +16%/8秒 → 极品 +60%/12秒），头顶常驻药力读数'},
-      {name:'投丹',key:'3',cost:4,cd:1.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.4,src:'《西游记》· 太上老君',desc:'从右往左把最右一枚丹药投向敌人身上挂住（1 秒冷却，有丹就能投）；敌人头顶显示各品阶挂丹数量，等 6 技一起引爆'},
-      {name:'炼化自己',key:'4',cost:20,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《西游记》· 太上老君',desc:'投身丹炉以炉火炼体：防御力大幅提升（受伤 -35%，持续 8 秒），并回复大量内力（五成上限）'},
-      {name:'炼化万物',key:'5',cost:50,cd:20.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《封神演义》· 太乙真人',desc:'炉鼎升空倒置，把场上敌人全部吸入炉中炼成神品金丹（吸入越多、丹越大）；成丹后 5 技旁弹出「攻 / 防」：攻＝神丹附到敌人身上（本招不出伤，留给 6 技一起引爆），防＝神丹护体，自己第一条血被打光时原地重生且属性翻倍'},
-      {name:'丹火引爆',key:'6',cost:70,cd:26.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《西游记》· 太上老君',desc:'引爆所有敌人身上挂着的丹药：每枚丹按品阶炸开（下品最轻、极品最狠）；伤害吃「连携」（每多一枚 +5%）＋「混合」（每多一种品阶 +10%）＋「神丹倍率」，是本角色唯一的伤害大招'}
+      {name:'投丹',key:'3',cost:4,cd:1.0,unlock:1,plannedUnlock:1,maxLv:12,spCost:8,spStep:1,power:4.4,src:'《西游记》· 太上老君',desc:'从右往左把最右一枚丹药投向敌人身上挂住（1 秒冷却，有丹就能投）；敌人头顶显示各品阶挂丹数量（只报枚数，不报伤害），等 6 技一起引爆'},
+      {name:'炼化自己',key:'4',cost:20,cd:12.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《西游记》· 太上老君',desc:'投身丹炉以炉火炼体：防御力大幅提升（受伤 -35%，持续 8 秒），并回复大量内力（五成上限）'},
+      {name:'炼化万物',key:'5',cost:50,cd:20.0,unlock:1,plannedUnlock:1,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《封神演义》· 太乙真人',desc:'炉鼎升空倒置，把场上敌人全部吸入炉中炼成神品金丹（吸入越多、丹越大）；成丹后 5 技旁弹出「攻 / 防」：攻＝神丹附到敌人身上（本招不出伤，留给 6 技一起引爆），防＝神丹护体，自己第一条血被打光时原地重生且属性翻倍。练习 40 秒冷却'},
+      {name:'丹火引爆',key:'6',cost:0,cd:26.0,unlock:1,plannedUnlock:1,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《西游记》· 太上老君',desc:'引爆所有敌人身上挂着的丹药：伤害只按「丹的数量 × 品阶 × 连携 × 混合 × 神丹倍率 × 技能等级」后台结算，不显示合计伤害；算到 100% 及以上直接秒杀。不耗内力，敌人身上有丹就能引爆。★刷图：杂兵任意品阶引爆即秒杀，Boss 按最大生命百分比掉血（练习口径的一半）'}
     ] },
   { id:'zither', name:'焦尾琴', color:'#b388ff', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'sweep',dmg:0.80,reach:118,windup:0.05,strike:0.05,recover:0.09,kb:110,sound:'swordSwing'},{type:'thrust',dmg:0.85,reach:124,windup:0.06,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'sweep',dmg:0.95,reach:128,windup:0.07,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'chop',dmg:1.15,reach:134,windup:0.09,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:148,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
@@ -7569,9 +7569,9 @@ const PVP_SKILL_FRAC_BY_WID = {
   /* ★v269 棋圣：1~5 只吃很小的预算（辅助招），伤害全部由 6 技的百分比结算 */
   chess: [0.020, 0.025, 0.030, 0.035, 0.045, 0.210],
   /* ★v294 丹道师：1/2/3/4/5 技【全部零伤害】（3 技投丹不再砸人、5 技「攻」只把神丹附到敌人身上），
-     整套伤害只由 6 技「丹火引爆」一发结算：Σ(每枚丹) × 连携 × 混合 × 神丹倍率，
-     走 pctBurst 通道（不吃 8 秒预算池），单招封顶 85%（PVP_ULT_FRAC.cauldron）。
-     混合六丹 ≈ 42%、全极品 ≈ 64%、全极品+神丹 ≈ 85%，绝无两招秒人；
+     整套伤害只由 6 技「丹火引爆」一发结算：Σ(每枚丹) × 连携 × 混合 × 神丹倍率 × 技能等级。
+     ★v296 用户口径：不再设单招百分比封顶，公式算到 100% 及以上直接秒杀（execKill 放行），
+     否则按算出来的百分比掉血；单招上限同步抬到 100%（PVP_ULT_FRAC.cauldron），不再截断。
      1~5 技仍留一点点预算额度，保证普攻/丹火 DoT 也能掉血。 */
   cauldron: [0, 0, 0, 0, 0.020, 0.060]
 };
@@ -7581,7 +7581,7 @@ const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0, shadow:6
 const PVP_NEXT_SKILL_BOOST = 0.500;
 /* ★v281 6 技（大招）在练习/PK 里的「单招百分比上限」：只封这一招自己，不影响后面任何一招出伤害，
    也绕过一切"免伤"通路。斩杀（一刀毙命）的调用带 opt.execKill，不受这里限制，照样能秒。 */
-const PVP_ULT_FRAC = { sword:0.100, shadow:0.270, fist:0.150, spin:0.170, blade:0.300, spear:0.300, cauldron:0.850 };
+const PVP_ULT_FRAC = { sword:0.100, shadow:0.270, fist:0.150, spin:0.170, blade:0.300, spear:0.300, cauldron:1.000 };
 /* ★v281 取消「全局一套上限」硬闸后的收口口径：不再靠结算时免伤，而是把各职业的技能百分比
    直接压到「一整套打完 ≈ 85%」（每招都掉血、不出现后面几招打不动的情况）。 */
 const PVP_MIN_LEFT_FRAC = 0.350;
@@ -12828,6 +12828,8 @@ const CHARACTERS = [
     pal:{skin:'#f0d9b8', cloth:'#6a2a1a', cloth2:'#3a1208', belt:'#ff7a4a', hat:'#2e1208', pants:'#3a1208'},
     hp:5000, mp:88, atk:12, spd:230, crit:3,
     color:'#ff7a4a',
+    /* ★v296 用户口径：丹道师开局六招全开（后续只靠技能等级把百分比伤害练高） */
+    skillsUnlocked:[true,true,true,true,true,true],
     skillDesc:['掷鼎', '鼎镇山河', '三昧金丹', '九转金丹', '九丹神火罩', '八卦炉·炼天煮海']
   },
   {
@@ -24988,7 +24990,7 @@ function castTalismanTribulation(){
   });
 }
 
-/* ================= 丹道师 · 丹炉与丹药（v294 伤害通道重做） =================
+/* ================= 丹道师 · 丹炉与丹药（v296 引爆即裁决） =================
    核心：一炉六丹，既是「弹药」也是「补给」，同一枚丹由玩家自己决定怎么用——
    ① 1 技 开炉炼丹：丹炉开炉，一次炼出 6 枚（下/中/上/极 随机），
       丹药在角色头顶从左到右排开、按品阶上色，这一招【零伤害】。
@@ -25004,8 +25006,11 @@ function castTalismanTribulation(){
    ⑥ 6 技 丹火引爆：把敌人身上所有挂丹（含神丹）一起炸 —— 本角色唯一的伤害大招。
       伤害 = Σ(每枚丹基础值) × 连携(枚数) × 混合(品阶种类) × 神丹倍率
       连携：每多一枚 +5%；混合：每多一种品阶 +10%；神丹：×1.35 起，每多吸一敌 +0.10（封 4 层）
-   ※ 练习/PK 口径（6 技单招百分比，走 pctBurst 通道，不进 8 秒预算池）：
-      混合六丹 ≈ 42%，全极品 ≈ 64%，全极品+神丹 ≈ 85% 封顶 —— 不会两招秒人。
+   ※ ★v296 用户口径：
+      · 伤害只按「丹的数量 + 公式」在后台算，界面不显示任何合计伤害/百分比；
+      · 算到 100% 及以上 → 直接秒杀（走 execKill，预算池与单招上限一律放行）；
+      · 练习模式 CD：1 技 20 秒、5 技 40 秒、6 技 8 秒且【不耗内力】，敌人身上有丹就能引爆；
+      · 刷图：1 技 5 秒；杂兵任意品阶引爆即秒杀；Boss 按最大生命百分比掉血（口径为练习的一半）。
    ======================================================================== */
 const PILL_N = 6;
 const PILL_Q = [
@@ -25016,7 +25021,7 @@ const PILL_Q = [
 ];
 /* ★v294 6 技「丹火引爆」的练习/PK 百分比账：每一枚丹按最大生命的百分比结算 */
 const PILL_PCT = [0.030, 0.046, 0.064, 0.085];
-const PILL_PCT_CAP = 0.85;               /* 单招总账封顶：再狠也留一成半血 */
+const PILL_PCT_CAP = 1.00;               /* ★v296 已取消封顶：公式算满 100% 即秒杀，这里只作展示口径 */
 const PILL_GOD_BASE_PCT = 0.10;          /* 神丹自身基础占比（还没算倍率） */
 const PILL_GOD_BASE_PVE = 110;           /* 神丹自身基础伤害（× 技能攻击力） */
 const PILL_ROLL_W = [40, 30, 22, 8];
@@ -25091,8 +25096,10 @@ function pillMainTarget(p){
   }
   return best;
 }
-/* ★v294 6 技结算公式：数量（连携）× 品阶（混合）× 神丹（倍率） */
-function cauldronBurstOf(e, A){
+/* ★★v296 6 技结算公式：数量（连携）× 品阶（混合）× 神丹（倍率）× 技能等级成长
+   用户口径：不再设「单招百分比封顶」，公式算出来是多少就是多少；
+   算到 100% 及以上 = 直接秒杀（见 castCauldronBagua 里的 execKill 通道）。 */
+function cauldronBurstOf(e, A, mul){
   const arr = (e && e.pillStuck) ? e.pillStuck : [];
   const cnt = [0, 0, 0, 0];
   let n = 0;
@@ -25111,10 +25118,12 @@ function cauldronBurstOf(e, A){
     pve += (A || 0) * PILL_GOD_BASE_PVE * god;
     pct += PILL_GOD_BASE_PCT * god;
   }
-  pve = pve * combo * mix * godMul;
-  pct = pct * combo * mix * godMul;
-  if(pct > PILL_PCT_CAP) pct = PILL_PCT_CAP;
-  return { n:n, kinds:kinds, god:god, combo:combo, mix:mix, godMul:godMul, pve:Math.round(pve), pct:pct };
+  /* ★v296 技能等级成长：6 技每级 +15%（同全职业口径），封 2 倍，练到满也就翻倍 */
+  const lvMul = Math.min(2.0, Math.max(0.5, mul || 1));
+  pve = pve * combo * mix * godMul * lvMul;
+  pct = pct * combo * mix * godMul * lvMul;
+  return { n:n, kinds:kinds, god:god, combo:combo, mix:mix, godMul:godMul, lvMul:lvMul,
+           pve:Math.round(pve), pct:pct, kill:(pct >= 1.0) };
 }
 /* 服丹加成：攻击力倍率（药力窗口内生效） */
 function pillAtkMul(p){
@@ -25287,10 +25296,8 @@ function castCauldronSamadhi(){
     addEffect('hitRing', bx, by - 40, 0.35, {color:def.color, r:70});
     addEffect('lightBloom', bx, by - 44, 0.3, {r:70, rays:8, color:def.color});
     if(live){
+      /* ★v296 只报「挂了几枚」这只读事实，不报任何百分比/合计伤害（公式后台算） */
       spawnText(live.x, live.y - 122, 130, '挂' + def.name + '丹 ×' + n, def.color, 18);
-      const cal = cauldronBurstOf(live, 0);
-      spawnText(live.x, live.y - 150, 108,
-        '蓄爆 ' + Math.round(cal.pct * 100) + '%（6技）', '#ffb04a', 15);
     }
     playSound('impact');
   });
@@ -25365,28 +25372,29 @@ function castCauldronDragons(){
   });
 }
 
-/* 6 丹火引爆：把敌人身上所有挂丹（含神丹）一起炸 —— 唯一伤害大招 */
+/* 6 丹火引爆：把敌人身上所有挂丹（含神丹）一起炸 —— 唯一伤害大招
+   ★v296 用户口径：伤害只按「丹的数量 + 公式」后台算，不显示任何合计伤害/百分比；
+     算到 100% 及以上直接秒杀；刷图杂兵任意品阶引爆即秒杀，Boss 按百分比掉血（口径是练习的一半）。 */
 function castCauldronBagua(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
   const targets = pillTargets(p);
-  const _pk = !!(G && G.isPvp);
+  const lvMul = (typeof skillDmgMul === 'function') ? skillDmgMul(p, 5) : 1;   /* 技能等级成长（封 2 倍） */
   spawnText(p.x, p.y, 220, '丹 火 引 爆', '#ffd166', 48);
   p.action = { type:'cast', dur:1.5, t:0 };
   skCastAura(p, 1.2, '#ffd166', 3);
   addEffect('cauldron', p.x, p.y - 8, 1.1, {color:'#ff5a2a', scale:1.8, spin:true});
   addEffect('dharmaWheel', p.x, p.y, 1.4, {color:'#ff5a2a', r:280});
-  let count = 0, k = 0, sumPct = 0;
+  let count = 0, k = 0;
   for(const e of targets){
     const arr = e.pillStuck;
     const god0 = pillGodOf(e);
     if((!arr || !arr.length) && !god0) continue;
-    const cal = cauldronBurstOf(e, A);
+    const cal = cauldronBurstOf(e, A, lvMul);
     const list = arr ? arr.slice() : [];
     if(arr) arr.length = 0;
     e.godPill = null;
     count += list.length + (god0 > 0 ? 1 : 0);
-    sumPct += cal.pct;
     const idx = k++;
     /* 逐枚弹出火花：让人一眼看出「炸了几枚、什么品阶」 */
     for(let i = 0; i < list.length; i++){
@@ -25426,18 +25434,33 @@ function castCauldronBagua(){
       const isPl = (live.isPlayer || live === (G.player) || live === (G.player2));
       if(isPl){
         /* 练习/PK：走 pctBurst 百分比通道，不吃 8 秒预算池、不吃暴击与放大 */
-        const dmg = Math.max(1, Math.round((live.maxHp || 3000) * cal.pct));
-        damagePvpPlayer(live, dmg, p, {pctBurst:true, noCrit:true, trueHit:true, noInvuln:true,
-                                      noBoost:true, kb:0, ignoreBlock:true, ignoreDef:true});
+        if(cal.pct >= 1.0){
+          /* ★v296 公式算满 100% → 直接秒杀：走 execKill 斩杀通道，预算池/单招上限一律放行 */
+          damagePvpPlayer(live, Math.max(1, Math.round(live.hp || 1)), p,
+            {pctBurst:true, execKill:true, noCrit:true, trueHit:true, noInvuln:true,
+             noBoost:true, kb:0, ignoreBlock:true, ignoreDef:true, noLifesteal:true, noCounter:true});
+          spawnText(bx, by - 124, 220, '丹 火 成 劫 · 秒 杀', '#ffe6b0', 32);
+        } else {
+          const dmg = Math.max(1, Math.round((live.maxHp || 3000) * cal.pct));
+          damagePvpPlayer(live, dmg, p, {pctBurst:true, noCrit:true, trueHit:true, noInvuln:true,
+                                        noBoost:true, kb:0, ignoreBlock:true, ignoreDef:true});
+        }
       } else if(p.isPlayer){
-        damageEnemy(live, cal.pve, p, {kb:340, launch:true, noInvuln:true, noCrit:true});
+        /* 刷图：杂兵任意品阶引爆即秒杀；Boss 按最大生命百分比掉血（只有练习的一半口径） */
+        const _isB = !!(live.isBoss || live.boss || live.elite || (live.def && live.def.boss));
+        if(_isB){
+          const bd = Math.max(1, Math.round((live.maxHp || 1000) * cal.pct * 0.5));
+          live.hp = Math.max(0, (live.hp || 0) - bd);
+          live.hitFlash = 0.12; live.hurtT = 0.15;
+          spawnText(bx, by - 118, 150, '丹 火 焚 鼎', '#ffe6b0', 20);
+          if(live.hp <= 0 && typeof killEnemy === 'function') killEnemy(live);
+        } else {
+          spawnText(bx, by - 118, 190, '丹 火 成 劫 · 秒 杀', '#ffe6b0', 26);
+          if(typeof killEnemy === 'function') killEnemy(live);
+        }
       } else {
         damagePlayer(cal.pve);
       }
-      spawnText(bx, by - 118, 140,
-        '爆 ' + (cal.n + (cal.god > 0 ? 1 : 0)) + ' 丹 · 连携×' + cal.combo.toFixed(2)
-        + ' 混合×' + cal.mix.toFixed(2) + (cal.god > 0 ? ' 神丹×' + cal.godMul.toFixed(2) : ''),
-        '#ffe6b0', 17);
       playSound('explosion');
       skShake(22, 0.28, '#ff5a2a');
       fxHitstop(0.08);
@@ -25450,8 +25473,8 @@ function castCauldronBagua(){
     skAt(160 + k * 110 + 420, ()=>{
       if(!G || gameState !== 'playing') return;
       if(p.action && p.action.type === 'cast') p.action = null;
-      const capNote = (_pk && sumPct > PILL_PCT_CAP - 0.001) ? ' · 已达单招上限' : '';
-      spawnText(p.x, p.y - 216, 200, '引爆 ' + count + ' 枚 · 合计 ' + Math.round(sumPct * 100) + '%' + capNote, '#ffd166', 22);
+      /* ★v296 只报引爆了几枚，不报任何合计伤害/百分比 */
+      spawnText(p.x, p.y - 216, 200, '引 爆 ' + count + ' 枚', '#ffd166', 22);
     });
   }
 }
@@ -37162,6 +37185,12 @@ function tryUseSkill(p, idx){
       return;
     }
   }
+  /* ★v296 丹道师 6 技：敌人身上没有挂丹就没有引爆目标 —— 先拦下，不扣内力也不进冷却 */
+  const isCauldronUlt = (w.id === 'cauldron' && idx === 5);
+  if(isCauldronUlt && !(typeof pillStuckTotal === 'function' && pillStuckTotal(p) > 0)){
+    spawnText(p.x, p.y - 104, 150, '敌 身 无 丹 · 无 从 引 爆', '#ffd166', 20);
+    return;
+  }
   if(p.cds[idx] > 0 && !freeUlt) return;
   /* ★v241 剑士「残躯」：气血低于 30% 时，6 技「一剑开天门」不耗内力（冷却照常计算） */
   const isSwordFreeUlt = (w.id === 'sword' && idx === 5
@@ -37189,6 +37218,8 @@ function tryUseSkill(p, idx){
     addEffect('hitRing', p.x, p.y - 40, 0.55, {color:(w.id === 'sword' ? '#ff8a9a' : '#ffd76a'), r:84});
   } else if(isJudgeJob){
     /* ★★v271 判官：整职业不耗内力（不校验、不扣蓝） */
+  } else if(isCauldronUlt){
+    /* ★v296 丹道师 6 技「丹火引爆」：不耗内力（只以「敌身有丹」为条件，上面已校验） */
   } else if(isSwordFreeUlt){
     /* ★v241 残躯免蓝：不扣内力、不校验内力，CD 走下面同一套计算 */
     p.swordFreeUltT = (G.t || 0) + 1.4;
@@ -37209,6 +37240,18 @@ function tryUseSkill(p, idx){
   if(G && G.isPvp && idx === 5 && !isSpinUlt && w.id !== 'devour' && w.id !== 'dice' && w.id !== 'hoops' && w.id !== 'zither' && typeof PVP_ULTI_CD !== 'undefined'){
     const _ucd = (typeof PVP_ULTI_CD_BY_WID !== 'undefined' && PVP_ULTI_CD_BY_WID[w.id]) || PVP_ULTI_CD;
     p.cds[idx] = _ucd * cdMul;
+  }
+  /* ★★v296 丹道师冷却口径（用户指定）：
+     练习 —— 1 技炼丹 20 秒、5 技炼化万物 40 秒、6 技引爆 8 秒（只受「敌身有丹」约束）；
+     刷图 —— 1 技 5 秒（连炼连爆），5 技仍 20 秒、6 技仍 26 秒。 */
+  if(w.id === 'cauldron'){
+    if(G && G.isPvp){
+      if(idx === 0) p.cds[idx] = 20 * cdMul;
+      else if(idx === 4) p.cds[idx] = 40 * cdMul;
+      else if(idx === 5) p.cds[idx] = 8 * cdMul;
+    } else if(idx === 0){
+      p.cds[idx] = 5 * cdMul;
+    }
   }
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
