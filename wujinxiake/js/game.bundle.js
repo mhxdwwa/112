@@ -39359,10 +39359,10 @@ function update(dt){
   }
 
   if(!G.isPvp && p.hp <= 0 && !p.dead){
-    /* ★v292 丹道师·神丹护体 */
-    if(typeof cauldronTryRevive === 'function' && cauldronTryRevive(p)) return;
+    /* ★v292 丹道师·神丹护体：先判重生（不能直接 return，后面还有本帧逻辑） */
+    const _revCauldron = (typeof cauldronTryRevive === 'function' && cauldronTryRevive(p));
     /* ★v177 尸王血爪·不死尸变 */
-    if(!(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(p))){
+    if(!_revCauldron && !(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(p))){
       p.dead = true;
       /* ★ 有重生丸就先问一句，没有才进结算 */
       if(!(window.REVIVE && REVIVE.ask())) gameState = 'gameover';
