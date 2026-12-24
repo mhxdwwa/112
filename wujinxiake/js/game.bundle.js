@@ -495,7 +495,8 @@ if(document.readyState === 'loading'){
     ['assets/fx/cauldronPot.webp', 75],
     ['assets/fx/frostIceField.webp', 184],
     ['assets/fx/frostIceSpikes.webp', 192],
-    ['assets/fx/frostVignette.webp', 311]
+    ['assets/fx/frostVignette.webp', 311],
+    ['assets/fx/pillEmberSky.webp', 184]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS, WARMFX);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
@@ -817,6 +818,7 @@ regFxImg('cauldronPot',     'assets/fx/cauldronPot.webp?v=1');
 regFxImg('frostIceField',   'assets/fx/frostIceField.webp?v=1');
 regFxImg('frostIceSpikes',  'assets/fx/frostIceSpikes.webp?v=1');
 regFxImg('frostVignette',   'assets/fx/frostVignette.webp?v=1');
+regFxImg('pillEmberSky',    'assets/fx/pillEmberSky.webp?v=1');
 
 
 /* ★v74 其余15职业技能美术素材：85张 */
@@ -4085,11 +4087,9 @@ function updateSkillButtonCD(){
   syncCauldronChoiceDom('p1', G.player, WEAPONS[G.player.weaponIdx]);
   if(G.isPvp && G.player2) syncCauldronChoiceDom('p2', G.player2, WEAPONS[G.player2.weaponIdx]);
 }
-/* ★v298 丹道师成丹抉择面板：不再挤在 5 技按钮正上方（那里正好压住 6 技，会误触），
-   改成一个独立的横条面板：标题 + 攻 / 防 两个大圆钮 + 8 秒倒计时进度条。
-   落点规则（都保证不和任何技能按钮 / 摇杆 / 操作区 / Esc 钮重叠）：
-     · 触屏布局：P1 贴右上角、P2 贴左上角（各自操作区的反侧），逐格上移直到零重叠；
-     · 桌面键鼠（无触屏按键）：贴右下角、屏幕底部技能栏上方，绝不挡屏幕中央。
+/* ★v300 丹道师成丹抉择面板：贴在【自己的技能键区块正上方】（P1 左下块上方、P2 右下块上方），
+   不再跑到屏幕另一侧，也不压任何技能键（面板整个落在操作区之外）。
+   面板：标题 + 攻 / 防 两个大圆钮 + 8 秒倒计时进度条 + 一行说明。
    选择结果仍走 pillResolveChoice：攻＝神丹附身敌人（不出伤，留 6 技引爆）、防＝神丹护体（掉光第一条血才触发）。 */
 function cauldronChoiceObstacles(){
   const out = [];
@@ -4119,13 +4119,13 @@ function buildCauldronChoiceDom(id, prefix){
   const box = document.createElement('div');
   box.id = id;
   box.style.cssText = 'position:fixed;z-index:9998;display:none;flex-direction:column;align-items:center;'
-    + 'width:236px;padding:8px 12px 8px;box-sizing:border-box;pointer-events:auto;'
+    + 'width:210px;padding:7px 10px 7px;box-sizing:border-box;pointer-events:auto;'
     + 'border-radius:14px;background:linear-gradient(180deg,rgba(52,28,8,0.96),rgba(26,14,4,0.97));'
     + 'border:2px solid rgba(255,209,102,0.9);'
     + 'box-shadow:0 0 24px rgba(255,160,60,0.55),0 10px 26px rgba(0,0,0,0.7);';
   const top = document.createElement('div');
   top.textContent = '神 丹 已 成 · 选 攻 还 是 防';
-  top.style.cssText = 'font:700 13px/1.2 "Microsoft YaHei";color:#ffe6b0;letter-spacing:1px;'
+  top.style.cssText = 'font:700 12px/1.2 "Microsoft YaHei";color:#ffe6b0;letter-spacing:0.5px;'
     + 'text-shadow:0 0 10px rgba(255,180,80,0.9);margin-bottom:6px;white-space:nowrap;';
   box.appendChild(top);
   const row = document.createElement('div');
@@ -4134,7 +4134,7 @@ function buildCauldronChoiceDom(id, prefix){
     const b = document.createElement('div');
     b.textContent = txt;
     b.dataset.mode = mode;
-    b.style.cssText = 'width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
+    b.style.cssText = 'width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
       + 'font:700 26px/1 "Microsoft YaHei";color:#241505;cursor:pointer;user-select:none;'
       + 'background:radial-gradient(circle at 35% 28%,#fff8d8,' + col + ' 72%);'
       + 'box-shadow:0 0 20px ' + glow + ',0 3px 8px rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.88);'
@@ -4155,7 +4155,7 @@ function buildCauldronChoiceDom(id, prefix){
   box.appendChild(row);
   const tip = document.createElement('div');
   tip.textContent = '攻＝附身引爆加伤　防＝掉血重生';
-  tip.style.cssText = 'font:600 11px/1.3 "Microsoft YaHei";color:#f0cf9a;opacity:.9;margin-top:6px;white-space:nowrap;';
+  tip.style.cssText = 'font:600 10px/1.3 "Microsoft YaHei";color:#f0cf9a;opacity:.9;margin-top:6px;white-space:nowrap;';
   box.appendChild(tip);
   const track = document.createElement('div');
   track.style.cssText = 'width:100%;height:4px;border-radius:2px;margin-top:7px;overflow:hidden;background:rgba(255,255,255,0.16);';
@@ -4184,7 +4184,7 @@ function syncCauldronChoiceDom(prefix, p, w){
   }
   if(!box) box = buildCauldronChoiceDom(id, prefix);
   box.style.display = 'flex';
-  const PW = 236;
+  const PW = 210;
   const PH = box._ph || (box._ph = (box.offsetHeight || 150));
   const wW = window.innerWidth || 960, wH = window.innerHeight || 640;
   /* 障碍缓存：每次重新成丹 / 窗口尺寸变化时重算一次，避免每帧强制布局，也不会用到陈旧布局 */
@@ -4197,14 +4197,26 @@ function syncCauldronChoiceDom(prefix, p, w){
   /* 是否触屏 UI：以「屏幕上真的有可见的操作键」为准（DOM 里隐藏的按键 rect 为 0，会被过滤掉） */
   const isTouchUI = obst.length > 0;
   let cx, cy;
-  if(isTouchUI){
-    /* 触屏：贴自己操作区的反侧上角（P1 右上 / P2 左上），既不压技能键也不挡中央战场 */
+  const pad = (prefix === 'p1') ? (document.querySelector('#touchControls .p1-area') || null)
+                                : (document.querySelector('#touchControls .p2-area') || null);
+  const par = pad ? pad.getBoundingClientRect() : null;
+  if(par && par.height > 20){
+    /* 贴在自己技能键区块的正上方（同一侧），整块落在操作区之外 */
+    cx = (prefix === 'p1') ? Math.round(par.left + 2) : Math.round(par.right - PW - 2);
+    cx = Math.max(6, Math.min(wW - PW - 6, cx));
+    cy = Math.round(par.top - PH - 8);
+    for(let i = 0; i < 30; i++){
+      if(!cauldronChoiceHits(cx, cy, PW, PH, obst)) break;
+      cy -= 12;
+      if(cy <= 64) break;
+    }
+  } else if(isTouchUI){
     cx = (prefix === 'p2') ? 12 : Math.round(wW - PW - 12);
     cy = Math.round(wH - PH - 96);
     for(let i = 0; i < 40; i++){
       if(!cauldronChoiceHits(cx, cy, PW, PH, obst)) break;
       cy -= 12;
-      if(cy <= 70) break;
+      if(cy <= 64) break;
     }
   } else {
     /* 桌面（无触屏按键）：贴右下角、屏幕底部技能栏上方，不挡中央战场 */
@@ -25445,7 +25457,7 @@ function castCauldronPill(){
 function castCauldronDragons(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   spawnText(p.x, p.y, 215, '炼 化 万 物', '#ff5a2a', 44);
-  p.action = { type:'cast', dur:2.2, t:0 };
+  p.action = { type:'cast', dur:2.8, t:0 };
   skCastAura(p, 1.4, '#ff5a2a', 4);
   /* ★ 5 技是「只吸不打」：全程零伤害，只负责收摄与成丹 */
   const dir = p.facing || 1;
@@ -25474,36 +25486,42 @@ function castCauldronDragons(){
     if(G.pets) for(const pt of G.pets) if(pt) summonList.push(pt);
     const n = entList.length + summonList.length;
     /* ① 炉鼎飞到空中 + 倒悬吸力（一个特效包住整段演出） */
-    addEffect('cauldronRitual', hoverX, hoverY, 5.0,
-      {sx: p.x - dir * 8, sy: p.y - 80, n: n, dur: 5.0, r: 320,
+    addEffect('cauldronRitual', hoverX, hoverY, 5.4,
+      {sx: p.x - dir * 8, sy: p.y - 80, n: n, dur: 5.4, r: 340,
        color:'#ffb04a', color2:'#ffd166'});
     if(n > 0) skShake(8, 0.08, '#ffb347');
     /* ② 被吸上去：用绘制偏移做位移，不动逻辑坐标（不影响站位/碰撞） */
-    let idx = 0;
+    let idx = 0, tHideMax = 0;
     const all = entList.slice();
     for(const e of all){
       const i0 = idx++;
       const x0 = e.x, y0 = e.y;
-      e.rootT = Math.max(e.rootT || 0, abnDur(0.6 + HIDE + 0.8));
+      e.rootT = Math.max(e.rootT || 0, abnDur(0.8 + HIDE + 0.8));
       e.rootColor = '#ffd166';
       if(typeof e.frozenStatueUntil === 'number') e.frozenStatueUntil = 0;
-      const steps = 7;
+      /* ★v300 吸入拉长到约 1.5 秒，逐帧缩小并向鼎口收拢：看得见人整只被拽进鼎里 */
+      const steps = 13, gap = 115;
+      const mouthTX = hoverX, mouthTY = hoverY + 40;
       for(let s = 0; s < steps; s++){
-        skAt(140 + i0 * 55 + s * 70, ()=>{
+        const at = 140 + i0 * 55 + s * gap;
+        if(at > tHideMax) tHideMax = at;
+        skAt(at, ()=>{
           if(!G || gameState !== 'playing') return;
           if(!e || e.dead || e.alive === false){ return; }
           const k2 = (s + 1) / steps;
-          const kk = k2 * k2;
-          e.vacOX = (hoverX - x0) * kk;
-          e.vacOY = (hoverY + 40 - y0) * kk;
-          e.vacAlpha = Math.max(0, 1 - k2 * 0.8);
-          if(s % 2 === 0){
-            addEffect('pillOrbit', x0 + e.vacOX, y0 + e.vacOY - 46, 0.3, {color:'#ffd166', color2:'#ffb04a', n:2, r:40, h:52, size:10, speed:4.6});
+          const kk = Math.pow(k2, 2.15);
+          const arc = Math.sin(k2 * Math.PI) * 56 * (i0 % 2 ? -1 : 1);
+          e.vacOX = (mouthTX - x0) * kk + arc;
+          e.vacOY = (mouthTY - y0) * kk;
+          e.vacScale = Math.max(0.16, 1 - 0.84 * Math.pow(k2, 1.25));
+          e.vacAlpha = k2 < 0.74 ? 1 : Math.max(0, 1 - (k2 - 0.74) / 0.26);
+          if(s % 3 === 0){
+            addEffect('pillOrbit', x0 + e.vacOX, y0 + e.vacOY - 46, 0.32, {color:'#ffd166', color2:'#ffb04a', n:2, r:40, h:52, size:10, speed:4.6});
           }
         });
       }
       /* 隐去：3 秒不可见、不可动 */
-      const tHide = 140 + i0 * 55 + steps * 70;
+      const tHide = 140 + i0 * 55 + steps * gap;
       skAt(tHide, ()=>{
         if(!G || gameState !== 'playing') return;
         if(!e) return;
@@ -25517,7 +25535,7 @@ function castCauldronDragons(){
         if(!e) return;
         e.vacHidden = false;
         e.vacOX = 0; e.vacOY = 0;
-        e.vacAlpha = 1;
+        e.vacAlpha = 1; e.vacScale = 1;
         addEffect('hitRing', x0, y0 - 30, 0.45, {color:'#ffd166', r:90});
         addEffect('lightBloom', x0, y0 - 70, 0.4, {r:110, rays:10, color:'#ffe6b0'});
       });
@@ -25531,13 +25549,16 @@ function castCauldronDragons(){
         if(s2) s2.vacHideUntil = 0;
       });
     }
-    /* ③ 成丹 + 记下吸入数量（神丹威力按数量与品阶结算） */
-    addEffect('shockWave', hoverX, hoverY + 40, 0.6, {facing:1, r:280, color:'#ffd166'});
-    addEffect('lightBloom', hoverX, hoverY + 40, 0.6, {r:230, rays:22, color:'#ffd166'});
-    spawnText(hoverX, hoverY + 30, 200, '神 品 金 丹 · 吸 ' + n + ' 灵 而 成', '#ffd166', 25);
-    skShake(n > 0 ? 18 : 10, 0.2, '#ffd166');
-    /* ④ 弹出「攻 / 防」抉择（贴在 5 技槽旁） */
-    skAt(1100, ()=>{
+    /* ③ 成丹（等鼎把人和气一起吸完、神丹真的凝出来再响） */
+    skAt(2650, ()=>{
+      if(!G || gameState !== 'playing') return;
+      addEffect('shockWave', hoverX, hoverY + 40, 0.7, {facing:1, r:300, color:'#ffd166'});
+      addEffect('lightBloom', hoverX, hoverY + 40, 0.7, {r:250, rays:24, color:'#ffd166'});
+      spawnText(hoverX, hoverY + 30, 200, '神 品 金 丹 · 吸 ' + n + ' 灵 而 成', '#ffd166', 25);
+      skShake(n > 0 ? 18 : 10, 0.2, '#ffd166');
+    });
+    /* ④ 弹出「攻 / 防」抉择（贴在 5 技槽旁，等吸入与成丹都演完） */
+    skAt(Math.max(2750, tHideMax + 400), ()=>{
       if(!G || gameState !== 'playing') return;
       if(p.action && p.action.type === 'cast') p.action = null;
       pillOpenChoice(p, Math.max(1, n));
@@ -25554,16 +25575,18 @@ function castCauldronBagua(){
   const targets = pillTargets(p);
   const lvMul = (typeof skillDmgMul === 'function') ? skillDmgMul(p, 5) : 1;   /* 技能等级成长（封 2 倍） */
   spawnText(p.x, p.y, 220, '丹 火 引 爆', '#ffd166', 48);
-  p.action = { type:'cast', dur:1.5, t:0 };
+  p.action = { type:'cast', dur:2.0, t:0 };
   skCastAura(p, 1.2, '#ffd166', 3);
   addEffect('cauldron', p.x, p.y - 8, 1.1, {color:'#ff5a2a', scale:1.8, spin:true});
   addEffect('dharmaWheel', p.x, p.y, 1.4, {color:'#ff5a2a', r:280});
-  /* ★v297 天象：丹劫压顶 —— 劫云先在头顶压住，随后天火贯落 */
+  /* ★v300 天象：焚天火幕压顶（真图火幕从天压下来，不再用劫云） */
   const _GYT = (typeof GY_TOP !== 'undefined') ? GY_TOP : (p.y - 320);
-  addEffect('tribCloud', p.x + (targets.length ? (targets[0].x - p.x) * 0.5 : 0), _GYT - 300, 1.6, {w:940});
-  addEffect('skyGlow', p.x, _GYT - 120, 1.2, {color:'#ffb04a', r:420});
-  G.flash = Math.max(G.flash || 0, 0.24); G.hitFlashColor = '#ffb04a';
-  skShake(6, 0.06, '#ffb04a');
+  const _cx0 = p.x + (targets.length ? (targets[0].x - p.x) * 0.5 : 0);
+  addEffect('pillEmberSky', _cx0, _GYT - 230, 3.1, {w: 1180});
+  addEffect('skyGlow', p.x, _GYT - 120, 2.2, {color:'#ffb04a', r:620});
+  addEffect('skyGlow', _cx0, _GYT - 40, 2.6, {color:'#ff7a2a', r:760});
+  G.flash = Math.max(G.flash || 0, 0.32); G.hitFlashColor = '#ffb04a';
+  skShake(9, 0.08, '#ffb04a');
   let count = 0, k = 0;
   for(const e of targets){
     const arr = e.pillStuck;
@@ -25608,14 +25631,17 @@ function castCauldronBagua(){
       if(!live) return;
       const bx = live.x, by = live.y - 30;
       /* ★v297 终极炸裂：天火贯落 → 丹炉炸开 → 地火残痕（长留地面） */
-      addEffect('pillApocalypse', live.x, live.y, 1.4, {color:'#ff7a2a', color2:'#ffd166'});
-      addEffect('pillScorch', live.x, live.y, 9.0, {scale:1.05});
-      addEffect('groundFire', live.x - 46, live.y + 4, 4.6, {size:34, color:'#ff6a20'});
-      addEffect('groundFire', live.x + 52, live.y + 6, 4.2, {size:30, color:'#ff8a3a'});
+      addEffect('pillApocalypse', live.x, live.y, 2.2, {color:'#ff7a2a', color2:'#ffd166'});
+      addEffect('pillScorch', live.x, live.y, 13.0, {scale:1.10});
+      addEffect('pillInferno', live.x, live.y, 2.9, {color:'#ff6a20', color2:'#ffd166'});
+      addEffect('groundFire', live.x - 46, live.y + 4, 7.5, {size:36, color:'#ff6a20'});
+      addEffect('groundFire', live.x + 52, live.y + 6, 6.8, {size:32, color:'#ff8a3a'});
+      addEffect('groundFire', live.x + 4, live.y - 6, 5.6, {size:28, color:'#ffb04a'});
       addEffect('cauldron', bx, by, 1.0, {color:'#ff5a2a', scale:2.0, spin:true});
       addEffect('fireLotus', bx, by - 10, 0.9, {scale:1.7, spin:1.4, bloomDur:0.28});
-      addEffect('shockWave', bx, by + 2, 0.7, {facing:1, r:340, color:'#ffd166'});
-      addEffect('explosion', bx, by + 10, 0.8, {color:'#ffb04a', r:330});
+      addEffect('shockWave', bx, by + 2, 0.9, {facing:1, r:420, color:'#ffd166'});
+      addEffect('shockWave', bx, by + 2, 1.3, {facing:-1, r:560, color:'#ff9a4a'});
+      addEffect('explosion', bx, by + 10, 1.0, {color:'#ffb04a', r:400});
       addEffect('lightBloom', bx, by - 20, 0.7, {r:300, rays:26, color:'#ffe6b0'});
       for(let k2 = 0; k2 < 3; k2++){
         spawnParticles(live.x + rand(-90, 90), live.y + rand(-30, 10), 4,
@@ -25653,8 +25679,16 @@ function castCauldronBagua(){
         damagePlayer(cal.pve);
       }
       playSound('explosion');
-      skShake(22, 0.28, '#ff5a2a');
-      fxHitstop(0.08);
+      skShake(26, 0.34, '#ff5a2a');
+      fxHitstop(0.10);
+      /* 余爆：炸完之后 0.6 秒再补一记冲天火柱，把「炸裂」拖长 */
+      skAt(600, ()=>{
+        if(!G || gameState !== 'playing') return;
+        if(live.dead || live.alive === false) return;
+        addEffect('pillInferno', live.x, live.y, 2.2, {color:'#ff8a3a', color2:'#fff0c0'});
+        addEffect('groundFire', live.x, live.y + 2, 6.0, {size:30, color:'#ff7a2a'});
+        skShake(12, 0.16, '#ff9a4a');
+      });
     });
   }
   if(!count){
@@ -25663,9 +25697,12 @@ function castCauldronBagua(){
   } else {
     skAt(160 + k * 110 + 420, ()=>{
       if(!G || gameState !== 'playing') return;
-      if(p.action && p.action.type === 'cast') p.action = null;
-      /* ★v296 只报引爆了几枚，不报任何合计伤害/百分比 */
       spawnText(p.x, p.y - 216, 200, '引 爆 ' + count + ' 枚', '#ffd166', 22);
+      spawnText(p.x, p.y - 262, 260, '丹 火 燎 原', '#ff8a3a', 40);
+    });
+    skAt(160 + k * 110 + 1500, ()=>{
+      if(!G || gameState !== 'playing') return;
+      if(p.action && p.action.type === 'cast') p.action = null;
     });
   }
 }
@@ -51201,11 +51238,14 @@ function drawEffects(dt){
     }
     /* ★v297 5 技「炼化万物」：丹炉自手中飞出 → 悬于前方上空倒悬 → 可见吸力 → 炉下凝出神丹 */
     else if(ef.type === 'cauldronRitual'){
+      /* ★v300 炼化万物：炉鼎飞空 → 倒悬 → 看得见敌人被拽着卷进鼎口 → 鼎散 → 神丹凝成 → 敌人归位 */
       const potImg3 = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.cauldronPot : null;
-      const dur = Math.max(0.2, ef.dur || 4.6);
+      const dur = Math.max(0.2, ef.dur || 5.4);
       const fl = clamp(ef.t / 0.44, 0, 1);
       const fe = fl * fl * (3 - 2 * fl);
-      const fade = ef.t > dur - 0.55 ? Math.max(0, (dur - ef.t) / 0.55) : 1;
+      /* 鼎在神丹凝成之后就散掉；神丹自己留到最后 */
+      const fade = ef.t > 1.90 ? Math.max(0, 1 - (ef.t - 1.90) / 0.55) : 1;
+      const pillFade = ef.t > dur - 0.6 ? Math.max(0, (dur - ef.t) / 0.6) : 1;
       const px = ef.sx + (ef.x - ef.sx) * fe;
       const bob = fe >= 1 ? Math.sin(ef.t * 2.1) * 7 : 0;
       const n = ef.n || 0;
@@ -51227,88 +51267,120 @@ function drawEffects(dt){
         }
         ctx.restore();
       }
-      /* ② 吸力气旋：一圈圈往炉口收的椭圆 + 被卷上去的丹气 */
+      /* ② 吸力气旋：一圈圈往炉口收的椭圆 + 被卷上去的丹气 + 三条收束光带 */
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      const R = (ef.r || 300) * (0.5 + 0.5 * Math.min(1, ef.t / 1.1));
-      for(let i = 0; i < 6; i++){
-        const pr = ((ef.t * 0.95 + i * 0.17) % 1);
-        const rr = R * (1.30 - pr * 1.10);
+      const R = (ef.r || 320) * (0.62 + 0.38 * Math.min(1, ef.t / 0.9)) * (0.35 + 0.65 * fade);
+      for(let i = 0; i < 7; i++){
+        const pr = ((ef.t * 0.85 + i * 0.15) % 1);
+        const rr = R * (1.34 - pr * 1.14);
         if(rr <= 5) continue;
-        ctx.globalAlpha = fade * (0.42 - pr * 0.34);
+        ctx.globalAlpha = fade * (0.46 - pr * 0.36);
         ctx.strokeStyle = (i % 2) ? (ef.color2 || '#ffd166') : (ef.color || '#ffb04a');
-        ctx.lineWidth = 5 * (1 - pr * 0.6);
-        ctx.beginPath(); ctx.ellipse(px, mouthY, rr, rr * 0.30, 0, 0, TAU); ctx.stroke();
+        ctx.lineWidth = 5.4 * (1 - pr * 0.6);
+        ctx.beginPath(); ctx.ellipse(px, mouthY, rr, rr * 0.28, 0, 0, TAU); ctx.stroke();
       }
-      for(let i = 0; i < 14; i++){
-        const ph = ((ef.t * 1.5 + i * 0.29) % 1);
-        const rx = R * (0.95 - ph * 0.85);
+      /* 收束光带：从地面三处往鼎口抽的弧光，让人一眼看出「正被吸上去」 */
+      if(ef.t > 0.55 && fade > 0.05){
+        for(let i = 0; i < 3; i++){
+          const ph = clamp((ef.t - 0.55 - i * 0.12) / 1.5, 0, 1);
+          if(ph <= 0 || ph >= 1) continue;
+          const sx0 = px + Math.cos(i * 2.2 + 0.6) * 210;
+          const sy0 = mouthY + 300;
+          ctx.globalAlpha = fade * Math.sin(ph * Math.PI) * 0.55;
+          ctx.strokeStyle = i ? 'rgba(255,232,168,0.9)' : 'rgba(255,160,70,0.9)';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(sx0, sy0);
+          ctx.quadraticCurveTo(px + (sx0 - px) * 0.32, mouthY + 150, px, mouthY + 6);
+          ctx.stroke();
+        }
+      }
+      for(let i = 0; i < 16; i++){
+        const ph = ((ef.t * 1.35 + i * 0.27) % 1);
+        const rx = R * (0.98 - ph * 0.9);
         const ang = i * 2.1 + ef.t * (2.4 - ph);
-        ctx.globalAlpha = fade * (1 - ph) * 0.6;
+        ctx.globalAlpha = fade * (1 - ph) * 0.66;
         ctx.fillStyle = (i % 3) ? 'rgba(255,215,120,0.95)' : 'rgba(255,255,240,0.95)';
         ctx.beginPath();
-        ctx.arc(px + Math.cos(ang) * rx, mouthY + Math.sin(ang) * rx * 0.30 - ph * 12, 2.8 * (1 - ph * 0.6), 0, TAU);
+        ctx.arc(px + Math.cos(ang) * rx, mouthY + Math.sin(ang) * rx * 0.28 - ph * 14, 3.0 * (1 - ph * 0.55), 0, TAU);
         ctx.fill();
       }
-      /* ③ 炉口吞光 */
-      const inc = Math.min(1, Math.max(0, (ef.t - 0.5) / 1.0));
-      if(inc > 0.01){
-        const gr = 64 + 46 * inc;
+      /* ③ 炉口吞光（吸气脉动） */
+      const inc = Math.min(1, Math.max(0, (ef.t - 0.45) / 0.9));
+      if(inc > 0.01 && fade > 0.02){
+        const pulse = 0.86 + 0.14 * Math.sin(ef.t * 9.0);
+        const gr = (70 + 54 * inc) * pulse;
         const mg = ctx.createRadialGradient(px, mouthY, 2, px, mouthY, gr);
-        mg.addColorStop(0, 'rgba(255,252,236,0.95)');
-        mg.addColorStop(0.36, 'rgba(255,196,96,' + (0.72 * fade).toFixed(2) + ')');
+        mg.addColorStop(0, 'rgba(255,252,236,0.98)');
+        mg.addColorStop(0.36, 'rgba(255,196,96,' + (0.78 * fade).toFixed(2) + ')');
         mg.addColorStop(1, 'rgba(255,90,20,0)');
         ctx.globalAlpha = fade;
         ctx.fillStyle = mg;
         ctx.beginPath(); ctx.arc(px, mouthY, gr, 0, TAU); ctx.fill();
       }
-      /* ④ 倒悬炉体（真图上下翻转，炉口朝下） */
+      /* ④ 倒悬炉体（真图上下翻转，炉口朝下）；神丹凝成后开始散 */
       ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = fade;
-      ctx.translate(px, cy);
-      ctx.scale(1, -1);
-      if(fl >= 1) ctx.rotate(Math.sin(ef.t * 1.4) * 0.04);
-      if(potImg3 && potImg3.ok){
-        ctx.drawImage(potImg3, -potW / 2, -potH / 2, potW, potH);
-      } else {
-        const cg3 = ctx.createLinearGradient(0, -potH / 2, 0, potH / 2);
-        cg3.addColorStop(0, '#8a6a3a'); cg3.addColorStop(0.6, '#5a4222'); cg3.addColorStop(1, '#2e2010');
-        ctx.fillStyle = cg3;
-        ctx.beginPath(); ctx.ellipse(0, 0, potW * 0.42, potH * 0.40, 0, 0, TAU); ctx.fill();
-        ctx.strokeStyle = '#d8b050'; ctx.lineWidth = 3; ctx.stroke();
+      if(fade > 0.02){
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.translate(px, cy);
+        ctx.scale(1, -1);
+        if(fl >= 1) ctx.rotate(Math.sin(ef.t * 1.4) * 0.04);
+        if(fade < 0.9){ ctx.translate(0, -(1 - fade) * 26); ctx.scale(1 + (1 - fade) * 0.12, 1 + (1 - fade) * 0.12); }
+        if(potImg3 && potImg3.ok){
+          ctx.drawImage(potImg3, -potW / 2, -potH / 2, potW, potH);
+        } else {
+          const cg3 = ctx.createLinearGradient(0, -potH / 2, 0, potH / 2);
+          cg3.addColorStop(0, '#8a6a3a'); cg3.addColorStop(0.6, '#5a4222'); cg3.addColorStop(1, '#2e2010');
+          ctx.fillStyle = cg3;
+          ctx.beginPath(); ctx.ellipse(0, 0, potW * 0.42, potH * 0.40, 0, 0, TAU); ctx.fill();
+          ctx.strokeStyle = '#d8b050'; ctx.lineWidth = 3; ctx.stroke();
+        }
+        ctx.restore();
       }
-      ctx.restore();
-      /* ⑤ 炉下凝出的神丹：吸入越多越大 */
-      const grow = Math.min(1, Math.max(0, (ef.t - 1.15) / 0.9));
-      if(grow > 0.01 && fade > 0.02){
-        const rr = (13 + 7.2 * Math.min(9, n)) * (0.35 + 0.65 * grow);
-        const gy = mouthY + rr + 26;
+      /* 鼎散开时的一圈爆光 */
+      if(ef.t > 1.85 && ef.t < 2.65){
+        const bb = clamp((ef.t - 1.85) / 0.8, 0, 1);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = fade;
-        const hg = ctx.createRadialGradient(px, gy, 1, px, gy, rr * 2.6);
-        hg.addColorStop(0, 'rgba(255,255,240,0.95)');
-        hg.addColorStop(0.32, 'rgba(255,214,110,0.62)');
+        ctx.globalAlpha = (1 - bb) * 0.7;
+        ctx.strokeStyle = 'rgba(255,240,200,0.95)';
+        ctx.lineWidth = 8 * (1 - bb) + 1;
+        ctx.beginPath(); ctx.ellipse(px, mouthY, 60 + bb * 240, (60 + bb * 240) * 0.34, 0, 0, TAU); ctx.stroke();
+        ctx.restore();
+      }
+      /* ⑤ 炉下凝出的神丹：吸入越多越大，鼎散了它还在 */
+      const grow = Math.min(1, Math.max(0, (ef.t - 1.75) / 0.7));
+      if(grow > 0.01 && pillFade > 0.02){
+        const rr = (13 + 7.2 * Math.min(9, n)) * (0.35 + 0.65 * grow);
+        const gy = mouthY + rr + 30;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = pillFade;
+        const hg = ctx.createRadialGradient(px, gy, 1, px, gy, rr * 2.8);
+        hg.addColorStop(0, 'rgba(255,255,240,0.96)');
+        hg.addColorStop(0.32, 'rgba(255,214,110,0.66)');
         hg.addColorStop(1, 'rgba(255,120,20,0)');
         ctx.fillStyle = hg;
-        ctx.beginPath(); ctx.arc(px, gy, rr * 2.6, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(px, gy, rr * 2.8, 0, TAU); ctx.fill();
         const spin = ef.t * 2.2;
-        for(let i = 0; i < 3; i++){
-          const a2 = spin + i * TAU / 3;
-          ctx.globalAlpha = fade * 0.5;
+        for(let i = 0; i < 4; i++){
+          const a2 = spin + i * TAU / 4;
+          ctx.globalAlpha = pillFade * 0.5;
           ctx.strokeStyle = 'rgba(255,236,170,0.9)'; ctx.lineWidth = 2.4;
           ctx.beginPath();
-          ctx.ellipse(px, gy, rr * 1.7, rr * 0.55, a2 * 0.35, 0, TAU);
+          ctx.ellipse(px, gy, rr * (1.7 + i * 0.18), rr * 0.52, a2 * 0.35, 0, TAU);
           ctx.stroke();
         }
-        ctx.globalAlpha = fade;
+        ctx.globalAlpha = pillFade;
         const pg2 = ctx.createRadialGradient(px - rr * 0.3, gy - rr * 0.35, 1, px, gy, rr);
         pg2.addColorStop(0, 'rgba(255,255,255,1)');
         pg2.addColorStop(0.45, 'rgba(255,226,140,1)');
         pg2.addColorStop(1, 'rgba(226,132,26,1)');
         ctx.fillStyle = pg2;
         ctx.beginPath(); ctx.arc(px, gy, rr, 0, TAU); ctx.fill();
-        ctx.globalAlpha = fade * 0.9;
+        ctx.globalAlpha = pillFade * 0.9;
         ctx.strokeStyle = 'rgba(255,246,205,0.9)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(px, gy, rr, 0, TAU); ctx.stroke();
         ctx.restore();
@@ -51450,6 +51522,118 @@ function drawEffects(dt){
         ctx.beginPath();
         ctx.arc(x + Math.sin(i * 2.7 + ef.t * 0.8) * 70 * S, y - ph * 90 * S, 2.6 * (1 - ph * 0.5), 0, TAU);
         ctx.fill();
+      }
+      ctx.restore();
+    }
+    /* ★v300 6 技「丹火引爆」：焚天火幕 —— 真图火幕从天压下来（替代劫云） */
+    else if(ef.type === 'pillEmberSky'){
+      const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.pillEmberSky : null;
+      const W0 = (ef.w || 1360) * sc;
+      const a0 = (k < 0.14 ? k / 0.14 : (k > 0.70 ? (1 - k) / 0.30 : 1));
+      const tt = ef.t || 0;
+      const drop = Math.min(1, tt / 0.55);
+      const y = ef.y - (1 - drop) * 300;
+      const H0 = W0 * ((im && im.ok) ? (im.height / im.width) : 0.5);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      /* 火幕往地面投的红光 */
+      const gg = ctx.createRadialGradient(ef.x, y + H0 * 0.10, 6, ef.x, y + H0 * 0.10, W0 * 0.52);
+      gg.addColorStop(0, 'rgba(255,150,60,' + (0.32 * a0).toFixed(2) + ')');
+      gg.addColorStop(1, 'rgba(255,90,20,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = gg;
+      ctx.beginPath(); ctx.arc(ef.x, y + H0 * 0.10, W0 * 0.52, 0, TAU); ctx.fill();
+      if(im && im.ok){
+        const pulse = 1 + Math.sin(tt * 3.4) * 0.022;
+        const w2 = W0 * pulse, h2 = H0 * pulse;
+        ctx.globalAlpha = a0;
+        ctx.drawImage(im, ef.x - w2 / 2, y - h2 / 2 + Math.sin(tt * 2.1) * 6 * sc, w2, h2);
+        /* 再铺一层更大更淡的，把整条战线都压在火幕底下 */
+        ctx.globalAlpha = a0 * 0.36;
+        ctx.drawImage(im, ef.x - w2 * 0.80, y - h2 * 0.62 + Math.sin(tt * 1.6 + 1) * 8 * sc, w2 * 1.60, h2 * 1.24);
+      }
+      /* 火幕下沿甩下来的火舌与火滴 */
+      for(let i = 0; i < 12; i++){
+        const ph = ((tt * 1.5 + i * 0.19) % 1);
+        const lx = ef.x + (i / 11 - 0.5) * W0 * 0.92;
+        const ly = y + H0 * 0.30 + ph * H0 * 0.44;
+        ctx.globalAlpha = a0 * (1 - ph) * 0.55;
+        const fg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 22);
+        fg.addColorStop(0, 'rgba(255,240,190,0.95)');
+        fg.addColorStop(0.45, 'rgba(255,150,50,0.70)');
+        fg.addColorStop(1, 'rgba(255,90,20,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.arc(lx + Math.sin(i * 2.7 + tt * 4) * 10, ly, 22, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+    /* ★v300 6 技「丹火引爆」：焚天火柱 —— 脚下降火环，火柱冲天，把整个战场压住 */
+    else if(ef.type === 'pillInferno'){
+      const dur = Math.max(0.2, ef.dur || 2.7);
+      const u = clamp(ef.t / dur, 0, 1);
+      const x = ef.x, y = ef.y;
+      const col = ef.color || '#ff7a2a';
+      const col2 = ef.color2 || '#ffd166';
+      const rise = clamp(ef.t / 0.45, 0, 1);
+      const out = clamp((dur - ef.t) / 0.7, 0, 1);
+      const H = 300 * (0.5 + 0.5 * rise);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      /* ① 地面火环 ×3 层错峰外推 */
+      for(let i = 0; i < 3; i++){
+        const bb = clamp(u * 1.5 - i * 0.16, 0, 1);
+        if(bb <= 0) continue;
+        const rr = 70 + bb * 250;
+        ctx.globalAlpha = out * (1 - bb) * 0.62;
+        ctx.strokeStyle = i ? 'rgba(255,244,206,0.9)' : col;
+        ctx.lineWidth = 8 * (1 - bb) + 1.5;
+        ctx.beginPath(); ctx.ellipse(x, y + 2, rr, rr * 0.30, 0, 0, TAU); ctx.stroke();
+      }
+      /* ② 火柱：下宽上窄的竖直渐层 + 白热内芯 */
+      if(rise > 0.02 && out > 0.02){
+        const topY = y - H;
+        const lg = ctx.createLinearGradient(x, y, x, topY);
+        lg.addColorStop(0, 'rgba(255,250,230,' + (0.92 * out).toFixed(2) + ')');
+        lg.addColorStop(0.25, 'rgba(255,200,96,' + (0.62 * out).toFixed(2) + ')');
+        lg.addColorStop(0.65, 'rgba(255,110,40,' + (0.36 * out).toFixed(2) + ')');
+        lg.addColorStop(1, 'rgba(180,60,10,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.moveTo(x - 46 * (0.6 + 0.4 * rise), y + 4);
+        ctx.quadraticCurveTo(x - 30, y - H * 0.55, x - 8, topY);
+        ctx.quadraticCurveTo(x, topY - 26, x + 8, topY);
+        ctx.quadraticCurveTo(x + 30, y - H * 0.55, x + 46 * (0.6 + 0.4 * rise), y + 4);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = out * 0.8;
+        const ig = ctx.createLinearGradient(x, y, x, y - H * 0.8);
+        ig.addColorStop(0, 'rgba(255,255,250,0.95)');
+        ig.addColorStop(1, 'rgba(255,230,150,0)');
+        ctx.fillStyle = ig;
+        ctx.beginPath();
+        ctx.moveTo(x - 15, y + 2);
+        ctx.quadraticCurveTo(x - 9, y - H * 0.5, x, y - H * 0.86);
+        ctx.quadraticCurveTo(x + 9, y - H * 0.5, x + 15, y + 2);
+        ctx.closePath(); ctx.fill();
+      }
+      /* ③ 上升火星 */
+      for(let i = 0; i < 18; i++){
+        const ph = ((ef.t * 0.75 + i * 0.137) % 1);
+        ctx.globalAlpha = out * (1 - ph) * 0.85;
+        ctx.fillStyle = (i % 3) ? col2 : '#fff6d8';
+        const wx = x + Math.sin(i * 2.4 + ef.t * 3.2) * (26 + ph * 40);
+        ctx.beginPath(); ctx.arc(wx, y - ph * (H + 60), 3.2 * (1 - ph * 0.6), 0, TAU); ctx.fill();
+      }
+      /* ④ 顶部火云 */
+      if(rise > 0.5){
+        const k4 = clamp((rise - 0.5) / 0.5, 0, 1) * out;
+        const cg4 = ctx.createRadialGradient(x, y - H * 0.92, 2, x, y - H * 0.92, 170);
+        cg4.addColorStop(0, 'rgba(255,236,170,' + (0.5 * k4).toFixed(2) + ')');
+        cg4.addColorStop(1, 'rgba(255,110,30,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = cg4;
+        ctx.beginPath(); ctx.arc(x, y - H * 0.92, 170, 0, TAU); ctx.fill();
       }
       ctx.restore();
     }
@@ -52475,15 +52659,6 @@ function drawEffects(dt){
         ctx.fillStyle = gg;
         ctx.beginPath(); ctx.arc(L.x, L.y, L.r * 1.04, 0, TAU); ctx.fill();
       }
-      /* ④ 云腹沉底：底排再压一层暗，云就有了厚度 */
-      ctx.globalAlpha = a0 * 0.55;
-      const gbelly = ctx.createLinearGradient(ef.x, ef.y + W0 * 0.02, ef.x, ef.y + W0 * 0.28);
-      gbelly.addColorStop(0, 'rgba(8,6,14,0)');
-      gbelly.addColorStop(1, 'rgba(8,6,14,0.85)');
-      ctx.fillStyle = gbelly;
-      ctx.beginPath();
-      ctx.ellipse(ef.x, ef.y + W0 * 0.12, W0 * 0.52, W0 * 0.20, 0, 0, TAU);
-      ctx.fill();
       /* 云顶受光边：每团上缘一小段冷紫亮边 */
       ctx.globalAlpha = a0 * 0.55;
       ctx.strokeStyle = 'rgba(176,166,214,0.85)';
@@ -58624,7 +58799,18 @@ function loopBody(now){
       if(G.player && !G.player.dead){
         const playerPal = getPlayerPalette(G.player);
         const p1UseSprite = !!atlasOf(G.player.weaponIdx);
-        drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
+        const _p1Draw = p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal });
+        drawables.push({ y:G.player.y, fn:()=>{
+          const _p = G.player;
+          const _vx = _p.vacOX || 0, _vy = _p.vacOY || 0;
+          const _vs = (_p.vacScale === undefined) ? 1 : _p.vacScale;
+          ctx.save();
+          if(_vx || _vy) ctx.translate(_vx, _vy);
+          ctx.globalAlpha = (_p.vacAlpha === undefined) ? 1 : _p.vacAlpha;
+          if(_vs !== 1){ ctx.translate(_p.x, _p.y); ctx.scale(_vs, _vs); ctx.translate(-_p.x, -_p.y); }
+          _p1Draw();
+          ctx.restore();
+        }});
       }
       drawables.sort((a,b)=>a.y-b.y);
       for(const d of drawables) d.fn();
@@ -58662,7 +58848,18 @@ function loopBody(now){
       if(G.player && !G.player.dead){
         const playerPal = getPlayerPalette(G.player);
         const p1UseSprite = !!atlasOf(G.player.weaponIdx);
-        drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
+        const _p1DrawB = p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal });
+        drawables.push({ y:G.player.y, fn:()=>{
+          const _p = G.player;
+          const _vx = _p.vacOX || 0, _vy = _p.vacOY || 0;
+          const _vs = (_p.vacScale === undefined) ? 1 : _p.vacScale;
+          ctx.save();
+          if(_vx || _vy) ctx.translate(_vx, _vy);
+          ctx.globalAlpha = (_p.vacAlpha === undefined) ? 1 : _p.vacAlpha;
+          if(_vs !== 1){ ctx.translate(_p.x, _p.y); ctx.scale(_vs, _vs); ctx.translate(-_p.x, -_p.y); }
+          _p1DrawB();
+          ctx.restore();
+        }});
       }
       drawables.sort((a,b)=>a.y-b.y);
       for(const d of drawables) d.fn();
@@ -58807,7 +59004,18 @@ function loopBody(now){
     if(G.player && !(G.player.swordQiT > 0) && !G.player.wkHide && !((G.player.dsHideUntil||0) > (G.t||0)) && !G.player.vacHidden){
       const playerPal = getPlayerPalette(G.player);
       const p1UseSprite = !!atlasOf(G.player.weaponIdx);
-      drawables.push({ y:G.player.y, fn: p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal })});
+      const _p1DrawB = p1UseSprite ? ()=>drawFighterSprite(G.player, 1.1*(G.player.scale||1)) : ()=>drawFighter({ x:G.player.x, y:G.player.y, h:G.player.h, facing:G.player.facing, scale:1.1*(G.player.scale||1), pose:G.player.state, upperArmAng:G.player.upperArmAng, foreArmAng:G.player.foreArmAng, backUpperArmAng:G.player.backUpperArmAng, backForeArmAng:G.player.backForeArmAng, weaponAng:G.player.weaponAng, bodyLean:G.player.bodyLean, kneeBend:G.player.kneeBend, legPose:G.player.legPose, weapon:WEAPONS[G.player.weaponIdx].id, walkPhase:G.player.walkPhase, pal:playerPal });
+      drawables.push({ y:G.player.y, fn:()=>{
+        const _p = G.player;
+        const _vx = _p.vacOX || 0, _vy = _p.vacOY || 0;
+        const _vs = (_p.vacScale === undefined) ? 1 : _p.vacScale;
+        ctx.save();
+        if(_vx || _vy) ctx.translate(_vx, _vy);
+        ctx.globalAlpha = (_p.vacAlpha === undefined) ? 1 : _p.vacAlpha;
+        if(_vs !== 1){ ctx.translate(_p.x, _p.y); ctx.scale(_vs, _vs); ctx.translate(-_p.x, -_p.y); }
+        _p1DrawB();
+        ctx.restore();
+      }});
     }
     if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0) && !G.player2.vacHidden){
       const player2Pal = getPlayerPalette(G.player2);
@@ -58818,6 +59026,8 @@ function loopBody(now){
         ctx.save();
         if(_vx || _vy) ctx.translate(_vx, _vy);
         ctx.globalAlpha = (G.player2.vacAlpha === undefined) ? 1 : G.player2.vacAlpha;
+        const _s2 = (G.player2.vacScale === undefined) ? 1 : G.player2.vacScale;
+        if(_s2 !== 1){ ctx.translate(G.player2.x, G.player2.y); ctx.scale(_s2, _s2); ctx.translate(-G.player2.x, -G.player2.y); }
         if(typeof iceStatueWrap === 'function') iceStatueWrap(G.player2, _p2Draw, Math.max(80, (G.player2.h || 130) * 1.05));
         else _p2Draw();
         ctx.restore();
@@ -58870,6 +59080,8 @@ function loopBody(now){
         ctx.save();
         if(_vx || _vy) ctx.translate(_vx, _vy);
         ctx.globalAlpha = _va;
+        const _vs2 = (e.vacScale === undefined) ? 1 : e.vacScale;
+        if(_vs2 !== 1){ ctx.translate(e.x, e.y); ctx.scale(_vs2, _vs2); ctx.translate(-e.x, -e.y); }
         if(typeof iceStatueWrap === 'function') iceStatueWrap(e, _eDraw, _eH);
         else _eDraw();
         ctx.restore();
