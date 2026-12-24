@@ -4085,8 +4085,94 @@ function updateSkillButtonCD(){
   syncCauldronChoiceDom('p1', G.player, WEAPONS[G.player.weaponIdx]);
   if(G.isPvp && G.player2) syncCauldronChoiceDom('p2', G.player2, WEAPONS[G.player2.weaponIdx]);
 }
-/* ★v294 丹道师成丹抉择：在 5 技按钮正上方挂出「攻 / 防」两个圆钮（触屏点按、鼠标点按都行）。
+/* ★v298 丹道师成丹抉择面板：不再挤在 5 技按钮正上方（那里正好压住 6 技，会误触），
+   改成一个独立的横条面板：标题 + 攻 / 防 两个大圆钮 + 8 秒倒计时进度条。
+   落点规则（都保证不和任何技能按钮 / 摇杆 / 操作区 / Esc 钮重叠）：
+     · 触屏布局：P1 贴右上角、P2 贴左上角（各自操作区的反侧），逐格上移直到零重叠；
+     · 桌面键鼠（无触屏按键）：贴右下角、屏幕底部技能栏上方，绝不挡屏幕中央。
    选择结果仍走 pillResolveChoice：攻＝神丹附身敌人（不出伤，留 6 技引爆）、防＝神丹护体（掉光第一条血才触发）。 */
+function cauldronChoiceObstacles(){
+  const out = [];
+  const sel = '#touchControls .p1-area, #touchControls .p2-area, #touchControls .skill-btn,'
+            + ' #touchControls .joystick-container, #touchControls [data-action], #btnEsc';
+  const list = document.querySelectorAll(sel);
+  for(let i = 0; i < list.length; i++){
+    const el = list[i];
+    let cs = null;
+    try{ cs = getComputedStyle(el); }catch(e){ cs = null; }
+    if(cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0')) continue;
+    const r = el.getBoundingClientRect();
+    if(r.width < 2 || r.height < 2) continue;
+    out.push({l:r.left, t:r.top, r:r.right, b:r.bottom});
+  }
+  return out;
+}
+function cauldronChoiceHits(x, y, w, h, obst){
+  const r = x + w, b = y + h;
+  for(let i = 0; i < obst.length; i++){
+    const o = obst[i];
+    if(x < o.r - 2 && r > o.l + 2 && y < o.b - 2 && b > o.t + 2) return true;
+  }
+  return false;
+}
+function buildCauldronChoiceDom(id, prefix){
+  const box = document.createElement('div');
+  box.id = id;
+  box.style.cssText = 'position:fixed;z-index:9998;display:none;flex-direction:column;align-items:center;'
+    + 'width:236px;padding:8px 12px 8px;box-sizing:border-box;pointer-events:auto;'
+    + 'border-radius:14px;background:linear-gradient(180deg,rgba(52,28,8,0.96),rgba(26,14,4,0.97));'
+    + 'border:2px solid rgba(255,209,102,0.9);'
+    + 'box-shadow:0 0 24px rgba(255,160,60,0.55),0 10px 26px rgba(0,0,0,0.7);';
+  const top = document.createElement('div');
+  top.textContent = '神 丹 已 成 · 选 攻 还 是 防';
+  top.style.cssText = 'font:700 13px/1.2 "Microsoft YaHei";color:#ffe6b0;letter-spacing:1px;'
+    + 'text-shadow:0 0 10px rgba(255,180,80,0.9);margin-bottom:6px;white-space:nowrap;';
+  box.appendChild(top);
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:14px;align-items:center;justify-content:center;';
+  const mk = function(txt, mode, col, glow){
+    const b = document.createElement('div');
+    b.textContent = txt;
+    b.dataset.mode = mode;
+    b.style.cssText = 'width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
+      + 'font:700 26px/1 "Microsoft YaHei";color:#241505;cursor:pointer;user-select:none;'
+      + 'background:radial-gradient(circle at 35% 28%,#fff8d8,' + col + ' 72%);'
+      + 'box-shadow:0 0 20px ' + glow + ',0 3px 8px rgba(0,0,0,.7);border:2px solid rgba(255,255,255,.88);'
+      + 'transition:transform .08s;';
+    const fire = function(e){
+      if(e){ e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); }
+      const pp = (prefix === 'p1') ? (G && G.player) : (G && G.player2);
+      if(pp && typeof pillResolveChoice === 'function') pillResolveChoice(pp, mode, false);
+      box.style.display = 'none';
+    };
+    b.addEventListener('mousedown', fire);
+    b.addEventListener('touchstart', fire, {passive:false});
+    row.appendChild(b);
+    return b;
+  };
+  mk('攻', 'atk', '#ff8a3a', 'rgba(255,120,40,0.95)');
+  mk('防', 'def', '#6fc6ff', 'rgba(90,180,255,0.9)');
+  box.appendChild(row);
+  const tip = document.createElement('div');
+  tip.textContent = '攻＝附身引爆加伤　防＝掉血重生';
+  tip.style.cssText = 'font:600 11px/1.3 "Microsoft YaHei";color:#f0cf9a;opacity:.9;margin-top:6px;white-space:nowrap;';
+  box.appendChild(tip);
+  const track = document.createElement('div');
+  track.style.cssText = 'width:100%;height:4px;border-radius:2px;margin-top:7px;overflow:hidden;background:rgba(255,255,255,0.16);';
+  const prog = document.createElement('i');
+  prog.className = 'cg-prog';
+  prog.style.cssText = 'display:block;height:100%;width:0%;border-radius:2px;'
+    + 'background:linear-gradient(90deg,#ffb04a,#ffe6b0);transition:width .12s linear;';
+  track.appendChild(prog);
+  box.appendChild(track);
+  const leftEl = document.createElement('span');
+  leftEl.className = 'cg-left';
+  leftEl.style.cssText = 'font:700 11px/1 "Microsoft YaHei";color:#ffd166;margin-top:4px;';
+  leftEl.textContent = '8.0s';
+  box.appendChild(leftEl);
+  document.body.appendChild(box);
+  return box;
+}
 function syncCauldronChoiceDom(prefix, p, w){
   const id = 'cgChoice_' + prefix;
   let box = document.getElementById(id);
@@ -4096,39 +4182,48 @@ function syncCauldronChoiceDom(prefix, p, w){
     if(box) box.style.display = 'none';
     return;
   }
-  const anchor = document.getElementById(prefix + 'skill5');
-  if(!anchor) return;
-  if(!box){
-    box = document.createElement('div');
-    box.id = id;
-    box.style.cssText = 'position:fixed;z-index:9998;display:flex;gap:8px;pointer-events:auto;';
-    const mk = function(txt, mode, col){
-      const b = document.createElement('div');
-      b.textContent = txt;
-      b.dataset.mode = mode;
-      b.style.cssText = 'width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;'
-        + 'font:700 23px/1 "Microsoft YaHei";color:#241505;cursor:pointer;user-select:none;'
-        + 'background:radial-gradient(circle at 35% 28%,#fff8d8,' + col + ' 72%);'
-        + 'box-shadow:0 0 18px ' + col + ',0 2px 6px rgba(0,0,0,.65);border:2px solid rgba(255,255,255,.85);';
-      const fire = function(e){
-        if(e){ e.preventDefault(); if(e.stopPropagation) e.stopPropagation(); }
-        const pp = (prefix === 'p1') ? (G && G.player) : (G && G.player2);
-        if(pp && typeof pillResolveChoice === 'function') pillResolveChoice(pp, mode, false);
-        box.style.display = 'none';
-      };
-      b.addEventListener('mousedown', fire);
-      b.addEventListener('touchstart', fire, {passive:false});
-      box.appendChild(b);
-      return b;
-    };
-    mk('攻', 'atk', '#ff8a3a');
-    mk('防', 'def', '#6fc6ff');
-    document.body.appendChild(box);
-  }
-  const r = anchor.getBoundingClientRect();
+  if(!box) box = buildCauldronChoiceDom(id, prefix);
   box.style.display = 'flex';
-  box.style.left = Math.round(r.left + r.width / 2 - 50) + 'px';
-  box.style.top = Math.round(r.top - 56) + 'px';
+  const PW = 236;
+  const PH = box._ph || (box._ph = (box.offsetHeight || 150));
+  const wW = window.innerWidth || 960, wH = window.innerHeight || 640;
+  /* 障碍缓存：每次重新成丹 / 窗口尺寸变化时重算一次，避免每帧强制布局，也不会用到陈旧布局 */
+  const _key = (p.godChoice.at || 0) + ':' + wW + 'x' + wH;
+  if(box._key !== _key){
+    box._obst = cauldronChoiceObstacles();
+    box._key = _key;
+  }
+  const obst = box._obst;
+  /* 是否触屏 UI：以「屏幕上真的有可见的操作键」为准（DOM 里隐藏的按键 rect 为 0，会被过滤掉） */
+  const isTouchUI = obst.length > 0;
+  let cx, cy;
+  if(isTouchUI){
+    /* 触屏：贴自己操作区的反侧上角（P1 右上 / P2 左上），既不压技能键也不挡中央战场 */
+    cx = (prefix === 'p2') ? 12 : Math.round(wW - PW - 12);
+    cy = Math.round(wH - PH - 96);
+    for(let i = 0; i < 40; i++){
+      if(!cauldronChoiceHits(cx, cy, PW, PH, obst)) break;
+      cy -= 12;
+      if(cy <= 70) break;
+    }
+  } else {
+    /* 桌面（无触屏按键）：贴右下角、屏幕底部技能栏上方，不挡中央战场 */
+    cx = Math.round(wW - PW - 16);
+    cy = Math.round(wH - PH - 96);
+    for(let i = 0; i < 40; i++){
+      if(!cauldronChoiceHits(cx, cy, PW, PH, obst)) break;
+      cy -= 12;
+      if(cy <= 70) break;
+    }
+  }
+  cy = Math.max(64, cy);
+  box.style.left = cx + 'px';
+  box.style.top = cy + 'px';
+  const left = Math.max(0, (p.godChoice.until || 0) - now);
+  const pr = box.querySelector('.cg-prog');
+  if(pr) pr.style.width = Math.round(100 * (1 - Math.min(1, left / 8))) + '%';
+  const lb = box.querySelector('.cg-left');
+  if(lb) lb.textContent = left.toFixed(1) + 's';
 }
 setupTouchControls();
 bindMobileFrame();
@@ -25176,7 +25271,7 @@ function pillOpenChoice(p, n){
   if(!p) return;
   const now = (G && G.t) || 0;
   p.godChoice = { n:Math.max(1, n || 1), at:now, until:now + 8, resolved:false };
-  spawnText(p.x, p.y - 236, 220, '神丹已成 · 5 技旁选 攻 / 防', '#ffd166', 26);
+  spawnText(p.x, p.y - 236, 220, '神丹已成 · 选 攻 还 是 防', '#ffd166', 26);
   addEffect('hitRing', p.x, p.y - 74, 0.5, {color:'#ffd166', r:130});
   G.flash = Math.max(G.flash || 0, 0.12); G.hitFlashColor = '#ffd166';
   /* 8 秒不选：默认「攻」，不会白放 */
@@ -45330,24 +45425,6 @@ function drawTownHud(){
         ctx.strokeStyle = 'rgba(255,209,102,' + (0.72 + 0.28 * pulse).toFixed(2) + ')';
         ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.roundRect(x - 1, sy - 1, SS + 2, SS + 2, 6); ctx.stroke();
-        ctx.restore();
-        ctx.save();
-        const left = Math.max(0, (p.godChoice.until || 0) - (G.t || 0));
-        const txt = '神丹已成 · 5 技旁选 攻 / 防　' + left.toFixed(1) + 's';
-        ctx.font = 'bold 12px "Microsoft YaHei"';
-        ctx.textAlign = 'center';
-        const tw = ctx.measureText(txt).width;
-        const bw = tw + 18, bh = 20;
-        let bx = x + SS / 2 - bw / 2;
-        if(bx + bw > VW - 6) bx = VW - 6 - bw;
-        if(bx < 6) bx = 6;
-        const byy = sy - bh - 8;
-        ctx.fillStyle = 'rgba(34,18,6,0.94)';
-        ctx.beginPath(); ctx.roundRect(bx, byy, bw, bh, 6); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,209,102,0.92)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.roundRect(bx + 0.6, byy + 0.6, bw - 1.2, bh - 1.2, 6); ctx.stroke();
-        ctx.fillStyle = '#ffe6b0';
-        ctx.fillText(txt, bx + bw / 2, byy + 14);
         ctx.restore();
       }
       if(w.id === 'poet' && _poetLocked && i < 4){
