@@ -56764,27 +56764,48 @@ function drawPvpBattleBars(){
   };
   drawSide(G.player, WEAPONS[G.player.weaponIdx], true);
   drawSide(G.player2, WEAPONS[G.player2.weaponIdx], false);
-  /* ★v238 练习模式回合时限倒计时（顶部居中，最后 20 秒转红） */
-  if(G.player2 && G.player2.isAI){
+  /* ★v238 练习模式回合时限倒计时（顶部居中，最后 20 秒转红、最后 10 秒闪烁）
+     ★v295：从「双人同屏选角 → 开战」进的对局只有 pvpGuard、没有 isAI ——
+     以前计时在后台正常跑，这一块却因为 isAI 判空不画，玩家看到的就是「130 秒倒计时不见了」。
+     现在 isAI / pvpGuard / G.pvpGuard 三条命中任一都画，计时与读数永远同步。 */
+  if(G.player2 && (G.player2.isAI || G.player2.pvpGuard || G.pvpGuard)){
     const left = Math.max(0, PVP_PRACTICE_LIMIT - (G.pvpClock || 0));
     const prog = clamp(left / PVP_PRACTICE_LIMIT, 0, 1);
     const danger = left <= 20;
-    const cxT = VW / 2, cyT = 36;
+    const blink = left <= 10;
+    const cxT = VW / 2, cyT = 42;
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(0,0,0,0.62)';
-    ctx.beginPath(); ctx.roundRect(cxT - 100, cyT - 21, 200, 42, 21); ctx.fill();
-    ctx.strokeStyle = danger ? 'rgba(255,90,90,0.95)' : 'rgba(255,255,255,0.30)';
+    /* 底胶囊：半透明黑 + 与血条同风格的描边 */
+    ctx.fillStyle = 'rgba(6,10,18,0.76)';
+    ctx.beginPath(); ctx.roundRect(cxT - 108, cyT - 26, 216, 52, 26); ctx.fill();
+    ctx.strokeStyle = danger ? 'rgba(255,90,90,0.95)' : 'rgba(255,225,170,0.40)';
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(cxT - 100, cyT - 21, 200, 42, 21); ctx.stroke();
-    ctx.fillStyle = danger ? '#ff4d4d' : '#ffd166';
-    ctx.beginPath(); ctx.roundRect(cxT - 86, cyT + 12, 172 * prog, 4, 2); ctx.fill();
-    ctx.font = 'bold 21px "Microsoft YaHei"';
+    ctx.beginPath(); ctx.roundRect(cxT - 108, cyT - 26, 216, 52, 26); ctx.stroke();
+    /* 剩余时间进度条 */
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    ctx.beginPath(); ctx.roundRect(cxT - 92, cyT + 15, 184, 5, 2.5); ctx.fill();
+    const tg = ctx.createLinearGradient(cxT - 92, 0, cxT + 92, 0);
+    tg.addColorStop(0, danger ? '#ff4d4d' : '#ffd166');
+    tg.addColorStop(1, danger ? '#ff9a5a' : '#ffe9a8');
+    ctx.fillStyle = tg;
+    ctx.beginPath(); ctx.roundRect(cxT - 92, cyT + 15, Math.max(2, 184 * prog), 5, 2.5); ctx.fill();
+    /* 小标题 */
+    ctx.font = 'bold 11px "Microsoft YaHei"';
+    ctx.fillStyle = danger ? 'rgba(255,170,170,0.95)' : 'rgba(255,241,201,0.76)';
+    ctx.fillText('练 习 · 回 合 倒 计 时', cxT, cyT - 13);
+    /* 大字秒数（最后 10 秒呼吸闪烁，别让人看漏） */
+    if(blink) ctx.globalAlpha = 0.55 + 0.45 * Math.abs(Math.sin((G.t || 0) * 9));
+    ctx.font = 'bold 23px "Microsoft YaHei"';
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.85)';
-    const tstr = '练 习 · ' + Math.ceil(left) + ' 秒';
-    ctx.strokeText(tstr, cxT, cyT - 3);
+    const tstr = String(Math.ceil(left));
+    ctx.strokeText(tstr, cxT - 12, cyT + 5);
     ctx.fillStyle = danger ? '#ff6b6b' : '#fff1c9';
-    ctx.fillText(tstr, cxT, cyT - 3);
+    ctx.fillText(tstr, cxT - 12, cyT + 5);
+    ctx.font = 'bold 13px "Microsoft YaHei"';
+    ctx.strokeText('秒', cxT + 24, cyT + 9);
+    ctx.fillText('秒', cxT + 24, cyT + 9);
+    ctx.globalAlpha = 1;
     ctx.restore();
   }
 }
