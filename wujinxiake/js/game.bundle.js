@@ -3922,14 +3922,17 @@ function setupTouchControls(){
           const idx = parseInt(action.replace('skill','')) - 1;
           const sk = WEAPONS[p.weaponIdx].skills[idx];
           if(!sk) return;
-          if((p.cds[idx]||0) > 0){
+          /* ★v292 丹道师「神品丹药」抉择：1 键攻 / 2 键防，不能被冷却与内力拦住 */
+          const _cg = (WEAPONS[p.weaponIdx].id === 'cauldron' && p.godChoice
+                       && (G.t||0) < (p.godChoice.until||0) && (idx === 0 || idx === 1));
+          if((p.cds[idx]||0) > 0 && !_cg){
             showToast(sk.name + ' 冷却中…', '#9fb6cc');
             return;
           }
           /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，触屏也别拦 */
           const _freeUlt = (WEAPONS[p.weaponIdx].id === 'sword' && idx === 5
                             && (p.hp || 0) < (p.maxHp || 1) * 0.30);
-          if(p.mp < sk.cost && !_freeUlt && WEAPONS[p.weaponIdx].id !== 'judge'){
+          if(p.mp < sk.cost && !_freeUlt && !_cg && WEAPONS[p.weaponIdx].id !== 'judge'){
             showToast('内力不足（需要 ' + sk.cost + '）', '#7fd4ff');
             return;
           }
@@ -4021,6 +4024,26 @@ function updateSkillButtonCD(){
         else jdBlocked = !((jdFoe.jdSin || 0) > 0);
       }
       const old = btn.querySelector('.cd-overlay'); if(old) old.remove();
+      /* ★v292 丹道师「神品丹药」抉择：1 键 = 攻、2 键 = 防。
+         成丹后这 8 秒里必须把按钮强行点亮并换成大字，否则玩家不知道现在能选。 */
+      const _cg = (w.id === 'cauldron' && p.godChoice && (G.t||0) < (p.godChoice.until||0) && i < 2);
+      if(_cg){
+        const lt = (i === 0 ? '攻' : '防');
+        btn.classList.remove('on-cd');
+        btn.style.opacity = '1';
+        btn.style.filter = '';
+        btn.style.boxShadow = '0 0 18px rgba(255,209,102,0.95), inset 0 0 14px rgba(255,120,60,0.55)';
+        if(btn.dataset.cgChoice !== lt){
+          if(!btn.dataset.cgHtml) btn.dataset.cgHtml = btn.innerHTML;
+          btn.dataset.cgChoice = lt;
+          btn.innerHTML = '<span style="font:700 24px/1 \'Microsoft YaHei\';color:#ffd166;text-shadow:0 0 10px rgba(255,120,40,.95);">' + lt + '</span>';
+        }
+        continue;
+      } else if(btn.dataset.cgChoice){
+        btn.dataset.cgChoice = '';
+        if(btn.dataset.cgHtml){ btn.innerHTML = btn.dataset.cgHtml; delete btn.dataset.cgHtml; }
+        if(window.syncTouchSkillIcons) window.syncTouchSkillIcons();
+      }
       if(freeUlt){
         /* ★v282 残血自开优先于冷却/内力判定：这一发免冷却免消耗，直接点亮发绿光 */
         btn.classList.remove('on-cd');
@@ -5811,12 +5834,12 @@ const WEAPONS = [
   { id:'cauldron', name:'青铜药鼎', color:'#ff7a4a', atkMul:1.18, dmgType:'magic',
     combo:[ {type:'chop',dmg:1.00,reach:118,windup:0.09,strike:0.07,recover:0.14,kb:170,sound:'bladeSwing'},{type:'sweep',dmg:1.05,reach:124,windup:0.10,strike:0.07,recover:0.15,kb:190,sound:'bladeSwing'},{type:'chop',dmg:1.15,reach:128,windup:0.11,strike:0.08,recover:0.17,kb:220,sound:'bladeSwing'},{type:'upcut',dmg:1.35,reach:132,windup:0.13,strike:0.09,recover:0.20,kb:280,sound:'bladeSwing'},{type:'slam',dmg:2.90,reach:148,windup:0.18,strike:0.11,recover:0.32,kb:520,launch:true,sound:'bladeSwing'} ],
     skills:[
-      {name:'掷鼎',key:'1',cost:13,cd:2.8,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础丹术',desc:'本命鼎脱手飞出，砸中即炉火炸开'},
-      {name:'鼎镇山河',key:'2',cost:24,cd:5.8,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础丹术',desc:'药鼎腾空放大，当头压落，鼎口喷火成环'},
-      {name:'三昧金丹',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.4,src:'《西游记》· 太上老君',desc:'三枚真火金丹依次飞出，命中炸开成一朵朵火莲'},
-      {name:'九转金丹',key:'4',cost:27,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《西游记》· 太上老君',desc:'九转金丹出炉，丹香四溢，服之伤势尽复'},
-      {name:'九丹神火罩',key:'5',cost:48,cd:17.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《封神演义》· 太乙真人',desc:'九枚金丹环罩敌阵，本命鼎倒扣成罩，罩内丹火焚尽'},
-      {name:'八卦炉·炼天煮海',key:'6',cost:76,cd:28.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《西游记》· 太上老君',desc:'八卦阵纹铺开，本命鼎倒扣天地，炉火冲天、金丹如雨'}
+      {name:'开炉炼丹',key:'1',cost:10,cd:2.6,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'基础丹术',desc:'本命鼎开炉，一次炼出 6 枚丹药（下品/中品/上品/极品随机），丹药在头顶从左到右排开、按品阶上色。此招不造成任何伤害'},
+      {name:'服丹·强化',key:'2',cost:6,cd:2.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'基础丹术',desc:'从右往左服下最右一枚丹药：攻击力大幅提升并回复少量气血（下品 +16%/8秒 → 极品 +60%/12秒），头顶常驻药力读数'},
+      {name:'投丹',key:'3',cost:4,cd:1.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.4,src:'《西游记》· 太上老君',desc:'从右往左把最右一枚丹药投向敌人身上挂住（1 秒冷却，有丹就能投）；敌人头顶显示各品阶挂丹数量，等 6 技一起引爆'},
+      {name:'炼化自己',key:'4',cost:20,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.7,src:'《西游记》· 太上老君',desc:'投身丹炉以炉火炼体：防御力大幅提升（受伤 -35%，持续 8 秒），并回复大量内力（五成上限）'},
+      {name:'炼化万物',key:'5',cost:50,cd:20.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.3,src:'《封神演义》· 太乙真人',desc:'炉鼎升空倒置，把场上敌人全部吸入炉中炼成神品金丹（吸入越多、丹越大）；成丹后按 1「攻」引爆造成巨量伤害，按 2「防」护体：死后重生一次且属性翻倍'},
+      {name:'丹火引爆',key:'6',cost:70,cd:26.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'《西游记》· 太上老君',desc:'引爆所有敌人身上挂着的丹药：每枚丹按品阶炸开（下品最轻、极品最狠），挂得越多炸得越猛'}
     ] },
   { id:'zither', name:'焦尾琴', color:'#b388ff', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'sweep',dmg:0.80,reach:118,windup:0.05,strike:0.05,recover:0.09,kb:110,sound:'swordSwing'},{type:'thrust',dmg:0.85,reach:124,windup:0.06,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'sweep',dmg:0.95,reach:128,windup:0.07,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'chop',dmg:1.15,reach:134,windup:0.09,strike:0.07,recover:0.15,kb:200,sound:'swordSwing'},{type:'slam',dmg:2.50,reach:148,windup:0.15,strike:0.10,recover:0.28,kb:420,launch:true,sound:'swordSwing'} ],
@@ -5856,7 +5879,7 @@ const WEAPONS = [
       {name:'雪拥蓝关',key:'3',cost:38,cd:13.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'《左迁至蓝关》· 韩愈',desc:'雪拥蓝关马不前——冰浪吞敌，冻敌于原地'},
       {name:'千里冰封',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.6,src:'《沁园春·雪》',desc:'千里冰封——三重冰环层层冻土封敌'},
       {name:'万里雪飘',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'《沁园春·雪》',desc:'万里雪飘——雪龙盘旋推进，风雪三压终章炸裂'},
-      {name:'广寒降世',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《淮南子》· 嫦娥奔月',desc:'广寒宫自九天而降——寒狱三震，万籁俱灭再无生机'}
+      {name:'冰封万里',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'《沁园春·雪》· 千里冰封',desc:'冰封万里——除自己以外的敌人全部冻住数秒（刷图 3.4 秒起，练习约 1.5 秒），连吃三波冰爆；被冻者受创加深：刷图 +25%、练习 +5%，持续 8 秒；寒霜层每层再加冻 0.3 秒并放大冰爆'}
     ] },
   { id:'archer', name:'彤弓', color:'#ffcf5a', atkMul:1.08, dmgType:'phys',
     combo:[ {type:'thrust',dmg:1.0,reach:200,windup:0.05,strike:0.05,recover:0.10,kb:120,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.08,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.10,strike:0.08,recover:0.18,kb:250,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:240,windup:0.15,strike:0.10,recover:0.30,kb:450,launch:true,sound:'swordSwing'} ],
@@ -6763,6 +6786,8 @@ function skillAtkValFor(p, idx){
     v *= gearSkillMul(p);
     /* ★ v57：技能连携增伤（由 tryUseSkill 在释放时设置） */
     if(p.comboMul > 1) v *= p.comboMul;
+    /* ★v292 丹道师「服丹·强化」：药力窗口内按品阶放大技能伤害（属性翻倍时还会再乘 2） */
+    if(typeof pillAtkMul === 'function') v *= pillAtkMul(p);
   }
   /* 魔法系职业：智力转化为技能伤害加成 */
   if(p.skillIntBonus) v *= (1 + p.skillIntBonus);
@@ -7491,7 +7516,11 @@ const PVP_LEGACY_CAP_FRAC = { sword:0.680, blade:0.560, spear:0.550, fist:0.880,
 const PVP_SKILL_FRAC_BY_WID = {
   sword: [0.050, 0.065, 0.080, 0.105, 0.210, 0.230],
   /* ★v269 棋圣：1~5 只吃很小的预算（辅助招），伤害全部由 6 技的百分比结算 */
-  chess: [0.020, 0.025, 0.030, 0.035, 0.045, 0.210]
+  chess: [0.020, 0.025, 0.030, 0.035, 0.045, 0.210],
+  /* ★v292 丹道师：1 技炼丹 / 2 技服丹 / 4 技炼化自己【零伤害】，不占额度；
+     伤害只走三条通道：3 技每投一枚 4.5%、5 技「攻」神丹引爆 16.2%、6 技引爆 22.2%。
+     投满六枚(27%) + 5技攻 + 6技 ≈ 65%，每招都掉血、绝无两招秒人。 */
+  cauldron: [0, 0, 0.042, 0, 0.150, 0.215]
 };
 /* 老牌四职业练习模式技能伤害放大：原始六招只够 40%~60%，放大后由 88% 硬上限收口。
    逐职业实测标定（刀客基础伤害最低，所以倍率最高），目标是六招都能把额度吃满。 */
@@ -7514,7 +7543,7 @@ const SKILL_CAST_DUR = {
   sword:[150,0,0,720,300,6000], blade:[190,0,0,0,700,2200],
   spear:[780,0,0,500,320,1200], fist:[0,100,720,0,880,1950],   /* v245 霸王枪6技：起手锁 1.2 秒，枪牢立起后玩家自由 */
   herb:[270,470,1000,300,0,900], axe:[540,60,60,660,70,1000],
-  talisman:[200,900,1300,620,1300,1750], cauldron:[180,560,420,620,900,800],
+  talisman:[200,900,1300,620,1300,1750], cauldron:[520,120,420,700,1750,1500],
   zither:[620,1620,260,480,0,2900], shadow:[110,0,250,110,1940,980],
   beast:[420,1800,480,560,1120,2680], frost:[0,0,430,0,1900,2440],
   archer:[180,200,0,760,200,0], monkey:[200,700,0,0,0,0],
@@ -13611,8 +13640,8 @@ function spawnText(x,y,h,text,color,size){
   if(G.texts.length > 36) G.texts.shift();
   G.texts.push({x:x+rand(-20,20),y,h,text,color:color||'#fff',size:size||22,t:0,dur:0.8,vx:rand(-40,40),vy:-80});
 }
-function playerAtk(){ const p = currentSkillCaster || G.player; return p.atk * WEAPONS[p.weaponIdx].atkMul * (typeof wealthBuffMul==='function' ? wealthBuffMul(p) : 1); }
-function getAtk(src){ const p = src || currentSkillCaster || G.player; const w = WEAPONS[p.weaponIdx]; return p.atk * (w ? w.atkMul : 1.0) * (typeof wealthBuffMul==='function' ? wealthBuffMul(p) : 1); }
+function playerAtk(){ const p = currentSkillCaster || G.player; return p.atk * WEAPONS[p.weaponIdx].atkMul * (typeof wealthBuffMul==='function' ? wealthBuffMul(p) : 1) * (typeof pillAtkMul === 'function' ? pillAtkMul(p) : 1); }
+function getAtk(src){ const p = src || currentSkillCaster || G.player; const w = WEAPONS[p.weaponIdx]; return p.atk * (w ? w.atkMul : 1.0) * (typeof wealthBuffMul==='function' ? wealthBuffMul(p) : 1) * (typeof pillAtkMul === 'function' ? pillAtkMul(p) : 1); }
 
 /* ★★ v80 普攻竖向判定：改为 5 身位「轨道制」——玩家与怪物都吸附到固定轨道，
    普攻只命中同一条轨道的目标。视觉站位 == 命中判定，彻底消除「看到打到却没伤害」。
@@ -13681,11 +13710,23 @@ function meleeAoe(src,cx,cy,R,dmg,opt){
         lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:300});
   }
   if(src.isPlayer){
-    for(const e of G.enemies){ if(!e.alive) continue; const dx=e.x-cx, dy=(e.y-cy)*2.2; if(dx*dx+dy*dy < (R+e.radius)*(R+e.radius)) damageEnemy(e,dmg,src,opt); }
+    /* ★v292 玄冰使「寒霜层」：命中时按目标已有层数放大冰伤，命中后再叠一层（opt.frostChill = 本次叠几层） */
+    const _fc = opt.frostChill || 0;
+    for(const e of G.enemies){ if(!e.alive) continue; const dx=e.x-cx, dy=(e.y-cy)*2.2; if(dx*dx+dy*dy < (R+e.radius)*(R+e.radius)){
+      if(_fc && typeof frostChillMul === 'function'){
+        damageEnemy(e, dmg * frostChillMul(e), src, opt);
+        if(typeof frostAddChill === 'function') frostAddChill(e, _fc, src);
+      } else damageEnemy(e,dmg,src,opt);
+    } }
     if(G.isPvp){
       const t = src===G.player?G.player2:G.player;
       /* ★v191：opt.noInvuln（折扇答题真实伤害）可穿过受击无敌帧，避免快速连答时被 0.3s 无敌吞掉 */
-      if(t && !t.dead && (t.invuln<=0 || opt.noInvuln)){ const dx=t.x-cx, dy=(t.y-cy)*2.2; if(dx*dx+dy*dy < (R+30)*(R+30)) damagePvpPlayer(t,dmg,src,opt); }
+      if(t && !t.dead && (t.invuln<=0 || opt.noInvuln)){ const dx=t.x-cx, dy=(t.y-cy)*2.2; if(dx*dx+dy*dy < (R+30)*(R+30)){
+        if(_fc && typeof frostChillMul === 'function'){
+          damagePvpPlayer(t, dmg * frostChillMul(t), src, opt);
+          if(typeof frostAddChill === 'function') frostAddChill(t, _fc, src);
+        } else damagePvpPlayer(t,dmg,src,opt);
+      } }
     }
   } else {
     const t = G.player;
@@ -13790,6 +13831,8 @@ function damagePvpPlayer(target,dmg,src,opt){
   /* ★v249 陀螺侠「陀壁·旋护」：陀螺绕身的 2.6 秒里受到伤害 -40% */
   if(target.spWallUntil && (G.t||0) < target.spWallUntil && !opt.hoopsBurst) dmg *= 0.6;
   if(target.painterFocusUntil && (G.t||0) < target.painterFocusUntil && !opt.hoopsBurst) dmg *= 0.4;
+  /* ★v292 丹道师「炼化自己」：炉火炼体的 8 秒里受伤 -35% */
+  if(target.pillDefUntil && (G.t||0) < target.pillDefUntil && !opt.hoopsBurst) dmg *= (1 - (target.pillDefCut || 0.35));
   /* ★v254 苦行僧「三尺气墙」：按比例吸走伤害并记成业力；锻造师「锻魂」：整体减伤 30% */
   if(target.guardUntil && (G.t||0) < target.guardUntil && !opt.hoopsBurst){
     const _cut = target.guardCut || 0.6;
@@ -14350,6 +14393,8 @@ function damagePlayer(dmg){
     guardMul = 1 - cut;
   }
   if(p.forgeSoulUntil && (G.t||0) < p.forgeSoulUntil) guardMul *= 0.7;
+  /* ★v292 丹道师「炼化自己 / 神丹护体」：受伤减免（35% / 40%） */
+  if(p.pillDefUntil && (G.t||0) < p.pillDefUntil) guardMul *= (1 - (p.pillDefCut || 0.35));
   let finalDmg = Math.max(1, Math.round(dmg * shieldMul * castMul * paintMul * guardMul * (1 - dmgReduction) * (1 - defRed)));
   /* ★★v237 催梦师·梦中之梦：刷图里由「梦中身」替本体扛下 55% 伤害 */
   if(p.dreamShield && !p.dreamShield.done && (G.t||0) < p.dreamShield.until){
@@ -14387,6 +14432,8 @@ function damagePlayer(dmg){
     spawnText(p.x, p.y - 168, 150, '濒 死 · 护 体', '#ffd166', 20);
   }
   if(p.hp <= 0){
+    /* ★v292 丹道师·神丹护体：先判重生，再判将臣尸变 */
+    if(typeof cauldronTryRevive === 'function' && cauldronTryRevive(p)) return;
     /* ★v177 尸王血爪·不死尸变：第一次血量归零原地复活 */
     if(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(p)) return;
     p.hp = 0; p.dead = true;
@@ -24888,225 +24935,379 @@ function castTalismanTribulation(){
   });
 }
 
-/* ---------------- 丹道师 ---------------- */
-/* 1 丹火 */
-function castCauldronFire(){
-  /* 掷鼎（丹道师根本功）：本命鼎脱手旋转飞出，砸中即炸开炉火。
-     ★ 只有鼎这一个模型在飞，命中处一道光爆，不再撒火星 */
-  const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p);
-  const tg = skAim(p, 200);
-  const tx = () => clamp(tg.x, WORLD_L + 60, WORLD_R - 60);
-  const ty = () => clamp(tg.y, GY_TOP + 20, GY_BOTTOM);
-  spawnText(p.x, p.y, 200, '掷 鼎', '#ff7a4a', 38);
-  p.action = { type:'cast', dur:0.35, t:0 };
-  skAt(180, ()=>{
-    if(!G || gameState !== 'playing') return;
-    playSound('skillCast');
-    G.projectiles.push({ kind:'realCauldron', x:p.x + p.facing*46, y:p.y - 14, h:34, vx:p.facing*860, vy:0,
-      life:1.0, w:130, hh:100, dmg:A*34, pierce:99, hitSet:new Set(), rot:0, scale:1.25,
-      color:'#ff7a4a', owner:p });
-    addEffect('lightBloom', p.x + p.facing*46, p.y - 48, 0.3, {r:70, rays:10, color:'#ffb04a'});
-    skShake(5, 0.02, '#ff7a4a');
-  });
-  /* 落点余火：鼎砸到的地方留三堆火（接触会持续掉血） */
-  for(let i = 0; i < 3; i++){
-    skAt(520 + i*150, ()=>{
-      if(!G || gameState !== 'playing') return;
-      const cx = clamp(tg.x + (i-1)*80, WORLD_L + 40, WORLD_R - 40);
-      addEffect('groundFire', cx, ty(), 0.6, {color:'#ff7a4a'});
-      meleeAoe(p, cx, ty(), 90, A*8, {kb:40});
-    });
-  }
+/* ================= 丹道师 · 丹炉与丹药（v292 全新重做） =================
+   核心：一炉六丹，既是「弹药」也是「补给」，同一枚丹由玩家自己决定怎么用——
+   ① 1 技 开炉炼丹：丹炉开炉，一次炼出 6 枚（下/中/上/极 随机），
+      丹药在角色头顶从左到右排开、按品阶上色，技能本身【不造成任何伤害】。
+   ② 2 技 服用丹药：从右往左服下最右一枚 → 攻击力大幅提升 + 回复少量气血，
+      头顶常驻「药力」状态牌 + 丹气光环，加成看得见。
+   ③ 3 技 投丹：从右往左把最右一枚丹投到敌人身上（1 秒 CD，有丹就能投），
+      敌人头顶显示「极×2 上×1 中×3 下×1」的醒目挂丹计数。
+   ④ 4 技 炼化自己：把自己投进丹炉炼化 → 防御力提升 + 回复大量内力。
+   ⑤ 5 技 炼化万物：炉鼎升空倒置，把场上敌人吸入炉中炼成「神品丹药」，
+      吸入越多丹越大；成丹后按 1 键「攻」引爆 / 按 2 键「防」护体（死后重生 + 属性翻倍）。
+   ⑥ 6 技 引爆：把挂在所有敌人身上的丹药一起引爆，按品阶结算，造成巨量伤害。
+   ※ 练习/PK：1/2/4 技零伤害，伤害集中在 3 技（每投一枚 ≈3.7%）、5 技攻（≈16%）、
+     6 技（≈22%）；六招整套约 60%，每招都掉血，不会出现「两招秒人」。
+   ======================================================================== */
+const PILL_N = 6;
+const PILL_Q = [
+  { id:'low',  name:'下品', short:'下', color:'#9fb3c8', color2:'#e6eef6', atk:1.16, dur:8,  heal:0.020, hit:12, boom:16 },
+  { id:'mid',  name:'中品', short:'中', color:'#7ed957', color2:'#dcffd0', atk:1.28, dur:9,  heal:0.025, hit:14, boom:24 },
+  { id:'high', name:'上品', short:'上', color:'#8fd0ff', color2:'#e4f5ff', atk:1.42, dur:10, heal:0.030, hit:16, boom:32 },
+  { id:'top',  name:'极品', short:'极', color:'#ffd166', color2:'#fff8d2', atk:1.60, dur:12, heal:0.040, hit:18, boom:40 }
+];
+const PILL_ROLL_W = [40, 30, 22, 8];
+const PILL_STUCK_MAX = 12;
+
+function pillBagOf(p){ if(!p) return []; if(!Array.isArray(p.pillBag)) p.pillBag = []; return p.pillBag; }
+function pillRollQ(){
+  let sum = 0; for(let i = 0; i < PILL_ROLL_W.length; i++) sum += PILL_ROLL_W[i];
+  let r = Math.random() * sum;
+  for(let i = 0; i < PILL_ROLL_W.length; i++){ r -= PILL_ROLL_W[i]; if(r <= 0) return i; }
+  return 0;
 }
-
-/* 2 鼎镇压 */
-function castCauldronSlam(){
-  /* 鼎镇山河：本命鼎腾空放大，当头压落，鼎口喷出一圈炉火。
-     ★ 巨鼎下落 + 落地火环，判定与鼎口同宽 */
-  const p = currentSkillCaster || G.player; playSound('skillCast');
+/* 开炉：把丹囊补满 6 枚；丹囊已满则倒掉旧丹、重炼一炉 */
+function pillFill(p){
+  const bag = pillBagOf(p);
+  if(bag.length >= PILL_N) bag.length = 0;
+  while(bag.length < PILL_N) bag.push(pillRollQ());
+  return bag;
+}
+/* 从右往左取丹：最右一枚先出（服用与投掷都用这一枚） */
+function pillTakeRight(p){
+  const bag = pillBagOf(p);
+  if(!bag.length) return null;
+  return bag.pop();
+}
+function pillStuckOf(e){ if(!e) return []; if(!Array.isArray(e.pillStuck)) e.pillStuck = []; return e.pillStuck; }
+function pillStuckByQ(e){
+  const out = [0, 0, 0, 0];
+  const arr = (e && e.pillStuck) ? e.pillStuck : null;
+  if(arr) for(const q of arr) out[q] = (out[q] || 0) + 1;
+  return out;
+}
+function pillStick(e, qi){
+  if(!e) return 0;
+  const arr = pillStuckOf(e);
+  if(arr.length >= PILL_STUCK_MAX) arr.shift();
+  arr.push(qi);
+  return arr.length;
+}
+function pillTargets(p){
+  const out = [];
+  if(!G) return out;
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    if(t && !t.dead) out.push(t);
+  } else {
+    for(const e of (G.enemies || [])) if(e && e.alive) out.push(e);
+  }
+  return out;
+}
+function pillStuckTotal(p){
+  let n = 0;
+  for(const e of pillTargets(p)) n += (e.pillStuck ? e.pillStuck.length : 0);
+  return n;
+}
+function pillMainTarget(p){
+  const list = pillTargets(p);
+  let best = null, bd = Infinity;
+  for(const e of list){
+    const d = Math.abs((e.x || 0) - p.x) + Math.abs((e.y || 0) - (p.y || 0)) * 0.5;
+    if(d < bd){ bd = d; best = e; }
+  }
+  return best;
+}
+/* 服丹加成：攻击力倍率（药力窗口内生效） */
+function pillAtkMul(p){
+  if(!p) return 1;
+  const now = (G && G.t) || 0;
+  let m = 1;
+  if(p.pillAtkUntil && now < p.pillAtkUntil) m *= (p.pillAtkMul || 1);
+  return m;
+}
+function pillDefCutOf(p){
+  if(!p) return 0;
+  const now = (G && G.t) || 0;
+  if(p.pillDefUntil && now < p.pillDefUntil) return (p.pillDefCut || 0);
+  return 0;
+}
+/* 神丹护体：血量归零时原地重生（每颗神丹一次），复活后属性翻倍 */
+function cauldronTryRevive(p){
+  if(!p || !p.godGuard) return false;
+  const now = (G && G.t) || 0;
+  if(now > (p.godGuard.until || 0)){ p.godGuard = null; return false; }
+  p.godGuard = null;
+  p.hp = Math.max(1, Math.round((p.maxHp || 1000) * 0.45));
+  p.dead = false;
+  p.invuln = Math.max(p.invuln || 0, 1.6);
+  p.pillAtkMul = 2.0; p.pillAtkUntil = now + 12; p.pillAtkName = '神品·属性翻倍';
+  p.pillDefUntil = now + 12; p.pillDefCut = 0.40;
+  if(typeof spawnText === 'function'){
+    spawnText(p.x, p.y - 200, 260, '神 丹 护 体 · 死 而 复 生', '#ffd166', 34);
+    spawnText(p.x, p.y - 152, 200, '属性翻倍 · 攻 ×2 · 受伤 -40% · 12秒', '#ff8a4a', 24);
+  }
+  if(typeof addEffect === 'function'){
+    addEffect('cauldron', p.x, p.y, 1.2, {color:'#ffd166', scale:1.6});
+    addEffect('lightBloom', p.x, p.y - 60, 0.7, {r:250, rays:24, color:'#ffd166'});
+    addEffect('shockWave', p.x, p.y + 2, 0.7, {facing:1, r:320, color:'#ffd166'});
+  }
+  if(typeof playSound === 'function') playSound('heal');
+  return true;
+}
+/* 5 技成丹后的「攻 / 防」二选一 */
+function pillOpenChoice(p, n){
+  if(!p) return;
+  const now = (G && G.t) || 0;
+  p.godChoice = { n:Math.max(1, n || 1), at:now, until:now + 8, resolved:false };
+  spawnText(p.x, p.y - 236, 220, '神丹已成 · 按 1 攻 / 按 2 防', '#ffd166', 26);
+  addEffect('hitRing', p.x, p.y - 74, 0.5, {color:'#ffd166', r:130});
+  G.flash = Math.max(G.flash || 0, 0.12); G.hitFlashColor = '#ffd166';
+  /* 8 秒不选：默认「攻」，不会白放 */
+  skAt(8000, ()=>{ if(p && p.godChoice && !p.godChoice.resolved) pillResolveChoice(p, 'atk', true); });
+}
+function pillResolveChoice(p, mode, auto){
+  const st = p && p.godChoice;
+  if(!p || !st || st.resolved) return;
+  st.resolved = true; p.godChoice = null;
+  const now = (G && G.t) || 0;
+  const n = Math.max(1, st.n || 1);
+  const tg = pillMainTarget(p);
+  if(mode === 'def'){
+    p.godGuard = { until: now + 30, n:n };
+    pvpHeal(p, Math.round((p.maxHp || 1000) * 0.15));
+    spawnText(p.x, p.y - 214, 220, auto ? '神丹入体 · 护体' : '防 · 神 丹 附 身', '#8fd0ff', 30);
+    spawnText(p.x, p.y - 170, 180, '死后重生一次 · 复活后属性翻倍 · 30秒内有效', '#cfe6ff', 21);
+    addEffect('pillOrbit', p.x, p.y - 26, 0.9, {color:'#8fd0ff', color2:'#e4f5ff', n:9, r:96, h:70, size:13, speed:2.4});
+    addEffect('lightBloom', p.x, p.y - 70, 0.6, {r:200, rays:20, color:'#8fd0ff'});
+    addEffect('hitRing', p.x, p.y - 50, 0.55, {color:'#8fd0ff', r:170});
+    playSound('heal');
+    return;
+  }
+  /* 攻：神丹砸向目标并引爆 */
   const A = skillAtkVal(p);
-  const tg = skAim(p, 220);
-  const tx = () => clamp(tg.x, WORLD_L + 90, WORLD_R - 90);
-  const ty = () => clamp(tg.y, GY_TOP + 20, GY_BOTTOM);
-  spawnText(p.x, p.y, 205, '鼎 镇 山 河', '#ffb04a', 42);
-  p.action = { type:'cast', dur:0.6, t:0 };
-  /* 鼎腾空 */
-  addEffect('lightBloom', p.x, p.y - 90, 0.5, {r:90, rays:10, color:'#ffb04a'});
-
-  skAt(560, ()=>{
+  const px = tg ? tg.x : p.x + (p.facing || 1) * 220;
+  const py = tg ? (tg.y - 30) : (p.y - 40);
+  spawnText(p.x, p.y - 214, 200, '攻 · 神 丹 引 爆', '#ff5a2a', 30);
+  addEffect('pillOrbit', p.x, p.y - 120, 0.4, {color:'#ffd166', color2:'#ff5a2a', n:6, r:74, h:44, size:18, speed:5.0});
+  skAt(320, ()=>{
     if(!G || gameState !== 'playing') return;
-    if(p.action && p.action.type === 'cast') p.action = null;
-    playSound('impact');
-    /* 巨鼎砸落（鼎本体，三足朝下） */
-    addEffect('cauldron', tx(), ty(), 0.85, {color:'#ff7a4a', scale:3.2});
-    addEffect('hitRing', tx(), ty(), 0.7, {color:'#ffd08a', r:220});
-    addEffect('lightBloom', tx(), ty() - 24, 0.5, {r:190, rays:16, color:'#ff7a4a'});
-    addEffect('shockWave', tx(), ty() + 2, 0.6, {facing:p.facing, r:280, color:'#ffb04a'});
-    meleeAoe(p, tx(), ty(), 210, A*80, {kb:480, launch:true});
-    /* 鼎口喷火：四堆火围成一圈（接触持续掉血） */
-    for(let d = 0; d < 4; d++){
-      const off = (d - 1.5) * 96;
-      addEffect('groundFire', tx() + off, ty(), 1.4, {color:'#ff7a4a'});
-    }
-    skShake(24, 0.34, '#ff7a4a');
+    const live = pillMainTarget(p);
+    const bx = live ? live.x : px, by = live ? (live.y - 30) : py;
+    addEffect('cauldron', bx, by, 1.0, {color:'#ff5a2a', scale:2.4});
+    addEffect('lightBloom', bx, by - 20, 0.6, {r:250, rays:22, color:'#ff5a2a'});
+    addEffect('fireLotus', bx, by, 0.8, {scale:2.0, spin:1.5, bloomDur:0.3});
+    addEffect('shockWave', bx, by + 2, 0.7, {facing:1, r:360, color:'#ffd166'});
+    meleeAoe(p, bx, by, 260, A * (70 + 28 * n), {kb:460, launch:true, noInvuln:true});
+    playSound('explosion');
+    skShake(24, 0.3, '#ff5a2a');
     fxHitstop(0.08);
   });
 }
 
-/* 3 三昧金丹（真火凝丹） */
-function castCauldronSamadhi(){
-  /* 三昧金丹：三枚金丹依次飞出，命中处炸开成一朵火莲。
-     ★ 金丹 → 火莲，全是模型，不用粒子堆火 */
+/* ---------------- 丹道师 ---------------- */
+/* 1 开炉炼丹：一次炼出 6 枚随机品阶丹药，这一招【不造成任何伤害】 */
+function castCauldronFire(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p);
-  const tg = skAim(p, 210);
-  const tx = () => clamp(tg.x, WORLD_L + 70, WORLD_R - 70);
-  const ty = () => clamp(tg.y, GY_TOP + 20, GY_BOTTOM);
-  spawnText(p.x, p.y, 205, '三 昧 金 丹', '#ff5a2a', 42);
-  p.action = { type:'cast', dur:1.0, t:0 };
-  skCastAura(p, 0.8, '#ff5a2a', 2);
-
-  for(let i = 0; i < 3; i++){
-    skAt(260 + i * 300, ()=>{
-      if(!G || gameState !== 'playing') return;
-      if(i === 0 && p.action && p.action.type === 'cast') p.action = null;
-      playSound('skillCast');
-      /* 金丹出手 */
-      const sx = p.x + p.facing*38, sy = p.y - 70;
-      const ang = Math.atan2((ty() - 30) - sy, tx() - sx);
-      const spd = 900;
-      G.projectiles.push({ kind:'realPill', x:sx, y:sy, h:1,
-        vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd, life:1.0, w:90, hh:76,
-        dmg:A*26, pierce:1, hitSet:new Set(), rot:ang, scale:1.6,
-        color:'#ff5a2a', owner:p });
-      /* 到点炸开火莲 */
-      skAt(420, ()=>{
+  spawnText(p.x, p.y, 200, '开 炉 炼 丹', '#ffb04a', 40);
+  p.action = { type:'cast', dur:0.9, t:0 };
+  addEffect('cauldron', p.x, p.y - 6, 1.0, {color:'#ffb04a', scale:1.25});
+  addEffect('lightBloom', p.x, p.y - 80, 0.5, {r:100, rays:12, color:'#ffd166'});
+  skCastAura(p, 0.7, '#ffb04a', 2);
+  skAt(520, ()=>{
+    if(!G || gameState !== 'playing' || !p || p.dead) return;
+    if(p.action && p.action.type === 'cast') p.action = null;
+    const bag = pillFill(p);
+    const cnt = [0, 0, 0, 0];
+    for(const q of bag) cnt[q] = (cnt[q] || 0) + 1;
+    playSound('heal');
+    /* 六丹出炉：依次弹出，排到头顶 */
+    for(let i = 0; i < bag.length; i++){
+      const def = PILL_Q[bag[i]] || PILL_Q[0];
+      skAt(i * 80, ()=>{
         if(!G || gameState !== 'playing') return;
-        const bx = tx(), by = ty();
-        addEffect('fireLotus', bx, by - 26, 0.8, {scale:1.5, spin:1.3, bloomDur:0.26});
-        addEffect('lightBloom', bx, by - 24, 0.42, {r:120, rays:12, color:'#ff5a2a'});
-        meleeAoe(p, bx, by, 120, A*12, {kb:140});
-        addEffect('groundFire', bx, by, 0.9, {color:'#ff7a4a'});
-        skShake(8, 0.05, '#ff5a2a');
+        addEffect('pillOrbit', p.x, p.y - 26, 0.45,
+          {color:def.color, color2:def.color2, n:2, r:46, h:32, size:10, speed:3.4});
       });
-    });
-  }
+    }
+    spawnText(p.x, p.y - 200, 190,
+      '炼成六丹 · 下' + cnt[0] + ' 中' + cnt[1] + ' 上' + cnt[2] + ' 极' + cnt[3], '#ffd166', 22);
+    addEffect('hitRing', p.x, p.y - 60, 0.5, {color:'#ffd166', r:90});
+    skShake(7, 0.04, '#ffb04a');
+  });
 }
 
-/* 4 九转金丹 */
-function castCauldronPill(){
-  /* 九转金丹：九枚金丹绕身轮转后入体 —— 疗伤、回蓝、短暂无敌，并炸开护体丹光。
-     ★ 金丹绕身用 pillOrbit 模型，不用粒子描边 */
-  const p = currentSkillCaster || G.player; playSound('skillCast'); playSound('heal');
-  const A = skillAtkVal(p);
-  spawnText(p.x, p.y, 210, '九 转 金 丹', '#ffd166', 44);
-  p.action = { type:'cast', dur:1.0, t:0 };
-  skCastAura(p, 0.8, '#ffd166', 2);
-  /* 丹炉虚影 + 九丹绕身（内外两圈反向转） */
-  addEffect('cauldron', p.x, p.y, 1.0, {color:'#ffb04a', scale:1.15});
-  addEffect('pillOrbit', p.x, p.y, 1.0, {color:'#ffd166', color2:'#fff6c8', n:9, r:118, h:78, size:13, speed:2.6});
-  addEffect('pillOrbit', p.x, p.y, 1.0, {color:'#ff7a4a', color2:'#ffd166', n:9, r:76, h:44, size:10, speed:-3.4});
+/* 2 服丹：从右往左服下最右一枚 → 攻击力大幅提升 + 回少量气血 */
+function castCauldronSlam(){
+  const p = currentSkillCaster || G.player; playSound('skillCast');
+  const qi = pillTakeRight(p);
+  if(qi === null) return;
+  const def = PILL_Q[qi] || PILL_Q[0];
+  const now = (G && G.t) || 0;
+  p.pillAtkMul = def.atk;
+  p.pillAtkUntil = now + def.dur;
+  p.pillAtkName = def.name;
+  const heal = Math.round((p.maxHp || 1000) * def.heal);
+  pvpHeal(p, heal);
+  spawnText(p.x, p.y - 216, 220,
+    '服下' + def.name + '丹 · 攻击 +' + Math.round((def.atk - 1) * 100) + '% · ' + def.dur + '秒', def.color, 26);
+  spawnText(p.x, p.y - 40, 150, '+' + heal, '#ffd166', 24);
+  addEffect('pillOrbit', p.x, p.y - 26, 0.7, {color:def.color, color2:def.color2, n:5, r:58, h:40, size:11, speed:4.2});
+  addEffect('lightBloom', p.x, p.y - 80, 0.45, {r:120, rays:14, color:def.color});
+  addEffect('hitRing', p.x, p.y - 44, 0.45, {color:def.color, r:90});
+  G.flash = Math.max(G.flash || 0, 0.08); G.hitFlashColor = def.color;
+  playSound('heal');
+}
 
+/* 3 投丹：把最右一枚丹投到敌人身上挂住（1 秒 CD，有丹就能投） */
+function castCauldronSamadhi(){
+  const p = currentSkillCaster || G.player; playSound('skillCast');
+  const qi = pillTakeRight(p);
+  if(qi === null) return;
+  const def = PILL_Q[qi] || PILL_Q[0];
+  const A = skillAtkVal(p);
+  const tg = skAim(p, 200);
+  const sx = p.x + (p.facing || 1) * 38, sy = p.y - 66;
+  const tx0 = tg.x, ty0 = tg.y - 40;
+  const dx = tx0 - sx, dy = ty0 - sy, dd = Math.hypot(dx, dy) || 1;
+  G.projectiles.push({ kind:'realPill', x:sx, y:sy, h:30,
+    vx: dx / dd * 820, vy: dy / dd * 820, life:0.42, w:60, hh:60,
+    dmg:0, pierce:1, hitSet:new Set(), rot:Math.atan2(dy, dx), scale:1.15,
+    color:def.color, owner:p, noHoming:true });
+  spawnText(p.x, p.y - 160, 120, '投·' + def.name + '丹', def.color, 22);
+  skAt(340, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const live = pillMainTarget(p) || tg.ref;
+    const bx = live ? live.x : tx0, by = live ? live.y : ty0;
+    const n = pillStick(live, qi);
+    meleeAoe(p, bx, by - 20, 74, A * def.hit, {kb:50, noInvuln:true});
+    addEffect('hitRing', bx, by - 40, 0.35, {color:def.color, r:70});
+    addEffect('lightBloom', bx, by - 44, 0.3, {r:70, rays:8, color:def.color});
+    if(live) spawnText(live.x, live.y - 122, 130, '挂' + def.name + '丹 ×' + n, def.color, 18);
+    playSound('impact');
+  });
+}
+
+/* 4 炼化自己：投身丹炉炼化 → 防御力提升 + 回复大量内力 */
+function castCauldronPill(){
+  const p = currentSkillCaster || G.player; playSound('skillCast'); playSound('heal');
+  spawnText(p.x, p.y, 210, '炼 化 自 己', '#ffd166', 44);
+  p.action = { type:'cast', dur:1.2, t:0 };
+  p.invuln = Math.max(p.invuln || 0, 1.0);
+  addEffect('cauldron', p.x, p.y, 1.2, {color:'#ffb04a', scale:1.35});
+  addEffect('pillOrbit', p.x, p.y - 26, 1.0, {color:'#ffd166', color2:'#fff6c8', n:9, r:110, h:76, size:13, speed:2.6});
+  skCastAura(p, 0.9, '#ffd166', 2);
   skAt(620, ()=>{
     if(!G || gameState !== 'playing') return;
     if(p.action && p.action.type === 'cast') p.action = null;
-    /* 九丹入体 */
-    pvpHeal(p, p.maxHp * 0.25);
-    p.mp = Math.min(p.maxMp, p.mp + 40);
-    try{ if(window.ONLINE && ONLINE.healAllies) ONLINE.healAllies(0.25, 280); }catch(e){}
-    p.invuln = Math.max(p.invuln || 0, 0.9);
-    spawnText(p.x, p.y - 40, 180, '+' + Math.round(p.maxHp * 0.25), '#ffd166', 30);
-    /* 丹成：护体丹光炸开，近身敌人被震开 */
-    addEffect('lightBloom', p.x, p.y - 40, 0.6, {r:230, rays:20, color:'#ffd166'});
-    addEffect('hitRing', p.x, p.y, 0.55, {color:'#fff6c8', r:190});
-    meleeAoe(p, p.x, p.y, 200, A*50, {kb:320, launch:true});
-    skShake(12, 0.14, '#ffd166');
+    const mana = Math.round((p.maxMp || 100) * 0.5);
+    p.mp = Math.min(p.maxMp, p.mp + mana);
+    p.pillDefUntil = (G.t || 0) + 8;
+    p.pillDefCut = 0.35;
+    spawnText(p.x, p.y - 60, 170, '+' + mana + ' 内力', '#7fd4ff', 26);
+    spawnText(p.x, p.y - 210, 180, '炉火炼体 · 受伤 -35% · 8秒', '#ffd166', 24);
+    addEffect('lightBloom', p.x, p.y - 60, 0.6, {r:200, rays:18, color:'#ffd166'});
+    addEffect('hitRing', p.x, p.y - 44, 0.5, {color:'#ffd166', r:130});
+    skShake(12, 0.12, '#ffd166');
+    playSound('heal');
   });
 }
 
-/* 5 九丹神火罩（原九龙神火罩：丹道师以丹御火，不再借用飞剑/火龙） */
+/* 5 炼化万物：炉鼎升空倒置，收入全部敌人炼成神品丹药 → 攻 / 防 二选一 */
 function castCauldronDragons(){
-  /* 九丹神火罩：九枚金丹环罩敌阵，本命鼎倒扣成罩，罩内丹火焚烧。
-     ★ 罩子=鼎模型，九丹=pillOrbit，全程无粒子雨 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p);
-  const tg = skAim(p, 240);
-  const tx = () => clamp(tg.x, WORLD_L + 170, WORLD_R - 170);
-  const ty = () => clamp(tg.y, GY_TOP + 20, GY_BOTTOM);
-  spawnText(p.x, p.y, 215, '九 丹 神 火 罩', '#ff5a2a', 44);
-  p.action = { type:'cast', dur:1.6, t:0 };
-  skCastAura(p, 1.0, '#ff5a2a', 2);
-  /* 九丹环阵 */
-  addEffect('pillOrbit', tx(), ty(), 1.5, {color:'#ff5a2a', color2:'#ffd166', n:9, r:230, h:120, size:14, speed:2.8});
-  addEffect('hitRing', tx(), ty(), 0.5, {color:'#ffd08a', r:230});
-
-  /* 罩成：巨鼎倒扣 + 罩内三段焚炼 */
-  skAt(900, ()=>{
-    if(!G || gameState !== 'playing') return;
-    if(p.action && p.action.type === 'cast') p.action = null;
-    playSound('explosion');
-    addEffect('cauldron', tx(), ty(), 1.2, {color:'#ff5a2a', scale:3.4});
-    addEffect('lightBloom', tx(), ty() - 26, 0.6, {r:230, rays:20, color:'#ff5a2a'});
-    meleeAoe(p, tx(), ty(), 260, A*70, {kb:320, launch:true});
-    skShake(22, 0.34, '#ff5a2a');
-    fxHitstop(0.08);
-  });
-  /* 罩内焚烧：三波丹火（判定=罩内范围） */
-  for(let i = 0; i < 3; i++){
-    skAt(1150 + i * 260, ()=>{
+  spawnText(p.x, p.y, 215, '炼 化 万 物', '#ff5a2a', 44);
+  p.action = { type:'cast', dur:1.8, t:0 };
+  skCastAura(p, 1.2, '#ff5a2a', 3);
+  const targets = pillTargets(p).slice();
+  const n = Math.max(1, targets.length);
+  addEffect('dharmaWheel', p.x, p.y, 1.8, {color:'#ff7a4a', r:320});
+  addEffect('cauldron', p.x, p.y - 210, 1.6, {color:'#ffb04a', scale:3.0});
+  addEffect('lightBloom', p.x, p.y - 210, 0.8, {r:200, rays:20, color:'#ffd166'});
+  spawnText(p.x, p.y - 252, 200, '炉鼎倒悬 · 收 摄 万 物', '#ffd166', 24);
+  /* 敌人被吸向炉口（只吸横向，锁住行动） */
+  for(let step = 0; step < 6; step++){
+    skAt(120 + step * 110, ()=>{
       if(!G || gameState !== 'playing') return;
-      addEffect('lightBloom', tx(), ty() - 24, 0.4, {r:150 + i*30, rays:12 + i*4, color: i % 2 ? '#ffd166' : '#ff5a2a'});
-      meleeAoe(p, tx(), ty(), 240, A*26, {kb:80});
-      addEffect('groundFire', tx() + (i-1)*90, ty(), 0.9, {color:'#ff7a4a'});
-      skShake(9, 0.06, '#ff5a2a');
+      for(const e of targets){
+        if(!e || e.dead || e.alive === false) continue;
+        e.x += (p.x - e.x) * 0.24;
+        e.rootT = Math.max(e.rootT || 0, abnDur(1.2));
+      }
     });
   }
+  skAt(900, ()=>{
+    if(!G || gameState !== 'playing') return;
+    playSound('explosion');
+    addEffect('cauldron', p.x, p.y - 210, 1.4, {color:'#ffd166', scale:3.4});
+    addEffect('pillOrbit', p.x, p.y - 190, 1.2,
+      {color:'#ffd166', color2:'#ff5a2a', n:6 + Math.min(6, n * 2), r:110 + n * 12, h:80, size:18 + Math.min(6, n), speed:1.8});
+    spawnText(p.x, p.y - 270, 200, '神品金丹 · 吸 ' + n + ' 敌 而 成', '#ffd166', 26);
+    skShake(18, 0.2, '#ffd166');
+  });
+  skAt(1600, ()=>{
+    if(!G || gameState !== 'playing') return;
+    if(p.action && p.action.type === 'cast') p.action = null;
+    pillOpenChoice(p, n);
+  });
 }
 
-/* 6 八卦炉·炼天 */
+/* 6 引爆：把挂在所有敌人身上的丹药一起引爆 */
 function castCauldronBagua(){
-  /* 八卦炉·炼天煮海：以天地为炉 —— 八卦阵纹铺开，本命鼎倒扣，炉火冲天，金丹如雨落下。
-     ★ 鼎+金丹+阵纹，粒子只留少量 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
-  const tg = skAim(p, 240);
-  const tx = () => clamp(tg.x, WORLD_L + 140, WORLD_R - 140);
-  const ty = () => clamp(tg.y, GY_TOP + 20, GY_BOTTOM);
-  spawnText(p.x, p.y, 220, '炼 天 煮 海', '#ffd166', 48);
-  p.action = { type:'cast', dur:2.2, t:0 };
-  skCastAura(p, 1.4, '#ffd166', 3);
-  /* 八卦阵纹铺地 */
-  addEffect('dharmaWheel', tx(), ty(), 2.0, {color:'#ff7a4a', r:330});
-  addEffect('pillOrbit', tx(), ty(), 1.8, {color:'#ffd166', color2:'#ff5a2a', n:8, r:240, h:150, size:15, speed:1.8});
-
-  /* 炉盖落下：本命鼎倒扣 */
-  skAt(800, ()=>{
-    if(!G || gameState !== 'playing') return;
-    addEffect('cauldron', tx(), ty(), 1.4, {color:'#ffd166', scale:3.6});
-    addEffect('lightBloom', tx(), ty() - 26, 0.7, {r:260, rays:22, color:'#ff7a4a'});
-    addEffect('shockWave', tx(), ty() + 2, 0.8, {facing:p.facing, r:420, color:'#ffd166'});
-    meleeAoe(p, tx(), ty(), 300, A*110, {kb:420, launch:true});
-    skShake(28, 0.44, '#ffd166');
-    fxHitstop(0.12);
-  });
-  /* 炉火冲天 + 金丹雨 */
-  for(let i = 0; i < 3; i++){
-    skAt(1150 + i * 380, ()=>{
+  const targets = pillTargets(p);
+  spawnText(p.x, p.y, 220, '丹 火 引 爆', '#ffd166', 48);
+  p.action = { type:'cast', dur:1.5, t:0 };
+  skCastAura(p, 1.2, '#ffd166', 3);
+  addEffect('dharmaWheel', p.x, p.y, 1.4, {color:'#ff5a2a', r:280});
+  let count = 0, k = 0;
+  for(const e of targets){
+    const arr = e.pillStuck;
+    if(!arr || !arr.length) continue;
+    let sum = 0;
+    const list = arr.slice();
+    arr.length = 0;
+    for(let i = 0; i < list.length; i++){
+      const def = PILL_Q[list[i]] || PILL_Q[0];
+      sum += A * def.boom;
+      count++;
+      const idx = k++;
+      skAt(160 + idx * 110, ()=>{
+        if(!G || gameState !== 'playing') return;
+        const live = (e && !e.dead && e.alive !== false) ? e : null;
+        const bx = live ? live.x : (e.x || p.x);
+        const by = live ? (live.y - 30) : (e.y || p.y);
+        addEffect('lightBloom', bx, by - 10, 0.34, {r:80 + (idx % 6) * 8, rays:9 + (idx % 6), color:def.color});
+        addEffect('hitRing', bx, by - 20, 0.32, {color:def.color, r:64 + (idx % 5) * 6});
+        spawnText(bx, by - 64, 110, def.name, def.color, 18);
+        skShake(6, 0.03, def.color);
+      });
+    }
+    /* 多枚合并成一发结算：单招总池，不会被段数乘穿 */
+    skAt(160 + k * 110 + 80, ()=>{
       if(!G || gameState !== 'playing') return;
-      if(i === 2 && p.action && p.action.type === 'cast') p.action = null;
-      /* 一道炉火柱 */
-      addEffect('skyPillar', tx() + (i-1)*120, ty(), 0.6, {height:760, color:'#ff5a2a'});
-      /* 金丹自炉中喷出，砸向周围 */
-      for(let k = 0; k < 3; k++){
-        const ox = (k - 1) * 130 + rand(-20, 20);
-        G.projectiles.push({ kind:'realPill', x:tx() + ox, y:ty() - 320, h:1,
-          vx:0, vy:1250, life:0.4, w:90, hh:120, dmg:A*18, pierce:1,
-          hitSet:new Set(), rot:Math.PI/2, scale:1.5, color:'#ffd166', owner:p });
-      }
-      meleeAoe(p, tx(), ty(), 300, A*26, {kb:120});
-      addEffect('groundFire', tx() + (i-1)*140, ty(), 1.0, {color:'#ff7a4a'});
-      skShake(12, 0.1, '#ff7a4a');
+      const live = (e && !e.dead && e.alive !== false) ? e : null;
+      const bx = live ? live.x : (e.x || p.x);
+      const by = live ? (live.y - 30) : (e.y || p.y);
+      addEffect('cauldron', bx, by, 1.0, {color:'#ff5a2a', scale:1.9});
+      addEffect('fireLotus', bx, by - 10, 0.9, {scale:1.6, spin:1.4, bloomDur:0.28});
+      addEffect('shockWave', bx, by + 2, 0.7, {facing:1, r:320, color:'#ffd166'});
+      meleeAoe(p, bx, by, 152, sum, {kb:320, launch:true, noInvuln:true, noCrit:true});
+      playSound('explosion');
+      skShake(20, 0.26, '#ff5a2a');
+      fxHitstop(0.08);
+    });
+  }
+  if(!count){
+    spawnText(p.x, p.y - 200, 160, '敌 身 无 丹 可 引', '#9aa4ad', 22);
+    p.action = null;
+  } else {
+    skAt(160 + k * 110 + 380, ()=>{
+      if(!G || gameState !== 'playing') return;
+      if(p.action && p.action.type === 'cast') p.action = null;
+      spawnText(p.x, p.y - 216, 200, '引 爆 ' + count + ' 枚 丹 药', '#ffd166', 24);
     });
   }
 }
@@ -26213,6 +26414,35 @@ function castBeastFourSymbols(){
   });
 }
 
+/* ================= 玄冰使 · 寒霜层（v292） =================
+   冰系招每命中一次给目标叠一层「寒霜」：每层让其受到的冰伤 +4%（上限 5 层 = +20%，持续 6 秒），
+   头顶常驻读数；6 技「冰封万里」把寒霜全部吃掉：每层额外多冻 0.3 秒并把这层倍率算进冰爆。 */
+const FROST_CHILL_MAX = 5;
+const FROST_CHILL_PER = 0.04;
+const FROST_CHILL_DUR = 6.0;
+function frostChillOf(t){
+  if(!t) return 0;
+  if((G ? (G.t||0) : 0) >= (t.frostChillUntil || 0)) return 0;
+  return t.frostChill || 0;
+}
+function frostChillMul(t){ return 1 + FROST_CHILL_PER * frostChillOf(t); }
+function frostAddChill(t, n, src){
+  if(!t || t.dead || t.alive === false) return 0;
+  const now = G ? (G.t || 0) : 0;
+  const cur = frostChillOf(t);
+  const v = Math.min(FROST_CHILL_MAX, cur + (n || 1));
+  if(v <= 0) return 0;
+  t.frostChill = v;
+  t.frostChillUntil = now + FROST_CHILL_DUR;
+  if(v !== cur) spawnText(t.x, t.y - 132, 110, '寒霜 ×' + v, '#bfe0ff', 15);
+  return v;
+}
+function frostClearChill(t){
+  const v = frostChillOf(t);
+  if(t){ t.frostChill = 0; t.frostChillUntil = 0; }
+  return v;
+}
+
 /* ================= 玄冰使（凝聚各种形态的冰块作战） ================= */
 /* 凝冰 */
 function iceShape(x, y, dur, o){
@@ -26242,7 +26472,7 @@ function castFrostBeiming(){
       /* 冰锥自地面刺出 */
       iceShape(s.x, s.y, 0.7, {shape:'spike', n:5, scale:1.0 + w * 0.15});
       addEffect('skyPillar', s.x, s.y, 0.6, {height:520, color:'#bfe0ff'});
-      meleeAoe(p, s.x, s.y, 128, A * 45.6, {kb:last ? 260 : 140});
+      meleeAoe(p, s.x, s.y, 128, A * 45.6, {kb:last ? 260 : 140, frostChill:1});
       for(let k = 0; k < 4; k++){
         spawnParticles(s.x + rand(-46, 46), s.y - rand(20, 100), 2,
           {color:'#bfe0ff', angle:-Math.PI/2, spread:0.8, spMin:80, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:300});
@@ -26270,7 +26500,7 @@ function castFrostNeedles(){
           iceShape(s.x + rand(-60, 60), s.y, 0.5, {shape:'shard', rot:Math.PI / 2, dx:p.facing * 60, scale:0.7, fromH:0});
         });
       }
-      meleeAoe(p, s.x, s.y, 118, A * 44.8, {kb:100});
+      meleeAoe(p, s.x, s.y, 118, A * 44.8, {kb:100, frostChill:1});
       for(let k = 0; k < 3; k++){
         spawnParticles(s.x + rand(-50, 50), s.y - rand(16, 90), 2,
           {color:'#eaf6ff', spMin:50, spMax:150, lifeMin:0.25, lifeMax:0.5, sizeMin:2, sizeMax:4, grav:240});
@@ -26302,7 +26532,7 @@ function castFrostBlueGate(){
     addEffect('explosion', s.x - p.facing * 60, s.y - 20, 0.55, {color:'#7fb2ff', r:210});
     addEffect('lightBloom', s.x - p.facing * 65, s.y - 60, 0.45, {r:190, rays:16, color:'#bfe0ff'});
     /* 冰浪吞敌 */
-    meleeAoe(p, s.x, s.y, 290, A * 88, {kb:320});
+    meleeAoe(p, s.x, s.y, 290, A * 88, {kb:320, frostChill:2});
     stunFoes(p, s.x, s.y, 300, 1.2, '马不前', '#eaf6ff');
     /* 漫天卷雪 */
     for(let i = 0; i < 7; i++){
@@ -26335,7 +26565,7 @@ function castFrostSealThousandLi(){
       }
       addEffect('runeCircle', s.x, s.y, 0.85, {color:'#7fb2ff', color2:'#eaf6ff', r:145 + w * 46, n:6, speed:2.8});
       addEffect('shockWave', s.x, s.y + 2, 0.55, {facing:p.facing, r:230 + w * 72, color:'#eaf6ff'});
-      meleeAoe(p, s.x, s.y, 190 + w * 36, A * 66, {kb:150});
+      meleeAoe(p, s.x, s.y, 190 + w * 36, A * 66, {kb:150, frostChill:1});
       stunFoes(p, s.x, s.y, 200 + w * 36, 0.9, '冰封', '#eaf6ff');
       for(let k = 0; k < 4; k++){
         spawnParticles(s.x + rand(-130, 130), s.y - rand(10, 110), 3,
@@ -26363,7 +26593,7 @@ function castFrostSnowDragon(){
       skAt(420, ()=>{
         addEffect('explosion', s.x, s.y, 0.5, {color:'#bfe0ff', r:150});
         iceShape(s.x, s.y, 0.7, {shape:'spike', n:5, scale:0.9});
-        meleeAoe(p, s.x, s.y, 148, A * 72, {kb:140});
+        meleeAoe(p, s.x, s.y, 148, A * 72, {kb:140, frostChill:1});
         for(let k = 0; k < 4; k++){
           spawnParticles(s.x + rand(-60, 60), s.y - rand(20, 110), 3,
             {color:'#eaf6ff', angle:-Math.PI/2, spread:1.0, spMin:70, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:200});
@@ -26377,72 +26607,108 @@ function castFrostSnowDragon(){
     const s = skSpot(p, tg, 160, 780);
     addEffect('explosion', s.x, s.y, 0.55, {color:'#bfe0ff', r:230});
     addEffect('runeCircle', s.x, s.y, 0.7, {color:'#7fb2ff', color2:'#eaf6ff', r:160, n:6, speed:3.2});
-    meleeAoe(p, s.x, s.y, 215, A * 96, {kb:300, launch:true});
+    meleeAoe(p, s.x, s.y, 215, A * 96, {kb:300, launch:true, frostChill:2});
     skShake(13, 0.08, '#7fb2ff');
   });
 }
-/* 6 广寒降世（终极）：《淮南子》· 嫦娥奔月——冰莲盛放，寒狱三震 */
+/* 6 冰封万里（终极·v292 重做）：除自己以外的敌人全部冻住数秒 + 三波冰爆 + 受创加深
+   ① 冰封对象：全场每一个敌人（练习/PK 就是对手一人），自己不受影响；
+   ② 冰冻时长：刷图 3.4 秒起，练习/PK 1.5 秒起（异常时长统一减半的规则照旧），
+      每吃掉一层「寒霜」再加 0.3 秒（练习 0.18 秒），并把这层倍率算进三波冰爆；
+   ③ 受创加深：与刀客「刀势」同一口径——刷图 +25%、练习/PK +5%，持续 8 秒。 */
 function castFrostGuanghan(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
-  const tg = skAim(p, 260);
-  skCastPose(p, 1.2, '广 寒 降 世', '#eaf6ff', 44);
+  const _pk = !!(G && G.isPvp);
+  skCastPose(p, 1.4, '冰 封 万 里', '#eaf6ff', 46);
   /* ★ v56 职业签名阵：frost · ice */
-  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'ice', r:170, h:52,
+  addEffect('skillSigil', p.x, p.y, 1.0, {kind:'ice', r:180, h:56,
     color:'#7fb2ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.25});
-  skCastAura(p, 1.2, '#eaf6ff', 6);
-  addEffect('skillSigil', p.x, p.y, 1.6, {kind:'ice', r:150, h:40, color:'#bfe0ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:1.3});
-  addEffect('runeCircle', p.x, p.y, 1.5, {color:'#7fb2ff', color2:'#eaf6ff', r:210, n:8, speed:3.2});
-  /* 广寒宫自天而降 */
-  skAt(760, ()=>{
-    const s = skSpot(p, tg, 170, 800);
-      /* ★v69 美术素材层：frostGuanghan */
-      addEffect('fxSprite', s.x, s.y-20, 1.2, {img:'frostGuanghan', r:240, sizeMul:4.4, facing:p.facing, anchorY:0.26, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:190});
-    addEffect('skyPillar', s.x, s.y, 1.1, {height:760, color:'#dfeeff'});
-    addEffect('skyCrack', s.x, s.y - 220, 1.0, {width:200, color:'#eaf6ff'});
-  });
-  /* 第一震：冰莲盛放 */
-  skAt(980, ()=>{
-    const s = skSpot(p, tg, 175, 800);
-    /* ★★ v64 冰晶爆发：中心冰柱冲天 + 放射冰棱簇 + 漂浮碎晶（参考图3） */
-    addEffect('iceNova', s.x, s.y, 1.15, {color:'#8fd6ff', r:200, seed:Math.floor((G.t||0)*1000)%9999});
-    iceShape(s.x, s.y, 1.3, {shape:'lotus', r:210, scale:1.25});
-    addEffect('explosion', s.x, s.y, 0.85, {color:'#bfe0ff', r:300});
-    addEffect('explosion', s.x, s.y, 0.6, {color:'#fff', r:220});
-    addEffect('shockWave', s.x, s.y + 2, 0.75, {facing:p.facing, r:390, color:'#eaf6ff'});
-    meleeAoe(p, s.x, s.y, 290, A * 100, {kb:300});
-    stunFoes(p, s.x, s.y, 300, 1.3, '广寒', '#eaf6ff');
-    for(let k = 0; k < 6; k++){
-      spawnParticles(s.x + rand(-140, 140), s.y - rand(20, 140), 4,
-        {color:'#eaf6ff', angle:-Math.PI/2, spread:1.1, spMin:90, spMax:230, lifeMin:0.4, lifeMax:0.75, sizeMin:2, sizeMax:6, grav:180});
+  skCastAura(p, 1.4, '#eaf6ff', 7);
+  addEffect('skillSigil', p.x, p.y, 1.6, {kind:'ice', r:150, h:40, color:'#bfe0ff', color2:'#eaf6ff', color3:'#bfe0ff', spin:-1.4});
+  addEffect('runeCircle', p.x, p.y, 1.6, {color:'#7fb2ff', color2:'#eaf6ff', r:250, n:9, speed:3.4});
+  addEffect('iceNova', p.x, p.y, 1.5, {color:'#8fd6ff', r:240, seed:Math.floor((G.t||0)*1000)%9999});
+
+  /* 目标清单：除自己以外的所有敌人；每个目标的寒霜爆发倍率单独记着 */
+  const _burstMul = new Map();
+  const victims = () => {
+    const arr = [];
+    if(_pk){
+      const t = (p === G.player) ? G.player2 : G.player;
+      if(t && !t.dead) arr.push(t);
+    } else {
+      const es = G.enemies || [];
+      for(let i = 0; i < es.length; i++){ const e = es[i]; if(e && e.alive && e !== p) arr.push(e); }
     }
-    skShake(16, 0.1, '#7fb2ff');
-    fxHitstop(0.08);
-  });
-  /* 第二震：冰锥拔地 */
-  skAt(1700, ()=>{
-    const s = skSpot(p, tg, 170, 800);
-    for(let i = 0; i < 3; i++){
-      iceShape(s.x + (i - 1) * 80, s.y, 0.9, {shape:'spike', n:5, scale:1.3});
+    return arr;
+  };
+  const hitOne = (t, dmg, opt) => {
+    if(!t || t.dead || t.alive === false) return;
+    if(t.isPlayer || t === G.player || t === G.player2) damagePvpPlayer(t, dmg, p, opt || {});
+    else damageEnemy(t, dmg, p, opt || {});
+  };
+
+  /* ① 起手：寒潮自天而降，雪幕先把整片战场压住 */
+  skAt(340, ()=>{
+    if(!G || gameState !== 'playing') return;
+    addEffect('skyPillar', p.x, p.y, 1.2, {height:820, color:'#dfeeff'});
+    for(const t of victims()){
+      addEffect('fxSprite', t.x, t.y-20, 1.2, {img:'frostGuanghan', r:220, sizeMul:4.0, facing:p.facing, anchorY:0.26, grow:true, fromX:p.x, fromY:p.y-50, tint:'190,236,255', flashR:170});
+      addEffect('skyCrack', t.x, t.y - 220, 1.0, {width:190, color:'#eaf6ff'});
     }
-    addEffect('shockWave', s.x, s.y + 2, 0.6, {facing:p.facing, r:280, color:'#eaf6ff'});
-    meleeAoe(p, s.x, s.y, 245, A * 110, {kb:190});
-    stunFoes(p, s.x, s.y, 250, 1.0, '寒潮', '#eaf6ff');
-    skShake(12, 0.07, '#7fb2ff');
+    playSound('thunder');
   });
-  /* 第三震：冰牢封狱 */
-  skAt(2440, ()=>{
-    const s = skSpot(p, tg, 175, 800);
-    iceShape(s.x, s.y, 1.5, {shape:'prison', r:190, scale:1.2});
-    addEffect('explosion', s.x, s.y, 0.7, {color:'#bfe0ff', r:270});
-    addEffect('runeCircle', s.x, s.y, 0.8, {color:'#7fb2ff', color2:'#eaf6ff', r:190, n:7, speed:-3.4});
-    addEffect('shockWave', s.x, s.y + 2, 0.65, {facing:p.facing, r:340, color:'#eaf6ff'});
-    meleeAoe(p, s.x, s.y, 265, A * 100, {kb:340, launch:true});
-    stunFoes(p, s.x, s.y, 275, 1.2, '冰狱', '#eaf6ff');
-    skBloom(s.x, s.y - 40 - ((s.ref && s.ref.h) || 0), 250, '#eaf6ff', 22);
-    skShake(17, 0.11, '#7fb2ff');
-    G.flash = Math.max(G.flash || 0, 0.22); G.hitFlashColor = '#eaf6ff';
-    fxHitstop(0.1);
+
+  /* ② 冰封：除自己以外全部冻住；吃掉寒霜层换冰冻时长 */
+  skAt(820, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const now = G.t || 0;
+    for(const t of victims()){
+      const chill = (typeof frostClearChill === 'function') ? frostClearChill(t) : 0;
+      const mul = 1 + FROST_CHILL_PER * chill;
+      _burstMul.set(t, mul);
+      const dur = _pk ? (abnDur(3.0) + chill * 0.18) : (3.4 + chill * 0.3);
+      t.rootT = Math.max(t.rootT || 0, dur);
+      t.rootColor = '#bfe0ff';
+      /* 受创加深：刷图 +25% / 练习·PK +5%，8 秒（与刀客刀势同口径） */
+      t.statusMark = { kind:'shock', bonus: _pk ? 0.05 : 0.25, until: now + 8, armAt: now,
+        by: (typeof WEAPONS !== 'undefined' && WEAPONS[p.weaponIdx] ? WEAPONS[p.weaponIdx].id : 'frost'),
+        name: _pk ? '冰封·受创加深5%' : '冰封·受创加深25%', color:'#8fd6ff' };
+      iceShape(t.x, t.y, Math.max(0.9, Math.min(2.2, dur)), {shape:'prison', r:150, scale:1.15});
+      addEffect('explosion', t.x, t.y, 0.6, {color:'#bfe0ff', r:200});
+      spawnText(t.x, t.y - 140, 150, '冰 封 ' + dur.toFixed(1) + ' 秒', '#eaf6ff', 22);
+      if(chill > 0) spawnText(t.x, t.y - 178, 120, '寒霜 ' + chill + ' 层 → 冰爆 ×' + mul.toFixed(2), '#8fd6ff', 17);
+    }
+    G.flash = Math.max(G.flash||0, 0.3); G.hitFlashColor = '#eaf6ff';
+    skShake(20, 0.16, '#7fb2ff');
+    playSound('impact');
+    fxHitstop(0.06);
+  });
+
+  /* ③ 三波冰爆：每一波都打遍全场每一个被冻住的目标 */
+  const _waves = [{ t:1040, m:100, R:210 }, { t:1620, m:110, R:235 }, { t:2260, m:100, R:260 }];
+  _waves.forEach((w, wi)=>{
+    skAt(w.t, ()=>{
+      if(!G || gameState !== 'playing') return;
+      const last = (wi === _waves.length - 1);
+      for(const t of victims()){
+        const mul = _burstMul.get(t) || 1;
+        hitOne(t, A * w.m * mul, { kb: last ? 420 : 180, launch: last });
+        iceShape(t.x, t.y, 1.0, {shape:'spike', n:5, scale:1.0 + wi * 0.15});
+        addEffect('explosion', t.x, t.y, 0.5, {color:'#bfe0ff', r:w.R});
+        addEffect('shockWave', t.x, t.y + 2, 0.55, {facing:p.facing, r:200 + wi * 60, color:'#eaf6ff'});
+        for(let k = 0; k < 4; k++){
+          spawnParticles(t.x + rand(-70, 70), t.y - rand(20, 120), 3,
+            {color:'#eaf6ff', angle:-Math.PI/2, spread:1.0, spMin:80, spMax:210, lifeMin:0.28, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:180});
+        }
+      }
+      skShake(last ? 22 : 14, last ? 0.14 : 0.08, '#7fb2ff');
+      if(last){
+        spawnText(p.x, p.y - 240, 180, '万 里 冰 封', '#eaf6ff', 30);
+        G.flash = Math.max(G.flash||0, 0.24); G.hitFlashColor = '#eaf6ff';
+        fxHitstop(0.1);
+      }
+    });
   });
 }
 
@@ -36651,6 +36917,22 @@ function tryUseSkill(p, idx){
   }
   const w = WEAPONS[p.weaponIdx], sk = w.skills[idx];
   if(!sk || !SKILL_FUNCS[w.id] || !SKILL_FUNCS[w.id][idx]) return;
+  /* ★v292 丹道师：丹药是弹药，这一招先做「有没有料」的校验，再走通用冷却/内力 */
+  if(w.id === 'cauldron'){
+    /* ① 5 技成丹后的「攻 / 防」二选一：1 键攻、2 键防，优先于一切冷却与内力校验 */
+    if(p.godChoice && (G.t || 0) < (p.godChoice.until || 0) && (idx === 0 || idx === 1)){
+      if(typeof pillResolveChoice === 'function') pillResolveChoice(p, idx === 0 ? 'atk' : 'def', false);
+      return;
+    }
+    /* ② 6 技引爆：敌人身上没丹就不空放 */
+    if(idx === 5 && typeof pillStuckTotal === 'function' && pillStuckTotal(p) <= 0){
+      spawnText(p.x, p.y - 96, 150, '敌 身 无 丹 可 引', '#9aa4ad', 18); return;
+    }
+    /* ③ 2 技服丹 / 3 技投丹：丹囊空着就提示先炼丹，不白扣内力与冷却 */
+    if((idx === 1 || idx === 2) && typeof pillBagOf === 'function' && pillBagOf(p).length <= 0){
+      spawnText(p.x, p.y - 96, 150, '丹 囊 空 空 · 先开炉炼丹', '#9aa4ad', 18); return;
+    }
+  }
   /* ★v182/v186 焦尾琴：1~5 弹奏五音（无伤/无蓝耗/无冷却），按完数字自动结算；
      按 6 或点头顶『弃』= 放弃本轮，代价是下一轮要等 10 秒 */
   if(w.id === 'zither'){
@@ -39077,6 +39359,8 @@ function update(dt){
   }
 
   if(!G.isPvp && p.hp <= 0 && !p.dead){
+    /* ★v292 丹道师·神丹护体 */
+    if(typeof cauldronTryRevive === 'function' && cauldronTryRevive(p)) return;
     /* ★v177 尸王血爪·不死尸变 */
     if(!(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(p))){
       p.dead = true;
@@ -39088,10 +39372,12 @@ function update(dt){
     /* ★ 击败后延迟再结算，让倒地画面停留一会儿 */
     const shattered = [];
     if(p.hp <= 0 && !p.dead){
-      if(!(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(p))){ p.dead = true; shattered.push(p); }
+      if(typeof cauldronTryRevive === 'function' && cauldronTryRevive(p)){ /* 丹道师神丹护体 */ }
+      else if(!(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(p))){ p.dead = true; shattered.push(p); }
     }
     if(G.player2 && G.player2.hp <= 0 && !G.player2.dead){
-      if(!(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(G.player2))){ G.player2.dead = true; shattered.push(G.player2); }
+      if(typeof cauldronTryRevive === 'function' && cauldronTryRevive(G.player2)){ /* 丹道师神丹护体 */ }
+      else if(!(typeof jiangshiTryRevive === 'function' && jiangshiTryRevive(G.player2))){ G.player2.dead = true; shattered.push(G.player2); }
     }
     for(const ent of shattered){
       if(ent.shatterDone) continue;
@@ -44679,6 +44965,9 @@ function drawTownHud(){
       const ballReady = typeof hoopsHasBallTarget === 'function' ? hoopsHasBallTarget() : false;
       let lit = unl && lvOk && (!needBomb || hasAnyBomb(p)) && (!needBall || ballReady);
       if(w.id === 'poet') lit = !_poetLocked;
+      /* ★v292 丹道师「神品丹药」抉择：1 键=攻、2 键=防，8 秒内强行点亮 */
+      const _cgHud = (w.id === 'cauldron' && p.godChoice && (G.t||0) < (p.godChoice.until||0) && i < 2);
+      if(_cgHud) lit = true;
       /* ★ v160：槽底压暗透明度下调，减少对画面的遮挡 */
       ctx.fillStyle = 'rgba(6,10,16,0.60)';
       ctx.beginPath(); ctx.roundRect(x, sy, SS, SS, 5); ctx.fill();
@@ -44721,6 +45010,38 @@ function drawTownHud(){
       /* ★ v41：技能槽角标跟随键位表（默认 A S D F G H） */
       const kbTxt = (typeof kbLabel === 'function') ? kbLabel((kbProfile(1) || {})['skill' + (i + 1)]) : String(i + 1);
       ctx.fillText(kbTxt, x + 8, sy + SS - 4);
+      /* ★v292 丹道师「神品丹药」：成丹后 1 键=攻、2 键=防，槽位金色脉冲 + 大字 + 上方读数 */
+      if(_cgHud){
+        ctx.save();
+        const pulse = 0.55 + 0.45 * Math.sin((G.t || 0) * 8);
+        ctx.shadowBlur = 14 + 8 * pulse; ctx.shadowColor = 'rgba(255,180,80,0.95)';
+        ctx.strokeStyle = 'rgba(255,209,102,' + (0.72 + 0.28 * pulse).toFixed(2) + ')';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.roundRect(x + 0.6, sy + 0.6, SS - 1.2, SS - 1.2, 5); ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(6,10,16,0.86)';
+        ctx.fillRect(x + 3, sy + 5, SS - 6, SS - 19);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.font = 'bold 26px "Microsoft YaHei"';
+        ctx.fillStyle = (i === 0 ? '#ff8a4a' : '#8fd0ff');
+        ctx.fillText(i === 0 ? '攻' : '防', x + SS/2, sy + SS - 17);
+        const left = Math.max(0, (p.godChoice.until || 0) - (G.t || 0));
+        const txt = (i === 0 ? '攻·神丹引爆 ' : '防·死后重生 ') + left.toFixed(1) + 's';
+        ctx.font = 'bold 11px "Microsoft YaHei"';
+        const tw = ctx.measureText(txt).width;
+        const bw = tw + 16, bh = 18;
+        let bx = x + SS/2 - bw/2;
+        if(bx + bw > VW - 6) bx = VW - 6 - bw;
+        if(bx < 6) bx = 6;
+        const byy = sy - bh - 6;
+        ctx.fillStyle = 'rgba(30,16,6,0.94)';
+        ctx.beginPath(); ctx.roundRect(bx, byy, bw, bh, 5); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,209,102,0.9)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(bx + 0.6, byy + 0.6, bw - 1.2, bh - 1.2, 5); ctx.stroke();
+        ctx.fillStyle = '#ffe6b0';
+        ctx.fillText(txt, bx + bw/2, byy + 13);
+        ctx.restore();
+      }
       if(w.id === 'poet' && _poetLocked && i < 4){
         /* 1~4 题键变灰（答错停手时同时显示倒计时） */
         ctx.fillStyle = 'rgba(46,50,56,0.80)';
@@ -47946,11 +48267,14 @@ function drawProjectile(pr){
     drawFireLotusAt(px, py, pr.rot || 0, ls, 1, (G ? G.t * 5 : 0));
   }
   if(pr.kind === 'realPill'){
-    /* ★ 金丹：实心金丹模型（圆润丹药+丹纹+高光），不再是光绘光球 */
+    /* ★ 金丹：实心金丹模型（圆润丹药+丹纹+高光），不再是光绘光球
+       ★v292：外圈光晕按丹药品阶上色（下品银 / 中品绿 / 上品蓝 / 极品金） */
     const s3 = pr.scale || 1.4;
+    const pgc = pr.color || '#ffd166';
     ctx.globalCompositeOperation = 'lighter';
     const glow = ctx.createRadialGradient(px,py,2,px,py,28*sc);
-    glow.addColorStop(0,'rgba(255,209,102,0.35)'); glow.addColorStop(1,'rgba(255,209,102,0)');
+    glow.addColorStop(0, (typeof hexToRgba === 'function') ? hexToRgba(pgc, 0.45) : 'rgba(255,209,102,0.35)');
+    glow.addColorStop(1, (typeof hexToRgba === 'function') ? hexToRgba(pgc, 0) : 'rgba(255,209,102,0)');
     ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(px,py,28*sc,0,TAU); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
     ctx.translate(px,py); ctx.rotate(pr.rot||0); ctx.scale(s3,s3);
@@ -54258,6 +54582,118 @@ function drawComboStatusBadges(ent, isPlayer){
   ctx.restore();
 }
 
+/* ★v292 丹道师·头顶丹囊：六枚丹药从左到右排开，按品阶上色 + 单字品阶，
+   最右一枚（下一发要服用/投掷的那枚）打金环跳动；成丹待选时显示「1 攻 / 2 防」读数。 */
+function drawCauldronPillBag(ent){
+  if(!ent || !G) return;
+  const bag = Array.isArray(ent.pillBag) ? ent.pillBag : [];
+  const now = G.t || 0;
+  const choice = (ent.godChoice && now < (ent.godChoice.until || 0)) ? ent.godChoice : null;
+  const SLOT = 26, y0 = -118;
+  const startX = -(PILL_N - 1) * SLOT / 2;
+  if(typeof ctx === 'undefined' || !ctx) return;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(let i = 0; i < PILL_N; i++){
+    const x = startX + i * SLOT;
+    const has = i < bag.length;
+    if(!has){
+      ctx.beginPath(); ctx.arc(x, y0, 9, 0, TAU);
+      ctx.fillStyle = 'rgba(10,14,20,0.55)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(120,130,144,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+      continue;
+    }
+    const q = bag[i];
+    const def = PILL_Q[q] || PILL_Q[0];
+    ctx.beginPath(); ctx.arc(x, y0, 10, 0, TAU);
+    const gg = ctx.createRadialGradient(x - 3, y0 - 4, 1, x, y0, 11);
+    gg.addColorStop(0, def.color2); gg.addColorStop(1, def.color);
+    ctx.fillStyle = gg; ctx.fill();
+    ctx.strokeStyle = 'rgba(8,10,14,0.85)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.font = 'bold 10px "Microsoft YaHei"';
+    ctx.fillStyle = 'rgba(12,14,18,0.92)';
+    ctx.fillText(def.short, x, y0 + 1);
+    if(i === bag.length - 1){
+      const pulse = 0.5 + 0.5 * Math.sin(now * 7);
+      ctx.beginPath(); ctx.arc(x, y0, 13.5, 0, TAU);
+      ctx.strokeStyle = 'rgba(255,209,102,' + (0.40 + 0.55 * pulse).toFixed(2) + ')';
+      ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x, y0 - 17); ctx.lineTo(x - 4.5, y0 - 23); ctx.lineTo(x + 4.5, y0 - 23);
+      ctx.closePath(); ctx.fillStyle = 'rgba(255,209,102,0.95)'; ctx.fill();
+    }
+  }
+  ctx.font = 'bold 11px "Microsoft YaHei"';
+  ctx.strokeStyle = 'rgba(0,0,0,0.78)'; ctx.lineWidth = 3;
+  ctx.fillStyle = 'rgba(255,240,200,0.95)';
+  const label = '丹囊 ' + bag.length + '/' + PILL_N;
+  ctx.strokeText(label, 0, y0 - 32); ctx.fillText(label, 0, y0 - 32);
+  /* 药力读数：吃了丹之后攻击力到底加了多少、还剩多久，一眼能看见 */
+  if(ent.pillAtkUntil && now < ent.pillAtkUntil){
+    const leftAtk = Math.max(0, ent.pillAtkUntil - now);
+    ctx.font = 'bold 12px "Microsoft YaHei"';
+    ctx.strokeStyle = 'rgba(0,0,0,0.78)'; ctx.lineWidth = 3;
+    ctx.fillStyle = '#ffd166';
+    const bt = '药力 · 攻击 +' + Math.round(((ent.pillAtkMul || 1) - 1) * 100) + '%  ' + leftAtk.toFixed(1) + 's';
+    ctx.strokeText(bt, 0, y0 + 22); ctx.fillText(bt, 0, y0 + 22);
+  }
+  if(ent.pillDefUntil && now < ent.pillDefUntil){
+    const leftDef = Math.max(0, ent.pillDefUntil - now);
+    ctx.font = 'bold 11px "Microsoft YaHei"';
+    ctx.strokeStyle = 'rgba(0,0,0,0.78)'; ctx.lineWidth = 3;
+    ctx.fillStyle = '#8fd0ff';
+    const dt = '炉火炼体 · 受伤 -' + Math.round((ent.pillDefCut || 0) * 100) + '%  ' + leftDef.toFixed(1) + 's';
+    ctx.strokeText(dt, 0, y0 + 38); ctx.fillText(dt, 0, y0 + 38);
+  }
+  if(choice){
+    const left = Math.max(0, (choice.until || 0) - now);
+    ctx.font = 'bold 14px "Microsoft YaHei"';
+    ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.lineWidth = 4;
+    ctx.fillStyle = '#ffd166';
+    const t2 = '1 攻 · 神丹引爆　　2 防 · 死后重生　' + left.toFixed(1) + 's';
+    ctx.strokeText(t2, 0, y0 - 56); ctx.fillText(t2, 0, y0 - 56);
+  }
+  ctx.restore();
+}
+
+/* ★v292 敌人身上的「挂丹」计数：按品阶拆开显示 极×2 上×1…，右端是总枚数 */
+function drawPillStuckMarks(ent){
+  if(!ent || !ent.pillStuck || !ent.pillStuck.length) return;
+  if(typeof ctx === 'undefined' || !ctx) return;
+  const cnt = [0, 0, 0, 0];
+  for(const q of ent.pillStuck) cnt[q] = (cnt[q] || 0) + 1;
+  const total = cnt[0] + cnt[1] + cnt[2] + cnt[3];
+  if(!total) return;
+  const items = [];
+  for(let q = 3; q >= 0; q--) if(cnt[q] > 0) items.push(q);
+  const SLOT = 40, y = -62;
+  const w = items.length * SLOT + 40;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(10,8,14,0.80)';
+  ctx.beginPath(); ctx.roundRect(-w / 2, y - 11, w, 22, 6); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,150,90,0.85)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(-w / 2, y - 11, w, 22, 6); ctx.stroke();
+  let x = -w / 2 + 18;
+  for(const q of items){
+    const def = PILL_Q[q] || PILL_Q[0];
+    ctx.beginPath(); ctx.arc(x, y, 7.5, 0, TAU);
+    ctx.fillStyle = def.color; ctx.fill();
+    ctx.strokeStyle = 'rgba(8,10,14,0.8)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.font = 'bold 9px "Microsoft YaHei"'; ctx.fillStyle = 'rgba(12,14,18,0.92)';
+    ctx.fillText(def.short, x, y + 0.5);
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 11px "Microsoft YaHei"'; ctx.fillStyle = '#ffe6b0';
+    ctx.fillText('×' + cnt[q], x + 10, y + 0.5);
+    ctx.textAlign = 'center';
+    x += SLOT;
+  }
+  ctx.font = 'bold 13px "Microsoft YaHei"';
+  ctx.fillStyle = '#ffb04a';
+  ctx.fillText('丹 ' + total, w / 2 - 18, y + 0.5);
+  ctx.restore();
+}
+
 function drawEntityHealthBars(){
   const drawBar = (ent, isPlayer)=>{
     if(ent.dead || (!ent.isPlayer && !ent.alive)) return;
@@ -54344,6 +54780,27 @@ function drawEntityHealthBars(){
       ctx.beginPath(); ctx.arc(bx+9, by+h/2, 2.6, 0, TAU); ctx.fill();
       ctx.fillStyle = '#e6ccff';
       ctx.fillText(label, bx + w/2 + 2, by + h - 4);
+    }
+    /* ★v292 丹道师：头顶六枚丹药排（左→右，最右一枚为下一发）+ 敌人身上的挂丹计数 */
+    if(ent.weaponIdx != null && WEAPONS[ent.weaponIdx] && WEAPONS[ent.weaponIdx].id === 'cauldron'){
+      try{ drawCauldronPillBag(ent); }catch(e){}
+    }
+    if(ent.pillStuck && ent.pillStuck.length){ try{ drawPillStuckMarks(ent); }catch(e){} }
+    /* ★v292 玄冰使：目标头顶常驻寒霜层数（每层冰伤 +4%，6 技吃层换冰冻时长） */
+    if(typeof frostChillOf === 'function'){
+      try{
+        const _fc = frostChillOf(ent);
+        if(_fc > 0){
+          ctx.save();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = 'bold 12px "Microsoft YaHei"';
+          ctx.strokeStyle = 'rgba(0,0,0,0.78)'; ctx.lineWidth = 3;
+          ctx.fillStyle = '#bfe0ff';
+          const ft = '寒霜 ×' + _fc + '（冰伤 +' + Math.round(_fc * 4) + '%）';
+          ctx.strokeText(ft, 0, -84); ctx.fillText(ft, 0, -84);
+          ctx.restore();
+        }
+      }catch(e){}
     }
     drawComboStatusBadges(ent, isPlayer);   /* ★v106 连击负面状态文字牌 */
     ctx.restore();
