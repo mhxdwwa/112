@@ -8,7 +8,7 @@
 (function () {
   /* 和 wujinxiake/version.json 的 v 保持一致：一致就不重载，
      避免每次打开都整页重载（会重下 7MB 资源，老机器直接卡死）。 */
-  var MY = '304';
+  var MY = '305';
   /* 重载时必须带上的参数：扫码票据、性能模式、来源应用 —— 以前重载会把它们全冲掉，
      导致手机扫码后取不到 token（提示二维码无效）、?perf=low 也失效。 */
   function keepParams() {
@@ -391,13 +391,13 @@
 <script defer src="js/vendor/qrcode.min.js?v=40"></script>
 <script defer src="js/vendor/jsqr.min.js?v=40"></script>
 <!-- ★v215 首屏优化：原来 50 个 js 文件在 HTTP/1.1 + no-store 的服务器上要排队 30~40 秒，合并成一个 bundle -->
-<script defer src="js/game.bundle.js?v=304"></script>
+<script defer src="js/game.bundle.js?v=305"></script>
 <!-- ★v286 版本角标（只显示、绝不自动重载）：
      上一版这里加过「和 version.json 不一致就自动重载」，而页面顶部本来就有一套重载逻辑，
      两套叠在一起会连着整页重载好几次，每次都要重跑载入流程 —— 看着就是「一直卡在加载」。
      现在只把「真正在跑的 ?v=」写到右下角，玩家/截图一眼能看到，不做任何跳转。 -->
 <div id="verTag" style="position:fixed;right:6px;bottom:4px;z-index:9998;pointer-events:none;
-     font:11px/1.2 'Microsoft YaHei',sans-serif;color:rgba(190,215,235,0.45);letter-spacing:0.5px;">v304</div>
+     font:11px/1.2 'Microsoft YaHei',sans-serif;color:rgba(190,215,235,0.45);letter-spacing:0.5px;">v305</div>
 <script>
 (function(){
   var tag = document.querySelector('script[src*="game.bundle.js"]');

@@ -19260,9 +19260,9 @@ function drawFx255World(){
         const far = it.opt.far || 650;
         const bx = tx + side * far, by = ty - 52;
 
-        if(k < 0.30){
+        if(k < 0.18){
           /* \u7b2c\u4e00\u6bb5\uff1a\u7b49\u79bb\u5b50\u6c14\u6d6a\uff08\u62d6\u5c3e\u5149\u56e2\uff09\u4ece\u65bd\u6cd5\u8005\u98de\u5230\u654c\u4eba\u80cc\u540e */
-          const a = clamp(k / 0.30, 0, 1), ea = a * a * (3 - 2 * a);
+          const a = clamp(k / 0.18, 0, 1), ea = a * a * (3 - 2 * a);
           const px = fx0 + (bx - fx0) * ea;
           const py = fy0 + (by - fy0) * ea - Math.sin(ea * Math.PI) * 46;
           const R = 24 + 12 * Math.sin(a * Math.PI);
@@ -19287,39 +19287,47 @@ function drawFx255World(){
           continue;
         }
 
-        /* \u7b2c\u4e8c\u6bb5\uff1a\u91d1\u4f5b\u638c \u2014\u2014 0.30~0.42 \u8fdc\u5904\u84c4\u52bf\uff0c0.42~0.72 \u52a0\u901f\u51b2\u5165\uff0c\u4e4b\u540e\u6de1\u51fa */
-        const k2 = clamp((k - 0.30) / 0.70, 0, 1);
-        let dist = 0, sc = 1.04;
-        if(k2 < 0.42){
-          const a = k2 / 0.42;
-          dist = far * (1 - 0.10 * a);
-          sc = 0.30 + 0.16 * a;
-        } else if(k2 < 0.72){
-          const a = (k2 - 0.42) / 0.30;
+        /* \u2605v305 \u547d\u4e2d\u8868\u73b0 = \u91d1\u4f5b\u638c\u672c\u8eab\uff08\u66ff\u6389\u539f\u6765\u538b\u5728\u654c\u4eba\u8eab\u4e0a\u90a3\u56e2\u767d\u8272\u7206\u70b8\uff09\uff1a
+           0.00~0.50 \u5728\u654c\u4eba\u80cc\u540e\u8fdc\u5904\u84c4\u52bf\uff08\u8d8a\u84c4\u8d8a\u4eae\uff09
+           0.50~0.58 \u7206\u53d1\u51b2\u5165\uff0c\u201c\u556a\u201d\u5730\u62cd\u4e0a
+           0.58~1.00 \u538b\u5728\u654c\u4eba\u8eab\u4e0a\u6162\u6162\u6de1\u51fa = \u547d\u4e2d\u77ac\u95f4\u7684\u552f\u4e00\u5927\u89c6\u89c9 */
+        const k2 = clamp((k - 0.18) / 0.82, 0, 1);
+        let dist = 0, sc = 1.10, _pal = 1;
+        if(k2 < 0.50){
+          const a = k2 / 0.50;
+          dist = far * (1 - 0.06 * a);
+          sc = 0.30 + 0.42 * a;
+          _pal = 0.20 + 0.80 * a;
+        } else if(k2 < 0.58){
+          const a = (k2 - 0.50) / 0.08;
           const e = a * a;
-          dist = far * 0.90 * (1 - e);
-          sc = 0.46 + 0.58 * e;
+          dist = far * 0.94 * (1 - e);
+          sc = 0.72 + 0.38 * e;
+          _pal = 1;
+        } else {
+          const a = (k2 - 0.58) / 0.42;
+          dist = 0;
+          sc = 1.10 - 0.06 * a;
+          _pal = a < 0.55 ? 1 : Math.max(0, 1 - (a - 0.55) / 0.45);
         }
         const px2 = tx + side * dist;
         const py2 = ty - 52 - dist * 0.05;
-        const W = (it.opt.w || 430) * sc;
+        const W = (it.opt.w || 400) * sc;
         const H = W * (im.naturalHeight / im.naturalWidth);
-        const a2 = (k2 < 0.72) ? Math.min(1, 0.22 + k2 * 2.4)
-                               : Math.max(0, 1 - (k2 - 0.72) / 0.28);
-        /* \u547d\u4e2d\u4e00\u77ac\u7684\u767d\u5149\u7206 */
-        if(k2 > 0.64 && k2 < 0.90){
-          const ek = (k2 - 0.64) / 0.26;
+        /* \u547d\u4e2d\u4e00\u77ac\u7684\u7ec6\u767d\u73af\uff08\u53ea\u662f\u4e00\u9053\u7ebf\uff0c\u4e0d\u518d\u662f\u4e00\u5927\u56e2\u767d\u5149\uff09 */
+        if(k2 > 0.555 && k2 < 0.70){
+          const ek = (k2 - 0.555) / 0.145;
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = Math.max(0, 1 - ek) * 0.72;
+          ctx.globalAlpha = Math.max(0, 1 - ek) * 0.55;
           ctx.strokeStyle = '#fff3cf';
-          ctx.lineWidth = 10 * (1 - ek) + 2;
-          ctx.beginPath(); ctx.arc(tx, ty - 40, 40 + ek * 210, 0, TAU); ctx.stroke();
+          ctx.lineWidth = 9 * (1 - ek) + 2;
+          ctx.beginPath(); ctx.arc(tx, ty - 44, 60 + ek * 96, 0, TAU); ctx.stroke();
           ctx.restore();
         }
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = a2 * 0.26;
+        ctx.globalAlpha = _pal * 0.24;
         const hg2 = ctx.createRadialGradient(px2, py2, 8, px2, py2, W * 0.56);
         hg2.addColorStop(0, 'rgba(255,232,168,0.85)');
         hg2.addColorStop(1, 'rgba(255,170,60,0)');
@@ -19327,10 +19335,10 @@ function drawFx255World(){
         ctx.beginPath(); ctx.arc(px2, py2, W * 0.56, 0, TAU); ctx.fill();
         ctx.restore();
         ctx.save();
-        ctx.globalAlpha = a2 * 0.97;
+        ctx.globalAlpha = _pal * 0.97;
         ctx.translate(px2, py2);
         ctx.scale(-side, 1);
-        ctx.rotate(Math.sin(k * 7.5) * 0.014);
+        ctx.rotate(Math.sin(k * 7.5) * 0.012);
         ctx.shadowColor = 'rgba(255,196,86,0.85)';
         ctx.shadowBlur = 28;
         ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
@@ -24203,7 +24211,7 @@ function castSixPathsFist(){
   skAt(560, ()=>{
     if(!G || gameState !== 'playing') return;
     if(p.action && p.action.type === 'fistMeditate') p.action = null;
-    if(tg && tg.has) addEffect('samsaraVortex', tg.x, tg.y, 1.7, { ref:tg.ref, color:'#ff5a3c' });
+    /* ★v305 轮回漩涡已拆：敌人身上改由金佛掌作为唯一命中大视觉 */
     for(let i=0;i<6;i++){
       skAt(i*250, ()=>{
         if(!G || gameState !== 'playing') return;
@@ -24254,23 +24262,18 @@ function castSixPathsFist(){
        金佛掌改在函数开头以 palmStrike 起手：等离子先甩到敌人身后，掌再从敌人背后冲回来拍上。落点特效与伤害一律不变。 */
     skAt(370, ()=>{
       if(!G || gameState !== 'playing') return;
-      p257Spawn('sarira', cx, cy - 62, 22, {});
-      p257Spawn('chip', cx, cy - 62, 18, { col:'#ffd86b', ang:-Math.PI/2 });
+      p257Spawn('sarira', cx, cy - 62, 10, {});
+      p257Spawn('chip', cx, cy - 62, 8, { col:'#ffd86b', ang:-Math.PI/2 });
       /* 只留两道压地环，别把画面糊成一堆圈 */
       addEffect('hitRing', cx, cy - 58, 0.34, { color:'#fff6d8', r: 118 });
       addEffect('hitRing', cx, cy - 58, 0.46, { color:'#ffd86b', r: 196 });
-      addEffect('lightBloom', cx, cy - 62, 0.55, { r: 180, rays: 14, color:'#ffe6a0' });
     });
-    addEffect('samsaraVortex', cx, cy, 0.9, { color:'#ff5a3c', big:true });
-    addEffect('explosion', cx, cy, 1.0, { color:'#ffce6b', r:300 });
-    addEffect('hitRing', cx, cy, 0.8, { color:'#ffd86b', r:300 });
-    addEffect('skyCrack', cx, cy - 220, 1.1, { width:420, color:'#ffd86b' });
+    /* ★v305 敌人身上那团白光爆炸 已整团拆掉（原本这里是漩涡+爆炸+大光环+天裂），
+       改由起手就在路径上的金佛掌拍下来作为命中表现；只留地面两道压地环与金屑。 */
     /* 万法破除：无视敌人防御（opt.ignoreDef） */
     /* ★ v57：终极技伤害封顶——由 A*200 提升到 A*260 */
     meleeAoe(p, cx, cy, 320, A*260, { kb:640, launch:true, ignoreDef:true });
     meleeAoe(p, cx, cy, 540, A*46, { kb:240 });
-    addEffect('lightBloom', cx, cy - 50, 0.7, {r:250, rays:22, color:'#ffd86b'});      /* 六道终结：光爆 */
-    skBloomRing(cx, cy, 230, 12, '#ffce6b', 80);
     skShake(36, 0.5, '#ffd86b');
     fxHitstop(0.14);
   });
