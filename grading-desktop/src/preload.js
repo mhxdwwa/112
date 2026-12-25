@@ -10,6 +10,7 @@ const { ipcRenderer } = require('electron');
 window.__xqDesktopShell = true;
 window.__xqDesktopUser = { teacherName: '本机教师', teacherId: 'DESKTOP', isTeacher: true };
 window.__xqDesktopAI = (payload) => ipcRenderer.invoke('xq-ai-grade', payload || {});
+window.__xqDesktopDetect = (payload) => ipcRenderer.invoke('xq-ai-detect', payload || {});
 
 const messageListeners = [];
 const disconnectListeners = [];
@@ -40,7 +41,7 @@ const runtimeShim = {
   sendMessage(_extensionId, msg, callback) {
     let res = { ok: false };
     if (msg && msg.type === 'XQ_PING') {
-      res = { ok: true, version: '0.1.3-desktop', name: '学勤自动阅卷桌面版' };
+      res = { ok: true, version: '0.1.4-desktop', name: '学勤自动阅卷桌面版' };
     }
     if (typeof callback === 'function') setTimeout(() => { try { callback(res); } catch (e) { /* ignore */ } }, 0);
   },

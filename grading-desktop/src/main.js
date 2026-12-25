@@ -443,18 +443,11 @@ async function localAiGrade(payload, rubric, image) {
   }
 }
 
-async function aiGrade(payload) {
-  const rubric = payload && payload.rubric;
-  if (!rubric || !Array.isArray(rubric.questions) || !rubric.questions.length) throw new Error('缺少评分细则');
-  const image = payload && payload.imageBase64;
-  if (!image) throw new Error('缺少图片数据');
-  if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
-
-  const provider = payload.mode === 'ark' ? 'ark' : 'dashscope';
+async function callVisionApi(mode, prompt, image) {
+  const provider = mode === 'ark' ? 'ark' : 'dashscope';
   const cfg = provider === 'ark' ? readArkConfig() : readAiConfig();
   const useDirect = !!cfg.apiKey;
   const proxyUrl = process.env.XQ_GRADING_AI_PROXY || 'https://wscls.cn/api/grading-ai';
-  const prompt = buildGradingPrompt(rubric);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
   const reqBody = {
@@ -491,9 +484,74 @@ async function aiGrade(payload) {
   let data;
   try { data = JSON.parse(text); } catch (e) { throw new Error('视觉模型返回无法解析'); }
   const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
-  const obj = parseJsonFromModel(content);
+  if (!content) throw new Error('视觉模型没有返回内容');
+  return { content, model: cfg.model || provider };
+}
+
+async function aiGrade(payload) {
+  const rubric = payload && payload.rubric;
+  if (!rubric || !Array.isArray(rubric.questions) || !rubric.questions.length) throw new Error('缺少评分细则');
+  const image = payload && payload.imageBase64;
+  if (!image) throw new Error('缺少图片数据');
+  if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
+  const prompt = buildGradingPrompt(rubric);
+  const result = await callVisionApi(payload.mode, prompt, image);
+  const obj = parseJsonFromModel(result.content);
   const norm = normalizeModelGrade(obj, rubric);
-  return Object.assign({ model: cfg.model || provider }, norm);
+  return Object.assign({ model: result.model }, norm);
+}
+
+function buildDetectPrompt(totalHint) {
+  const total = Number(totalHint) || 100;
+  return '你是阅卷题目识别助手。请读取图片中的作业或试卷，识别作业标题、需要批改的题目（含小问），并给出每题的建议满分和详细评分建议。\n' +
+    '规则：\n' +
+    '1) title 填作业主题或题目名称（如“因式分解”），不要把学生姓名当作标题。\n' +
+    '2) prompt 只保留题目原文（数学式与文字题干），不要包含学生姓名、学号、学生写的答案、涂改或“不会哦”“不知道”这类作答内容。\n' +
+    '3) 本次作业总分固定为 ' + total + ' 分：所有题目的 max 之和必须恰好等于 ' + total + '；如果只有一题，该题 max 就是 ' + total + '。\n' +
+    '4) 默认阅卷原则（必须写进评分建议）：只要最终答案正确（含等价写法）就给满分，不计较书写、字迹潦草、是否写等号、步骤是否完整、括号全半角等细小问题；答案错误、只抄原题或写“不会”给 0 分；不得设置“书写工整分”或因格式细节扣分。\n' +
+    '5) gradingSuggestion 要详细可执行：写清满分条件（什么答案/等价写法算对）、常见错误答案及对应判分、书写宽容原则。\n' +
+    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号或小问","prompt":"题目原文","max":分值数字,"gradingSuggestion":"..."}]}。只识别图片中实际出现的题目，看不清不要编造。';
+}
+
+function normalizeDetected(obj) {
+  const rawQs = Array.isArray(obj && obj.questions) ? obj.questions : [];
+  const questions = [];
+  rawQs.forEach((q, i) => {
+    if (!q || typeof q !== 'object') return;
+    const promptText = String(q.prompt || '').trim();
+    if (!promptText) return;
+    let max = Number(q.max);
+    if (!Number.isFinite(max) || max <= 0) max = 10;
+    max = Math.round(Math.min(1000, max) * 10) / 10;
+    const label = String(q.label || ('第' + (i + 1) + '题')).trim() || ('第' + (i + 1) + '题');
+    const note = String(q.gradingSuggestion || q.note || '').trim();
+    questions.push({ label, prompt: promptText, max, note });
+  });
+  if (!questions.length) throw new Error('模型没有识别出题目');
+  return { title: String((obj && obj.title) || '自动识别题目').trim() || '自动识别题目', questions };
+}
+
+async function detectQuestions(payload) {
+  const image = payload && payload.imageBase64;
+  if (!image) throw new Error('缺少图片数据');
+  const prompt = buildDetectPrompt(payload && payload.totalHint);
+  // 题目识别始终走通义 API（本机密钥或学校代理），不受“本机 WorkBuddy 未登录”影响
+  const result = await callVisionApi('api', prompt, image);
+  let obj;
+  try { obj = parseJsonFromModel(result.content); } catch (e) {
+    throw new Error('题目识别结果不是合法 JSON：' + result.content.slice(0, 140));
+  }
+  const detected = normalizeDetected(obj);
+  const totalHint = Number(payload && payload.totalHint) || 100;
+  const sum = detected.questions.reduce((a, q) => a + q.max, 0);
+  if (totalHint > 0 && sum > 0 && Math.abs(sum - totalHint) > 0.05) {
+    let acc = 0;
+    detected.questions.forEach((q, i) => {
+      if (i === detected.questions.length - 1) q.max = Math.round((totalHint - acc) * 10) / 10;
+      else { q.max = Math.round((q.max / sum * totalHint) * 10) / 10; acc += q.max; }
+    });
+  }
+  return detected;
 }
 
 const gotLock = app.requestSingleInstanceLock();
@@ -523,6 +581,17 @@ if (!gotLock) {
         return result;
       } catch (e) {
         log('ai grade failed', (payload && payload.filename) || '', e && e.message);
+        throw e;
+      }
+    });
+    ipcMain.handle('xq-ai-detect', async (_evt, payload) => {
+      const started = Date.now();
+      try {
+        const result = await detectQuestions(payload || {});
+        log('ai detect ok', (Date.now() - started) + 'ms', result.questions.length + ' questions');
+        return result;
+      } catch (e) {
+        log('ai detect failed', e && e.message);
         throw e;
       }
     });

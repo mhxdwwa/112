@@ -66,3 +66,9 @@
 学校统一代理需在 Cloudflare Pages 项目环境变量中配置 `DASHSCOPE_API_KEY`（通义）或 `ARK_API_KEY`（豆包）并重新部署；当前线上 `/api/grading-ai` 对 POST 返回 503 表示尚未配置。
 
 提交给模型的 JSON 约定：`{"items":{"<id>":{"text":"学生作答转写","score":0,"reason":"判分依据","confidence":0.9}}}`；桌面主进程 `normalizeModelGrade()` 负责校验分值范围、汇总总分与低置信度标记。
+## 题目自动识别与评分建议（0.1.4）
+
+- 导入照片时（勾选“导入照片时自动识别题目”，默认开启，每批仅在首次导入触发一次）或点“从已导入照片识别题目与评分建议”，桌面主进程 `detectQuestions()` 用通义视觉模型读取照片，返回 `{"title","questions":[{"label","prompt","max","gradingSuggestion"}]}`。
+- “识别按总分”（默认 100）会写进提示词并把各题 `max` 按比例归一化到该总分，保证单题即 100 分。
+- 提示词强制“作对即满分、不计较书写与细小格式（等号/括号/步骤/字迹）”原则；`gradingSuggestion` 作为每题的评分要求自动填入编辑器（可修改后保存），随后点“开始批改”按此逐张判分。
+- 识别期间禁用导入/开始批改按钮，避免旧评分设置被并发使用；`window.__xqDesktopDetect` 对应主进程 IPC `xq-ai-detect`。

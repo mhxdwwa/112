@@ -7,7 +7,7 @@ const EXTENSION_ID = 'jikddkclmepeedepncmenjemoacihhgd'; // 固定 manifest key 
 const STORE_EXTENSION_ID = ''; // Edge 加载项上架通过后填入商店分配的扩展 ID
 const STORE_URL = ''; // Edge 加载项上架通过后填入商店详情页地址，可启用“一键安装并开始阅卷”
 const ZIP_URL = '/grading/grading-extension.zip';
-const DESKTOP_EXE_URL = 'https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/XueqinGrading-Setup-0.1.3.exe';
+const DESKTOP_EXE_URL = 'https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/XueqinGrading-Setup-0.1.4.exe';
 
 function extensionIds() { return [EXTENSION_ID, STORE_EXTENSION_ID].filter(Boolean); }
 
@@ -23,7 +23,7 @@ let detailIndex = null, detailTab = 'paper';
 let livePendingResolver = null;
 
 const S = { running: false, source: '', total: 0, records: [], timer: null };
-let LOCAL_QUEUE = [], LOCAL_SCORES = [], localSeq = 0, localGrading = false;
+let LOCAL_QUEUE = [], LOCAL_SCORES = [], localSeq = 0, localGrading = false, localDetecting = false;
 const LOCAL_SCORES_KEY = 'xq_local_scores_v1';
 const LOCAL_RUBRIC_KEY = 'xq_rubric_v1';
 
@@ -604,10 +604,11 @@ function rubricEditorRow(q) {
   const id = q.id || ('q' + Date.now());
   return '<div class="qeditrow" data-id="' + esc(id) + '">' +
     '<input type="text" data-f="label" placeholder="题号/名称" value="' + esc(q.label || '') + '">' +
-    '<input type="text" data-f="prompt" placeholder="题目内容（例：分解因式 3a²−12b²）" value="' + esc(q.prompt || '') + '">' +
-    '<input type="number" data-f="max" min="0.5" max="100" step="0.5" placeholder="满分" value="' + (q.max != null ? q.max : '') + '">' +
-    '<input type="text" data-f="note" placeholder="评分要求：得分点/扣分点/等价写法（可留空）" value="' + esc(q.note || '') + '">' +
-    '<button class="danger" data-del="1" title="删除该题">删</button></div>';
+    '<input type="text" data-f="prompt" placeholder="题目内容（例：因式分解 2a+8）" value="' + esc(q.prompt || '') + '">' +
+    '<input type="number" data-f="max" min="0.5" max="1000" step="0.5" placeholder="满分" value="' + (q.max != null ? q.max : '') + '">' +
+    '<button class="danger" data-del="1" title="删除该题">删</button>' +
+    '<textarea data-f="note" rows="2" placeholder="评分建议 / 评分要求：得分点、步骤分、扣分点、等价写法、书写宽容原则（AI 自动识别会填入，可修改）">' + esc(q.note || '') + '</textarea>' +
+    '</div>';
 }
 function renderRubricEditor() {
   const box = $('rubricEditor');
@@ -691,11 +692,68 @@ function saveRubricFromEditor() {
   saveRubricToStorage();
   renderRubric(); renderRubricEditor();
   if (sigChanged) markQueueForRegrade();
+  localAutoDetected = true;
   $('rubricMsg').textContent = '已保存：' + RUBRIC.questions.length + ' 题，满分 ' + RUBRIC.total + ' 分。' +
     (sigChanged && LOCAL_QUEUE.length ? '评分设置已变化，队列中照片需要重新批改。' : '');
   renderLocalQueue(); renderLocalScores(); updateLocalButtons();
   log('评分设置已保存：' + RUBRIC.title + '（' + RUBRIC.questions.length + ' 题，满分 ' + RUBRIC.total + ' 分）');
   return true;
+}
+let localAutoDetected = false;
+function applyDetectedRubric(detected) {
+  const stamp = Date.now().toString(36);
+  const questions = detected.questions.map((q, i) => ({
+    id: 'q' + (i + 1) + '_' + stamp,
+    label: q.label || ('第' + (i + 1) + '题'),
+    prompt: q.prompt,
+    max: q.max,
+    note: q.note || ''
+  }));
+  const next = normalizeRubric({ title: detected.title, tz: RUBRIC.tz || '17', exam: RUBRIC.exam || '', questions }, RUBRIC);
+  if (!next) throw new Error('识别出的题目内容无效');
+  const changed = rubricSignature(RUBRIC) !== rubricSignature(next);
+  RUBRIC = next;
+  saveRubricToStorage();
+  renderRubric(); renderRubricEditor();
+  if (changed) markQueueForRegrade();
+  renderLocalQueue(); renderLocalScores(); updateLocalButtons();
+  $('rubricMsg').textContent = '已自动填入 AI 识别的 ' + RUBRIC.questions.length + ' 道题与评分建议（建议总分 ' + RUBRIC.total + ' 分），可修改后点“保存评分设置”。';
+}
+async function detectQuestionsFromPhoto(entry) {
+  const msg = $('detectMsg');
+  if (localDetecting || localGrading) { if (msg) msg.textContent = '当前正在处理，请稍候…'; return false; }
+  if (!entry) {
+    if (msg) msg.textContent = '请先导入至少一张作业照片，再识别题目。';
+    return false;
+  }
+  if (typeof window.__xqDesktopDetect !== 'function') {
+    if (msg) msg.textContent = '自动识别题目需在桌面版中使用。';
+    return false;
+  }
+  if (msg) msg.textContent = '正在识别题目与评分建议…';
+  localDetecting = true; updateLocalButtons();
+  try {
+    const dataUrl = await readFileAsDataURL(entry.file);
+    const total = Number($('detectTotal') && $('detectTotal').value) || 100;
+    const detected = await window.__xqDesktopDetect({ imageBase64: dataUrl, totalHint: total });
+    if (!detected || !Array.isArray(detected.questions) || !detected.questions.length) throw new Error('未识别到题目');
+    applyDetectedRubric(detected);
+    if (msg) msg.textContent = '已识别 ' + detected.questions.length + ' 道题（建议总分 ' + RUBRIC.total + ' 分）；核对后可修改，直接点“开始批改”即可。';
+    log('已从照片自动识别题目与评分建议：' + detected.questions.length + ' 题，建议总分 ' + RUBRIC.total + ' 分');
+    return true;
+  } catch (e) {
+    let m = String((e && e.message) || e);
+    if (m.indexOf('Error invoking remote method') === 0) {
+      const pos = m.lastIndexOf(': ');
+      if (pos >= 0) m = m.slice(pos + 2);
+    }
+    if (msg) msg.textContent = '题目识别失败：' + m;
+    log('题目自动识别失败：' + m, 'w');
+    return false;
+  } finally {
+    localDetecting = false;
+    updateLocalButtons();
+  }
 }
 function resetRubricToDefault() {
   if (!DEFAULT_RUBRIC) return;
@@ -834,6 +892,7 @@ function renderLocalQueue() {
       if (entry.status === 'grading') return;
       try { URL.revokeObjectURL(entry.url); } catch (e) { /* ignore */ }
       LOCAL_QUEUE = LOCAL_QUEUE.filter((x) => x.id !== entry.id);
+      if (!LOCAL_QUEUE.length) localAutoDetected = false;
       renderLocalQueue(); updateLocalButtons();
     };
   });
@@ -844,12 +903,14 @@ function updateLocalButtons() {
   const btn = $('btnLocalGrade');
   if (!btn) return;
   const n = LOCAL_QUEUE.filter(needsGrading).length;
-  btn.disabled = localGrading || n === 0;
-  btn.textContent = localGrading ? '正在批改…' : (n ? '开始批改（' + n + ' 张）' : (LOCAL_QUEUE.length ? '已全部批改' : '开始批改'));
+  btn.disabled = localGrading || localDetecting || n === 0;
+  btn.textContent = localGrading ? '正在批改…' : (localDetecting ? '正在识别题目…' : (n ? '开始批改（' + n + ' 张）' : (LOCAL_QUEUE.length ? '已全部批改' : '开始批改')));
   const pick = $('btnLocalPick');
-  if (pick) pick.disabled = localGrading;
+  if (pick) pick.disabled = localGrading || localDetecting;
+  const detectBtn = $('btnDetectQuestions');
+  if (detectBtn) detectBtn.disabled = localGrading || localDetecting || !LOCAL_QUEUE.length;
   const saveAll = $('btnLocalSaveAll');
-  if (saveAll) saveAll.disabled = localGrading || !LOCAL_QUEUE.some((e) => !e.saved);
+  if (saveAll) saveAll.disabled = localGrading || localDetecting || !LOCAL_QUEUE.some((e) => !e.saved);
 }
 function saveQueueEntry(entry) {
   const scores = {};
@@ -1061,8 +1122,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.target.value = '';
     const imgs = files.filter((f) => /^image\//i.test(f.type || ''));
     if (!imgs.length) return;
+    const beforeLen = LOCAL_QUEUE.length;
     for (const f of imgs) addLocalFile(f);
-    $('localMsg').textContent = '已导入 ' + imgs.length + ' 张照片，请核对姓名；确认题目与分值已保存后，点“开始批改”。';
+    const firstEntry = LOCAL_QUEUE[beforeLen] || null;
+    let detected = false;
+    const autoBox = $('autoDetectToggle');
+    if ((!autoBox || autoBox.checked) && !localAutoDetected) {
+      $('localMsg').textContent = '已导入 ' + imgs.length + ' 张照片，正在自动识别题目与评分建议…';
+      detected = await detectQuestionsFromPhoto(firstEntry);
+      localAutoDetected = detected;
+    }
+    $('localMsg').textContent = detected
+      ? '已导入 ' + imgs.length + ' 张并自动识别题目与评分建议，核对后点“开始批改”。'
+      : '已导入 ' + imgs.length + ' 张照片，请核对姓名与评分设置后点“开始批改”。';
+  };
+  $('btnDetectQuestions').onclick = async () => {
+    const entry = LOCAL_QUEUE.find((e) => e.file) || null;
+    const ok = await detectQuestionsFromPhoto(entry);
+    if (ok) localAutoDetected = true;
   };
   $('btnLocalGrade').onclick = () => startLocalGrading();
   $('btnLocalSaveAll').onclick = () => {

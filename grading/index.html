@@ -87,8 +87,9 @@
  .localrow.done{border-color:#bbf7d0;background:#f8fff9}
  .localrow .ltag.warn{color:var(--amber)}
  .step{font-size:13px;margin:14px 0 6px;color:#14213d}
- .qeditrow{display:grid;grid-template-columns:86px minmax(160px,1.35fr) 66px minmax(160px,1.25fr) 46px;gap:6px;margin-bottom:6px;align-items:center}
- .qeditrow input{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px inherit;background:#fff}
+ .qeditrow{display:grid;grid-template-columns:86px minmax(200px,1.55fr) 72px 50px;gap:6px;margin-bottom:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;align-items:center}
+ .qeditrow input,.qeditrow textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px inherit;background:#fff}
+ .qeditrow textarea{grid-column:1 / -1;min-height:46px;resize:vertical;line-height:1.5}
  .qeditrow button{padding:6px 8px;width:100%}
  @media(max-width:1000px){main{grid-template-columns:1fr}.livegrid{grid-template-columns:1fr}.qeditrow{grid-template-columns:1fr 1fr}}
 </style>
@@ -157,9 +158,15 @@
    <h2><span>本地作业导入与自动批改</span><span class="small" id="localHint">① 设置题目与分值 → ② 导入照片 → ③ 开始批改 → ④ 成绩列表</span></h2>
 
    <h3 class="step">① 设置本次批改的题目与分值（批改前先设好并保存）</h3>
-   <div class="small" style="margin-bottom:8px">按你实际要批的作业填写：题号/名称、题目内容、满分、评分要求（得分点、扣分点、等价写法）。批改时 AI 会逐题按这里的题目和分值给分，不再固定为 Q1/Q2/Q3。</div>
+   <div class="small" style="margin-bottom:8px">不必每次手工输入：导入照片后会自动识别题目、分配建议分值并给出详细评分建议，填入下面的题目列表；也可点“从已导入照片识别题目与评分建议”重新识别，或直接修改每道题的题目内容、满分与评分要求。</div>
    <div class="row" style="margin-bottom:8px">
     <label class="small">评分标题 <input type="text" id="rubricTitleInput" placeholder="例如：第17题 因式分解" style="width:min(420px,60vw)"></label>
+   </div>
+   <div class="row" style="margin-bottom:8px">
+    <label class="small">识别按总分 <input type="number" id="detectTotal" value="100" min="1" max="1000" step="1" style="width:72px"> 分</label>
+    <button id="btnDetectQuestions">从已导入照片识别题目与评分建议</button>
+    <label class="small"><input type="checkbox" id="autoDetectToggle" checked> 导入照片时自动识别题目</label>
+    <span class="small" id="detectMsg"></span>
    </div>
    <div id="rubricEditor"></div>
    <div class="row" style="margin:8px 0 12px">
