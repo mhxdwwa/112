@@ -845,6 +845,104 @@ function drawPreview(){
   mx.setLineDash([]);
 }
 
+// === REALISTIC COMPASS RENDERING ===
+function updateCompassInfo(){
+  const el=document.getElementById('compassInfo');
+  if(!el)return;
+  const ds=G.drawState;
+  const r=(G.tool==='compass'&&ds&&ds.type==='compass'&&ds.step===2)?ds.radius:(G.compassRadius||0);
+  el.textContent=r>0?('半径 '+r.toFixed(2)):'半径 --';
+}
+
+function drawCompassRig(p1,pencilX,pencilY){
+  // Two legs of equal length meet at the hinge; the whole compass rotates with the needle-to-pencil line
+  const dx=pencilX-p1.x,dy=pencilY-p1.y;
+  const d=Math.hypot(dx,dy);
+  if(d<0.5)return;
+  const ux=dx/d,uy=dy/d;
+  // Perpendicular direction that rotates together with the compass (canvas y points down)
+  const nx=uy,ny=-ux;
+  const legLen=Math.max(d*0.62,62);
+  const half=Math.min(d/2,legLen*0.98);
+  const h=Math.sqrt(Math.max(0,legLen*legLen-half*half));
+  const H={x:(p1.x+pencilX)/2+nx*h,y:(p1.y+pencilY)/2+ny*h};
+
+  ox.save();
+  ox.shadowColor='rgba(15,23,42,0.18)';ox.shadowBlur=8;ox.shadowOffsetY=3;
+
+  // Top knurled handle, collinear with the hinge axis
+  const handleLen=26,handleW=11;
+  const hx=H.x+nx*handleLen,hy=H.y+ny*handleLen;
+  ox.strokeStyle='#374151';ox.lineWidth=handleW;ox.lineCap='round';
+  ox.beginPath();ox.moveTo(H.x+nx*4,H.y+ny*4);ox.lineTo(hx,hy);ox.stroke();
+  ox.strokeStyle='#9ca3af';ox.lineWidth=handleW-5;
+  ox.beginPath();ox.moveTo(H.x+nx*6,H.y+ny*6);ox.lineTo(hx-nx*2,hy-ny*2);ox.stroke();
+  const tx=-ny,ty=nx;
+  ox.strokeStyle='#4b5563';ox.lineWidth=1.2;
+  for(let t=8;t<=handleLen-4;t+=4){
+    const cx=H.x+nx*t,cy=H.y+ny*t;
+    ox.beginPath();ox.moveTo(cx-tx*(handleW*0.36),cy-ty*(handleW*0.36));
+    ox.lineTo(cx+tx*(handleW*0.36),cy+ty*(handleW*0.36));ox.stroke();
+  }
+  ox.fillStyle='#4b5563';
+  ox.beginPath();ox.arc(hx+nx*2,hy+ny*2,handleW*0.55,0,Math.PI*2);ox.fill();
+  ox.shadowColor='transparent';
+
+  function legTo(endX,endY){
+    const vx=endX-H.x,vy=endY-H.y,len=Math.hypot(vx,vy)||1;
+    const u=vx/len,v=vy/len;
+    const sx=endX-u*13,sy=endY-v*13;
+    ox.strokeStyle='#4b5563';ox.lineWidth=6.5;ox.lineCap='round';
+    ox.beginPath();ox.moveTo(H.x,H.y);ox.lineTo(sx,sy);ox.stroke();
+    ox.strokeStyle='#d1d5db';ox.lineWidth=3.2;
+    ox.beginPath();ox.moveTo(H.x,H.y);ox.lineTo(sx,sy);ox.stroke();
+    return{u:u,v:v,sx:sx,sy:sy};
+  }
+
+  // Needle leg: metal clamp and a fine steel point pinned at the center
+  const needle=legTo(p1.x,p1.y);
+  ox.fillStyle='#6b7280';
+  ox.beginPath();ox.arc(needle.sx,needle.sy,3.4,0,Math.PI*2);ox.fill();
+  ox.strokeStyle='#374151';ox.lineWidth=1.8;
+  ox.beginPath();ox.moveTo(needle.sx,needle.sy);ox.lineTo(p1.x,p1.y);ox.stroke();
+  ox.strokeStyle='rgba(156,163,175,0.9)';ox.lineWidth=1;
+  ox.beginPath();ox.moveTo(needle.sx-1,needle.sy-1);ox.lineTo(p1.x,p1.y);ox.stroke();
+  // Needle hole marker at center
+  ox.strokeStyle='#1f2937';ox.lineWidth=1.2;
+  ox.beginPath();ox.arc(p1.x,p1.y,3,0,Math.PI*2);ox.stroke();
+  ox.beginPath();ox.moveTo(p1.x-7,p1.y);ox.lineTo(p1.x+7,p1.y);
+  ox.moveTo(p1.x,p1.y-7);ox.lineTo(p1.x,p1.y+7);ox.stroke();
+
+  // Pencil leg: metal clamp, sharpened wooden tip and a colored lead point
+  const pencil=legTo(pencilX,pencilY);
+  const px=pencil.sx,py=pencil.sy;
+  const pw=3.2;
+  ox.fillStyle='#6b7280';
+  ox.beginPath();ox.arc(px,py,3.4,0,Math.PI*2);ox.fill();
+  ox.fillStyle='#e0b072';
+  ox.beginPath();
+  ox.moveTo(px-pencil.v*pw,py+pencil.u*pw);
+  ox.lineTo(px+pencil.v*pw,py-pencil.u*pw);
+  ox.lineTo(pencilX,pencilY);
+  ox.closePath();ox.fill();
+  ox.fillStyle=G.color;
+  ox.beginPath();
+  ox.arc(pencilX-pencil.u*3,pencilY-pencil.v*3,1.9,0,Math.PI*2);
+  ox.fill();
+  ox.beginPath();ox.arc(pencilX,pencilY,1.2,0,Math.PI*2);ox.fill();
+
+  // Hinge screw and highlight
+  ox.fillStyle='#374151';
+  ox.beginPath();ox.arc(H.x,H.y,7.5,0,Math.PI*2);ox.fill();
+  ox.fillStyle='#e5e7eb';
+  ox.beginPath();ox.arc(H.x,H.y,4.6,0,Math.PI*2);ox.fill();
+  ox.strokeStyle='#6b7280';ox.lineWidth=1.2;
+  ox.beginPath();ox.moveTo(H.x-2.6,H.y-2.6);ox.lineTo(H.x+2.6,H.y+2.6);ox.stroke();
+  ox.fillStyle='#ffffff';
+  ox.beginPath();ox.arc(H.x-2.2,H.y-2.2,1.4,0,Math.PI*2);ox.fill();
+  ox.restore();
+}
+
 function drawOverlay(){
   const W=cw.clientWidth,H=cw.clientHeight;
   ox.clearRect(0,0,W,H);
@@ -892,107 +990,41 @@ function drawOverlay(){
   }
 
   if(ds.type==='compass'){
+    ox.save();
     const p1=m2p(ds.center.x,ds.center.y);
+    const angleCanvas=Math.atan2(G.mpy-p1.y,G.mpx-p1.x);
+    const labelBox=(text,x,y)=>{
+      ox.font='bold 12px JetBrains Mono';ox.textAlign='center';ox.textBaseline='middle';
+      const tw=ox.measureText(text).width;
+      ox.fillStyle='rgba(255,255,255,0.88)';
+      ox.fillRect(x-tw/2-5,y-9,tw+10,18);
+      ox.fillStyle='#2563eb';ox.fillText(text,x,y);
+    };
     if(ds.step===1){
-      // 如果有记住的半径，显示固定半径的预览圆；否则显示跟随鼠标的预览
-      const previewRadius = (G.compassRadius !== null && G.compassRadius > 0) ? G.compassRadius : Math.hypot(cur.x-ds.center.x,cur.y-ds.center.y);
-      const r=previewRadius*G.scale;
+      // Needle is pinned; pencil leg opens with the pointer
+      const pr=Math.hypot(cur.x-ds.center.x,cur.y-ds.center.y);
+      const r=pr*G.scale;
       ox.strokeStyle='#9ca3af';ox.lineWidth=1.5;ox.setLineDash([4,4]);
       ox.beginPath();ox.arc(p1.x,p1.y,r,0,Math.PI*2);ox.stroke();ox.setLineDash([]);
-      
-      // 如果有记住的半径，铅笔端显示在圆周上；否则跟随鼠标
-      let pencilX, pencilY;
-      if(G.compassRadius !== null && G.compassRadius > 0){
-        const angle = Math.atan2(cur.y-ds.center.y, cur.x-ds.center.x);
-        pencilX = p1.x + Math.cos(angle) * r;
-        pencilY = p1.y + Math.sin(angle) * r;
-      } else {
-        pencilX = curP.x;
-        pencilY = curP.y;
-      }
-      
-      // 计算铰链位置：在圆心和铅笔端的中点上方
-      // 铰链应该在两个腿的交点，让圆规看起来更真实
-      const midX = (p1.x + pencilX) / 2;
-      const midY = (p1.y + pencilY) / 2;
-      const hingeHeight = Math.max(r * 0.5, 30); // 铰链高度
-      const hingeX = midX;
-      const hingeY = midY - hingeHeight;
-      
-      // 绘制圆规
-      // 针腿（从铰链到圆心）
-      ox.strokeStyle='#6b7280';ox.lineWidth=3;ox.lineCap='round';
-      ox.beginPath();ox.moveTo(hingeX,hingeY);ox.lineTo(p1.x,p1.y);ox.stroke();
-      
-      // 铅笔腿（从铰链到铅笔端）
-      ox.beginPath();ox.moveTo(hingeX,hingeY);ox.lineTo(pencilX,pencilY);ox.stroke();
-      
-      // 铰链（顶部圆形手柄）
-      ox.fillStyle='#374151';
-      ox.beginPath();ox.arc(hingeX,hingeY,6,0,Math.PI*2);ox.fill();
-      ox.strokeStyle='#1f2937';ox.lineWidth=1.5;
-      ox.beginPath();ox.arc(hingeX,hingeY,6,0,Math.PI*2);ox.stroke();
-      
-      // 针尖（圆心处）
-      ox.fillStyle='#1f2937';
-      ox.beginPath();ox.arc(p1.x,p1.y,2.5,0,Math.PI*2);ox.fill();
-      
-      // 铅笔端（红色）
-      ox.fillStyle='#dc2626';
-      ox.beginPath();ox.arc(pencilX,pencilY,4,0,Math.PI*2);ox.fill();
-      ox.strokeStyle='#991b1b';ox.lineWidth=1;
-      ox.beginPath();ox.arc(pencilX,pencilY,4,0,Math.PI*2);ox.stroke();
-      
-      // 显示半径数值
-      if(G.compassRadius !== null && G.compassRadius > 0){
-        ox.fillStyle='rgba(37,99,235,0.9)';ox.font='bold 12px JetBrains Mono';ox.textAlign='center';
-        ox.fillText('r='+G.compassRadius.toFixed(2), p1.x, p1.y - r - 10);
-      }
-    }else if(ds.step===2&&ds.drawing){
+      drawCompassRig(p1,curP.x,curP.y);
+      if(r>8)labelBox('r='+pr.toFixed(2),(p1.x+curP.x)/2,(p1.y+curP.y)/2);
+    }else if(ds.step===2){
+      // Radius is locked; pencil rotates around the pinned needle
       const r=ds.radius*G.scale;
-      const currentAngleCanvas=ds.startAngleCanvas+ds.totalAngle;
-      // Draw arc preview using accumulated angle
-      const anticlockwise=ds.totalAngle<0;
-      ox.strokeStyle=G.color;ox.lineWidth=2;
-      ox.beginPath();
-      ox.arc(p1.x,p1.y,r,ds.startAngleCanvas,currentAngleCanvas,anticlockwise);
-      ox.stroke();
-      
-      // 计算铅笔端位置
-      const pencilX=p1.x+Math.cos(currentAngleCanvas)*r;
-      const pencilY=p1.y+Math.sin(currentAngleCanvas)*r;
-      
-      // 计算铰链位置
-      const midX = (p1.x + pencilX) / 2;
-      const midY = (p1.y + pencilY) / 2;
-      const hingeHeight = Math.max(r * 0.5, 30);
-      const hingeX = midX;
-      const hingeY = midY - hingeHeight;
-      
-      // 绘制圆规
-      // 针腿
-      ox.strokeStyle='#6b7280';ox.lineWidth=3;ox.lineCap='round';
-      ox.beginPath();ox.moveTo(hingeX,hingeY);ox.lineTo(p1.x,p1.y);ox.stroke();
-      
-      // 铅笔腿
-      ox.beginPath();ox.moveTo(hingeX,hingeY);ox.lineTo(pencilX,pencilY);ox.stroke();
-      
-      // 铰链
-      ox.fillStyle='#374151';
-      ox.beginPath();ox.arc(hingeX,hingeY,6,0,Math.PI*2);ox.fill();
-      ox.strokeStyle='#1f2937';ox.lineWidth=1.5;
-      ox.beginPath();ox.arc(hingeX,hingeY,6,0,Math.PI*2);ox.stroke();
-      
-      // 针尖
-      ox.fillStyle='#1f2937';
-      ox.beginPath();ox.arc(p1.x,p1.y,2.5,0,Math.PI*2);ox.fill();
-      
-      // 铅笔端
-      ox.fillStyle='#dc2626';
-      ox.beginPath();ox.arc(pencilX,pencilY,4,0,Math.PI*2);ox.fill();
-      ox.strokeStyle='#991b1b';ox.lineWidth=1;
-      ox.beginPath();ox.arc(pencilX,pencilY,4,0,Math.PI*2);ox.stroke();
+      ox.strokeStyle='rgba(156,163,175,0.65)';ox.lineWidth=1.2;ox.setLineDash([4,4]);
+      ox.beginPath();ox.arc(p1.x,p1.y,r,0,Math.PI*2);ox.stroke();ox.setLineDash([]);
+      if(ds.drawing&&Math.abs(ds.totalAngle)>0.001){
+        ox.strokeStyle=G.color;ox.lineWidth=2;
+        ox.beginPath();
+        ox.arc(p1.x,p1.y,r,ds.startAngleCanvas,ds.startAngleCanvas+ds.totalAngle,ds.totalAngle<0);
+        ox.stroke();
+      }
+      const pencilX=p1.x+Math.cos(angleCanvas)*r;
+      const pencilY=p1.y+Math.sin(angleCanvas)*r;
+      drawCompassRig(p1,pencilX,pencilY);
+      labelBox('r='+ds.radius.toFixed(2),(p1.x+pencilX)/2,(p1.y+pencilY)/2);
     }
+    ox.restore();
   }
 
   // Triangle/quad multi-click preview
@@ -1995,7 +2027,7 @@ function setTool(t){
     sphere:'点击球心，再点击球面一点确定半径',
     unfold:'选择立体图形，点击放置展开图',
     ruler:'点击起点，再点击终点放置直尺',
-    compass:'点击圆心，再按住鼠标拖动画弧（半径会自动记住，可连续使用）',
+    compass:'先点一下扎下针尖，移动鼠标张开圆规再点一下定半径；之后按住绕圆心拖动画弧，单击别处可挪针尖',
     pen:'按住鼠标自由绘画，可调节画笔大小',
     eraser:'按住鼠标拖动擦除；触屏可用手掌直接滑过擦除，也可调节擦除范围大小',
   };
@@ -2004,6 +2036,8 @@ function setTool(t){
   // Show/hide eraser size slider
   if(eraserSizeWrap)eraserSizeWrap.style.display=t==='eraser'?'flex':'none';
   if(window.penSizeWrap)window.penSizeWrap.style.display=t==='pen'?'flex':'none';
+  if(window.compassWrap)window.compassWrap.style.display=t==='compass'?'flex':'none';
+  updateCompassInfo();
   // Show/hide pen color panel and position it above the pen button
   const pcp=document.getElementById('penColorRow');
   // Clear any existing pen color timer
@@ -2378,23 +2412,32 @@ function onDown(e){
     draw();return;
   }
 
-  // Compass: click center, then press+drag to draw arc
+  // Compass: pin needle -> open legs to set radius -> rotate around needle to draw
   if(t==='compass'){
-    if(!G.drawState||G.drawState.type!=='compass'){
-      // 如果已经有记住的半径，直接进入画弧模式（点击圆心即可）
-      const hasRadius = G.compassRadius !== null && G.compassRadius > 0;
+    const ds=G.drawState;
+    if(!ds||ds.type!=='compass'){
       G.drawState={
-        type:'compass',
-        step: hasRadius ? 1 : 1,  // 始终从step 1开始，但如果有半径则不需要拖动设定
-        center:{x:sp.x,y:sp.y},
-        radius: G.compassRadius || 0,
+        type:'compass',step:1,center:{x:sp.x,y:sp.y},radius:0,
         startAngle:0,endAngle:0,startAngleCanvas:0,endAngleCanvas:0,drawing:false
       };
-      // 如果有记住的半径，显示提示
-      if(hasRadius){
-        showToast('圆规半径: ' + G.compassRadius.toFixed(2) + '，按住鼠标拖动画弧');
+      G.compassRadius=null;
+      showToast('针尖已扎下：移动鼠标张开圆规，再点一下定半径');
+    }else if(ds.step===1){
+      const r=Math.hypot(m.x-ds.center.x,m.y-ds.center.y);
+      if(r<0.08){
+        showToast('请把铅笔脚拉开一点，再点一下定半径');
+      }else{
+        ds.radius=r;ds.step=2;G.compassRadius=r;
+        showToast('半径 '+r.toFixed(2)+' 已固定：按住并绕圆心拖动画弧');
       }
+    }else if(ds.step===2){
+      const p1=m2p(ds.center.x,ds.center.y);
+      const a=Math.atan2(py-p1.y,px-p1.x);
+      ds.downCenter={x:sp.x,y:sp.y};
+      ds.startAngleCanvas=a;ds.prevAngleCanvas=a;
+      ds.totalAngle=0;ds.endAngleCanvas=a;ds.drawing=true;
     }
+    updateCompassInfo();
     draw();return;
   }
 
@@ -2482,32 +2525,11 @@ function onMove(e){
     return;
   }
 
-  // Compass: activate drawing on press+drag from center
-  if(G.tool==='compass'&&G.drawState&&G.drawState.step===1&&G.pointerDown&&!G.drawState.drawing){
-    const r=Math.hypot(m.x-G.drawState.center.x,m.y-G.drawState.center.y);
-    if(r>0.05){
-      // 如果有记住的半径，直接使用；否则用当前拖动距离作为半径
-      const useRadius = (G.compassRadius !== null && G.compassRadius > 0) ? G.compassRadius : r;
-      G.drawState.radius=useRadius;
-      const p1=m2p(G.drawState.center.x,G.drawState.center.y);
-      const curP=m2p(m.x,m.y);
-      const startAngleCanvas=Math.atan2(curP.y-p1.y,curP.x-p1.x);
-      G.drawState.startAngleCanvas=startAngleCanvas;
-      G.drawState.prevAngleCanvas=startAngleCanvas;
-      G.drawState.totalAngle=0;
-      G.drawState.endAngleCanvas=startAngleCanvas;
-      G.drawState.step=2;
-      G.drawState.drawing=true;
-    }
-  }
-
-  // Compass drawing: update arc by accumulating angle delta
+  // Compass: pencil end rotates on the fixed circle while the needle stays pinned
   if(G.tool==='compass'&&G.drawState&&G.drawState.step===2&&G.drawState.drawing&&G.pointerDown){
     const p1=m2p(G.drawState.center.x,G.drawState.center.y);
-    const curP=m2p(m.x,m.y);
-    const newAngle=Math.atan2(curP.y-p1.y,curP.x-p1.x);
+    const newAngle=Math.atan2(py-p1.y,px-p1.x);
     let delta=newAngle-G.drawState.prevAngleCanvas;
-    // Normalize delta to [-π, π]
     while(delta>Math.PI)delta-=2*Math.PI;
     while(delta<-Math.PI)delta+=2*Math.PI;
     G.drawState.totalAngle+=delta;
@@ -2698,7 +2720,7 @@ function onUp(e){
   }
   if(G.dragging){G.dragging=false;G.dragObj=null;G.rotating=false;G.rotPivot=null;G.rotOrig=null;G.rotCenter=null}
   
-  // Finalize compass arc
+  // Finalize compass arc while keeping the needle pinned and the opening intact
   if(G.tool==='compass'&&G.drawState&&G.drawState.step===2&&G.drawState.drawing){
     const ds=G.drawState;
     if(Math.abs(ds.totalAngle)>0.05){
@@ -2711,11 +2733,17 @@ function onUp(e){
         anticlockwise:ds.totalAngle<0,
         color:G.color
       });
-      // 记住圆规半径，下次可以直接使用
-      G.compassRadius = ds.radius;
+      G.compassRadius=ds.radius;
+    }else if(ds.downCenter){
+      // A plain click with the radius already set moves the pinned needle, keeping the opening
+      ds.center={x:ds.downCenter.x,y:ds.downCenter.y};
+      showToast('针尖已移到新位置，半径 '+ds.radius.toFixed(2)+' 保持不变；按住拖动画弧');
     }
-    // 清除画弧状态，但保持圆规工具激活，可以继续画弧
-    G.drawState=null;
+    ds.drawing=false;
+    ds.totalAngle=0;
+    ds.startAngleCanvas=ds.endAngleCanvas;
+    ds.prevAngleCanvas=ds.endAngleCanvas;
+    updateCompassInfo();
     draw();
   }
   
@@ -2983,6 +3011,7 @@ tbHTML+='<button class="tg" id="tgFuncGraph">函数图像</button>';
 tbHTML+='<button class="tg" id="tgPhoto">📷 拍照</button>';
 tbHTML+='<span class="pair-code-inline" id="pairCodeDisplay" style="display:none"><span class="pair-code-label">配对码:</span><span class="pair-code-value" id="pairCodeValue">------</span><span class="pair-code-status" id="pairCodeStatus">等待上传...</span></span>';
 tbHTML+='<div id="eraserSizeWrap" style="display:none;align-items:center;gap:4px;flex-shrink:0"><span style="font-size:11px;color:#111827;font-weight:600;white-space:nowrap">擦除范围</span><input type="range" id="eraserSize" min="10" max="80" value="40" style="width:60px;height:4px;-webkit-appearance:none;background:var(--bd);border-radius:2px;outline:none"><span id="eraserSizeVal" style="font-size:11px;color:#111827;font-weight:600;min-width:20px;font-family:var(--m)">40</span></div>';
+tbHTML+='<div id="compassWrap" style="display:none;align-items:center;gap:5px;flex-shrink:0"><span id="compassInfo" style="font-size:11px;color:#111827;font-weight:600;white-space:nowrap;font-family:var(--m)">半径 --</span><button class="tg" id="btnCompassReset" title="松开圆规重新张开，针尖位置不变">重张</button></div>';
 tbHTML+='<div id="penSizeWrap" style="display:none;align-items:center;gap:4px;flex-shrink:0"><span style="font-size:11px;color:#111827;font-weight:600;white-space:nowrap">画笔大小</span><input type="range" id="penSize" min="1" max="20" step="0.5" value="2.5" style="width:60px;height:4px;-webkit-appearance:none;background:var(--bd);border-radius:2px;outline:none"><span id="penSizeVal" style="font-size:11px;color:#111827;font-weight:600;min-width:20px;font-family:var(--m)">2.5</span></div>';
 // Center spacer
 tbHTML+='<div style="flex:1"></div>';
@@ -3022,6 +3051,26 @@ penSizeSlider.addEventListener('input',e=>{
   G.penSize=parseFloat(e.target.value);
   penSizeVal.textContent=e.target.value;
 });
+
+// Compass: loosen hinge to re-open the legs without lifting the needle
+window.compassWrap=document.getElementById('compassWrap');
+const btnCompassReset=document.getElementById('btnCompassReset');
+if(btnCompassReset){
+  btnCompassReset.addEventListener('click',()=>{
+    if(G.tool!=='compass'){setTool('compass');return}
+    const ds=G.drawState;
+    if(ds&&ds.type==='compass'&&ds.step===2){
+      ds.step=1;ds.radius=0;ds.drawing=false;ds.totalAngle=0;
+      G.compassRadius=null;
+      showToast('圆规已松开：移动鼠标重新张开，再点一下定半径');
+    }else{
+      G.drawState=null;
+      showToast('圆规：先点一下扎下针尖');
+    }
+    updateCompassInfo();
+    draw();
+  });
+}
 
 // === PEN COLOR PALETTE ===
 const penColors=['#2563eb','#dc2626','#059669','#d97706','#7c3aed','#0891b2','#111827','#6b7280','#ec4899','#f97316','#84cc16','#14b8a6'];
