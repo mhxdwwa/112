@@ -183,8 +183,8 @@
     <label class="small">批改方式
      <select id="localAiMode" title="豆包桌面客户端与 WorkBuddy 桌面端都没有对外公开的静默调用接口：豆包选项走火山方舟 API；WorkBuddy 选项走本机 CLI，需要 CLI 已登录。">
       <option value="api">通义千问 API（本机密钥 / 学校代理）</option>
-      <option value="ark">豆包（火山方舟 API，需密钥）</option>
-      <option value="local">本机 WorkBuddy CLI（需已登录）</option>
+      <option value="ark">豆包（火山方舟 API，缺密钥自动改用通义）</option>
+      <option value="local">本机 WorkBuddy CLI（未登录自动改用通义）</option>
      </select>
     </label>
     <button class="primary" id="btnLocalGrade" disabled>开始批改</button>

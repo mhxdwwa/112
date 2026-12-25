@@ -941,9 +941,15 @@ function readFileAsDataURL(file) {
     fr.readAsDataURL(file);
   });
 }
-async function requestAiGrade(entry) {
-  const dataUrl = await readFileAsDataURL(entry.file);
-  const mode = ($('localAiMode') && $('localAiMode').value) || 'api';
+function cleanAiError(e) {
+  let m = String((e && e.message) || e);
+  if (m.indexOf('Error invoking remote method') === 0) {
+    const pos = m.lastIndexOf(': ');
+    if (pos >= 0) m = m.slice(pos + 2);
+  }
+  return m;
+}
+async function callAiOnce(entry, mode, dataUrl) {
   if (typeof window.__xqDesktopAI === 'function') {
     return await window.__xqDesktopAI({ imageBase64: dataUrl, filename: entry.fileName, name: entry.name, rubric: RUBRIC, mode });
   }
@@ -955,6 +961,21 @@ async function requestAiGrade(entry) {
   });
   if (!res.ok) throw new Error('识别接口 HTTP ' + res.status);
   return await res.json();
+}
+async function requestAiGrade(entry) {
+  const dataUrl = await readFileAsDataURL(entry.file);
+  const mode = ($('localAiMode') && $('localAiMode').value) || 'api';
+  try {
+    const data = await callAiOnce(entry, mode, dataUrl);
+    if (data) data._usedMode = mode;
+    return data;
+  } catch (e) {
+    if (mode === 'api') throw e;
+    log('所选批改方式不可用：' + cleanAiError(e) + '；自动改用通义千问 API 批改本张。', 'w');
+    const data = await callAiOnce(entry, 'api', dataUrl);
+    if (data) { data._usedMode = 'api'; data._fallbackFrom = mode; }
+    return data;
+  }
 }
 function normalizeAiScores(data) {
   if (!data || !data.scores || typeof data.scores !== 'object') return null;
@@ -999,10 +1020,13 @@ async function recognizeLocalPhoto(entry) {
     entry.details = g.details || [];
     entry.autoReason = g.reason || '';
     entry.lastError = '';
-    log('自动批改：' + entry.name + ' → ' + g.score + ' / ' + RUBRIC.total + ' 分（置信度 ' + Number(g.confidence || 0).toFixed(2) + '）' + (g.needsReview ? '；待复核' : ''), g.needsReview ? 'w' : '');
+    entry.usedFallback = data._fallbackFrom || '';
+    entry.gradeMode = data._usedMode || '';
+    log('自动批改：' + entry.name + ' → ' + g.score + ' / ' + RUBRIC.total + ' 分（置信度 ' + Number(g.confidence || 0).toFixed(2) + '）' +
+      (entry.usedFallback ? '（已从不可用方式自动改用通义 API）' : '') + (g.needsReview ? '；待复核' : ''), g.needsReview ? 'w' : '');
     return g;
   } catch (e) {
-    const msg = String((e && e.message) || e).replace(/^Error invoking remote method '[^']+':\s*Error:\s*/, '');
+    const msg = cleanAiError(e);
     log('自动批改失败：' + entry.name + ' → ' + msg, 'w');
     entry.lastError = msg;
     return null;
@@ -1029,7 +1053,7 @@ async function startLocalGrading() {
   const todo = LOCAL_QUEUE.filter(needsGrading);
   if (!todo.length) { $('localMsg').textContent = '没有待批改的照片。'; return; }
   localGrading = true; updateLocalButtons();
-  let ok = 0, fail = 0;
+  let ok = 0, fail = 0, fallback = 0;
   for (let i = 0; i < todo.length; i++) {
     if (!localGrading) break;
     const e = todo[i];
@@ -1040,6 +1064,7 @@ async function startLocalGrading() {
     const g = await recognizeLocalPhoto(e);
     if (g) {
       ok++;
+      if (e.usedFallback) fallback++;
       e.status = 'graded'; e.source = 'auto'; e.saved = false;
       saveQueueEntry(e);
     } else {
@@ -1051,7 +1076,8 @@ async function startLocalGrading() {
   localGrading = false;
   renderLocalQueue(); renderLocalScores(); updateLocalButtons();
   const left = LOCAL_QUEUE.filter(needsGrading).length;
-  $('localMsg').textContent = '批改完成：成功 ' + ok + ' 张' + (fail ? '，失败 ' + fail + ' 张（可重试或手动给分）' : '') +
+  $('localMsg').textContent = '批改完成：成功 ' + ok + ' 张' + (fallback ? '（其中 ' + fallback + ' 张因所选方式不可用，已自动改用通义 API）' : '') +
+    (fail ? '，失败 ' + fail + ' 张（可重试或手动给分）' : '') +
     (left ? '，仍有 ' + left + ' 张待批改。' : '。已自动记入下方成绩列表。');
   log('本地作业批改结束：成功 ' + ok + ' 张，失败 ' + fail + ' 张。', fail ? 'w' : '');
 }
