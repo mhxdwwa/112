@@ -6129,11 +6129,11 @@ const WEAPONS = [
   { id:'earth', name:'息壤法印', color:'#c9a227', atkMul:1.06, dmgType:'magic',
     combo:[ {type:'thrust',dmg:1.0,reach:200,windup:0.06,strike:0.06,recover:0.12,kb:150,sound:'swordSwing'},{type:'upcut',dmg:1.1,reach:210,windup:0.07,strike:0.06,recover:0.14,kb:180,sound:'swordSwing'},{type:'sweep',dmg:1.2,reach:220,windup:0.09,strike:0.07,recover:0.16,kb:210,sound:'swordSwing'},{type:'chop',dmg:1.4,reach:230,windup:0.11,strike:0.09,recover:0.20,kb:270,sound:'swordSwing'},{type:'slam',dmg:2.8,reach:240,windup:0.16,strike:0.11,recover:0.32,kb:450,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'捏土成刃',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'厚土·岩',desc:'抓一把土石在掌心捏成一柄厚背石刃，前踏三连斩，刃口崩落的土屑四散'},
-      {name:'岩臂重锤',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'山海经·息壤',desc:'土石顺臂攀升凝成岩石巨锤，抡起砸落，砸点岩块四崩；蓄下的土石化成石甲，并让下一击更重'},
+      {name:'立岩',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'厚土·岩',desc:'拍地立起一块岩（最多 3 块，各留场 14 秒）；岩是可反复利用的地形——能被抓起砸人、被崩碎、也是搬山压顶的山体来源；岩越多，下一击越重'},
+      {name:'岩石重锤',key:'2',cost:22,cd:5.4,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'山海经·息壤',desc:'抓起身前一块岩当锤砸下：范围更大、伤害翻倍并眩晕 0.45 秒；场上无岩则徒手砸击，伤害减半'},
       {name:'掀地成浪',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'裂地成壑',desc:'双掌拍地，掀起一堵齐人高的土浪向前推出，把路上的敌人一路推着撞过去'},
-      {name:'拔岩成梁',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'山海经·息壤',desc:'反手从地里拔起一段山梁扛在肩上横抡，整排敌人连人带甲被石梁扫飞'},
-      {name:'万石成峰',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万石成峰',desc:'地面碎岩离地汇聚，在敌阵头顶垒成一座石峰，随后整峰崩落压顶'},
+      {name:'地脉牵引',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'山海经·息壤',desc:'把场上所有岩块吸到身前拼成一堵石墙向前推进：岩越多墙越宽、伤害越高，撞到的敌人连人带甲被推走'},
+      {name:'崩岩',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'万石成峰',desc:'引爆场上每一块岩：逐块炸开造成范围伤害，每爆一块为自己添一层石甲；一次崩满 3 块则立岩立刻就绪'},
       {name:'搬山压顶',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.5,src:'山海经·息壤',desc:'双手插入地脉，把一整座山连根拔起搬到敌人头顶，山影遮天后脱手砸下'}
     ] },
   /* 将臣：暗红血系；★v202 练习模式首次倒地起身恢复20%生命后，技能与普攻按伤害30%吸血 */
@@ -18646,6 +18646,14 @@ function v254Foe(p){
 function v254Pay(p, t, fracPct, flat, opt){
   if(!G || !t || t.dead) return 0;
   opt = opt || {};
+  /* ★v313 彤弓「箭创」：被钉地箭钉住的目标，受箭系伤害 +18%（只对弓手生效） */
+  if(!opt._noArMark && (t.arMarkUntil || 0) > (G.t || 0)){
+    const _aw = (p && WEAPONS && WEAPONS[p.weaponIdx]) || null;
+    if(_aw && _aw.id === 'archer'){
+      fracPct = fracPct * AR_MARK_MUL;
+      flat = flat * AR_MARK_MUL;
+    }
+  }
   const o = Object.assign({ trueHit:true, noInvuln:true, accBurst:true, pctBurst:true,
                             noCrit:true, noBoost:true, ignoreDef:true, ignoreBlock:true, noLifesteal:true,
                             kb:(opt.kb === undefined ? 130 : opt.kb) }, opt.raw || {});
@@ -19033,6 +19041,24 @@ function arArrow(p, x0, y0, x1, y1, color, big){
     p257Spawn('feather', x0, y0 - 8, 2, {});
   }
 }
+/* ★v313 彤弓「箭创」：钉地箭给目标挂 5 秒标记，期间承受所有箭系伤害 +18%；
+   5 技「箭域」负责范围减速，形成「减速 → 打标记 → 九天落星收割」三连 */
+const AR_MARK_MUL = 1.18;
+const AR_MARK_DUR = 5.0;
+function arMarkApply(p, x, y, R, dur){
+  const now = v254Now();
+  const targets = G.isPvp ? [v254Foe(p)] : v254Around(x, y, R);
+  let hit = 0;
+  for(const t of targets){
+    if(!t || t.dead || t.alive === false || t === p) continue;
+    t.arMarkUntil = now + (dur || AR_MARK_DUR);
+    hit++;
+  }
+  if(hit){
+    spawnText(x, y - 132, 150, '箭创 · 受箭伤 +18%', '#ffcf5a', 19);
+  }
+  return hit;
+}
 function arHit(p, idx){
   const now = v254Now();
   const A = skillAtkVal(p);
@@ -19083,6 +19109,8 @@ function arHit(p, idx){
     skAt(180, () => {
       v254Aoe(p, s.x, s.y, 130, 6, A * 20, { kb:80 });
       arZoneArr().push({ kind:'stake', x:s.x, y:s.y, t0:v254Now(), dur:3.0, owner:p });
+      /* ★v313 箭创：钉住的目标 5 秒内受箭系伤害 +18% */
+      arMarkApply(p, s.x, s.y, 150);
       addEffect('hitRing', s.x, s.y - 30, 0.4, { color:'#c8a35c', r:80 });
       p257Spawn('pierce', s.x, s.y - 34, 5, {});
       p257Spawn('feather', s.x, s.y - 54, 3, {});
@@ -19618,6 +19646,24 @@ function drawV254ZonesWorld(){
       }
       ctx.restore();
     }
+  }
+  /* ★v313 彤弓箭创：目标脚下金色箭簇环 */
+  const _amList = G.isPvp ? [G.player, G.player2] : (G.enemies || []);
+  for(const t of _amList){
+    if(!t || t.dead || t.alive === false) continue;
+    if(!((t.arMarkUntil || 0) > now)) continue;
+    const kk = clamp((t.arMarkUntil - now) / AR_MARK_DUR, 0, 1);
+    ctx.save();
+    ctx.globalAlpha = 0.30 + 0.34 * kk;
+    ctx.strokeStyle = '#ffcf5a'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.ellipse(t.x, t.y - 6, 40, 13, 0, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 0.85;
+    for(let i = 0; i < 4; i++){
+      const aa = now * 1.6 + i * (Math.PI / 2);
+      const ax = t.x + Math.cos(aa) * 40, ay = t.y - 6 + Math.sin(aa) * 13;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, ay - 12); ctx.stroke();
+    }
+    ctx.restore();
   }
 }
 
@@ -28953,6 +28999,104 @@ function earthEmpowerTake(p){
   return e.mul;
 }
 /* 岩屑爆裂粒子：土块 + 石片，向上喷溅后受重力回落 */
+/* ================= ★v313 息壤·垒岩流：场上岩块 =================
+   设计定位：全作唯一「经营地形」的角色。
+   岩块 = 场上实体（1 技「立岩」生成，最多 3 块，留场 14 秒）：
+     · 2 技「岩石重锤」抓起一块砸敌（消耗 1 块，带眩晕）
+     · 4 技「地脉牵引」把全部岩吸成石墙推进（消耗全部，岩越多墙越宽）
+     · 5 技「崩岩」引爆全部岩（每块伤害 + 1 层石甲；崩满 3 块重置立岩）
+     · 6 技「搬山压顶」把岩块数并入 layers（山体/红圈随块数放大，结算逻辑原样不动）
+   岩块只承载玩法，不做物理阻挡（避免破坏 AI 寻路与身位轨道）。 */
+const EARTH_ROCK_MAX = 3;
+const EARTH_ROCK_DUR = 14;
+function earthRockList(){ if(!G) return []; if(!G.earthRocks) G.earthRocks = []; return G.earthRocks; }
+function earthRockTick(now){
+  const l = earthRockList();
+  for(let i = l.length - 1; i >= 0; i--){ if(now - l[i].t0 > EARTH_ROCK_DUR) l.splice(i, 1); }
+  return l;
+}
+function earthRockCount(p){
+  const l = earthRockTick(G ? (G.t || 0) : 0);
+  let n = 0;
+  for(const r of l) if(r.owner === p) n++;
+  return n;
+}
+function earthRockAdd(p, x, y){
+  const now = (G && G.t) || 0, l = earthRockTick(now);
+  const mine = l.filter(function(r){ return r.owner === p; });
+  if(mine.length >= EARTH_ROCK_MAX){
+    const i = l.indexOf(mine[0]);
+    if(i >= 0) l.splice(i, 1);
+  }
+  l.push({ owner:p, x:x, y:y, t0:now, rot:rand(-0.22, 0.22), s:rand(0.88, 1.12), seed:rand(0, TAU) });
+  return l[l.length - 1];
+}
+function earthRockPopNearest(p){
+  const l = earthRockTick((G && G.t) || 0);
+  let bi = -1, bd = 1e9;
+  for(let i = 0; i < l.length; i++){
+    const r = l[i];
+    if(r.owner !== p) continue;
+    const d = Math.abs(r.x - p.x) + Math.abs(r.y - p.y) * 0.4;
+    if(d < bd){ bd = d; bi = i; }
+  }
+  if(bi < 0) return null;
+  const out = l[bi]; l.splice(bi, 1);
+  return out;
+}
+function earthRockDrainAll(p){
+  const l = earthRockTick((G && G.t) || 0), out = [];
+  for(let i = l.length - 1; i >= 0; i--){
+    if(l[i].owner === p){ out.push(l[i]); l.splice(i, 1); }
+  }
+  return out;
+}
+/* 世界层绘制：岩块本体（赭黄石体 + 裂纹 + 灵光脉动） */
+function drawEarthRocksWorld(){
+  if(!G) return;
+  const now = G.t || 0, l = earthRockTick(now);
+  if(!l.length) return;
+  for(const r of l){
+    const age = now - r.t0;
+    const a = age > EARTH_ROCK_DUR - 1.8 ? clamp((EARTH_ROCK_DUR - age) / 1.8, 0, 1) : 1;
+    if(a <= 0.02) continue;
+    const W = 46 * r.s, H = 76 * r.s;
+    /* 地面投影 */
+    ctx.save();
+    ctx.globalAlpha = 0.5 * a;
+    ctx.fillStyle = 'rgba(40,28,6,0.75)';
+    ctx.beginPath(); ctx.ellipse(r.x, r.y + 2, 42 * r.s, 12 * r.s, 0, 0, TAU); ctx.fill();
+    /* 岩体 */
+    ctx.globalAlpha = a;
+    ctx.translate(r.x, r.y); ctx.rotate(r.rot);
+    ctx.beginPath();
+    ctx.moveTo(-W * 0.92, 0);
+    ctx.lineTo(-W * 0.64, -H * 0.44);
+    ctx.lineTo(-W * 0.20, -H * 0.88);
+    ctx.lineTo(W * 0.22, -H * 0.96);
+    ctx.lineTo(W * 0.68, -H * 0.52);
+    ctx.lineTo(W * 0.94, 0);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(0, -H, 0, 0);
+    g.addColorStop(0, '#e6ca74');
+    g.addColorStop(0.52, '#b8941f');
+    g.addColorStop(1, '#6b5212');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,232,160,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+    /* 裂纹 */
+    ctx.globalAlpha = a * 0.5;
+    ctx.strokeStyle = '#3a2c0a'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-W * 0.12, -H * 0.82); ctx.lineTo(W * 0.14, -H * 0.44);
+    ctx.lineTo(-W * 0.06, -H * 0.18);
+    ctx.stroke();
+    /* 灵光脉动 */
+    ctx.globalAlpha = a * (0.16 + 0.10 * Math.sin(now * 4 + r.seed));
+    ctx.strokeStyle = '#ffe9a8'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-W * 0.72, -H * 0.28); ctx.lineTo(W * 0.8, -H * 0.28); ctx.stroke();
+    ctx.restore();
+  }
+}
 function earthDebris(x, y, n, opt){
   opt = opt || {};
   spawnParticles(x, y, n || 6, Object.assign({
@@ -28974,68 +29118,73 @@ function earthDebris(x, y, n, opt){
 
 /* 1 捏土成刃：土石从地面吸到掌心捏成一柄厚背石刃，前踏三连斩 */
 function castEarthSpike(){
+  /* ★v313 立岩：不再打伤害，改为在身前立起一块可被反复利用的岩 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 300);
-  const layers = earthLayers(p);
-  skCastPose(p, 0.44, '捏 土 成 刃', '#c9a227', 36);
-  skCastAura(p, 0.44, '#c9a227', 3);
-  for(let i=0;i<10;i++){
-    const a = rand(0, TAU), r = rand(46, 118);
-    spawnParticles(p.x + Math.cos(a)*r, p.y + rand(-4, 16), 1, {
-      shape:'rock', color:'#c9a227', spMin:8, spMax:40, grav:-420,
-      lifeMin:0.22, lifeMax:0.42, sizeMin:4, sizeMax:9, angle:-Math.PI/2, spread:0.55
+  const fc = p.facing || 1;
+  skCastPose(p, 0.42, '立 岩', '#c9a227', 34);
+  skCastAura(p, 0.42, '#c9a227', 3);
+  addEffect('groundCrack', p.x + fc * 78, p.y, 0.5, { r:70, color:'#c9a227' });
+  earthDebris(p.x + fc * 78, p.y, 8);
+  for(let i = 0; i < 7; i++){
+    spawnParticles(p.x + fc * rand(40, 110), p.y + rand(-2, 10), 1, {
+      shape:'rock', color:'#c9a227', spMin:8, spMax:44, grav:-380,
+      lifeMin:0.22, lifeMax:0.44, sizeMin:4, sizeMax:9, angle:-Math.PI/2, spread:0.55
     });
   }
-  addEffect('earthWeapon', p.x + p.facing*24, p.y, 0.62,
-    {facing:p.facing, kind:'blade', layers:layers, scale:0.92 + layers*0.08});
-  for(let i=0;i<3;i++) skAt(180+i*165, ()=>{
-    if(!G || gameState!=='playing') return;
-    const reach = 155 + i*45 + layers*10;
-    addEffect('slashArc', p.x + p.facing*66, p.y-52, 0.2,
-      {facing:p.facing, color:'#e8cf6e', r:reach*0.78, size:1.05});
-    earthDebris(p.x + p.facing*(96+i*34), p.y, 4);
-    meleeAoe(p, p.x + p.facing*80, p.y, reach, Math.round(A*32/3), {kb:170+i*70});
-    earthAddLayer(p, 1);
-    skShake(7, 0.04, '#c9a227');
+  p.invuln = Math.max(p.invuln || 0, 0.18);
+  skAt(220, ()=>{
+    if(!G || gameState !== 'playing') return;
+    if(earthRockCount(p) >= EARTH_ROCK_MAX){
+      spawnText(p.x, p.y - 152, 150, '岩已满 · 3/3', '#e8cf6e', 18);
+      return;
+    }
+    const rx = clamp(p.x + fc * 86, WORLD_L + 40, WORLD_R - 40);
+    earthRockAdd(p, rx, p.y);
+    addEffect('hitRing', rx, p.y - 30, 0.32, { color:'#e8cf6e', r:70 });
+    skShake(6, 0.04, '#c9a227');
+    const n = earthRockCount(p);
+    spawnText(rx, p.y - 124, 150, '岩 ' + n + '/3', '#e8cf6e', 18);
+    /* 岩越多，下一击越重（喂给 3 技「掀地成浪」的 empower） */
+    earthEmpowerSet(p, 1 + n * 0.06, 10);
   });
 }
 
 /* 2 岩臂重锤：土石顺臂凝成岩石巨锤，抡砸；蓄下的土石化成护体与增伤下一击 */
 function castEarthArmor(){
+  /* ★v313 岩石重锤：抓起一块岩当锤砸下（消耗 1 块，带眩晕）；无岩则徒手半伤 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 260);
-  const layers = earthSpendLayers(p);
-  const shieldDur = 3.0 + layers * 0.7;
-  const empower = layers > 0 ? 1 + layers * 0.12 : 1;
-  skCastPose(p, 0.5, '岩 臂 重 锤', '#c9a227', 40);
-  skCastAura(p, 0.5, '#d8b84a', 4 + layers);
-  for(let i=0;i<9;i++){
-    spawnParticles(p.x + p.facing*rand(14, 46), p.y - rand(0, 60), 1, {
-      shape:'rock', color:'#c9a227', spMin:10, spMax:40, grav:-300,
-      lifeMin:0.25, lifeMax:0.5, sizeMin:5, sizeMax:10, angle:-Math.PI/2, spread:0.5
-    });
-  }
-  addEffect('earthWeapon', p.x + p.facing*28, p.y, 0.9,
-    {facing:p.facing, kind:'maul', layers:layers, scale:1.0 + layers*0.1});
-  p.invuln = Math.max(p.invuln||0, 0.25 + layers*0.12);
-  pvpHeal(p, p.maxHp * (0.05 + layers*0.01));
-  if(empower > 1){ earthEmpowerSet(p, empower, 6); }
-  spawnText(p.x, p.y - 170, 150,
-    layers > 0 ? ('石甲 ' + shieldDur.toFixed(1) + '秒 · 下一击 +' + Math.round((empower-1)*100) + '%')
-               : ('石甲 ' + shieldDur.toFixed(1) + '秒'),
-    '#e8cf6e', 19);
-  skAt(430, ()=>{
-    if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 110, 600);
-    for(let i=0;i<3;i++){
-      addEffect('groundCrack', s.x+(i-1)*64, s.y, 0.55, {r:70, color:'#c9a227'});
-      earthDebris(s.x+(i-1)*64, s.y, 5);
+  const A = skillAtkVal(p), tg = skAim(p, 320);
+  const fc = p.facing || 1;
+  const rock = earthRockPopNearest(p);
+  const has = !!rock;
+  skCastPose(p, 0.58, '岩 石 重 锤', '#c9a227', 40);
+  skCastAura(p, 0.58, '#d8b84a', has ? 5 : 3);
+  if(has){
+    addEffect('hitRing', rock.x, rock.y - 34, 0.3, { color:'#ffd166', r:62 });
+    earthDebris(rock.x, rock.y, 8);
+    for(let i = 0; i < 8; i++){
+      spawnParticles(rock.x + rand(-26, 26), rock.y - rand(10, 50), 1, {
+        shape:'rock', color:'#e6ca74', spMin:60, spMax:170, grav:-120,
+        lifeMin:0.24, lifeMax:0.46, sizeMin:5, sizeMax:10
+      });
     }
-    const R = 200 + layers*16;
-    meleeAoe(p, s.x, s.y, R, Math.round(A*22), {kb:260});
-    stunFoes(p, s.x, s.y, R*0.92, 0.5, '锤压', '#d8b84a');
-    addEffect('hitRing', s.x, s.y-30, 0.4, {color:'#e8cf6e', r:150});
-    skShake(12, 0.06, '#c9a227');
+  }
+  addEffect('earthWeapon', p.x + fc * 28, p.y, 0.85,
+    { facing:fc, kind:'maul', layers:has ? 2 : 0, scale:has ? 1.16 : 0.9 });
+  skAt(430, ()=>{
+    if(!G || gameState !== 'playing') return;
+    const s = skSpot(p, tg, 110, 620);
+    for(let i = 0; i < 3; i++){
+      addEffect('groundCrack', s.x + (i - 1) * 64, s.y, 0.55, { r:70, color:'#c9a227' });
+      earthDebris(s.x + (i - 1) * 64, s.y, 5);
+    }
+    const R = has ? 230 : 212;
+    meleeAoe(p, s.x, s.y, R, Math.round(A * (has ? 34 : 17)), { kb:has ? 280 : 150 });
+    if(has) stunFoes(p, s.x, s.y, R * 0.92, 0.45, '锤压', '#d8b84a');
+    addEffect('hitRing', s.x, s.y - 30, 0.4, { color:'#e8cf6e', r:has ? 172 : 120 });
+    skShake(has ? 13 : 8, 0.06, '#c9a227');
+    spawnText(s.x, s.y - 152, 150, has ? '持岩砸击 · 眩晕 0.45 秒' : '空手 · 伤害减半',
+      has ? '#ffd166' : '#b0a070', 18);
   });
 }
 
@@ -29076,66 +29225,85 @@ function castEarthQuake(){
 
 /* 4 拔岩成梁：反手从地里拔起一段山梁扛起横抡，整排敌人被石梁扫飞 */
 function castEarthBurrow(){
+  /* ★v313 地脉牵引：把场上所有岩吸到身前拼成石墙向前推进（消耗全部岩） */
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  const layers = earthSpendLayers(p);
-  const bonus = earthEmpowerTake(p);
-  skCastPose(p, 0.72, '拔 岩 成 梁', '#c9a227', 44);
-  skCastAura(p, 0.72, '#c9a227', 5 + layers);
-  addEffect('groundCrack', p.x, p.y, 0.6, {r:112, color:'#d8b84a'});
-  earthDebris(p.x, p.y, 12, {spMin:170, spMax:340, sizeMin:5, sizeMax:11});
-  addEffect('earthWeapon', p.x, p.y, 1.0,
-    {facing:p.facing, kind:'beam', layers:layers, scale:1.0 + layers*0.12});
+  const A = skillAtkVal(p), tg = skAim(p, 420);
+  const fc = p.facing || 1;
+  const rocks = earthRockDrainAll(p);
+  const n = rocks.length;
+  skCastPose(p, 0.72, '地 脉 牵 引', '#c9a227', 44);
+  skCastAura(p, 0.72, '#c9a227', 4 + n * 2);
+  addEffect('groundCrack', p.x, p.y, 0.6, { r:112, color:'#d8b84a' });
+  for(let i = 0; i < n; i++){
+    addEffect('hitRing', p.x + fc * (64 + i * 42), p.y - 22, 0.34, { color:'#ffe08a', r:56 });
+    for(let k = 0; k < 5; k++){
+      spawnParticles(rocks[i].x + rand(-22, 22), rocks[i].y - rand(6, 44), 1, {
+        shape:'rock', color:'#e6ca74', spMin:60, spMax:180, grav:-60,
+        lifeMin:0.2, lifeMax:0.4, sizeMin:4, sizeMax:9
+      });
+    }
+  }
   skAt(520, ()=>{
-    if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 120, 620);
-    meleeAoe(p, s.x, p.y, 300 + layers*22, Math.round(A*42*bonus), {kb:360, launch:(layers>=2)});
-    addEffect('hitRing', s.x, p.y-40, 0.45, {color:'#e8cf6e', r:235});
-    for(let i=0;i<9;i++) addEffect('groundCrack', s.x+(i-4)*60, p.y, 0.5, {r:52, color:'#c9a227'});
-    earthDebris(s.x, p.y, 14, {spMin:200, spMax:460, sizeMin:6, sizeMax:12});
-    skShake(15, 0.07, '#c9a227');
+    if(!G || gameState !== 'playing') return;
+    const s = skSpot(p, tg, 120, 700);
+    const width = 260 + n * 46;
+    meleeAoe(p, s.x, p.y, width, Math.round(A * (26 + n * 16)), { kb:300 + n * 40, launch:n >= 2 });
+    addEffect('hitRing', s.x, p.y - 40, 0.5, { color:'#e8cf6e', r:Math.round(width * 0.75) });
+    for(let i = 0; i < 9; i++) addEffect('groundCrack', s.x + (i - 4) * 66, p.y, 0.5, { r:52, color:'#c9a227' });
+    earthDebris(s.x, p.y, 12, { spMin:200, spMax:430 });
+    /* 石墙推进：把范围内的敌人往后推 */
+    for(const e of accTargets(p)){
+      if(!e || e === p || e.dead || e.alive === false) continue;
+      if(Math.abs((e.x || s.x) - s.x) < width * 0.82 && Math.abs((e.y || p.y) - p.y) < 112){
+        e.x = clamp((e.x || s.x) + fc * (18 + n * 6), WORLD_L + 20, WORLD_R - 20);
+      }
+    }
+    skShake(14 + n * 2, 0.07, '#c9a227');
+    spawnText(s.x, s.y - 158, 160, n ? ('石墙推进 · ' + n + ' 块岩') : '场上无岩 · 只有推力',
+      n ? '#ffd166' : '#b0a070', 19);
   });
 }
 
 /* 5 万石成峰：地面碎岩离地汇聚，在敌阵头顶垒成一座石峰，随后整峰崩落压顶 */
 function castEarthCage(){
+  /* ★v313 崩岩：引爆场上所有岩块（每块范围伤害 + 1 层石甲）；崩满 3 块立刻重置立岩 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
-  const A = skillAtkVal(p), tg = skAim(p, 380);
-  const layers = earthSpendLayers(p);
-  const bonus = earthEmpowerTake(p);
-  skCastPose(p, 0.8, '万 石 成 峰', '#b8941f', 48);
-  skCastAura(p, 0.8, '#c9a227', 5 + layers);
-  const s0 = skSpot(p, tg, 120, 760);
-  for(let i=0;i<16;i++) skAt(i*42, ()=>{
-    if(!G || gameState!=='playing') return;
-    const a = rand(0, TAU), r = rand(120, 260);
-    spawnParticles(s0.x + Math.cos(a)*r, s0.y + Math.sin(a)*30, 2, {
-      shape:'rock', color:'#c9a227', spMin:10, spMax:60, grav:-380,
-      lifeMin:0.35, lifeMax:0.7, sizeMin:5, sizeMax:11, angle:-Math.PI/2, spread:0.6
-    });
-  });
-  skAt(700, ()=>{
-    if(!G || gameState!=='playing') return;
-    addEffect('earthMountain', s0.x, s0.y, 1.45,
-      {w:520 + layers*60, h:330 + layers*40, hover:150 + layers*10, fall:0.5, color:'#c9a227', dust:true});
+  const A = skillAtkVal(p);
+  const rocks = earthRockDrainAll(p);
+  const n = rocks.length;
+  skCastPose(p, 0.68, '崩 岩', '#b8941f', 46);
+  skCastAura(p, 0.68, '#c9a227', 5 + n * 2);
+  addEffect('groundCrack', p.x, p.y, 0.55, { r:100, color:'#c9a227' });
+  if(!n){
+    earthAddLayer(p, 1);
+    spawnText(p.x, p.y - 170, 160, '场上无岩 · 只凝一层石甲', '#b0a070', 19);
+    addEffect('hitRing', p.x, p.y - 40, 0.4, { color:'#e8cf6e', r:120 });
     skShake(8, 0.05, '#c9a227');
-  });
-  skAt(1090, ()=>{
-    if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 110, 720);
-    meleeAoe(p, s.x, s.y, 225 + layers*16, Math.round(A*60*bonus), {kb:300});
-    skShake(12, 0.06, '#c9a227');
-  });
-  skAt(1340, ()=>{
-    if(!G || gameState!=='playing') return;
-    const s = skSpot(p, tg, 110, 720);
-    for(let i=0;i<7;i++) addEffect('groundCrack', s.x+(i-3)*70, s.y, 0.6, {r:64, color:'#c9a227'});
-    earthDebris(s.x, s.y, 16, {spMin:220, spMax:520, sizeMin:6, sizeMax:13});
-    meleeAoe(p, s.x, s.y, 265 + layers*18, Math.round(A*78*bonus), {kb:420, launch:true});
-    addEffect('hitRing', s.x, s.y-40, 0.5, {color:'#ffe0a0', r:265});
-    skShake(20, 0.1, '#c9a227');
-    G.flash = Math.max(G.flash||0, 0.14); G.hitFlashColor = '#d8b84a';
-  });
+    return;
+  }
+  for(let i = 0; i < n; i++){
+    const r = rocks[i];
+    skAt(260 + i * 180, ()=>{
+      if(!G || gameState !== 'playing') return;
+      /* noInvuln：崩岩是逐块连爆，避免被受击无敌帧吞掉后几块 */
+      meleeAoe(p, r.x, r.y, 212, Math.round(A * 20), { kb:280, noInvuln:true });
+      addEffect('groundCrack', r.x, r.y, 0.65, { r:122, color:'#c9a227' });
+      addEffect('explosion', r.x, r.y - 14, 0.45, { color:'#e8cf6e', r:152 });
+      earthDebris(r.x, r.y, 14, { spMin:220, spMax:460 });
+      addEffect('hitRing', r.x, r.y - 44, 0.42, { color:'#ffe0a0', r:150 });
+      skShake(11, 0.06, '#c9a227');
+      earthAddLayer(p, 1);
+      spawnText(r.x, r.y - 130, 150, '崩岩 · 石甲 +1', '#ffd166', 18);
+    });
+  }
+  if(n >= 3){
+    skAt(300 + n * 180, ()=>{
+      if(!G || gameState !== 'playing') return;
+      if(p.cds) p.cds[0] = 0;
+      spawnText(p.x, p.y - 186, 162, '三岩齐崩 · 立岩就绪', '#9fe36a', 21);
+      addEffect('hitRing', p.x, p.y - 60, 0.5, { color:'#9fe36a', r:130 });
+    });
+  }
 }
 
 /* 6 搬山压顶：双手插入地脉，把一整座山连根拔起搬到敌人头顶，山影遮天后脱手砸下 */
@@ -29152,7 +29320,10 @@ function castEarthSeal(){
      4100ms 山崩余波（纯视觉） */
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p), tg = skAim(p, 420);
-  const layers = earthSpendLayers(p);
+  /* ★v313 垒岩流接线：场上岩块一并化作山体规模（合并后仍封顶 3 层），
+     下面的三档结算（红圈秒杀 / 山脚 -30% / 山威减速 / 空大返还）一行未动 */
+  const _rocks6 = earthRockDrainAll(p);
+  const layers = Math.min(3, earthSpendLayers(p) + _rocks6.length);
   const bonus = earthEmpowerTake(p);
   const fc = p.facing || 1;
   /* 秒杀红圈半径 = 息壤「厚土重压」领域（160）× 领域放大系数（1.5） */
@@ -59185,7 +59356,8 @@ function loopBody(now){
     if(typeof drawDevourVoidWorld === 'function') drawDevourVoidWorld();     /* ★v252 吞吞兽：虚空裂口 */
     if(typeof drawShadowThroatWorld === 'function') drawShadowThroatWorld(); /* ★v252 影刃：割喉气弧 */
     if(typeof drawGoldenGlyphWorld === 'function') drawGoldenGlyphWorld();   /* ★v254 丹青客：五行金字飞行/爆开 */
-    if(typeof drawV254ZonesWorld === 'function') drawV254ZonesWorld();       /* ★v254 苦行僧气墙/莲、锻造师锻魂、神弓手箭域 */
+    if(typeof drawV254ZonesWorld === 'function') drawV254ZonesWorld();
+  if(typeof drawEarthRocksWorld === 'function') drawEarthRocksWorld();       /* ★v313 息壤立岩岩块 */       /* ★v254 苦行僧气墙/莲、锻造师锻魂、神弓手箭域 */
     if(typeof drawFx255World === 'function') drawFx255World();               /* ★v255 四职业实体贴图：墨爆/莲台/气墙/铁砧/锻魂/箭域/落星 */
     if(typeof drawP257World === 'function') drawP257World();                 /* v257 灰烬舍利/铁屑熔滴/风痕翎羽 专属粒子 */
     /* ★v232 皮球妖「势」读数：头顶圆形量表，满势高亮 */
