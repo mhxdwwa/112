@@ -443,6 +443,100 @@ async function localAiGrade(payload, rubric, image) {
   }
 }
 
+async function callWorkBuddySkill(prompt, image) {
+  const url = process.env.WORKBUDDY_VLM_CHAT_URL;
+  const token = process.env.WORKBUDDY_VLM_AUTH_TOKEN;
+  const ctx = process.env.WORKBUDDY_VLM_CONTEXT;
+  const model = process.env.WORKBUDDY_VLM_MODEL || 'kinfra-office-agent';
+  if (!url || !token || !ctx) {
+    throw new Error('本机 WorkBuddy 技能接口未启用：只有从 WorkBuddy 启动本软件（技能/命令子进程）才能使用；直接双击打开时请改用“通义千问 API”模式。');
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 180000);
+  let text;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'x-workbuddy-mcp-context': ctx },
+      body: JSON.stringify({ model, stream: true, temperature: 0, messages: [{ role: 'user', content: [
+        { type: 'image_url', image_url: { url: image } }, { type: 'text', text: prompt }
+      ] }] }),
+      signal: controller.signal
+    });
+    if (!resp.ok) {
+      const detail = (await resp.text()).slice(0, 200);
+      throw new Error('WorkBuddy 本地视觉接口 HTTP ' + resp.status + '：' + detail);
+    }
+    text = await resp.text();
+  } finally {
+    clearTimeout(timer);
+  }
+  let content = '';
+  for (const line of text.split(/\r?\n/)) {
+    const s = line.trim();
+    if (!s.startsWith('data:')) continue;
+    const payload = s.slice(5).trim();
+    if (!payload || payload === '[DONE]') continue;
+    try {
+      const obj = JSON.parse(payload);
+      for (const ch of (obj.choices || [])) {
+        const delta = ch.delta || {};
+        if (delta.content) content += delta.content;
+      }
+    } catch (e) { /* ignore non-json line */ }
+  }
+  content = content.trim();
+  if (!content) throw new Error('WorkBuddy 本地视觉接口没有返回内容');
+  return { content, model };
+}
+
+function parseLooseJson(text) {
+  let s = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  try { return JSON.parse(s); } catch (e) { /* fall through */ }
+  const a = s.indexOf('{');
+  if (a >= 0) {
+    let depth = 0, instr = false, esc = false;
+    for (let j = a; j < s.length; j++) {
+      const c = s[j];
+      if (instr) {
+        if (esc) esc = false;
+        else if (c === '\\') esc = true;
+        else if (c === '"') instr = false;
+      } else {
+        if (c === '"') instr = true;
+        else if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) { try { return JSON.parse(s.slice(a, j + 1)); } catch (e) { break; } } }
+      }
+    }
+  }
+  return null;
+}
+
+function extractKeyObjects(text, ids) {
+  const out = {};
+  const s = String(text || '');
+  for (const id of ids) {
+    const re = new RegExp('"' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"\\s*:\\s*\\{');
+    const m = re.exec(s);
+    if (!m) continue;
+    const start = m.index + m[0].length - 1;
+    let depth = 0, instr = false, esc = false;
+    for (let j = start; j < s.length; j++) {
+      const c = s[j];
+      if (instr) {
+        if (esc) esc = false;
+        else if (c === '\\') esc = true;
+        else if (c === '"') instr = false;
+      } else {
+        if (c === '"') instr = true;
+        else if (c === '{') depth++;
+        else if (c === '}') { depth--; if (depth === 0) { try { out[id] = JSON.parse(s.slice(start, j + 1)); } catch (e) { /* ignore */ } break; } }
+      }
+    }
+  }
+  return out;
+}
+
 async function callVisionApi(mode, prompt, image) {
   const provider = mode === 'ark' ? 'ark' : 'dashscope';
   const cfg = provider === 'ark' ? readArkConfig() : readAiConfig();
@@ -495,6 +589,17 @@ async function aiGrade(payload) {
   if (!image) throw new Error('缺少图片数据');
   if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
   const prompt = buildGradingPrompt(rubric);
+  if (payload.mode === 'workbuddy') {
+    const r = await callWorkBuddySkill(prompt, image);
+    let obj = parseLooseJson(r.content);
+    if (!obj || !obj.items) {
+      const ex = extractKeyObjects(r.content, rubric.questions.map((q) => q.id));
+      if (Object.keys(ex).length) obj = { items: ex };
+    }
+    if (!obj) throw new Error('WorkBuddy 本地模型返回不是合法 JSON：' + r.content.slice(0, 140));
+    const norm = normalizeModelGrade(obj, rubric);
+    return Object.assign({ model: r.model }, norm);
+  }
   const result = await callVisionApi(payload.mode, prompt, image);
   const obj = parseJsonFromModel(result.content);
   const norm = normalizeModelGrade(obj, rubric);
