@@ -76,3 +76,8 @@
 
 - 选择“本机 WorkBuddy CLI”或“豆包（火山方舟 API）”但本机不可用（CLI 未登录 / 缺 `ARK_API_KEY`）时，页面在 `requestAiGrade` 中捕获错误，自动改用通义千问 API 重批本张，并在日志写出原因与“已从不可用方式自动改用通义 API”；批改完成提示会显示回退张数，不再把照片标为“批改失败”。
 - 实测：选 WorkBuddy CLI（未登录）+ 三哥.png，自动识别 1 题 100 分后开始批改，回退通义成功，三哥 0/100 自动记入列表。
+## WorkBuddy 技能接口模式（0.1.5）
+
+- `批改方式` 新增 `workbuddy`（“本机 WorkBuddy 技能接口（需从 WorkBuddy 启动本软件）”）。桌面主进程 `callWorkBuddySkill` 调用环境变量 `WORKBUDDY_VLM_CHAT_URL / AUTH_TOKEN / CONTEXT` 指向的 `http://127.0.0.1:1204/skills/vlm/chat`（模型 `kinfra-office-agent`，流式 SSE），并用 `parseLooseJson` / `extractKeyObjects` 容错解析本地模型偶发不规范 JSON。
+- 该凭据只在 WorkBuddy 会话启动的技能/命令子进程中注入；从 WorkBuddy 启动本软件或用 WorkBuddy 技能拉起软件时可用；直接双击软件时该选项报“未启用”，页面会自动回退通义 API。
+- 实测：在具备 WorkBuddy 会话环境变量时启动桌面 0.1.5，`mode:workbuddy` 批改 hand_01.png（3 题各 2 分）耗时约 1.3 秒，返回 6/6 分。
