@@ -29622,6 +29622,7 @@ function earthDebris(x, y, n, opt){
 function castEarthSpike(){
   /* ★v313 立岩：不再打伤害，改为在身前立起一块可被反复利用的岩 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
+  skAim(p, 200);   /* ★v322 智能追踪：先转向敌人，岩立在朝敌一侧 */
   const fc = p.facing || 1;
   skCastPose(p, 0.42, '立 岩', '#c9a227', 34);
   skCastAura(p, 0.42, '#c9a227', 3);
@@ -29675,17 +29676,20 @@ function castEarthArmor(){
     { facing:fc, kind:'maul', layers:has ? 2 : 0, scale:has ? 1.16 : 0.9 });
   skAt(430, ()=>{
     if(!G || gameState !== 'playing') return;
-    const s = skSpot(p, tg, 110, 620);
+    /* ★v322 智能追踪：不再限 620 射程，落点绑定敌人实时位置 */
+    const s = skSpot(p, tg, 110, 0);
+    const _cx = (tg && tg.has) ? tg.x : s.x;
+    const _cy = (tg && tg.has) ? (tg.y || s.y) : s.y;
     for(let i = 0; i < 3; i++){
-      addEffect('groundCrack', s.x + (i - 1) * 64, s.y, 0.55, { r:70, color:'#c9a227' });
-      earthDebris(s.x + (i - 1) * 64, s.y, 5);
+      addEffect('groundCrack', _cx + (i - 1) * 64, _cy, 0.55, { r:70, color:'#c9a227' });
+      earthDebris(_cx + (i - 1) * 64, _cy, 5);
     }
     const R = has ? 230 : 212;
-    meleeAoe(p, s.x, s.y, R, Math.round(A * (has ? 34 : 17)), { kb:has ? 280 : 150 });
-    if(has) stunFoes(p, s.x, s.y, R * 0.92, 0.45, '锤压', '#d8b84a');
-    addEffect('hitRing', s.x, s.y - 30, 0.4, { color:'#e8cf6e', r:has ? 172 : 120 });
+    meleeAoe(p, _cx, _cy, R, Math.round(A * (has ? 34 : 17)), { kb:has ? 280 : 150 });
+    if(has) stunFoes(p, _cx, _cy, R * 0.92, 0.45, '锤压', '#d8b84a');
+    addEffect('hitRing', _cx, _cy - 30, 0.4, { color:'#e8cf6e', r:has ? 172 : 120 });
     skShake(has ? 13 : 8, 0.06, '#c9a227');
-    spawnText(s.x, s.y - 152, 150, has ? '持岩砸击 · 眩晕 0.45 秒' : '空手 · 伤害减半',
+    spawnText(_cx, _cy - 152, 150, has ? '持岩砸击 · 眩晕 0.45 秒' : '空手 · 伤害减半',
       has ? '#ffd166' : '#b0a070', 18);
   });
 }
@@ -29698,12 +29702,23 @@ function castEarthQuake(){
   const bonus = earthEmpowerTake(p);
   const waves = 4 + layers;
   const fc = p.facing || 1;
+  /* ★v322 智能追踪：土浪推进跨度跟着敌人距离伸缩，
+     敌人跑再远，最后一道浪也一定拍在他身上 */
+  const _dx = (tg && tg.has) ? Math.abs(tg.x - p.x) : 460;
+  /* 太远（>700）不再把土浪拉成一条长线（那样敌人只吃得到最后一浪），
+     改成直接在敌人身上连续掀浪，每一浪都算命中 */
+  const _beyond = _dx > 700;
+  const _span = clamp(_dx, 300, 700);
+  const _stepX = _span / Math.max(1, waves - 1);
   skCastPose(p, 0.62, '掀 地 成 浪', '#b8941f', 44);
   skCastAura(p, 0.62, '#c9a227', 4 + layers);
   addEffect('groundCrack', p.x + fc*70, p.y, 0.55, {r:92, color:'#c9a227'});
   for(let w=0; w<waves; w++) skAt(330 + w*230, ()=>{
     if(!G || gameState!=='playing') return;
-    const wx = p.x + fc*(90 + w*120);
+    const _bx = _beyond ? tg.x : p.x + fc*90;
+    const wx = _beyond
+      ? clamp(_bx + (w - (waves - 1) / 2) * 78, WORLD_L + 20, WORLD_R - 20)
+      : p.x + fc*(90 + w*_stepX);
     addEffect('groundCrack', wx, p.y, 0.55, {r:56 + w*5, color:'#c9a227'});
     addEffect('earthWave', wx, p.y, 0.62,
       {facing:fc, w:300 + w*22, h:118 + w*14, color:'#c9a227'});
@@ -29715,7 +29730,9 @@ function castEarthQuake(){
         angle:-Math.PI/2, spread:0.42
       });
     }
-    meleeAoe(p, wx, p.y, 155, Math.round(A*38/waves*1.3*bonus), {kb:240});
+    /* noInvuln：土浪是逐浪推进，每一浪都要结算，
+       否则 230ms 的波间隔会被 300ms 受击无敌吞掉后面几浪 */
+    meleeAoe(p, wx, p.y, 155, Math.round(A*38/waves*1.3*bonus), {kb:240, noInvuln:true});
     for(const e of accTargets(p)){
       if(e && !e.dead && Math.abs(e.x - wx) < 175 && Math.abs((e.y||p.y) - p.y) < 90){
         e.x = clamp(e.x + fc*9, WORLD_L + 20, WORLD_R - 20);
@@ -29747,7 +29764,8 @@ function castEarthBurrow(){
   }
   skAt(520, ()=>{
     if(!G || gameState !== 'playing') return;
-    const s = skSpot(p, tg, 120, 700);
+    /* ★v322 智能追踪：石墙落点直接绑定敌人实时位置，不再限射程 */
+    const s = skSpot(p, tg, 120, 0);
     const width = 260 + n * 46;
     meleeAoe(p, s.x, p.y, width, Math.round(A * (26 + n * 16)), { kb:300 + n * 40, launch:n >= 2 });
     addEffect('hitRing', s.x, p.y - 40, 0.5, { color:'#e8cf6e', r:Math.round(width * 0.75) });
@@ -29771,6 +29789,7 @@ function castEarthCage(){
   /* ★v313 崩岩：引爆场上所有岩块（每块范围伤害 + 1 层石甲）；崩满 3 块立刻重置立岩 */
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
+  const tg = skAim(p, 380);   /* ★v322 智能追踪：岩块朝敌人身上砸 */
   const rocks = earthRockDrainAll(p);
   const n = rocks.length;
   skCastPose(p, 0.68, '崩 岩', '#b8941f', 46);
@@ -29788,14 +29807,18 @@ function castEarthCage(){
     skAt(260 + i * 180, ()=>{
       if(!G || gameState !== 'playing') return;
       /* noInvuln：崩岩是逐块连爆，避免被受击无敌帧吞掉后几块 */
-      meleeAoe(p, r.x, r.y, 212, Math.round(A * 20), { kb:280, noInvuln:true });
-      addEffect('groundCrack', r.x, r.y, 0.65, { r:122, color:'#c9a227' });
-      addEffect('explosion', r.x, r.y - 14, 0.45, { color:'#e8cf6e', r:152 });
-      earthDebris(r.x, r.y, 14, { spMin:220, spMax:460 });
-      addEffect('hitRing', r.x, r.y - 44, 0.42, { color:'#ffe0a0', r:150 });
+      /* ★v322 智能追踪：岩块直接飞到敌人身上崩，不再只炸自己立岩的地方 */
+      const ox = (tg && tg.has) ? (tg.x + (i - (n - 1) / 2) * 46) : r.x;
+      const oy = (tg && tg.has) ? (tg.y || r.y) : r.y;
+      meleeAoe(p, ox, oy, 212, Math.round(A * 20), { kb:280, noInvuln:true });
+      addEffect('groundCrack', r.x, r.y, 0.4, { r:70, color:'#c9a227' });
+      addEffect('groundCrack', ox, oy, 0.65, { r:122, color:'#c9a227' });
+      addEffect('explosion', ox, oy - 14, 0.45, { color:'#e8cf6e', r:152 });
+      earthDebris(ox, oy, 14, { spMin:220, spMax:460 });
+      addEffect('hitRing', ox, oy - 44, 0.42, { color:'#ffe0a0', r:150 });
       skShake(11, 0.06, '#c9a227');
       earthAddLayer(p, 1);
-      spawnText(r.x, r.y - 130, 150, '崩岩 · 石甲 +1', '#ffd166', 18);
+      spawnText(ox, oy - 130, 150, '崩岩 · 石甲 +1', '#ffd166', 18);
     });
   }
   if(n >= 3){
