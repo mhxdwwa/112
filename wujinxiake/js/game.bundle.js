@@ -19289,16 +19289,16 @@ function drawFx255World(){
 
         /* \u7b2c\u4e8c\u6bb5\uff1a\u91d1\u4f5b\u638c \u2014\u2014 0.30~0.42 \u8fdc\u5904\u84c4\u52bf\uff0c0.42~0.72 \u52a0\u901f\u51b2\u5165\uff0c\u4e4b\u540e\u6de1\u51fa */
         const k2 = clamp((k - 0.30) / 0.70, 0, 1);
-        let dist = 0, sc = 1.30;
+        let dist = 0, sc = 1.04;
         if(k2 < 0.42){
           const a = k2 / 0.42;
           dist = far * (1 - 0.10 * a);
-          sc = 0.30 + 0.14 * a;
+          sc = 0.30 + 0.16 * a;
         } else if(k2 < 0.72){
           const a = (k2 - 0.42) / 0.30;
           const e = a * a;
           dist = far * 0.90 * (1 - e);
-          sc = 0.44 + 0.86 * e;
+          sc = 0.46 + 0.58 * e;
         }
         const px2 = tx + side * dist;
         const py2 = ty - 52 - dist * 0.05;
@@ -24196,7 +24196,7 @@ function castSixPathsFist(){
     const _side = (_ox >= p.x) ? 1 : -1;
     if(typeof fx255Push === 'function')
       fx255Push('palmStrike', _ox, _oy, 3.0,
-        { target:_op, side:_side, far:650, w:430, fromX:p.x, fromY:p.y - 70 });
+        { target:_op, side:_side, far:650, w:400, fromX:p.x, fromY:p.y - 70 });
   }
 
   /* 0.55s：显化「轮回漩涡」笼罩战场，持续吞噬（每 0.25s 一记，六色轮转） */
