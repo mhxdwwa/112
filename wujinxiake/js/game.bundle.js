@@ -24250,8 +24250,8 @@ function castSixPathsFist(){
     const cy = tg ? tg.y : p.y;
     playSound('explosion');
     /* ★v259 天帝掌：金佛掌实体贴图自高空压到敌人头顶（弃用几何手掌） */
-    /* ★v302 原来这里会有一张金佛掌直接压在敌人角色身上（fx255Push('palm', ...)），已移除；
-       手掌改为全程在施法者身后（见本函数开头 palmBack）。落点特效与伤害一律不变。 */
+    /* ★v304 原来这里会有一张金佛掌直接压在敌人角色身上（fx255Push('palm', ...)），已移除；
+       金佛掌改在函数开头以 palmStrike 起手：等离子先甩到敌人身后，掌再从敌人背后冲回来拍上。落点特效与伤害一律不变。 */
     skAt(370, ()=>{
       if(!G || gameState !== 'playing') return;
       p257Spawn('sarira', cx, cy - 62, 22, {});
