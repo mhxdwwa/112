@@ -2093,7 +2093,7 @@ function setTool(t){
   if(t !== 'compass'){
     G.compassRadius = null;
   }
-  G.tool=t;G.tempPts=[];G.drawState=null;
+  G.tool=t;G.tempPts=[];G.drawState=null;G._triActivePointer=null;
   document.querySelectorAll('.tb[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   mainC.style.cursor=t==='move'?'default':t==='pen'?'crosshair':t==='eraser'?'none':'crosshair';
   // Show/hide eraser size slider
@@ -2512,14 +2512,36 @@ function onDown(e){
     return;
   }
 
-  // Multi-click tools: triangle, quad
-  if(t==='triangle'||t==='quad'){
+  // Triangle: three separate taps only; ignore multi-touch and duplicated pointerdown
+  if(t==='triangle'){
+    if(isPinching||activePointers.size>1||G._triActivePointer!=null){draw();return}
+    G._triActivePointer=e.pointerId;
+    const nowT=Date.now();
+    if(G.drawState&&G.drawState.type==='triangle'&&G.drawState.pts.length>0&&
+       nowT-G._triLastTime<300&&Math.hypot(px-G._triLastPx,py-G._triLastPy)<12){draw();return}
     if(!G.drawState||G.drawState.type!==t){
       G.drawState={type:t,pts:[{x:sp.x,y:sp.y}]};
     }else{
       G.drawState.pts.push({x:sp.x,y:sp.y});
-      const needed=t==='triangle'?3:4;
-      if(G.drawState.pts.length>=needed){
+      if(G.drawState.pts.length>=3){
+        saveUndo();
+        const poly={id:G.nextId++,type:'polygon',pts:[...G.drawState.pts],color:G.color};
+        addLabelsToPolygon(poly);
+        G.objs.push(poly);
+        G.drawState=null;
+      }
+    }
+    G._triLastPx=px;G._triLastPy=py;G._triLastTime=nowT;
+    draw();return;
+  }
+
+  // Multi-click tools: quad
+  if(t==='quad'){
+    if(!G.drawState||G.drawState.type!==t){
+      G.drawState={type:t,pts:[{x:sp.x,y:sp.y}]};
+    }else{
+      G.drawState.pts.push({x:sp.x,y:sp.y});
+      if(G.drawState.pts.length>=4){
         saveUndo();
         const poly={id:G.nextId++,type:'polygon',pts:[...G.drawState.pts],color:G.color};
         addLabelsToPolygon(poly);
@@ -2772,6 +2794,7 @@ function recognizeShape(pts) {
 }
 
 function onUp(e){
+  G._triActivePointer=null;
   if(smartBeforeUp(e)) return;
   G.pointerDown=false;
   G.eraserActive=false;
@@ -4720,7 +4743,7 @@ function enterSnapView(){
   SNAP.savedFuncs=G.funcs;SNAP.bgFuncs=G.funcs;G.funcs=[];
   SNAP.savedUndo=G.undoStack;G.undoStack=[];
   SNAP.savedRedo=G.redoStack;G.redoStack=[];
-  G.selected=null;G.hovered=null;G.tempPts=[];G.drawState=null;G.pointerDown=false;
+  G.selected=null;G.hovered=null;G.tempPts=[];G.drawState=null;G.pointerDown=false;G._triActivePointer=null;
   if(IMG_STATE.enabled&&IMG_STATE.image){
     SNAP.bgImg={
       img:IMG_STATE.image,
@@ -4765,7 +4788,7 @@ function closeSnapView(){
   G.pointN=SNAP.savedPointN||0;
   G.selected=SNAP.savedSel||null;
   G.maxScale=200;
-  G.hovered=null;G.tempPts=[];G.drawState=null;G.pointerDown=false;
+  G.hovered=null;G.tempPts=[];G.drawState=null;G.pointerDown=false;G._triActivePointer=null;
   SNAP.bgObjs=null;SNAP.bgFuncs=null;SNAP.bgImg=null;
   SNAP.savedObjs=null;SNAP.savedFuncs=null;SNAP.savedUndo=null;SNAP.savedRedo=null;
   SNAP.savedView=null;SNAP.savedSel=null;
