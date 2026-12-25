@@ -3,9 +3,12 @@
  * - 通过 externally_connectable 与「学勤管家 · 自动阅卷助手」扩展通信，读取本机已登录的七天网络页面
  * - 内置演示模式：用 /grading/demo 下 6 份手写样张验证判分与复核界面
  */
-const EXTENSION_ID = 'jikddkclmepeedepncmenjemoacihhgd'; // 固定 manifest key 对应的未打包扩展 ID；上架后替换为商店 ID
-const STORE_URL = ''; // 上架 Chrome 应用商店后填入详情页地址，可启用“一键安装并开始阅卷”
+const EXTENSION_ID = 'jikddkclmepeedepncmenjemoacihhgd'; // 固定 manifest key 对应的未打包扩展 ID（离线包/开发者模式）
+const STORE_EXTENSION_ID = ''; // Edge 加载项上架通过后填入商店分配的扩展 ID
+const STORE_URL = ''; // Edge 加载项上架通过后填入商店详情页地址，可启用“一键安装并开始阅卷”
 const ZIP_URL = '/grading/grading-extension.zip';
+
+function extensionIds() { return [EXTENSION_ID, STORE_EXTENSION_ID].filter(Boolean); }
 
 let RUBRIC = null;
 let DEMO_SAMPLES = null;
@@ -102,23 +105,32 @@ function isChromiumBrowser() {
 function hasChromeRuntime() {
   try { return !!(window.chrome && chrome.runtime && chrome.runtime.sendMessage); } catch (e) { return false; }
 }
-function pingExt() {
+function pingOne(id) {
   return new Promise((resolve) => {
-    if (!hasChromeRuntime()) return resolve({ ok: false, noRuntime: true, error: 'chrome.runtime 不可用（未安装扩展或非 Chromium 浏览器）' });
     let settled = false;
-    const timer = setTimeout(() => { if (!settled) { settled = true; resolve({ ok: false, timeout: true, error: '扩展响应超时' }); } }, 1500);
+    const timer = setTimeout(() => { if (!settled) { settled = true; resolve({ ok: false, timeout: true, error: '扩展响应超时' }); } }, 1200);
     try {
-      chrome.runtime.sendMessage(EXTENSION_ID, { type: 'XQ_PING' }, (res) => {
+      chrome.runtime.sendMessage(id, { type: 'XQ_PING' }, (res) => {
         if (settled) return;
         settled = true; clearTimeout(timer);
         const err = chrome.runtime.lastError;
         if (err) return resolve({ ok: false, error: err.message });
-        resolve(res && res.ok ? res : { ok: false, error: '扩展未返回有效应答' });
+        resolve(res && res.ok ? Object.assign({ id }, res) : { ok: false, error: '扩展未返回有效应答' });
       });
     } catch (e) {
       if (!settled) { settled = true; clearTimeout(timer); resolve({ ok: false, error: String(e) }); }
     }
   });
+}
+async function pingExt() {
+  if (!hasChromeRuntime()) return { ok: false, noRuntime: true, error: 'chrome.runtime 不可用（未安装扩展或非 Chromium 浏览器）' };
+  let last = { ok: false, error: '未检测到扩展' };
+  for (const id of extensionIds()) {
+    const r = await pingOne(id);
+    if (r.ok) return r;
+    last = r;
+  }
+  return last;
 }
 async function detectExt(verbose) {
   if (!isChromiumBrowser() && !hasChromeRuntime()) {
@@ -129,7 +141,7 @@ async function detectExt(verbose) {
   const r = await pingExt();
   if (r.ok) {
     const changed = EXT.state !== 'connected';
-    EXT = { state: 'connected', version: r.version || '' };
+    EXT = { state: 'connected', version: r.version || '', extensionId: r.id || EXTENSION_ID };
     renderBridge(); updateButtons();
     if (changed) log('本机扩展已连接：' + (r.name || '学勤管家 · 自动阅卷助手') + ' v' + (r.version || '?'));
     if (pendingAutoStart) {
@@ -150,7 +162,7 @@ function ensurePort() {
   return new Promise((resolve, reject) => {
     if (PORT) return resolve(PORT);
     try {
-      const port = chrome.runtime.connect(EXTENSION_ID, { name: 'xq-grading' });
+      const port = chrome.runtime.connect(EXT.extensionId || EXTENSION_ID, { name: 'xq-grading' });
       PORT = port;
       port.onMessage.addListener((msg) => {
         if (!msg || msg.type !== 'RPC_RESULT') return;

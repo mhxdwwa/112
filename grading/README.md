@@ -15,6 +15,17 @@
 3. 扩展加载后页面自动检测到连接；填写七天网络题组 `tz`，选择模式，点击「开始自动阅卷」。扩展会找到本机已登录的七天网络标签页并读取待阅清单与整卷原图。
 4. 未填写「识别接口」时，每份会在待确认面板展示整卷原图，由教师按原图逐小问给分后提交；填写识别接口（POST JSON，返回 `{recognizedText:{Q1,Q2,Q3}, recognition?}`）后可自动判分。
 
+## Edge 加载项上架（让老师不用手动加载）
+
+`grading/store/` 是可直接提交 Microsoft Edge 加载项的整套材料：
+
+- `xq-grading-extension-store.zip`：上传包（manifest 在 zip 根目录，去掉了开发 `key` 与本地来源，`externally_connectable` 只留 `https://wscls.cn/*`）；修改扩展后用 `python grading/store/build-store-package.py` 重新生成。
+- `logo-300.png`（300×300 徽标）、`small-tile-440x280.png`（可选促销小图）、`screenshot-01-console.png` 与 `screenshot-02-review.png`（1280×800 截图）。
+- `listing-zh-CN.md`：属性、隐私说明、商店文案、权限理由、认证测试说明与提交清单。
+- 隐私说明页面：`/grading/privacy.html`（公网地址 `https://wscls.cn/grading/privacy.html`）。
+
+上架通过后，把 Partner Center 概览里的加载项详情页 URL 与扩展 ID 分别填入 `grading/grading.js` 顶部 `STORE_URL`、`STORE_EXTENSION_ID`。页面会改为显示“一键安装并开始阅卷”：老师点它打开 Edge 加载项页，点“获取”并确认后，页面自动检测到扩展并直接开始阅卷。
+
 ## 配置项
 
 - `grading/grading.js` 顶部 `EXTENSION_ID`：当前为 `manifest.json` 内固定 `key` 对应的未打包扩展 ID `jikddkclmepeedepncmenjemoacihhgd`。上架 Chrome 应用商店后改为商店分配的 ID（商店包通常不保留 `key` 字段）。

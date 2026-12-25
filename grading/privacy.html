@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私说明 · 学勤管家自动阅卷助手</title>
+<style>
+ body{margin:0;background:#f5f6f8;color:#1d2430;font:15px/1.85 "Microsoft YaHei",system-ui,sans-serif}
+ .wrap{max-width:820px;margin:30px auto;background:#fff;border:1px solid #dfe3ea;border-radius:12px;padding:28px 32px}
+ h1{font-size:22px;margin:0 0 6px}
+ .sub{color:#667085;font-size:13px;margin-bottom:22px}
+ h2{font-size:16px;margin:24px 0 8px}
+ p,li{color:#374151}
+ ul{padding-left:22px}
+ code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-size:13px}
+ a{color:#2563eb}
+ footer{margin-top:26px;padding-top:14px;border-top:1px solid #e5e7eb;color:#6b7280;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>隐私说明</h1>
+ <div class="sub">适用产品：学勤管家 · 自动阅卷助手（Microsoft Edge 扩展）以及 <a href="https://wscls.cn/grading/">https://wscls.cn/grading/</a> 自动阅卷页面　|　更新日期：2026-12-25</div>
+
+ <h2>一、我们处理哪些数据</h2>
+ <p>本扩展仅服务于学校教师在本机浏览器中使用七天网络网页阅卷。扩展不设开发者服务器，不收集、不存储、不出售、也不向开发者或任何第三方传输教师或学生的个人信息。具体行为如下：</p>
+ <ul>
+  <li>只有教师在学勤管家自动阅卷页面点击“开始自动阅卷”后，扩展才会访问当前浏览器中<strong>已由教师本人登录</strong>的七天网络阅卷页面（<code>yj.7net.cc</code> 或 <code>yj5.7net.cc</code>），读取当前题组的待阅清单、整卷作答图片，并在教师确认后把分数提交回同一个七天网络账号。</li>
+  <li>扩展不读取、不保存教师账号、密码、Cookie 令牌或验证码；账号登录、验证码、滑块与人机验证均由教师本人在七天网络页面完成。</li>
+  <li>扩展不使用分析统计、广告、崩溃上报或远程代码；扩展包内代码与提交审核的版本一致。</li>
+ </ul>
+
+ <h2>二、数据保存在哪里、保存多久</h2>
+ <ul>
+  <li>扩展自身不持久化任何阅卷数据。待阅清单、作答图片与判分记录只在当前浏览器标签页与扩展后台内存中短暂处理，关闭页面或刷新后即清除。</li>
+  <li>已提交的分数会按照教师操作写入教师本人的七天网络账号，其保存与使用适用七天网络及学校的相关规定，不由本扩展控制。</li>
+  <li>自动阅卷页面的台账仅保存在当前页面内存中，不写入服务器数据库；演示模式使用本地生成的模拟手写样张，不含任何真实学生信息。</li>
+ </ul>
+
+ <h2>三、权限用途说明</h2>
+ <ul>
+  <li><code>tabs</code>：查找并激活教师已经登录的七天网络标签页，以便把读取请求发送到正确的页面。</li>
+  <li><code>scripting</code>：当教师已打开的七天网络页面尚未注入内容脚本时，补注入本扩展自己的内容脚本。</li>
+  <li>站点访问权限 <code>https://yj.7net.cc/*</code>、<code>https://yj5.7net.cc/*</code>：仅用于在已登录的七天网络页面内读取待阅任务、整卷作答图片并提交分数。</li>
+  <li><code>externally_connectable</code> 仅允许 <code>https://wscls.cn/*</code> 与扩展通信，用于从学勤管家自动阅卷页面下发开始、暂停与提交指令。</li>
+ </ul>
+
+ <h2>四、可选的第三方识别接口</h2>
+ <p>自动阅卷页面默认不配置任何识别接口；未配置时，系统不会自动判分，由教师对照整卷原图逐份给分。若学校或教师在该页面手动填写了自建的识别接口地址，页面会把当前作答图片地址与评分细则发送到该地址以获取识别结果；该接口由填写者自行选择与控制，其数据处理适用该接口提供方的规则，与扩展开发者无关。</p>
+
+ <h2>五、联系我们</h2>
+ <p>如对本说明或数据处理有疑问，可通过学勤管家站点 <a href="https://wscls.cn/">https://wscls.cn/</a> 联系站点管理员。</p>
+
+ <footer>本说明适用于学勤管家 · 自动阅卷助手扩展（Microsoft Edge 加载项）与自动阅卷页面；如功能或数据实践发生变化，我们将更新本页面。</footer>
+</div>
+</body>
+</html>
