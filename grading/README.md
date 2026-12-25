@@ -57,9 +57,12 @@
 3. **开始批改**：点「开始批改（N 张）」，桌面版逐张把图片与当前评分设置发给视觉模型，模型按题逐题返回 `score / reason / confidence`，页面直接采用模型按评分要求给出的分数并自动记入成绩列表；低置信度或看不清标「待复核」，可手动改分。
 4. **成绩列表与导出**：表头按当前评分的题目自动生成，显示姓名、各题得分、总分、批改方式，并给出人数/平均/最高/最低；点「导出成绩 CSV」按当前题目导出。
 
-批改方式（`#localAiMode`）：
+批改方式（`#localAiMode`，桌面版 0.1.3 起三选一）：
 
-- **API 视觉模型（本机密钥）**：桌面主进程读取 `ai-config.json` 或环境变量 `DASHSCOPE_API_KEY` / `QWEN_API_KEY`，默认模型 `qwen3-vl-plus`；本机没有任何密钥时，自动改走学校统一代理 `POST https://wscls.cn/api/grading-ai`（`functions/api/grading-ai.js`），代理使用服务端环境变量 `DASHSCOPE_API_KEY`，教师端零配置。需在 Cloudflare Pages 项目环境变量中配置该密钥并重新部署。
-- **本机已装 WorkBuddy（需 CLI 已登录）**：调用本机 WorkBuddy 自带命令行 `codebuddy` 以 `--output-format json` 静默运行视觉模型 `glm-5v-turbo`。WorkBuddy 桌面端登录态不会同步给命令行，若命令行未登录会明确报错并保留照片，请改用 API 模式（或先在命令行登录一次）。
+- **通义千问 API（本机密钥 / 学校代理）**：桌面主进程读取 `ai-config.json` 或环境变量 `DASHSCOPE_API_KEY` / `QWEN_API_KEY`，默认模型 `qwen3-vl-plus`；本机没有密钥时自动改走学校统一代理 `POST https://wscls.cn/api/grading-ai`（`functions/api/grading-ai.js`），代理使用服务端 `DASHSCOPE_API_KEY`，教师端零配置。
+- **豆包（火山方舟 API，需密钥）**：走火山方舟 OpenAI 兼容接口 `https://ark.cn-beijing.volces.com/api/v3/chat/completions`，本机读 `ARK_API_KEY` / `DOUBAO_API_KEY` 或 `ai-config.json` 的 `arkApiKey`、`arkModel`、`arkBaseUrl`；本机无密钥时走学校代理的 `provider: "ark"` 分支，服务端需配置 `ARK_API_KEY`（可选 `ARK_MODEL`、`ARK_BASE_URL`）。豆包桌面客户端没有公开的静默调用接口，所以此项调用的是豆包模型 API，不是桌面客户端本身。
+- **本机 WorkBuddy CLI（需已登录）**：调用本机 WorkBuddy 自带命令行 `codebuddy`，以 `CODEBUDDY_FORCE_LITE_WB_BUNDLE=1` + `--output-format json` 静默运行视觉模型 `glm-5v-turbo`。WorkBuddy 桌面端登录态不会同步给命令行，命令行未登录时会明确提示；修复了此前缺少该环境变量导致 `Cannot find module '../dist/codebuddy'` 的报错。
+
+学校统一代理需在 Cloudflare Pages 项目环境变量中配置 `DASHSCOPE_API_KEY`（通义）或 `ARK_API_KEY`（豆包）并重新部署；当前线上 `/api/grading-ai` 对 POST 返回 503 表示尚未配置。
 
 提交给模型的 JSON 约定：`{"items":{"<id>":{"text":"学生作答转写","score":0,"reason":"判分依据","confidence":0.9}}}`；桌面主进程 `normalizeModelGrade()` 负责校验分值范围、汇总总分与低置信度标记。

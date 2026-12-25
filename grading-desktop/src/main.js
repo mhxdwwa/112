@@ -220,6 +220,29 @@ function readAiConfig() {
   return cfg;
 }
 
+function readArkConfig() {
+  const cfg = {
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    model: 'doubao-1.5-vision-pro-32k-250115',
+    apiKey: ''
+  };
+  try {
+    const file = path.join(app.getPath('userData'), 'ai-config.json');
+    if (fs.existsSync(file)) {
+      const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (j && typeof j === 'object') {
+        if (j.arkBaseUrl) cfg.baseUrl = String(j.arkBaseUrl);
+        if (j.arkModel) cfg.model = String(j.arkModel);
+        if (j.arkApiKey) cfg.apiKey = String(j.arkApiKey);
+      }
+    }
+  } catch (e) { log('read ark config failed', e && e.message); }
+  if (!cfg.apiKey) cfg.apiKey = process.env.ARK_API_KEY || process.env.DOUBAO_API_KEY || '';
+  if (process.env.ARK_MODEL) cfg.model = process.env.ARK_MODEL;
+  if (process.env.ARK_BASE_URL) cfg.baseUrl = process.env.ARK_BASE_URL;
+  return cfg;
+}
+
 function buildGradingPrompt(rubric) {
   const qs = (rubric && rubric.questions) || [];
   const title = (rubric && rubric.title) || '作业批改';
@@ -357,7 +380,7 @@ function runCli(runtime, cli, args, cwd, timeoutMs) {
   return new Promise((resolve, reject) => {
     const child = spawn(runtime, [cli].concat(args), {
       cwd,
-      env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }),
+      env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1', CODEBUDDY_FORCE_LITE_WB_BUNDLE: '1' }),
       windowsHide: true
     });
     let out = '', err = '', settled = false;
@@ -427,20 +450,22 @@ async function aiGrade(payload) {
   if (!image) throw new Error('缺少图片数据');
   if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
 
-  const cfg = readAiConfig();
+  const provider = payload.mode === 'ark' ? 'ark' : 'dashscope';
+  const cfg = provider === 'ark' ? readArkConfig() : readAiConfig();
   const useDirect = !!cfg.apiKey;
   const proxyUrl = process.env.XQ_GRADING_AI_PROXY || 'https://wscls.cn/api/grading-ai';
   const prompt = buildGradingPrompt(rubric);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
   const reqBody = {
-    model: cfg.model,
     messages: [{ role: 'user', content: [
       { type: 'image_url', image_url: { url: image } },
       { type: 'text', text: prompt }
     ] }],
     temperature: 0
   };
+  if (useDirect) reqBody.model = cfg.model;
+  else if (provider === 'ark') reqBody.provider = 'ark';
   const headers = { 'Content-Type': 'application/json' };
   if (useDirect) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
   let resp;
@@ -456,17 +481,19 @@ async function aiGrade(payload) {
   }
   const text = await resp.text();
   if (!resp.ok) {
+    const providerName = provider === 'ark' ? '豆包（火山方舟）' : '通义千问';
     if (!useDirect && (resp.status === 404 || resp.status === 503)) {
-      throw new Error('本机未配置视觉模型密钥，学校统一 AI 代理也不可用（HTTP ' + resp.status + '）。请管理员在 wscls.cn 的 Cloudflare Pages 环境变量中配置 DASHSCOPE_API_KEY，或在本机设置 DASHSCOPE_API_KEY。' + text.slice(0, 120));
+      throw new Error('本机未配置' + providerName + '密钥，学校统一 AI 代理也不可用（HTTP ' + resp.status + '）。请管理员在 wscls.cn 的 Cloudflare Pages 环境变量中配置 ' +
+        (provider === 'ark' ? 'ARK_API_KEY' : 'DASHSCOPE_API_KEY') + '，或在教师本机配置对应密钥。' + text.slice(0, 120));
     }
-    throw new Error('视觉模型接口 HTTP ' + resp.status + '：' + text.slice(0, 200));
+    throw new Error(providerName + '接口 HTTP ' + resp.status + '：' + text.slice(0, 200));
   }
   let data;
   try { data = JSON.parse(text); } catch (e) { throw new Error('视觉模型返回无法解析'); }
   const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
   const obj = parseJsonFromModel(content);
   const norm = normalizeModelGrade(obj, rubric);
-  return Object.assign({ model: cfg.model }, norm);
+  return Object.assign({ model: cfg.model || provider }, norm);
 }
 
 const gotLock = app.requestSingleInstanceLock();

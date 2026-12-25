@@ -174,9 +174,10 @@
     <input type="file" id="localFiles" accept="image/*" multiple style="display:none">
     <button class="primary" id="btnLocalPick">导入作业照片（可多选）</button>
     <label class="small">批改方式
-     <select id="localAiMode">
-      <option value="api">API 视觉模型（本机密钥）</option>
-      <option value="local">本机已装 WorkBuddy（需 CLI 已登录）</option>
+     <select id="localAiMode" title="豆包桌面客户端与 WorkBuddy 桌面端都没有对外公开的静默调用接口：豆包选项走火山方舟 API；WorkBuddy 选项走本机 CLI，需要 CLI 已登录。">
+      <option value="api">通义千问 API（本机密钥 / 学校代理）</option>
+      <option value="ark">豆包（火山方舟 API，需密钥）</option>
+      <option value="local">本机 WorkBuddy CLI（需已登录）</option>
      </select>
     </label>
     <button class="primary" id="btnLocalGrade" disabled>开始批改</button>

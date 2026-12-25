@@ -1,7 +1,7 @@
 {
   "name": "xueqin-grading-desktop",
   "productName": "学勤自动阅卷",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "学勤自动阅卷桌面版：内嵌七天网络登录窗口与自动阅卷页面",
   "main": "src/main.js",
   "author": "Xueqin",

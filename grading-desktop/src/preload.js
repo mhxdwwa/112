@@ -40,7 +40,7 @@ const runtimeShim = {
   sendMessage(_extensionId, msg, callback) {
     let res = { ok: false };
     if (msg && msg.type === 'XQ_PING') {
-      res = { ok: true, version: '0.1.2-desktop', name: '学勤自动阅卷桌面版' };
+      res = { ok: true, version: '0.1.3-desktop', name: '学勤自动阅卷桌面版' };
     }
     if (typeof callback === 'function') setTimeout(() => { try { callback(res); } catch (e) { /* ignore */ } }, 0);
   },
