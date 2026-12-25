@@ -7664,6 +7664,11 @@ const PVP_SKILL_FRAC_LEGACY = {
 /* 练习模式一套连招的绝对上限。刀客/枪手自带的流血、破甲会把状态伤害叠在预算之外，
    所以它们的上限扣掉这部分，保证「一套打完最多掉 88%」这条总账成立。 */
 const PVP_LEGACY_CAP_FRAC = { sword:0.680, blade:0.560, spear:0.550, fist:0.880, shadow:0.730, spin:0.800 };
+/* ★v304 练习模式「单招额度」上限（占对手最大生命的比例）。
+   6 技单放时「剩余额度 ÷ 剩余招数」的分母是 1，于是单招就把整轮 88% 全吃掉，
+   看起来一个 6 技就把人打得快死。现在格斗家单招最多吃 30%，
+   一套六招打满仍然是 88%（每招 14.7%），不影响其他职业。 */
+const PVP_LEGACY_SINGLE_CAP = { fist: 0.30 };
 /* ★v281 剑士 88% → 78%：1~5 技合计约 74%，6 技「一剑开天门」未命中斩杀时固定 11% 兜底，
    整套约 85%，只剩 15% 血；摇到斩杀则照旧一击毙命（斩杀不看这套额度）。 */
 /* ★v281 影刃 92% → 73%：实测 1~5 技吃满 72.8% 再加 6 技「瞬杀」27.2%，整套 100% 一套必秒；
@@ -19239,36 +19244,95 @@ function drawFx255World(){
           ctx.stroke();
           ctx.restore();
         }
-      } else if(it.kind === 'palmBack'){
-        /* ★v302 六道轮回拳：金佛掌改成「在施法者身后浮现的巨掌」，不再压到敌人角色身上 */
+      } else if(it.kind === 'palmStrike'){
+        /* \u2605v304 \u516d\u9053\u8f6e\u56de\u62f3\u00b7\u91d1\u4f5b\u638c\uff1a
+           \u7b2c\u4e00\u6bb5\u4ece\u65bd\u6cd5\u8005\u7529\u51fa\u4e00\u9053\u7b49\u79bb\u5b50\u6c14\u6d6a\uff0c\u76f4\u63a5\u6253\u5230\u654c\u4eba\u80cc\u540e\u8fdc\u5904\uff1b
+           \u7b2c\u4e8c\u6bb5\u91d1\u4f5b\u638c\u5728\u654c\u4eba\u80cc\u540e\u84c4\u52bf\uff0c\u7136\u540e\u4ece\u8fdc\u65b9\u52a0\u901f\u51b2\u56de\u6765\u62cd\u5728\u654c\u4eba\u8eab\u4e0a\u3002
+           \u4e0d\u518d\u538b\u5728\u654c\u4eba\u5934\u9876\u3001\u4e5f\u4e0d\u505c\u7559\u5728\u654c\u4eba\u8eab\u4e0a\u3002 */
         const im = fx255Img('fp_palm'); if(!im) continue;
-        const host = (it.opt.follow && it.opt.follow.x !== undefined) ? it.opt.follow : null;
-        const bx = host ? host.x : it.x;
-        const by = host ? host.y : it.y;
-        const fc = (host && host.facing) ? host.facing : (it.opt.face || 1);
-        const W = (it.opt.w || 560) * (0.94 + 0.06 * Math.sin(k * Math.PI));
+        const tgt = it.opt.target;
+        const live = !!(tgt && tgt.x !== undefined && !tgt.dead);
+        const tx = live ? tgt.x : it.x;
+        const ty = live ? tgt.y : it.y;
+        const side = it.opt.side || 1;
+        const fx0 = (it.opt.fromX !== undefined) ? it.opt.fromX : tx - side * 240;
+        const fy0 = (it.opt.fromY !== undefined) ? it.opt.fromY : ty - 70;
+        const far = it.opt.far || 650;
+        const bx = tx + side * far, by = ty - 52;
+
+        if(k < 0.30){
+          /* \u7b2c\u4e00\u6bb5\uff1a\u7b49\u79bb\u5b50\u6c14\u6d6a\uff08\u62d6\u5c3e\u5149\u56e2\uff09\u4ece\u65bd\u6cd5\u8005\u98de\u5230\u654c\u4eba\u80cc\u540e */
+          const a = clamp(k / 0.30, 0, 1), ea = a * a * (3 - 2 * a);
+          const px = fx0 + (bx - fx0) * ea;
+          const py = fy0 + (by - fy0) * ea - Math.sin(ea * Math.PI) * 46;
+          const R = 24 + 12 * Math.sin(a * Math.PI);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.42;
+          ctx.strokeStyle = 'rgba(255,206,140,0.8)';
+          ctx.lineWidth = 7 * (1 - a) + 1.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(fx0, fy0);
+          ctx.quadraticCurveTo((fx0 + bx) / 2, Math.min(fy0, by) - 56, px, py);
+          ctx.stroke();
+          const pg = ctx.createRadialGradient(px, py, 2, px, py, R);
+          pg.addColorStop(0, 'rgba(255,252,238,0.96)');
+          pg.addColorStop(0.34, 'rgba(255,196,96,0.72)');
+          pg.addColorStop(1, 'rgba(255,110,30,0)');
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = pg;
+          ctx.beginPath(); ctx.arc(px, py, R, 0, TAU); ctx.fill();
+          ctx.restore();
+          continue;
+        }
+
+        /* \u7b2c\u4e8c\u6bb5\uff1a\u91d1\u4f5b\u638c \u2014\u2014 0.30~0.42 \u8fdc\u5904\u84c4\u52bf\uff0c0.42~0.72 \u52a0\u901f\u51b2\u5165\uff0c\u4e4b\u540e\u6de1\u51fa */
+        const k2 = clamp((k - 0.30) / 0.70, 0, 1);
+        let dist = 0, sc = 1.30;
+        if(k2 < 0.42){
+          const a = k2 / 0.42;
+          dist = far * (1 - 0.10 * a);
+          sc = 0.30 + 0.14 * a;
+        } else if(k2 < 0.72){
+          const a = (k2 - 0.42) / 0.30;
+          const e = a * a;
+          dist = far * 0.90 * (1 - e);
+          sc = 0.44 + 0.86 * e;
+        }
+        const px2 = tx + side * dist;
+        const py2 = ty - 52 - dist * 0.05;
+        const W = (it.opt.w || 430) * sc;
         const H = W * (im.naturalHeight / im.naturalWidth);
-        const inK = Math.min(1, k / 0.16);
-        const outK = (k > 0.82) ? Math.max(0, 1 - (k - 0.82) / 0.18) : 1;
-        const a2 = Math.min(inK, outK) * 0.88;
-        const cx2 = bx - fc * 40;
-        const cy2 = by - 156;
+        const a2 = (k2 < 0.72) ? Math.min(1, 0.22 + k2 * 2.4)
+                               : Math.max(0, 1 - (k2 - 0.72) / 0.28);
+        /* \u547d\u4e2d\u4e00\u77ac\u7684\u767d\u5149\u7206 */
+        if(k2 > 0.64 && k2 < 0.90){
+          const ek = (k2 - 0.64) / 0.26;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.max(0, 1 - ek) * 0.72;
+          ctx.strokeStyle = '#fff3cf';
+          ctx.lineWidth = 10 * (1 - ek) + 2;
+          ctx.beginPath(); ctx.arc(tx, ty - 40, 40 + ek * 210, 0, TAU); ctx.stroke();
+          ctx.restore();
+        }
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = a2 * 0.28;
-        const hg2 = ctx.createRadialGradient(cx2, cy2, 10, cx2, cy2, W * 0.58);
+        ctx.globalAlpha = a2 * 0.26;
+        const hg2 = ctx.createRadialGradient(px2, py2, 8, px2, py2, W * 0.56);
         hg2.addColorStop(0, 'rgba(255,232,168,0.85)');
         hg2.addColorStop(1, 'rgba(255,170,60,0)');
         ctx.fillStyle = hg2;
-        ctx.beginPath(); ctx.arc(cx2, cy2, W * 0.58, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.arc(px2, py2, W * 0.56, 0, TAU); ctx.fill();
         ctx.restore();
         ctx.save();
-        ctx.globalAlpha = a2;
-        ctx.translate(cx2, cy2);
-        ctx.scale(fc, 1);
-        ctx.rotate(Math.sin(k * 3.2) * 0.018);
-        ctx.shadowColor = 'rgba(255,196,86,0.8)';
-        ctx.shadowBlur = 26;
+        ctx.globalAlpha = a2 * 0.97;
+        ctx.translate(px2, py2);
+        ctx.scale(-side, 1);
+        ctx.rotate(Math.sin(k * 7.5) * 0.014);
+        ctx.shadowColor = 'rgba(255,196,86,0.85)';
+        ctx.shadowBlur = 28;
         ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
         ctx.restore();
       } else if(it.kind === 'lotus'){
@@ -24109,8 +24173,6 @@ function castSixPathsFist(){
       { follow:p, orbit:ang, ringR:96, rotSpeed:0.7, spriteKey:'fist', anim:PATHS[i].anim, frameT:PATHS[i].ft, ghostH:88, color:PATHS[i].col, label:PATHS[i].name, facing:1 });
   }
   /* 起手 · 六色汇聚光 */
-  /* ★v302 金佛掌：跟六道法相同一批出现，悬在施法者身后上方压阵；不再是 1.95 秒那张「压在敌人角色身上」的掌，存在时间 1.0 → 3.0 秒 */
-  if(typeof fx255Push === 'function') fx255Push('palmBack', p.x, p.y, 3.0, { w: 560, face: p.facing, follow: p });
   addEffect('dharmaWheel', p.x, p.y, 1.6, { color:'#ff7a4a', r:150 });
   skShake(8, 0.18, '#ff7a4a');
   for(let i=0;i<30;i++){
@@ -24123,6 +24185,19 @@ function castSixPathsFist(){
 
   /* ★ 智能追踪：锁定最近敌人活坐标，全程跟随其移动 */
   const tg = skAim(p, 240);
+
+  /* ★v304 金佛掌演出：先从施法者甩出一道等离子气浪直接打到敌人背后，
+     金佛掌再从敌人背后远处蓄势、加速冲回来拍在敌人身上（存在 3.0 秒，比原来 1.0 秒多 2 秒）。
+     不压头顶、不停在敌人身上；伤害与其余演出一律不动。 */
+  {
+    const _op = (tg && tg.ref) ? tg.ref : G.player2;
+    const _ox = _op ? _op.x : p.x + p.facing * 240;
+    const _oy = _op ? _op.y : p.y;
+    const _side = (_ox >= p.x) ? 1 : -1;
+    if(typeof fx255Push === 'function')
+      fx255Push('palmStrike', _ox, _oy, 3.0,
+        { target:_op, side:_side, far:650, w:430, fromX:p.x, fromY:p.y - 70 });
+  }
 
   /* 0.55s：显化「轮回漩涡」笼罩战场，持续吞噬（每 0.25s 一记，六色轮转） */
   skAt(560, ()=>{
@@ -37679,7 +37754,8 @@ function tryUseSkill(p, idx){
       const inWin = !!(p.pvpBudget && now < (p.pvpBudget.until || 0));
       const spent0 = inWin ? (p.pvpBudget.spent || 0) : 0;
       const remainN = Math.max(1, 6 - idx);
-      const allow = Math.max(0, (capHp - spent0) / remainN);
+      const _singleCap = (typeof PVP_LEGACY_SINGLE_CAP !== 'undefined' && PVP_LEGACY_SINGLE_CAP[w.id]) || 1;
+      const allow = Math.max(0, Math.min((capHp - spent0) / remainN, capHp * _singleCap));
       p.pvpBudget = { left:allow, max:allow, until:now + 8, cap:capHp, spent:spent0,
                       legacyMul:_legacyMulFor(w.id) };
       if(burst) p.pvpBudget.burstUntil = now + 3;
