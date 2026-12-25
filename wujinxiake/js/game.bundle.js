@@ -14846,7 +14846,8 @@ function updateWealthBills(dt){
     p.wxDropT -= dt;
     if(p.wxDropT <= 0){
       /* v319 地面纸币加密：0.4~0.7 秒一波、每波 2~4 张，满地都是钱才震撼 */
-      p.wxDropT = rand(0.20, 0.38);
+      /* v321 降到原来的一三：波间隔、每波张数不变，整体再少两分之二 */
+      p.wxDropT = rand(0.60, 1.15);
       const _dn = 2 + Math.floor(rand(0, 2.4));
       for(let _di = 0; _di < _dn; _di++) wxDropNear(p);
     }
