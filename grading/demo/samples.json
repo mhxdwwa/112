@@ -1,0 +1,173 @@
+{
+  "total": 6,
+  "items": [
+    {
+      "index": 1,
+      "id": "HS-2026122501",
+      "name": "张梓涵",
+      "image": "/grading/demo/hand_01.png",
+      "answers": {
+        "Q1": "3(a+2b)(a-2b)",
+        "Q2": "(x-3)²",
+        "Q3": "2m(m-2)²"
+      },
+      "recognition": {
+        "Q1": {
+          "text": "3(a+2b)(a-2b)",
+          "confidence": 0.97,
+          "risk": ""
+        },
+        "Q2": {
+          "text": "(x-3)²",
+          "confidence": 0.96,
+          "risk": ""
+        },
+        "Q3": {
+          "text": "2m(m-2)²",
+          "confidence": 0.95,
+          "risk": ""
+        }
+      }
+    },
+    {
+      "index": 2,
+      "id": "HS-2026122502",
+      "name": "李浩然",
+      "image": "/grading/demo/hand_02.png",
+      "answers": {
+        "Q1": "3(a-2b)(a+2b)",
+        "Q2": "(x-3)(x-3)",
+        "Q3": "2m(m-2)(m-2)"
+      },
+      "recognition": {
+        "Q1": {
+          "text": "3(a-2b)(a+2b)",
+          "confidence": 0.92,
+          "risk": ""
+        },
+        "Q2": {
+          "text": "(x-3)(x-3)",
+          "confidence": 0.9,
+          "risk": ""
+        },
+        "Q3": {
+          "text": "2m(m-2)(m-2)",
+          "confidence": 0.91,
+          "risk": ""
+        }
+      }
+    },
+    {
+      "index": 3,
+      "id": "HS-2026122503",
+      "name": "王雨桐",
+      "image": "/grading/demo/hand_03.png",
+      "answers": {
+        "Q1": "3(a+2b)(a-2b)",
+        "Q2": "(x-3)²",
+        "Q3": "2m(m-2)²"
+      },
+      "recognition": {
+        "Q1": {
+          "text": "3(a+2b)(a-2b)",
+          "confidence": 0.95,
+          "risk": ""
+        },
+        "Q2": {
+          "text": "(x-3)2",
+          "confidence": 0.41,
+          "risk": "上标 ² 写得偏小偏淡，疑似被识别为数字 2"
+        },
+        "Q3": {
+          "text": "2m(m-2)²",
+          "confidence": 0.93,
+          "risk": ""
+        }
+      }
+    },
+    {
+      "index": 4,
+      "id": "HS-2026122504",
+      "name": "陈思远",
+      "image": "/grading/demo/hand_04.png",
+      "answers": {
+        "Q1": "3(a+2b)(a-2b)",
+        "Q2": "(x-3)²",
+        "Q3": "~~2m(m+2)²~~ 2m(m-2)²"
+      },
+      "recognition": {
+        "Q1": {
+          "text": "3(a+2b)(a-2b)",
+          "confidence": 0.94,
+          "risk": ""
+        },
+        "Q2": {
+          "text": "(x-3)²",
+          "confidence": 0.92,
+          "risk": ""
+        },
+        "Q3": {
+          "text": "2m(m+2)² 2m(m-2)²",
+          "confidence": 0.47,
+          "risk": "删除线划得偏淡，被划掉的内容疑似未被识别"
+        }
+      }
+    },
+    {
+      "index": 5,
+      "id": "HS-2026122505",
+      "name": "赵一鸣",
+      "image": "/grading/demo/hand_05.png",
+      "answers": {
+        "Q1": "3(a²-4b²)",
+        "Q2": "(x-3)²",
+        "Q3": "2m(m-2)"
+      },
+      "recognition": {
+        "Q1": {
+          "text": "3(a²-4b²)",
+          "confidence": 0.93,
+          "risk": ""
+        },
+        "Q2": {
+          "text": "(x-3)²",
+          "confidence": 0.95,
+          "risk": ""
+        },
+        "Q3": {
+          "text": "2m(m-2)",
+          "confidence": 0.94,
+          "risk": ""
+        }
+      }
+    },
+    {
+      "index": 6,
+      "id": "HS-2026122506",
+      "name": "周子涵",
+      "image": "/grading/demo/hand_06.png",
+      "answers": {
+        "Q1": "3(a-2b)²",
+        "Q2": "(x+3)²",
+        "Q3": "2m(m-2)²"
+      },
+      "recognition": {
+        "Q1": {
+          "text": "3(a-2b)²",
+          "confidence": 0.91,
+          "risk": ""
+        },
+        "Q2": {
+          "text": "(x+3)²",
+          "confidence": 0.9,
+          "risk": ""
+        },
+        "Q3": {
+          "text": "2m(m-2)²",
+          "confidence": 0.93,
+          "risk": ""
+        }
+      }
+    }
+  ]
+}

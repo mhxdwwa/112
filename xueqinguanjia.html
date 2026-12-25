@@ -30041,6 +30041,7 @@ const NAV_CONFIG = {
 
 
       { id: 'score-manage', label: '成绩管理', icon: iconFile },
+      { id: 'auto-grading', label: '自动阅卷', icon: iconFile },
 
 
 
@@ -30167,6 +30168,7 @@ const NAV_CONFIG = {
 
 
       { id: 'score-manage', label: '成绩管理', icon: iconFile },
+      { id: 'auto-grading', label: '自动阅卷', icon: iconFile },
 
 
 
@@ -30233,6 +30235,7 @@ const NAV_CONFIG = {
 
 
       { id: 'score-manage', label: '成绩管理', icon: iconFile },
+      { id: 'auto-grading', label: '自动阅卷', icon: iconFile },
 
 
 
@@ -30718,7 +30721,7 @@ function buildSidebar() {
 
 
 
-        const onclickHandler = item.id === 'score-manage' ? 'navigateToScoreManage()' : `navigate('${item.id}')`;
+        const onclickHandler = item.id === 'score-manage' ? 'navigateToScoreManage()' : item.id === 'auto-grading' ? 'openAutoGrading()' : `navigate('${item.id}')`;
 
 
 
@@ -30916,7 +30919,7 @@ function buildSidebar() {
 
 
 
-        const onclickHandler = item.id === 'score-manage' ? 'navigateToScoreManage()' : `navigate('${item.id}')`;
+        const onclickHandler = item.id === 'score-manage' ? 'navigateToScoreManage()' : item.id === 'auto-grading' ? 'openAutoGrading()' : `navigate('${item.id}')`;
 
 
 
@@ -31048,7 +31051,7 @@ function buildSidebar() {
 
 
 
-        const onclickHandler = item.id === 'score-manage' ? 'navigateToScoreManage()' : `navigate('${item.id}')`;
+        const onclickHandler = item.id === 'score-manage' ? 'navigateToScoreManage()' : item.id === 'auto-grading' ? 'openAutoGrading()' : `navigate('${item.id}')`;
 
 
 
@@ -38062,6 +38065,11 @@ function navigate(pageId) {
 
 
 
+// 点击侧边栏"自动阅卷"：在新标签打开同仓库的 /grading/ 自动阅卷页（保留学勤管家当前页）
+function openAutoGrading() {
+  const w = window.open('/grading/', '_blank');
+  if (!w) window.location.href = '/grading/';
+}
 function navigateToScoreManage() {
 
 

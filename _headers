@@ -83,3 +83,10 @@
 # SDK 等第三方库：文件名固定但极少变动，缓存 30 天
 /wujinxiake/js/vendor/*
   Cache-Control: public, max-age=2592000
+
+# ===== 学勤管家自动阅卷（/grading/）=====
+/grading
+  Cache-Control: no-cache, no-store, must-revalidate
+/grading/*
+  Cache-Control: no-cache, no-store, must-revalidate
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; connect-src 'self' https: http:; font-src 'self' data:; frame-ancestors 'none'; base-uri 'self'

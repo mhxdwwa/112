@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "学勤管家 · 自动阅卷助手",
+  "version": "0.1.0",
+  "description": "连接学勤管家自动阅卷页，在本机已登录的七天网络网页上读取待阅任务与作答并回写分数。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApMlXuBWQCUysW7p2kwvJhFvAeG3AbqHJaevXW4qg7ZJPcCUciZXoLu5R6Ncf55i1fhuWKZZm07Ed6xxxfk3Ji0U9MEPDHCqru17suozQ3Pq0FqGOzNos3//9hAB9OZgz3prxgPdhGzcPWR3LST6FzwhfYF0g8jERL06QzuAeM7EmJACwcfJm4VHlVqDbTECUoeCf/yvS4jZsI6IFKCiH06FtUWJBDUSkbrUad1nYOZqxai9YjGBiSyltGDVcBXAMWa+rNiB2xQF4kY/+7k3794AJsWAZ06xCQEgAIuR+moWgyjFS0R4MpYT59X01SRa2HDERiws1JQ21IKFc5iR1kwIDAQAB",
+  "icons": {
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://yj.7net.cc/*",
+    "https://yj5.7net.cc/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://yj.7net.cc/*",
+        "https://yj5.7net.cc/*"
+      ],
+      "js": [
+        "content-7net.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://*.pages.dev/*",
+      "http://127.0.0.1/*",
+      "http://localhost/*"
+    ]
+  }
+}
