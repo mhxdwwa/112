@@ -32,6 +32,14 @@
 - `grading/grading.js` 顶部 `STORE_URL`：填入 Chrome 应用商店详情页地址后，未安装状态会出现「一键安装并开始阅卷」按钮；留空则只显示离线包安装。
 - 修改扩展文件后需重新生成离线包：把 `grading-extension/` 下的文件打进 zip 的 `xq-grading-extension/` 目录。
 
+## 桌面版本（独立安装包，与班级桌面管理分开）
+
+- 独立桌面应用源码在仓库根目录 `grading-desktop/`（Electron 28 + electron-builder + electron-updater），产品名「学勤自动阅卷」，与 DeskBoard 班级桌面管理是两个完全独立的安装包和更新目录。
+- 主窗口加载 `https://wscls.cn/grading/`；`src/preload.js` 在页面里模拟扩展的 `XQ_PING` 与 RPC 通道；`src/main.js` 负责内嵌七天网络窗口（`persist:xq-sevennet` 会话）并在登录后的同源页面里调用阅卷接口。
+- 打包命令（复用 DeskBoard 的 Electron 离线目录与缓存）：在 `grading-desktop/` 执行 `../deskboard-classroom/node_modules/.bin/electron-builder --win --x64 -c.directories.output=dist --publish never`，产物为 `dist/XueqinGrading-Setup-<version>.exe`、`.blockmap`、`latest.yml`。
+- 自动更新源：`https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/`；每次发版把 exe、blockmap、latest.yml 上传到该 OSS 前缀。页面上的桌面安装包下载地址在 `grading/grading.js` 的 `DESKTOP_EXE_URL`。
+- 班级桌面管理（DeskBoard）的自动更新独立配置在 `deskboard-classroom/package.json`：版本 1.4.36 起使用 `electron-updater`，更新源为 `https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/`，产物在 `deskboard-classroom/dist_v12/`。
+
 ## 已知限制（上线前需核对）
 
 - 七天网络接口路径与参数来自本机历史逆向记录，尚未在真实教师登录态下逐项实测；接口改版或参数格式变化会导致读取/提交失败，页面日志会显示错误。

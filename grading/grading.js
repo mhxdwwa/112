@@ -206,10 +206,14 @@ function renderBridge() {
   const badge = $('extBadge'), box = $('bridgeBox'), hint = $('bridgeHint');
   if (!badge || !box) return;
   if (EXT.state === 'connected') {
-    badge.className = 'badge ok'; badge.textContent = '扩展已连接' + (EXT.version ? ' · v' + EXT.version : '');
+    const desktop = !!window.__xqDesktopShell;
+    badge.className = 'badge ok';
+    badge.textContent = (desktop ? '桌面版已连接' : '扩展已连接') + (EXT.version ? ' · v' + EXT.version : '');
     hint.textContent = '已连接';
-    box.innerHTML = '<div class="bridge ok"><h3>浏览器扩展已连接</h3>' +
-      '<div class="small">可以读取本机浏览器中已登录的七天网络待阅任务与整卷原图，并把分数回写提交。账号登录、验证码与人机验证仍由教师本人完成。</div></div>';
+    box.innerHTML = '<div class="bridge ok"><h3>' + (desktop ? '学勤自动阅卷桌面版已连接' : '浏览器扩展已连接') + '</h3>' +
+      '<div class="small">' + (desktop
+        ? '当前运行在桌面版中：软件会内嵌七天网络登录窗口，按评分要求读取待阅任务与整卷原图，并把分数回写提交。账号登录、验证码与人机验证由教师本人在七天网络窗口完成。'
+        : '可以读取本机浏览器中已登录的七天网络待阅任务与整卷原图，并把分数回写提交。账号登录、验证码与人机验证仍由教师本人完成。') + '</div></div>';
     return;
   }
   if (EXT.state === 'unsupported') {
