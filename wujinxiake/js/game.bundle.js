@@ -4032,9 +4032,8 @@ function updateSkillButtonCD(){
       /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，按钮不再置灰，改发绿光
          ★v282 妖圣「残血自开」：气血 <20% 时 6 技同样免冷却免内力（每局一次），
          原来这里只认剑士 → 妖圣残血时按钮还按「内力不足」压暗，玩家不知道这一发能白给 */
-      const _hpFrac = (p.hp || 0) / Math.max(1, p.maxHp || 1);
-      const freeUlt = (w.id === 'sword' && i === 5 && _hpFrac < 0.30)
-                   || (w.id === 'demon' && i === 5 && _hpFrac < 0.20 && p.demonFreeReady !== false);
+      /* ★v311 和释放端同一判定：只有真正可白放时才点亮绿光，不再出现“亮了但还有冷却” */
+      const freeUlt = (typeof freeUltReady === 'function') ? !!freeUltReady(p, w.id, i) : false;
       /* ★v272 判官：不耗内力（不吃内力门槛）；已判过的罪、以及没有罪恶时的大招 —— 置灰不亮 */
       const isJudge = (w.id === 'judge');
       const jdFoe = isJudge ? ((p === G.player) ? G.player2 : G.player) : null;
@@ -7663,6 +7662,23 @@ const PVP_SKILL_FRAC_LEGACY = {
 };
 /* 练习模式一套连招的绝对上限。刀客/枪手自带的流血、破甲会把状态伤害叠在预算之外，
    所以它们的上限扣掉这部分，保证「一套打完最多掉 88%」这条总账成立。 */
+/* ★v311 残血自开（剑士 / 妖圣）唯一判定源：血海第一次跌破 20% 之后，
+   6 技立即可用一次——不计冷却、不耗内力；回血到 20% 以上自动重新上膛。
+   所有 UI（触屏按键 / 画布 HUD / 桌面技能格）与 tryUseSkill 全部只认这一个函数，
+   避免“图标亮了但还在走 CD”的不一致。 */
+function freeUltReady(p, wid, idx){
+  if(!p || p.dead) return false;
+  if(idx !== 5) return false;
+  if(wid === undefined || wid === null){
+    const w = WEAPONS && WEAPONS[p.weaponIdx];
+    wid = w ? w.id : '';
+  }
+  if(wid !== 'sword' && wid !== 'demon') return false;
+  const frac = clamp((p.hp || 0) / Math.max(1, p.maxHp || 1), 0, 1);
+  const flag = (wid === 'sword') ? 'swordFreeReady' : 'demonFreeReady';
+  if(frac >= 0.20){ p[flag] = true; return false; }   /* 高于血线：重新上膛，本次不可白放 */
+  return p[flag] !== false;                           /* 跌破血线：上过膛就能白放一次 */
+}
 const PVP_LEGACY_CAP_FRAC = { sword:0.680, blade:0.560, spear:0.550, fist:0.880, shadow:0.730, spin:0.800 };
 /* ★v304 练习模式「单招额度」上限（占对手最大生命的比例）。
    6 技单放时「剩余额度 ÷ 剩余招数」的分母是 1，于是单招就把整轮 88% 全吃掉，
@@ -37470,11 +37486,9 @@ function tryUseSkill(p, idx){
      用掉后回到正常冷却与耗蓝，自己回血到 20% 以上才重新上膛。 */
   let freeUlt = false, freeUltKey = '';
   if((w.id === 'sword' || w.id === 'demon') && idx === 5){
-    const myFrac = clamp((p.hp || 0) / Math.max(1, p.maxHp || 1), 0, 1);
-    const flag = (w.id === 'sword') ? 'swordFreeReady' : 'demonFreeReady';
-    if(myFrac >= 0.20) p[flag] = true;             /* 回血到 20% 以上 → 重新上膛 */
-    freeUlt = (myFrac < 0.20 && p[flag] !== false);
-    freeUltKey = flag;
+    /* ★v311 统一判定：和图标亮不亮用同一个函数，亮了就一定能放 */
+    freeUlt = (typeof freeUltReady === 'function') ? !!freeUltReady(p, w.id, idx) : false;
+    freeUltKey = (w.id === 'sword') ? 'swordFreeReady' : 'demonFreeReady';
   }
   /* ★★v271 判官：不耗内力；每条罪对同一个敌人只能判一次；无罪恶时大招不空放 */
   const isJudgeJob = (w.id === 'judge');
@@ -45476,6 +45490,9 @@ function drawTownHud(){
       const ballReady = typeof hoopsHasBallTarget === 'function' ? hoopsHasBallTarget() : false;
       let lit = unl && lvOk && (!needBomb || hasAnyBomb(p)) && (!needBall || ballReady);
       if(w.id === 'poet') lit = !_poetLocked;
+      /* ★v311 残血自开：图标必定点亮（亮了就能放：免冷却、免内力） */
+      const _fuHud0 = (typeof freeUltReady === 'function') ? !!freeUltReady(p, w.id, i) : false;
+      if(_fuHud0) lit = true;
       /* ★v292 丹道师「神品丹药」抉择：1 键=攻、2 键=防，8 秒内强行点亮 */
       /* ★v294 丹道师「神品丹药」：成丹后把 5 技槽本身点亮（攻/防圆钮由 syncCauldronChoiceDom 弹在它旁边） */
       const _cgHud = (w.id === 'cauldron' && p.godChoice && (G.t||0) < (p.godChoice.until||0) && i === 4);
@@ -45502,9 +45519,7 @@ function drawTownHud(){
       /* ★v282 残血自开（剑士 <30% / 妖圣 <20%）：6 技这一发免冷却免消耗，
          在快捷键上点亮绿环，别让玩家以为"内力不够放不出来" */
       {
-        const _hpFracHud = (p.hp || 0) / Math.max(1, p.maxHp || 1);
-        const _freeUltHud = (w.id === 'sword' && i === 5 && _hpFracHud < 0.30)
-                         || (w.id === 'demon' && i === 5 && _hpFracHud < 0.20 && p.demonFreeReady !== false);
+        const _freeUltHud = _fuHud0;
         if(_freeUltHud){
           ctx.save();
           ctx.shadowBlur = 12; ctx.shadowColor = 'rgba(110,255,170,0.95)';
@@ -57453,9 +57468,11 @@ function drawBottomUI(){
       if(!sk) continue;
       /* ★ 只显示已领悟的技能（未学的槽位不出现，按键保留） */
       if(!(p.skillsUnlocked && p.skillsUnlocked[i])) continue;
-      const sx = skillBaseX+i*78, cd = p.cds[i] || 0;
       const awake = i >= 3;
-      /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，格子亮绿边并标注「残躯·无耗」 */
+      /* ★v311 残血自开：与释放端同一判定；可白放时 CD 显示直接归零（图标亮 = 能放） */
+      const _fuUlt = (typeof freeUltReady === 'function') ? !!freeUltReady(p, w.id, i) : false;
+      const sx = skillBaseX+i*78, cd = _fuUlt ? 0 : (p.cds[i] || 0);
+      /* ★v241 剑士残躯：气血 <30% 时 6 技免内力（CD 照常），格子标注「残躯·无耗」 */
       const freeUlt = (w.id === 'sword' && i === 5 && (p.hp || 0) < (p.maxHp || 1) * 0.30);
       /* ★v272 判官：已判之罪 / 无罪恶可判 → 整格灰掉 */
       const _jdFoe = (w.id === 'judge') ? ((p === G.player) ? G.player2 : G.player) : null;
@@ -57465,13 +57482,14 @@ function drawBottomUI(){
       ctx.beginPath(); ctx.roundRect(sx, panelY+5, 72, panelH-10, 5); ctx.fill();
       ctx.strokeStyle = (cd>0 || _jdOff) ? 'rgba(100,100,100,0.5)' : (freeUlt ? '#6cffa8' : (awake ? '#ffb84d' : w.color));
       ctx.lineWidth = (freeUlt || awake) && cd<=0 && !_jdOff ? 2 : 1.5; ctx.stroke();
-      ctx.fillStyle = (cd>0 || _jdOff) ? '#666' : (freeUlt ? '#b6ffd0' : (awake ? '#ffd88a' : '#fff'));
+      ctx.fillStyle = (cd>0 || _jdOff) ? '#666' : (_fuUlt ? '#b6ffd0' : (freeUlt ? '#b6ffd0' : (awake ? '#ffd88a' : '#fff')));
       ctx.font = 'bold 10px "Microsoft YaHei"';
       const nm = sk.name.length > 5 ? sk.name.slice(0,5) : sk.name;
       ctx.fillText(nm, sx+36, panelY+22);
       ctx.font = '9px "Microsoft YaHei"';
       if(cd>0){ ctx.fillStyle = '#ff6a4a'; ctx.fillText(`冷却 ${cd.toFixed(1)}s`, sx+36, panelY+38); }
       else if(_jdOff){ ctx.fillStyle = '#7b6a8f'; ctx.fillText('已判 / 无罪', sx+36, panelY+38); }
+      else if(_fuUlt){ ctx.fillStyle = '#8dffb0'; ctx.fillText('残血自开', sx+36, panelY+38); }
       else if(freeUlt){ ctx.fillStyle = '#8dffb0'; ctx.fillText('残躯·无耗', sx+36, panelY+38); }
       else if(w.id === 'judge'){ ctx.fillStyle = '#c69cff'; ctx.fillText('无耗内力', sx+36, panelY+38); }
       else { ctx.fillStyle = '#7fd4ff'; ctx.fillText(`MP ${sk.cost}`, sx+36, panelY+38); }
