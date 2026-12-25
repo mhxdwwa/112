@@ -37735,7 +37735,9 @@ function tryUseSkill(p, idx){
   try{
     if(typeof FX_SKILL_MAP !== 'undefined'){
       /* ★ 篮球终结者：暂停所有技能大图（fxSprite 引子），只保留变球本体与程序粒子/几何特效 */
-      const _fc = (w.id === 'hoops' || (w.id === 'spear' && idx === 5)) ? null : (FX_SKILL_MAP[w.id] && FX_SKILL_MAP[w.id][idx]);   /* v245 霸王枪6技：不再叠旧蓝银大图 */
+      /* ★v310 格斗家6技：不再带通用 fxSprite 大图（fist5.webp 那根白金光柱）。
+         本招的可见大视觉只有「六道法相 + 金佛掌」，不允许再从手上飞出一张光柱图挡住角色。 */
+      const _fc = (w.id === 'hoops' || (w.id === 'spear' && idx === 5) || (w.id === 'fist' && idx === 5)) ? null : (FX_SKILL_MAP[w.id] && FX_SKILL_MAP[w.id][idx]);   /* v245 霸王枪6技 / v310 格斗家6技：不再叠旧大图 */
       if(_fc){
         const _aim = skAim(p, 260);
         /* ★v75 大招(idx5)程序特效本身已很华丽(白柱/爆炸/圣兽)，图片降权：
