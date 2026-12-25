@@ -19170,7 +19170,7 @@ function fx255Push(kind, x, y, dur, opt){
   G.fx255.push({ kind:kind, x:x, y:y, t0:G.t || 0, dur:dur || 0.6, opt:opt || {} });
 }
 const FX255_HUE = [0, 92, 200, -16, 32];
-function drawFx255World(){
+function drawFx255World(layer){
   if(!G) return;
   const now = G.t || 0;
   if(!G._fx255Warm) fx255Warm();
@@ -19181,6 +19181,10 @@ function drawFx255World(){
       const el = now - it.t0;
       const dur = it.dur || 0.6;
       if(el > dur){ arr.splice(i, 1); continue; }
+      /* ★v306 分层：layer==='back' 的项（金佛掌）要在角色之前画，才能“在敌人图片后一层”、不遮挡敌人 */
+      const _lyr = (it.opt && it.opt.layer) || 'front';
+      if(layer === 'back'){ if(_lyr !== 'back') continue; }
+      else if(_lyr === 'back') continue;
       const k = clamp(el / dur, 0, 1);
       const fade = Math.pow(1 - k, 1.6);
       if(it.kind === 'burst'){
@@ -19244,12 +19248,8 @@ function drawFx255World(){
           ctx.stroke();
           ctx.restore();
         }
-      } else if(it.kind === 'palmStrike'){
-        /* \u2605v304 \u516d\u9053\u8f6e\u56de\u62f3\u00b7\u91d1\u4f5b\u638c\uff1a
-           \u7b2c\u4e00\u6bb5\u4ece\u65bd\u6cd5\u8005\u7529\u51fa\u4e00\u9053\u7b49\u79bb\u5b50\u6c14\u6d6a\uff0c\u76f4\u63a5\u6253\u5230\u654c\u4eba\u80cc\u540e\u8fdc\u5904\uff1b
-           \u7b2c\u4e8c\u6bb5\u91d1\u4f5b\u638c\u5728\u654c\u4eba\u80cc\u540e\u84c4\u52bf\uff0c\u7136\u540e\u4ece\u8fdc\u65b9\u52a0\u901f\u51b2\u56de\u6765\u62cd\u5728\u654c\u4eba\u8eab\u4e0a\u3002
-           \u4e0d\u518d\u538b\u5728\u654c\u4eba\u5934\u9876\u3001\u4e5f\u4e0d\u505c\u7559\u5728\u654c\u4eba\u8eab\u4e0a\u3002 */
-        const im = fx255Img('fp_palm'); if(!im) continue;
+      } else if(it.kind === 'palmWave'){
+        /* ★v306 等离子气浪：从施法者身边甩出，直奔敌人身后（前景层，只这一道，不带碎粒子） */
         const tgt = it.opt.target;
         const live = !!(tgt && tgt.x !== undefined && !tgt.dead);
         const tx = live ? tgt.x : it.x;
@@ -19259,88 +19259,64 @@ function drawFx255World(){
         const fy0 = (it.opt.fromY !== undefined) ? it.opt.fromY : ty - 70;
         const far = it.opt.far || 650;
         const bx = tx + side * far, by = ty - 52;
-
-        if(k < 0.18){
-          /* \u7b2c\u4e00\u6bb5\uff1a\u7b49\u79bb\u5b50\u6c14\u6d6a\uff08\u62d6\u5c3e\u5149\u56e2\uff09\u4ece\u65bd\u6cd5\u8005\u98de\u5230\u654c\u4eba\u80cc\u540e */
-          const a = clamp(k / 0.18, 0, 1), ea = a * a * (3 - 2 * a);
-          const px = fx0 + (bx - fx0) * ea;
-          const py = fy0 + (by - fy0) * ea - Math.sin(ea * Math.PI) * 46;
-          const R = 24 + 12 * Math.sin(a * Math.PI);
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = 0.42;
-          ctx.strokeStyle = 'rgba(255,206,140,0.8)';
-          ctx.lineWidth = 7 * (1 - a) + 1.5;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(fx0, fy0);
-          ctx.quadraticCurveTo((fx0 + bx) / 2, Math.min(fy0, by) - 56, px, py);
-          ctx.stroke();
-          const pg = ctx.createRadialGradient(px, py, 2, px, py, R);
-          pg.addColorStop(0, 'rgba(255,252,238,0.96)');
-          pg.addColorStop(0.34, 'rgba(255,196,96,0.72)');
-          pg.addColorStop(1, 'rgba(255,110,30,0)');
-          ctx.globalAlpha = 1;
-          ctx.fillStyle = pg;
-          ctx.beginPath(); ctx.arc(px, py, R, 0, TAU); ctx.fill();
-          ctx.restore();
-          continue;
-        }
-
-        /* \u2605v305 \u547d\u4e2d\u8868\u73b0 = \u91d1\u4f5b\u638c\u672c\u8eab\uff08\u66ff\u6389\u539f\u6765\u538b\u5728\u654c\u4eba\u8eab\u4e0a\u90a3\u56e2\u767d\u8272\u7206\u70b8\uff09\uff1a
-           0.00~0.50 \u5728\u654c\u4eba\u80cc\u540e\u8fdc\u5904\u84c4\u52bf\uff08\u8d8a\u84c4\u8d8a\u4eae\uff09
-           0.50~0.58 \u7206\u53d1\u51b2\u5165\uff0c\u201c\u556a\u201d\u5730\u62cd\u4e0a
-           0.58~1.00 \u538b\u5728\u654c\u4eba\u8eab\u4e0a\u6162\u6162\u6de1\u51fa = \u547d\u4e2d\u77ac\u95f4\u7684\u552f\u4e00\u5927\u89c6\u89c9 */
-        const k2 = clamp((k - 0.18) / 0.82, 0, 1);
-        let dist = 0, sc = 1.10, _pal = 1;
-        if(k2 < 0.50){
-          const a = k2 / 0.50;
-          dist = far * (1 - 0.06 * a);
-          sc = 0.30 + 0.42 * a;
-          _pal = 0.20 + 0.80 * a;
-        } else if(k2 < 0.58){
-          const a = (k2 - 0.50) / 0.08;
-          const e = a * a;
-          dist = far * 0.94 * (1 - e);
-          sc = 0.72 + 0.38 * e;
-          _pal = 1;
-        } else {
-          const a = (k2 - 0.58) / 0.42;
-          dist = 0;
-          sc = 1.10 - 0.06 * a;
-          _pal = a < 0.55 ? 1 : Math.max(0, 1 - (a - 0.55) / 0.45);
-        }
-        const px2 = tx + side * dist;
-        const py2 = ty - 52 - dist * 0.05;
-        const W = (it.opt.w || 400) * sc;
-        const H = W * (im.naturalHeight / im.naturalWidth);
-        /* \u547d\u4e2d\u4e00\u77ac\u7684\u7ec6\u767d\u73af\uff08\u53ea\u662f\u4e00\u9053\u7ebf\uff0c\u4e0d\u518d\u662f\u4e00\u5927\u56e2\u767d\u5149\uff09 */
-        if(k2 > 0.555 && k2 < 0.70){
-          const ek = (k2 - 0.555) / 0.145;
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = Math.max(0, 1 - ek) * 0.55;
-          ctx.strokeStyle = '#fff3cf';
-          ctx.lineWidth = 9 * (1 - ek) + 2;
-          ctx.beginPath(); ctx.arc(tx, ty - 44, 60 + ek * 96, 0, TAU); ctx.stroke();
-          ctx.restore();
-        }
+        const a = clamp(k, 0, 1), ea = a * a * (3 - 2 * a);
+        const px = fx0 + (bx - fx0) * ea;
+        const py = fy0 + (by - fy0) * ea - Math.sin(ea * Math.PI) * 46;
+        const R = 24 + 12 * Math.sin(a * Math.PI);
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = _pal * 0.24;
-        const hg2 = ctx.createRadialGradient(px2, py2, 8, px2, py2, W * 0.56);
-        hg2.addColorStop(0, 'rgba(255,232,168,0.85)');
-        hg2.addColorStop(1, 'rgba(255,170,60,0)');
-        ctx.fillStyle = hg2;
-        ctx.beginPath(); ctx.arc(px2, py2, W * 0.56, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 0.40;
+        ctx.strokeStyle = 'rgba(255,206,140,0.8)';
+        ctx.lineWidth = 7 * (1 - a) + 1.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(fx0, fy0);
+        ctx.quadraticCurveTo((fx0 + bx) / 2, Math.min(fy0, by) - 56, px, py);
+        ctx.stroke();
+        const pg = ctx.createRadialGradient(px, py, 2, px, py, R);
+        pg.addColorStop(0, 'rgba(255,252,238,0.96)');
+        pg.addColorStop(0.34, 'rgba(255,196,96,0.72)');
+        pg.addColorStop(1, 'rgba(255,110,30,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(px, py, R, 0, TAU); ctx.fill();
         ctx.restore();
+      } else if(it.kind === 'palmStrike'){
+        /* ★v306 只有一只佛掌，画在角色之前的背景层（layer:'back'）：
+           不画任何圈、不画光晕、不画碎粒子；敌人永远压在掌前面，不被遮挡。
+           1.86s 在敌人身后远处蓄势，1.96s 冲到位（与伤害结算同帧），
+           之后一直停在敌人背后，末尾 0.25 秒淡出。 */
+        const im = fx255Img('fp_palm'); if(!im) continue;
+        const tgt = it.opt.target;
+        const live = !!(tgt && tgt.x !== undefined && !tgt.dead);
+        const tx = live ? tgt.x : it.x;
+        const ty = live ? tgt.y : it.y;
+        const side = it.opt.side || 1;
+        const far = it.opt.far || 650;
+        let dist, sc, _pal;
+        if(k < 0.13){
+          const a = k / 0.13;
+          dist = far; sc = 0.30 + 0.20 * a; _pal = 0.20 + 0.40 * a;
+        } else if(k < 0.62){
+          const a = (k - 0.13) / 0.49;
+          dist = far; sc = 0.50 + 0.22 * a; _pal = 0.60 + 0.40 * a;
+        } else if(k < 0.655){
+          const a = (k - 0.62) / 0.035;
+          const e = a * a;
+          dist = far * (1 - e); sc = 0.72 + 0.38 * e; _pal = 1;
+        } else {
+          dist = 0;
+          sc = 1.10 - 0.04 * Math.min(1, (k - 0.655) / 0.345);
+          _pal = (k > 0.92) ? Math.max(0, (1 - k) / 0.08) : 1;
+        }
+        const px2 = tx + side * dist;
+        const py2 = ty - 52;
+        const W = (it.opt.w || 400) * sc;
+        const H = W * (im.naturalHeight / im.naturalWidth);
         ctx.save();
-        ctx.globalAlpha = _pal * 0.97;
+        ctx.globalAlpha = _pal * 0.98;
         ctx.translate(px2, py2);
         ctx.scale(-side, 1);
-        ctx.rotate(Math.sin(k * 7.5) * 0.012);
-        ctx.shadowColor = 'rgba(255,196,86,0.85)';
-        ctx.shadowBlur = 28;
         ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
         ctx.restore();
       } else if(it.kind === 'lotus'){
@@ -24181,30 +24157,22 @@ function castSixPathsFist(){
       { follow:p, orbit:ang, ringR:96, rotSpeed:0.7, spriteKey:'fist', anim:PATHS[i].anim, frameT:PATHS[i].ft, ghostH:88, color:PATHS[i].col, label:PATHS[i].name, facing:1 });
   }
   /* 起手 · 六色汇聚光 */
-  addEffect('dharmaWheel', p.x, p.y, 1.6, { color:'#ff7a4a', r:150 });
   skShake(8, 0.18, '#ff7a4a');
-  for(let i=0;i<30;i++){
-    skAt(i*22, ()=>{
-      const a = (i/30)*TAU*3, r = 110 + Math.sin(i*0.6)*38;
-      spawnParticles(p.x + Math.cos(a)*r, p.y - 60 + Math.sin(a)*r*0.5, 1,
-        { color:PATHS[i%6].col, angle:a+Math.PI/2, spread:0.4, spMin:80, spMax:240, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:-120 });
-    });
-  }
-
+  /* ★v306 起手的光轮与 30 颗六色粒子全删：本招只留一只佛掌 */
   /* ★ 智能追踪：锁定最近敌人活坐标，全程跟随其移动 */
   const tg = skAim(p, 240);
 
-  /* ★v304 金佛掌演出：先从施法者甩出一道等离子气浪直接打到敌人背后，
-     金佛掌再从敌人背后远处蓄势、加速冲回来拍在敌人身上（存在 3.0 秒，比原来 1.0 秒多 2 秒）。
-     不压头顶、不停在敌人身上；伤害与其余演出一律不动。 */
+  /* ★v306 金佛掌：只要一只掌，画在角色背后一层（layer:'back'）。
+     等离子气浪在前景飞过去，佛掌在敌人背后蓄势、冲到位后一直留在敌人身后，不遮挡敌人。 */
   {
     const _op = (tg && tg.ref) ? tg.ref : G.player2;
     const _ox = _op ? _op.x : p.x + p.facing * 240;
     const _oy = _op ? _op.y : p.y;
     const _side = (_ox >= p.x) ? 1 : -1;
-    if(typeof fx255Push === 'function')
-      fx255Push('palmStrike', _ox, _oy, 3.0,
-        { target:_op, side:_side, far:650, w:400, fromX:p.x, fromY:p.y - 70 });
+    if(typeof fx255Push === 'function'){
+      fx255Push('palmWave', _ox, _oy, 0.56, { side:_side, far:650, fromX:p.x, fromY:p.y - 70, target:_op });
+      fx255Push('palmStrike', _ox, _oy, 3.0, { layer:'back', target:_op, side:_side, far:650, w:400 });
+    }
   }
 
   /* 0.55s：显化「轮回漩涡」笼罩战场，持续吞噬（每 0.25s 一记，六色轮转） */
@@ -24218,11 +24186,7 @@ function castSixPathsFist(){
         const cx = tg ? tg.x : p.x + p.facing*220;
         const cy = tg ? tg.y : p.y;
         meleeAoe(p, cx, cy, 150, A*15, {kb:60});
-        addEffect('hitRing', cx, cy, 0.45, { color:PATHS[i%6].col, r:96 });
-        /* ★v259 六道琉璃：金舍利光点 + 六色琉璃片向上炸开（替掉原来的白色圆团） */
-        p257Spawn('sarira', cx, cy - 44, 9, {});
-        p257Spawn('chip', cx, cy - 44, 6, { col: (i % 2 ? '#ffe6a0' : '#f4f9ff'), ang:-Math.PI/2 });
-        addEffect('hitRing', cx, cy - 44, 0.3, { color:'#fff2c8', r:42 });
+        /* ★v306 圈与碎粒全删，只留打击结算 */
         skShake(6, 0.06, PATHS[i%6].col);
       });
     }
@@ -24236,16 +24200,8 @@ function castSixPathsFist(){
       const cy = tg ? tg.y : p.y;
       p.facing = cx >= p.x ? 1 : -1;
       playSound('fistPunch');
-      addEffect('fistArc', cx, cy, 0.3, { facing:p.facing, color:PATHS[i%6].col, scale:2.0 + i*0.18, ring:true });
-      addEffect('punchWave', p.x + p.facing*70, p.y, 0.3, { facing:p.facing, color:PATHS[i%6].col, len:150 });
-      addEffect('hitRing', cx, cy, 0.4, { color:PATHS[i%6].col, r:80 + i*8 });
       meleeAoe(p, cx, cy, 165, A*24, { kb:160 + i*20 });
-      /* ★v259b 命中炸裂：一道干净的白金冲击环 + 金舍利 + 金白碎屑（不再堆一堆彩圈和彩方块） */
-      addEffect('hitRing', cx, cy - 50, 0.30, { color:'#fff6d8', r: 68 + i * 7 });
-      addEffect('hitRing', cx, cy - 50, 0.40, { color:PATHS[i%6].col, r: 44 + i * 5 });
-      p257Spawn('sarira', cx, cy - 52, 12, {});
-      p257Spawn('chip', cx, cy - 52, 8, { col: (i % 2 ? '#ffe6a0' : '#f4f9ff'), ang:-Math.PI/2 });
-      p257Spawn('ember', cx, cy - 52, 6, {});
+      /* ★v306 拳影/拳风/三重环/舍利碎屑全删 */
       skShake(9 + i, 0.08, PATHS[i%6].col);
       if(i === 5){ skShake(20, 0.3, '#ff7a4a'); fxHitstop(0.08); }
     });
@@ -24257,19 +24213,8 @@ function castSixPathsFist(){
     const cx = tg ? tg.x : p.x + p.facing*220;
     const cy = tg ? tg.y : p.y;
     playSound('explosion');
-    /* ★v259 天帝掌：金佛掌实体贴图自高空压到敌人头顶（弃用几何手掌） */
-    /* ★v304 原来这里会有一张金佛掌直接压在敌人角色身上（fx255Push('palm', ...)），已移除；
-       金佛掌改在函数开头以 palmStrike 起手：等离子先甩到敌人身后，掌再从敌人背后冲回来拍上。落点特效与伤害一律不变。 */
-    skAt(370, ()=>{
-      if(!G || gameState !== 'playing') return;
-      p257Spawn('sarira', cx, cy - 62, 10, {});
-      p257Spawn('chip', cx, cy - 62, 8, { col:'#ffd86b', ang:-Math.PI/2 });
-      /* 只留两道压地环，别把画面糊成一堆圈 */
-      addEffect('hitRing', cx, cy - 58, 0.34, { color:'#fff6d8', r: 118 });
-      addEffect('hitRing', cx, cy - 58, 0.46, { color:'#ffd86b', r: 196 });
-    });
-    /* ★v305 敌人身上那团白光爆炸 已整团拆掉（原本这里是漩涡+爆炸+大光环+天裂），
-       改由起手就在路径上的金佛掌拍下来作为命中表现；只留地面两道压地环与金屑。 */
+    /* ★v306 这一招的视觉只剩「敌人背后那一只金佛掌」：原先压在敌人身上的金掌、轮回漩涡、
+       爆炸光团、光爆、大光环、天裂、压地环、舍利碎屑全部删除。伤害与预算口径不动。 */
     /* 万法破除：无视敌人防御（opt.ignoreDef） */
     /* ★ v57：终极技伤害封顶——由 A*200 提升到 A*260 */
     meleeAoe(p, cx, cy, 320, A*260, { kb:640, launch:true, ignoreDef:true });
@@ -59226,6 +59171,8 @@ function loopBody(now){
     if(typeof pbTickHops === 'function') pbTickHops();
     /* ★v245 霸王枪枪牢：位移在绘制前结算的职业（皮球妖等）也要被夹在圈内 */
     if(typeof clampSpearCageTarget === 'function') clampSpearCageTarget();
+    /* ★v306 金佛掌这类“画在角色背后一层”的图片特效：必须在角色绘制之前画 */
+    if(typeof drawFx255World === 'function') drawFx255World('back');
     for(const d of drawables) d.fn();
     /* ★v240 一剑开天门：巨剑画在角色之后，才能「穿透」敌人身体 */
     if(typeof drawSwordGateWorld === 'function') drawSwordGateWorld();
