@@ -7752,7 +7752,7 @@ const SKILL_CAST_DUR = {
   /* ★★ v135 新增9职业演出锁 */
   judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
   mirror:[340,340,430,430,820,1140], forge:[340,340,430,430,820,1140],
-  ball:[340,340,430,430,820,1140], wealth:[340,600,1400,520,7200,7500],   /* ★v314 财神：3技老道现身、5技两个召唤体、6技六秒撒钱 */
+  ball:[340,340,430,430,820,1140], wealth:[340,600,1400,520,9800,7500],   /* v316 5技两位高手串联登场拉长到 9.8 秒，每人演满 4.2 秒 */   /* ★v314 财神：3技老道现身、5技两个召唤体、6技六秒撒钱 */
   devour:[340,340,430,430,820,1140],
   /* ★v251 陀螺侠简版：抽陀 300 / 甩陀 420 / 砸陀 520 / 绕陀 340 / 踢陀 520 / 万陀归一 1900 */
   spin:[300,420,520,340,520,1900],
@@ -16498,54 +16498,103 @@ const WX_STATS_DUR = 12;      /* 理性消费：全属性 +20% 持续 */
 const WX_ULT_BASE = 180;      /* 6 技撒出的纸币总数（满地喷涌） */
 const WX_ULT_REF = 600;       /* 已花 600 张 → 纸币伤害翻倍 */
 const WX_BILL_HIT = 0.30;     /* 每张纸币命中：0.30% 最大生命 × 系数（撒得密、单张薄） */
-const WX_HIRE_TOTAL = 28;     /* 5 技两位打手合计伤害 */
+const WX_HIRE_TOTAL = 28;
+/* v316 五技借六技视觉：下面这些角色的六技展示用的是专属大图（不在通用映射表里），
+   直接按它们真正六技的主视觉拿图，召唤出来才是本人的六技 */
+const WX_HIRE_VIS = {
+  fist:    { img:'fp_palm',       r:250, sizeMul:2.0, anchorY:0.5, flashR:170, tint:'255,232,160' },
+  spear:   { img:'sl_spear',      r:250, sizeMul:2.0, anchorY:0.5, flashR:170, tint:'150,210,255' },
+  frost:   { img:'frostGuanghan', r:250, sizeMul:2.2, anchorY:0.5, flashR:170, tint:'190,235,255' },
+  serpent: { img:'divineSerpent', r:250, sizeMul:2.2, anchorY:0.5, flashR:170, tint:'170,235,180' },
+  shadow:  { img:'blade5',        r:250, sizeMul:2.6, anchorY:0.5, flashR:170, tint:'255,130,120' },
+  mirror:  { img:'kx_lotus',      r:250, sizeMul:2.4, anchorY:0.5, flashR:170, tint:'225,205,255' },
+};
+const WX_HIRE_VIS_FB = { img:'fist5', r:250, sizeMul:4.4, anchorY:0.5, flashR:185, tint:'255,225,160' };     /* 5 技两位打手合计伤害 */
 
-/* \u2605v315 \u7eb8\u5e01\u5e16\u56fe\uff1a\u7ea2\u8272\u767e\u5143\u4eba\u6c11\u5e01\u6b63\u9762\uff08\u79bb\u5c4f canvas \u9884\u6e32\u67d3\u4e00\u6b21\uff0c\u6bcf\u5e27\u53ea drawImage\uff09 */
+/* /* v316 \u7eb8\u5e01\u5e16\u56fe\uff1a\u6309\u7b2c\u4e94\u5957\u4eba\u6c11\u5e01 100 \u5143\u6b63\u9762\u91cd\u753b
+   \u5e03\u5c40\uff1a\u5de6\u4e0a\u56fd\u5fbd \u00b7 \u9876\u90e8\u300c\u4e2d\u56fd\u4eba\u6c11\u94f6\u884c\u300d \u00b7 \u4e2d\u592e\u5927\u53f7 100 + \u58f9\u4f70\u5706
+        \u00b7 \u53f3\u4fa7\u6bdb\u6cfd\u4e1c\u5934\u50cf\u680f \u00b7 \u53f3\u4e0a\u7ad6\u6392 100 \u00b7 \u5b89\u5168\u7ebf \u00b7 \u5de6\u4e0b\u51a0\u5b57\u53f7
+   \u79bb\u5c4f\u9884\u6e32\u67d3\u4e00\u6b21\uff0c\u6bcf\u5e27\u53ea drawImage */
 var WX_BILL_CV;
 function wxBillSprite(){
   if(WX_BILL_CV !== undefined) return WX_BILL_CV;
   WX_BILL_CV = null;
   try{
     if(typeof document === 'undefined') return null;
-    const W = 120, H = 62;
+    const W = 200, H = 104, SER = '"Songti SC","SimSun","STSong",serif';
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     if(!g) return null;
-    /* \u7968\u9762\uff1a\u6731\u7ea2\u6e10\u53d8 */
     const grd = g.createLinearGradient(0, 0, W, H);
-    grd.addColorStop(0, '#d9343c'); grd.addColorStop(0.45, '#e7463f'); grd.addColorStop(1, '#b01f27');
+    grd.addColorStop(0, '#fbe6e2'); grd.addColorStop(0.45, '#f4d2cd'); grd.addColorStop(1, '#eab9b3');
     g.fillStyle = grd; g.fillRect(0, 0, W, H);
-    /* \u5916\u6846 + \u5185\u6846 */
-    g.strokeStyle = 'rgba(255,240,205,0.9)'; g.lineWidth = 2.4;
-    g.strokeRect(1.2, 1.2, W - 2.4, H - 2.4);
-    g.strokeStyle = 'rgba(255,226,170,0.5)'; g.lineWidth = 1;
-    g.strokeRect(5, 5, W - 10, H - 10);
-    /* \u5de6\u4fa7\u5934\u50cf\u533a\uff1a\u6d45\u5e95\u692d\u5706 + \u5934\u80a9\u526a\u5f71 */
-    g.fillStyle = 'rgba(255,236,208,0.18)';
-    g.beginPath(); g.ellipse(34, 31, 19, 22, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(255,244,220,0.6)'; g.lineWidth = 1.1; g.stroke();
-    g.fillStyle = 'rgba(92,22,24,0.5)';
-    g.beginPath(); g.arc(34, 24, 8.2, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(34, 45, 13.5, 9, 0, Math.PI, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(196,64,64,0.07)'; g.lineWidth = 1;
+    for(let i = -H; i < W; i += 5){ g.beginPath(); g.moveTo(i, 0); g.lineTo(i + H, H); g.stroke(); }
+    g.strokeStyle = 'rgba(184,54,54,0.55)'; g.lineWidth = 2;
+    g.strokeRect(3, 3, W - 6, H - 6);
+    g.strokeStyle = 'rgba(184,54,54,0.28)'; g.lineWidth = 1;
+    g.strokeRect(8, 8, W - 16, H - 16);
+    /* \u56fd\u5fbd */
+    g.fillStyle = '#c3322c';
+    g.beginPath(); g.arc(31, 27, 12, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f6d98b';
+    g.beginPath(); g.arc(31, 22, 3.4, 0, Math.PI * 2); g.fill();
+    for(let i = 0; i < 4; i++){
+      const an = -Math.PI / 2 + (i + 1) * (Math.PI * 2 / 5);
+      g.beginPath(); g.arc(31 + Math.cos(an) * 6.4, 22 + Math.sin(an) * 6.4, 1.5, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = 'rgba(246,217,139,0.85)'; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(31, 27, 8.2, 0.5, Math.PI - 0.5, false); g.stroke();
+    /* \u884c\u540d */
+    g.fillStyle = '#b32b2e';
+    g.font = 'bold 14px ' + SER;
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('\u4e2d\u56fd\u4eba\u6c11\u94f6\u884c', 52, 24);
+    g.fillStyle = 'rgba(179,43,46,0.72)';
+    g.font = '6px Arial, sans-serif';
+    g.fillText('ZHONGGUO RENMIN YINHANG', 52, 35);
+    /* \u4e2d\u592e\u9762\u989d */
+    g.textAlign = 'center';
+    g.fillStyle = '#b32b2e';
+    g.font = 'bold 44px ' + SER;
+    g.fillText('100', 74, 63);
+    g.font = 'bold 12px ' + SER;
+    g.fillStyle = '#a83236';
+    g.fillText('\u58f9\u4f70\u5706', 74, 89);
+    /* \u53f3\u4fa7\u5934\u50cf */
+    g.fillStyle = 'rgba(255,255,255,0.42)';
+    g.beginPath(); g.ellipse(158, 54, 33, 42, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(184,54,54,0.25)'; g.lineWidth = 1; g.stroke();
+    g.fillStyle = 'rgba(170,52,50,0.72)';
+    g.beginPath(); g.ellipse(158, 42, 16.5, 20.5, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(158, 86, 28, 25, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.28)';
+    g.beginPath(); g.ellipse(151, 36, 6, 8, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(140,36,36,0.55)';
+    g.beginPath(); g.ellipse(158, 64, 9, 6, 0, 0, Math.PI * 2); g.fill();
+    /* \u53f3\u4e0a\u7ad6\u6392 100 */
+    g.fillStyle = '#b32b2e';
+    g.font = 'bold 13px ' + SER;
+    g.textAlign = 'center';
+    g.fillText('1', 193, 14); g.fillText('0', 193, 26); g.fillText('0', 193, 38);
     /* \u5b89\u5168\u7ebf */
-    g.fillStyle = 'rgba(255,226,150,0.6)'; g.fillRect(60, 6, 2, H - 12);
-    /* \u9762\u989d 100 */
-    g.fillStyle = '#fff0cd';
-    g.font = 'bold 30px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('100', 95, 26);
-    /* \u4e0b\u65b9\u5c0f\u5b57\u4e0e\u82b1\u7eb9 */
-    g.font = 'bold 10px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
-    g.fillStyle = 'rgba(255,240,214,0.82)';
-    g.fillText('\u58f9\u4f70\u5706', 95, 48);
-    g.fillStyle = 'rgba(255,236,200,0.55)';
-    g.fillRect(70, 42, 50, 1); g.fillRect(70, 54, 50, 1);
-    /* \u56db\u89d2\u5c0f\u83b1\u82f1\u82b1\u7eb9 */
-    g.fillStyle = 'rgba(255,232,180,0.6)';
-    [[8,8],[W-8,8],[8,H-8],[W-8,H-8]].forEach(function(q){
-      g.beginPath(); g.arc(q[0], q[1], 2.6, 0, Math.PI * 2); g.fill();
+    const sg = g.createLinearGradient(176, 0, 183, 0);
+    sg.addColorStop(0, 'rgba(214,176,96,0.70)'); sg.addColorStop(0.5, 'rgba(232,214,150,0.55)');
+    sg.addColorStop(1, 'rgba(150,120,200,0.55)');
+    g.fillStyle = sg; g.fillRect(176, 48, 7, H - 60);
+    /* \u51a0\u5b57\u53f7 */
+    g.fillStyle = '#8c2b2b';
+    g.font = '8px "Courier New", monospace';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText('AA00000000', 13, H - 15);
+    /* \u56db\u89d2\u82b1\u7eb9 */
+    g.strokeStyle = 'rgba(184,54,54,0.34)'; g.lineWidth = 1.2;
+    [[12, 12], [W - 12, 12], [12, H - 12], [W - 12, H - 12]].forEach(function(q){
+      g.beginPath(); g.arc(q[0], q[1], 5, 0, Math.PI * 2); g.stroke();
     });
+    g.strokeStyle = 'rgba(184,54,54,0.16)'; g.lineWidth = 1;
+    for(let i = 0; i < 3; i++){ g.beginPath(); g.moveTo(14, 96 + i * 3); g.lineTo(120, 96 + i * 3); g.stroke(); }
     WX_BILL_CV = cv;
   }catch(e){ WX_BILL_CV = null; }
   return WX_BILL_CV;
@@ -16697,17 +16746,23 @@ function castWealthIngot(){
   skCastPose(p, 1.3, '理性消费', '#ffd166', 34);
   const dir = p.facing || 1;
   /* ★v315 老道士站在财神正前方、转身面对财神，递上锦盒 */
-  const tX = p.x + dir * 156;
-  addEffect('fxSprite', tX, p.y - 30, 1.9, {
-    img:'wxTaoist', r:215, sizeMul:1.8, anchorY:0.92, flashR:0, tint:null, facing:-dir });
+  const tX = p.x + dir * 142;
+  addEffect('fxBillboard', tX, p.y + 8, 2.0, {
+    img:'wxTaoist', w:186, anchorY:1, alpha:0.96, facing:-dir });
   spawnText(tX, p.y - 255, 150, '道爷 · 看你面相，今日宜花', '#cfe6ff', 17);
   spawnText(p.x, p.y - 150, 130, '套出 30 张', '#ffd166', 18);
   /* 神丹从老道锦盒飞到财神胸口，看得到他仰头服下 */
-  skAt(420, function(){
+  skAt(430, function(){
     if(!G || !p || p.dead) return;
-    addEffect('fxSprite', p.x, p.y - 118, 0.9, {
-      img:'wxGodPill', r:115, sizeMul:1.55, anchorY:0.5, flashR:120, tint:'255,220,120',
-      facing:dir, fromX:tX - dir * 26, fromY:p.y - 96 });
+    addEffect('fxBillboard', tX - dir * 18, p.y - 118, 0.45, {
+      img:'wxGodPill', w:52, anchorY:0.5, alpha:0.96, facing:dir, shadow:false });
+  });
+  skAt(650, function(){
+    if(!G || !p || p.dead) return;
+    addEffect('fxBillboard', p.x, p.y - 122, 0.85, {
+      img:'wxGodPill', w:76, anchorY:0.5, alpha:1, facing:dir, shadow:false });
+    spawnParticles(p.x, p.y - 122, 10, { color:'#ffd166', shape:'bill',
+      spMin:60, spMax:180, lifeMin:0.2, lifeMax:0.45, sizeMin:4, sizeMax:8, grav:-60, essential:true });
   });
   skAt(700, function(){
     if(!G || !p || p.dead) return;
@@ -16749,37 +16804,43 @@ function castWealthScatter(){
   const picks = wxPickHelpers(2);
   const each = WX_HIRE_TOTAL / Math.max(1, picks.length);
   if(!G.wxHires) G.wxHires = [];
-  /* ★v315 两位高手串联登场：第一位演完 2.9 秒退场，第二位才上，每个都能看完自己的杀招 */
-  const STEP = 2900;
+  /* v316 串联登场拉长：每位 4.2 秒，站足 3.6 秒，技能图贴到 2.2 秒 */
+  const STEP = 4200;
   for(let k = 0; k < picks.length; k++){
     (function(k, wid){
       const dir = p.facing || 1;
       const gx = p.x + dir * 190;
       const gy = p.y;
       const w = WEAPONS[wid];
+      const _foeNow = wxFoe(p);
+      const fdir = _foeNow ? (Math.sign(_foeNow.x - gx) || dir) : dir;
       skAt(200 + k * STEP, function(){
         if(!G || !p || p.dead) return;
         /* 钱堆炸开，高手从钱里站起来 */
         fx137Burst(gx, gy - 30, 'bill', '#ffd166', 20,
           { spMin:80, spMax:280, grav:420, sizeMin:6, sizeMax:13, spin:8 });
         addEffect('hitRing', gx, gy - 40, 0.6, { color:'#ffd166', r:150 });
-        G.wxHires.push({ wid:wid, x:gx, y:gy, facing:-dir, until:((G.t || 0) + 2.8), born:(G.t || 0) });
+        G.wxHires.push({ wid:wid, x:gx, y:gy, facing:fdir, until:((G.t || 0) + 3.6), born:(G.t || 0) });
         spawnText(gx, gy - 210, 180, (w ? w.name : '') + ' · ' + (w && w.skills[5] ? w.skills[5].name : '杀招'),
           '#ffd166', 22);
         skShake(10, 0.05, '#ffd166');
         /* 大招视觉：直接借该角色 6 技的图片特效，不跑对方技能逻辑 */
-        const m = (typeof FX_SKILL_MAP !== 'undefined' && w && FX_SKILL_MAP[w.id]) ? FX_SKILL_MAP[w.id][5] : null;
-        if(m)
-          addEffect('fxSprite', gx + dir * 60, gy - 40, 1.6, {
-            img:m.img, r:m.r, sizeMul:m.sizeMul * 0.85, anchorY:m.anchorY,
-            flashR:m.flashR * 0.55, tint:m.tint, facing:dir,
-            fromX:gx, fromY:gy - 90 });
+        const m = (w && typeof WX_HIRE_VIS !== 'undefined' && WX_HIRE_VIS[w.id])
+          || ((typeof FX_SKILL_MAP !== 'undefined' && w && FX_SKILL_MAP[w.id]) ? FX_SKILL_MAP[w.id][5] : null)
+          || WX_HIRE_VIS_FB;
         const foe0 = wxFoe(p);
+        const hitX = foe0 ? foe0.x : gx + fdir * 240;
+        const hitY = foe0 ? (foe0.y - 40) : (gy - 40);
+        if(m)
+          addEffect('fxSprite', hitX, hitY, 2.2, {
+            img:m.img, r:m.r, sizeMul:m.sizeMul * 0.9, anchorY:m.anchorY,
+            flashR:m.flashR * 0.55, tint:m.tint, facing:fdir,
+            fromX:gx, fromY:gy - 90 });
         if(foe0)
           addEffect('shockWave', foe0.x, foe0.y, 0.55,
-            { facing:dir, r:170, color:'#ffd166' });
+            { facing:fdir, r:180, color:'#ffd166' });
       });
-      skAt(200 + k * STEP + 1050, function(){
+      skAt(200 + k * STEP + 1100, function(){
         if(!G || !p || p.dead) return;
         const foe = wxFoe(p);
         if(!foe) return;
@@ -16923,8 +16984,12 @@ function drawWxUlt(){
   if(typeof ctx === 'undefined' || !G) return;
   const now = G.t || 0;
   /* ★v315 财神头顶：本轮已消费 N 张（给玩家算 6 技伤害用） */
-  const _wf = (typeof getWealthFighter === 'function') ? getWealthFighter() : null;
-  if(_wf && !_wf.dead){
+  if(typeof wealthFighterId === 'function'){
+    const _ws = [];
+    if(G.player && !G.player.dead && wealthFighterId(G.player) === 'wealth') _ws.push(G.player);
+    if(G.player2 && !G.player2.dead && wealthFighterId(G.player2) === 'wealth') _ws.push(G.player2);
+    for(let _i = 0; _i < _ws.length; _i++){
+    const _wf = _ws[_i];
     const _n = _wf.wxSpent || 0;
     ctx.save();
     ctx.font = 'bold 21px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
@@ -16934,6 +16999,7 @@ function drawWxUlt(){
     ctx.fillStyle = '#ffd23f';
     ctx.fillText('已消费 ' + _n + ' 张', _wf.x, _wf.y - (_wf.h || 0) - 104);
     ctx.restore();
+    }
   }
   /* 5 技召唤体 */
   if(G.wxHires && G.wxHires.length){
@@ -51688,6 +51754,36 @@ function drawEffects(dt){
       ctx.save();
       drawFxSprite(ef, k);
       ctx.restore();
+    }
+    else if(ef.type === 'fxBillboard'){
+      /* ★★v316 实体帖图：NPC立绘 / 道具贴图走普通混合，
+         不做 lighter、不出光球飞行、不爆白心，才能看清外貌 */
+      const _bv = (typeof FX_IMAGES !== 'undefined' && ef.img) ? FX_IMAGES[ef.img] : null;
+      if(_bv && _bv.ok && _bv.complete && _bv.naturalWidth){
+        const fin = Math.min(1, k / 0.14);
+        const fout = Math.min(1, (1 - k) / 0.20);
+        const a = (ef.alpha === undefined ? 0.96 : ef.alpha) * Math.min(fin, fout);
+        const bw = ef.w || 180;
+        const bh = bw * _bv.naturalHeight / _bv.naturalWidth;
+        const ay = (ef.anchorY === undefined) ? 1 : ef.anchorY;
+        const cxb = ef.x, cyb = ef.y + (ef.lift || 0);
+        const flipb = ef.facing < 0;
+        if(a > 0.002){
+          ctx.save();
+          ctx.globalAlpha = a;
+          /* 脚下软影，让立绘真的站在地上 */
+          if(ef.shadow !== false){
+            ctx.save();
+            ctx.globalAlpha = a * 0.30;
+            ctx.fillStyle = '#000';
+            ctx.beginPath(); ctx.ellipse(cxb, cyb, bw * 0.30, Math.max(4, bw * 0.055), 0, 0, TAU); ctx.fill();
+            ctx.restore();
+          }
+          if(flipb){ ctx.translate(cxb, cyb); ctx.scale(-1, 1); ctx.translate(-cxb, -cyb); }
+          ctx.drawImage(_bv, cxb - bw / 2, cyb - bh * ay, bw, bh);
+          ctx.restore();
+        }
+      }
     }
     else if(ef.type === 'hoopsSnack'){
       /* ★ 篮球终结者4技能：角色面前、手中篮球上方的鸡腿道具；干净抠图、小尺寸、咀嚼上下浮动，普通混合不发白 */
