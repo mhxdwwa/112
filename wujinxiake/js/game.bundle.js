@@ -24040,10 +24040,16 @@ function castFistGreatPalm(){
   const tg = skAim(p, 200);             /* 活坐标 */
   const tx = () => clamp(tg.x, WORLD_L + 60, WORLD_R - 60);
   const gy = () => clamp(tg.y, GY_TOP + 20, GY_BOTTOM);
+  /* ★v309 视觉静音：如果玩家连招接上 6 技，6 技会给本技能打上
+     p._palmFxMute 标记，本技只停画面上的天柱/巨掌印/光环，伤害、时长、判定一律不变。 */
+  const _fx = function(){
+    if(p._palmFxMute && (G.t || 0) < p._palmFxMute) return;
+    return addEffect.apply(null, arguments);
+  };
   spawnText(p.x, p.y, 215, '大 天 造 化 掌', '#ffd700', 44);
   p.action = { type:'fistMeditate', dur:0.9, t:0 };
-  addEffect('skyCrack', tx(), 90, 1.3, {width:320, color:'#ffd700'});
-  addEffect('skyGlow', tx(), 140, 1.3, {color:'#ffd700'});
+  _fx('skyCrack', tx(), 90, 1.3, {width:320, color:'#ffd700'});
+  _fx('skyGlow', tx(), 140, 1.3, {color:'#ffd700'});
   /* 佛光汇聚 */
   for(let i=0;i<20;i++){
     skAt(i*30, ()=>{
@@ -24057,12 +24063,12 @@ function castFistGreatPalm(){
     if(p.action && p.action.type === 'fistMeditate') p.action = null;
     playSound('impact');
     /* 巨掌拍落 */
-    addEffect('palmPrint', tx(), gy(), 1.5, {color:'#ffd700', scale:1.0});
-    addEffect('skyPillar', tx(), gy(), 1.0, {height:640, color:'#ffd700'});
+    _fx('palmPrint', tx(), gy(), 1.5, {color:'#ffd700', scale:1.0});
+    _fx('skyPillar', tx(), gy(), 1.0, {height:640, color:'#ffd700'});
     meleeAoe(p, tx(), gy(), 320, A*280, {kb:560, launch:true});
-    addEffect('explosion', tx(), gy(), 0.9, {color:'#ffd700', r:330});
-    addEffect('hitRing', tx(), gy(), 0.95, {color:'#fff6c0', r:350});
-    addEffect('lightBloom', tx(), gy() - 30, 0.6, {r:210, rays:18, color:'#ffd700'});   /* 光爆取代成片粒子 */
+    _fx('explosion', tx(), gy(), 0.9, {color:'#ffd700', r:330});
+    _fx('hitRing', tx(), gy(), 0.95, {color:'#fff6c0', r:350});
+    _fx('lightBloom', tx(), gy() - 30, 0.6, {r:210, rays:18, color:'#ffd700'});   /* 光爆取代成片粒子 */
     skShake(28, 0.46, '#ffd700');
     fxHitstop(0.13);
     /* 掌印残留 · 持续碾压 */
@@ -24071,12 +24077,12 @@ function castFistGreatPalm(){
       if(!G || gameState !== 'playing'){ clearInterval(crush); return; }
       t++;
       meleeAoe(p, tx(), gy(), 260, A*32, {kb:60});
-      addEffect('hitRing', tx(), gy(), 0.45, {color:'#ffd700', r:240});
-      addEffect('goldenPillar', tx() + rand(-120,120), gy(), 0.35, {color:'#ffd700'});
+      _fx('hitRing', tx(), gy(), 0.45, {color:'#ffd700', r:240});
+      _fx('goldenPillar', tx() + rand(-120,120), gy(), 0.35, {color:'#ffd700'});
       skShake(6, 0.04, '#ffd700');
       if(t >= 6){
         clearInterval(crush);
-        addEffect('explosion', tx(), gy(), 0.75, {color:'#fff6c0', r:300});
+        _fx('explosion', tx(), gy(), 0.75, {color:'#fff6c0', r:300});
         meleeAoe(p, tx(), gy(), 300, A*100, {kb:340});
       }
     }, 220);
@@ -24087,6 +24093,18 @@ function castFistGreatPalm(){
 function castSixPathsFist(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
+  /* ★v309 起手清场：上一招（尤其是 5 技「大天造化掌」）留下的金色天柱、金柱、巨掌印、
+     大光环、光爆与天裂全部清掉，保证按下这一招时画面上只剩
+     「六道法相 + 金佛掌」，不再有别的图片类特效遮挡角色。 */
+  p._palmFxMute = (G.t || 0) + 3;   /* ★v309 上一招的残留大特效停画 3 秒（伤害照算） */
+  if(G && G.effects && G.effects.length){
+    const _PURGE = { skyPillar:1, goldenPillar:1, palmPrint:1, skyCrack:1, skyGlow:1,
+                     lightBloom:1, explosion:1, hitRing:1, impactCross:1, shockWave:1, qiCharge:1 };
+    for(let _i = G.effects.length - 1; _i >= 0; _i--){
+      const _t = G.effects[_i] && G.effects[_i].type;
+      if(_t && _PURGE[_t]) G.effects.splice(_i, 1);
+    }
+  }
   /* ★v308 本招命中只留佛掌：练习/PK 下屏蔽血粒与命中星芒，只保留伤害数字；刷图不变 */
   const _fistHit = function(o){
     o = Object.assign({}, o || {});
