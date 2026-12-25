@@ -19248,74 +19248,24 @@ function drawFx255World(layer){
           ctx.stroke();
           ctx.restore();
         }
-      } else if(it.kind === 'palmWave'){
-        /* ★v306 等离子气浪：从施法者身边甩出，直奔敌人身后（前景层，只这一道，不带碎粒子） */
-        const tgt = it.opt.target;
-        const live = !!(tgt && tgt.x !== undefined && !tgt.dead);
-        const tx = live ? tgt.x : it.x;
-        const ty = live ? tgt.y : it.y;
-        const side = it.opt.side || 1;
-        const fx0 = (it.opt.fromX !== undefined) ? it.opt.fromX : tx - side * 240;
-        const fy0 = (it.opt.fromY !== undefined) ? it.opt.fromY : ty - 70;
-        const far = it.opt.far || 650;
-        const bx = tx + side * far, by = ty - 52;
-        const a = clamp(k, 0, 1), ea = a * a * (3 - 2 * a);
-        const px = fx0 + (bx - fx0) * ea;
-        const py = fy0 + (by - fy0) * ea - Math.sin(ea * Math.PI) * 46;
-        const R = 24 + 12 * Math.sin(a * Math.PI);
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = 0.40;
-        ctx.strokeStyle = 'rgba(255,206,140,0.8)';
-        ctx.lineWidth = 7 * (1 - a) + 1.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(fx0, fy0);
-        ctx.quadraticCurveTo((fx0 + bx) / 2, Math.min(fy0, by) - 56, px, py);
-        ctx.stroke();
-        const pg = ctx.createRadialGradient(px, py, 2, px, py, R);
-        pg.addColorStop(0, 'rgba(255,252,238,0.96)');
-        pg.addColorStop(0.34, 'rgba(255,196,96,0.72)');
-        pg.addColorStop(1, 'rgba(255,110,30,0)');
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = pg;
-        ctx.beginPath(); ctx.arc(px, py, R, 0, TAU); ctx.fill();
-        ctx.restore();
       } else if(it.kind === 'palmStrike'){
-        /* ★v306 只有一只佛掌，画在角色之前的背景层（layer:'back'）：
-           不画任何圈、不画光晕、不画碎粒子；敌人永远压在掌前面，不被遮挡。
-           1.86s 在敌人身后远处蓄势，1.96s 冲到位（与伤害结算同帧），
-           之后一直停在敌人背后，末尾 0.25 秒淡出。 */
+        /* ★v308 按下 6 技的那一瞬间，佛掌就已经出现在敌人身上，持续 3 秒。
+           没有气浪、没有蓄势、没有冲入动画、不画圈、不画光晕、不画粒子；
+           画在角色之前的背景层（layer:'back'），敌人永远压在掌前面。 */
         const im = fx255Img('fp_palm'); if(!im) continue;
         const tgt = it.opt.target;
         const live = !!(tgt && tgt.x !== undefined && !tgt.dead);
         const tx = live ? tgt.x : it.x;
         const ty = live ? tgt.y : it.y;
         const side = it.opt.side || 1;
-        const far = it.opt.far || 650;
-        let dist, sc, _pal;
-        if(k < 0.13){
-          const a = k / 0.13;
-          dist = far; sc = 0.30 + 0.20 * a; _pal = 0.20 + 0.40 * a;
-        } else if(k < 0.62){
-          const a = (k - 0.13) / 0.49;
-          dist = far; sc = 0.50 + 0.22 * a; _pal = 0.60 + 0.40 * a;
-        } else if(k < 0.655){
-          const a = (k - 0.62) / 0.035;
-          const e = a * a;
-          dist = far * (1 - e); sc = 0.72 + 0.38 * e; _pal = 1;
-        } else {
-          dist = 0;
-          sc = 1.10 - 0.04 * Math.min(1, (k - 0.655) / 0.345);
-          _pal = (k > 0.92) ? Math.max(0, (1 - k) / 0.08) : 1;
-        }
-        const px2 = tx + side * dist;
-        const py2 = ty - 52;
-        const W = (it.opt.w || 400) * sc;
+        let sc = 1, _pal = 1;
+        if(k < 0.04){ sc = 0.90 + 0.10 * (k / 0.04); _pal = k / 0.04; }
+        else if(k > 0.955){ _pal = Math.max(0, (1 - k) / 0.045); }
+        const W = (it.opt.w || 300) * sc;
         const H = W * (im.naturalHeight / im.naturalWidth);
         ctx.save();
         ctx.globalAlpha = _pal * 0.98;
-        ctx.translate(px2, py2);
+        ctx.translate(tx, ty - 52);
         ctx.scale(-side, 1);
         ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
         ctx.restore();
@@ -24137,6 +24087,13 @@ function castFistGreatPalm(){
 function castSixPathsFist(){
   const p = currentSkillCaster || G.player; playSound('skillCast');
   const A = skillAtkVal(p);
+  /* ★v308 本招命中只留佛掌：练习/PK 下屏蔽血粒与命中星芒，只保留伤害数字；刷图不变 */
+  const _fistHit = function(o){
+    o = Object.assign({}, o || {});
+    if(G && G.isPvp){ o.silentTick = true; o.showNum = true; }
+    return o;
+  };
+  const _mAoe = function(cx, cy, R, dmg, o){ return meleeAoe(p, cx, cy, R, dmg, _fistHit(o)); };
   spawnText(p.x, p.y, 200, '六 道 轮 回 拳', '#ff5a3c', 48);
   p.action = { type:'fistMeditate', dur:0.55, t:0 };
 
@@ -24162,17 +24119,15 @@ function castSixPathsFist(){
   /* ★ 智能追踪：锁定最近敌人活坐标，全程跟随其移动 */
   const tg = skAim(p, 240);
 
-  /* ★v306 金佛掌：只要一只掌，画在角色背后一层（layer:'back'）。
-     等离子气浪在前景飞过去，佛掌在敌人背后蓄势、冲到位后一直留在敌人身后，不遮挡敌人。 */
+  /* ★v308 金佛掌：按下这一招的同一瞬间，佛掌就直接出现在敌人身上（角色背后一层，
+     layer:'back'）并持续 3 秒；不要气浪、不要蓄势/冲入、不要任何圈与粒子。 */
   {
     const _op = (tg && tg.ref) ? tg.ref : G.player2;
     const _ox = _op ? _op.x : p.x + p.facing * 240;
     const _oy = _op ? _op.y : p.y;
     const _side = (_ox >= p.x) ? 1 : -1;
-    if(typeof fx255Push === 'function'){
-      fx255Push('palmWave', _ox, _oy, 0.56, { side:_side, far:650, fromX:p.x, fromY:p.y - 70, target:_op });
-      fx255Push('palmStrike', _ox, _oy, 3.0, { layer:'back', target:_op, side:_side, far:650, w:300 });
-    }
+    if(typeof fx255Push === 'function')
+      fx255Push('palmStrike', _ox, _oy, 3.0, { layer:'back', target:_op, side:_side, w:300 });
   }
 
   /* 0.55s：显化「轮回漩涡」笼罩战场，持续吞噬（每 0.25s 一记，六色轮转） */
@@ -24185,7 +24140,7 @@ function castSixPathsFist(){
         if(!G || gameState !== 'playing') return;
         const cx = tg ? tg.x : p.x + p.facing*220;
         const cy = tg ? tg.y : p.y;
-        meleeAoe(p, cx, cy, 150, A*15, {kb:60});
+        _mAoe(cx, cy, 150, A*15, {kb:60});
         /* ★v306 圈与碎粒全删，只留打击结算 */
         skShake(6, 0.06, PATHS[i%6].col);
       });
@@ -24200,7 +24155,7 @@ function castSixPathsFist(){
       const cy = tg ? tg.y : p.y;
       p.facing = cx >= p.x ? 1 : -1;
       playSound('fistPunch');
-      meleeAoe(p, cx, cy, 165, A*24, { kb:160 + i*20 });
+      _mAoe(cx, cy, 165, A*24, { kb:160 + i*20 });
       /* ★v306 拳影/拳风/三重环/舍利碎屑全删 */
       skShake(9 + i, 0.08, PATHS[i%6].col);
       if(i === 5){ skShake(20, 0.3, '#ff7a4a'); fxHitstop(0.08); }
@@ -24217,8 +24172,8 @@ function castSixPathsFist(){
        爆炸光团、光爆、大光环、天裂、压地环、舍利碎屑全部删除。伤害与预算口径不动。 */
     /* 万法破除：无视敌人防御（opt.ignoreDef） */
     /* ★ v57：终极技伤害封顶——由 A*200 提升到 A*260 */
-    meleeAoe(p, cx, cy, 320, A*260, { kb:640, launch:true, ignoreDef:true });
-    meleeAoe(p, cx, cy, 540, A*46, { kb:240 });
+    _mAoe(cx, cy, 320, A*260, { kb:640, launch:true, ignoreDef:true });
+    _mAoe(cx, cy, 540, A*46, { kb:240 });
     skShake(36, 0.5, '#ffd86b');
     fxHitstop(0.14);
   });
