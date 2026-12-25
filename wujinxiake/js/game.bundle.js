@@ -14766,7 +14766,7 @@ function updateDevourPracticeSpawn(dt){
 }
 
 /* ===== ★★ 财神「气运纸币」被动：普攻/技能后掉纸币，财神拾取得气运，敌人拾取降攻、每10张触发天降横财 ===== */
-const WEALTH_BILL_LIFE = 15;        /* 纸币在场寿命(秒) */
+const WEALTH_BILL_LIFE = 16;        /* 纸币在场寿命(秒)（v320 +1秒） */
 const WEALTH_BUFF_DUR  = 5;         /* 气运增益持续(秒) */
 const WEALTH_BILL_MP   = 0.02;      /* 每张回蓝 2% 最大内力 */
 const WEALTH_BILL_HP   = 0.015;     /* 每张回血 1.5% 最大生命 */
@@ -14799,7 +14799,7 @@ function wealthFoes(){
 function spawnWealthBill(x, y, lane){
   if(!getWealthFighter()) return;
   const list = wealthBillList(); if(!list) return;
-  if(list.length >= 60) list.shift();
+  if(list.length >= 200) list.shift();
   list.push({ x:x + rand(-14,14), y:(y||0) - rand(24,44), lane:lane,
     phase:rand(0,TAU), life:WEALTH_BILL_LIFE, maxLife:WEALTH_BILL_LIFE, vx:rand(-10,10) });
 }
@@ -14828,9 +14828,12 @@ function wealthBuffMul(p){
 }
 function wxDropNear(p){
   if(!p || !getWealthFighter()) return;
-  const lane = entLane(p);
-  const l = clamp(lane + Math.floor(rand(-1, 2)), 0, LANE_COUNT - 1);
-  spawnWealthBill(p.x + rand(-90, 90), laneY(l), l);
+  /* v320 全图随机落币：四个行走身位、整条地图都可能刷出来，
+     不再只围着财神脚下转，才有「满地都是钱」的镜头 */
+  const l = clamp(Math.floor(rand(0, LANE_COUNT)), 0, LANE_COUNT - 1);
+  const xMin = (typeof WORLD_L === 'number' ? WORLD_L : 60) + 70;
+  const xMax = (typeof WORLD_R === 'number' ? WORLD_R : 900) - 70;
+  spawnWealthBill(rand(xMin, xMax), laneY(l), l);
 }
 /* ★v315 被动「买命」：财神每 1.6~2.6 秒从身上掉一张纸币到脚下。
    财神本人踩到不取、不消（它就是给敌人的陷阱）；敌人踩到才扣 0.5% 生命 + 0.5% 内力。
@@ -14839,15 +14842,17 @@ function updateWealthBills(dt){
   const p = getWealthFighter();
   const now = (G && G.t) || 0;
   if(p && !p.dead){
-    if(p.wxDropT === undefined) p.wxDropT = rand(0.8, 1.6);
+    if(p.wxDropT === undefined) p.wxDropT = rand(0.4, 0.8);
     p.wxDropT -= dt;
     if(p.wxDropT <= 0){
-      p.wxDropT = rand(1.6, 2.6);
-      wxDropNear(p);
+      /* v319 地面纸币加密：0.4~0.7 秒一波、每波 2~4 张，满地都是钱才震撼 */
+      p.wxDropT = rand(0.20, 0.38);
+      const _dn = 2 + Math.floor(rand(0, 2.4));
+      for(let _di = 0; _di < _dn; _di++) wxDropNear(p);
     }
   }
   const list = wealthBillList(); if(!list) return;
-  if(list.length > 60) list.splice(0, list.length - 60);
+  if(list.length > 200) list.splice(0, list.length - 200);
   for(let i = list.length - 1; i >= 0; i--){
     const b = list[i];
     b.life -= dt; b.phase += dt * 2.2; b.x += (b.vx || 0) * dt;
@@ -14877,8 +14882,10 @@ function drawWealthBills(){
     ctx.globalAlpha = Math.min(1, lifeK * 1.6);
     const _cv = wxBillSprite();
     if(_cv){
+      /* v320 地面随机落币密集，尺寸略放大、畴得更清楚 */
+      const _bw = 46, _bh = 23;
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(b.phase * 0.8) * 0.14);
-      ctx.drawImage(_cv, -20, -10, 40, 20);
+      ctx.drawImage(_cv, -_bw / 2, -_bh / 2, _bw, _bh);
       ctx.restore();
     } else {
       ctx.fillStyle = '#e8443a';
@@ -16841,6 +16848,7 @@ function castWealthScatter(){
           addEffect('fxSprite', hitX, hitY, 2.2, {
             img:m.img, r:m.r, sizeMul:m.sizeMul * 0.9, anchorY:m.anchorY,
             flashR:m.flashR * 0.55, tint:m.tint, facing:fdir,
+            capW:300, capH:330,   /* v319 召唤体图片不许超过 300x330 */
             fromX:gx, fromY:gy - 90 });
         if(foe0)
           addEffect('shockWave', foe0.x, foe0.y, 0.55,
@@ -50333,7 +50341,14 @@ function drawFxSprite(ef, k){
       const ge = 1-Math.pow(1-grow,3);
       const scl = 0.2+0.8*ge;
       const aspect=img.naturalWidth/img.naturalHeight;
-      const iw=Rf*sizeMul*scl, ih=iw/aspect;
+      let iw=Rf*sizeMul*scl, ih=iw/aspect;
+      /* v319 图片尺寸封顶：借来的六技大图按「最大宽/高」压下来，
+         避免皮球妖这类比例的图一张就占满整屏 */
+      if(ef.capW || ef.capH){
+        const _mw=(ef.capW||1e9)*scl, _mh=(ef.capH||1e9)*scl;
+        const _k2=Math.min(1, _mw/iw, _mh/ih);
+        if(_k2<1){ iw*=_k2; ih*=_k2; }
+      }
       const cx=tx, cy=ty-(ay-0.5)*ih+(ef.revealY||0);
       /* ★ v167：技能图片层整体提高透明度（调淡），避免显化图过亮盖住本体；光球/光晕不受影响 */
       let alpha = Math.min(0.82, ge*1.25);
