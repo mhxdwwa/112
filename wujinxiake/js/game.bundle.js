@@ -16703,6 +16703,15 @@ function castDevourSky(){
   const gearMul = (!G.isPvp && typeof gearSkillMul === 'function' && p) ? gearSkillMul(p) : 1;
   const base = Math.round((DEVOUR_ORB_BASE + DEVOUR_ORB_DMG0 * Math.pow(n, DEVOUR_ORB_POW)) * gearMul);
   const m0 = devourMouth(p);
+  /* ★v302 万噬齐发锁身：起手一瞬就把目标钉死，后面 5 段直接结算到锁定目标身上，
+     对手怎么跑位、有没有受击无敌帧，都照吃不误（不再靠位置判定） */
+  let locked = devourEnemies().slice();
+  if(locked.length){
+    for(const t0 of locked){
+      if(!t0) continue;
+      spawnText(t0.x, t0.y - 128, 0, '锁 定', '#b55cff', 20);
+    }
+  }
   /* 全程锁身：蓄力 2 秒 + 喷吐 1 秒 */
   p.rootT = Math.max(p.rootT || 0, DEVOUR_CHARGE_T + DEVOUR_FIRE_T + 0.12);
   p.invuln = Math.max(p.invuln || 0, 0.4);
@@ -16745,6 +16754,17 @@ function castDevourSky(){
           spMin: 60, spMax: 190, lifeMin: 0.3, lifeMax: 0.6,
           sizeMin: 2, sizeMax: 5, grav: -90 });
     }
+    /* 锁定光标：一直跟着目标脚下走，让被锁的人看得见「这招躲不掉」 */
+    if(i % 2 === 0){
+      for(const t2 of locked){
+        if(!t2) continue;
+        if(G.isPvp ? t2.dead : (t2.alive === false)) continue;
+        addEffect('hitRing', t2.x, t2.y - 6, 0.26, { color:'#b55cff', r: 86 });
+        if(i === 4) spawnParticles(t2.x, t2.y - 96, 10,
+          { color:'#c79bff', spMin:40, spMax:150, lifeMin:0.3, lifeMax:0.6,
+            sizeMin:3, sizeMax:7, grav:-60 });
+      }
+    }
     if(i === STEPS - 2) spawnText(p.x, p.y - 186, 0, '蓄 满 !', '#e2c8ff', 24);
   });
 
@@ -16764,8 +16784,7 @@ function castDevourSky(){
     for(let i = 0; i < 30; i++) skAt(i * 34, function(){
       if(!G || gameState !== 'playing' || !p || p.dead) return;
       const m = devourMouth(p);
-      const foes = devourEnemies();
-      const tg = foes[0];
+      const tg = (locked.length ? locked[0] : devourEnemies()[0]);
       const ang = tg ? Math.atan2((tg.y - 52) - m.y, tg.x - m.x) : (m.face > 0 ? 0 : Math.PI);
       const dist = tg ? Math.hypot(tg.x - m.x, (tg.y - 52) - m.y) : 520;
       const spd = Math.max(760, dist / 0.34);
@@ -16791,15 +16810,23 @@ function castDevourSky(){
       left -= seg;
       skAt(i * 200, function(){
         if(!G || gameState !== 'playing' || !p || p.dead) return;
-        for(const e of devourEnemies()){
-          if(!e || e.dead) continue;
-          meleeAoe(p, e.x, e.y, 175, seg, { kb: i === 0 ? 260 : 40, launch: i === 0, devourBurst: true });
-          /* 命中：精灵从里炸开 */
-          spawnParticles(e.x + rand(-26, 26), e.y - rand(30, 112), 7,
+        /* ★v302 锁定结算：目标跑到哪都照打，并且穿过受击无敌帧（noInvuln） */
+        const targets = (locked.length ? locked : devourEnemies());
+        for(const e of targets){
+          if(!e) continue;
+          const gone = G.isPvp ? !!e.dead : (e.alive === false);
+          if(gone) continue;
+          const ex = e.x, ey = e.y;
+          const isFoePlayer = (e === G.player || e === G.player2) || (G.isPvp && e.isPlayer);
+          const hitOpt = { kb: i === 0 ? 260 : 40, launch: i === 0, devourBurst: true, noInvuln: true };
+          if(isFoePlayer) damagePvpPlayer(e, seg, p, hitOpt);
+          else damageEnemy(e, seg, p, hitOpt);
+          /* 命中：精灵从里炸开（跟着目标实时位置） */
+          spawnParticles(ex + rand(-26, 26), ey - rand(30, 112), 7,
             { color: i % 2 ? '#a34aff' : '#9bff66', shape:'maw',
               spMin: 160, spMax: 480, lifeMin: 0.22, lifeMax: 0.45,
               sizeMin: 6, sizeMax: 13, grav: 200, essential: true });
-          if(i === 0) addEffect('hitRing', e.x, e.y - 60, 0.34, { color:'#b55cff', r: 130 });
+          if(i === 0) addEffect('hitRing', ex, ey - 60, 0.34, { color:'#b55cff', r: 130 });
         }
         G.shake = Math.max(G.shake || 0, 12);
       });
@@ -16809,6 +16836,7 @@ function castDevourSky(){
   /* 收招：头顶黑暗精灵全部喷完，计数清零（不设上限，叠得越高喷得越猛） */
   skAt((DEVOUR_CHARGE_T + DEVOUR_FIRE_T) * 1000, function(){
     if(p) p.devourCount = 0;
+    locked = [];
   });
 }
 
