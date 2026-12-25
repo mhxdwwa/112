@@ -24,8 +24,6 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blueg)}
 .canvas-wrap{flex:1;position:relative;overflow:hidden;touch-action:none}
 .canvas-wrap canvas{position:absolute;top:0;left:0;width:100%;height:100%}
 #bgC{z-index:1}#mainC{z-index:2}#ovC{z-index:3;pointer-events:none}
-.status{position:absolute;top:10px;right:10px;z-index:50;display:none;gap:8px;align-items:center;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:6px 12px;border-radius:8px;border:1px solid var(--bd);font-size:12px;color:#111827;font-family:var(--m)}
-.status span{display:flex;align-items:center;gap:4px}
 .obj-panel{position:absolute;top:10px;left:10px;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:8px;max-width:180px;max-height:260px;overflow-y:auto}
 .obj-panel-h{padding:6px 10px;border-bottom:1px solid var(--bd);font-size:12px;font-weight:600;color:#111827}
 .obj-item{padding:6px 10px;display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;border-bottom:1px solid rgba(0,0,0,.04)}
@@ -203,7 +201,6 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blueg)}
       <div class="mobile-upload-status" id="mobileUploadStatus"></div>
       <button class="mobile-upload-btn" id="mobileCloseBtn" style="background:#6b7280;margin-top:8px;padding:10px 20px;font-size:14px;display:none;">关闭</button>
     </div>
-    <div class="status"><span id="sHint">选择工具开始作图</span><span id="s3D" style="display:none;color:var(--blue)">3D视角 ← → ↑ ↓</span></div>
     <!-- Image controls for uploaded image -->
     <div class="image-controls" id="imageControls">
       <button class="image-ctrl-btn" id="imgMoveMode" title="拖动图片">✋ 拖动</button>
@@ -478,11 +475,6 @@ function draw(){
     drawPreview();
   }
   drawOverlay();
-  // Show 3D hint if any 3D shapes exist
-  const has3D=G.objs.some(o=>['box','cylinder','cone','sphere'].includes(o.type));
-  document.getElementById('s3D').style.display=has3D?'inline':'none';
-  const statusBar=document.querySelector('.status');
-  if(statusBar)statusBar.style.display=has3D?'flex':'none';
 }
 
 function drawObj(o,sel,hov){
@@ -2103,29 +2095,6 @@ function setTool(t){
   }
   G.tool=t;G.tempPts=[];G.drawState=null;
   document.querySelectorAll('.tb[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-  const hints={
-    move:'点击选择对象，拖拽移动；拖拽端点可旋转图形',
-    point:'点击画布放置点',
-    segment:'点击起点，再点击终点画线段',
-    line:'点击两点画直线',
-    ray:'点击起点，再点击方向点画射线',
-    triangle:'依次点击三个顶点画三角形',
-    quad:'依次点击四个顶点画四边形',
-    polygon:'点击两个点定义第一条边，然后输入边数画正多边形',
-    circle:'点击圆心，再点击圆上一点',
-    sector:'点击圆心，再点击圆上一点画扇形（90度）',
-    parallel:'点击线的两点，再点击线外一点作平行线',
-    box:'点击左上角，再点击右下角确定大小（正方体或长方体）',
-    cylinder:'点击顶部中心，再点击底部边缘确定大小',
-    cone:'点击顶部中心，再点击底部边缘确定大小',
-    sphere:'点击球心，再点击球面一点确定半径',
-    unfold:'选择立体图形，点击放置展开图',
-    ruler:'点击起点，再点击终点放置直尺',
-    compass:'先点一下扎下针尖，移动鼠标张开圆规再点一下定半径；之后按住绕圆心拖动画弧，单击别处可挪针尖',
-    pen:'按住鼠标自由绘画，可调节画笔大小',
-    eraser:'按住鼠标拖动擦除；触屏可用手掌直接滑过擦除，也可调节擦除范围大小',
-  };
-  document.getElementById('sHint').textContent=hints[t]||'';
   mainC.style.cursor=t==='move'?'default':t==='pen'?'crosshair':t==='eraser'?'none':'crosshair';
   // Show/hide eraser size slider
   if(eraserSizeWrap)eraserSizeWrap.style.display=t==='eraser'?'flex':'none';
