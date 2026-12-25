@@ -501,7 +501,8 @@ if(document.readyState === 'loading'){
     ['assets/fx/axeReal.webp', 77],
     ['assets/fx/wx_ghost_mill.webp', 131],
     ['assets/fx/wx_taoist.webp', 73],
-    ['assets/fx/wx_godpill.webp', 38]
+    ['assets/fx/wx_godpill.webp', 38],
+    ['assets/fx/wx_rmb100.webp', 24]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS, WARMFX);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
@@ -824,6 +825,8 @@ regFxImg('cauldronPot',     'assets/fx/cauldronPot.webp?v=1');
 regFxImg('wxGhostMill',     'assets/fx/wx_ghost_mill.webp?v=1');
 regFxImg('wxTaoist',        'assets/fx/wx_taoist.webp?v=1');
 regFxImg('wxGodPill',       'assets/fx/wx_godpill.webp?v=1');
+/* v318 聚宝纸币：真实百元钶票面帖图（用户提供实拍，已裁切去边） */
+regFxImg('wxRmb100',         'assets/fx/wx_rmb100.webp?v=1');
 regFxImg('frostIceField',   'assets/fx/frostIceField.webp?v=1');
 regFxImg('frostIceSpikes',  'assets/fx/frostIceSpikes.webp?v=1');
 regFxImg('frostVignette',   'assets/fx/frostVignette.webp?v=1');
@@ -14875,7 +14878,7 @@ function drawWealthBills(){
     const _cv = wxBillSprite();
     if(_cv){
       ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(b.phase * 0.8) * 0.14);
-      ctx.drawImage(_cv, -19, -10, 38, 20);
+      ctx.drawImage(_cv, -20, -10, 40, 20);
       ctx.restore();
     } else {
       ctx.fillStyle = '#e8443a';
@@ -16491,9 +16494,9 @@ function wealthCast(c){
 }
 
 /* ================= ★★★ v314 聚宝纸币：财神账本玩法 =================
-   设定：财神纸币无限，1~5 技的「花费」只记账（10/20/30/40/100），不对库存设门槛；
+   设定：财神纸币无限，1~5 技的「花费」只记账（10/15/20/25/60），不对库存设门槛；
    6 技不花钱，读取释放前的「本轮已花」折算纸币伤害与小鬼推磨强度，放完立即清零重新记。 */
-const WX_COST = [10, 20, 30, 40, 100, 0];
+const WX_COST = [10, 15, 20, 25, 60, 0];
 const WX_STATS_DUR = 12;      /* 理性消费：全属性 +20% 持续 */
 const WX_ULT_BASE = 180;      /* 6 技撒出的纸币总数（满地喷涌） */
 const WX_ULT_REF = 600;       /* 已花 600 张 → 纸币伤害翻倍 */
@@ -16517,6 +16520,11 @@ const WX_HIRE_VIS_FB = { img:'fist5', r:250, sizeMul:4.4, anchorY:0.5, flashR:18
    \u79bb\u5c4f\u9884\u6e32\u67d3\u4e00\u6b21\uff0c\u6bcf\u5e27\u53ea drawImage */
 var WX_BILL_CV;
 function wxBillSprite(){
+  /* v318 优先用真实钶票帖图；尚未加载完成时回退到下面的代码绘制 */
+  try{
+    const _im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.wxRmb100 : null;
+    if(_im && _im.ok && _im.complete && _im.naturalWidth) return _im;
+  }catch(e){}
   if(WX_BILL_CV !== undefined) return WX_BILL_CV;
   WX_BILL_CV = null;
   try{
@@ -16700,7 +16708,7 @@ function castWealthCoin(){
   });
 }
 
-/* ---------- 2 技 改运：花 20 张抽一支运签 ---------- */
+/* ---------- 2 技 改运：花 15 张抽一支运签 ---------- */
 function castWealthLucky(){
   const c = nxBegin(1, '改 运', '#ffd166', false);
   const p = c.p;
@@ -16748,7 +16756,7 @@ function castWealthIngot(){
   addEffect('fxBillboard', tX, p.y + 8, 2.0, {
     img:'wxTaoist', w:186, anchorY:1, alpha:0.96, facing:-dir });
   spawnText(tX, p.y - 255, 150, '道爷 · 看你面相，今日宜花', '#cfe6ff', 17);
-  spawnText(p.x, p.y - 150, 130, '套出 30 张', '#ffd166', 18);
+  spawnText(p.x, p.y - 150, 130, '套出 20 张', '#ffd166', 18);
   /* 神丹从老道锦盒飞到财神胸口，看得到他仰头服下 */
   skAt(430, function(){
     if(!G || !p || p.dead) return;
@@ -16793,7 +16801,7 @@ function castWealthString(){
   skShake(9, 0.04, '#ffd23f');
 }
 
-/* ---------- 5 技 买凶：100 张请来两位高手，合计 28% ---------- */
+/* ---------- 5 技 买凶：60 张请来两位高手，合计 28% ---------- */
 function castWealthScatter(){
   const c = nxBegin(4, '买 凶', '#ff5a4e', false);
   const p = c.p;
@@ -16922,8 +16930,10 @@ function wxUltTick(dt){
       const pullX = p.x + (t.x >= p.x ? 60 : -60);
       const step = 110 * dt;
       if(Math.abs(t.x - pullX) > 6) t.x += Math.sign(pullX - t.x) * step;
-      t.noJumpUntil = now + 0.4;
-      t.rootT = Math.max(t.rootT || 0, 0.25);
+      /* v318 只禁移动 + 禁跳，不用 rootT虚禁：
+         rootT 会连技能一起锁掉，这里要的是「被吸住还能拔技能」 */
+      t.noJumpUntil = Math.max(t.noJumpUntil || 0, now + 0.45);
+      t.bindUntil = Math.max(t.bindUntil || 0, now + 0.45);
     }
   }
   /* 小鬼推磨的吸力随「本轮已花」成长：花得少只吸近处，花得多整场纸币都涌向敌人 */
@@ -16966,6 +16976,8 @@ function wxUltTick(dt){
       b.life = Math.max(b.life, 1.2);
       const per = WX_BILL_HIT * u.mul;
       wxPct(p, tgt, per, null);
+      /* v318 纸币只算触碰次数：不给受击硬直、不击倒、不打断施法（只留闪白） */
+      tgt.hurtT = 0;
       u.hits++;
       spawnParticles(b.x, b.y - 20, 4, { color:'#ffd166', shape:'bill',
         spMin:60, spMax:180, lifeMin:0.2, lifeMax:0.4, sizeMin:5, sizeMax:9, grav:100, essential:true });
@@ -16981,24 +16993,8 @@ function wxUltTick(dt){
 function drawWxUlt(){
   if(typeof ctx === 'undefined' || !G) return;
   const now = G.t || 0;
-  /* ★v315 财神头顶：本轮已消费 N 张（给玩家算 6 技伤害用） */
-  if(typeof wealthFighterId === 'function'){
-    const _ws = [];
-    if(G.player && !G.player.dead && wealthFighterId(G.player) === 'wealth') _ws.push(G.player);
-    if(G.player2 && !G.player2.dead && wealthFighterId(G.player2) === 'wealth') _ws.push(G.player2);
-    for(let _i = 0; _i < _ws.length; _i++){
-    const _wf = _ws[_i];
-    const _n = _wf.wxSpent || 0;
-    ctx.save();
-    ctx.font = 'bold 21px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(24,14,4,0.88)';
-    ctx.strokeText('已消费 ' + _n + ' 张', _wf.x, _wf.y - (_wf.h || 0) - 104);
-    ctx.fillStyle = '#ffd23f';
-    ctx.fillText('已消费 ' + _n + ' 张', _wf.x, _wf.y - (_wf.h || 0) - 104);
-    ctx.restore();
-    }
-  }
+  /* ★v318 「已消费 N 张」已移到 drawEntityHealthBars 的头顶血条组里画（-132），
+     这里不再重复画，避免压住角色模型 */
   /* 5 技召唤体 */
   if(G.wxHires && G.wxHires.length){
     for(let i = G.wxHires.length - 1; i >= 0; i--){
@@ -17028,7 +17024,7 @@ function drawWxUlt(){
     ctx.rotate(Math.sin(now * 7 + b.phase) * 0.3);
     ctx.globalAlpha = 0.96;
     if(_bcv){
-      ctx.drawImage(_bcv, -21, -11, 42, 22);
+      ctx.drawImage(_bcv, -22, -11, 44, 22);
     } else {
       ctx.fillStyle = '#e8443a'; ctx.fillRect(-16, -11, 32, 22);
       ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2; ctx.strokeRect(-16, -11, 32, 22);
@@ -56511,6 +56507,22 @@ function drawEntityHealthBars(){
           ctx.restore();
         }
       }catch(e){}
+    }
+    /* ★v318 财神「本轮已消费 N 张」：贴在血条上方最外层（-132），
+       与敌人名(-8)/罪恶(-26)/连击状态牌(-18~-98)/寒霜(-84) 全部错开，
+       也不再压在角色模型上 */
+    if(ent.weaponIdx != null && WEAPONS[ent.weaponIdx] && WEAPONS[ent.weaponIdx].id === 'wealth'){
+      const _wn = ent.wxSpent || 0;
+      ctx.save();
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = 'bold 18px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+      const _wt = '已消费 ' + _wn + ' 张';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(22,12,2,0.90)';
+      ctx.strokeText(_wt, 0, -132);
+      ctx.fillStyle = '#ffd23f';
+      ctx.fillText(_wt, 0, -132);
+      ctx.restore();
     }
     drawComboStatusBadges(ent, isPlayer);   /* ★v106 连击负面状态文字牌 */
     ctx.restore();
