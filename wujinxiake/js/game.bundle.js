@@ -24171,7 +24171,7 @@ function castSixPathsFist(){
     const _side = (_ox >= p.x) ? 1 : -1;
     if(typeof fx255Push === 'function'){
       fx255Push('palmWave', _ox, _oy, 0.56, { side:_side, far:650, fromX:p.x, fromY:p.y - 70, target:_op });
-      fx255Push('palmStrike', _ox, _oy, 3.0, { layer:'back', target:_op, side:_side, far:650, w:400 });
+      fx255Push('palmStrike', _ox, _oy, 3.0, { layer:'back', target:_op, side:_side, far:650, w:300 });
     }
   }
 
