@@ -275,6 +275,25 @@ async function main() {
     } catch (e) { /* skip if not exists */ }
   }
 
+  // 学勤管家自动阅卷：把 grading/ 连同评分细则、手写演示样张与扩展离线包一起发布到 /grading/
+  try {
+    const gradingSrc = resolve(__dirname, 'grading');
+    const gradingDist = join(DIST, 'grading');
+    const copyGrading = (src, dest) => {
+      mkdirSync(dest, { recursive: true });
+      for (const entry of readdirSync(src, { withFileTypes: true })) {
+        const srcPath = join(src, entry.name);
+        const destPath = join(dest, entry.name);
+        if (entry.isDirectory()) copyGrading(srcPath, destPath);
+        else copyFileSync(srcPath, destPath);
+      }
+    };
+    copyGrading(gradingSrc, gradingDist);
+    console.log('  ✓ grading/: 自动阅卷页与离线包 copied');
+  } catch (e) {
+    console.error(`  ✗ grading/: ${e.message}`);
+  }
+
   // Summary
   const totalOrig = results.reduce((s, r) => s + r.origSize, 0);
   const totalMin = results.reduce((s, r) => s + r.minSize, 0);
