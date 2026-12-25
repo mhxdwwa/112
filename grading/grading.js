@@ -212,14 +212,15 @@ function renderBridge() {
     html += '<div class="row" style="margin-bottom:8px"><button class="primary" id="bInstallStart">一键安装并开始阅卷</button>' +
       '<span class="small">将打开 Chrome 应用商店详情页，点“添加至 Chrome”并确认后，装好会自动开始阅卷，无需返回重点。</span></div>';
   } else {
-    html += '<div class="small" style="margin-bottom:6px">扩展暂未发布到应用商店（商店地址未配置），请先用离线包安装一次：</div>';
+    html += '<div class="small" style="margin-bottom:6px">扩展暂未发布到应用商店（商店地址未配置），网页无法代替浏览器自动安装扩展。请下载离线包后按下面 4 步手动加载一次：</div>';
   }
-  html += '<div class="row"><a class="btn ' + (STORE_URL ? '' : 'primary') + '" id="bDownload" href="' + ZIP_URL + '" download>下载扩展离线包（zip）</a>' +
-    '<button id="bRecheck">我已安装，重新检测</button><span class="small">检测到扩展后会自动开始阅卷。</span></div>' +
-    '<ol><li>解压 zip，得到 <code>xq-grading-extension</code> 文件夹；</li>' +
-    '<li>在 Chrome / Edge 地址栏打开 <code>chrome://extensions</code>（Edge 为 <code>edge://extensions</code>），开启右上角“开发者模式”；</li>' +
-    '<li>点击“加载已解压的扩展程序”，选择该文件夹；</li>' +
-    '<li>回到本页，页面会自动检测到扩展并开始阅卷。</li></ol>';
+  html += '<div class="row"><a class="btn ' + (STORE_URL ? '' : 'primary') + '" id="bDownload" href="' + ZIP_URL + '" download>① 下载扩展离线包（zip）</a>' +
+    '<button id="bRecheck">② 我已加载，重新检测</button><span class="small">检测到扩展后会自动开始阅卷。</span></div>' +
+    '<ol><li><b>解压</b>下载的 zip（不是双击打开）：解压后应得到直接包含 <code>manifest.json</code> 的 <code>xq-grading-extension</code> 文件夹；</li>' +
+    '<li>在 Chrome / Edge 地址栏打开 <code>chrome://extensions</code>（Edge 为 <code>edge://extensions</code>），打开右上角“开发者模式”开关；</li>' +
+    '<li>点击“加载已解压的扩展程序”，选中<strong>里面直接有 manifest.json 的那一层</strong> <code>xq-grading-extension</code> 文件夹，再点“选择文件夹”；若选错层级，浏览器不会出现“安装完成”提示；</li>' +
+    '<li>加载成功后扩展卡片应显示“学勤管家 · 自动阅卷助手 0.1.0”。回到本页刷新，页面会自动检测到扩展并开始阅卷，无需再点“安装”。</li></ol>' +
+    '<div class="small">说明：扩展没有 .exe 安装程序，也不能通过浏览器下载栏直接安装；请不要直接把 zip 文件交给“加载已解压的扩展程序”。若扩展卡片已出现但本页仍显示未检测到，请确认扩展与阅卷页在同一个浏览器里且扩展处于启用状态。</div>';
   box.innerHTML = '<div class="bridge">' + html + '</div>';
   const inst = $('bInstallStart');
   if (inst) inst.onclick = () => {
