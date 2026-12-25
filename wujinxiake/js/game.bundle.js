@@ -497,7 +497,8 @@ if(document.readyState === 'loading'){
     ['assets/fx/frostIceSpikes.webp', 192],
     ['assets/fx/frostVignette.webp', 311],
     ['assets/fx/pillEmberSky.webp', 184],
-    ['assets/fx/thunderCloud.webp', 138]
+    ['assets/fx/thunderCloud.webp', 138],
+    ['assets/fx/axeReal.webp', 77]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS, WARMFX);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
@@ -859,6 +860,8 @@ regFxImg('axe2', 'assets/fx/axe2.webp?v=1');
 regFxImg('axe3', 'assets/fx/axe3.webp?v=1');
 regFxImg('axe4', 'assets/fx/axe4.webp?v=1');
 regFxImg('axe5', 'assets/fx/axe5.webp?v=1');
+/* ★v302 撼山者的战斧：实物贴图（与他手里、与立绘同一把），技能/巨兵虚影/旋风斧全用它 */
+regFxImg('axeReal', 'assets/fx/axeReal.webp?v=1');
 regFxImg('talisman0', 'assets/fx/talisman0.webp?v=1');
 regFxImg('talisman1', 'assets/fx/talisman1.webp?v=1');
 regFxImg('talisman2', 'assets/fx/talisman2.webp?v=1');
@@ -19236,6 +19239,38 @@ function drawFx255World(){
           ctx.stroke();
           ctx.restore();
         }
+      } else if(it.kind === 'palmBack'){
+        /* ★v302 六道轮回拳：金佛掌改成「在施法者身后浮现的巨掌」，不再压到敌人角色身上 */
+        const im = fx255Img('fp_palm'); if(!im) continue;
+        const host = (it.opt.follow && it.opt.follow.x !== undefined) ? it.opt.follow : null;
+        const bx = host ? host.x : it.x;
+        const by = host ? host.y : it.y;
+        const fc = (host && host.facing) ? host.facing : (it.opt.face || 1);
+        const W = (it.opt.w || 560) * (0.94 + 0.06 * Math.sin(k * Math.PI));
+        const H = W * (im.naturalHeight / im.naturalWidth);
+        const inK = Math.min(1, k / 0.16);
+        const outK = (k > 0.82) ? Math.max(0, 1 - (k - 0.82) / 0.18) : 1;
+        const a2 = Math.min(inK, outK) * 0.88;
+        const cx2 = bx - fc * 40;
+        const cy2 = by - 156;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = a2 * 0.28;
+        const hg2 = ctx.createRadialGradient(cx2, cy2, 10, cx2, cy2, W * 0.58);
+        hg2.addColorStop(0, 'rgba(255,232,168,0.85)');
+        hg2.addColorStop(1, 'rgba(255,170,60,0)');
+        ctx.fillStyle = hg2;
+        ctx.beginPath(); ctx.arc(cx2, cy2, W * 0.58, 0, TAU); ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = a2;
+        ctx.translate(cx2, cy2);
+        ctx.scale(fc, 1);
+        ctx.rotate(Math.sin(k * 3.2) * 0.018);
+        ctx.shadowColor = 'rgba(255,196,86,0.8)';
+        ctx.shadowBlur = 26;
+        ctx.drawImage(im, -W * 0.5, -H * 0.5, W, H);
+        ctx.restore();
       } else if(it.kind === 'lotus'){
         const im = fx255Img('kx_lotus'); if(!im) continue;
         const W = 236 * (0.55 + 0.6 * Math.min(1, el / 0.22));
@@ -24074,6 +24109,8 @@ function castSixPathsFist(){
       { follow:p, orbit:ang, ringR:96, rotSpeed:0.7, spriteKey:'fist', anim:PATHS[i].anim, frameT:PATHS[i].ft, ghostH:88, color:PATHS[i].col, label:PATHS[i].name, facing:1 });
   }
   /* 起手 · 六色汇聚光 */
+  /* ★v302 金佛掌：跟六道法相同一批出现，悬在施法者身后上方压阵；不再是 1.95 秒那张「压在敌人角色身上」的掌，存在时间 1.0 → 3.0 秒 */
+  if(typeof fx255Push === 'function') fx255Push('palmBack', p.x, p.y, 3.0, { w: 560, face: p.facing, follow: p });
   addEffect('dharmaWheel', p.x, p.y, 1.6, { color:'#ff7a4a', r:150 });
   skShake(8, 0.18, '#ff7a4a');
   for(let i=0;i<30;i++){
@@ -24138,7 +24175,8 @@ function castSixPathsFist(){
     const cy = tg ? tg.y : p.y;
     playSound('explosion');
     /* ★v259 天帝掌：金佛掌实体贴图自高空压到敌人头顶（弃用几何手掌） */
-    fx255Push('palm', cx, cy - 96, 1.0, { w: 400 });
+    /* ★v302 原来这里会有一张金佛掌直接压在敌人角色身上（fx255Push('palm', ...)），已移除；
+       手掌改为全程在施法者身后（见本函数开头 palmBack）。落点特效与伤害一律不变。 */
     skAt(370, ()=>{
       if(!G || gameState !== 'playing') return;
       p257Spawn('sarira', cx, cy - 62, 22, {});
@@ -48280,6 +48318,16 @@ function drawFighter(o){
 /* ★ 撼山者手中战斧（对齐立绘）：深褐长柄 + 铜箍缠绳 + 双月牙乌钢斧刃 + 中脊尖刺
    握点在原点，斧刃朝 +X（正向）；技能/投射物/巨兵虚影全用它，保证“都是手里这把斧” */
 function drawAxeShape(){
+  /* ★v302 实物战斧：直接用测定好的贴图画（与撼山者手里、立绘同一把斧），
+     契约不变：握点在原点、斧刃朝 +X、斧尾在左。底图没到位才退回矢量斧。 */
+  const _ax = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.axeReal : null;
+  if(_ax && (_ax.ok || (_ax.complete && _ax.naturalWidth > 0))){
+    /* 尺寸/锉点按贴图校准：握点(0,0) 落在缠绳握把中心，斧刃朝 +X，斧尾在左；
+       整体高度 77px，与旧矢量斧的 80px 几乎一致，所以既不会得小也不会撞到角色 */
+    const W = 190, H = W * ((_ax.height || 485) / (_ax.width || 1200));
+    ctx.drawImage(_ax, -104, -H * 0.5, W, H);
+    return;
+  }
   ctx.fillStyle = '#4a3220'; ctx.fillRect(-52, -3.2, 112, 6.4);              /* 长柄 */
   ctx.fillStyle = '#6d4a2b'; ctx.fillRect(-52, -2.2, 112, 1.5);
   ctx.fillStyle = '#c9a227'; ctx.fillRect(-57, -4.8, 6.5, 9.6);              /* 柄尾铜箍 */
@@ -54616,8 +54664,9 @@ function drawEffects(dt){
       const R = ef.r || 120;
       const nAxe = ef.n || 4;
       const spinA = (ef.spin || 7) * ef.t;
-      ctx.globalAlpha = clamp(oa, 0, 1);
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = clamp(oa, 0, 1) * 0.94;
+      /* ★v302 旋风斧也是实物斧：改回正常合成，否则钢斧会变成金色发光剪影 */
+      ctx.globalCompositeOperation = 'source-over';
       ctx.shadowColor = ef.color || '#ffb04a'; ctx.shadowBlur = _fxBlur(14);
       for(let i = 0; i < nAxe; i++){
         const a = spinA + (i / nAxe) * TAU;
@@ -54707,7 +54756,8 @@ function drawEffects(dt){
       const gwCol = ef.color || '#ff8a20';
       const gwFall = gwK < 0.4 ? (1 - gwK/0.4) * 600 : 0;
       const gwS = ef.scale || 4.0;
-      ctx.globalCompositeOperation = 'lighter';
+      /* ★v302 开天巨斧现在是实物贴图：lighter 会把钢斧烧成半透明金光，改回正常合成，发光靠 shadow 留着 */
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = clamp(gwA,0,1) * 0.95;
       ctx.translate(ef.x, ef.y - gwFall);
       /* ★ 朝向镜像：f=-1 时刀尖/枪尖翻向左侧敌人（ef.f 由技能按施法者朝向传入） */
