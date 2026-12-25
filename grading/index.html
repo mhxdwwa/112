@@ -78,6 +78,13 @@
  .livebox{border:1px solid #bfdbfe;background:#f8fbff;border-radius:10px;padding:12px;margin-bottom:12px}
  .livegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
  .livegrid img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;max-height:360px;object-fit:contain}
+ .localrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;flex-wrap:wrap}
+ .localrow img{width:96px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;background:#fff;flex:none}
+ .localrow .lname{width:130px}
+ .localrow .sc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1;min-width:220px}
+ .localrow input[type=number]{width:56px}
+ .localrow .ltotal{min-width:52px;text-align:center}
+ .localrow.done{border-color:#bbf7d0;background:#f8fff9}
  @media(max-width:1000px){main{grid-template-columns:1fr}.livegrid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -139,6 +146,25 @@
   <div class="card">
    <h2>当前份整卷作答</h2>
    <div class="preview" id="paperPreview"><div class="cap">等待开始后自动拉取整卷原图</div></div>
+  </div>
+
+  <div class="card" id="localCard">
+   <h2><span>本地作业拍照批改</span><span class="small" id="localHint">照片只在本机处理；文件名自动作为姓名，可修改</span></h2>
+   <div class="row" style="margin-bottom:8px">
+    <input type="file" id="localFiles" accept="image/*" multiple style="display:none">
+    <button class="primary" id="btnLocalPick">选择作业照片（可多选）</button>
+    <button id="btnLocalSaveAll">全部加入成绩列表</button>
+    <button id="btnLocalExport">导出成绩 CSV</button>
+    <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
+    <span class="small" id="localMsg">还没有选择照片。</span>
+   </div>
+   <div class="small" style="margin-bottom:8px">操作：选择手机拍好的作业照片（文件名如 <code>张三.jpg</code> 会自动填姓名）→ 对照照片给 Q1/Q2/Q3 打分（满分各 2 分）→ 点“加入成绩列表”。若最上方填写了“识别接口”，会先尝试自动识别判分，识别不出时可手动改分。</div>
+   <div id="localQueue"></div>
+   <h3 style="font-size:13px;margin:14px 0 6px">本地作业成绩列表（姓名 → 总分）</h3>
+   <table>
+    <thead><tr><th>#</th><th>姓名</th><th>照片文件</th><th>Q1</th><th>Q2</th><th>Q3</th><th>总分</th></tr></thead>
+    <tbody id="localScoresBody"><tr><td colspan="7" class="small">还没有本地成绩；批改后点“加入成绩列表”，会自动保存在本机并出现在这里。</td></tr></tbody>
+   </table>
   </div>
  </section>
 

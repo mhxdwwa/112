@@ -22,6 +22,8 @@ let detailIndex = null, detailTab = 'paper';
 let livePendingResolver = null;
 
 const S = { running: false, source: '', total: 0, records: [], timer: null };
+let LOCAL_QUEUE = [], LOCAL_SCORES = [], localSeq = 0;
+const LOCAL_SCORES_KEY = 'xq_local_scores_v1';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -547,6 +549,163 @@ function renderRubric() {
     '<li><b>' + q.id + '（' + q.max + ' 分）</b> ' + esc(q.prompt) + '<br><span class="small">' + esc(q.note) + '</span></li>').join('');
 }
 
+/* ---------- 本地作业拍照批改（照片仅本机处理） ---------- */
+function guessNameFromFile(fileName) {
+  return String(fileName || '').replace(/\.[^.]+$/, '').replace(/[_-]\d+$/, '').replace(/\s*\(\d+\)$/, '').trim() || '未命名';
+}
+function localEntryTotal(e) {
+  return RUBRIC.questions.reduce((a, q) => a + (Number(e.scores && e.scores[q.id]) || 0), 0);
+}
+function loadLocalScores() {
+  try {
+    const raw = localStorage.getItem(LOCAL_SCORES_KEY);
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr)) LOCAL_SCORES = arr.filter((x) => x && typeof x.name === 'string');
+  } catch (e) { LOCAL_SCORES = []; }
+}
+function saveLocalScores() {
+  try { localStorage.setItem(LOCAL_SCORES_KEY, JSON.stringify(LOCAL_SCORES)); } catch (e) { /* ignore */ }
+}
+function renderLocalScores() {
+  const body = $('localScoresBody');
+  if (!body) return;
+  if (!LOCAL_SCORES.length) {
+    body.innerHTML = '<tr><td colspan="7" class="small">还没有本地成绩；批改后点“加入成绩列表”，会自动保存在本机并出现在这里。</td></tr>';
+    return;
+  }
+  body.innerHTML = LOCAL_SCORES.map((r, i) =>
+    '<tr><td>' + (i + 1) + '</td><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.fileName || '') + '</td>' +
+    RUBRIC.questions.map((q) => '<td>' + (Number(r.scores && r.scores[q.id]) || 0) + '</td>').join('') +
+    '<td><b>' + Number(r.score || 0) + '</b></td></tr>').join('');
+}
+function renderLocalQueue() {
+  const box = $('localQueue');
+  if (!box) return;
+  if (!LOCAL_QUEUE.length) {
+    box.innerHTML = '<div class="small">还没有待批改的本地照片。</div>';
+    return;
+  }
+  box.innerHTML = LOCAL_QUEUE.map((e) => {
+    const total = localEntryTotal(e);
+    const scoreInputs = RUBRIC.questions.map((q) =>
+      '<label class="small">' + q.id + ' <input type="number" data-q="' + q.id + '" min="0" max="' + q.max + '" step="1" value="' + (Number(e.scores[q.id]) || 0) + '"></label>').join('');
+    const tag = e.source === 'auto' ? '自动识别' + (e.confidence != null ? '（置信度 ' + Number(e.confidence).toFixed(2) + '）' : '') : '手动给分';
+    return '<div class="localrow ' + (e.saved ? 'done' : '') + '" data-id="' + e.id + '">' +
+      '<img src="' + esc(e.url) + '" alt="作业照片" data-preview="1" title="点击在下方放大查看">' +
+      '<input type="text" class="lname" value="' + esc(e.name) + '" placeholder="学生姓名" title="学生姓名，默认取文件名">' +
+      '<div class="sc">' + scoreInputs + '<span class="small">' + tag + '</span></div>' +
+      '<b class="ltotal">' + total + ' / ' + RUBRIC.total + '</b>' +
+      '<button data-save="1"' + (e.saved ? ' disabled' : '') + '>' + (e.saved ? '已加入' : '加入成绩列表') + '</button>' +
+      '<button data-remove="1" class="danger">移除</button></div>';
+  }).join('');
+  box.querySelectorAll('.localrow').forEach((row) => {
+    const id = Number(row.dataset.id);
+    const entry = LOCAL_QUEUE.find((x) => x.id === id);
+    if (!entry) return;
+    const nameInput = row.querySelector('.lname');
+    if (nameInput) nameInput.oninput = () => { entry.name = nameInput.value.trim() || '未命名'; };
+    row.querySelectorAll('input[data-q]').forEach((inp) => {
+      inp.oninput = () => {
+        const q = RUBRIC.questions.find((x) => x.id === inp.dataset.q);
+        const max = q ? q.max : 2;
+        const v = Math.max(0, Math.min(max, Math.round(Number(inp.value) || 0)));
+        entry.scores[inp.dataset.q] = v;
+        entry.saved = false;
+        const totalEl = row.querySelector('.ltotal');
+        if (totalEl) totalEl.textContent = localEntryTotal(entry) + ' / ' + RUBRIC.total;
+        const saveBtn = row.querySelector('[data-save]');
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '加入成绩列表'; }
+        row.classList.remove('done');
+      };
+    });
+    const img = row.querySelector('img[data-preview]');
+    if (img) img.onclick = () => setPaperPreview(entry.url, '本地作业 · ' + entry.name + ' · ' + localEntryTotal(entry) + ' / ' + RUBRIC.total + ' 分');
+    const saveBtn = row.querySelector('[data-save]');
+    if (saveBtn) saveBtn.onclick = () => saveQueueEntry(entry);
+    const rmBtn = row.querySelector('[data-remove]');
+    if (rmBtn) rmBtn.onclick = () => {
+      try { URL.revokeObjectURL(entry.url); } catch (e) { /* ignore */ }
+      LOCAL_QUEUE = LOCAL_QUEUE.filter((x) => x.id !== entry.id);
+      renderLocalQueue();
+    };
+  });
+}
+function saveQueueEntry(entry) {
+  if (entry.saved) return false;
+  const scores = {};
+  RUBRIC.questions.forEach((q) => { scores[q.id] = Math.max(0, Math.min(q.max, Math.round(Number(entry.scores[q.id]) || 0))); });
+  const rec = { name: entry.name, fileName: entry.fileName, scores, score: localEntryTotal({ scores }), time: new Date().toLocaleString('zh-CN') };
+  LOCAL_SCORES.push(rec);
+  entry.saved = true;
+  saveLocalScores();
+  renderLocalScores();
+  renderLocalQueue();
+  log('本地作业已加入成绩列表：' + rec.name + ' → ' + rec.score + ' / ' + RUBRIC.total + ' 分');
+  return true;
+}
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result || ''));
+    fr.onerror = () => reject(new Error('读取照片失败'));
+    fr.readAsDataURL(file);
+  });
+}
+async function recognizeLocalPhoto(entry) {
+  const ep = ($('aiEndpoint').value || '').trim();
+  if (!ep) return;
+  try {
+    const dataUrl = await readFileAsDataURL(entry.file);
+    const res = await fetch(ep, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ imageBase64: dataUrl, filename: entry.fileName, name: entry.name, rubric: RUBRIC })
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || !data.recognizedText) throw new Error('返回缺少 recognizedText');
+    const g = applyRisk(grade(data.recognizedText), data.recognition || {});
+    RUBRIC.questions.forEach((q) => { entry.scores[q.id] = Number(g.scores[q.id]) || 0; });
+    entry.source = 'auto'; entry.confidence = g.confidence; entry.details = g.details;
+    entry.recognizedText = data.recognizedText; entry.recognition = data.recognition || {};
+    renderLocalQueue();
+    log('本地照片自动识别判分：' + entry.name + ' → ' + g.score + ' 分' + (g.needsReview ? '（识别存疑，请人工核对）' : ''), g.needsReview ? 'w' : '');
+  } catch (e) {
+    log('本地照片自动识别失败：' + e.message + '，请手动给分。', 'w');
+  }
+}
+async function addLocalFile(file) {
+  if (!file || !/^image\//i.test(file.type || '')) return;
+  const entry = {
+    id: ++localSeq, name: guessNameFromFile(file.name), fileName: file.name,
+    file, url: URL.createObjectURL(file),
+    scores: Object.fromEntries(RUBRIC.questions.map((q) => [q.id, 0])),
+    saved: false, source: 'manual'
+  };
+  LOCAL_QUEUE.push(entry);
+  renderLocalQueue();
+  log('已添加本地作业照片：' + file.name + '（姓名：' + entry.name + '）');
+  if (($('aiEndpoint').value || '').trim()) await recognizeLocalPhoto(entry);
+}
+function exportLocalCSV() {
+  if (!LOCAL_SCORES.length) { log('本地成绩列表为空，无法导出。', 'w'); return; }
+  const header = ['序号', '姓名', '照片文件'].concat(RUBRIC.questions.map((q) => q.id + '（' + q.max + '分）'), ['总分']);
+  const lines = [header.join(',')];
+  LOCAL_SCORES.forEach((r, i) => {
+    const cols = [i + 1, r.name, r.fileName || ''].concat(
+      RUBRIC.questions.map((q) => Number(r.scores && r.scores[q.id]) || 0), [Number(r.score || 0)]);
+    lines.push(cols.map((v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(','));
+  });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date(), p = (n) => String(n).padStart(2, '0');
+  a.href = url; a.download = '本地作业成绩_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 2000);
+  log('已导出本地成绩 CSV：' + LOCAL_SCORES.length + ' 名学生。');
+}
+
 /* ---------- 初始化与事件 ---------- */
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
 document.addEventListener('DOMContentLoaded', async () => {
@@ -577,6 +736,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.preventDefault();
     window.detail(Number(a.dataset.detail));
   });
+  // 本地作业拍照批改
+  loadLocalScores();
+  renderLocalScores();
+  renderLocalQueue();
+  $('btnLocalPick').onclick = () => $('localFiles').click();
+  $('localFiles').onchange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    for (const f of files) await addLocalFile(f);
+    const n = files.filter((f) => /^image\//i.test(f.type || '')).length;
+    if (n) $('localMsg').textContent = '已添加 ' + n + ' 张照片，请核对姓名与分数。';
+  };
+  $('btnLocalSaveAll').onclick = () => {
+    let n = 0;
+    LOCAL_QUEUE.forEach((en) => { if (!en.saved && saveQueueEntry(en)) n++; });
+    renderLocalScores();
+    if (n) log('已将 ' + n + ' 份本地作业加入成绩列表。');
+  };
+  $('btnLocalExport').onclick = exportLocalCSV;
+  $('btnLocalClearScores').onclick = () => {
+    if (!LOCAL_SCORES.length) { log('本地成绩列表为空。'); return; }
+    if (confirm('确定清空本地成绩列表吗？此操作不可撤销。')) {
+      LOCAL_SCORES = []; saveLocalScores(); renderLocalScores(); log('已清空本地成绩列表。');
+    }
+  };
   log('自动阅卷页已就绪，正在检测本机扩展…');
   await detectExt(false);
   if (new URLSearchParams(location.search).get('demo') === '1') {
