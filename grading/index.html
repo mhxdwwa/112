@@ -149,16 +149,22 @@
   </div>
 
   <div class="card" id="localCard">
-   <h2><span>本地作业拍照批改</span><span class="small" id="localHint">照片只在本机处理；文件名自动作为姓名，可修改</span></h2>
+   <h2><span>本地作业导入与自动批改</span><span class="small" id="localHint">桌面版自动识别判分并记入成绩列表；照片只在本机处理</span></h2>
    <div class="row" style="margin-bottom:8px">
     <input type="file" id="localFiles" accept="image/*" multiple style="display:none">
-    <button class="primary" id="btnLocalPick">选择作业照片（可多选）</button>
+    <button class="primary" id="btnLocalPick">导入作业照片并自动批改（可多选）</button>
+    <label class="small">批改方式
+     <select id="localAiMode">
+      <option value="api">API 视觉模型</option>
+      <option value="local">本地已装 WorkBuddy（静默后台）</option>
+     </select>
+    </label>
     <button id="btnLocalSaveAll">全部加入成绩列表</button>
     <button id="btnLocalExport">导出成绩 CSV</button>
     <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
     <span class="small" id="localMsg">还没有选择照片。</span>
    </div>
-   <div class="small" style="margin-bottom:8px">操作：选择手机拍好的作业照片（文件名如 <code>张三.jpg</code> 会自动填姓名）→ 对照照片给 Q1/Q2/Q3 打分（满分各 2 分）→ 点“加入成绩列表”。若最上方填写了“识别接口”，会先尝试自动识别判分，识别不出时可手动改分。</div>
+   <div class="small" style="margin-bottom:8px">操作：点“导入作业照片并自动批改”，多选手机拍好的学生作业（文件名如 <code>张三.jpg</code> 会自动填姓名，可修改）→ 桌面版按上方“批改方式”自动批改：<b>API 视觉模型</b>需本机配置模型密钥；<b>本地已装 WorkBuddy（静默后台）</b>会调用本机 WorkBuddy 的视觉模型在后台完成对话判分（需本机 WorkBuddy CLI 已登录，且不会弹出对话窗口）。批改后按评分细则自动给分并记入下方成绩列表；置信度低或看不清的会标“待复核”，可对照照片手动改分再更新。浏览器版需在最上方“识别接口”填入识别服务地址才能自动批改。</div>
    <div id="localQueue"></div>
    <h3 style="font-size:13px;margin:14px 0 6px">本地作业成绩列表（姓名 → 总分）</h3>
    <table>

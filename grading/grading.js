@@ -7,7 +7,7 @@ const EXTENSION_ID = 'jikddkclmepeedepncmenjemoacihhgd'; // 固定 manifest key 
 const STORE_EXTENSION_ID = ''; // Edge 加载项上架通过后填入商店分配的扩展 ID
 const STORE_URL = ''; // Edge 加载项上架通过后填入商店详情页地址，可启用“一键安装并开始阅卷”
 const ZIP_URL = '/grading/grading-extension.zip';
-const DESKTOP_EXE_URL = 'https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/XueqinGrading-Setup-0.1.0.exe';
+const DESKTOP_EXE_URL = 'https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/XueqinGrading-Setup-0.1.1.exe';
 
 function extensionIds() { return [EXTENSION_ID, STORE_EXTENSION_ID].filter(Boolean); }
 
@@ -590,13 +590,15 @@ function renderLocalQueue() {
     const total = localEntryTotal(e);
     const scoreInputs = RUBRIC.questions.map((q) =>
       '<label class="small">' + q.id + ' <input type="number" data-q="' + q.id + '" min="0" max="' + q.max + '" step="1" value="' + (Number(e.scores[q.id]) || 0) + '"></label>').join('');
-    const tag = e.source === 'auto' ? '自动识别' + (e.confidence != null ? '（置信度 ' + Number(e.confidence).toFixed(2) + '）' : '') : '手动给分';
+    const tag = e.source === 'auto'
+      ? '自动识别' + (e.confidence != null ? ' · 置信度 ' + Number(e.confidence).toFixed(2) : '') + (e.needsReview ? ' · 待复核' : '')
+      : '手动给分';
     return '<div class="localrow ' + (e.saved ? 'done' : '') + '" data-id="' + e.id + '">' +
       '<img src="' + esc(e.url) + '" alt="作业照片" data-preview="1" title="点击在下方放大查看">' +
       '<input type="text" class="lname" value="' + esc(e.name) + '" placeholder="学生姓名" title="学生姓名，默认取文件名">' +
       '<div class="sc">' + scoreInputs + '<span class="small">' + tag + '</span></div>' +
       '<b class="ltotal">' + total + ' / ' + RUBRIC.total + '</b>' +
-      '<button data-save="1"' + (e.saved ? ' disabled' : '') + '>' + (e.saved ? '已加入' : '加入成绩列表') + '</button>' +
+      '<button data-save="1"' + (e.saved ? ' disabled' : '') + '>' + (e.saved ? '已记录' : (e.scoreId ? '更新成绩' : '加入成绩列表')) + '</button>' +
       '<button data-remove="1" class="danger">移除</button></div>';
   }).join('');
   box.querySelectorAll('.localrow').forEach((row) => {
@@ -615,7 +617,7 @@ function renderLocalQueue() {
         const totalEl = row.querySelector('.ltotal');
         if (totalEl) totalEl.textContent = localEntryTotal(entry) + ' / ' + RUBRIC.total;
         const saveBtn = row.querySelector('[data-save]');
-        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = '加入成绩列表'; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = entry.scoreId ? '更新成绩' : '加入成绩列表'; }
         row.classList.remove('done');
       };
     });
@@ -632,16 +634,21 @@ function renderLocalQueue() {
   });
 }
 function saveQueueEntry(entry) {
-  if (entry.saved) return false;
   const scores = {};
   RUBRIC.questions.forEach((q) => { scores[q.id] = Math.max(0, Math.min(q.max, Math.round(Number(entry.scores[q.id]) || 0))); });
-  const rec = { name: entry.name, fileName: entry.fileName, scores, score: localEntryTotal({ scores }), time: new Date().toLocaleString('zh-CN') };
-  LOCAL_SCORES.push(rec);
+  const rec = {
+    id: entry.scoreId || (entry.scoreId = 'r' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
+    name: entry.name, fileName: entry.fileName, scores, score: localEntryTotal({ scores }),
+    source: entry.source || 'manual', confidence: entry.confidence != null ? entry.confidence : null,
+    time: new Date().toLocaleString('zh-CN')
+  };
+  const idx = LOCAL_SCORES.findIndex((r) => r.id === rec.id);
+  if (idx >= 0) LOCAL_SCORES[idx] = rec; else LOCAL_SCORES.push(rec);
   entry.saved = true;
   saveLocalScores();
   renderLocalScores();
   renderLocalQueue();
-  log('本地作业已加入成绩列表：' + rec.name + ' → ' + rec.score + ' / ' + RUBRIC.total + ' 分');
+  log('本地作业成绩已记录：' + rec.name + ' → ' + rec.score + ' / ' + RUBRIC.total + ' 分' + (entry.needsReview ? '（识别存疑，建议核对）' : ''));
   return true;
 }
 function readFileAsDataURL(file) {
@@ -652,26 +659,43 @@ function readFileAsDataURL(file) {
     fr.readAsDataURL(file);
   });
 }
-async function recognizeLocalPhoto(entry) {
+async function requestAiGrade(entry) {
+  const dataUrl = await readFileAsDataURL(entry.file);
+  const mode = ($('localAiMode') && $('localAiMode').value) || 'api';
+  if (typeof window.__xqDesktopAI === 'function') {
+    return await window.__xqDesktopAI({ imageBase64: dataUrl, filename: entry.fileName, name: entry.name, rubric: RUBRIC, mode });
+  }
   const ep = ($('aiEndpoint').value || '').trim();
-  if (!ep) return;
+  if (!ep) return null;
+  const res = await fetch(ep, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ imageBase64: dataUrl, filename: entry.fileName, name: entry.name, rubric: RUBRIC, mode })
+  });
+  if (!res.ok) throw new Error('识别接口 HTTP ' + res.status);
+  return await res.json();
+}
+async function recognizeLocalPhoto(entry) {
+  const hasDesktopAI = typeof window.__xqDesktopAI === 'function';
+  const ep = ($('aiEndpoint').value || '').trim();
+  if (!hasDesktopAI && !ep) return null;
   try {
-    const dataUrl = await readFileAsDataURL(entry.file);
-    const res = await fetch(ep, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ imageBase64: dataUrl, filename: entry.fileName, name: entry.name, rubric: RUBRIC })
-    });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
-    if (!data || !data.recognizedText) throw new Error('返回缺少 recognizedText');
+    const data = await requestAiGrade(entry);
+    if (!data || !data.recognizedText) throw new Error('识别结果缺少 recognizedText');
     const g = applyRisk(grade(data.recognizedText), data.recognition || {});
     RUBRIC.questions.forEach((q) => { entry.scores[q.id] = Number(g.scores[q.id]) || 0; });
-    entry.source = 'auto'; entry.confidence = g.confidence; entry.details = g.details;
-    entry.recognizedText = data.recognizedText; entry.recognition = data.recognition || {};
+    entry.source = 'auto';
+    entry.confidence = g.confidence;
+    entry.details = g.details;
+    entry.needsReview = !!g.needsReview;
+    entry.recognizedText = data.recognizedText;
+    entry.recognition = data.recognition || {};
+    entry.autoReason = g.reason;
     renderLocalQueue();
-    log('本地照片自动识别判分：' + entry.name + ' → ' + g.score + ' 分' + (g.needsReview ? '（识别存疑，请人工核对）' : ''), g.needsReview ? 'w' : '');
+    log('本地照片自动批改：' + entry.name + ' → ' + g.score + ' / ' + RUBRIC.total + ' 分（置信度 ' + Number(g.confidence).toFixed(2) + '）' + (g.needsReview ? '；识别存疑，请核对' : ''), g.needsReview ? 'w' : '');
+    return g;
   } catch (e) {
-    log('本地照片自动识别失败：' + e.message + '，请手动给分。', 'w');
+    log('本地照片自动批改失败：' + e.message + '（已保留照片，可手动给分）', 'w');
+    return null;
   }
 }
 async function addLocalFile(file) {
@@ -685,7 +709,8 @@ async function addLocalFile(file) {
   LOCAL_QUEUE.push(entry);
   renderLocalQueue();
   log('已添加本地作业照片：' + file.name + '（姓名：' + entry.name + '）');
-  if (($('aiEndpoint').value || '').trim()) await recognizeLocalPhoto(entry);
+  const g = await recognizeLocalPhoto(entry);
+  if (g) saveQueueEntry(entry);
 }
 function exportLocalCSV() {
   if (!LOCAL_SCORES.length) { log('本地成绩列表为空，无法导出。', 'w'); return; }
@@ -744,9 +769,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('localFiles').onchange = async (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
-    for (const f of files) await addLocalFile(f);
-    const n = files.filter((f) => /^image\//i.test(f.type || '')).length;
-    if (n) $('localMsg').textContent = '已添加 ' + n + ' 张照片，请核对姓名与分数。';
+    const imgs = files.filter((f) => /^image\//i.test(f.type || ''));
+    if (!imgs.length) return;
+    const before = new Set(LOCAL_QUEUE.map((x) => x.id));
+    for (let i = 0; i < imgs.length; i++) {
+      $('localMsg').textContent = '正在自动批改第 ' + (i + 1) + ' / ' + imgs.length + ' 张…';
+      await addLocalFile(imgs[i]);
+    }
+    const added = LOCAL_QUEUE.filter((x) => !before.has(x.id));
+    const autoCount = added.filter((x) => x.source === 'auto').length;
+    $('localMsg').textContent = '已导入 ' + imgs.length + ' 张，自动批改并记录 ' + autoCount + ' 张' + (autoCount < imgs.length ? '，其余可手动给分' : '') + '。';
   };
   $('btnLocalSaveAll').onclick = () => {
     let n = 0;

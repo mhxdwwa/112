@@ -3,6 +3,8 @@
 const { app, BrowserWindow, ipcMain, Menu, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
+const { spawn } = require('child_process');
 const updater = require('./updater');
 
 let mainWindow = null;
@@ -197,6 +199,208 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+function readAiConfig() {
+  const cfg = {
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    model: 'qwen3-vl-plus',
+    apiKey: ''
+  };
+  try {
+    const file = path.join(app.getPath('userData'), 'ai-config.json');
+    if (fs.existsSync(file)) {
+      const j = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (j && typeof j === 'object') {
+        if (j.baseUrl) cfg.baseUrl = String(j.baseUrl);
+        if (j.model) cfg.model = String(j.model);
+        if (j.apiKey) cfg.apiKey = String(j.apiKey);
+      }
+    }
+  } catch (e) { log('read ai-config failed', e && e.message); }
+  if (!cfg.apiKey) cfg.apiKey = process.env.DASHSCOPE_API_KEY || process.env.QWEN_API_KEY || '';
+  return cfg;
+}
+
+function buildGradingPrompt(rubric) {
+  const qs = (rubric && rubric.questions) || [];
+  const lines = qs.map((q) => q.id + ' ' + String(q.prompt || '')).join('；');
+  const keys = qs.map((q) => '"' + q.id + '":["学生最终答案文本",0到1的置信度]').join(',');
+  return '你是初中数学阅卷助手。请读取图片中以下题目的学生最终作答（划掉或涂改的内容以重写后的为准）：' + lines +
+    '。只输出严格 JSON，不要 markdown，不要多余解释：{' + keys + '}。看不清的答案文本末尾加 ? 并降低置信度。';
+}
+
+function parseJsonFromModel(text) {
+  let s = String(text || '').trim();
+  s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  try { return JSON.parse(s); } catch (e) { /* fall through */ }
+  const a = s.indexOf('{'), b = s.lastIndexOf('}');
+  if (a >= 0 && b > a) return JSON.parse(s.slice(a, b + 1));
+  throw new Error('模型返回不是合法 JSON');
+}
+
+function normalizeModelResult(obj, rubric) {
+  const recognizedText = {}, recognition = {};
+  for (const q of rubric.questions) {
+    let v = obj[q.id];
+    if (v == null && obj.recognizedText) v = obj.recognizedText[q.id];
+    let txt = '', conf = 0.9;
+    if (Array.isArray(v)) { txt = String(v[0] == null ? '' : v[0]); conf = Number(v[1]); }
+    else if (v && typeof v === 'object') { txt = String(v.text || v.answer || ''); conf = Number(v.confidence); }
+    else if (typeof v === 'string') { txt = v; }
+    if (!Number.isFinite(conf)) conf = 0.9;
+    conf = Math.max(0, Math.min(1, conf));
+    const vague = /[?？]/.test(txt);
+    recognition[q.id] = { text: txt, confidence: conf, risk: vague ? '识别文本带问号，可能有看不清的字符' : '' };
+    recognizedText[q.id] = txt;
+  }
+  return { recognizedText, recognition };
+}
+
+function findWorkBuddyCli() {
+  const versionDir = (base) => {
+    const runtime = path.join(base, 'WorkBuddy-app.exe');
+    const cli = path.join(base, 'resources', 'app.asar.unpacked', 'cli', 'bin', 'codebuddy');
+    if (fs.existsSync(runtime) && fs.existsSync(cli)) return { runtime, cli };
+    return null;
+  };
+  if (process.env.WORKBUDDY_CLI && fs.existsSync(process.env.WORKBUDDY_CLI)) {
+    let runtime = process.env.WORKBUDDY_RUNTIME || '';
+    if (!runtime) {
+      const marker = process.env.WORKBUDDY_CLI.replace(/\\/g, '/');
+      const idx = marker.indexOf('/resources/app.asar.unpacked/');
+      if (idx > 0) runtime = marker.slice(0, idx).replace(/\//g, path.sep) + path.sep + 'WorkBuddy-app.exe';
+    }
+    if (runtime && fs.existsSync(runtime)) return { runtime, cli: process.env.WORKBUDDY_CLI };
+  }
+  const roots = ['D:/workBuddy', path.join(process.env.LOCALAPPDATA || '', 'Programs', 'WorkBuddy'), path.join(process.env.LOCALAPPDATA || '', 'WorkBuddy')];
+  for (const root of roots) {
+    const direct = versionDir(root);
+    if (direct) return direct;
+    const versDir = path.join(root, 'versions');
+    try {
+      if (fs.existsSync(versDir)) {
+        const vers = fs.readdirSync(versDir).sort().reverse();
+        for (const v of vers) {
+          const hit = versionDir(path.join(versDir, v));
+          if (hit) return hit;
+        }
+      }
+    } catch (e) { /* ignore */ }
+  }
+  for (const base of ['C:/Program Files', 'C:/Program Files (x86)']) {
+    try {
+      for (const name of fs.readdirSync(base)) {
+        if (/workbuddy/i.test(name)) {
+          const hit = versionDir(path.join(base, name));
+          if (hit) return hit;
+        }
+      }
+    } catch (e) { /* ignore */ }
+  }
+  return null;
+}
+
+function runCli(runtime, cli, args, cwd, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(runtime, [cli].concat(args), {
+      cwd,
+      env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }),
+      windowsHide: true
+    });
+    let out = '', err = '', settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { child.kill(); } catch (e) { /* ignore */ }
+      reject(new Error('本地 AI 批改超时（超过 120 秒）'));
+    }, timeoutMs);
+    child.stdout.on('data', (d) => { out += d.toString(); });
+    child.stderr.on('data', (d) => { err += d.toString(); });
+    child.on('error', (e) => { if (!settled) { settled = true; clearTimeout(timer); reject(e); } });
+    child.on('close', (code) => { if (!settled) { settled = true; clearTimeout(timer); resolve({ code, out, err }); } });
+  });
+}
+
+async function localAiGrade(payload, rubric, image) {
+  const wb = findWorkBuddyCli();
+  if (!wb) throw new Error('未检测到本机已安装的 WorkBuddy，无法使用本地 AI 批改；请切换到 API 模式，或先安装 WorkBuddy 桌面端。');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xq-local-ai-'));
+  try {
+    const m = /^data:image\/([a-zA-Z0-9+.-]+);base64,([\s\S]+)$/.exec(image);
+    if (!m) throw new Error('图片数据格式不正确，无法交给本地 AI');
+    const ext = /png/i.test(m[1]) ? 'png' : (/jpe?g/i.test(m[1]) ? 'jpg' : 'png');
+    const imgFile = 'homework.' + ext;
+    fs.writeFileSync(path.join(tmp, imgFile), Buffer.from(m[2], 'base64'));
+    const prompt = '请先用 Read 工具读取当前目录图片 ' + imgFile + '，然后完成下面的阅卷任务。' + buildGradingPrompt(rubric);
+    const res = await runCli(wb.runtime, wb.cli,
+      ['-p', '--output-format', 'json', '--model', 'glm-5v-turbo', '--tools', 'Read', '--no-session-persistence', prompt], tmp, 120000);
+    const combined = (res.out || '') + '\n' + (res.err || '');
+    if (/Authentication required|Please use \/login|not logged in|未登录|请登录/i.test(combined)) {
+      throw new Error('本机 WorkBuddy CLI 尚未登录（提示 Authentication required）。请先在 WorkBuddy 完成 CLI 登录，或改用 API 模式。');
+    }
+    let content = (res.out || '').trim();
+    let parsed = null;
+    try { parsed = JSON.parse(content); } catch (e) { /* output-format json may wrap */ }
+    if (parsed && typeof parsed === 'object') {
+      if (typeof parsed.result === 'string') content = parsed.result;
+      else if (typeof parsed.content === 'string') content = parsed.content;
+      else if (parsed.result && typeof parsed.result === 'object') parsed = parsed.result;
+    }
+    let obj = null;
+    if (parsed && typeof parsed === 'object' && (parsed.Q1 != null || parsed.recognizedText)) obj = parsed;
+    if (!obj) {
+      const a = content.indexOf('{'), b = content.lastIndexOf('}');
+      if (a >= 0 && b > a) {
+        try { obj = JSON.parse(content.slice(a, b + 1)); } catch (e) { /* ignore */ }
+      }
+    }
+    if (!obj) throw new Error('本地 AI 没有返回可解析的判分 JSON：' + content.slice(0, 140));
+    const norm = normalizeModelResult(obj, rubric);
+    return Object.assign({ model: 'local-workbuddy' }, norm);
+  } finally {
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  }
+}
+
+async function aiGrade(payload) {
+  const rubric = payload && payload.rubric;
+  if (!rubric || !Array.isArray(rubric.questions) || !rubric.questions.length) throw new Error('缺少评分细则');
+  const image = payload && payload.imageBase64;
+  if (!image) throw new Error('缺少图片数据');
+  if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
+
+  const cfg = readAiConfig();
+  if (!cfg.apiKey) throw new Error('未配置视觉模型密钥：请在本机设置 DASHSCOPE_API_KEY，或写入 %APPDATA%\\学勤自动阅卷\\ai-config.json');
+  const prompt = buildGradingPrompt(rubric);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120000);
+  let resp;
+  try {
+    resp = await fetch(cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [{ role: 'user', content: [
+          { type: 'image_url', image_url: { url: image } },
+          { type: 'text', text: prompt }
+        ] }],
+        temperature: 0
+      }),
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+  const text = await resp.text();
+  if (!resp.ok) throw new Error('视觉模型接口 HTTP ' + resp.status + '：' + text.slice(0, 200));
+  let data;
+  try { data = JSON.parse(text); } catch (e) { throw new Error('视觉模型返回无法解析'); }
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  const obj = parseJsonFromModel(content);
+  const norm = normalizeModelResult(obj, rubric);
+  return Object.assign({ model: cfg.model }, norm);
+}
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
   app.quit();
@@ -213,6 +417,17 @@ if (!gotLock) {
         return await handleRpc(payload && payload.method, payload && payload.params);
       } catch (e) {
         log('rpc failed', payload && payload.method, e && e.message);
+        throw e;
+      }
+    });
+    ipcMain.handle('xq-ai-grade', async (_evt, payload) => {
+      const started = Date.now();
+      try {
+        const result = await aiGrade(payload || {});
+        log('ai grade ok', (payload && payload.filename) || '', (Date.now() - started) + 'ms');
+        return result;
+      } catch (e) {
+        log('ai grade failed', (payload && payload.filename) || '', e && e.message);
         throw e;
       }
     });
