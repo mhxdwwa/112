@@ -16558,10 +16558,10 @@ function wxBillSprite(){
     g.textAlign = 'center';
     g.fillStyle = '#b32b2e';
     g.font = 'bold 44px ' + SER;
-    g.fillText('100', 74, 63);
+    g.fillText('100', 72, 58);
     g.font = 'bold 12px ' + SER;
     g.fillStyle = '#a83236';
-    g.fillText('\u58f9\u4f70\u5706', 74, 89);
+    g.fillText('\u58f9\u4f70\u5706', 70, 87);
     /* \u53f3\u4fa7\u5934\u50cf */
     g.fillStyle = 'rgba(255,255,255,0.42)';
     g.beginPath(); g.ellipse(158, 54, 33, 42, 0, 0, Math.PI * 2); g.fill();
@@ -16587,14 +16587,12 @@ function wxBillSprite(){
     g.fillStyle = '#8c2b2b';
     g.font = '8px "Courier New", monospace';
     g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillText('AA00000000', 13, H - 15);
+    g.fillText('AA00000000', 13, H - 11);
     /* \u56db\u89d2\u82b1\u7eb9 */
     g.strokeStyle = 'rgba(184,54,54,0.34)'; g.lineWidth = 1.2;
     [[12, 12], [W - 12, 12], [12, H - 12], [W - 12, H - 12]].forEach(function(q){
       g.beginPath(); g.arc(q[0], q[1], 5, 0, Math.PI * 2); g.stroke();
     });
-    g.strokeStyle = 'rgba(184,54,54,0.16)'; g.lineWidth = 1;
-    for(let i = 0; i < 3; i++){ g.beginPath(); g.moveTo(14, 96 + i * 3); g.lineTo(120, 96 + i * 3); g.stroke(); }
     WX_BILL_CV = cv;
   }catch(e){ WX_BILL_CV = null; }
   return WX_BILL_CV;
