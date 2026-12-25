@@ -51,7 +51,7 @@ function createMainWindow() {
       sandbox: false
     }
   });
-  mainWindow.loadURL('https://wscls.cn/grading/?desktop=1');
+  mainWindow.loadURL(process.env.XQ_GRADING_URL || 'https://wscls.cn/grading/?desktop=1');
   mainWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
     log('main page failed', code, desc, url);
     dialog.showMessageBox(mainWindow, {
@@ -222,10 +222,18 @@ function readAiConfig() {
 
 function buildGradingPrompt(rubric) {
   const qs = (rubric && rubric.questions) || [];
-  const lines = qs.map((q) => q.id + ' ' + String(q.prompt || '')).join('；');
-  const keys = qs.map((q) => '"' + q.id + '":["学生最终答案文本",0到1的置信度]').join(',');
-  return '你是初中数学阅卷助手。请读取图片中以下题目的学生最终作答（划掉或涂改的内容以重写后的为准）：' + lines +
-    '。只输出严格 JSON，不要 markdown，不要多余解释：{' + keys + '}。看不清的答案文本末尾加 ? 并降低置信度。';
+  const title = (rubric && rubric.title) || '作业批改';
+  const lines = qs.map((q, i) => {
+    const label = q.label || q.id || ('第' + (i + 1) + '题');
+    return (i + 1) + '. 题号：' + label + '；题目：' + String(q.prompt || '') + '；满分：' + q.max + '分' +
+      (q.note ? '；评分要求：' + String(q.note) : '；评分要求：按常规步骤给分');
+  }).join('\n');
+  const keys = qs.map((q) => '"' + q.id + '":{"text":"该题学生最终作答转写","score":0,"reason":"判分依据","confidence":0.9}').join(',');
+  return '你是阅卷助手。请仔细读取图片中学生的作答（手写、涂改、划掉的内容以最终保留的为准），严格按下面的题目、分值与评分要求逐题判分。\n' +
+    '评分标题：' + title + '\n题目列表：\n' + lines + '\n' +
+    '只输出严格 JSON，不要 markdown 代码块，不要多余解释，格式：{"items":{' + keys + '}}。\n' +
+    '要求：score 必须在 0 到该题满分之间，可按评分要求给步骤分（精确到 0.5 分）；reason 简明写清得分或扣分依据；' +
+    '看不清、字迹模糊或无法确认时，text 末尾加 ? 且 confidence 低于 0.6；空白作答 score 为 0；不得臆造学生没写的内容。';
 }
 
 function parseJsonFromModel(text) {
@@ -237,22 +245,68 @@ function parseJsonFromModel(text) {
   throw new Error('模型返回不是合法 JSON');
 }
 
-function normalizeModelResult(obj, rubric) {
-  const recognizedText = {}, recognition = {};
-  for (const q of rubric.questions) {
-    let v = obj[q.id];
-    if (v == null && obj.recognizedText) v = obj.recognizedText[q.id];
-    let txt = '', conf = 0.9;
-    if (Array.isArray(v)) { txt = String(v[0] == null ? '' : v[0]); conf = Number(v[1]); }
-    else if (v && typeof v === 'object') { txt = String(v.text || v.answer || ''); conf = Number(v.confidence); }
-    else if (typeof v === 'string') { txt = v; }
+function normalizeModelGrade(obj, rubric) {
+  const qs = (rubric && rubric.questions) || [];
+  const items = (obj && obj.items && typeof obj.items === 'object') ? obj.items : (obj || {});
+  const recognizedText = {}, recognition = {}, scores = {}, details = {};
+  let graded = 0, needsReview = false, minConf = 1;
+  const reasonParts = [];
+  for (const q of qs) {
+    let v = items ? items[q.id] : null;
+    if (v == null && obj && obj.recognizedText) v = obj.recognizedText[q.id];
+    let text = '', score = null, reason = '', conf = 0.9;
+    if (Array.isArray(v)) {
+      text = String(v[0] == null ? '' : v[0]);
+      conf = Number(v[1]);
+    } else if (v && typeof v === 'object') {
+      text = String(v.text != null ? v.text : (v.answer != null ? v.answer : ''));
+      if (v.score !== undefined && v.score !== null && v.score !== '') {
+        const n = Number(v.score);
+        if (Number.isFinite(n)) score = Math.max(0, Math.min(Number(q.max) || 0, Math.round(n * 10) / 10));
+      }
+      reason = String(v.reason || '');
+      if (v.confidence !== undefined && v.confidence !== null) conf = Number(v.confidence);
+    } else if (typeof v === 'string') {
+      text = v;
+    }
     if (!Number.isFinite(conf)) conf = 0.9;
     conf = Math.max(0, Math.min(1, conf));
-    const vague = /[?？]/.test(txt);
-    recognition[q.id] = { text: txt, confidence: conf, risk: vague ? '识别文本带问号，可能有看不清的字符' : '' };
-    recognizedText[q.id] = txt;
+    const vague = /[?？]/.test(text);
+    recognition[q.id] = { text, confidence: conf, risk: vague ? '识别文本带问号，可能有看不清的字符' : '' };
+    recognizedText[q.id] = text;
+    if (score !== null) {
+      graded++;
+      scores[q.id] = score;
+      details[q.id] = { id: q.id, max: Number(q.max) || 0, score, reason, confidence: conf, text };
+    } else {
+      needsReview = true;
+    }
+    if (reason) reasonParts.push((q.label || q.id) + '：' + reason);
+    if (vague) needsReview = true;
+    minConf = Math.min(minConf, conf);
   }
-  return { recognizedText, recognition };
+  if (minConf < 0.6) needsReview = true;
+  const out = { recognizedText, recognition };
+  if (qs.length && graded === qs.length) {
+    out.scores = scores;
+    out.details = qs.map((q) => details[q.id]);
+    out.score = Math.round(qs.reduce((a, q) => a + (scores[q.id] || 0), 0) * 10) / 10;
+    out.reason = reasonParts.join('；');
+    out.confidence = minConf;
+    out.needsReview = needsReview;
+  } else {
+    out.scores = null; // 旧格式只返回识别文本，页面会退回内置规则判分
+  }
+  return out;
+}
+
+function extractModelError(parsed, raw) {
+  if (!parsed || typeof parsed !== 'object') return '';
+  if (parsed.is_error === true || parsed.type === 'error' || parsed.error) {
+    const e = parsed.error && typeof parsed.error === 'object' ? parsed.error.message : (parsed.error || parsed.message || raw);
+    return String(e || raw || '').slice(0, 200);
+  }
+  return '';
 }
 
 function findWorkBuddyCli() {
@@ -333,28 +387,33 @@ async function localAiGrade(payload, rubric, image) {
     const prompt = '请先用 Read 工具读取当前目录图片 ' + imgFile + '，然后完成下面的阅卷任务。' + buildGradingPrompt(rubric);
     const res = await runCli(wb.runtime, wb.cli,
       ['-p', '--output-format', 'json', '--model', 'glm-5v-turbo', '--tools', 'Read', '--no-session-persistence', prompt], tmp, 120000);
-    const combined = (res.out || '') + '\n' + (res.err || '');
+    const combined = ((res.out || '') + '\n' + (res.err || '')).trim();
     if (/Authentication required|Please use \/login|not logged in|未登录|请登录/i.test(combined)) {
-      throw new Error('本机 WorkBuddy CLI 尚未登录（提示 Authentication required）。请先在 WorkBuddy 完成 CLI 登录，或改用 API 模式。');
+      throw new Error('本机 WorkBuddy 命令行尚未登录（桌面端登录不会同步给命令行），无法静默批改。请改用“API 视觉模型”模式，或先在命令行完成登录。');
     }
     let content = (res.out || '').trim();
     let parsed = null;
     try { parsed = JSON.parse(content); } catch (e) { /* output-format json may wrap */ }
     if (parsed && typeof parsed === 'object') {
-      if (typeof parsed.result === 'string') content = parsed.result;
-      else if (typeof parsed.content === 'string') content = parsed.content;
+      const errMsg = extractModelError(parsed, content);
+      if (errMsg) {
+        if (/auth|login|未登录/i.test(errMsg)) throw new Error('本机 WorkBuddy 命令行尚未登录，无法静默批改；请改用“API 视觉模型”模式。');
+        throw new Error('本地 AI 返回错误：' + errMsg);
+      }
+      if (typeof parsed.result === 'string' && parsed.result.trim()) content = parsed.result;
+      else if (typeof parsed.content === 'string' && parsed.content.trim()) content = parsed.content;
       else if (parsed.result && typeof parsed.result === 'object') parsed = parsed.result;
     }
     let obj = null;
-    if (parsed && typeof parsed === 'object' && (parsed.Q1 != null || parsed.recognizedText)) obj = parsed;
+    if (parsed && typeof parsed === 'object' && (parsed.items || parsed.recognizedText || parsed.Q1 != null)) obj = parsed;
     if (!obj) {
-      const a = content.indexOf('{'), b = content.lastIndexOf('}');
-      if (a >= 0 && b > a) {
-        try { obj = JSON.parse(content.slice(a, b + 1)); } catch (e) { /* ignore */ }
-      }
+      try { obj = parseJsonFromModel(content); } catch (e) { obj = null; }
     }
-    if (!obj) throw new Error('本地 AI 没有返回可解析的判分 JSON：' + content.slice(0, 140));
-    const norm = normalizeModelResult(obj, rubric);
+    if (!obj) {
+      const hint = content || combined || '（空响应）';
+      throw new Error('本地 AI 没有返回可解析的判分 JSON：' + hint.slice(0, 160));
+    }
+    const norm = normalizeModelGrade(obj, rubric);
     return Object.assign({ model: 'local-workbuddy' }, norm);
   } finally {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* ignore */ }
@@ -369,35 +428,44 @@ async function aiGrade(payload) {
   if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
 
   const cfg = readAiConfig();
-  if (!cfg.apiKey) throw new Error('未配置视觉模型密钥：请在本机设置 DASHSCOPE_API_KEY，或写入 %APPDATA%\\学勤自动阅卷\\ai-config.json');
+  const useDirect = !!cfg.apiKey;
+  const proxyUrl = process.env.XQ_GRADING_AI_PROXY || 'https://wscls.cn/api/grading-ai';
   const prompt = buildGradingPrompt(rubric);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
+  const reqBody = {
+    model: cfg.model,
+    messages: [{ role: 'user', content: [
+      { type: 'image_url', image_url: { url: image } },
+      { type: 'text', text: prompt }
+    ] }],
+    temperature: 0
+  };
+  const headers = { 'Content-Type': 'application/json' };
+  if (useDirect) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
   let resp;
   try {
-    resp = await fetch(cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions', {
+    resp = await fetch(useDirect ? (cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions') : proxyUrl, {
       method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + cfg.apiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: cfg.model,
-        messages: [{ role: 'user', content: [
-          { type: 'image_url', image_url: { url: image } },
-          { type: 'text', text: prompt }
-        ] }],
-        temperature: 0
-      }),
+      headers,
+      body: JSON.stringify(reqBody),
       signal: controller.signal
     });
   } finally {
     clearTimeout(timer);
   }
   const text = await resp.text();
-  if (!resp.ok) throw new Error('视觉模型接口 HTTP ' + resp.status + '：' + text.slice(0, 200));
+  if (!resp.ok) {
+    if (!useDirect && (resp.status === 404 || resp.status === 503)) {
+      throw new Error('本机未配置视觉模型密钥，学校统一 AI 代理也不可用（HTTP ' + resp.status + '）。请管理员在 wscls.cn 的 Cloudflare Pages 环境变量中配置 DASHSCOPE_API_KEY，或在本机设置 DASHSCOPE_API_KEY。' + text.slice(0, 120));
+    }
+    throw new Error('视觉模型接口 HTTP ' + resp.status + '：' + text.slice(0, 200));
+  }
   let data;
   try { data = JSON.parse(text); } catch (e) { throw new Error('视觉模型返回无法解析'); }
   const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
   const obj = parseJsonFromModel(content);
-  const norm = normalizeModelResult(obj, rubric);
+  const norm = normalizeModelGrade(obj, rubric);
   return Object.assign({ model: cfg.model }, norm);
 }
 

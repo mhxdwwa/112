@@ -85,7 +85,12 @@
  .localrow input[type=number]{width:56px}
  .localrow .ltotal{min-width:52px;text-align:center}
  .localrow.done{border-color:#bbf7d0;background:#f8fff9}
- @media(max-width:1000px){main{grid-template-columns:1fr}.livegrid{grid-template-columns:1fr}}
+ .localrow .ltag.warn{color:var(--amber)}
+ .step{font-size:13px;margin:14px 0 6px;color:#14213d}
+ .qeditrow{display:grid;grid-template-columns:86px minmax(160px,1.35fr) 66px minmax(160px,1.25fr) 46px;gap:6px;margin-bottom:6px;align-items:center}
+ .qeditrow input{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px inherit;background:#fff}
+ .qeditrow button{padding:6px 8px;width:100%}
+ @media(max-width:1000px){main{grid-template-columns:1fr}.livegrid{grid-template-columns:1fr}.qeditrow{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -149,27 +154,45 @@
   </div>
 
   <div class="card" id="localCard">
-   <h2><span>本地作业导入与自动批改</span><span class="small" id="localHint">桌面版自动识别判分并记入成绩列表；照片只在本机处理</span></h2>
+   <h2><span>本地作业导入与自动批改</span><span class="small" id="localHint">① 设置题目与分值 → ② 导入照片 → ③ 开始批改 → ④ 成绩列表</span></h2>
+
+   <h3 class="step">① 设置本次批改的题目与分值（批改前先设好并保存）</h3>
+   <div class="small" style="margin-bottom:8px">按你实际要批的作业填写：题号/名称、题目内容、满分、评分要求（得分点、扣分点、等价写法）。批改时 AI 会逐题按这里的题目和分值给分，不再固定为 Q1/Q2/Q3。</div>
+   <div class="row" style="margin-bottom:8px">
+    <label class="small">评分标题 <input type="text" id="rubricTitleInput" placeholder="例如：第17题 因式分解" style="width:min(420px,60vw)"></label>
+   </div>
+   <div id="rubricEditor"></div>
+   <div class="row" style="margin:8px 0 12px">
+    <button id="btnAddQuestion">+ 添加题目</button>
+    <button class="primary" id="btnSaveRubric">保存评分设置</button>
+    <button id="btnResetRubric">恢复默认示例</button>
+    <span class="small" id="rubricMsg"></span>
+   </div>
+
+   <h3 class="step">② 导入作业照片并开始批改</h3>
    <div class="row" style="margin-bottom:8px">
     <input type="file" id="localFiles" accept="image/*" multiple style="display:none">
-    <button class="primary" id="btnLocalPick">导入作业照片并自动批改（可多选）</button>
+    <button class="primary" id="btnLocalPick">导入作业照片（可多选）</button>
     <label class="small">批改方式
      <select id="localAiMode">
-      <option value="api">API 视觉模型</option>
-      <option value="local">本地已装 WorkBuddy（静默后台）</option>
+      <option value="api">API 视觉模型（本机密钥）</option>
+      <option value="local">本机已装 WorkBuddy（需 CLI 已登录）</option>
      </select>
     </label>
+    <button class="primary" id="btnLocalGrade" disabled>开始批改</button>
     <button id="btnLocalSaveAll">全部加入成绩列表</button>
     <button id="btnLocalExport">导出成绩 CSV</button>
     <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
-    <span class="small" id="localMsg">还没有选择照片。</span>
+    <span class="small" id="localMsg">还没有导入照片。</span>
    </div>
-   <div class="small" style="margin-bottom:8px">操作：点“导入作业照片并自动批改”，多选手机拍好的学生作业（文件名如 <code>张三.jpg</code> 会自动填姓名，可修改）→ 桌面版按上方“批改方式”自动批改：<b>API 视觉模型</b>需本机配置模型密钥；<b>本地已装 WorkBuddy（静默后台）</b>会调用本机 WorkBuddy 的视觉模型在后台完成对话判分（需本机 WorkBuddy CLI 已登录，且不会弹出对话窗口）。批改后按评分细则自动给分并记入下方成绩列表；置信度低或看不清的会标“待复核”，可对照照片手动改分再更新。浏览器版需在最上方“识别接口”填入识别服务地址才能自动批改。</div>
+   <div class="small" style="margin-bottom:8px">操作：① 在上方设置并保存题目与分值 → ② 点“导入作业照片（可多选）”，文件名如 <code>张三.jpg</code> 会自动填姓名（可修改）→ ③ 点“开始批改”，逐张按评分设置识别并给分，成功的自动记入下方成绩列表，低置信度会标“待复核”，可对照照片手动改分 → ④ 成绩列表自动保存在本机，可导出 CSV。浏览器版需在页面顶部“识别接口”填写识别服务地址才能批改。</div>
    <div id="localQueue"></div>
-   <h3 style="font-size:13px;margin:14px 0 6px">本地作业成绩列表（姓名 → 总分）</h3>
+
+   <h3 class="step">③ 成绩列表（姓名 → 各题得分 → 总分）</h3>
+   <div class="small" id="localSummary" style="margin-bottom:4px"></div>
    <table>
-    <thead><tr><th>#</th><th>姓名</th><th>照片文件</th><th>Q1</th><th>Q2</th><th>Q3</th><th>总分</th></tr></thead>
-    <tbody id="localScoresBody"><tr><td colspan="7" class="small">还没有本地成绩；批改后点“加入成绩列表”，会自动保存在本机并出现在这里。</td></tr></tbody>
+    <thead id="localScoresHead"></thead>
+    <tbody id="localScoresBody"></tbody>
    </table>
   </div>
  </section>
@@ -178,7 +201,7 @@
   <div class="card">
    <h2><span id="rubricTitle">评分要求</span></h2>
    <ul class="rubric" id="rubricList"></ul>
-   <div class="small">判分器读取 <code>/grading/rubric.json</code>，按满分写法组、部分得分点与错误写法排除组计算分数；含模糊标记或识别存疑的试卷不自动提交，交教师核对。</div>
+   <div class="small">这里显示当前生效的评分设置；可在左侧“本地作业导入与自动批改”的“① 设置本次批改的题目与分值”中修改题目、分值与评分要求并保存。七天网络演示/规则判分仍使用内置因式分解规则；本地作业自动批改按当前评分设置由 AI 逐题给分。</div>
   </div>
   <div class="card">
    <h2>接口与运行日志</h2>

@@ -47,3 +47,19 @@
 - 扩展 `externally_connectable` 匹配正式站点 `https://wscls.cn/*` 与本地 `127.0.0.1` / `localhost`；如果以后更换域名，需要同步修改 `grading-extension/manifest.json` 并重新打包离线包。
 - 账号登录、验证码与人机验证必须由教师本人完成；扩展不读取、不保存密码。
 - 尚未接入 Supabase 规则保存与审计留痕接口。
+
+## 本地作业批改（桌面版 / 网页版）
+
+流程固定为四步，不再导入即自动批改：
+
+1. **设置题目与分值**：在「本地作业导入与自动批改 → ① 设置本次批改的题目与分值」里按实际作业编辑评分标题、题号/名称、题目内容、满分与评分要求（可增删题）；点「保存评分设置」后保存在本机 `localStorage.xq_rubric_v1`；「恢复默认示例」可回到内置因式分解 3 题示例。
+2. **导入照片**：点「导入作业照片（可多选）」，文件名（如 `张三.jpg`）自动作为姓名，可手动修改；导入后只进入队列，状态为「待批改」。
+3. **开始批改**：点「开始批改（N 张）」，桌面版逐张把图片与当前评分设置发给视觉模型，模型按题逐题返回 `score / reason / confidence`，页面直接采用模型按评分要求给出的分数并自动记入成绩列表；低置信度或看不清标「待复核」，可手动改分。
+4. **成绩列表与导出**：表头按当前评分的题目自动生成，显示姓名、各题得分、总分、批改方式，并给出人数/平均/最高/最低；点「导出成绩 CSV」按当前题目导出。
+
+批改方式（`#localAiMode`）：
+
+- **API 视觉模型（本机密钥）**：桌面主进程读取 `ai-config.json` 或环境变量 `DASHSCOPE_API_KEY` / `QWEN_API_KEY`，默认模型 `qwen3-vl-plus`；本机没有任何密钥时，自动改走学校统一代理 `POST https://wscls.cn/api/grading-ai`（`functions/api/grading-ai.js`），代理使用服务端环境变量 `DASHSCOPE_API_KEY`，教师端零配置。需在 Cloudflare Pages 项目环境变量中配置该密钥并重新部署。
+- **本机已装 WorkBuddy（需 CLI 已登录）**：调用本机 WorkBuddy 自带命令行 `codebuddy` 以 `--output-format json` 静默运行视觉模型 `glm-5v-turbo`。WorkBuddy 桌面端登录态不会同步给命令行，若命令行未登录会明确报错并保留照片，请改用 API 模式（或先在命令行登录一次）。
+
+提交给模型的 JSON 约定：`{"items":{"<id>":{"text":"学生作答转写","score":0,"reason":"判分依据","confidence":0.9}}}`；桌面主进程 `normalizeModelGrade()` 负责校验分值范围、汇总总分与低置信度标记。
