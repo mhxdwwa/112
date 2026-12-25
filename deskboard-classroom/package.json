@@ -1,7 +1,7 @@
 {
   "name": "deskboard",
   "productName": "DeskBoard",
-  "version": "1.4.35",
+  "version": "1.4.36",
   "description": "DeskBoard - desktop class timetable & duty widget",
   "main": "src/main.js",
   "author": "DeskBoard",
@@ -30,11 +30,20 @@
         "nsis"
       ]
     },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

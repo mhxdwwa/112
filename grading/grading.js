@@ -7,6 +7,7 @@ const EXTENSION_ID = 'jikddkclmepeedepncmenjemoacihhgd'; // 固定 manifest key 
 const STORE_EXTENSION_ID = ''; // Edge 加载项上架通过后填入商店分配的扩展 ID
 const STORE_URL = ''; // Edge 加载项上架通过后填入商店详情页地址，可启用“一键安装并开始阅卷”
 const ZIP_URL = '/grading/grading-extension.zip';
+const DESKTOP_EXE_URL = 'https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/XueqinGrading-Setup-0.1.0.exe';
 
 function extensionIds() { return [EXTENSION_ID, STORE_EXTENSION_ID].filter(Boolean); }
 
@@ -45,7 +46,7 @@ function log(msg, cls) {
 function getSessionUser() {
   try {
     const raw = localStorage.getItem('xq_session');
-    if (!raw) return null;
+    if (!raw) return (window.__xqDesktopShell && window.__xqDesktopUser) ? window.__xqDesktopUser : null;
     const s = JSON.parse(raw);
     if (!s || !s.user) return null;
     return s.user;
@@ -224,7 +225,10 @@ function renderBridge() {
     html += '<div class="row" style="margin-bottom:8px"><button class="primary" id="bInstallStart">一键安装并开始阅卷</button>' +
       '<span class="small">将打开 Chrome 应用商店详情页，点“添加至 Chrome”并确认后，装好会自动开始阅卷，无需返回重点。</span></div>';
   } else {
-    html += '<div class="small" style="margin-bottom:6px">扩展暂未发布到应用商店（商店地址未配置），网页无法代替浏览器自动安装扩展。请下载离线包后按下面 4 步手动加载一次：</div>';
+    html += '<div class="small" style="margin-bottom:6px"><b>方式一（推荐）：安装桌面版</b>　下载桌面安装包后双击一次自动安装并进入阅卷，不需要装浏览器扩展：</div>' +
+      '<div class="row" style="margin-bottom:8px"><a class="btn primary" id="bDesktopExe" href="' + DESKTOP_EXE_URL + '" download>下载桌面安装包（exe）</a>' +
+      '<span class="small">下载后双击运行安装；装好后打开软件，在软件内登录七天网络即可开始阅卷。</span></div>' +
+      '<div class="small" style="margin:10px 0 6px"><b>方式二（备用）：浏览器离线扩展</b>　如不想装桌面软件，可按下面步骤手动加载扩展一次：</div>';
   }
   html += '<div class="row"><a class="btn ' + (STORE_URL ? '' : 'primary') + '" id="bDownload" href="' + ZIP_URL + '" download>① 下载扩展离线包（zip）</a>' +
     '<button id="bRecheck">② 我已加载，重新检测</button><span class="small">检测到扩展后会自动开始阅卷。</span></div>' +

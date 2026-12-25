@@ -13,6 +13,7 @@ const { createSync } = require('./sync');
 const { createChatStore } = require('./chat-store');
 const { badgedTrayImage } = require('./badge-icon');
 const announce = require('./announce');
+const updater = require('./updater');
 
 if (process.env.DESKBOARD_SOFTWARE_RENDER === '1') app.disableHardwareAcceleration();
 
@@ -2249,6 +2250,11 @@ function buildTray() {
     {
       label: '联系班主任' + (unread ? '（' + unread + ' 条新回复）' : ''),
       click: () => { openChatWindow(); }
+    },
+    { type: 'separator' },
+    {
+      label: '检查更新（当前 v' + app.getVersion() + '）',
+      click: () => { updater.checkForUpdatesManual(); }
     }
   ]);
 
@@ -2542,6 +2548,7 @@ if (!gotLock) {
     createWidget();
     startWeb().catch((e) => log('startWeb failed', e && e.message));
     ensureAutoStart();
+    updater.initUpdater(log);   // 自动升级：后台检查 OSS 更新源，下载完成后提示重启或退出时自动安装
 
     const onDisplay = () => {
       if (wallpaperMode()) {

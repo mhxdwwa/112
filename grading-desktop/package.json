@@ -1,0 +1,43 @@
+{
+  "name": "xueqin-grading-desktop",
+  "productName": "学勤自动阅卷",
+  "version": "0.1.0",
+  "description": "学勤自动阅卷桌面版：内嵌七天网络登录窗口与自动阅卷页面",
+  "main": "src/main.js",
+  "author": "Xueqin",
+  "license": "MIT",
+  "build": {
+    "appId": "cn.wscls.xueqin.grading",
+    "productName": "学勤自动阅卷",
+    "electronVersion": "28.3.3",
+    "electronDist": "../deskboard-classroom/node_modules/electron/dist",
+    "files": [
+      "package.json",
+      "src/**/*",
+      "resources/**/*"
+    ],
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "XueqinGrading-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}
