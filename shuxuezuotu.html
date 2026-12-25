@@ -347,7 +347,7 @@ const G={
   funcs:[],pointN:0,
   drawState:null,demo:null,
   compassRadius:null,  // 记住圆规半径，像真实圆规一样
-  eraserSize:40,eraserActive:false,_eraserRaf:null,_eraserDirty:false,_eraserPx:0,_eraserPy:0,_eraserSaved:false,
+  penSize:2.5,eraserSize:40,eraserActive:false,_eraserRaf:null,_eraserDirty:false,_eraserPx:0,_eraserPy:0,_eraserSaved:false,
   // Rotation state
   rotating:false,rotPivot:null,rotOrig:null,rotCenter:null,
   // 3D view angles for shapes
@@ -1996,13 +1996,14 @@ function setTool(t){
     unfold:'选择立体图形，点击放置展开图',
     ruler:'点击起点，再点击终点放置直尺',
     compass:'点击圆心，再按住鼠标拖动画弧（半径会自动记住，可连续使用）',
-    pen:'按住鼠标自由绘画',
+    pen:'按住鼠标自由绘画，可调节画笔大小',
     eraser:'按住鼠标拖动擦除；触屏可用手掌直接滑过擦除，也可调节擦除范围大小',
   };
   document.getElementById('sHint').textContent=hints[t]||'';
   mainC.style.cursor=t==='move'?'default':t==='pen'?'crosshair':t==='eraser'?'none':'crosshair';
   // Show/hide eraser size slider
   if(eraserSizeWrap)eraserSizeWrap.style.display=t==='eraser'?'flex':'none';
+  if(window.penSizeWrap)window.penSizeWrap.style.display=t==='pen'?'flex':'none';
   // Show/hide pen color panel and position it above the pen button
   const pcp=document.getElementById('penColorRow');
   // Clear any existing pen color timer
@@ -2549,7 +2550,7 @@ function onMove(e){
       G.fhPts.push({x:drawX,y:drawY});
     }
     draw();
-    mx.strokeStyle=G.color;mx.lineWidth=2.5;mx.lineCap='round';mx.beginPath();
+    mx.strokeStyle=G.color;mx.lineWidth=G.penSize;mx.lineCap='round';mx.beginPath();
     G.fhPts.forEach((p,i)=>{const pp=m2p(p.x,p.y);if(i===0)mx.moveTo(pp.x,pp.y);else mx.lineTo(pp.x,pp.y)});
     mx.stroke();return;
   }
@@ -2741,7 +2742,7 @@ function onUp(e){
         return;
       }
     }
-    G.objs.push({id:G.nextId++,type:'freehand',pts:[...G.fhPts],color:G.color});G.fhPts=[];draw();
+    G.objs.push({id:G.nextId++,type:'freehand',pts:[...G.fhPts],color:G.color,lw:G.penSize});G.fhPts=[];draw();
   }
   G.touchId=null;
 }
@@ -2982,6 +2983,7 @@ tbHTML+='<button class="tg" id="tgFuncGraph">函数图像</button>';
 tbHTML+='<button class="tg" id="tgPhoto">📷 拍照</button>';
 tbHTML+='<span class="pair-code-inline" id="pairCodeDisplay" style="display:none"><span class="pair-code-label">配对码:</span><span class="pair-code-value" id="pairCodeValue">------</span><span class="pair-code-status" id="pairCodeStatus">等待上传...</span></span>';
 tbHTML+='<div id="eraserSizeWrap" style="display:none;align-items:center;gap:4px;flex-shrink:0"><span style="font-size:11px;color:#111827;font-weight:600;white-space:nowrap">擦除范围</span><input type="range" id="eraserSize" min="10" max="80" value="40" style="width:60px;height:4px;-webkit-appearance:none;background:var(--bd);border-radius:2px;outline:none"><span id="eraserSizeVal" style="font-size:11px;color:#111827;font-weight:600;min-width:20px;font-family:var(--m)">40</span></div>';
+tbHTML+='<div id="penSizeWrap" style="display:none;align-items:center;gap:4px;flex-shrink:0"><span style="font-size:11px;color:#111827;font-weight:600;white-space:nowrap">画笔大小</span><input type="range" id="penSize" min="1" max="20" step="0.5" value="2.5" style="width:60px;height:4px;-webkit-appearance:none;background:var(--bd);border-radius:2px;outline:none"><span id="penSizeVal" style="font-size:11px;color:#111827;font-weight:600;min-width:20px;font-family:var(--m)">2.5</span></div>';
 // Center spacer
 tbHTML+='<div style="flex:1"></div>';
 // Center group: main tools
@@ -3010,6 +3012,15 @@ const eraserSizeWrap=document.getElementById('eraserSizeWrap');
 eraserSizeSlider.addEventListener('input',e=>{
   G.eraserSize=parseInt(e.target.value);
   eraserSizeVal.textContent=e.target.value;
+});
+
+// Pen size slider
+const penSizeSlider=document.getElementById('penSize');
+const penSizeVal=document.getElementById('penSizeVal');
+window.penSizeWrap=document.getElementById('penSizeWrap');
+penSizeSlider.addEventListener('input',e=>{
+  G.penSize=parseFloat(e.target.value);
+  penSizeVal.textContent=e.target.value;
 });
 
 // === PEN COLOR PALETTE ===
