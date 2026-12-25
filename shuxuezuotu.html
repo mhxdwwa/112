@@ -2282,10 +2282,9 @@ function palmRadius(e){
   return Math.max(18,Math.min(120,Math.max(G.eraserSize,Math.round(d*0.9))));
 }
 function beginPalmErase(e){
-  var p=getPos(e), hint=document.getElementById('sHint');
+  var p=getPos(e);
   SMART.palmId=e.pointerId;
   SMART.prevEraserSize=G.eraserSize;
-  SMART.oldHint=hint?hint.textContent:'';
   G.eraserSize=palmRadius(e);
   G.palmEraserActive=true;
   G.pointerDown=false; G.fhPts=[]; G.fhWidths=[];
@@ -2294,7 +2293,6 @@ function beginPalmErase(e){
   var mm=p2m(p.px,p.py); G.mmx=mm.x; G.mmy=mm.y;
   if(G._eraserRaf){ cancelAnimationFrame(G._eraserRaf); G._eraserRaf=null; }
   G._eraserRaf=requestAnimationFrame(_eraserTick);
-  if(hint) hint.textContent='掌擦中：滑过笔迹即可擦除';
   showToast('手掌擦除：滑过笔迹即擦除');
 }
 function movePalmErase(e){
@@ -2313,8 +2311,6 @@ function endPalmErase(){
   G.eraserSize=SMART.prevEraserSize;
   G.palmEraserActive=false;
   SMART.palmId=null;
-  var hint=document.getElementById('sHint');
-  if(hint) hint.textContent=SMART.oldHint;
   draw();
 }
 function scheduleMultiTap(count){
