@@ -7752,7 +7752,7 @@ const SKILL_CAST_DUR = {
   /* ★★ v135 新增9职业演出锁 */
   judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
   mirror:[340,340,430,430,820,1140], forge:[340,340,430,430,820,1140],
-  ball:[340,340,430,430,820,1140], wealth:[340,600,1400,520,2600,7500],   /* ★v314 财神：3技老道现身、5技两个召唤体、6技六秒撒钱 */
+  ball:[340,340,430,430,820,1140], wealth:[340,600,1400,520,7200,7500],   /* ★v314 财神：3技老道现身、5技两个召唤体、6技六秒撒钱 */
   devour:[340,340,430,430,820,1140],
   /* ★v251 陀螺侠简版：抽陀 300 / 甩陀 420 / 砸陀 520 / 绕陀 340 / 踢陀 520 / 万陀归一 1900 */
   spin:[300,420,520,340,520,1900],
@@ -14829,9 +14829,9 @@ function wxDropNear(p){
   const l = clamp(lane + Math.floor(rand(-1, 2)), 0, LANE_COUNT - 1);
   spawnWealthBill(p.x + rand(-90, 90), laneY(l), l);
 }
-/* ★v314 被动「买命」：财神每 1.6~2.6 秒从身上掉一张纸币到脚下，
-   自己踩到回内力（钱对他没意义），敌人抢到则扣 0.5% 生命 + 0.5% 内力。
-   旧版「每 10 张天降横财眩晕」整条已删。 */
+/* ★v315 被动「买命」：财神每 1.6~2.6 秒从身上掉一张纸币到脚下。
+   财神本人踩到不取、不消（它就是给敌人的陷阱）；敌人踩到才扣 0.5% 生命 + 0.5% 内力。
+   旧版「每 10 张天降横财眩晕」与「财神自拾回内力」均已删掉。 */
 function updateWealthBills(dt){
   const p = getWealthFighter();
   const now = (G && G.t) || 0;
@@ -14849,17 +14849,7 @@ function updateWealthBills(dt){
     const b = list[i];
     b.life -= dt; b.phase += dt * 2.2; b.x += (b.vx || 0) * dt;
     if(b.life <= 0){ list.splice(i, 1); continue; }
-    if(p && !p.dead && entLane(p) === b.lane){
-      const dx = Math.abs(p.x - b.x), dy = Math.abs((p.y || 0) - b.y);
-      if(dx < 70 && dy < 80){
-        const maxMp = p.maxMp || 100;
-        p.mp = Math.min(maxMp, p.mp + Math.round(maxMp * 0.01));
-        p.wealthBills = (p.wealthBills || 0) + 1;
-        spawnParticles(b.x, b.y - 30, 5, { color:'#ffd23f', shape:'bill',
-          spMin:50, spMax:140, lifeMin:0.2, lifeMax:0.4, sizeMin:4, sizeMax:8, grav:-30, essential:true });
-        list.splice(i, 1); continue;
-      }
-    }
+    /* ★v315 财神自己踩到纸币不取不消，留着当陷阱 */
     for(const e of wealthFoes()){
       if(!e || e.dead || (e.alive === false)) continue;
       if(entLane(e) !== b.lane) continue;
@@ -14882,12 +14872,17 @@ function drawWealthBills(){
     const bob = Math.sin(b.phase) * 5;
     const x = b.x, y = b.y + bob;
     ctx.globalAlpha = Math.min(1, lifeK * 1.6);
-    ctx.fillStyle = '#e8443a';
-    ctx.fillRect(x - 11, y - 7, 22, 14);
-    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.6;
-    ctx.strokeRect(x - 11, y - 7, 22, 14);
-    ctx.fillStyle = '#fff2a0';
-    ctx.beginPath(); ctx.arc(x, y, 4, 0, TAU); ctx.fill();
+    const _cv = wxBillSprite();
+    if(_cv){
+      ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(b.phase * 0.8) * 0.14);
+      ctx.drawImage(_cv, -19, -10, 38, 20);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#e8443a';
+      ctx.fillRect(x - 11, y - 7, 22, 14);
+      ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.6;
+      ctx.strokeRect(x - 11, y - 7, 22, 14);
+    }
   }
   ctx.globalAlpha = 1;
 }
@@ -16500,11 +16495,61 @@ function wealthCast(c){
    6 技不花钱，读取释放前的「本轮已花」折算纸币伤害与小鬼推磨强度，放完立即清零重新记。 */
 const WX_COST = [10, 20, 30, 40, 100, 0];
 const WX_STATS_DUR = 12;      /* 理性消费：全属性 +20% 持续 */
-const WX_ULT_BASE = 60;       /* 6 技撒出的纸币总数 */
+const WX_ULT_BASE = 180;      /* 6 技撒出的纸币总数（满地喷涌） */
 const WX_ULT_REF = 600;       /* 已花 600 张 → 纸币伤害翻倍 */
-const WX_BILL_HIT = 1.0;      /* 每张纸币命中：1% 最大生命 × 系数 */
+const WX_BILL_HIT = 0.30;     /* 每张纸币命中：0.30% 最大生命 × 系数（撒得密、单张薄） */
 const WX_HIRE_TOTAL = 28;     /* 5 技两位打手合计伤害 */
 
+/* \u2605v315 \u7eb8\u5e01\u5e16\u56fe\uff1a\u7ea2\u8272\u767e\u5143\u4eba\u6c11\u5e01\u6b63\u9762\uff08\u79bb\u5c4f canvas \u9884\u6e32\u67d3\u4e00\u6b21\uff0c\u6bcf\u5e27\u53ea drawImage\uff09 */
+var WX_BILL_CV;
+function wxBillSprite(){
+  if(WX_BILL_CV !== undefined) return WX_BILL_CV;
+  WX_BILL_CV = null;
+  try{
+    if(typeof document === 'undefined') return null;
+    const W = 120, H = 62;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    if(!g) return null;
+    /* \u7968\u9762\uff1a\u6731\u7ea2\u6e10\u53d8 */
+    const grd = g.createLinearGradient(0, 0, W, H);
+    grd.addColorStop(0, '#d9343c'); grd.addColorStop(0.45, '#e7463f'); grd.addColorStop(1, '#b01f27');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    /* \u5916\u6846 + \u5185\u6846 */
+    g.strokeStyle = 'rgba(255,240,205,0.9)'; g.lineWidth = 2.4;
+    g.strokeRect(1.2, 1.2, W - 2.4, H - 2.4);
+    g.strokeStyle = 'rgba(255,226,170,0.5)'; g.lineWidth = 1;
+    g.strokeRect(5, 5, W - 10, H - 10);
+    /* \u5de6\u4fa7\u5934\u50cf\u533a\uff1a\u6d45\u5e95\u692d\u5706 + \u5934\u80a9\u526a\u5f71 */
+    g.fillStyle = 'rgba(255,236,208,0.18)';
+    g.beginPath(); g.ellipse(34, 31, 19, 22, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(255,244,220,0.6)'; g.lineWidth = 1.1; g.stroke();
+    g.fillStyle = 'rgba(92,22,24,0.5)';
+    g.beginPath(); g.arc(34, 24, 8.2, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(34, 45, 13.5, 9, 0, Math.PI, Math.PI * 2); g.fill();
+    /* \u5b89\u5168\u7ebf */
+    g.fillStyle = 'rgba(255,226,150,0.6)'; g.fillRect(60, 6, 2, H - 12);
+    /* \u9762\u989d 100 */
+    g.fillStyle = '#fff0cd';
+    g.font = 'bold 30px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('100', 95, 26);
+    /* \u4e0b\u65b9\u5c0f\u5b57\u4e0e\u82b1\u7eb9 */
+    g.font = 'bold 10px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+    g.fillStyle = 'rgba(255,240,214,0.82)';
+    g.fillText('\u58f9\u4f70\u5706', 95, 48);
+    g.fillStyle = 'rgba(255,236,200,0.55)';
+    g.fillRect(70, 42, 50, 1); g.fillRect(70, 54, 50, 1);
+    /* \u56db\u89d2\u5c0f\u83b1\u82f1\u82b1\u7eb9 */
+    g.fillStyle = 'rgba(255,232,180,0.6)';
+    [[8,8],[W-8,8],[8,H-8],[W-8,H-8]].forEach(function(q){
+      g.beginPath(); g.arc(q[0], q[1], 2.6, 0, Math.PI * 2); g.fill();
+    });
+    WX_BILL_CV = cv;
+  }catch(e){ WX_BILL_CV = null; }
+  return WX_BILL_CV;
+}
 function wxLedger(p){ return (p && p.wxSpent) || 0; }
 function wxAddSpent(p, n){ if(!p) return 0; p.wxSpent = (p.wxSpent || 0) + (n || 0); return p.wxSpent; }
 function wxResetSpent(p){ if(p) p.wxSpent = 0; }
@@ -16651,16 +16696,23 @@ function castWealthIngot(){
   wxPay(p, 2);
   skCastPose(p, 1.3, '理性消费', '#ffd166', 34);
   const dir = p.facing || 1;
-  /* 老道士从身后浮现，递上锦盒 */
-  addEffect('fxSprite', p.x - dir * 120, p.y - 30, 1.5, {
-    img:'wxTaoist', r:210, sizeMul:1.75, anchorY:0.92, flashR:0, tint:null, facing:dir });
-  spawnText(p.x - dir * 120, p.y - 250, 150, '道爷 · 看你面相，今日宜花', '#cfe6ff', 17);
-  /* 神丹从盒中飞入胸口 */
-  skAt(360, function(){
+  /* ★v315 老道士站在财神正前方、转身面对财神，递上锦盒 */
+  const tX = p.x + dir * 156;
+  addEffect('fxSprite', tX, p.y - 30, 1.9, {
+    img:'wxTaoist', r:215, sizeMul:1.8, anchorY:0.92, flashR:0, tint:null, facing:-dir });
+  spawnText(tX, p.y - 255, 150, '道爷 · 看你面相，今日宜花', '#cfe6ff', 17);
+  spawnText(p.x, p.y - 150, 130, '套出 30 张', '#ffd166', 18);
+  /* 神丹从老道锦盒飞到财神胸口，看得到他仰头服下 */
+  skAt(420, function(){
     if(!G || !p || p.dead) return;
-    addEffect('fxSprite', p.x, p.y - 110, 0.75, {
-      img:'wxGodPill', r:110, sizeMul:1.5, anchorY:0.5, flashR:120, tint:'255,220,120',
-      facing:dir, fromX:p.x - dir * 96, fromY:p.y - 80 });
+    addEffect('fxSprite', p.x, p.y - 118, 0.9, {
+      img:'wxGodPill', r:115, sizeMul:1.55, anchorY:0.5, flashR:120, tint:'255,220,120',
+      facing:dir, fromX:tX - dir * 26, fromY:p.y - 96 });
+  });
+  skAt(700, function(){
+    if(!G || !p || p.dead) return;
+    skCastPose(p, 0.6, '服丹', '#ffe066', 28);
+    spawnText(p.x, p.y - 172, 140, '一口吞下', '#ffe066', 19);
   });
   skAt(860, function(){
     if(!G || !p || p.dead) return;
@@ -16697,26 +16749,28 @@ function castWealthScatter(){
   const picks = wxPickHelpers(2);
   const each = WX_HIRE_TOTAL / Math.max(1, picks.length);
   if(!G.wxHires) G.wxHires = [];
+  /* ★v315 两位高手串联登场：第一位演完 2.9 秒退场，第二位才上，每个都能看完自己的杀招 */
+  const STEP = 2900;
   for(let k = 0; k < picks.length; k++){
     (function(k, wid){
-      const dir = k === 0 ? -1 : 1;
+      const dir = p.facing || 1;
       const gx = p.x + dir * 190;
       const gy = p.y;
       const w = WEAPONS[wid];
-      skAt(280 + k * 860, function(){
+      skAt(200 + k * STEP, function(){
         if(!G || !p || p.dead) return;
         /* 钱堆炸开，高手从钱里站起来 */
         fx137Burst(gx, gy - 30, 'bill', '#ffd166', 20,
           { spMin:80, spMax:280, grav:420, sizeMin:6, sizeMax:13, spin:8 });
         addEffect('hitRing', gx, gy - 40, 0.6, { color:'#ffd166', r:150 });
-        G.wxHires.push({ wid:wid, x:gx, y:gy, facing:dir, until:((G.t || 0) + 1.9), born:(G.t || 0) });
+        G.wxHires.push({ wid:wid, x:gx, y:gy, facing:-dir, until:((G.t || 0) + 2.8), born:(G.t || 0) });
         spawnText(gx, gy - 210, 180, (w ? w.name : '') + ' · ' + (w && w.skills[5] ? w.skills[5].name : '杀招'),
           '#ffd166', 22);
         skShake(10, 0.05, '#ffd166');
         /* 大招视觉：直接借该角色 6 技的图片特效，不跑对方技能逻辑 */
         const m = (typeof FX_SKILL_MAP !== 'undefined' && w && FX_SKILL_MAP[w.id]) ? FX_SKILL_MAP[w.id][5] : null;
         if(m)
-          addEffect('fxSprite', gx + dir * 60, gy - 40, 1.1, {
+          addEffect('fxSprite', gx + dir * 60, gy - 40, 1.6, {
             img:m.img, r:m.r, sizeMul:m.sizeMul * 0.85, anchorY:m.anchorY,
             flashR:m.flashR * 0.55, tint:m.tint, facing:dir,
             fromX:gx, fromY:gy - 90 });
@@ -16725,7 +16779,7 @@ function castWealthScatter(){
           addEffect('shockWave', foe0.x, foe0.y, 0.55,
             { facing:dir, r:170, color:'#ffd166' });
       });
-      skAt(760 + k * 860, function(){
+      skAt(200 + k * STEP + 1050, function(){
         if(!G || !p || p.dead) return;
         const foe = wxFoe(p);
         if(!foe) return;
@@ -16780,8 +16834,9 @@ function wxUltTick(dt){
     const lane = Math.floor(rand(0, LANE_COUNT));
     const dir = (u.spawned % 2 === 0) ? 1 : -1;
     u.bills.push({
-      x: p.x + rand(-30, 30), y: laneY(lane), lane: lane,
-      vx: dir * rand(320, 640), phase: rand(0, TAU), life: 3.4
+      x: p.x + rand(-80, 80), y: laneY(lane), lane: lane,
+      vx: dir * rand(210, 460), phase: rand(0, TAU), life: 5.0,
+      oy: rand(2, 34), vy0: rand(200, 520)
     });
   }
   /* 小鬼推磨：撒钱 1 秒后出现 */
@@ -16839,14 +16894,22 @@ function wxUltTick(dt){
     }
     b.x += b.vx * dt;
     b.phase += dt * 9;
+    /* 纸币向上喷出后落回轨道，看起来像满地涌出来 */
+    if((b.oy || 0) > 0 || (b.vy0 || 0) > 0){
+      b.oy = (b.oy || 0) + (b.vy0 || 0) * dt;
+      b.vy0 = (b.vy0 || 0) - 1200 * dt;
+      if(b.oy <= 0){ b.oy = 0; b.vy0 = 0; }
+    }
     if(b.x < WORLD_L + 40 || b.x > WORLD_R - 40 || b.life <= 0){ u.bills.splice(i, 1); continue; }
-    if(tgt && Math.abs(tgt.x - b.x) < 58 && (ghostOn || entLane(tgt) === b.lane)){
+    /* 命中不消失（同一张只扣一次），纸币继续铺在场上流 */
+    if(!b.hitDone && tgt && Math.abs(tgt.x - b.x) < 58 && (ghostOn || entLane(tgt) === b.lane)){
+      b.hitDone = true;
+      b.life = Math.max(b.life, 1.2);
       const per = WX_BILL_HIT * u.mul;
       wxPct(p, tgt, per, null);
       u.hits++;
       spawnParticles(b.x, b.y - 20, 4, { color:'#ffd166', shape:'bill',
         spMin:60, spMax:180, lifeMin:0.2, lifeMax:0.4, sizeMin:5, sizeMax:9, grav:100, essential:true });
-      u.bills.splice(i, 1);
     }
   }
   if((G.t || 0) - (u._tipT || 0) > 1.0){
@@ -16859,6 +16922,19 @@ function wxUltTick(dt){
 function drawWxUlt(){
   if(typeof ctx === 'undefined' || !G) return;
   const now = G.t || 0;
+  /* ★v315 财神头顶：本轮已消费 N 张（给玩家算 6 技伤害用） */
+  const _wf = (typeof getWealthFighter === 'function') ? getWealthFighter() : null;
+  if(_wf && !_wf.dead){
+    const _n = _wf.wxSpent || 0;
+    ctx.save();
+    ctx.font = 'bold 21px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(24,14,4,0.88)';
+    ctx.strokeText('已消费 ' + _n + ' 张', _wf.x, _wf.y - (_wf.h || 0) - 104);
+    ctx.fillStyle = '#ffd23f';
+    ctx.fillText('已消费 ' + _n + ' 张', _wf.x, _wf.y - (_wf.h || 0) - 104);
+    ctx.restore();
+  }
   /* 5 技召唤体 */
   if(G.wxHires && G.wxHires.length){
     for(let i = G.wxHires.length - 1; i >= 0; i--){
@@ -16879,19 +16955,22 @@ function drawWxUlt(){
   }
   const u = G.wxUlt;
   if(!u) return;
-  /* 纸币水流 */
+  /* 纸币水流：红色百元人民币帖图 */
+  const _bcv = wxBillSprite();
   for(const b of u.bills){
     const bob = Math.sin(now * 9 + b.phase) * 7;
     ctx.save();
-    ctx.translate(b.x, b.y + bob);
-    ctx.rotate(Math.sin(now * 7 + b.phase) * 0.34);
-    ctx.globalAlpha = 0.94;
-    ctx.fillStyle = '#e8443a';
-    ctx.fillRect(-16, -11, 32, 22);
-    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
-    ctx.strokeRect(-16, -11, 32, 22);
-    ctx.fillStyle = '#fff2a0';
-    ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, TAU); ctx.fill();
+    ctx.translate(b.x, b.y - (b.oy || 0) + bob);
+    ctx.rotate(Math.sin(now * 7 + b.phase) * 0.3);
+    ctx.globalAlpha = 0.96;
+    if(_bcv){
+      ctx.drawImage(_bcv, -21, -11, 42, 22);
+    } else {
+      ctx.fillStyle = '#e8443a'; ctx.fillRect(-16, -11, 32, 22);
+      ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2; ctx.strokeRect(-16, -11, 32, 22);
+      ctx.fillStyle = '#fff2a0';
+      ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, TAU); ctx.fill();
+    }
     ctx.restore();
   }
   ctx.globalAlpha = 1;
