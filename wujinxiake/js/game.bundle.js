@@ -498,7 +498,10 @@ if(document.readyState === 'loading'){
     ['assets/fx/frostVignette.webp', 311],
     ['assets/fx/pillEmberSky.webp', 184],
     ['assets/fx/thunderCloud.webp', 138],
-    ['assets/fx/axeReal.webp', 77]
+    ['assets/fx/axeReal.webp', 77],
+    ['assets/fx/wx_ghost_mill.webp', 131],
+    ['assets/fx/wx_taoist.webp', 73],
+    ['assets/fx/wx_godpill.webp', 38]
   ];
   const QUEUE = PREVIEWS.concat(PORTRAITS, ATLASES, BGS, WARMFX);
   const TOTAL = QUEUE.reduce(function(s, it){ return s + it[1]; }, 0); /* 约 7133 KB */
@@ -817,6 +820,10 @@ regFxImg('frostSnowDragon', 'assets/fx/frostSnowDragon.webp?v=2');
 regFxImg('frostGuanghan',   'assets/fx/frostGuanghan.webp?v=2');
 /* ★v294 丹道师本命青铜丹炉（手持 / 开炉 / 倒悬浮空共用一张真图）+ 玄冰使「冰封万里」整图冰封三件套 */
 regFxImg('cauldronPot',     'assets/fx/cauldronPot.webp?v=1');
+/* ★v314 聚宝纸币：小鬼推磨 / 化缘老道 / 九转神丹 */
+regFxImg('wxGhostMill',     'assets/fx/wx_ghost_mill.webp?v=1');
+regFxImg('wxTaoist',        'assets/fx/wx_taoist.webp?v=1');
+regFxImg('wxGodPill',       'assets/fx/wx_godpill.webp?v=1');
 regFxImg('frostIceField',   'assets/fx/frostIceField.webp?v=1');
 regFxImg('frostIceSpikes',  'assets/fx/frostIceSpikes.webp?v=1');
 regFxImg('frostVignette',   'assets/fx/frostVignette.webp?v=1');
@@ -6223,12 +6230,12 @@ const WEAPONS = [
   { id:'wealth', name:'聚宝纸币', color:'#ffd23f', atkMul:1.05, dmgType:'magic',
     combo:[ {type:'thrust',dmg:0.9,reach:230,windup:0.05,strike:0.05,recover:0.10,kb:130,sound:'swordSwing'},{type:'upcut',dmg:1.0,reach:240,windup:0.06,strike:0.06,recover:0.12,kb:160,sound:'swordSwing'},{type:'sweep',dmg:1.1,reach:250,windup:0.08,strike:0.06,recover:0.14,kb:190,sound:'swordSwing'},{type:'chop',dmg:1.3,reach:260,windup:0.10,strike:0.08,recover:0.18,kb:245,sound:'swordSwing'},{type:'slam',dmg:2.6,reach:270,windup:0.15,strike:0.10,recover:0.30,kb:390,launch:true,sound:'swordSwing'} ],
     skills:[
-      {name:'纸币飞镖',key:'1',cost:12,cd:2.4,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'财神·纸币飞镖',desc:'红色纸币旋转飞出，追踪切割敌人'},
-      {name:'招财·进宝',key:'2',cost:22,cd:5.2,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'招财进宝',desc:'财运加身回复内力，强化下一招'},
-      {name:'厚钞砸落',key:'3',cost:36,cd:12.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'成叠纸币',desc:'厚叠纸币自天砸落，砸扁敌人'},
-      {name:'钞卷横扫',key:'4',cost:26,cd:10.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'金红绸带',desc:'金红绸带卷着纸币横扫千军，密不透风'},
-      {name:'散财满地',key:'5',cost:46,cd:16.5,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'散财童子',desc:'漫天红色纸币撒向战场，砸得敌人无处可躲'},
-      {name:'富甲天下',key:'6',cost:72,cd:27.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'富甲天下',desc:'金红绸带旋涡卷起海量纸币，富甲天下压敌'}
+      {name:'破天富贵',key:'1',cost:12,cd:3.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'破天富贵',desc:'手中飞出十张纸币，命中扣 5% 最大生命并眩晕 1 秒'},
+      {name:'改运',key:'2',cost:22,cd:7.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'改运',desc:'花二十张抽一支运签：上上签全属性+25%、中签回血回蓝、下签让敌人破财掉血'},
+      {name:'理性消费',key:'3',cost:36,cd:16.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'理性消费',desc:'老道士递上九转神丹，服下后全属性+20%，持续12秒'},
+      {name:'免死金牌',key:'4',cost:26,cd:18.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'免死金牌',desc:'六秒内受致命伤不死，并立即回三成气血'},
+      {name:'买凶',key:'5',cost:46,cd:24.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'买凶',desc:'百张纸币请来两位随机高手各放一记杀招，合计打掉 28% 最大生命'},
+      {name:'有钱能使鬼推磨',key:'6',cost:72,cd:32.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.0,src:'有钱能使鬼推磨',desc:'漫天纸币如水铺满全场，小鬼推磨压制六秒；本轮已花越多，纸币越狠'}
     ] },
   { id:'devour', name:'饕餮巨口', color:'#a34aff', atkMul:1.13, dmgType:'phys',
     combo:[ {type:'chop',dmg:1.0,reach:205,windup:0.07,strike:0.06,recover:0.13,kb:175,sound:'fistPunch'},{type:'upcut',dmg:1.1,reach:215,windup:0.08,strike:0.06,recover:0.15,kb:205,sound:'fistPunch'},{type:'sweep',dmg:1.2,reach:225,windup:0.10,strike:0.07,recover:0.17,kb:235,sound:'fistPunch'},{type:'chop',dmg:1.4,reach:235,windup:0.12,strike:0.09,recover:0.21,kb:295,sound:'fistPunch'},{type:'slam',dmg:2.9,reach:245,windup:0.17,strike:0.11,recover:0.33,kb:480,launch:true,sound:'fistPunch'} ],
@@ -6312,6 +6319,8 @@ function basicAtkGap(p){
   if(p && (p.atkSlowUntil||0) > now) gap /= (p.atkSlowMul || 0.5);
   /* ★v272 霸王枪「长枪留世」：攻速 +30%（★v278 练习/PK 减半为 +15%，刷图不变） */
   if(p && (p.slBuffUntil||0) > now) gap /= (G && G.isPvp ? 1.075 : 1.30);
+  /* ★v314 聚宝纸币「理性消费 / 改运上上签」：全属性加成含攻速，间隔按倍率缩短 */
+  if(p && (p.wxStatsUntil||0) > now) gap /= (p.wxStatsMul || 1.2);
   return gap;
 }
 
@@ -7743,7 +7752,7 @@ const SKILL_CAST_DUR = {
   /* ★★ v135 新增9职业演出锁 */
   judge:[340,340,430,430,820,1140], chess:[340,340,430,430,820,1140],
   mirror:[340,340,430,430,820,1140], forge:[340,340,430,430,820,1140],
-  ball:[340,340,430,430,820,1140], wealth:[340,340,430,430,820,1140],
+  ball:[340,340,430,430,820,1140], wealth:[340,600,1400,520,2600,7500],   /* ★v314 财神：3技老道现身、5技两个召唤体、6技六秒撒钱 */
   devour:[340,340,430,430,820,1140],
   /* ★v251 陀螺侠简版：抽陀 300 / 甩陀 420 / 砸陀 520 / 绕陀 340 / 踢陀 520 / 万陀归一 1900 */
   spin:[300,420,520,340,520,1900],
@@ -14593,6 +14602,8 @@ function damagePlayer(dmg){
   /* ★v292 丹道师「炼化自己 / 神丹护体」：受伤减免（35% / 40%） */
   if(p.pillDefUntil && (G.t||0) < p.pillDefUntil) guardMul *= (1 - (p.pillDefCut || 0.35));
   let finalDmg = Math.max(1, Math.round(dmg * shieldMul * castMul * paintMul * guardMul * (1 - dmgReduction) * (1 - defRed)));
+  /* ★v314 聚宝纸币「理性消费」：全属性 +20% 的防御份 */
+  if((p.wxStatsUntil||0) > (G.t||0)) finalDmg = Math.max(1, Math.round(finalDmg / (p.wxStatsMul || 1.2)));
   /* ★★v237 催梦师·梦中之梦：刷图里由「梦中身」替本体扛下 55% 伤害 */
   if(p.dreamShield && !p.dreamShield.done && (G.t||0) < p.dreamShield.until){
     const absorbed2 = Math.round(finalDmg * (1 - (p.dreamShield.mul === undefined ? 0.45 : p.dreamShield.mul)));
@@ -14612,6 +14623,16 @@ function damagePlayer(dmg){
   if(!(G && G.isPvp) && p.maxHp && p.maxHp > 0){
     const _dmgCap = Math.max(1, Math.round(p.maxHp * 0.5));
     if(finalDmg > _dmgCap) finalDmg = _dmgCap;
+  }
+  /* ★v314 聚宝纸币「免死金牌」：护体 6 秒内致命伤不死，改为回三成气血 */
+  if((p.wxGuardUntil||0) > (G.t||0) && (p.hp - finalDmg) <= 0){
+    p.wxGuardUntil = 0;
+    p.hp = Math.min(p.maxHp, Math.round((p.maxHp||1) * 0.30));
+    p.invuln = 0.9; p.hitFlash = 0.18;
+    if(typeof spawnText === 'function') spawnText(p.x, p.y - 150, 190, '免死金牌 · 破财挡灾', '#ffd23f', 24);
+    if(typeof addEffect === 'function') addEffect('hitRing', p.x, p.y - 40, 0.5, {color:'#ffd23f', r:120});
+    playSound('impact');
+    return;
   }
   p.hp -= finalDmg; p.invuln = 0.6; p.hitFlash = 0.18; p.hurtT = 0.2;
   playSound('heroHurt');   /* ★v210 专属受击音 */
@@ -14796,56 +14817,59 @@ function scatterWealthBills(p, count){
 /* 气运增伤系数：仅财神自身、buff 期内，按捡到张数每张 +0.2% */
 function wealthBuffMul(p){
   if(!p || wealthFighterId(p) !== 'wealth') return 1;
-  if(!(p.wealthBuffUntil && (G.t||0) < p.wealthBuffUntil)) return 1;
-  return 1 + (p.wealthBills||0) * WEALTH_BILL_ATK;
+  let m = 1;
+  /* ★v314 财神改变：不再按「捿到多少张」无限堆增伤（钱无限会爆），
+     只剩「理性消费 / 改运上上签」的全属性倍率 */
+  if((p.wxStatsUntil || 0) > ((G && G.t) || 0)) m *= (p.wxStatsMul || 1.2);
+  return m;
 }
+function wxDropNear(p){
+  if(!p || !getWealthFighter()) return;
+  const lane = entLane(p);
+  const l = clamp(lane + Math.floor(rand(-1, 2)), 0, LANE_COUNT - 1);
+  spawnWealthBill(p.x + rand(-90, 90), laneY(l), l);
+}
+/* ★v314 被动「买命」：财神每 1.6~2.6 秒从身上掉一张纸币到脚下，
+   自己踩到回内力（钱对他没意义），敌人抢到则扣 0.5% 生命 + 0.5% 内力。
+   旧版「每 10 张天降横财眩晕」整条已删。 */
 function updateWealthBills(dt){
-  const list = wealthBillList(); if(!list) return;
   const p = getWealthFighter();
-  const now = G.t || 0;
-  for(let i = list.length-1; i >= 0; i--){
+  const now = (G && G.t) || 0;
+  if(p && !p.dead){
+    if(p.wxDropT === undefined) p.wxDropT = rand(0.8, 1.6);
+    p.wxDropT -= dt;
+    if(p.wxDropT <= 0){
+      p.wxDropT = rand(1.6, 2.6);
+      wxDropNear(p);
+    }
+  }
+  const list = wealthBillList(); if(!list) return;
+  if(list.length > 60) list.splice(0, list.length - 60);
+  for(let i = list.length - 1; i >= 0; i--){
     const b = list[i];
-    b.life -= dt; b.phase += dt*2.2; b.x += b.vx*dt;
-    if(b.life <= 0){ list.splice(i,1); continue; }
-    /* 财神拾取：回蓝/回血/叠气运攻 */
+    b.life -= dt; b.phase += dt * 2.2; b.x += (b.vx || 0) * dt;
+    if(b.life <= 0){ list.splice(i, 1); continue; }
     if(p && !p.dead && entLane(p) === b.lane){
-      const dx = Math.abs(p.x - b.x), dy = Math.abs((p.y||0) - b.y);
+      const dx = Math.abs(p.x - b.x), dy = Math.abs((p.y || 0) - b.y);
       if(dx < 70 && dy < 80){
-        p.wealthBills = (p.wealthBills||0) + 1;
-        p.wealthBuffUntil = now + WEALTH_BUFF_DUR;
-        const maxMp = p.maxMp || p.mp || 100, maxHp = p.maxHp || p.hp || 1;
-        p.mp = Math.min(maxMp, p.mp + Math.round(maxMp * WEALTH_BILL_MP));
-        p.hp = Math.min(maxHp, p.hp + Math.round(maxHp * WEALTH_BILL_HP));
-        spawnParticles(b.x, b.y - 30, 6, { color:'#ffd23f', shape:'bill',
-          spMin:60, spMax:160, lifeMin:0.2, lifeMax:0.4, sizeMin:4, sizeMax:8, grav:-30, essential:true });
-        list.splice(i,1); continue;
+        const maxMp = p.maxMp || 100;
+        p.mp = Math.min(maxMp, p.mp + Math.round(maxMp * 0.01));
+        p.wealthBills = (p.wealthBills || 0) + 1;
+        spawnParticles(b.x, b.y - 30, 5, { color:'#ffd23f', shape:'bill',
+          spMin:50, spMax:140, lifeMin:0.2, lifeMax:0.4, sizeMin:4, sizeMax:8, grav:-30, essential:true });
+        list.splice(i, 1); continue;
       }
     }
-    /* 敌人拾取：手软降攻；每累计 10 张整数倍触发天降横财 */
-    const foes = wealthFoes();
-    for(const e of foes){
+    for(const e of wealthFoes()){
       if(!e || e.dead || (e.alive === false)) continue;
       if(entLane(e) !== b.lane) continue;
-      const dx = Math.abs(e.x - b.x), dy = Math.abs((e.y||0) - b.y);
+      const dx = Math.abs(e.x - b.x), dy = Math.abs((e.y || 0) - b.y);
       if(dx < 70 && dy < 80){
-        e.wealthTaken = (e.wealthTaken||0) + 1;
-        e.statusMark = Object.assign({}, e.statusMark||{}, { kind:'weaken', atkMul:0.85,
-          name:'手软·攻削', color:'#ffd23f', until:now + 5, armAt:now, bonus:0 });
-        if(e.wealthTaken % 10 === 0){
-          /* 天降横财：大笑躺地滑稽 3 秒，定身 + 金色狂笑粒子 + 笑声音效 */
-          e.wealthRichUntil = now + abnDur(3);
-          e.rootT = Math.max(e.rootT||0, abnDur(3));
-          e.rootColor = '#ffd23f';
-          e.statusMark = Object.assign({}, e.statusMark||{}, { kind:'root',
-            name:'天降横财', color:'#ffd23f', until:now + abnDur(3), armAt:now, bonus:0 });
-          playSound('laugh');
-          spawnText(e.x, e.y - 130, 150, '天降横财 · 哈哈哈哈', '#ffd23f', 22);
-          spawnParticles(e.x, e.y - 60, 16, { color:'#ffd23f', shape:'bill',
-            spMin:80, spMax:240, lifeMin:0.3, lifeMax:0.6, sizeMin:5, sizeMax:11, grav:60, essential:true });
-        } else {
-          spawnText(e.x, e.y - 110, 120, '拿人好处手软', '#ffd23f', 17);
-        }
-        list.splice(i,1); break;
+        if(typeof wxPct === 'function') wxPct(p || e, e, 0.5, null);
+        const mmp = e.maxMp || 0;
+        if(mmp) e.mp = Math.max(0, e.mp - Math.round(mmp * 0.005));
+        spawnText(e.x, e.y - 110, 130, '捿钱·蚀本', '#ffd23f', 16);
+        list.splice(i, 1); break;
       }
     }
   }
@@ -16468,99 +16492,429 @@ function wealthImpact(c, s, w){
 function wealthCast(c){
   fx137Orbit(c.p.x, c.p.y - 82, 56 + c.idx * 8, 'bill', '#e8443a', 6 + c.idx * 2,
     { spMin:40, spMax:140, grav:120, spin:4.2, sizeMin:5, sizeMax:10 });
-  /* ★ 财神被动：放技能后把一批气运纸币随机撒满地图 */
-  if(typeof scatterWealthBills === 'function'){
-    scatterWealthBills(c.p, 5);
+  /* ★v314 财神改变：不再放技能撒钱，纸币只由被动从身上掉落 */
+}
+
+/* ================= ★★★ v314 聚宝纸币：财神账本玩法 =================
+   设定：财神纸币无限，1~5 技的「花费」只记账（10/20/30/40/100），不对库存设门槛；
+   6 技不花钱，读取释放前的「本轮已花」折算纸币伤害与小鬼推磨强度，放完立即清零重新记。 */
+const WX_COST = [10, 20, 30, 40, 100, 0];
+const WX_STATS_DUR = 12;      /* 理性消费：全属性 +20% 持续 */
+const WX_ULT_BASE = 60;       /* 6 技撒出的纸币总数 */
+const WX_ULT_REF = 600;       /* 已花 600 张 → 纸币伤害翻倍 */
+const WX_BILL_HIT = 1.0;      /* 每张纸币命中：1% 最大生命 × 系数 */
+const WX_HIRE_TOTAL = 28;     /* 5 技两位打手合计伤害 */
+
+function wxLedger(p){ return (p && p.wxSpent) || 0; }
+function wxAddSpent(p, n){ if(!p) return 0; p.wxSpent = (p.wxSpent || 0) + (n || 0); return p.wxSpent; }
+function wxResetSpent(p){ if(p) p.wxSpent = 0; }
+function wxUltMul(p){ return Math.min(10, 1 + wxLedger(p) / WX_ULT_REF); }
+function wxPay(p, idx){ const c = WX_COST[idx] || 0; if(c) wxAddSpent(p, c); return c; }
+function wxStatsActive(p){ return !!(p && (p.wxStatsUntil || 0) > ((G && G.t) || 0)); }
+function wxStatsOn(p, sec, mul){
+  if(!p) return;
+  p.wxStatsUntil = ((G && G.t) || 0) + (sec || WX_STATS_DUR);
+  p.wxStatsMul = mul || 1.2;
+}
+/* 目标：练习取对手，刷图取最近的怪 */
+function wxFoe(p){
+  if(!G || !p) return null;
+  if(G.isPvp){
+    const t = (p === G.player) ? G.player2 : G.player;
+    return (t && !t.dead) ? t : null;
+  }
+  let best = null, bd = 1e9;
+  for(const e of G.enemies){
+    if(!e || !e.alive) continue;
+    const d = Math.abs(e.x - p.x) + Math.abs(e.y - p.y) * 1.4;
+    if(d < bd){ bd = d; best = e; }
+  }
+  return best;
+}
+/* 百分比裁决：精确按目标最大生命结算，不吃防御/护盾/闪避/暴击/预算池 */
+function wxPct(p, t, pct, label, color){
+  if(!t || t.dead || t.alive === false) return 0;
+  const dmg = Math.max(1, Math.round((t.maxHp || 1) * pct / 100));
+  const o = { exactPct:true, noInvuln:true, noBoost:true, trueHit:true };
+  if(G.isPvp) damagePvpPlayer(t, dmg, p, o);
+  else damageEnemy(t, dmg, p, o);
+  if(label && typeof spawnText === 'function')
+    spawnText(t.x, t.y - 120 - (t.h || 0), 165, label, color || '#ffd23f', 20);
+  return dmg;
+}
+/* 眩晕：禁移 + 禁技 + 僵直，三者叠加 */
+function wxStun(t, sec){
+  if(!t || t.dead) return;
+  const now = (G && G.t) || 0;
+  t.rootT = Math.max(t.rootT || 0, sec);
+  t.hurtT = Math.max(t.hurtT || 0, sec);
+  t.cbState = Object.assign({}, t.cbState || {}, {
+    kind:'silence', name:'破天富贵', color:'#ffd23f', until:now + sec, by:null, nextTick:0 });
+  t.statusMark = Object.assign({}, t.statusMark || {}, {
+    kind:'root', name:'破天富贵', color:'#ffd23f', until:now + sec, armAt:now, bonus:0 });
+}
+/* 5 技：从其余 34 个角色里随机抽 n 位 */
+function wxPickHelpers(n){
+  const pool = [];
+  for(let i = 0; i < WEAPONS.length; i++){
+    const w = WEAPONS[i];
+    if(!w || w.id === 'wealth') continue;
+    pool.push(i);
+  }
+  const out = [];
+  for(let k = 0; k < n && pool.length; k++){
+    const j = Math.floor(Math.random() * pool.length);
+    out.push(pool.splice(j, 1)[0]);
+  }
+  return out;
+}
+/* 伪实体：只用来画别人的立绘，不参与任何战斗逻辑 */
+function wxGhost(wid, x, y, facing){
+  return { weaponIdx:wid, x:x, y:y, h:0, vy:0, kx:0, facing:facing || 1,
+           state:'idle', anim:'idle', walkPhase:0, action:null, dead:false, alive:true,
+           scale:1, lane:0, isGhost:true, equipment:null, hurtT:0, hitFlash:0 };
+}
+
+/* ---------- 1 技 破天富贵：十张纸币飞出，扣 5% 并眩晕 1 秒 ---------- */
+function castWealthCoin(){
+  const c = nxBegin(0, '破 天 富 贵', '#ff5a4e', false);
+  const p = c.p;
+  wxPay(p, 0);
+  skCastPose(p, 0.5, '破天富贵', '#ffd166', 30);
+  fx137Orbit(p.x, p.y - 78, 44, 'bill', '#e8443a', 10,
+    { spMin:40, spMax:150, grav:-40, spin:5, sizeMin:6, sizeMax:11 });
+  const foe0 = wxFoe(p);
+  const aimX = foe0 ? foe0.x : p.x + (p.facing || 1) * 260;
+  const aimY = foe0 ? (foe0.y || 0) - 70 : p.y - 80;
+  skAt(140, function(){
+    if(!G || !p || p.dead) return;
+    addEffect('fxSprite', aimX, aimY, 0.5, {
+      img:'wealth0', r:130, sizeMul:1.9, anchorY:0.5, flashR:0, tint:'255,210,102',
+      facing:p.facing || 1, fromX:p.x + (p.facing || 1) * 34, fromY:p.y - 84 });
+    spawnParticles(p.x + (p.facing || 1) * 30, p.y - 84, 10, { color:'#e8443a', shape:'bill',
+      angle:Math.atan2(aimY - (p.y - 84), aimX - p.x), spread:0.26, spMin:640, spMax:920,
+      lifeMin:0.26, lifeMax:0.4, sizeMin:7, sizeMax:12, grav:80, essential:true });
+  });
+  skAt(340, function(){
+    if(!G || !p || p.dead) return;
+    const foe = wxFoe(p);
+    if(!foe) return;
+    wxPct(p, foe, 5, '破天富贵 -5%', '#ffd166');
+    wxStun(foe, 1.0);
+    addEffect('hitRing', foe.x, foe.y - 40, 0.45, { color:'#ffd166', r:96 });
+    fx137Burst(foe.x, foe.y - 20, 'bill', '#ffd166', 8,
+      { spMin:120, spMax:320, grav:520, sizeMin:6, sizeMax:12, spin:6 });
+    skShake(8, 0.04, '#ffd166');
+  });
+}
+
+/* ---------- 2 技 改运：花 20 张抽一支运签 ---------- */
+function castWealthLucky(){
+  const c = nxBegin(1, '改 运', '#ffd166', false);
+  const p = c.p;
+  wxPay(p, 1);
+  skCastPose(p, 0.8, '改运', '#ffd166', 32);
+  addEffect('runeCircle', p.x, p.y - 22, 0.9, { color:'#ffd166', n:6, r:96, spin:3 });
+  fx137Orbit(p.x, p.y - 62, 46, 'bill', '#e8443a', 8, { spMin:30, spMax:120, grav:-30, spin:6, sizeMin:6, sizeMax:11 });
+  skAt(520, function(){
+    if(!G || !p || p.dead) return;
+    const r = Math.random();
+    if(r < 0.35){
+      wxStatsOn(p, 8, 1.25);
+      spawnText(p.x, p.y - 170, 180, '上上签 · 全属性 +25%', '#ffe066', 24);
+      addEffect('hitRing', p.x, p.y - 60, 0.7, { color:'#ffe066', r:130 });
+      fx137Burst(p.x, p.y - 70, 'bill', '#ffe066', 16, { spMin:120, spMax:340, grav:-60, sizeMin:6, sizeMax:12, spin:5 });
+      skShake(10, 0.04, '#ffe066');
+    } else if(r < 0.80){
+      const maxHp = p.maxHp || 1, maxMp = p.maxMp || 1;
+      p.hp = Math.min(maxHp, p.hp + Math.round(maxHp * 0.25));
+      p.mp = Math.min(maxMp, p.mp + Math.round(maxMp * 0.25));
+      spawnText(p.x, p.y - 170, 180, '中签 · 回血回蓝', '#9fe8ff', 22);
+      fx137Rain(p.x, p.y - 210, 70, 'bill', '#ffd166', 10, { grav:520, spin:4, sizeMin:5, sizeMax:10 });
+    } else {
+      const foe = wxFoe(p);
+      if(foe){
+        wxPct(p, foe, 8, '下签 · 破财消灾 -8%', '#ff9a6a');
+        wxStun(foe, 1.0);
+        addEffect('explosion', foe.x, foe.y - 30, 0.5, { color:'#ff9a6a', r:120 });
+      } else {
+        spawnText(p.x, p.y - 170, 160, '下签 · 无人在旁', '#ff9a6a', 20);
+      }
+    }
+  });
+}
+
+/* ---------- 3 技 理性消费：老道士递丹，服下全属性 +20% ---------- */
+function castWealthIngot(){
+  const c = nxBegin(2, '理 性 消 费', '#ffd166', false);
+  const p = c.p;
+  wxPay(p, 2);
+  skCastPose(p, 1.3, '理性消费', '#ffd166', 34);
+  const dir = p.facing || 1;
+  /* 老道士从身后浮现，递上锦盒 */
+  addEffect('fxSprite', p.x - dir * 120, p.y - 30, 1.5, {
+    img:'wxTaoist', r:210, sizeMul:1.75, anchorY:0.92, flashR:0, tint:null, facing:dir });
+  spawnText(p.x - dir * 120, p.y - 250, 150, '道爷 · 看你面相，今日宜花', '#cfe6ff', 17);
+  /* 神丹从盒中飞入胸口 */
+  skAt(360, function(){
+    if(!G || !p || p.dead) return;
+    addEffect('fxSprite', p.x, p.y - 110, 0.75, {
+      img:'wxGodPill', r:110, sizeMul:1.5, anchorY:0.5, flashR:120, tint:'255,220,120',
+      facing:dir, fromX:p.x - dir * 96, fromY:p.y - 80 });
+  });
+  skAt(860, function(){
+    if(!G || !p || p.dead) return;
+    wxStatsOn(p, 12, 1.2);
+    spawnText(p.x, p.y - 180, 200, '九转神丹 · 全属性 +20%（12 秒）', '#ffe066', 25);
+    addEffect('hitRing', p.x, p.y - 50, 0.75, { color:'#ffe066', r:140 });
+    fx137Orbit(p.x, p.y - 56, 60, 'bill', '#ffd166', 14, { spMin:60, spMax:200, grav:-40, spin:6, sizeMin:6, sizeMax:12 });
+    skShake(12, 0.05, '#ffe066');
+  });
+}
+
+/* ---------- 4 技 免死金牌：6 秒免死 + 立刻回三成 ---------- */
+function castWealthString(){
+  const c = nxBegin(3, '免 死 金 牌', '#ffd23f', false);
+  const p = c.p;
+  wxPay(p, 3);
+  skCastPose(p, 1.0, '免死金牌', '#ffd23f', 34);
+  p.wxGuardUntil = ((G && G.t) || 0) + 6;
+  p.hp = Math.min(p.maxHp || 1, (p.hp || 1) + Math.round((p.maxHp || 1) * 0.30));
+  spawnText(p.x, p.y - 175, 200, '免死金牌 · 6 秒不亡', '#ffd23f', 24);
+  addEffect('runeCircle', p.x, p.y - 18, 1.0, { color:'#ffd23f', n:8, r:120, spin:4 });
+  for(let i = 0; i < 3; i++)
+    fx137Orbit(p.x, p.y - 50 - i * 26, 52 + i * 22, 'bill', '#ffd166', 8,
+      { spMin:50, spMax:170, grav:-20, spin:7, sizeMin:5, sizeMax:10 });
+  skShake(9, 0.04, '#ffd23f');
+}
+
+/* ---------- 5 技 买凶：100 张请来两位高手，合计 28% ---------- */
+function castWealthScatter(){
+  const c = nxBegin(4, '买 凶', '#ff5a4e', false);
+  const p = c.p;
+  wxPay(p, 4);
+  skCastPose(p, 1.1, '买凶', '#ffd166', 36);
+  const picks = wxPickHelpers(2);
+  const each = WX_HIRE_TOTAL / Math.max(1, picks.length);
+  if(!G.wxHires) G.wxHires = [];
+  for(let k = 0; k < picks.length; k++){
+    (function(k, wid){
+      const dir = k === 0 ? -1 : 1;
+      const gx = p.x + dir * 190;
+      const gy = p.y;
+      const w = WEAPONS[wid];
+      skAt(280 + k * 860, function(){
+        if(!G || !p || p.dead) return;
+        /* 钱堆炸开，高手从钱里站起来 */
+        fx137Burst(gx, gy - 30, 'bill', '#ffd166', 20,
+          { spMin:80, spMax:280, grav:420, sizeMin:6, sizeMax:13, spin:8 });
+        addEffect('hitRing', gx, gy - 40, 0.6, { color:'#ffd166', r:150 });
+        G.wxHires.push({ wid:wid, x:gx, y:gy, facing:dir, until:((G.t || 0) + 1.9), born:(G.t || 0) });
+        spawnText(gx, gy - 210, 180, (w ? w.name : '') + ' · ' + (w && w.skills[5] ? w.skills[5].name : '杀招'),
+          '#ffd166', 22);
+        skShake(10, 0.05, '#ffd166');
+        /* 大招视觉：直接借该角色 6 技的图片特效，不跑对方技能逻辑 */
+        const m = (typeof FX_SKILL_MAP !== 'undefined' && w && FX_SKILL_MAP[w.id]) ? FX_SKILL_MAP[w.id][5] : null;
+        if(m)
+          addEffect('fxSprite', gx + dir * 60, gy - 40, 1.1, {
+            img:m.img, r:m.r, sizeMul:m.sizeMul * 0.85, anchorY:m.anchorY,
+            flashR:m.flashR * 0.55, tint:m.tint, facing:dir,
+            fromX:gx, fromY:gy - 90 });
+        const foe0 = wxFoe(p);
+        if(foe0)
+          addEffect('shockWave', foe0.x, foe0.y, 0.55,
+            { facing:dir, r:170, color:'#ffd166' });
+      });
+      skAt(760 + k * 860, function(){
+        if(!G || !p || p.dead) return;
+        const foe = wxFoe(p);
+        if(!foe) return;
+        wxPct(p, foe, each, null);
+        wxStun(foe, 0.6);
+        addEffect('explosion', foe.x, foe.y - 30, 0.55, { color:'#ffd166', r:150 });
+        fx137Burst(foe.x, foe.y - 20, 'bill', '#ffd166', 14,
+          { spMin:120, spMax:340, grav:520, sizeMin:6, sizeMax:12, spin:7 });
+        spawnText(foe.x, foe.y - 150, 170, '买凶 · -' + each.toFixed(0) + '%', '#ffd166', 22);
+        skShake(14, 0.06, '#ffd166');
+      });
+    })(k, picks[k]);
   }
 }
 
-function castWealthCoin(){
-  const c = nxBegin(0, '纸 币 飞 镖', '#ff5a4e', false);
-  const p = c.p, tier = nxWealthTier(p);
-  skAt(220, function(){
-    if(!G || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 136, 0.6, {});
-    nxWealthFx(s.x, s.y, tier);
-    if(typeof scatterWealthBills==='function') scatterWealthBills(p, 3);
-  });
-  skAt(560, function(){
-    if(!G || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 136, 0.6, {});
-    nxWealthFx(s.x, s.y, tier);
-  });
-}
-function castWealthLucky(){
-  const c = nxBegin(1, '招 财 进 宝', '#ff5a4e', false);
-  const p = c.p, tier = nxWealthUp(p, 1);
-  if(p.maxMp) p.mp = Math.min(p.maxMp, p.mp + Math.round(p.maxMp*0.14));
-  spawnText(p.x, p.y-150, 150, '招财进宝·财运 '+tier, '#ffd166', 20);
-  addEffect('runeCircle', p.x, p.y-20, 0.8, {color:'#ffd166', n:5, r:88});
-  fx137Orbit(p.x, p.y-60, 44, 'bill', '#e8443a', 6, {spMin:30, spMax:120, grav:-30, spin:5, sizeMin:6, sizeMax:11});
-  if(typeof scatterWealthBills==='function') scatterWealthBills(p, 6);
-  skAt(280, function(){
-    if(!G || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 140, 0.95, {});
-    nxWealthFx(s.x, s.y, tier);
-  });
-}
-function castWealthIngot(){
-  const c = nxBegin(2, '厚 钞 砸 落', '#ff5a4e', false);
-  const p = c.p, tier = nxWealthTier(p);
-  skAt(260, function(){
-    if(!G || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 150+tier*10, 1.0+tier*0.11, {launch:tier>=3, hitOpt:{kb:200}});
-    addEffect('shockWave', s.x, s.y, 0.48, {facing:p.facing, r:120+tier*10, color:'#ffd166'});
-    fx137Rain(s.x, s.y-180, 56, 'bill', '#e8443a', 8+tier, {grav:560, spin:5, sizeMin:5, sizeMax:10});
-    skShake(8+tier, 0, '#ffd166');
-  });
-}
-function castWealthString(){
-  const c = nxBegin(3, '钞 卷 横 扫', '#ff6a55', false);
-  const p = c.p, tier = nxWealthTier(p);
-  for(let i=0;i<3;i++) skAt(220+i*300, function(){
-    if(!G || gameState!=='playing' || !p || p.dead) return;
-    const s = nxSpot(c);
-    nxBlast(c, s.x, s.y, 124, 0.4, {hitOpt:{kb:150}});
-    stunFoes(p, s.x, s.y, 124, 0.35, '钞卷·缠', '#ffd166');
-    addEffect('runeCircle', s.x, s.y-18, 0.42, {color:'#ffd166', n:4, r:84, spin:8});
-    fx137Vortex(s.x, s.y-44, 64, '#ffd166', 8, {turns:1.4, spin:8, grav:80, sizeMin:5, sizeMax:10});
-  });
-}
-function castWealthScatter(){
-  const c = nxBegin(4, '散 财 满 地', '#ff5a4e', false);
-  const p = c.p, tier = nxWealthTier(p);
-  skAt(260, function(){
-    if(!G || !p || p.dead) return;
-    const s = nxSpot(c), R = 180+tier*12;
-    const maxHp = p.maxHp||p.hp||1;
-    p.hp = Math.min(maxHp, p.hp + Math.round(maxHp*(0.03+tier*0.008)));
-    nxBlast(c, s.x, s.y, R, 1.0, {});
-    stunFoes(p, s.x, s.y, R, 0.4, '财气·缠', '#ffd166');
-    addEffect('runeCircle', s.x, s.y-14, 0.8, {color:'#ffd166', n:6, r:R});
-    fx137Rain(s.x, s.y-190, R*0.8, 'bill', '#e8443a', 12+tier, {grav:540, spin:5, sizeMin:5, sizeMax:10});
-    if(typeof scatterWealthBills==='function') scatterWealthBills(p, 8);
-    spawnText(p.x, p.y-150, 150, '散财·回血', '#ffd166', 18);
-  });
-}
+/* ---------- 6 技 有钱能使鬼推磨：6 秒撒钱 + 小鬼推磨 ---------- */
 function castWealthRich(){
-  const c = nxBegin(5, '富 甲 天 下', '#ffd166', false);
-  const p = c.p, tier = nxWealthTier(p);
-  skAt(440, function(){
-    if(!G || !p || p.dead) return;
-    const s = nxSpot(c), R = 220+tier*18;
-    for(let i=0;i<5;i++) fx137Vortex(p.x, p.y-48, 90+i*36, '#ffd166', 10, {turns:2, spin:8, grav:-40, sizeMin:6, sizeMax:12});
-    nxBlast(c, s.x, s.y, R, 1.3+tier*0.18, {launch:true, hitOpt:{kb:320}});
-    addEffect('explosion', s.x, s.y-20, 0.7, {color:'#ffd166', r:180});
-    addEffect('shockWave', s.x, s.y, 0.6, {facing:p.facing, r:R, color:'#ffd166'});
-    fx137Rain(s.x, s.y-230, R*0.85, 'bill', '#e8443a', 16+tier, {grav:580, spin:6, sizeMin:6, sizeMax:12});
-    spawnText(p.x, p.y-180, 180, '富甲天下·财运 '+tier, '#ffd166', 22);
-    skShake(20, 0.07, '#ffd166');
-    nxState(p, 'wealth').tier = 0;   /* 消耗财运爆发 */
-  });
+  const c = nxBegin(5, '有 钱 能 使 鬼 推 磨', '#ffd166', false);
+  const p = c.p;
+  const spent = wxLedger(p);
+  const mul = Math.min(10, 1 + spent / WX_ULT_REF);
+  const ghostN = 2 + Math.min(2, Math.floor(spent / 300));
+  wxResetSpent(p);            /* 放完立刻清零，下一轮重新记 */
+  skCastPose(p, 1.2, '有钱能使鬼推磨', '#ffd166', 40);
+  const now = (G && G.t) || 0;
+  const t0 = now + 1.2;   /* 起手演出 1.2 秒后才开始撒钱，撒满整 6 秒 */
+  G.wxUlt = {
+    owner:p, startT:t0, until:t0 + 6.0, bills:[], spawned:0, total:WX_ULT_BASE,
+    mul:mul, spent:spent, hits:0, ghosts:[], ghostN:ghostN, ghostAt:t0 + 1.0
+  };
+  spawnText(p.x, p.y - 210, 220, '有钱能使鬼推磨 · 本轮已花 ' + spent + ' 张', '#ffe066', 26);
+  addEffect('runeCircle', p.x, p.y - 20, 1.2, { color:'#ffd166', n:9, r:150, spin:5 });
+  skShake(16, 0.07, '#ffd166');
+  for(let i = 0; i < 4; i++)
+    fx137Vortex(p.x, p.y - 46, 80 + i * 40, '#ffd166', 12,
+      { turns:2, spin:8, grav:-30, sizeMin:6, sizeMax:12 });
+}
+/* 6 技逐帧：撒钱、流动、命中、吸附、禁跳、小鬼 */
+function wxUltTick(dt){
+  const u = G && G.wxUlt;
+  if(!u) return;
+  const now = G.t || 0;
+  const p = u.owner;
+  if(!p || p.dead || now > u.until){
+    if(now > u.until + 0.6) G.wxUlt = null;
+    return;
+  }
+  /* 生成纸币：6 秒均匀撒完，从财神脚下向左右两侧沿 4 条轨道流开 */
+  const gap = 6.0 / u.total;
+  while(u.spawned < u.total && (now - u.startT) >= (u.spawned + 1) * gap){
+    u.spawned++;
+    const lane = Math.floor(rand(0, LANE_COUNT));
+    const dir = (u.spawned % 2 === 0) ? 1 : -1;
+    u.bills.push({
+      x: p.x + rand(-30, 30), y: laneY(lane), lane: lane,
+      vx: dir * rand(320, 640), phase: rand(0, TAU), life: 3.4
+    });
+  }
+  /* 小鬼推磨：撒钱 1 秒后出现 */
+  if(now >= u.ghostAt && u.ghosts.length < u.ghostN){
+    while(u.ghosts.length < u.ghostN){
+      const gi = u.ghosts.length;
+      const side = (gi % 2 === 0) ? -1 : 1;
+      u.ghosts.push({
+        x: p.x + side * (140 + Math.floor(gi / 2) * 120),
+        y: p.y, dir: side, phase: rand(0, TAU)
+      });
+    }
+    playSound('laugh');
+    spawnText(p.x, p.y - 230, 220, '小鬼推磨 · ' + u.ghostN + ' 只', '#ffd166', 24);
+    skShake(18, 0.08, '#ffd166');
+  }
+  const ghostOn = u.ghosts.length > 0;
+  const speedMul = 1 + u.spent / 300;            /* 已花越多，纸币涌得越急 */
+  const foes = G.isPvp ? [ (p === G.player) ? G.player2 : G.player ].filter(t => t && !t.dead)
+                       : ((G.enemies || []).filter(e => e && e.alive));
+  /* 吸附 + 禁跳 + 纸币转向敌人 */
+  if(ghostOn){
+    for(const t of foes){
+      const pullX = p.x + (t.x >= p.x ? 60 : -60);
+      const step = 110 * dt;
+      if(Math.abs(t.x - pullX) > 6) t.x += Math.sign(pullX - t.x) * step;
+      t.noJumpUntil = now + 0.4;
+      t.rootT = Math.max(t.rootT || 0, 0.25);
+    }
+  }
+  /* 小鬼推磨的吸力随「本轮已花」成长：花得少只吸近处，花得多整场纸币都涌向敌人 */
+  const pullR = 100 + Math.min(540, (u.spent || 0) * 0.12);
+  const pullK = 1.0 + Math.min(5, (u.spent || 0) / 700);
+  const canPull = (u.spent || 0) > 0;   /* 一分钱没花：只有同轨纸币会撞上，不跨轨吸引 */
+  /* 主目标：最近的那个敌人 */
+  let lead = null, ld = 1e9;
+  if(ghostOn){
+    for(const t of foes){
+      const d = Math.abs(t.x - p.x);
+      if(d < ld){ ld = d; lead = t; }
+    }
+  }
+  /* 纸币推进与命中 */
+  for(let i = u.bills.length - 1; i >= 0; i--){
+    const b = u.bills[i];
+    b.life -= dt;
+    let tgt = null;
+    for(const t of foes){ if(entLane(t) === b.lane){ tgt = t; break; } }
+    /* 同轨没有、或主目标更近：被小鬼吸向主目标（跨轨道也能命中） */
+    if(ghostOn && canPull && lead && (!tgt || Math.abs(lead.x - b.x) < Math.abs(tgt.x - b.x)))
+      if(Math.abs(lead.x - b.x) < pullR) tgt = lead;
+    if(ghostOn && tgt){
+      const want = Math.sign(tgt.x - b.x) * 560 * speedMul;
+      b.vx += (want - b.vx) * Math.min(1, pullK * dt);
+    }
+    b.x += b.vx * dt;
+    b.phase += dt * 9;
+    if(b.x < WORLD_L + 40 || b.x > WORLD_R - 40 || b.life <= 0){ u.bills.splice(i, 1); continue; }
+    if(tgt && Math.abs(tgt.x - b.x) < 58 && (ghostOn || entLane(tgt) === b.lane)){
+      const per = WX_BILL_HIT * u.mul;
+      wxPct(p, tgt, per, null);
+      u.hits++;
+      spawnParticles(b.x, b.y - 20, 4, { color:'#ffd166', shape:'bill',
+        spMin:60, spMax:180, lifeMin:0.2, lifeMax:0.4, sizeMin:5, sizeMax:9, grav:100, essential:true });
+      u.bills.splice(i, 1);
+    }
+  }
+  if((G.t || 0) - (u._tipT || 0) > 1.0){
+    u._tipT = G.t || 0;
+    if(u.hits > 0 && p)
+      spawnText(p.x, p.y - 190, 150, '纸币命中 ' + u.hits + ' 张', '#ffe066', 18);
+  }
+}
+/* 6 技与 5 技的绘制：纸币水流 + 小鬼推磨 + 召唤立绘 */
+function drawWxUlt(){
+  if(typeof ctx === 'undefined' || !G) return;
+  const now = G.t || 0;
+  /* 5 技召唤体 */
+  if(G.wxHires && G.wxHires.length){
+    for(let i = G.wxHires.length - 1; i >= 0; i--){
+      const h = G.wxHires[i];
+      if(h.until <= now){ G.wxHires.splice(i, 1); continue; }
+      const k = Math.min(1, (h.until - now) * 2.2);
+      ctx.save();
+      ctx.globalAlpha = k;
+      /* 脚下钱堆 */
+      ctx.fillStyle = 'rgba(255,210,60,0.18)';
+      ctx.beginPath(); ctx.ellipse(h.x, h.y, 92, 26, 0, 0, TAU); ctx.fill();
+      if(typeof drawFighterSprite === 'function'){
+        try{ drawFighterSprite(wxGhost(h.wid, h.x, h.y, h.facing), 1.05); }catch(e){}
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const u = G.wxUlt;
+  if(!u) return;
+  /* 纸币水流 */
+  for(const b of u.bills){
+    const bob = Math.sin(now * 9 + b.phase) * 7;
+    ctx.save();
+    ctx.translate(b.x, b.y + bob);
+    ctx.rotate(Math.sin(now * 7 + b.phase) * 0.34);
+    ctx.globalAlpha = 0.94;
+    ctx.fillStyle = '#e8443a';
+    ctx.fillRect(-16, -11, 32, 22);
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 2;
+    ctx.strokeRect(-16, -11, 32, 22);
+    ctx.fillStyle = '#fff2a0';
+    ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  /* 小鬼推磨 */
+  const gi = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.wxGhostMill : null;
+  for(const g of (u.ghosts || [])){
+    const w = 230, h = w * 0.732;
+    const bob = Math.sin(now * 7 + g.phase) * 4;
+    const fade = Math.min(1, Math.max(0, (u.until - now) * 1.6));
+    ctx.save();
+    ctx.globalAlpha = fade;
+    if(gi && gi.ok){
+      if(g.dir < 0){
+        ctx.translate(g.x, g.y + bob);
+        ctx.scale(-1, 1);
+        ctx.drawImage(gi, -w / 2, -h, w, h);
+      } else {
+        ctx.drawImage(gi, g.x - w / 2, g.y - h + bob, w, h);
+      }
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
 }
 
 /* ---------------- 吞吞兽：吞噬成长玩法（防御 / 纳虚 / 丰蓝 / 傀儡 / 回春 / 齐发） ---------------- */
@@ -38620,6 +38974,7 @@ function update(dt){
   if(typeof updateDevourOrbs === 'function') updateDevourOrbs(dt);  /* ★ 吞吞兽黑洞精灵拾取/寿命 */
   if(typeof updateDevourPracticeSpawn === 'function') updateDevourPracticeSpawn(dt);  /* ★ 练习模式定时随机刷精灵（仅练习模式） */
   if(typeof updateWealthBills === 'function') updateWealthBills(dt);  /* ★ 财神气运纸币拾取/寿命 */
+  if(typeof wxUltTick === 'function') wxUltTick(dt);                 /* ★v314 财神 6 技：撒钱流动 + 小鬼推磨 */
   if(typeof updatePets === 'function') updatePets(dt);  /* ★ 驭兽师常驻灵兽跟随/扑击 */
   if(typeof updateGhostSkulls === 'function') updateGhostSkulls(dt);  /* ★v171 森罗鬼杖：永久骷髅头追咬 */
   if(typeof updateHerbFields === 'function') updateHerbFields(dt);  /* ★v177 百草药囊：场地药材与反应 */
@@ -40228,7 +40583,8 @@ function updatePlayer(p, dt){
   const _elemSlow = (p.elemFx && G && (G.t||0) < p.elemFx.until) ? (p.elemFx.slow||1) : 1;
   const _spearBuff = (G && (G.t||0) < (p.slBuffUntil||0)) ? (G.isPvp ? 1.075 : 1.30) : 1;   /* ★v272 长枪留世：移速 +30%（★v278 练习/PK 减半） */
   const moveSpeed = _bound ? 0 : (p.moveSpeed || 350) * (p.cbSlow || 1) * _elemSlow * _spearBuff
-                    * ((typeof frostIceSlowMul === 'function') ? frostIceSlowMul(p) : 1);   /* ★v297 冰面 -30% 移速 */
+                    * ((typeof frostIceSlowMul === 'function') ? frostIceSlowMul(p) : 1)
+                    * (((p.wxStatsUntil||0) > (G.t||0)) ? (p.wxStatsMul || 1.2) : 1);   /* ★v314 财神全属性加成 */
   /* ★★ v80 轨道制：所有玩家（含 PK AI）都必须有一个 0~4 身位轨道 */
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){
@@ -40399,13 +40755,19 @@ function updatePlayer(p, dt){
   const jumpPressed = p.playerNum === 2 ? pressed['Numpad0'] : (pressed['Space'] || pressed['KeyK']);
   if(jumpPressed) p.jumpBufT = 0.12;
 
+  /* ★v314 小鬼推磨：被压制期间强制贴地，跳不起来 */
+  if((p.noJumpUntil||0) > (G.t||0) && p.h > 0 && p.landingT <= 0){
+    p.h = 0; p.vy = 0; p.jumpT = 0;
+    if(p.state === 'jump') p.state = 'idle';
+  }
   if(p.landingT > 0){
     p.landingT -= dt;
     const t = 1-(p.landingT/0.4);
     p.h = (p.landingStartH||100)*(1-easeOutQuad(clamp(t,0,1)));
     p.vy = 0;
     if(p.landingT <= 0){ p.h=0; p.landingT=0; p.state='idle'; spawnParticles(p.x, p.y, 10, {color:'#aaa', angle:-Math.PI/2, spread:1.0, spMin:40, spMax:120, lifeMin:0.2, lifeMax:0.5, sizeMin:2, sizeMax:5}); }
-  } else if((p.jumpBufT||0) > 0 && (p.h <= 0 || (p.coyoteT||0) > 0) && !p.jumpT && !p.action){
+  } else if((p.jumpBufT||0) > 0 && (p.h <= 0 || (p.coyoteT||0) > 0) && !p.jumpT && !p.action
+            && !((p.noJumpUntil||0) > (G.t||0))){   /* ★v314 小鬼推磨：禁跳 */
     p.jumpBufT = 0;
     p.jumpT = 0.55; p.state = 'jump';
     spawnParticles(p.x, p.y, 12, {color:'#fff', angle:-Math.PI/2, spread:0.8, spMin:80, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:3, sizeMax:6});
@@ -57666,6 +58028,7 @@ function drawBottomUI(){
       else if(_fuUlt){ ctx.fillStyle = '#8dffb0'; ctx.fillText('残血自开', sx+36, panelY+38); }
       else if(freeUlt){ ctx.fillStyle = '#8dffb0'; ctx.fillText('残躯·无耗', sx+36, panelY+38); }
       else if(w.id === 'judge'){ ctx.fillStyle = '#c69cff'; ctx.fillText('无耗内力', sx+36, panelY+38); }
+      else if(w.id === 'wealth' && i === 5){ ctx.fillStyle = '#ffd23f'; ctx.fillText('已花 ' + ((p && p.wxSpent) || 0), sx+36, panelY+38); }
       else { ctx.fillStyle = '#7fd4ff'; ctx.fillText(`MP ${sk.cost}`, sx+36, panelY+38); }
       ctx.fillStyle = 'rgba(255,255,255,0.7)';
       ctx.font = 'bold 10px "Microsoft YaHei"';
@@ -59373,6 +59736,7 @@ function loopBody(now){
 
     if(typeof drawDevourOrbs === 'function') drawDevourOrbs();  /* ★ 吞吞兽黑洞精灵 */
     if(typeof drawWealthBills === 'function') drawWealthBills();  /* ★ 财神气运纸币 */
+    if(typeof drawWxUlt === 'function') drawWxUlt();              /* ★v314 财神 6 技漫天纸币与小鬼 */
 
     /* ★ 粒子批量绘制（性能关键）：
        旧写法每颗粒子一次 beginPath+arc+fill，几百颗就是几百次绘制调用，放两个技能直接卡死。
