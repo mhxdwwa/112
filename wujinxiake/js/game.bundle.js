@@ -7714,7 +7714,9 @@ const PVP_LEGACY_DMG_MUL = { sword:4.0, blade:5.5, spear:4.0, fist:4.0, shadow:6
 const PVP_NEXT_SKILL_BOOST = 0.500;
 /* ★v281 6 技（大招）在练习/PK 里的「单招百分比上限」：只封这一招自己，不影响后面任何一招出伤害，
    也绕过一切"免伤"通路。斩杀（一刀毙命）的调用带 opt.execKill，不受这里限制，照样能秒。 */
-const PVP_ULT_FRAC = { sword:0.100, shadow:0.270, fist:0.150, spin:0.170, blade:0.300, spear:0.300, cauldron:1.000 };
+/* ★v312 剑士 6 技单招上限 10% → 12%：斩杀未中时也要有实打实的百分比伤害，
+   1~5 技 68% + 6 技 12% = 80%，仍留 20% 余量，不会一套秒人。斩杀通道（execKill）不受此限。 */
+const PVP_ULT_FRAC = { sword:0.120, shadow:0.270, fist:0.150, spin:0.170, blade:0.300, spear:0.300, cauldron:1.000 };
 /* ★v281 取消「全局一套上限」硬闸后的收口口径：不再靠结算时免伤，而是把各职业的技能百分比
    直接压到「一整套打完 ≈ 85%」（每招都掉血、不出现后面几招打不动的情况）。 */
 const PVP_MIN_LEFT_FRAC = 0.350;
@@ -21956,14 +21958,17 @@ function sgResolve(ev){
     return;
   }
   ev.result = 'hit';
-  /* ★v281 剑士 6 技「斩杀未中」的兜底伤害：练习/PK 改成固定 11% 最大生命（原来 A*300 实打 22%+，
-     和 1~5 技叠起来正好把对手打死，等于"没摇到也算一套必杀"）；刷图保留原伤害 */
-  const _fbDmg = (typeof G !== 'undefined' && G && G.isPvp && v && v.maxHp)
-    ? Math.max(1, Math.round(v.maxHp * 0.055)) : A * 300;
+  /* ★v312 剑士 6 技「斩杀未中」兜底：练习/PK 固定 12% 最大生命。
+     pctBurst 不进 8 秒预算池，不会被 1~5 技吃满的额度压成 0 伤害；
+     剑士一整套（1~5 技 68% + 6 技 12%）= 80%，仍然不会一套秒人。刷图保留 A*300，并按目标最大生命 12% 保底。 */
+  const _fbMax = (v && v.maxHp) ? v.maxHp : 0;
+  const _fbDmg = (typeof G !== 'undefined' && G && G.isPvp && _fbMax)
+    ? Math.max(1, Math.round(_fbMax * 0.12))
+    : Math.max(1, Math.round(A * 300), _fbMax ? Math.round(_fbMax * 0.12) : 0);
   meleeAoe(p, x, y - 10, 240, _fbDmg,
     {noInvuln:true, trueHit:true, kb:520, launch:true, noBoost:true,
-     pctBurst:true});   /* pctBurst：这已经是"最大生命 11%"的绝对值，不能再吃老职业 4 倍放大 */
-  spawnText(v.x, v.y - 150, 150, '一 剑 · 落 空', '#9fb4c7', 18);
+     pctBurst:true});
+  spawnText(x, y - 150, 150, '一 剑 · 落 空 ', '#9fb4c7', 18);
 }
 
 /* 每帧推进（挂在 updateWukongEvent 之后） */
@@ -30109,8 +30114,8 @@ regFxImgLazy('sl_spear',    'assets/fx/sl_spear.webp?v=272');
 function demonSaintShift(p, kind, dur, name, color, size, lunge){
   const S = DEMON_SAINT[kind];
   if(!S || !p) return S;
-  /* 虚影就站在本体位置（稍微前压 28 像素），本体同时隐去 —— 看起来就是"妖圣化成了大圣" */
-  const x = p.x + (p.facing >= 0 ? 1 : -1)*28, y = p.y;
+  /* ★v312 化身就是本体：立绘严格站在本体的脚底中心（不再前压），本体同时隐去 */
+  const x = p.x, y = p.y;
   /* 先把这套的 3 张立绘叫起来，避免首次施放时是空白 */
   for(let i=0;i<S.keys.length;i++){ if(FX_IMAGES[S.keys[i]] && FX_IMAGES[S.keys[i]].dsLazy) warmFxImg(S.keys[i]); }
   p.dsHideUntil = (G.t||0) + dur - 0.02;   /* 时间戳式隐身：到点自动现身，不依赖定时回调 */
@@ -30158,7 +30163,6 @@ function castDemonForm(){
     color:'#124a7a', color2:'#5fd0ff', color3:'#04121f', spin:1.6});
   skAt(380, function(){
     if(!p || p.dead) return;
-    addEffect('spiritAvatar', s0.x, s0.y, 0.95, {kind:'snake', scale:1.25, color:'#8fe6ff'});
     for(let i=0;i<3;i++)
       addEffect('hitRing', s0.x, s0.y - 18 - i*46, 0.55, {color:'#9feaff', r:62 + i*30});
     addEffect('shockWave', s0.x, s0.y, 0.50, {facing:p.facing, r:210, color:'#2f7fb8'});
@@ -30232,7 +30236,6 @@ function castDemonPeng(){
   const S = demonSaintShift(p, 'peng', 1.40, '混 天 · 大 鹏 击 空', '#c286ff', 42, push5);
   skAt(420, function(){
     if(!p || p.dead) return;
-    addEffect('spiritAvatar', s0.x, s0.y - 30, 1.0, {kind:'phoenix', scale:1.35, color:'#d9a7ff'});
     addEffect('shockWave', s0.x, s0.y, 0.55, {facing:p.facing, r:240, color:'#5b2f8f'});
     /* 金翅羽刃：三道同向扇形横斩，沿攻击方向层层前推(不再竖插在地上像白杆) */
     for(let i=0;i<3;i++)
@@ -59075,7 +59078,10 @@ function loopBody(now){
         ctx.restore();
       }});
     }
-    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0) && !G.player2.vacHidden){
+    /* ★v312 P2 同样认化身/隐身：妖圣施放 1~5 技、齐天金身时本体必须消失，
+       否则右侧妖圣看起来像"身体上方变出一张虚影图" */
+    if(G.isPvp && G.player2 && !(G.player2.swordQiT > 0) && !G.player2.wkHide
+       && !((G.player2.dsHideUntil||0) > (G.t||0)) && !G.player2.vacHidden){
       const player2Pal = getPlayerPalette(G.player2);
       const p2UseSprite = !!atlasOf(G.player2.weaponIdx);
       const _p2Draw = p2UseSprite ? ()=>drawFighterSprite(G.player2, 1.1*(G.player2.scale||1)) : ()=>drawFighter({ x:G.player2.x, y:G.player2.y, h:G.player2.h, facing:G.player2.facing, scale:1.1*(G.player2.scale||1), pose:G.player2.state, upperArmAng:G.player2.upperArmAng, foreArmAng:G.player2.foreArmAng, backUpperArmAng:G.player2.backUpperArmAng, backForeArmAng:G.player2.backForeArmAng, weaponAng:G.player2.weaponAng, bodyLean:G.player2.bodyLean, kneeBend:G.player2.kneeBend, legPose:G.player2.legPose, weapon:WEAPONS[G.player2.weaponIdx].id, walkPhase:G.player2.walkPhase, pal:player2Pal });
