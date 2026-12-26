@@ -34735,7 +34735,9 @@ var XQ_DL_DEFAULT = {
 
 
 
-    { id: 'xqgj-apk', name: '学勤管家 安卓版', desc: '安卓手机 / 平板安装包（APK），安装时允许「安装未知应用」即可', url: '' }
+    { id: 'xqgj-apk', name: '学勤管家 安卓版', desc: '安卓手机 / 平板安装包（APK），安装时允许「安装未知应用」即可', url: '' },
+
+    { id: 'grading', name: '学勤自动阅卷（电脑安装包）', desc: '独立阅卷软件 v0.2.6：导入作业照片自动批改，按题目分值给步骤分，支持本机豆包 / WorkBuddy / 本地大模型', url: 'https://mhxdwwa.oss-cn-shenzhen.aliyuncs.com/deskboard-updates/grading-app/XueqinGrading-Setup-0.2.6.exe' }
 
 
 
@@ -34886,6 +34888,7 @@ async function xqDownloadLoad() {
 
 
       xqDownloadConf = d;
+      if (typeof xqDownloadAutoRefresh === 'function') xqDownloadAutoRefresh();
 
 
 
@@ -35089,7 +35092,7 @@ function renderDownloadPage() {
 
 
 
-      + '网页版已是最新，无需下载；需要桌面图标或手机端，选下面一项。'
+      + '网页版已是最新，无需下载；需要桌面图标、手机端或独立阅卷软件，选下面一项。'
 
 
 
@@ -35113,7 +35116,7 @@ function renderDownloadPage() {
 
 
 
-    + '<div class="card-header"><span class="card-title">下载学勤管家</span>' + adminBtn + '</div>'
+    + '<div class="card-header"><span class="card-title">软件下载</span>' + adminBtn + '</div>'
 
 
 
@@ -35185,7 +35188,7 @@ function xqDownloadEdit() {
 
 
 
-      + '<input class="form-input" id="dlUrl' + i + '" type="text" value="' + escapeHtml(it.url) + '" placeholder="粘贴网盘分享链接，例如 https://pan.baidu.com/s/xxxx">'
+      + '<input class="form-input" id="dlUrl' + i + '" type="text" value="' + escapeHtml(it.url) + '" placeholder="粘贴网盘分享链接，例如 https://pan.quark.cn/s/xxxx">'
 
 
 
@@ -35209,7 +35212,7 @@ function xqDownloadEdit() {
 
 
 
-      + '把三个软件包的下载链接粘进来。网盘分享页地址就可以（老师点开后按网盘提示下载）；留空的项在下载页显示「未设置地址」。</div>'
+      + '把各软件包的下载链接粘进来。网盘分享页地址就可以（如夸克网盘 https://pan.quark.cn/s/xxxx，老师点开后按提示下载）；留空的项在下载页显示「未设置地址」。自动阅卷安装包建议用夸克网盘，避免对象存储流量费。</div>'
 
 
 
@@ -38065,11 +38068,42 @@ function navigate(pageId) {
 
 
 
-// 点击侧边栏"自动阅卷"：在新标签打开同仓库的 /grading/ 自动阅卷页（保留学勤管家当前页）
-function openAutoGrading() {
-  const w = window.open('/grading/', '_blank');
-  if (!w) window.location.href = '/grading/';
+// 点击侧边栏“自动阅卷”：自动阅卷是独立桌面软件，按“软件下载”同样的卡片样式弹出下载项；
+// 下载地址存云端 config(download_links)，管理员在「修改下载地址」里换成夸克网盘分享链接即可，不必改代码。
+function xqDlGradingItem() {
+  var conf = xqDownloadConfGet();
+  var hit = null;
+  conf.items.forEach(function (it) { if (it && it.id === 'grading') hit = it; });
+  return hit;
 }
+function xqAutoGradingModalHtml() {
+  var it = xqDlGradingItem();
+  if (!it) return '';
+  var adminBtn = (typeof isXqAdmin === 'function' && isXqAdmin())
+    ? '<button class="toolbar-btn" onclick="hideModal();xqDownloadEdit()" style="white-space:nowrap">修改下载地址</button>'
+    : '';
+  return '<div style="font-size:12.5px;color:var(--gray-500);line-height:1.8;margin:0 0 12px">'
+    + '自动阅卷是独立桌面软件：点「下载」打开安装包（网盘分享页按提示下载），装好后打开软件、在软件内登录七天网络即可自动阅卷，无需安装浏览器扩展。'
+    + '</div>'
+    + '<div class="card"><div class="card-header"><span class="card-title">学勤自动阅卷</span>' + adminBtn + '</div>'
+    + '<div class="card-body">' + xqDlRow(it, true) + '</div></div>';
+}
+function xqDownloadAutoRefresh() {
+  var ov = document.getElementById('modalOverlay');
+  var tt = document.getElementById('modalTitle');
+  if (ov && ov.classList.contains('show') && tt && tt.textContent === '下载学勤自动阅卷') {
+    var body = xqAutoGradingModalHtml();
+    var box = document.getElementById('modalBody');
+    if (body && box) box.innerHTML = body;
+  }
+}
+function openAutoGrading() {
+  var body = xqAutoGradingModalHtml();
+  if (!body) { if (typeof navigate === 'function') navigate('download'); return; }
+  showModal('下载学勤自动阅卷', body, '<button class="toolbar-btn" onclick="hideModal()">关闭</button>');
+  if (!xqDownloadConf && typeof xqDownloadLoad === 'function') xqDownloadLoad();
+}
+
 function navigateToScoreManage() {
 
 
