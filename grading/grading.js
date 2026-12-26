@@ -367,6 +367,24 @@ function setPaperPreview(url, caption) {
   if (!url) { $('paperPreview').innerHTML = '<div class="cap">' + esc(caption || '暂无') + '</div>'; return; }
   $('paperPreview').innerHTML = '<div class="cap">' + esc(caption || '') + '</div><img src="' + esc(url) + '" alt="整卷作答">';
 }
+/* 本地作业照片大图查看（独立弹窗，修复原先点缩略图写到隐藏的在线页预览区、看不到图的问题） */
+function openPhotoViewer(url, caption) {
+  const box = $('photoViewer'), img = $('pvImg'), stage = $('pvStage');
+  if (!box || !img || !url) return;
+  if ($('pvCap')) $('pvCap').textContent = caption || '作业照片';
+  stage.classList.remove('zoomed');
+  stage.scrollTop = 0; stage.scrollLeft = 0;
+  img.src = url;
+  box.classList.add('open');
+  box.setAttribute('aria-hidden', 'false');
+}
+function closePhotoViewer() {
+  const box = $('photoViewer');
+  if (!box || !box.classList.contains('open')) return;
+  box.classList.remove('open');
+  box.setAttribute('aria-hidden', 'true');
+  if ($('pvStage')) $('pvStage').classList.remove('zoomed');
+}
 
 /* ---------- 演示模式（6 份手写样张） ---------- */
 async function loadDemo() {
@@ -1136,7 +1154,12 @@ function renderLocalQueue() {
       };
     });
     const img = row.querySelector('img[data-preview]');
-    if (img) img.onclick = () => setPaperPreview(entry.url, '本地作业 · ' + entry.name + ' · ' + localEntryTotal(entry) + ' / ' + RUBRIC.total + ' 分');
+    if (img) img.onclick = () => {
+      const cap = '作业照片 · ' + entry.name + (entry.status === 'graded'
+        ? ' · ' + localEntryTotal(entry) + ' / ' + RUBRIC.total + ' 分' + (entry.needsReview ? '（待复核）' : '')
+        : (entry.status === 'grading' ? ' · 批改中…' : (entry.status === 'failed' ? ' · 批改失败' : ' · 待批改')));
+      openPhotoViewer(entry.url, cap);
+    };
     const saveBtn = row.querySelector('[data-save]');
     if (saveBtn) saveBtn.onclick = () => saveQueueEntry(entry);
     const rmBtn = row.querySelector('[data-remove]');
@@ -1408,7 +1431,7 @@ function exportLocalCSV() {
 }
 
 /* ---------- 初始化与事件 ---------- */
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeDetail(); closePhotoViewer(); } });
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     const res = await fetch('/grading/rubric.json');
@@ -1442,6 +1465,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('btnReset').onclick = () => { resetState(); updateButtons(); log('台账已清空。'); };
   $('detailModal').onclick = (e) => { if (e.target === $('detailModal')) closeDetail(); };
   $('dClose').onclick = closeDetail;
+  if ($('photoViewer')) {
+    $('photoViewer').onclick = (e) => { if (e.target === $('photoViewer') || e.target === $('pvStage')) closePhotoViewer(); };
+    $('pvClose').onclick = closePhotoViewer;
+    $('pvImg').onclick = () => $('pvStage').classList.toggle('zoomed');
+  }
   $('tbody').addEventListener('click', (e) => {
     const a = e.target.closest('a[data-detail]');
     if (!a) return;
