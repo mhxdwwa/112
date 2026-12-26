@@ -24,6 +24,7 @@ let livePendingResolver = null;
 
 const S = { running: false, source: '', total: 0, records: [], timer: null };
 let LOCAL_QUEUE = [], LOCAL_SCORES = [], localSeq = 0, localGrading = false, localDetecting = false;
+let CAMERA_STREAM = null, CAMERA_BUSY = false, PHOTO_RESULT_ID = null;
 const LOCAL_SCORES_KEY = 'xq_local_scores_v1';
 const LOCAL_RUBRIC_KEY = 'xq_rubric_v1';
 const LOCAL_MODE_KEY = 'xq_local_mode_v1';
@@ -738,6 +739,8 @@ function markQueueForRegrade() {
     e.lastError = '';
     e.status = 'pending';
     e.saved = false;
+    e.unseen = [];
+    e.boxes = [];
   });
 }
 function saveRubricFromEditor() {
@@ -879,7 +882,7 @@ async function refreshLocalModels(manual) {
 
 /* ---------- 阅卷模式切换与“只批答案”题目准备 ---------- */
 function setLocalMode(mode, opts) {
-  const next = mode === 'answers' ? 'answers' : 'full';
+  const next = mode === 'answers' ? 'answers' : (mode === 'photo' ? 'photo' : 'full');
   const changed = next !== LOCAL_MODE;
   const init = !!(opts && opts.init);
   LOCAL_MODE = next;
@@ -887,11 +890,16 @@ function setLocalMode(mode, opts) {
   document.querySelectorAll('input[name="localMode"]').forEach((r) => { r.checked = r.value === next; });
   const box = $('answerModeBox');
   if (box) box.style.display = next === 'answers' ? '' : 'none';
+  const camCard = $('cameraCard'), resCard = $('photoResultCard');
+  if (camCard) camCard.style.display = next === 'photo' ? '' : 'none';
+  if (resCard) resCard.style.display = next === 'photo' ? '' : 'none';
   const help = $('rubricHelp');
   if (help) {
     help.textContent = next === 'answers'
       ? '上方“只批答案模式 · 第一步”生成的题目、分值与评分建议会自动填入这里；也可以直接修改每题题目内容、满分与评分要求，改完点“保存评分设置”或“题目与评分细则无误，确认用于批改”。'
-      : '不必每次手工输入：导入照片后会自动识别题目、分配建议分值并给出详细评分建议，填入下面的题目列表；也可点“从已导入照片识别题目与评分建议”重新识别，或直接修改每道题的题目内容、满分与评分要求。';
+      : (next === 'photo'
+        ? '拍照评分会自动识别画面里的题目、分配每题满分并生成详细评分细则填到这里；可先拍照再核对修改，也可点“保存评分设置”后继续拍。'
+        : '不必每次手工输入：导入照片后会自动识别题目、分配建议分值并给出详细评分建议，填入下面的题目列表；也可点“从已导入照片识别题目与评分建议”重新识别，或直接修改每道题的题目内容、满分与评分要求。');
   }
   const autoBox = $('autoDetectToggle');
   if (autoBox) autoBox.disabled = next === 'answers';
@@ -904,12 +912,19 @@ function setLocalMode(mode, opts) {
       pm.style.fontWeight = '';
     }
   }
-  if (next === 'full' && changed) localAutoDetected = false;
+  if ((next === 'full' || next === 'photo') && changed) localAutoDetected = false;
+  if (next !== 'photo') { try { stopCamera(); } catch (e) { /* ignore */ } }
+  if (next === 'photo') {
+    try { renderPhotoResult(); refreshCameraList(); } catch (e) { /* ignore */ }
+    setTimeout(() => { try { openCamera(); } catch (e) { /* ignore */ } }, 80);
+  }
   if (changed || init) {
     renderLocalQueue(); updateLocalButtons();
     if (changed) log(next === 'answers'
       ? '已切换到“只批答案”模式：需先导入题目并生成评分细则，再导入只有答案的照片批改。'
-      : '已切换到“整卷识别”模式：导入含题目与作答的照片后自动识别题目再批改。');
+      : (next === 'photo'
+        ? '已切换到“拍照评分”模式：高拍仪/摄像头取景，拍照后自动识别题目、逐题判分并在图上圈出问题、标注可见得分/可见满分。'
+        : '已切换到“整卷识别”模式：导入含题目与作答的照片后自动识别题目再批改。'));
   }
 }
 
@@ -1045,8 +1060,20 @@ function clampScore(v, max) {
   if (!Number.isFinite(n)) return 0;
   return Math.round(Math.max(0, Math.min(max, n)) * 10) / 10;
 }
+function entryIsUnseen(e, qid) {
+  return !!(e && Array.isArray(e.unseen) && e.unseen.indexOf(qid) >= 0);
+}
+function entryVisibleQs(e) {
+  return RUBRIC.questions.filter((q) => !entryIsUnseen(e, q.id));
+}
+function entryVisibleMax(e) {
+  return Math.round(entryVisibleQs(e).reduce((a, q) => a + (Number(q.max) || 0), 0) * 10) / 10;
+}
 function localEntryTotal(e) {
-  return Math.round(RUBRIC.questions.reduce((a, q) => a + clampScore(e.scores && e.scores[q.id], q.max), 0) * 10) / 10;
+  return Math.round(entryVisibleQs(e).reduce((a, q) => a + clampScore(e.scores && e.scores[q.id], q.max), 0) * 10) / 10;
+}
+function entryTotalText(e) {
+  return localEntryTotal(e) + ' / ' + entryVisibleMax(e);
 }
 function loadLocalScores() {
   try {
@@ -1113,16 +1140,19 @@ function renderLocalQueue() {
   }
   box.innerHTML = LOCAL_QUEUE.map((e) => {
     const total = localEntryTotal(e);
-    const scoreInputs = RUBRIC.questions.map((q) =>
-      '<label class="small">' + esc(qLabel(q)) + ' <input type="number" data-q="' + esc(q.id) + '" min="0" max="' + q.max +
-      '" step="0.5" value="' + clampScore(e.scores && e.scores[q.id], q.max) + '"></label>').join('');
+    const scoreInputs = RUBRIC.questions.map((q) => {
+      if (entryIsUnseen(e, q.id)) return '<span class="small">' + esc(qLabel(q)) + ' 未拍到（不计）</span>';
+      return '<label class="small">' + esc(qLabel(q)) + ' <input type="number" data-q="' + esc(q.id) + '" min="0" max="' + q.max +
+        '" step="0.5" value="' + clampScore(e.scores && e.scores[q.id], q.max) + '"></label>';
+    }).join('');
     const tag = entryStatusTag(e);
     const saveBtnText = e.saved ? '已记录' : (e.scoreId ? '更新成绩' : '加入成绩列表');
+    const seenMax = entryVisibleMax(e);
     return '<div class="localrow ' + (e.saved ? 'done' : '') + '" data-id="' + e.id + '">' +
-      '<img src="' + esc(e.url) + '" alt="作业照片" data-preview="1" title="点击在下方放大查看">' +
+      '<img src="' + esc(e.url) + '" alt="作业照片" data-preview="1" title="' + (e.photoMode ? '点击查看标注图' : '点击在下方放大查看') + '">' +
       '<input type="text" class="lname" value="' + esc(e.name) + '" placeholder="学生姓名" title="学生姓名，默认取文件名">' +
       '<div class="sc">' + scoreInputs + '<span class="small ltag' + (e.status === 'failed' ? ' warn' : '') + '">' + esc(tag) + '</span></div>' +
-      '<b class="ltotal">' + total + ' / ' + RUBRIC.total + '</b>' +
+      '<b class="ltotal">' + total + ' / ' + seenMax + '</b>' +
       '<button data-save="1"' + (e.saved ? ' disabled' : '') + '>' + saveBtnText + '</button>' +
       '<button data-remove="1" class="danger">移除</button></div>';
   }).join('');
@@ -1144,7 +1174,7 @@ function renderLocalQueue() {
         entry.status = 'manual';
         entry.saved = false;
         const totalEl = row.querySelector('.ltotal');
-        if (totalEl) totalEl.textContent = localEntryTotal(entry) + ' / ' + RUBRIC.total;
+        if (totalEl) totalEl.textContent = entryTotalText(entry);
         const tagEl = row.querySelector('.ltag');
         if (tagEl) { tagEl.textContent = '手动给分'; tagEl.classList.remove('warn'); }
         const saveBtn = row.querySelector('[data-save]');
@@ -1155,8 +1185,16 @@ function renderLocalQueue() {
     });
     const img = row.querySelector('img[data-preview]');
     if (img) img.onclick = () => {
+      if (entry.photoMode) {
+        // 拍照评分：点缩略图回到标注结果，看红框/黄框与备注。
+        PHOTO_RESULT_ID = entry.id;
+        renderPhotoResult();
+        const card = $('photoResultCard');
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       const cap = '作业照片 · ' + entry.name + (entry.status === 'graded'
-        ? ' · ' + localEntryTotal(entry) + ' / ' + RUBRIC.total + ' 分' + (entry.needsReview ? '（待复核）' : '')
+        ? ' · ' + entryTotalText(entry) + ' 分' + (entry.needsReview ? '（待复核）' : '')
         : (entry.status === 'grading' ? ' · 批改中…' : (entry.status === 'failed' ? ' · 批改失败' : ' · 待批改')));
       openPhotoViewer(entry.url, cap);
     };
@@ -1190,17 +1228,26 @@ function updateLocalButtons() {
     const el = $(id);
     if (el) el.disabled = localGrading || localDetecting;
   });
+  const shoot = $('btnCameraShoot');
+  if (shoot) shoot.disabled = !(CAMERA_STREAM && !CAMERA_BUSY && !localGrading && !localDetecting);
 }
 function saveQueueEntry(entry) {
   const scores = {};
-  RUBRIC.questions.forEach((q) => { scores[q.id] = clampScore(entry.scores && entry.scores[q.id], q.max); });
+  RUBRIC.questions.forEach((q) => {
+    if (entryIsUnseen(entry, q.id)) return;
+    scores[q.id] = clampScore(entry.scores && entry.scores[q.id], q.max);
+  });
   const rec = {
     id: entry.scoreId || (entry.scoreId = 'r' + Date.now() + '_' + Math.floor(Math.random() * 10000)),
-    name: entry.name, fileName: entry.fileName, scores, score: localEntryTotal({ scores }),
+    name: entry.name, fileName: entry.fileName, scores, score: localEntryTotal({ scores, unseen: entry.unseen }),
     source: entry.source === 'auto' ? 'auto' : 'manual',
     confidence: entry.confidence != null ? entry.confidence : null,
     needsReview: !!entry.needsReview,
     reason: entry.autoReason || '',
+    photoMode: !!entry.photoMode,
+    unseen: Array.isArray(entry.unseen) ? entry.unseen.slice() : [],
+    visibleMax: entryVisibleMax(entry),
+    boxes: Array.isArray(entry.boxes) ? entry.boxes : [],
     time: new Date().toLocaleString('zh-CN')
   };
   const idx = LOCAL_SCORES.findIndex((r) => r.id === rec.id);
@@ -1209,7 +1256,8 @@ function saveQueueEntry(entry) {
   saveLocalScores();
   renderLocalScores();
   renderLocalQueue();
-  log('已记入成绩列表：' + rec.name + ' → ' + rec.score + ' / ' + RUBRIC.total + ' 分' + (entry.needsReview ? '（待复核）' : ''));
+  log('已记入成绩列表：' + rec.name + ' → ' + rec.score + ' / ' + rec.visibleMax + ' 分' +
+    (rec.unseen.length ? '（' + rec.unseen.length + ' 题未拍到，不参与本帧计分）' : '') + (entry.needsReview ? '（待复核）' : ''));
   return true;
 }
 function readFileAsDataURL(file) {
@@ -1231,7 +1279,8 @@ function cleanAiError(e) {
 async function callAiOnce(entry, mode, dataUrl, answerOnly) {
   const payload = {
     imageBase64: dataUrl, filename: entry.fileName, name: entry.name, rubric: RUBRIC, mode,
-    answerOnly: !!answerOnly
+    answerOnly: !!answerOnly,
+    photoMode: LOCAL_MODE === 'photo'
   };
   if (typeof window.__xqDesktopAI === 'function') {
     return await window.__xqDesktopAI(payload);
@@ -1263,10 +1312,17 @@ async function requestAiGrade(entry) {
 }
 function normalizeAiScores(data) {
   if (!data || !data.scores || typeof data.scores !== 'object') return null;
+  const rawUnseen = Array.isArray(data.unseen) ? data.unseen.map(String) : [];
   const scores = {}, details = [];
+  const unseen = [];
   let conf = 1, needs = false;
   const reasonParts = [];
   RUBRIC.questions.forEach((q) => {
+    if (rawUnseen.indexOf(String(q.id)) >= 0) {
+      // 拍照评分：画面里没拍到的题不计分，也不当 0 分。
+      unseen.push(q.id);
+      return;
+    }
     const raw = data.scores[q.id];
     const missing = raw === undefined || raw === null || raw === '';
     if (missing) needs = true;
@@ -1287,30 +1343,50 @@ function normalizeAiScores(data) {
     if (det && det.reason) reasonParts.push(qLabel(q) + '：' + det.reason);
   });
   if (conf < 0.6) needs = true;
-  const total = Math.round(RUBRIC.questions.reduce((a, q) => a + scores[q.id], 0) * 10) / 10;
-  return { scores, details, score: total, confidence: conf, needsReview: needs, reason: data.reason || reasonParts.join('；') };
+  const seenQs = RUBRIC.questions.filter((q) => unseen.indexOf(q.id) < 0);
+  const total = Math.round(seenQs.reduce((a, q) => a + (scores[q.id] || 0), 0) * 10) / 10;
+  const visibleMax = Math.round(seenQs.reduce((a, q) => a + (Number(q.max) || 0), 0) * 10) / 10;
+  const boxes = Array.isArray(data.boxes) ? data.boxes : [];
+  return {
+    scores, details, unseen, boxes,
+    score: total, visibleMax: visibleMax,
+    confidence: conf, needsReview: needs,
+    reason: data.reason || reasonParts.join('；')
+  };
 }
 async function recognizeLocalPhoto(entry) {
   try {
     const data = await requestAiGrade(entry);
     if (!data) throw new Error('未配置批改方式：桌面版请使用 API 视觉模型，或填写识别接口');
     let g = normalizeAiScores(data);
+    if (g && data.scores && typeof data.scores === 'object' && !Object.keys(data.scores).length && g.unseen.length === RUBRIC.questions.length && g.unseen.length > 0) {
+      throw new Error('画面里没有拍到任何题目，无法判分；请把卷面移入取景画面后重新拍照。');
+    }
     if (!g) {
       if (!data.recognizedText) throw new Error('批改结果缺少逐题分数（scores）或识别文本（recognizedText）');
       // 兼容旧接口：只返回识别文本时用内置规则判分
       g = applyRisk(grade(data.recognizedText), data.recognition || {});
     }
-    RUBRIC.questions.forEach((q) => { entry.scores[q.id] = clampScore(g.scores[q.id], q.max); });
+    RUBRIC.questions.forEach((q) => {
+      if ((g.unseen || []).indexOf(q.id) >= 0) { delete entry.scores[q.id]; return; }
+      entry.scores[q.id] = clampScore(g.scores[q.id], q.max);
+    });
     entry.source = 'auto';
     entry.manualEdited = false;
     entry.confidence = g.confidence;
     entry.needsReview = !!g.needsReview;
     entry.details = g.details || [];
+    entry.unseen = g.unseen || [];
+    entry.boxes = g.boxes || [];
+    entry.photoMode = LOCAL_MODE === 'photo';
+    entry.visibleMax = g.visibleMax != null ? g.visibleMax : RUBRIC.total;
     entry.autoReason = g.reason || '';
     entry.lastError = '';
     entry.usedFallback = data._fallbackFrom || '';
     entry.gradeMode = data._usedMode || '';
-    log('自动批改：' + entry.name + ' → ' + g.score + ' / ' + RUBRIC.total + ' 分（置信度 ' + Number(g.confidence || 0).toFixed(2) + '）' +
+    const shownMax = entry.unseen.length ? entry.visibleMax : RUBRIC.total;
+    log('自动批改：' + entry.name + ' → ' + g.score + ' / ' + shownMax + ' 分（置信度 ' + Number(g.confidence || 0).toFixed(2) + '）' +
+      (entry.unseen.length ? '；未拍到 ' + entry.unseen.map((id) => { const q = RUBRIC.questions.find((x) => x.id === id); return q ? qLabel(q) : id; }).join('、') : '') +
       (data._fallbackReason ? '（' + data._fallbackReason + '）' : (entry.usedFallback ? '（已从不可用方式自动改用通义 API）' : '')) +
       (g.needsReview ? '；待复核' : ''), g.needsReview ? 'w' : '');
     return g;
@@ -1327,7 +1403,8 @@ async function addLocalFile(file) {
     id: ++localSeq, name: guessNameFromFile(file.name), fileName: file.name,
     file, url: URL.createObjectURL(file),
     scores: Object.fromEntries(RUBRIC.questions.map((q) => [q.id, 0])),
-    saved: false, source: '', status: 'pending', manualEdited: false, lastError: ''
+    saved: false, source: '', status: 'pending', manualEdited: false, lastError: '',
+    photoMode: LOCAL_MODE === 'photo', unseen: [], boxes: []
   };
   LOCAL_QUEUE.push(entry);
   renderLocalQueue();
@@ -1395,6 +1472,7 @@ async function startLocalGrading() {
       if (e.usedFallback) fallback++;
       e.status = 'graded'; e.source = 'auto'; e.saved = false;
       saveQueueEntry(e);
+      if (LOCAL_MODE === 'photo') { PHOTO_RESULT_ID = e.id; renderPhotoResult(); }
     } else {
       fail++;
       e.status = 'failed';
@@ -1428,6 +1506,226 @@ function exportLocalCSV() {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ } }, 2000);
   log('已导出本地成绩 CSV：' + LOCAL_SCORES.length + ' 名学生。');
+}
+
+/* ---------- 拍照评分：摄像头取景、抓拍判分、图上圈出问题 ---------- */
+function setCameraMsg(text, warn) {
+  const el = $('cameraMsg');
+  if (!el) return;
+  el.textContent = text || '';
+  el.style.color = warn ? '#c0392b' : '';
+  el.style.fontWeight = warn ? '600' : '';
+}
+async function refreshCameraList() {
+  const sel = $('cameraDevice');
+  if (!sel) return;
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') return;
+  try {
+    const ds = await navigator.mediaDevices.enumerateDevices();
+    const cams = ds.filter((d) => d.kind === 'videoinput');
+    const prev = sel.value;
+    sel.innerHTML = cams.length
+      ? cams.map((c, i) => '<option value="' + esc(c.deviceId) + '">' + esc(c.label || ('摄像头 ' + (i + 1))) + '</option>').join('')
+      : '<option value="">未检测到摄像头（请检查高拍仪连接）</option>';
+    if (prev && cams.some((c) => c.deviceId === prev)) sel.value = prev;
+  } catch (e) { /* ignore */ }
+}
+function stopCamera() {
+  if (CAMERA_STREAM) {
+    try { CAMERA_STREAM.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ }
+    CAMERA_STREAM = null;
+  }
+  const v = $('cameraVideo');
+  if (v) { try { v.pause(); } catch (e) { /* ignore */ } v.srcObject = null; }
+  const st = $('cameraStage');
+  if (st) st.classList.remove('on');
+  const openBtn = $('btnCameraOpen'), closeBtn = $('btnCameraClose');
+  if (openBtn) openBtn.disabled = false;
+  if (closeBtn) closeBtn.disabled = true;
+  updateLocalButtons();
+}
+async function openCamera() {
+  const openBtn = $('btnCameraOpen'), closeBtn = $('btnCameraClose');
+  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+    setCameraMsg('当前环境不能直接调用摄像头（桌面版或 HTTPS 网页才能用）；仍可用“导入作业照片”选高拍仪拍好的照片。', true);
+    return false;
+  }
+  stopCamera();
+  setCameraMsg('正在打开摄像头…');
+  const sel = $('cameraDevice');
+  const devId = sel && sel.value ? sel.value : '';
+  const base = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+  const tryConstraints = async (withDevice) => {
+    const video = withDevice && devId
+      ? Object.assign({ deviceId: { exact: devId } }, base)
+      : Object.assign({ facingMode: 'environment' }, base);
+    return await navigator.mediaDevices.getUserMedia({ audio: false, video });
+  };
+  try {
+    let stream;
+    try { stream = await tryConstraints(true); } catch (e1) { stream = await tryConstraints(false); }
+    CAMERA_STREAM = stream;
+    const v = $('cameraVideo');
+    if (v) {
+      v.srcObject = stream;
+      try { await v.play(); } catch (e) { /* ignore autoplay rejection */ }
+    }
+    const st = $('cameraStage');
+    if (st) st.classList.add('on');
+    if (openBtn) openBtn.disabled = true;
+    if (closeBtn) closeBtn.disabled = false;
+    setCameraMsg('摄像头已开启：把整张卷面放进取景画面（拍到哪几题就按哪几题算分），点“拍照并评分”。');
+    refreshCameraList();
+    updateLocalButtons();
+    return true;
+  } catch (err) {
+    const name = (err && err.name) || '';
+    const tip = /NotAllowed/i.test(name) ? '系统或浏览器未授权使用摄像头，请在系统设置/地址栏授权后重试'
+      : /NotFound|DevicesNotFound/i.test(name) ? '未检测到摄像头设备，请检查高拍仪 USB 连接'
+      : /NotReadable|TrackStart/i.test(name) ? '摄像头被其他软件占用，请关闭占用程序后重试'
+      : ((err && err.message) || '未知错误');
+    setCameraMsg('打开摄像头失败：' + tip + '。也可以直接用“导入作业照片”。', true);
+    stopCamera();
+    return false;
+  }
+}
+async function captureFromCamera() {
+  if (CAMERA_BUSY) return;
+  if (LOCAL_MODE !== 'photo') return;
+  const v = $('cameraVideo');
+  if (!CAMERA_STREAM || !v || !v.videoWidth || !v.videoHeight) {
+    setCameraMsg('摄像头还没有画面，请先点“开启摄像头”。', true);
+    return;
+  }
+  CAMERA_BUSY = true;
+  try { updateLocalButtons(); } catch (e) { /* ignore */ }
+  try {
+    const cv = $('cameraCanvas');
+    cv.width = v.videoWidth; cv.height = v.videoHeight;
+    cv.getContext('2d').drawImage(v, 0, 0, v.videoWidth, v.videoHeight);
+    const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+    const blob = await (await fetch(dataUrl)).blob();
+    const file = new File([blob], '拍照.jpg', { type: 'image/jpeg' });
+    await addLocalFile(file);
+    const entry = LOCAL_QUEUE[LOCAL_QUEUE.length - 1];
+    if (!entry) throw new Error('抓拍画面失败');
+    entry.photoMode = true;
+    if (!localAutoDetected) {
+      setCameraMsg('正在识别画面里的题目并生成评分细则…');
+      const ok = await detectQuestionsFromPhoto(entry);
+      localAutoDetected = ok;
+      if (!ok) {
+        entry.status = 'failed';
+        setCameraMsg('题目识别未完成：' + (localDetectError || '请调整卷面位置后重拍') + '。可先在“题目与评分细则”中设置后再拍。', true);
+        return;
+      }
+      setCameraMsg('已识别 ' + RUBRIC.questions.length + ' 题（满分 ' + RUBRIC.total + ' 分），正在按细则判分…');
+    }
+    if (blockNonVisionLocalModel('cameraMsg')) { entry.status = 'failed'; return; }
+    const hasDesktopAI = typeof window.__xqDesktopAI === 'function';
+    const ep = ($('aiEndpoint') && $('aiEndpoint').value || '').trim();
+    if (!hasDesktopAI && !ep) { entry.status = 'failed'; setCameraMsg('拍照评分需在桌面版中使用，或在页面填写识别接口。', true); return; }
+    localGrading = true;
+    entry.status = 'grading'; entry.lastError = '';
+    updateLocalButtons(); renderLocalQueue();
+    setCameraMsg('正在判分当前这一帧…');
+    const g = await recognizeLocalPhoto(entry);
+    if (g) {
+      entry.status = 'graded'; entry.source = 'auto'; entry.saved = false;
+      saveQueueEntry(entry);
+      PHOTO_RESULT_ID = entry.id;
+      renderPhotoResult();
+      setCameraMsg('已完成：本帧可见得分 ' + localEntryTotal(entry) + ' / ' + entryVisibleMax(entry) + ' 分' +
+        (entry.unseen && entry.unseen.length ? '（' + entry.unseen.length + ' 题未拍到，不参与本帧计分）' : '') +
+        (entry.needsReview ? '；有黄框标记的题建议人工复核' : '') + '。可继续拍下一张。');
+    } else {
+      entry.status = 'failed';
+      setCameraMsg('判分失败：' + (entry.lastError || '请检查批改方式后重拍') + '。', true);
+      renderPhotoResult();
+    }
+  } catch (e) {
+    setCameraMsg('拍照评分出错：' + cleanAiError(e), true);
+    log('拍照评分出错：' + cleanAiError(e), 'w');
+  } finally {
+    localGrading = false;
+    CAMERA_BUSY = false;
+    renderLocalQueue(); updateLocalButtons();
+    try { renderPhotoResult(); } catch (e) { /* ignore */ }
+  }
+}
+function renderPhotoResult() {
+  const card = $('photoResultCard');
+  if (!card) return;
+  if (PHOTO_RESULT_ID == null) {
+    for (let i = LOCAL_QUEUE.length - 1; i >= 0; i--) {
+      if (LOCAL_QUEUE[i].photoMode && LOCAL_QUEUE[i].status === 'graded') { PHOTO_RESULT_ID = LOCAL_QUEUE[i].id; break; }
+    }
+  }
+  const e = LOCAL_QUEUE.find((x) => x.id === PHOTO_RESULT_ID);
+  const sumEl = $('photoResultSummary'), stage = $('photoStage'), list = $('photoIssueList'), unseenEl = $('photoUnseen');
+  if (!e || e.status !== 'graded' && !(e.photoMode && Array.isArray(e.boxes) && e.boxes.length)) {
+    if (sumEl) sumEl.textContent = '尚未拍照';
+    if (stage) stage.innerHTML = '<div class="small">拍照后会在这里显示判分标注图：每题得分、扣分位置和备注。</div>';
+    if (list) list.innerHTML = '';
+    if (unseenEl) unseenEl.style.display = 'none';
+    return;
+  }
+  const visibleQs = entryVisibleQs(e);
+  const total = localEntryTotal(e);
+  const max = entryVisibleMax(e);
+  if (sumEl) sumEl.textContent = '可见得分 ' + total + ' / 可见满分 ' + max + ' 分' + (e.needsReview ? ' · 待复核' : '');
+  const labels = (e.unseen || []).map((id) => { const q = RUBRIC.questions.find((x) => x.id === id); return q ? qLabel(q) : id; });
+  if (unseenEl) {
+    if (labels.length) {
+      unseenEl.style.display = '';
+      unseenEl.textContent = '未拍到（不参与本帧计分）：' + labels.join('、') + '。本帧得分与满分只按画面里拍到的 ' + visibleQs.length + ' 道题合计。';
+    } else if (visibleQs.length) {
+      unseenEl.style.display = 'none';
+    } else {
+      unseenEl.style.display = '';
+      unseenEl.textContent = '画面里没有拍到任何题目。';
+    }
+  }
+  const boxes = (e.boxes || []).filter((b) => b && Array.isArray(b.box) && b.box.length === 4);
+  if (stage) {
+    stage.innerHTML = '<div class="annot-wrap"><img src="' + esc(e.url) + '" alt="拍照评分标注图">' +
+      '<div class="annot-boxes">' + boxes.map((b, i) => {
+        const [x, y, w, h] = b.box;
+        const cls = b.type === 'review' ? 'review' : 'err';
+        const tip = (b.label || '') + ' ' + (b.desc || '') + (b.deduct ? '（扣 ' + b.deduct + ' 分）' : (b.type === 'review' ? '（待复核）' : ''));
+        return '<span class="annot-box ' + cls + '" data-i="' + i + '" title="' + esc(tip) + '" style="left:' + (x * 100).toFixed(2) + '%;top:' + (y * 100).toFixed(2) + '%;width:' + (w * 100).toFixed(2) + '%;height:' + (h * 100).toFixed(2) + '%"><i class="annot-no">' + (i + 1) + '</i></span>';
+      }).join('') + '</div></div>';
+  }
+  const detailOf = (q) => (e.details || []).find((d) => d && d.id === q.id) || null;
+  const rows = [];
+  visibleQs.forEach((q) => {
+    const d = detailOf(q);
+    const sc = clampScore(e.scores && e.scores[q.id], q.max);
+    rows.push('<li class="qsum" data-q="' + esc(q.id) + '" style="cursor:default">' +
+      '<span class="qtag">' + esc(qLabel(q)) + '</span>' +
+      '<span>得 <b>' + sc + '</b> / ' + q.max + ' 分</span>' +
+      '<span class="small">' + esc((d && d.reason) || '') + (d && d.needsReview ? '（建议复核）' : '') + '</span></li>');
+  });
+  boxes.forEach((b, i) => {
+    rows.push('<li class="issue" data-i="' + i + '">' +
+      '<span class="no">' + (i + 1) + '</span>' +
+      '<span class="qtag">' + esc(b.label || '') + '</span>' +
+      '<span>' + esc(b.desc || (b.type === 'review' ? '待人工复核' : '扣分点')) + '</span>' +
+      (b.deduct ? '<em class="deduct">扣 ' + b.deduct + ' 分</em>' : (b.type === 'review' ? '<em class="deduct review">待复核</em>' : '')) + '</li>');
+  });
+  if (list) {
+    list.innerHTML = rows.join('') || '<li style="cursor:default" class="small">这一帧没有标出扣分点。</li>';
+    list.querySelectorAll('li.issue').forEach((li) => {
+      const idx = li.dataset.i;
+      const box = stage && stage.querySelector('.annot-box[data-i="' + idx + '"]');
+      const hot = () => {
+        list.querySelectorAll('li.issue').forEach((x) => x.classList.toggle('hot', x === li));
+        if (stage) stage.querySelectorAll('.annot-box').forEach((x) => x.classList.toggle('hot', x === box));
+      };
+      li.onclick = hot;
+      if (box) box.onclick = hot;
+    });
+  }
 }
 
 /* ---------- 初始化与事件 ---------- */
@@ -1479,8 +1777,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 本地作业批改
   loadLocalScores();
   renderLocalScores();
-  try { if (localStorage.getItem(LOCAL_MODE_KEY) === 'answers') LOCAL_MODE = 'answers'; } catch (e) { /* ignore */ }
+  try {
+    const savedMode = localStorage.getItem(LOCAL_MODE_KEY);
+    if (savedMode === 'answers' || savedMode === 'photo') LOCAL_MODE = savedMode;
+  } catch (e) { /* ignore */ }
   setLocalMode(LOCAL_MODE, { init: true });
+  if ($('btnCameraOpen')) $('btnCameraOpen').onclick = () => openCamera();
+  if ($('btnCameraClose')) $('btnCameraClose').onclick = () => { stopCamera(); setCameraMsg('摄像头已关闭。'); };
+  if ($('btnCameraShoot')) $('btnCameraShoot').onclick = () => captureFromCamera();
+  if ($('cameraDevice')) $('cameraDevice').onchange = () => { if (CAMERA_STREAM) openCamera(); };
+  refreshCameraList();
   document.querySelectorAll('input[name="localMode"]').forEach((r) => {
     r.onchange = () => { if (r.checked) setLocalMode(r.value); };
   });
