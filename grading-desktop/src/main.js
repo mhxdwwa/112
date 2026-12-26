@@ -591,13 +591,26 @@ function runUiBridge(args, timeoutMs) {
   });
 }
 
+function mainWindowHwndArg() {
+  try {
+    if (!mainWindow || mainWindow.isDestroyed()) return '';
+    const buf = mainWindow.getNativeWindowHandle();
+    if (!buf || !buf.length) return '';
+    return (buf.length >= 8 ? buf.readBigUInt64LE(0) : BigInt(buf.readUInt32LE(0))).toString();
+  } catch (e) { return ''; }
+}
+
 async function chatRaw(mode, prompt, image) {
   const app = mode === 'workbuddy-chat' ? 'workbuddy' : 'doubao';
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xq-chat-'));
   try {
     const promptFile = path.join(tmp, 'prompt.txt');
     fs.writeFileSync(promptFile, prompt, 'utf8');
+    // 把阅卷软件自己的窗口句柄交给桥接：WorkBuddy/豆包 最小化或被阅卷窗口盖住时，
+    // 桥接会临时让路/恢复窗口完成输入，发送完再把阅卷窗口切回前台。
+    const selfHwnd = mainWindowHwndArg();
     const args = ['grade', '--app', app, '--prompt-file', promptFile, '--timeout', '150'];
+    if (selfHwnd) args.push('--self-hwnd', selfHwnd);
     // 生成评分细则时允许只发文字题目、不带图片。
     if (image) {
       const m = /^data:image\/([a-zA-Z0-9+.-]+);base64,([\s\S]+)$/.exec(image || '');
