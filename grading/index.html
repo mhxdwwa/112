@@ -5,257 +5,536 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>学勤管家 · 自动阅卷</title>
 <style>
- :root{--bg:#f5f6f8;--card:#fff;--line:#dfe3ea;--ink:#1d2430;--muted:#667085;--blue:#2563eb;--blue-s:#eff6ff;--green:#15803d;--green-s:#f0fdf4;--amber:#b45309;--amber-s:#fffbeb;--red:#b91c1c;--red-s:#fef2f2}
+ :root{
+  --bg:#f2f5fa;--card:#ffffff;--line:#e3e9f2;--line-2:#eef2f7;
+  --ink:#172033;--ink-2:#475467;--muted:#7a869c;
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-s:#eff5ff;--blue-b:#c7d9ff;
+  --green:#15803d;--green-s:#ecfdf3;--green-b:#bbf7d0;
+  --amber:#b45309;--amber-s:#fff8eb;--amber-b:#fde68a;
+  --red:#b91c1c;--red-s:#fef2f2;--red-b:#fecaca;
+  --navy:#0f1e3a;--radius:14px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px -10px rgba(16,24,40,.12);
+ }
  *{box-sizing:border-box}
- body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Microsoft YaHei",system-ui,sans-serif}
- header{background:#14213d;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
- header h1{margin:0;font-size:18px;font-weight:600}
- header .sub{font-size:12px;color:#c7d2fe}
- .badge{background:#1e3a5f;border:1px solid #3b5b8c;border-radius:999px;padding:4px 12px;font-size:12px;color:#dbeafe}
- .badge.ok{background:rgba(21,128,61,.35);border-color:#4ade80;color:#dcfce7}
- .badge.warn{background:rgba(180,83,9,.35);border-color:#fbbf24;color:#fef3c7}
- main{max-width:1440px;margin:18px auto;padding:0 18px;display:grid;grid-template-columns:1.35fr .9fr;gap:16px}
- .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
- .card h2{margin:0 0 12px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px}
- .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
- button,.btn{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;text-decoration:none;line-height:1.5}
- button:hover,.btn:hover{border-color:#94a3b8}
- button:disabled{opacity:.5;cursor:not-allowed}
- button.primary,.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
- button.primary:hover,.btn.primary:hover{background:#1d4ed8}
- button.danger{color:var(--red);border-color:#fecaca}
- select,input[type=number],input[type=text],input[type=url]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;background:#fff;font-family:inherit}
- .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
- .stat{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
- .stat .k{font-size:12px;color:var(--muted)}
- .stat .v{font-size:22px;font-weight:600}
- .bar{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:6px 0 12px}
- .bar>i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}
- table{width:100%;border-collapse:collapse;font-size:12px}
- th,td{padding:7px 6px;border-bottom:1px solid #eef1f5;text-align:left}
- th{color:var(--muted);font-weight:500;background:#fafbfc}
- .pill{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px}
- .ok{background:var(--green-s);color:var(--green)}
- .skip{background:var(--amber-s);color:var(--amber)}
- .pending{background:var(--blue-s);color:var(--blue)}
- .log{height:170px;overflow:auto;background:#0f172a;color:#cbd5e1;border-radius:8px;padding:10px;font:12px/1.7 Consolas,monospace}
- .log .w{color:#fcd34d}.log .e{color:#93c5fd}
- .rubric li{margin:5px 0;color:#374151}
- .preview{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
- .preview img{width:100%;display:block;max-height:430px;object-fit:contain;background:#fbfaf6}
- .preview .cap{padding:8px 12px;background:#f8fafc;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
- .note{background:var(--blue-s);border:1px solid #bfdbfe;color:#1e40af;border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:12px}
- .note.warn{background:var(--amber-s);border-color:#fde68a;color:#92400e}
- .small{font-size:12px;color:var(--muted)}
+ html{-webkit-text-size-adjust:100%}
+ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 "PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px}
+ h2,h3,p{margin:0}
  a{color:var(--blue);text-decoration:none}
  a:hover{text-decoration:underline}
- .bridge{border:1px dashed #cbd5e1;border-radius:10px;padding:12px 14px;background:#fbfcfe}
- .bridge.ok{background:var(--green-s);border-color:#bbf7d0}
- .bridge h3{margin:0 0 6px;font-size:14px}
- .bridge ol{margin:8px 0 8px 20px;padding:0;font-size:12px;color:#475569}
- .bridge ol li{margin:3px 0}
- .detail-modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+ code{background:#eef2f7;border-radius:4px;padding:1px 5px;font:12px/1.5 Consolas,"Courier New",monospace;color:#334155}
+
+ /* ---------- 顶部栏 ---------- */
+ header{background:radial-gradient(900px 220px at 8% -60%,#2d55a8 0%,transparent 62%),linear-gradient(135deg,#0e1c36 0%,#152a4e 100%);color:#fff;padding:15px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+ .brand{display:flex;align-items:center;gap:12px;min-width:0}
+ .brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#3b82f6,#60a5fa);display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 4px 12px rgba(37,99,235,.35)}
+ .brand-mark svg{width:20px;height:20px}
+ header h1{margin:0;font-size:18px;font-weight:650;letter-spacing:.5px;line-height:1.35}
+ header .sub{font-size:12px;color:#b9c8e6;line-height:1.5;margin-top:1px}
+ .top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ .who-chip{font-size:12px;color:#c6d4ee;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;display:inline-flex;align-items:center;gap:5px}
+ .who-chip b{color:#fff;font-weight:600}
+ .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 12px;font-size:12px;color:#dbe6fb;line-height:1.4}
+ .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#94a3b8;flex:none}
+ .badge.ok{background:rgba(22,163,74,.22);border-color:rgba(74,222,128,.55);color:#dcfce7}
+ .badge.ok::before{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.22)}
+ .badge.warn{background:rgba(217,119,6,.22);border-color:rgba(251,191,36,.5);color:#fef3c7}
+ .badge.warn::before{background:#fbbf24}
+
+ /* ---------- 工作区页签 ---------- */
+ .workspace-nav{position:sticky;top:0;z-index:30;background:rgba(242,245,250,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(227,233,242,.9)}
+ .nav-inner{max-width:1480px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+ .tabs{display:inline-flex;gap:6px;padding:5px;background:#e7ecf4;border-radius:15px}
+ .tab{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:transparent;border-radius:11px;padding:8px 16px 8px 12px;text-align:left;cursor:pointer;color:var(--ink-2);min-height:0;box-shadow:none}
+ .tab:hover{background:rgba(255,255,255,.55);border-color:transparent;color:var(--ink-2)}
+ .tab.active{background:#fff;color:var(--blue-d);border-color:#dbe5f5;box-shadow:0 1px 2px rgba(16,24,40,.06),0 4px 12px -4px rgba(16,24,40,.14)}
+ .tab-ico{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.75);border:1px solid var(--line);display:grid;place-items:center;flex:none;color:#64748b}
+ .tab-ico svg{width:16px;height:16px}
+ .tab.active .tab-ico{background:var(--blue-s);border-color:var(--blue-b);color:var(--blue)}
+ .tab-text{display:block;min-width:0}
+ .tab-text b{display:block;font-size:14px;font-weight:650;line-height:1.4}
+ .tab-text small{display:block;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4}
+ .tab.active small{color:#5a6b8c}
+
+ /* ---------- 总体布局 ---------- */
+ .app-shell{max-width:1480px;margin:0 auto;padding:20px 24px 44px;display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:20px;align-items:start}
+ .workspace{min-width:0}
+ .tab-panel[hidden]{display:none!important}
+ .sidebar{position:sticky;top:82px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 98px);overflow:auto;padding-bottom:2px;scrollbar-width:thin}
+ .sidebar .card{margin-bottom:0}
+
+ /* ---------- 卡片与标题 ---------- */
+ .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+ .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+ .card-title{display:flex;align-items:center;gap:10px;min-width:0}
+ .card-title h2{margin:0;font-size:15px;font-weight:650;letter-spacing:.2px;line-height:1.4}
+ .card-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--blue-s);color:var(--blue);border:1px solid var(--blue-b)}
+ .card-ico svg{width:16px;height:16px}
+ .card-ico.green{background:var(--green-s);color:var(--green);border-color:var(--green-b)}
+ .card-ico.amber{background:var(--amber-s);color:var(--amber);border-color:var(--amber-b)}
+ .card-ico.slate{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+ .step-num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(180deg,#3b82f6,#2563eb);color:#fff;font-size:13px;font-weight:700;box-shadow:0 3px 8px -2px rgba(37,99,235,.45)}
+ .hint{font-size:12px;color:var(--muted);line-height:1.5}
+ .status-pill{font-size:12px;color:#5b6b85;background:#f4f7fb;border:1px solid var(--line);border-radius:999px;padding:3px 10px;line-height:1.5;white-space:nowrap}
+ .status-pill.subtle{color:var(--muted);background:#fafbfd}
+ .help{font-size:12.5px;color:#5d6b82;line-height:1.75}
+ .small{font-size:12px;color:var(--muted);line-height:1.6}
+ .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+ /* ---------- 按钮 ---------- */
+ button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;border:1px solid #d5dce8;background:#fff;color:var(--ink);border-radius:9px;padding:7px 14px;font:500 13px/1.4 inherit;letter-spacing:.1px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s,box-shadow .15s,color .15s}
+ button:hover:not(:disabled),.btn:hover{border-color:#a7b8d4;background:#f8faff;color:var(--ink);text-decoration:none}
+ button.primary,.btn.primary{background:linear-gradient(180deg,#3b82f6,#2563eb);border-color:#2563eb;color:#fff;box-shadow:0 2px 6px rgba(37,99,235,.28)}
+ button.primary:hover:not(:disabled),.btn.primary:hover{background:linear-gradient(180deg,#2f74ea,#1d4ed8);border-color:#1d4ed8;color:#fff}
+ button.danger{color:var(--red);border-color:#fecaca;background:#fff}
+ button.danger:hover:not(:disabled){background:var(--red-s);border-color:#fca5a5;color:var(--red)}
+ button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+ button:focus-visible,.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.22)}
+ .btn-lg{min-height:40px;padding:9px 18px;font-size:14px;font-weight:600}
+ .btn-hero{min-height:42px;padding:9px 24px;font-size:14px;font-weight:650;box-shadow:0 6px 16px -6px rgba(37,99,235,.55)}
+
+ /* ---------- 表单 ---------- */
+ input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
+ select,input[type=text],input[type=number],input[type=url],input[type=password]{border:1px solid #d5dce8;border-radius:9px;padding:8px 10px;background:#fff;line-height:1.4;transition:border-color .15s,box-shadow .15s}
+ textarea{border:1px solid #d5dce8;border-radius:10px;padding:9px 11px;background:#fff;line-height:1.65;resize:vertical;transition:border-color .15s,box-shadow .15s}
+ select{appearance:none;-webkit-appearance:none;padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+ select:focus,input:focus,textarea:focus{outline:none;border-color:#7aa7f7;box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+ input[type=checkbox],input[type=radio]{accent-color:var(--blue);width:15px;height:15px;margin:0}
+ .field{display:flex;flex-direction:column;gap:5px;min-width:0}
+ .field-label{font-size:12px;color:var(--muted);line-height:1.4}
+ .field input,.field select,.field textarea{width:100%}
+ .field-grid{display:grid;gap:12px;align-items:end}
+ .suffix-input{display:flex;align-items:center;gap:6px}
+ .suffix-input input{width:86px;text-align:center;font-weight:600}
+ .suffix-input i{font-style:normal;font-size:12.5px;color:var(--muted)}
+ .field-hint{font-size:11px;color:var(--muted);line-height:1.45}
+ .textarea-full{width:100%;min-height:74px}
+ .check{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+ .msg{font-size:12.5px;color:var(--ink-2);margin-top:9px;line-height:1.6}
+ .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+ .toolbar .small{flex:1 1 160px;min-width:120px}
+
+ /* ---------- 阅卷模式 ---------- */
+ .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .mode-opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fafbfe;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+ .mode-opt:hover{border-color:#b9c9e6;background:#f7faff}
+ .mode-opt input{margin-top:3px;flex:none}
+ .mode-body{display:block;min-width:0}
+ .mode-body b{display:block;font-size:13.5px;font-weight:650;line-height:1.45}
+ .mode-body small{display:block;font-size:12px;color:var(--muted);line-height:1.55;margin-top:1px}
+ .mode-opt:has(input:checked){border-color:#7aa7f7;background:var(--blue-s);box-shadow:0 0 0 3px rgba(37,99,235,.09)}
+ .mode-opt:has(input:checked) .mode-body b{color:var(--blue-d)}
+ .subpanel{margin-top:14px;padding:14px 16px;border:1px dashed #93c5fd;border-radius:12px;background:#f8fbff}
+ .subpanel-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+ .subpanel-head h3{font-size:13.5px;font-weight:650;line-height:1.4}
+ .mini-step{font-size:11px;font-weight:600;color:var(--blue-d);background:#dbeafe;border-radius:6px;padding:1px 8px;line-height:1.7}
+
+ /* ---------- 题目与评分细则 ---------- */
+ .rubric-fields{grid-template-columns:minmax(0,1fr) 176px;margin-bottom:4px;align-items:start}
+ .rule-note{display:flex;align-items:flex-start;gap:9px;background:#f6f9ff;border:1px solid #dbe7fb;border-radius:11px;padding:10px 12px;margin:10px 0 12px}
+ .rule-tag{flex:none;font-size:11px;font-weight:650;color:var(--blue-d);background:#e3edff;border-radius:6px;padding:2px 8px;line-height:1.7;margin-top:1px}
+ .rule-note p{font-size:12.5px;color:#3f5478;line-height:1.75}
+ .rubric-editor{margin-top:4px}
+ .qeditrow{display:grid;grid-template-columns:92px minmax(160px,1fr) 78px auto;gap:8px;margin-bottom:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfcff;align-items:center}
+ .qeditrow input{width:100%;padding:7px 9px;font-size:13px;background:#fff;border:1px solid #d5dce8;border-radius:8px}
+ .qeditrow input[type=number]{text-align:center;font-weight:600}
+ .qeditrow button{padding:6px 12px;min-height:32px;font-size:12.5px}
+ .qeditrow textarea{grid-column:1 / -1;width:100%;min-height:120px;resize:vertical;line-height:1.7;font-size:12.5px;background:#fff;border:1px solid #d5dce8;border-radius:9px;padding:9px 11px;color:#334155}
+ .form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+ .form-actions .small{flex:1 1 160px}
+
+ /* ---------- 导入与批改 ---------- */
+ .pick-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px dashed #b9cdf5;border-radius:12px;background:#f8fbff;margin-bottom:12px}
+ .pick-msg{flex:1 1 200px;min-width:0;color:#475a7a;line-height:1.6}
+ .ai-bar{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+ .ai-bar .field{flex:1 1 320px;min-width:0}
+ .ai-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:1px}
+ .ai-tools .small{max-width:260px;line-height:1.5}
+ .disclosure{margin:2px 0 14px;border:1px solid var(--line);border-radius:11px;background:#fafbfe;padding:9px 12px}
+ .disclosure summary{cursor:pointer;font-size:12.5px;color:var(--ink-2);font-weight:500;line-height:1.6;outline:none}
+ .disclosure[open] summary{margin-bottom:10px;color:var(--blue-d)}
+ .cfg-grid{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:9px}
+ .cfg-grid .field{flex:1 1 200px}
+ .cfg-grid .field-key{flex:0 1 180px}
+ .action-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:2px}
+ .bar-sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+ .queue{margin-top:14px}
+ .queue>.small{padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:#fbfcfe;display:block}
+
+ /* ---------- 台账 / 成绩表 ---------- */
+ .table-wrap{border:1px solid var(--line);border-radius:11px;overflow:auto}
+ table{width:100%;border-collapse:collapse;font-size:12.5px}
+ .table-wrap table{min-width:680px}
+ th,td{padding:9px 11px;border-bottom:1px solid var(--line-2);text-align:left;white-space:nowrap}
+ thead th{background:#f7f9fc;color:#5b677c;font-weight:600;font-size:12px;line-height:1.5}
+ thead th .small{font-weight:400}
+ tbody td{color:#2b3648}
+ tbody tr:last-child td{border-bottom:none}
+ tbody tr:hover td{background:#fafcff}
+ td .small{white-space:normal}
+ .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11.5px;line-height:1.7;font-weight:500}
+ .pill.ok,.ok{background:var(--green-s);color:var(--green)}
+ .pill.skip,.skip{background:var(--amber-s);color:var(--amber)}
+ .pill.pending,.pending{background:var(--blue-s);color:var(--blue)}
+
+ /* ---------- 统计与进度 ---------- */
+ .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 12px}
+ .stat{position:relative;background:#f8faff;border:1px solid #e6edf9;border-radius:12px;padding:11px 14px;overflow:hidden}
+ .stat::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:#93b4f5}
+ .stat:nth-child(2)::before{background:#6ee7b7}
+ .stat:nth-child(3)::before{background:#c4b5fd}
+ .stat:nth-child(4)::before{background:#fcd34d}
+ .stat .k{font-size:12px;color:var(--muted);line-height:1.5}
+ .stat .v{font-size:23px;font-weight:700;color:var(--ink);letter-spacing:-.4px;line-height:1.3;font-variant-numeric:tabular-nums}
+ .bar{height:7px;background:#e6ecf5;border-radius:999px;overflow:hidden;margin:2px 0 14px}
+ .bar>i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa);width:0;border-radius:999px;transition:width .3s}
+
+ /* ---------- 提示条 ---------- */
+ .note{background:var(--blue-s);border:1px solid #bfdbfe;color:#1e40af;border-radius:11px;padding:10px 13px;font-size:12.5px;line-height:1.7;margin-bottom:12px}
+ .note.warn{background:var(--amber-s);border-color:var(--amber-b);color:#92400e}
+ .process-note{background:#f7f9fd;border-color:#dde6f5;color:#41536f;margin-bottom:12px}
+ .process-note b{color:#1e3a8a;margin-right:4px}
+ .console-actions{margin-bottom:14px}
+ .console-fields{grid-template-columns:112px minmax(150px,1fr) 124px minmax(190px,1.5fr);margin-bottom:0}
+
+ /* ---------- 连接状态（扩展/桌面版） ---------- */
+ .bridge{border:1px dashed #c8d4e6;border-radius:12px;padding:14px 16px;background:#fafbfe}
+ .bridge.ok{background:linear-gradient(180deg,#f2fdf5,#ffffff);border:1px solid var(--green-b)}
+ .bridge h3{margin:0 0 6px;font-size:14px;font-weight:650;line-height:1.45}
+ .bridge.ok h3{color:#166534}
+ .bridge ol{margin:10px 0;padding:0;list-style:none;counter-reset:bst}
+ .bridge ol li{position:relative;padding-left:26px;margin:6px 0;font-size:12.5px;color:#475569;line-height:1.7;counter-increment:bst}
+ .bridge ol li::before{content:counter(bst);position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:#e6effd;color:var(--blue-d);font-size:11px;font-weight:700;display:grid;place-items:center;line-height:1}
+ .bridge .row .btn{min-height:36px}
+
+ /* ---------- 预览 ---------- */
+ .preview{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+ .preview img{width:100%;display:block;max-height:460px;object-fit:contain;background:#fbfaf6}
+ .preview .cap{padding:9px 13px;background:#f8fafc;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+ .preview .cap:last-child{border-bottom:none}
+
+ /* ---------- 待确认面板 ---------- */
+ .livebox{border:1px solid #bfdbfe;background:#f8fbff;border-radius:12px;padding:14px;margin-bottom:4px;font-size:13px}
+ .livegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+ .livegrid img{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;max-height:360px;object-fit:contain}
+
+ /* ---------- 本地队列条目 ---------- */
+ .localrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;flex-wrap:wrap;background:#fff;transition:border-color .15s,background .15s}
+ .localrow img{width:84px;height:62px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#f8fafc;flex:none}
+ .localrow .lname{width:108px;padding:6px 8px}
+ .localrow .sc{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;flex:1;min-width:220px}
+ .localrow .sc label{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:12px}
+ .localrow input[type=number]{width:56px;padding:5px 6px;text-align:center}
+ .localrow .ltotal{min-width:68px;text-align:center;color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
+ .localrow.done{border-color:var(--green-b);background:#f7fdf9}
+ .localrow .ltag.warn{color:var(--amber)}
+ .localrow button{padding:6px 11px;min-height:32px;font-size:12.5px}
+
+ /* ---------- 右侧栏 ---------- */
+ .rubric-card .card-title h2{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+ .rubric{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;scrollbar-width:thin}
+ .rubric li{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fafbfe;color:#344054;font-size:12.5px;line-height:1.65}
+ .rubric li b{color:var(--blue-d);font-weight:650}
+ .rubric li .small{display:inline-block;margin-top:4px;color:var(--muted);font-size:11.5px;line-height:1.6}
+ .side-note{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+ .log{height:196px;overflow:auto;background:#0c1424;color:#c8d3e6;border-radius:10px;padding:11px 12px;font:12px/1.75 Consolas,"Cascadia Mono",monospace;border:1px solid #1e293b;scrollbar-width:thin}
+ .log .w{color:#fcd34d}
+ .log .e{color:#93c5fd}
+
+ /* ---------- 逐份核对弹窗 ---------- */
+ .detail-modal{position:fixed;inset:0;background:rgba(10,18,34,.58);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
  .detail-modal.open{display:flex}
- .detail-panel{background:#fff;border-radius:14px;width:min(1080px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
- .detail-head{position:sticky;top:0;background:#14213d;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
- .detail-head h3{margin:0;font-size:16px}
- .detail-head .x{background:transparent;border:1px solid #47648f;color:#fff;padding:4px 10px}
+ .detail-panel{background:#fff;border-radius:16px;width:min(1080px,100%);max-height:90vh;overflow:auto;box-shadow:0 24px 70px rgba(8,15,30,.35)}
+ .detail-head{position:sticky;top:0;background:#122446;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:2}
+ .detail-head h3{margin:0;font-size:16px;font-weight:600}
+ .detail-head .x{background:transparent;border:1px solid #47648f;color:#fff;padding:4px 12px;min-height:32px}
+ .detail-head .x:hover{background:rgba(255,255,255,.1);color:#fff;border-color:#7d98c4}
  .detail-body{padding:18px 20px}
- .dmeta{display:flex;gap:18px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13px}
+ .dmeta{display:flex;gap:18px;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:10px 14px;margin-bottom:14px;font-size:13px}
  .dmeta b{color:var(--blue)}
- .qcard{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
- .qcard .qh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;margin-bottom:6px}
- .qcard .qa{font:20px/1.5 'KaiTi','STKaiti','FangSong','Microsoft YaHei',cursive,serif;color:#1c3557;background:#fbfaf6;border:1px dashed #d8d3c8;border-radius:8px;padding:6px 10px;margin:6px 0}
- .qcard .qrule{font-size:12px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:5px 9px;margin:5px 0}
- .qcard .qwhy{font-size:12px;color:#1e40af;background:var(--blue-s);border-radius:6px;padding:5px 9px}
- .qcard .qwarn{font-size:12px;color:#92400e;background:var(--amber-s);border:1px solid #fde68a;border-radius:6px;padding:5px 9px;margin-top:5px}
+ .qcard{border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:10px}
+ .qcard .qh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;margin-bottom:6px;flex-wrap:wrap}
+ .qcard .qa{font:20px/1.55 "KaiTi","STKaiti","FangSong","Microsoft YaHei",cursive,serif;color:#1c3557;background:#fbfaf6;border:1px dashed #d8d3c8;border-radius:8px;padding:7px 11px;margin:6px 0}
+ .qcard .qrule{font-size:12px;color:#475569;background:#f8fafc;border-left:3px solid #94a3b8;padding:6px 10px;margin:5px 0;border-radius:0 6px 6px 0}
+ .qcard .qwhy{font-size:12px;color:#1e40af;background:var(--blue-s);border-radius:6px;padding:6px 10px}
+ .qcard .qwarn{font-size:12px;color:#92400e;background:var(--amber-s);border:1px solid var(--amber-b);border-radius:6px;padding:6px 10px;margin-top:5px}
  .dtabs{display:flex;gap:8px;margin:14px 0 8px}
  .dtabs button.on{background:var(--blue);border-color:var(--blue);color:#fff}
- .dimg{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fbfaf6}
+ .dimg{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fbfaf6}
  .dimg img{width:100%;display:block;max-height:460px;object-fit:contain}
  .dfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
  .dfoot input[type=number]{width:62px}
- .livebox{border:1px solid #bfdbfe;background:#f8fbff;border-radius:10px;padding:12px;margin-bottom:12px}
- .livegrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
- .livegrid img{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;max-height:360px;object-fit:contain}
- .localrow{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px;flex-wrap:wrap}
- .localrow img{width:96px;height:68px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;background:#fff;flex:none}
- .localrow .lname{width:130px}
- .localrow .sc{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex:1;min-width:220px}
- .localrow input[type=number]{width:56px}
- .localrow .ltotal{min-width:52px;text-align:center}
- .localrow.done{border-color:#bbf7d0;background:#f8fff9}
- .localrow .ltag.warn{color:var(--amber)}
- .step{font-size:13px;margin:14px 0 6px;color:#14213d}
- .qeditrow{display:grid;grid-template-columns:86px minmax(200px,1.55fr) 72px 50px;gap:6px;margin-bottom:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;align-items:center}
- .qeditrow input,.qeditrow textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px inherit;background:#fff}
- .qeditrow textarea{grid-column:1 / -1;min-height:110px;resize:vertical;line-height:1.6}
- .qeditrow button{padding:6px 8px;width:100%}
- @media(max-width:1000px){main{grid-template-columns:1fr}.livegrid{grid-template-columns:1fr}.qeditrow{grid-template-columns:1fr 1fr}}
+
+ /* ---------- 响应式 ---------- */
+ @media(max-width:1180px){
+  .app-shell{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .rubric{max-height:300px}
+ }
+ @media(max-width:860px){
+  header{padding:14px 16px}
+  .nav-inner{padding:10px 16px}
+  .app-shell{padding:16px}
+  .card{padding:15px 15px}
+  .sidebar{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .mode-grid{grid-template-columns:1fr}
+  .rubric-fields,.console-fields{grid-template-columns:1fr 1fr}
+  .rubric-fields .field:first-child{grid-column:1 / -1}
+  .console-fields .field-wide{grid-column:1 / -1}
+  .qeditrow{grid-template-columns:1fr 1fr 80px auto}
+  .livegrid{grid-template-columns:1fr}
+  .tabs{width:100%}
+  .tab{flex:1;min-width:0;padding:8px 10px}
+  .tab small{display:none}
+ }
 </style>
 </head>
 <body>
 <header>
- <div><h1>学勤管家 · 自动阅卷</h1><div class="sub" id="subTitle">读取本机已登录的七天网络阅卷任务，按评分要求逐份判分并提交</div></div>
- <div class="badge" id="extBadge">正在检测本机扩展…</div>
+ <div class="brand">
+  <div class="brand-mark" aria-hidden="true">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
+  </div>
+  <div>
+   <h1>学勤管家 · 自动阅卷</h1>
+   <div class="sub" id="subTitle">本地作业自动批改 · 七天网络在线阅卷 · 按评分细则逐题给分</div>
+  </div>
+ </div>
+ <div class="top-right">
+  <span class="who-chip">当前教师 <b id="who">-</b></span>
+  <span class="badge" id="extBadge">正在检测本机扩展…</span>
+ </div>
 </header>
-<main>
- <section>
+
+<nav class="workspace-nav" aria-label="阅卷方式">
+ <div class="nav-inner">
+  <div class="tabs" role="tablist" aria-label="切换工作区">
+   <button type="button" class="tab active" id="tabLocal" role="tab" aria-selected="true" aria-controls="panelLocal" data-tab="local">
+    <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg></span>
+    <span class="tab-text"><b>本地作业批改</b><small id="localHint">导入照片 · 自动识别题目 · 按细则给分 · 导出成绩</small></span>
+   </button>
+   <button type="button" class="tab" id="tabOnline" role="tab" aria-selected="false" aria-controls="panelOnline" data-tab="online">
+    <span class="tab-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg></span>
+    <span class="tab-text"><b>七天网络在线阅卷</b><small>读取待阅任务 · 按细则判分 · 回写分数</small></span>
+   </button>
+  </div>
+ </div>
+</nav>
+
+<main class="app-shell">
+ <div class="workspace">
   <div class="note warn" id="loginNotice" style="display:none">未在学勤管家中检测到教师登录状态，请先打开 <a href="/xueqinguanjia.html">学勤管家</a> 登录后再使用自动阅卷。</div>
 
-  <div class="card" id="bridgeCard">
-   <h2><span>浏览器桥接（本机扩展）</span><span class="small" id="bridgeHint">检测中…</span></h2>
-   <div id="bridgeBox"></div>
-  </div>
+  <!-- ============ 工作区一：本地作业批改 ============ -->
+  <section class="tab-panel" id="panelLocal" role="tabpanel" aria-labelledby="tabLocal">
+   <div id="localCard">
 
-  <div class="card">
-   <h2><span>阅卷控制台</span><span class="small" id="modeHint">尚未开始</span></h2>
-   <div class="row" style="margin-bottom:8px">
-    <span class="small">当前教师：<b id="who">-</b></span>
-    <button id="btnStart" class="primary" disabled>开始自动阅卷（七天网络）</button>
-    <button id="btnDemo">演示：用 6 份手写样张试跑</button>
-    <button id="btnStop" disabled>暂停</button>
-    <button class="danger" id="btnReset">清空台账</button>
-   </div>
-   <div class="row" style="margin-bottom:8px">
-    <label class="small">题组 tz <input type="text" id="tz" value="17" style="width:78px" title="七天网络题组编号，例如 17 或 19(3)"></label>
-    <label class="small">模式
-     <select id="mode">
-      <option value="review">逐份确认后提交</option>
-      <option value="auto">自动提交下一份</option>
-     </select>
-    </label>
-    <label class="small">间隔(ms) <input type="number" id="delay" value="600" min="0" max="3000" step="100" style="width:76px"></label>
-    <label class="small" title="可选：返回识别文本的视觉模型接口，留空则在待确认面板手动给分">识别接口
-     <input type="url" id="aiEndpoint" placeholder="留空=手动按原图给分" style="width:210px">
-    </label>
-   </div>
-   <div class="stats">
-    <div class="stat"><div class="k">总份数</div><div class="v" id="sTotal">0</div></div>
-    <div class="stat"><div class="k">已处理</div><div class="v" id="sDone">0</div></div>
-    <div class="stat"><div class="k">已提交均分</div><div class="v" id="sAvg">-</div></div>
-    <div class="stat"><div class="k">跳过待复核</div><div class="v" id="sSkip">0</div></div>
-   </div>
-   <div class="bar"><i id="bar"></i></div>
-   <div class="note" style="margin-bottom:10px">链路：扩展读取本机已登录的 <b>七天网络</b> 待阅清单与整卷原图 → 按评分要求判分 → 回写分数并进入下一份。账号登录、验证码与人机验证均由教师本人在七天网络页面完成。</div>
-   <div id="livePendingBox"></div>
-  </div>
+    <div class="card" id="modeCard">
+     <div class="card-head">
+      <div class="card-title"><span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span><h2>阅卷模式</h2></div>
+      <span class="hint">按作业照片内容选择</span>
+     </div>
+     <div class="mode-grid" id="localModeRow">
+      <label class="mode-opt">
+       <input type="radio" name="localMode" value="full" checked>
+       <span class="mode-body"><b>整卷识别</b><small>照片含题目和作答，自动识别题目后批改</small></span>
+      </label>
+      <label class="mode-opt">
+       <input type="radio" name="localMode" value="answers">
+       <span class="mode-body"><b>只批答案</b><small>先导入题目、生成评分细则，再批改只有答案的照片</small></span>
+      </label>
+     </div>
 
-  <div class="card">
-   <h2><span>逐份阅卷台账</span><span class="small" id="tblHint">尚未开始</span></h2>
-   <table>
-    <thead><tr><th>#</th><th>考生号</th><th>姓名</th><th>Q1</th><th>Q2</th><th>Q3</th><th>总分</th><th>置信度</th><th>状态</th><th>操作</th></tr></thead>
-    <tbody id="tbody"><tr><td colspan="10" class="small">点击"开始自动阅卷"或"演示"后，这里会逐份出现判分结果与提交状态。</td></tr></tbody>
-   </table>
-  </div>
-
-  <div class="card">
-   <h2>当前份整卷作答</h2>
-   <div class="preview" id="paperPreview"><div class="cap">等待开始后自动拉取整卷原图</div></div>
-  </div>
-
-  <div class="card" id="localCard">
-   <h2><span>本地作业导入与自动批改</span><span class="small" id="localHint">① 准备题目与评分细则 → ② 导入照片 → ③ 开始批改 → ④ 成绩列表</span></h2>
-
-   <div class="row" id="localModeRow" style="margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc">
-    <span class="small"><b>阅卷模式：</b></span>
-    <label class="small"><input type="radio" name="localMode" value="full" checked> 整卷识别（照片含题目和作答，自动识别题目后批改）</label>
-    <label class="small"><input type="radio" name="localMode" value="answers"> 只批答案（先导入题目、生成评分细则，再批改只有答案的照片）</label>
-   </div>
-
-   <div id="answerModeBox" style="display:none;border:1px dashed #93c5fd;background:#f8fbff;border-radius:10px;padding:12px 14px;margin-bottom:12px">
-    <div class="step" style="margin-top:0">只批答案模式 · 第一步：先导入题目并生成评分细则</div>
-    <div class="small" style="margin-bottom:8px">适用于作业照片里只有学生答案、没有题干的情况。下面两种方式任选一种导入题目：上传题目照片（试卷 / 课本页），或直接粘贴题目文字。软件会先解出每题并整理成标准解题过程，再把解题步骤逐条标上分值、常见错误扣分和书写宽容原则，自动回填到下方“评分设置”每题的“评分要求”输入框，请核对后再批改答案。</div>
-    <input type="file" id="questionPhotoFiles" accept="image/*" style="display:none">
-    <div class="row" style="margin-bottom:8px">
-      <button id="btnPickQuestionPhoto">导入题目照片（试卷 / 课本页）</button>
-      <span class="small">或把题目文字粘贴在下面：</span>
+     <div id="answerModeBox" class="subpanel" style="display:none">
+      <div class="subpanel-head"><span class="mini-step">只批答案 · 第一步</span><h3>先导入题目并生成评分细则</h3></div>
+      <p class="help" style="margin-bottom:10px">适用于作业照片里只有学生答案、没有题干的情况。下面两种方式任选一种导入题目：上传题目照片（试卷 / 课本页），或直接粘贴题目文字。软件会先解出每题并整理成标准解题过程，再把解题步骤逐条标上分值、常见错误扣分和书写宽容原则，自动回填到下方“评分设置”每题的“评分要求”输入框，请核对后再批改答案。</p>
+      <input type="file" id="questionPhotoFiles" accept="image/*" style="display:none">
+      <div class="row" style="margin-bottom:8px">
+       <button id="btnPickQuestionPhoto">导入题目照片（试卷 / 课本页）</button>
+       <span class="small">或把题目文字粘贴在下面：</span>
+      </div>
+      <textarea id="questionTextInput" class="textarea-full" rows="3" placeholder="例如：因式分解（1）2a+8；（2）x²-9；（3）4x²-4x+1。满分 100 分。"></textarea>
+      <div class="row" style="margin-top:10px">
+       <button class="primary" id="btnRubricFromText">用题目文字生成评分细则</button>
+       <button id="btnRubricConfirm">题目与评分细则无误，确认用于批改</button>
+      </div>
+      <div class="msg" id="prepareMsg">尚未导入题目。</div>
+     </div>
     </div>
-    <textarea id="questionTextInput" rows="3" placeholder="例如：因式分解（1）2a+8；（2）x²-9；（3）4x²-4x+1。满分 100 分。" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:13px/1.6 inherit;resize:vertical"></textarea>
-    <div class="row" style="margin-top:8px">
-      <button class="primary" id="btnRubricFromText">用题目文字生成评分细则</button>
-      <button id="btnRubricConfirm">题目与评分细则无误，确认用于批改</button>
-      <span class="small" id="prepareMsg">尚未导入题目。</span>
+
+    <div class="card" id="rubricCard">
+     <div class="card-head">
+      <div class="card-title"><span class="step-num">1</span><h2>题目与评分细则</h2></div>
+      <span class="hint">批改前先设好并保存</span>
+     </div>
+     <p class="help" id="rubricHelp">不必每次手工输入：导入照片后会自动识别题目、分配建议分值并给出详细评分建议，填入下面的题目列表；也可点“从已导入照片识别题目与评分建议”重新识别，或直接修改每道题的题目内容、满分与评分要求。</p>
+     <div class="rule-note">
+      <span class="rule-tag">评分规则</span>
+      <p>学生书写中属于本题正确解题思路、且依据正确的步骤，即使写得简略或方法不同也按细则给该步分（人性化给分）；思路不对、乱用条件、循环论证、用错判定定理的步骤不给分；模型只直接返回分数和一句话依据，不写长篇分析；模型拿不准、建议人工复核的题会自动标“待复核”，请对照原图核对。</p>
+     </div>
+     <div class="field-grid rubric-fields">
+      <label class="field"><span class="field-label">评分标题</span><input type="text" id="rubricTitleInput" placeholder="例如：第17题 因式分解"></label>
+      <label class="field" title="卷面印有“本题10分”等分值时按卷面分计；只有整页完全没有标注分值时，才按这个总分分配"><span class="field-label">无分值标注时总分</span><span class="suffix-input"><input type="number" id="detectTotal" value="100" min="1" max="1000" step="1"><i>分</i></span><span class="field-hint">卷面已印分值则按卷面分</span></label>
+     </div>
+     <div class="toolbar">
+      <button id="btnDetectQuestions">从已导入照片识别题目与评分建议</button>
+      <label class="check"><input type="checkbox" id="autoDetectToggle" checked> 导入照片时自动识别题目</label>
+      <span class="small" id="detectMsg"></span>
+     </div>
+     <div id="rubricEditor" class="rubric-editor"></div>
+     <div class="form-actions" style="margin-top:6px">
+      <button class="primary" id="btnSaveRubric">保存评分设置</button>
+      <button id="btnAddQuestion">＋ 添加题目</button>
+      <button id="btnResetRubric">恢复默认示例</button>
+      <span class="small" id="rubricMsg"></span>
+     </div>
+    </div>
+
+    <div class="card" id="batchCard">
+     <div class="card-head">
+      <div class="card-title"><span class="step-num">2</span><h2>导入作业照片并批改</h2></div>
+      <span class="hint">文件名如“张三.jpg”会自动填入姓名，可修改</span>
+     </div>
+     <div class="pick-bar">
+      <input type="file" id="localFiles" accept="image/*" multiple style="display:none">
+      <button class="primary btn-lg" id="btnLocalPick">导入作业照片（可多选）</button>
+      <span class="small pick-msg" id="localMsg">还没有导入照片。</span>
+     </div>
+     <div class="ai-bar">
+      <label class="field"><span class="field-label">批改方式（AI 引擎）</span>
+       <select id="localAiMode" title="软件会自动扫描本机已下载/运行的大模型（Ollama、LM Studio、vLLM 等），发现后直接出现在此下拉中，选中即可免密钥调用；也可选择本机豆包/WorkBuddy 对话窗口或 API。">
+        <option value="doubao-chat" selected>本机豆包对话（直接驱动已打开的豆包窗口）</option>
+        <option value="workbuddy-chat">本机 WorkBuddy 对话（直接驱动已打开的 WorkBuddy 窗口）</option>
+        <optgroup label="本机已扫描到的大模型（自动发现，免密钥）" id="localVlmGroup" style="display:none"></optgroup>
+        <option value="api">通义千问 API（千问3-VL / 学校代理，需密钥或本地接口）</option>
+        <option value="ark">豆包（火山方舟 API，缺密钥自动改用通义）</option>
+        <option value="local">本机 WorkBuddy CLI（需命令行已登录）</option>
+        <option value="workbuddy">本机 WorkBuddy 技能接口（需从 WorkBuddy 启动本软件）</option>
+       </select>
+      </label>
+      <div class="ai-tools">
+       <button type="button" id="btnLocalModels" title="重新扫描本机正在运行/已下载的本地大模型（Ollama、LM Studio、vLLM 等）">刷新本机模型</button>
+       <span class="small" id="localModelsMsg"></span>
+      </div>
+     </div>
+     <details id="aiConfigBox" class="disclosure">
+      <summary>接口设置：通义千问 / 本机 Qwen3-VL 等 OpenAI 兼容视觉模型（可选）</summary>
+      <div class="cfg-grid">
+       <label class="field"><span class="field-label">接口地址</span><input type="url" id="aiCfgBase" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1"></label>
+       <label class="field"><span class="field-label">模型</span><input type="text" id="aiCfgModel" placeholder="qwen3-vl-plus"></label>
+       <label class="field field-key"><span class="field-label">API Key</span><input type="password" id="aiCfgKey" placeholder="本地模型可留空"></label>
+       <button id="btnAiCfgSave">保存接口设置</button>
+      </div>
+      <div class="small" id="aiCfgMsg" style="margin-bottom:6px"></div>
+      <p class="help">选择“通义千问 API”时使用这里的配置。通义官方接口按量计费、需阿里云 DashScope API Key。若本机已下载并运行 Ollama、LM Studio、vLLM、llama.cpp、文本生成 WebUI 等本地模型服务，软件会自动扫描并把发现的模型直接加入上方“批改方式”下拉（标注“可识别图片”的视觉模型），“刷新本机模型”可随时重扫，无需在此手工填写；若使用其他本机地址，也可在此填入，地址为本机回环时可留空 Key。</p>
+     </details>
+     <div class="action-bar">
+      <button class="primary btn-hero" id="btnLocalGrade" disabled>开始批改</button>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <button id="btnLocalSaveAll">全部加入成绩列表</button>
+      <button id="btnLocalExport">导出成绩 CSV</button>
+      <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
+     </div>
+     <p class="help" style="margin-top:12px">操作：① 在上方设置并保存题目与分值 → ② 点“导入作业照片（可多选）”，文件名如 <code>张三.jpg</code> 会自动填姓名（可修改）→ ③ 点“开始批改”，逐张按评分设置识别并给分，成功的自动记入下方成绩列表，低置信度会标“待复核”，可对照照片手动改分 → ④ 成绩列表自动保存在本机，可导出 CSV。浏览器版需先在“七天网络在线阅卷 → 阅卷控制台”填写“识别接口”才能批改。</p>
+     <div id="localQueue" class="queue"></div>
+    </div>
+
+    <div class="card" id="scoresCard">
+     <div class="card-head">
+      <div class="card-title"><span class="step-num">3</span><h2>成绩列表</h2></div>
+      <span class="hint" id="localSummary"></span>
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead id="localScoresHead"></thead>
+       <tbody id="localScoresBody"></tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <!-- ============ 工作区二：七天网络在线阅卷 ============ -->
+  <section class="tab-panel" id="panelOnline" role="tabpanel" aria-labelledby="tabOnline" hidden>
+   <div class="card" id="bridgeCard">
+    <div class="card-head">
+     <div class="card-title"><span class="card-ico green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2A5 5 0 0 0 12 20.1l1-1"/></svg></span><h2>连接状态</h2></div>
+     <span class="status-pill" id="bridgeHint">检测中…</span>
+    </div>
+    <div id="bridgeBox"></div>
+   </div>
+
+   <div class="card" id="consoleCard">
+    <div class="card-head">
+     <div class="card-title"><span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg></span><h2>阅卷控制台</h2></div>
+     <span class="status-pill" id="modeHint">尚未开始</span>
+    </div>
+    <div class="action-bar console-actions">
+     <button id="btnStart" class="primary btn-lg" disabled>开始自动阅卷（七天网络）</button>
+     <button id="btnDemo">演示：用 6 份手写样张试跑</button>
+     <button id="btnStop" disabled>暂停</button>
+     <button class="danger" id="btnReset">清空台账</button>
+    </div>
+    <div class="field-grid console-fields">
+     <label class="field" title="七天网络题组编号，例如 17 或 19(3)"><span class="field-label">题组 tz</span><input type="text" id="tz" value="17"></label>
+     <label class="field"><span class="field-label">模式</span>
+      <select id="mode">
+       <option value="review">逐份确认后提交</option>
+       <option value="auto">自动提交下一份</option>
+      </select>
+     </label>
+     <label class="field" title="每份之间的间隔毫秒数（0 ~ 3000）"><span class="field-label">间隔 (ms)</span><input type="number" id="delay" value="600" min="0" max="3000" step="100"></label>
+     <label class="field field-wide" title="可选：返回识别文本的视觉模型接口，留空则在待确认面板手动给分"><span class="field-label">识别接口（可选）</span><input type="url" id="aiEndpoint" placeholder="留空 = 手动按原图给分"></label>
+    </div>
+    <div class="stats">
+     <div class="stat"><div class="k">总份数</div><div class="v" id="sTotal">0</div></div>
+     <div class="stat"><div class="k">已处理</div><div class="v" id="sDone">0</div></div>
+     <div class="stat"><div class="k">已提交均分</div><div class="v" id="sAvg">-</div></div>
+     <div class="stat"><div class="k">跳过待复核</div><div class="v" id="sSkip">0</div></div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="note process-note"><b>链路</b>扩展读取本机已登录的七天网络待阅清单与整卷原图 → 按评分要求判分 → 回写分数并进入下一份。账号登录、验证码与人机验证均由教师本人在七天网络页面完成。</div>
+    <div id="livePendingBox"></div>
+   </div>
+
+   <div class="card" id="ledgerCard">
+    <div class="card-head">
+     <div class="card-title"><span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg></span><h2>逐份阅卷台账</h2></div>
+     <span class="status-pill" id="tblHint">尚未开始</span>
+    </div>
+    <div class="table-wrap">
+     <table>
+      <thead><tr><th>#</th><th>考生号</th><th>姓名</th><th>Q1</th><th>Q2</th><th>Q3</th><th>总分</th><th>置信度</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="10" class="small">点击“开始自动阅卷”或“演示”后，这里会逐份出现判分结果与提交状态。</td></tr></tbody>
+     </table>
     </div>
    </div>
 
-   <h3 class="step">① 设置本次批改的题目与分值（批改前先设好并保存）</h3>
-   <div class="small" id="rubricHelp" style="margin-bottom:8px">不必每次手工输入：导入照片后会自动识别题目、分配建议分值并给出详细评分建议，填入下面的题目列表；也可点“从已导入照片识别题目与评分建议”重新识别，或直接修改每道题的题目内容、满分与评分要求。</div>
-   <div class="note" style="margin-bottom:8px">评分规则：学生书写中属于本题正确解题思路、且依据正确的步骤，即使写得简略或方法不同也按细则给该步分（人性化给分）；思路不对、乱用条件、循环论证、用错判定定理的步骤不给分；模型只直接返回分数和一句话依据，不写长篇分析；模型拿不准、建议人工复核的题会自动标“待复核”，请对照原图核对。</div>
-   <div class="row" style="margin-bottom:8px">
-    <label class="small">评分标题 <input type="text" id="rubricTitleInput" placeholder="例如：第17题 因式分解" style="width:min(420px,60vw)"></label>
-   </div>
-   <div class="row" style="margin-bottom:8px">
-    <label class="small" title="卷面印有“本题10分”等分值时按卷面分计；只有整页完全没有标注分值时，才按这个总分分配">无分值标注时总分 <input type="number" id="detectTotal" value="100" min="1" max="1000" step="1" style="width:72px"> 分（卷面已印分值则按卷面分）</label>
-    <button id="btnDetectQuestions">从已导入照片识别题目与评分建议</button>
-    <label class="small"><input type="checkbox" id="autoDetectToggle" checked> 导入照片时自动识别题目</label>
-    <span class="small" id="detectMsg"></span>
-   </div>
-   <div id="rubricEditor"></div>
-   <div class="row" style="margin:8px 0 12px">
-    <button id="btnAddQuestion">+ 添加题目</button>
-    <button class="primary" id="btnSaveRubric">保存评分设置</button>
-    <button id="btnResetRubric">恢复默认示例</button>
-    <span class="small" id="rubricMsg"></span>
-   </div>
-
-   <h3 class="step">② 导入作业照片并开始批改</h3>
-   <div class="row" style="margin-bottom:8px">
-    <input type="file" id="localFiles" accept="image/*" multiple style="display:none">
-    <button class="primary" id="btnLocalPick">导入作业照片（可多选）</button>
-    <label class="small">批改方式
-     <select id="localAiMode" title="软件会自动扫描本机已下载/运行的大模型（Ollama、LM Studio、vLLM 等），发现后直接出现在此下拉中，选中即可免密钥调用；也可选择本机豆包/WorkBuddy 对话窗口或 API。">
-      <option value="doubao-chat" selected>本机豆包对话（直接驱动已打开的豆包窗口）</option>
-      <option value="workbuddy-chat">本机 WorkBuddy 对话（直接驱动已打开的 WorkBuddy 窗口）</option>
-      <optgroup label="本机已扫描到的大模型（自动发现，免密钥）" id="localVlmGroup" style="display:none"></optgroup>
-      <option value="api">通义千问 API（千问3-VL / 学校代理，需密钥或本地接口）</option>
-      <option value="ark">豆包（火山方舟 API，缺密钥自动改用通义）</option>
-      <option value="local">本机 WorkBuddy CLI（需命令行已登录）</option>
-      <option value="workbuddy">本机 WorkBuddy 技能接口（需从 WorkBuddy 启动本软件）</option>
-     </select>
-    </label>
-    <button type="button" id="btnLocalModels" title="重新扫描本机正在运行/已下载的本地大模型（Ollama、LM Studio、vLLM 等）">刷新本机模型</button>
-    <span class="small" id="localModelsMsg"></span>
-    <button class="primary" id="btnLocalGrade" disabled>开始批改</button>
-    <button id="btnLocalSaveAll">全部加入成绩列表</button>
-    <button id="btnLocalExport">导出成绩 CSV</button>
-    <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
-    <span class="small" id="localMsg">还没有导入照片。</span>
-   </div>
-   <details id="aiConfigBox" style="margin-bottom:8px">
-    <summary class="small" style="cursor:pointer">接口设置：通义千问 / 本机 Qwen3-VL 等 OpenAI 兼容视觉模型（可选）</summary>
-    <div class="row" style="margin-top:6px">
-     <label class="small">接口地址 <input type="url" id="aiCfgBase" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" style="width:290px"></label>
-     <label class="small">模型 <input type="text" id="aiCfgModel" placeholder="qwen3-vl-plus" style="width:150px"></label>
-     <label class="small">API Key <input type="password" id="aiCfgKey" placeholder="本地模型可留空" style="width:170px"></label>
-     <button id="btnAiCfgSave">保存接口设置</button>
-     <span class="small" id="aiCfgMsg"></span>
+   <div class="card" id="previewCard">
+    <div class="card-head">
+     <div class="card-title"><span class="card-ico slate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span><h2>当前份整卷作答</h2></div>
     </div>
-    <div class="small">选择“通义千问 API”时使用这里的配置。通义官方接口按量计费、需阿里云 DashScope API Key。若本机已下载并运行 Ollama、LM Studio、vLLM、llama.cpp、文本生成 WebUI 等本地模型服务，软件会自动扫描并把发现的模型直接加入上方“批改方式”下拉（标注“可识别图片”的视觉模型），“刷新本机模型”可随时重扫，无需在此手工填写；若使用其他本机地址，也可在此填入，地址为本机回环时可留空 Key。</div>
-   </details>
-   <div class="small" style="margin-bottom:8px">操作：① 在上方设置并保存题目与分值 → ② 点“导入作业照片（可多选）”，文件名如 <code>张三.jpg</code> 会自动填姓名（可修改）→ ③ 点“开始批改”，逐张按评分设置识别并给分，成功的自动记入下方成绩列表，低置信度会标“待复核”，可对照照片手动改分 → ④ 成绩列表自动保存在本机，可导出 CSV。浏览器版需在页面顶部“识别接口”填写识别服务地址才能批改。</div>
-   <div id="localQueue"></div>
+    <div class="preview" id="paperPreview"><div class="cap">等待开始后自动拉取整卷原图</div></div>
+   </div>
+  </section>
+ </div>
 
-   <h3 class="step">③ 成绩列表（姓名 → 各题得分 → 总分）</h3>
-   <div class="small" id="localSummary" style="margin-bottom:4px"></div>
-   <table>
-    <thead id="localScoresHead"></thead>
-    <tbody id="localScoresBody"></tbody>
-   </table>
-  </div>
- </section>
-
- <section>
-  <div class="card">
-   <h2><span id="rubricTitle">评分要求</span></h2>
+ <aside class="sidebar">
+  <div class="card rubric-card">
+   <div class="card-head">
+    <div class="card-title"><span class="card-ico amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span><h2 id="rubricTitle">评分要求</h2></div>
+   </div>
    <ul class="rubric" id="rubricList"></ul>
-   <div class="small">这里显示当前生效的评分设置；可在左侧“本地作业导入与自动批改”的“① 设置本次批改的题目与分值”中修改题目、分值与评分要求并保存。七天网络演示/规则判分仍使用内置因式分解规则；本地作业自动批改按当前评分设置由 AI 逐题给分。</div>
+   <p class="side-note">这里显示当前生效的评分设置；可在“本地作业批改”的“题目与评分细则”中修改题目、分值与评分要求并保存。七天网络演示/规则判分仍使用内置因式分解规则；本地作业自动批改按当前评分设置由 AI 逐题给分。</p>
   </div>
-  <div class="card">
-   <h2>接口与运行日志</h2>
+  <div class="card log-card">
+   <div class="card-head">
+    <div class="card-title"><span class="card-ico slate" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-5-6-5M12 19h8"/></svg></span><h2>运行日志</h2></div>
+    <span class="status-pill subtle">实时</span>
+   </div>
    <div class="log" id="log"></div>
   </div>
- </section>
+ </aside>
 </main>
 
 <div class="detail-modal" id="detailModal">

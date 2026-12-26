@@ -67,6 +67,21 @@ function renderLogin() {
   $('loginNotice').style.display = u ? 'none' : '';
 }
 
+/* ---------- 工作区页签：本地作业批改 / 七天网络在线阅卷 ---------- */
+const TAB_KEY = 'xq_grading_tab_v1';
+function switchTab(name) {
+  const next = name === 'online' ? 'online' : 'local';
+  document.querySelectorAll('.workspace-nav [data-tab]').forEach((btn) => {
+    const on = btn.getAttribute('data-tab') === next;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const lp = $('panelLocal'), op = $('panelOnline');
+  if (lp) lp.hidden = next !== 'local';
+  if (op) op.hidden = next !== 'online';
+  try { localStorage.setItem(TAB_KEY, next); } catch (e) { /* ignore */ }
+}
+
 /* ---------- 判分规则（与本地原型一致） ---------- */
 function norm(s) {
   return String(s || '').replace(/~~[\s\S]*?~~/g, '')
@@ -364,6 +379,7 @@ async function loadDemo() {
 }
 async function runDemo() {
   if (S.running) return;
+  switchTab('online');
   let samples;
   try { samples = await loadDemo(); } catch (e) { log(e.message, 'w'); return; }
   resetState();
@@ -463,6 +479,7 @@ function buildLiveRecord(item, imgUrl, result, status, recognizedText, recogniti
 }
 async function startLive() {
   if (S.running) return;
+  switchTab('online');
   if (EXT.state !== 'connected') { log('请先安装并连接浏览器扩展。', 'w'); return; }
   const user = getSessionUser();
   if (!user) { log('请先在学勤管家登录教师账号，再回到本页。', 'w'); return; }
@@ -1393,6 +1410,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   renderLogin();
   renderAll();
+  document.querySelectorAll('.workspace-nav [data-tab]').forEach((btn) => {
+    btn.onclick = () => switchTab(btn.getAttribute('data-tab'));
+  });
+  let initTab = 'local';
+  try { initTab = localStorage.getItem(TAB_KEY) || 'local'; } catch (e) { /* ignore */ }
+  const urlTab = new URLSearchParams(location.search).get('tab');
+  if (urlTab === 'online' || urlTab === 'local') initTab = urlTab;
+  switchTab(initTab);
   $('btnStart').onclick = () => startLive();
   $('btnDemo').onclick = () => runDemo();
   $('btnStop').onclick = () => {
