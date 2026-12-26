@@ -451,12 +451,15 @@
       <span class="hint">拍到哪几题就按哪几题算分；未入镜的题单列“未拍到”，不参与本帧计分</span>
      </div>
      <div class="row" style="margin-bottom:10px">
-      <label class="field" style="min-width:230px"><span class="field-label">摄像头设备（高拍仪一般显示为 USB 摄像头）</span><select id="cameraDevice"></select></label>
+      <label class="field" style="min-width:230px"><span class="field-label">摄像头设备（高拍仪一般显示为 USB Camera 等摄像头设备）</span><select id="cameraDevice"></select></label>
+      <button type="button" id="btnCameraRefresh" class="btn-outline" title="插拔高拍仪或安装驱动后刷新设备列表">刷新设备</button>
       <button type="button" id="btnCameraOpen" class="btn-outline">开启摄像头</button>
       <button type="button" id="btnCameraClose" disabled>关闭摄像头</button>
+      <button type="button" id="btnCameraLight" class="btn-outline" style="display:none" title="仅当高拍仪驱动支持时显示，用来开关机身补光灯">补光灯</button>
       <button type="button" class="primary" id="btnCameraShoot" disabled>拍照并评分</button>
      </div>
-     <div class="msg" id="cameraMsg" style="margin:0 0 8px">点“开启摄像头”后把整张卷面放进取景画面，再点“拍照并评分”。</div>
+     <div class="msg" id="cameraMsg" style="margin:0 0 4px">点“开启摄像头”后把整张卷面放进取景画面，再点“拍照并评分”。</div>
+     <div class="small" id="cameraInfo" style="margin:0 0 8px"></div>
      <div class="camera-stage" id="cameraStage">
       <video id="cameraVideo" playsinline muted autoplay></video>
       <div class="camera-empty" id="cameraEmpty">摄像头未开启</div>
