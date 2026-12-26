@@ -304,6 +304,35 @@
  .photo-stage.zoomed img{max-width:none;max-height:none;margin:0 auto;cursor:zoom-out}
  @media(max-width:640px){.photo-viewer{padding:10px}.photo-box{width:100%;max-height:96vh}.photo-head h3{font-size:13.5px}}
 
+ /* ---------- 拍照评分：摄像头取景与问题标注 ---------- */
+ .camera-stage{position:relative;background:#0b1220;border-radius:12px;overflow:hidden;display:flex;justify-content:center;align-items:center;min-height:220px}
+ .camera-stage video{width:100%;max-height:440px;object-fit:contain;display:block;background:#0b1220}
+ .camera-empty{position:absolute;inset:0;display:grid;place-items:center;color:#94a3b8;font-size:13px;pointer-events:none}
+ .camera-stage.on .camera-empty{display:none}
+ .annot-stage{margin-top:10px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;justify-content:center;min-height:96px;align-items:center}
+ .annot-wrap{position:relative;display:inline-block;max-width:100%;line-height:0}
+ .annot-wrap img{max-width:100%;max-height:600px;display:block;border-radius:8px;background:#fff}
+ .annot-boxes{position:absolute;inset:0}
+ .annot-box{position:absolute;border:2px solid var(--red);background:rgba(185,28,28,.10);border-radius:4px;cursor:pointer;line-height:1;transition:background .15s,box-shadow .15s}
+ .annot-box.review{border-color:var(--amber);background:rgba(180,83,9,.10)}
+ .annot-box.hot,.annot-box:hover{background:rgba(185,28,28,.22);box-shadow:0 0 0 2px rgba(185,28,28,.35)}
+ .annot-box.review.hot,.annot-box.review:hover{background:rgba(180,83,9,.22);box-shadow:0 0 0 2px rgba(180,83,9,.35)}
+ .annot-no{position:absolute;left:-8px;top:-9px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red);color:#fff;font:700 10.5px/18px Arial,sans-serif;font-style:normal;text-align:center}
+ .annot-box.review .annot-no{background:var(--amber)}
+ .photo-issues{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+ .photo-issues li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12.5px;cursor:pointer;background:#fff;line-height:1.6}
+ .photo-issues li:hover,.photo-issues li.hot{background:#f8fbff;border-color:#b9c9e6}
+ .photo-issues .qtag{font-weight:650;color:var(--ink);background:#f1f5f9;border-radius:6px;padding:1px 7px;font-size:12px}
+ .photo-issues .no{font-weight:700;color:var(--red);min-width:16px}
+ .photo-issues .deduct{color:var(--red);font-style:normal;font-weight:600;margin-left:auto}
+ .photo-issues .deduct.review{color:var(--amber)}
+ .photo-unseen{display:none;margin-bottom:8px;color:var(--amber);background:var(--amber-s);border:1px solid var(--amber-b);border-radius:9px;padding:6px 10px;font-size:12px;line-height:1.6}
+ .photo-legend{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);line-height:1.5}
+ .legend-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-1px}
+ .legend-dot.err{background:var(--red)}
+ .legend-dot.warn{background:var(--amber)}
+ .camera-card{background:linear-gradient(180deg,#f7fbff,#ffffff);border:1px solid #cfe0fb}
+
  /* ---------- 响应式 ---------- */
  @media(max-width:1180px){
   .app-shell{grid-template-columns:minmax(0,1fr)}
@@ -400,6 +429,10 @@
         <input type="radio" name="localMode" value="answers">
         <span class="mode-body"><b>只批答案</b><small>先导题再批答案</small></span>
        </label>
+       <label class="mode-opt">
+        <input type="radio" name="localMode" value="photo">
+        <span class="mode-body"><b>拍照评分</b><small>高拍仪取景 · 圈出问题</small></span>
+       </label>
       </div>
       <div class="topbar-msgs">
        <span class="small" id="localModelsMsg"></span>
@@ -409,6 +442,37 @@
        <button type="button" id="btnOpenAiCfg" title="配置通义千问 / 本机 Qwen3-VL 等 OpenAI 兼容视觉模型接口">接口设置</button>
       </div>
      </div>
+    </div>
+
+    <!-- 拍照评分：高拍仪 / 摄像头取景（仅在该模式下显示） -->
+    <div id="cameraCard" class="card camera-card" style="display:none">
+     <div class="card-head">
+      <div class="card-title"><span class="card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg></span><h2>高拍仪 / 摄像头取景</h2></div>
+      <span class="hint">拍到哪几题就按哪几题算分；未入镜的题单列“未拍到”，不参与本帧计分</span>
+     </div>
+     <div class="row" style="margin-bottom:10px">
+      <label class="field" style="min-width:230px"><span class="field-label">摄像头设备（高拍仪一般显示为 USB 摄像头）</span><select id="cameraDevice"></select></label>
+      <button type="button" id="btnCameraOpen" class="btn-outline">开启摄像头</button>
+      <button type="button" id="btnCameraClose" disabled>关闭摄像头</button>
+      <button type="button" class="primary" id="btnCameraShoot" disabled>拍照并评分</button>
+     </div>
+     <div class="msg" id="cameraMsg" style="margin:0 0 8px">点“开启摄像头”后把整张卷面放进取景画面，再点“拍照并评分”。</div>
+     <div class="camera-stage" id="cameraStage">
+      <video id="cameraVideo" playsinline muted autoplay></video>
+      <div class="camera-empty" id="cameraEmpty">摄像头未开启</div>
+     </div>
+     <canvas id="cameraCanvas" style="display:none"></canvas>
+    </div>
+
+    <!-- 拍照评分：标注结果（红框=扣分点，黄框=待复核） -->
+    <div id="photoResultCard" class="card" style="display:none">
+     <div class="card-head">
+      <div class="card-title"><h2>拍照评分结果</h2><span class="status-pill" id="photoResultSummary">尚未拍照</span></div>
+      <span class="photo-legend"><i class="legend-dot err"></i>红框：扣分点<i class="legend-dot warn"></i>黄框：待复核</span>
+     </div>
+     <div class="photo-unseen" id="photoUnseen"></div>
+     <div class="annot-stage" id="photoStage"><div class="small">拍照后会在这里显示判分标注图：每题得分、扣分位置和备注。</div></div>
+     <ul class="photo-issues" id="photoIssueList"></ul>
     </div>
 
     <!-- 只批答案模式第一步（仅在该模式下显示） -->
