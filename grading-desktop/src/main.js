@@ -350,9 +350,13 @@ function buildGradingPrompt(rubric, opts) {
 function parseJsonFromModel(text) {
   let s = String(text || '').trim();
   s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-  try { return JSON.parse(s); } catch (e) { /* fall through */ }
+  let v = parseJsonTry(s);
+  if (v !== undefined) return v;
   const a = s.indexOf('{'), b = s.lastIndexOf('}');
-  if (a >= 0 && b > a) return JSON.parse(s.slice(a, b + 1));
+  if (a >= 0 && b > a) {
+    v = parseJsonTry(s.slice(a, b + 1));
+    if (v !== undefined) return v;
+  }
   throw new Error('模型返回不是合法 JSON');
 }
 
@@ -600,7 +604,7 @@ function mainWindowHwndArg() {
   } catch (e) { return ''; }
 }
 
-async function chatRaw(mode, prompt, image) {
+async function chatRaw(mode, prompt, image, task) {
   const app = mode === 'workbuddy-chat' ? 'workbuddy' : 'doubao';
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xq-chat-'));
   try {
@@ -609,7 +613,7 @@ async function chatRaw(mode, prompt, image) {
     // 把阅卷软件自己的窗口句柄交给桥接：WorkBuddy/豆包 最小化或被阅卷窗口盖住时，
     // 桥接会临时让路/恢复窗口完成输入，发送完再把阅卷窗口切回前台。
     const selfHwnd = mainWindowHwndArg();
-    const args = ['grade', '--app', app, '--prompt-file', promptFile, '--timeout', '150'];
+    const args = ['grade', '--app', app, '--prompt-file', promptFile, '--timeout', '150', '--task', task || 'grade'];
     if (selfHwnd) args.push('--self-hwnd', selfHwnd);
     // 生成评分细则时允许只发文字题目、不带图片。
     if (image) {
@@ -877,26 +881,71 @@ async function callWorkBuddySkill(prompt, image) {
   return { content, model };
 }
 
-function parseLooseJson(text) {
-  let s = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
-  try { return JSON.parse(s); } catch (e) { /* fall through */ }
-  const a = s.indexOf('{');
-  if (a >= 0) {
-    let depth = 0, instr = false, esc = false;
-    for (let j = a; j < s.length; j++) {
-      const c = s[j];
-      if (instr) {
-        if (esc) esc = false;
-        else if (c === '\\') esc = true;
-        else if (c === '"') instr = false;
-      } else {
-        if (c === '"') instr = true;
-        else if (c === '{') depth++;
-        else if (c === '}') { depth--; if (depth === 0) { try { return JSON.parse(s.slice(a, j + 1)); } catch (e) { break; } } }
-      }
+// 长回复经 UIA 文本节点分行重组后，字符串值里可能混入真实换行/制表符（JSON 不允许裸控制字符）。
+// 只在字符串内部把控制字符转义，结构空白与键名保持不变。
+function repairJsonControls(text) {
+  let out = '';
+  let instr = false, esc = false;
+  for (const ch of String(text || '')) {
+    if (instr) {
+      if (esc) { out += ch; esc = false; continue; }
+      if (ch === '\\') { out += ch; esc = true; continue; }
+      if (ch === '"') { instr = false; out += ch; continue; }
+      if (ch === '\n') { out += '\\n'; continue; }
+      if (ch === '\r') continue;
+      if (ch === '\t') { out += '\\t'; continue; }
+      if (ch < ' ') continue;
+      out += ch;
+    } else {
+      if (ch === '"') instr = true;
+      out += ch;
     }
   }
-  return null;
+  return out;
+}
+
+function parseJsonTry(s) {
+  try { return JSON.parse(s); } catch (e) { /* try repaired control chars */ }
+  const fixed = repairJsonControls(s);
+  if (fixed !== s) { try { return JSON.parse(fixed); } catch (e) { /* fall through */ } }
+  return undefined;
+}
+
+function parseLooseJson(text) {
+  const s = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/i, '').trim();
+  const v = parseJsonTry(s);
+  if (v !== undefined) return v;
+  const a = s.indexOf('{');
+  if (a < 0) return null;
+  // 扫描顶层平衡对象：兼容单个对象、连续多个对象（"}{" 或 "},{" 连接，常出现在模型漏写外层 questions 数组时）。
+  const parts = [];
+  let depth = 0, instr = false, esc = false, start = -1, bad = false;
+  for (let j = a; j < s.length; j++) {
+    const c = s[j];
+    if (instr) {
+      if (esc) esc = false;
+      else if (c === '\\') esc = true;
+      else if (c === '"') instr = false;
+      continue;
+    }
+    if (c === '"') { instr = true; continue; }
+    if (c === '{') {
+      if (depth === 0) start = j;
+      depth++;
+      continue;
+    }
+    if (c === '}') {
+      depth--;
+      if (depth === 0 && start >= 0) {
+        const obj = parseJsonTry(s.slice(start, j + 1));
+        if (obj === undefined) { bad = true; break; }
+        parts.push(obj);
+        start = -1;
+      } else if (depth < 0) { depth = 0; start = -1; }
+    }
+  }
+  if (bad || !parts.length) return null;
+  return parts.length === 1 ? parts[0] : parts;
 }
 
 function extractKeyObjects(text, ids) {
@@ -1022,48 +1071,38 @@ async function aiGrade(payload) {
   return Object.assign({ model: result.model }, norm);
 }
 
+// 评分细则共用的严谨性底线：只写一次，避免模型把重复的套话逐题抄一遍导致回复过长。
 const STRICT_RUBRIC_RULES =
-  '【评分细则的严谨性要求（必须逐题写具体，禁止套用通用模板）】\n' +
-  '① 标准解答（solution）每一步都要写出依据（题干条件、定义、定理名称），不能跳步或想当然；\n' +
-  '② 评分细则（gradingSuggestion）按解题步骤逐条列出得分点并标该步分值，各步分值之和必须等于满分；每个得分点注明依据（用了题干哪个条件、哪条定理），依据不合法的步骤 0 分；明确写“属于本题正确解题思路的步骤（表述简略、跳步或方法不同也算）给该步分；思路方向错或乱用条件不给分”，即人性化给分只对正确思路生效；\n' +
-  '③ 必须写出本题常见错误各扣多少分，至少覆盖：循环论证（把待证结论或与结论等价的性质当前提）、使用题干未给的条件或性质、对应边角写错、判定定理用错（SSA/AAA 等）、只写结论无依据；\n' +
-  '④ 纯证明题/说理题：结论分约为满分的 10%（10 分题 1 分）；核心论证循环或依据错误时整题不超过满分 20%，一般只给结论分；计算题步骤分只在依据正确时给，依赖错误步骤的后续推导不给分；\n' +
-  '⑤ 小瑕疵（漏括号、全半角、漏等号、书写潦草）只轻扣满分 10% 到 15%，不得整题判 0；空白或只写“不会”给 0 分。\n';
+  '【评分细则严谨性（共用底线，不必逐题展开）】solution 每步写出依据（题干条件、定义、定理名称）；' +
+  'gradingSuggestion 的得分点按步骤逐条标分、合计等于满分，并写明依据不合法、循环论证、用错条件或定理、只写结论无依据的步骤不给分；' +
+  '纯证明题只写对结论约给满分 10%，核心论证无效时整题不超过 20%；简述常见错误扣分，小瑕疵只轻扣、不整题判 0。\n';
 
 function buildRubricFromTextPrompt(text, totalHint) {
   const total = Number(totalHint) || 100;
-  return '你是阅卷题目整理与评分细则设计助手。老师提供了下面这份作业/试卷的题目文字（可能不完整、带编号或口语化），请你整理出需要批改的每道题，并先想清楚每题的评分细节，再输出评分细则。\n' +
+  return '你是阅卷题目整理与评分细则设计助手。请把老师提供的题目文字整理成需要批改的每道题，并为每题写简短评分要点。\n' +
     '老师提供的题目文字：\n' + String(text || '').trim() + '\n' +
     '规则：\n' +
-    '1) title 填作业主题或标题（如“因式分解”），不要编造学生姓名。\n' +
-    '2) label 照抄题目中的真实题号（例如“1”“2”“(1)”）；原文没有题号时按顺序写“第1题”等，禁止使用 Q1、Q2、Q3 这类固定占位符。\n' +
-    '3) prompt 是整理后的题目原文（数学式、文字题干），只保留题目与必要的小问，不要包含任何学生答案。\n' +
-    '4) 分值必须优先采用老师提供文字中写明的实际分值（例如“本题10分”“每小题5分”）：照抄为 max，并把 scoreFromPaper 设为 true，禁止把 10 分改成 ' + total + ' 分；只有文字完全没有标注任何分值时，才用总分 ' + total + ' 分按题目数量与难度分配，并令 scoreFromPaper 为 false。\n' +
-    '5) 必须先自己把每题完整解出来，再按解题步骤制定评分细则，两样都要写并分别回填：\n' +
-    '   a) solution：写出本题完整、规范的解题过程（标准解答，可被老师直接当答案核对）；\n' +
-    '   b) gradingSuggestion：把上面解题过程拆成可执行的评分细则——① 写清满分条件：什么最终答案或等价写法算全对；② 按解题步骤逐条列出得分点，每一条后标出该步分值（如“连接 BD 并写等边对等角得 3 分”），各步分值之和必须正好等于该题满分；③ 写清常见错误各扣多少分（如只写结论、用错定理、循环论证等）；④ 写清小瑕疵（漏括号、全半角、漏等号、书写潦草）只轻扣满分 10% 到 15%，不得整题判 0；⑤ 空白或只写“不会”给 0 分；字迹潦草时结合题型与数学结构辨认，认不出的标待复核，不因字丑直接判错。\n' +
-    '   gradingSuggestion 禁止只写“按步骤给分”“参考标准答案”之类的空话，必须带上具体步骤和数字分值，且 solution 与 gradingSuggestion 都会回填到老师的评分设置里。\n' +
+    '1) title 填作业主题或标题，不要编造学生姓名；label 照抄原文的真实题号，原文没有题号按顺序写“第1题”等，禁止用 Q1/Q2/Q3；prompt 只保留题目原文与必要小问，不要含学生答案。\n' +
+    '2) 分值优先照抄文字中写明的分值（如“本题10分”“每小题5分”），max 照抄并令 scoreFromPaper 为 true；只有文字完全没写分值时，才用总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
+    '3) 每题先自己想清答案，再填两栏：solution 写关键解题步骤（约 100 字以内）；gradingSuggestion 用“满分条件；分步给分（每条带分值）；常见错误扣分”写清（约 180 字以内）。禁止只写“按步骤给分”“参考标准答案”之类空话。\n' +
+    '4) 回复要短：不要大段抄写通用原则，不要寒暄或复述题目。\n' +
     STRICT_RUBRIC_RULES +
-    '6) 这是纯文字整理任务：禁止调用任何工具、禁止读写文件、禁止运行命令、禁止输出分析过程，只在回复正文里直接给出 JSON。\n' +
-    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号或小问","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"完整解题过程","gradingSuggestion":"两步：先写标准解题过程，再按步骤标分值写评分细则"}]}。题目以老师提供的文字为准，看不清或不完整之处不要编造题目条件，可在对应 gradingSuggestion 中注明“题干待老师补充”。';
+    '5) 这是纯文字整理任务：禁止调用任何工具、禁止读写文件、禁止运行命令、禁止输出分析过程，只在回复正文里直接给出 JSON。\n' +
+    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"关键解题步骤","gradingSuggestion":"满分条件；分步给分；常见错误扣分"}]}。题目以老师提供的文字为准，看不清或不完整之处不要编造题目条件，可在对应 gradingSuggestion 中注明“题干待老师补充”。';
 }
 
 function buildDetectPrompt(totalHint, kind) {
   const total = Number(totalHint) || 100;
   const questionOnly = kind === 'question';
-  return '你是阅卷题目识别助手。请读取图片中的' + (questionOnly ? '题目页（试卷或课本题目，可能没有学生作答）' : '作业或试卷') + '，识别作业标题、需要批改的题目（含小问），并给出每题的建议满分和详细评分建议。\n' +
+  return '你是阅卷题目识别助手。请读取图片中的' + (questionOnly ? '题目页（试卷或课本题目，可能没有学生作答）' : '作业或试卷') + '，识别标题、需要批改的题目（含小问），给出每题满分与简短评分要点。\n' +
     '规则：\n' +
-    '1) title 填作业主题或题目名称（如“因式分解”），不要把学生姓名当作标题。\n' +
-    '2) label 必须照抄图片里的真实题号（例如“1”“2”“(1)”），禁止使用 Q1、Q2、Q3 这类固定占位符；prompt 只保留题目原文（数学式与文字题干），不要包含学生姓名、学号、学生写的答案、涂改或“不会哦”“不知道”这类作答内容。\n' +
-    '3) 每题分值以卷面上印的分值为准：如题号后或题干里写着“（本题 10 分）”“(10分)”等，max 必须原样填该分值（如 10），scoreFromPaper 填 true，禁止把它改写成 ' + total + ' 或凑总分；只有整张图完全没有标注任何分值时，才按规则 4 的默认总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
-    '4) 默认人性化阅卷原则（必须写进评分建议）：最终答案正确（含等价写法）给满分，不计较书写工整度；主观题只要步骤正确就给相应步骤分，不得因最终答案错而抹掉正确步骤；漏括号、括号全半角、漏等号等不改变本意的小瑕疵只轻扣满分 10% 到 15%，不得整题判 0；字迹潦草时结合题型与数学结构辨认，不因字丑直接判错，确实认不出的标记待复核；空白、只抄原题或写“不会”给 0 分。\n' +
-    '5) 每道题都必须先完整解出来，再按解题步骤写出详细评分细则，且禁止只给答案或只写“按步骤给分”：\n' +
-    '   a) solution：写出本题完整、规范的解题过程（含关键依据、辅助线、等式推导），作为标准解答回填给老师核对；\n' +
-    '   b) gradingSuggestion：把解题过程拆成评分细则——① 写清满分条件：什么最终答案或等价写法算全对；② 按步骤逐条列出得分点，每条后面标出该步分值，各步分值之和必须正好等于本题满分；③ 写清常见错误各扣多少分；④ 小瑕疵（漏括号、全半角、漏等号、书写潦草）只轻扣满分 10% 到 15%，不得整题判 0；⑤ 字迹潦草时结合题型与数学结构辨认，认不出的标待复核；空白、只抄原题或写“不会”给 0 分。\n' +
-    '   solution 与 gradingSuggestion 两栏都会被回填到老师的评分设置，缺一不可。\n' +
+    '1) title 填作业主题或题目名称（如“因式分解”），不要把学生姓名当作标题；label 照抄图片里的真实题号，禁止使用 Q1、Q2、Q3；prompt 只写题目原文（数学式与文字题干），不要包含学生姓名、学号、学生作答、涂改或“不会”等字样。\n' +
+    '2) 每题分值以卷面印的分值为准（如“本题 10 分”）：max 原样填该分值，scoreFromPaper 填 true；只有整张图完全没有标注任何分值时，才按默认总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
+    '3) 每题先自己想清答案，再填两栏：solution 写关键解题步骤（约 100 字以内）；gradingSuggestion 用“满分条件；分步给分（每条带分值）；常见错误扣分”三句短话写清（约 180 字以内）。禁止只写“按步骤给分”之类空话。\n' +
+    '4) 回复要短：不要逐题展开通用原则（如小瑕疵扣分、潦草辨认、空白给 0 分，这些阅卷程序已统一处理），不要复述题目，不要寒暄或写大段分析。\n' +
     STRICT_RUBRIC_RULES +
     '这是纯识别输出任务：禁止调用任何工具、禁止读写文件、禁止运行命令、禁止输出分析过程，只在回复正文里直接给出 JSON。\n' +
-    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号或小问","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"完整解题过程","gradingSuggestion":"按步骤标分值的详细评分细则"}]}。只识别图片中实际出现的题目，看不清不要编造；卷面分值是硬约束，卷面写 10 分就只能填 10。';
+    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"关键解题步骤","gradingSuggestion":"满分条件；分步给分；常见错误扣分"}]}。只识别图片中实际出现的题目，看不清不要编造；卷面分值是硬约束，卷面写 10 分就只能填 10。';
 }
 
 // 模型生成的细则若漏掉严谨性约束，兜底补上，避免批改时把循环论证、乱用条件当成有效步骤给分。
@@ -1083,8 +1122,13 @@ function normalizeDetected(obj) {
   const questions = [];
   rawQs.forEach((q, i) => {
     if (!q || typeof q !== 'object') return;
-    const promptText = String(q.prompt || '').trim();
-    if (!promptText) return;
+    let promptText = String(q.prompt || '').trim();
+    // 抓取可能漏掉题干文本；仅当该题还有其他有效字段时保留占位，交给老师核对补填。
+    if (!promptText) {
+      const hasOther = String(q.label || '').trim() || String(q.solution || '').trim() || String(q.gradingSuggestion || '').trim();
+      if (!hasOther) return;
+      promptText = '（题干未识别，请核对补填）';
+    }
     let max = Number(q.max);
     if (!Number.isFinite(max) || max <= 0) max = 10;
     max = Math.round(Math.min(1000, max) * 10) / 10;
@@ -1126,19 +1170,26 @@ function applyTotalBudget(detected, totalHint) {
 
 function parseDetectedContent(content, label) {
   let obj = parseLooseJson(content);
+  // 模型有时直接给出多个题目对象（数组或 "},{" 连接），没有外层 {"title","questions":[...]} 包装，这里统一收口。
+  if (Array.isArray(obj)) obj = { title: '自动识别题目', questions: obj };
+  else if (obj && typeof obj === 'object' && !Array.isArray(obj.questions) &&
+           (obj.label || obj.prompt) && (obj.solution || obj.gradingSuggestion || obj.max != null)) {
+    obj = { title: '自动识别题目', questions: [obj] };
+  }
   if (!obj || !Array.isArray(obj.questions)) {
     try { obj = parseJsonFromModel(content); } catch (e) {
       throw new Error(label + '结果不是合法 JSON：' + String(content || '').slice(0, 140));
     }
+    if (Array.isArray(obj)) obj = { title: '自动识别题目', questions: obj };
   }
   return normalizeDetected(obj);
 }
 
 // 统一按老师当前选择的批改方式做一次“文字/图片 → 文字”的模型调用，
 // 题目识别、题目整理与评分细则生成、评分细则修改都走这里，六种批改方式全部可用。
-async function aiComplete(mode, prompt, image) {
+async function aiComplete(mode, prompt, image, task) {
   if (mode === 'doubao-chat' || mode === 'workbuddy-chat') {
-    const r = await chatRaw(mode, prompt, image || null);
+    const r = await chatRaw(mode, prompt, image || null, task || 'grade');
     return { content: String(r.text || ''), model: mode === 'workbuddy-chat' ? 'WorkBuddy对话窗口' : '豆包对话窗口' };
   }
   if (mode === 'local') return await localCliRaw(prompt, image || null);
@@ -1160,11 +1211,30 @@ async function detectQuestions(payload) {
   if (!image) throw new Error('缺少图片数据');
   const prompt = buildDetectPrompt(payload && payload.totalHint);
   const mode = (payload && payload.mode) || 'api';
-  const r = await aiComplete(mode, prompt, image);
-  const content = String(r.content || '');
-  if (!content) throw new Error('当前批改方式没有返回题目识别结果');
-  const detected = parseDetectedContent(content, '题目识别');
-  return applyTotalBudget(detected, payload && payload.totalHint);
+  const chatMode = mode === 'doubao-chat' || mode === 'workbuddy-chat';
+  const maxTries = chatMode ? 2 : 1;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxTries; attempt++) {
+    try {
+      const r = await aiComplete(mode, prompt, image, 'detect');
+      const content = String(r.content || '');
+      if (!content) throw new Error('当前批改方式没有返回题目识别结果');
+      const detected = parseDetectedContent(content, '题目识别');
+      return applyTotalBudget(detected, payload && payload.totalHint);
+    } catch (e) {
+      lastErr = e;
+      const msg = String((e && e.message) || e || '');
+      // 只对超时、解析失败、识别为空重试；窗口未开、授权未处理、忙碌等直接报错，避免白等一整轮。
+      const retryable = /超时|没有识别出题目|不是合法 JSON|没有返回|未返回|无法解析/.test(msg);
+      if (attempt < maxTries && retryable) {
+        log('ai detect attempt ' + attempt + ' failed, retrying once:', msg.slice(0, 120));
+        await new Promise((res) => setTimeout(res, 1200));
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw lastErr;
 }
 
 // “只批答案”模式第一步：根据老师导入的题目（照片或文字）整理题目并生成评分细则（步骤分、扣分点、小瑕疵轻扣）。
@@ -1175,7 +1245,7 @@ async function prepareRubric(payload) {
   const totalHint = Number(payload && payload.totalHint) || 100;
   const mode = (payload && payload.mode) || '';
   const prompt = text ? buildRubricFromTextPrompt(text, totalHint) : buildDetectPrompt(totalHint, 'question');
-  const r = await aiComplete(mode, prompt, text ? null : image);
+  const r = await aiComplete(mode, prompt, text ? null : image, 'rubric');
   const content = String(r.content || '');
   if (!content) throw new Error('当前批改方式没有返回评分细则');
   const detected = parseDetectedContent(content, '评分细则生成');
