@@ -5,7 +5,9 @@ const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { spawn } = require('child_process');
+const http = require('http');
 const updater = require('./updater');
+const localModels = require('./local-models');
 
 let mainWindow = null;
 let netWin = null;
@@ -36,6 +38,51 @@ function waitForComplete(win, timeoutMs) {
   });
 }
 
+let localPageUrl = null;
+
+function gradingPageDir() {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'grading');
+  }
+  return path.join(__dirname, '..', '..', 'grading');
+}
+
+function startLocalPageServer() {
+  const root = gradingPageDir();
+  const mime = {
+    '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8', '.css': 'text/css; charset=utf-8',
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+    '.zip': 'application/zip', '.svg': 'image/svg+xml'
+  };
+  const server = http.createServer((req, res) => {
+    let pathname = '/';
+    try { pathname = decodeURIComponent((req.url || '/').split('?')[0]); } catch (e) { /* ignore */ }
+    if (!pathname.startsWith('/grading/')) {
+      res.writeHead(404); res.end(); return;
+    }
+    const rel = pathname.slice('/grading/'.length) || 'index.html';
+    const full = path.resolve(root, rel);
+    if (!full.startsWith(path.resolve(root) + path.sep) && full !== path.resolve(root)) {
+      res.writeHead(403); res.end(); return;
+    }
+    if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+      res.writeHead(404); res.end(); return;
+    }
+    res.writeHead(200, {
+      'Content-Type': mime[path.extname(full).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control': 'no-cache'
+    });
+    fs.createReadStream(full).pipe(res);
+  });
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      resolve('http://127.0.0.1:' + server.address().port + '/grading/index.html?desktop=1');
+    });
+  });
+}
+
 function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1320,
@@ -51,7 +98,7 @@ function createMainWindow() {
       sandbox: false
     }
   });
-  mainWindow.loadURL(process.env.XQ_GRADING_URL || 'https://wscls.cn/grading/?desktop=1');
+  mainWindow.loadURL(process.env.XQ_GRADING_URL || localPageUrl || 'https://wscls.cn/grading/?desktop=1');
   mainWindow.webContents.on('did-fail-load', (_e, code, desc, url) => {
     log('main page failed', code, desc, url);
     dialog.showMessageBox(mainWindow, {
@@ -243,20 +290,49 @@ function readArkConfig() {
   return cfg;
 }
 
-function buildGradingPrompt(rubric) {
+// 数学严谨性硬规则：阅卷判分与评分细则生成共用，防止“答案对就满分”“乱用条件也给步骤分”。
+const STRICT_MATH_RULES =
+  '【数学严谨性硬规则（优先于人性化条款）】\n' +
+  '1) 先判题型：计算题、填空题、选择题看最终结果，结果正确且无原则性错误给满分；证明题、说理题、解答题必须论证链成立才算对，“结论写对了”不等于“作对了”，不能因结论正确给满分。\n' +
+  '2) 每一步都要有合法依据：只能引用题干给出的条件、明确定义、已学公理或定理。以下情形该步一律 0 分：① 循环论证——把待证结论或与结论等价的性质当前提（如要证 CD=CB，却先写“由筝形/风筝的轴对称性质可知……”或“由风筝性质可知 CD=CB”）；② 使用题干没给、也没证明过的条件或性质；③ 条件与图形对象的对应关系写错（如把 AB=AD 当成别的对应边，或把 ∠ABC=∠ADC 当作已知）；④ 用错判定定理（SSA、AAA 不能判定全等或相似，SAS/ASA/AAS 的对应边角必须夹位正确）；⑤ 只写结论、“同理”“易证”而不给依据。\n' +
+  '3) 人性化步骤分（只在思路正确时生效）：学生书写中属于本题正确解题思路、且推导依据正确的步骤，即使写得简略、跳步、没画标准辅助线、符号或表达顺序与标准解答不同，也要给该步骤分；思路方向错、乱用条件或依据错误的步骤一律 0 分，不能因为“写了几行”给分。\n' +
+  '4) 证明题分值结构：证明题、说理题的结论本身（写“正确/成立/是”）只占约满分 10%，10 分题最多 1 分；其余分值只给依据合法的推理步骤。核心论证循环或依据整体错误时，整题总分不得超过满分 20%，一般只给结论分（10 分题 1 分）。\n' +
+  '5) 步骤分只给依据合法的步骤：依赖错误步骤的后续推导即使形式正确也不得分；与错误步骤无关、独立正确的步骤可按细则给分。\n' +
+  '6) 校准样例（必须照此尺度）：10 分几何证明题求证 CD=CB，学生写“解：正确。理由：由风筝的性质可知风筝是轴对称图形……∴∠DAC=∠BAC；在△ADC和△ABC中，∠DAC=∠BAC，AB=AD，∠ABC=∠ADC，∴△ADC≌△ABC，CD=CB，小珍的结论正确。”——轴对称/筝形性质与 CD=CB 等价，属循环论证；∠ABC=∠ADC 无依据；全等对应关系也错。只写对结论给 1 分，绝不能给 5 分或 10 分。\n';
+
+function buildGradingPrompt(rubric, opts) {
   const qs = (rubric && rubric.questions) || [];
   const title = (rubric && rubric.title) || '作业批改';
+  const answerOnly = !!(opts && opts.answerOnly);
   const lines = qs.map((q, i) => {
     const label = q.label || q.id || ('第' + (i + 1) + '题');
-    return (i + 1) + '. 题号：' + label + '；题目：' + String(q.prompt || '') + '；满分：' + q.max + '分' +
+    return (i + 1) + '. 键名：' + q.id + '；题号：' + label + '；题目：' + String(q.prompt || '') + '；满分：' + q.max + '分' +
       (q.note ? '；评分要求：' + String(q.note) : '；评分要求：按常规步骤给分');
   }).join('\n');
-  const keys = qs.map((q) => '"' + q.id + '":{"text":"该题学生最终作答转写","score":0,"reason":"判分依据","confidence":0.9}').join(',');
-  return '你是阅卷助手。请仔细读取图片中学生的作答（手写、涂改、划掉的内容以最终保留的为准），严格按下面的题目、分值与评分要求逐题判分。\n' +
+  const first = qs[0] || { id: 'q1', max: 10 };
+  const sample = '{"items":{"' + first.id + '":{"text":"学生该题作答原文","score":8,"reason":"得分或扣分的一句话依据","review":0}}}';
+  const opening = answerOnly
+    ? '你是阅卷助手。本次是“只批答案”模式：图片里只有学生作答，没有题干；题目原文、满分与评分要求一律以下面列表为准，严禁因为图里没有题目而判 0 分或要求补题目。请对照评分要求直接判分，少说话、不写分析。\n'
+    : '你是阅卷助手。请读图片里学生的作答（手写、涂改、划掉的以最终保留的为准），按下面题目与评分要求直接判分，少说话、不写分析。\n';
+  return opening +
     '评分标题：' + title + '\n题目列表：\n' + lines + '\n' +
-    '只输出严格 JSON，不要 markdown 代码块，不要多余解释，格式：{"items":{' + keys + '}}。\n' +
-    '要求：score 必须在 0 到该题满分之间，可按评分要求给步骤分（精确到 0.5 分）；reason 简明写清得分或扣分依据；' +
-    '看不清、字迹模糊或无法确认时，text 末尾加 ? 且 confidence 低于 0.6；空白作答 score 为 0；不得臆造学生没写的内容。';
+    '【输出格式·必须遵守】只回复一个 JSON，不要思考过程，不要解释、不要寒暄、不要复述题目、不要总结、不要 markdown 代码块；回复的第一个字符必须是 {，最后一个字符必须是 }。唯一格式示例（键名必须换成上面每题“键名”）：\n' +
+    sample + '\n' +
+    '输出硬性要求：\n' +
+    '1) items 的每个键必须原样使用上面每题的“键名”（整串照抄），禁止改成题号、数组下标、Q1/Q2/Q3 或自造键名。\n' +
+    '2) 每道题都必须出现并给出 score；score 只能是 0 到该题满分之间的纯数字（如 8、7.5），禁止写成“8分”“约8分”“满分”等文字；没写或空白写 0。\n' +
+    '3) text 只写学生该题的作答转写，简短即可；reason 不超过 15 字，只写得分点或扣分点的一句话依据；禁止复述题目、禁止写解题分析或分步推理、禁止整段抄评分要求，直接给分即可。\n' +
+    '4) review 是人工复核标志：只在确实拿不准、需要老师人工复核时写 1（如字迹或关键符号辨认不清、解法不常见但可能正确、给分处于两档之间、疑似乱用条件但看不准），其余写 0；review 写 1 的题仍要给出最可能的分数。\n' +
+    '5) 不要输出示例里的分数 8，必须按学生实际作答判分。\n' +
+    STRICT_MATH_RULES +
+    '主观题证明题/说理题优先按上面的数学严谨性硬规则判分，人性化原则只适用于下面限定的情形：\n' +
+    '1) 结果题作对即满分：计算、填空、选择等以最终结果判分的题，最终答案正确（含等价写法）就给满分，不计较字迹是否工整、是否写等号或步骤是否简略；证明题、说理题不适用本条。\n' +
+    '2) 步骤分只给有效步骤：主观题按解题步骤拆分分值，但只有依据合法、推导正确的步骤才给分；思路方向对但依据错、循环论证、用错条件或定理的步骤不得给分（详见硬规则第 2 条）。\n' +
+    '3) 小瑕疵轻扣：漏写括号、括号全半角混用、漏写单位或等号等不改变数学含义的细小问题，只轻微扣分（每题最多扣该题满分的 10% 到 15%），不得整题判 0；若从上下文可明确看出学生本意，优先按本意给分。\n' +
+    '4) 潦草字迹识别：字迹丑、连笔、倾斜、涂改时，要结合题型、上下文与数学结构辨认，不得因为写得难看直接判错；确实无法辨认的个别字符在 text 中用 ? 标出并把 confidence 降到 0.6 以下，交给老师复核，而不是直接给 0 分。\n' +
+    '5) 空白作答或未作答给 0 分；只抄原题或写“不会”“不知道”给 0 分；不得臆造学生没写的内容。\n' +
+    '6) 禁止同情分和凑分：不能因为学生写了很多行、写了“正确”或套用了某个图形名称就给高分；依据不成立的推理一律不计分。\n' +
+    '7) 这是纯判分输出任务：禁止调用任何工具、禁止读写文件、禁止运行命令、禁止输出分析过程。现在直接从 { 开始输出。';
 }
 
 function parseJsonFromModel(text) {
@@ -268,27 +344,69 @@ function parseJsonFromModel(text) {
   throw new Error('模型返回不是合法 JSON');
 }
 
+// 模型有时把 score 写成 “8分”“8/10”“约 7.5 分”，统一提取为数字，避免已给分却回填失败。
+function parseScoreNumber(v) {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (v == null) return null;
+  const s = String(v).trim();
+  if (!s) return null;
+  const frac = s.match(/(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if (frac) return Number(frac[1]);
+  const got = s.match(/(?:得分|给分|判分|应得|得|给|评|打)\s*[:：]?\s*(\d+(?:\.\d+)?)/);
+  if (got) return Number(got[1]);
+  const nums = s.match(/-?\d+(?:\.\d+)?/g);
+  if (nums && nums.length) return Number(nums[nums.length - 1]);
+  return null;
+}
+
+// 兼容模型用 q.id、题号 label、序号 1..n 或数组下标返回判分项。
+function pickGradeItem(items, q, idx) {
+  if (!items) return null;
+  if (Array.isArray(items)) {
+    const hit = items.find((it) => it && typeof it === 'object' &&
+      (String(it.id) === String(q.id) || String(it.label) === String(q.label) || String(it.number) === String(q.label)));
+    return hit || items[idx] || null;
+  }
+  if (typeof items !== 'object') return null;
+  if (items[q.id] != null) return items[q.id];
+  if (q.label != null && items[q.label] != null) return items[q.label];
+  if (items[String(idx + 1)] != null) return items[String(idx + 1)];
+  for (const k of Object.keys(items)) {
+    const it = items[k];
+    if (it && typeof it === 'object' && (String(it.id) === String(q.id) || String(it.label) === String(q.label))) return it;
+  }
+  return null;
+}
+
 function normalizeModelGrade(obj, rubric) {
   const qs = (rubric && rubric.questions) || [];
-  const items = (obj && obj.items && typeof obj.items === 'object') ? obj.items : (obj || {});
+  let items = null;
+  if (Array.isArray(obj)) items = obj;
+  else if (obj && typeof obj === 'object') items = (obj.items && typeof obj.items === 'object') ? obj.items : obj;
   const recognizedText = {}, recognition = {}, scores = {}, details = {};
   let graded = 0, needsReview = false, minConf = 1;
   const reasonParts = [];
-  for (const q of qs) {
-    let v = items ? items[q.id] : null;
+  qs.forEach((q, idx) => {
+    let v = pickGradeItem(items, q, idx);
     if (v == null && obj && obj.recognizedText) v = obj.recognizedText[q.id];
-    let text = '', score = null, reason = '', conf = 0.9;
+    let text = '', score = null, reason = '', conf = 0.9, flagged = false;
     if (Array.isArray(v)) {
       text = String(v[0] == null ? '' : v[0]);
       conf = Number(v[1]);
     } else if (v && typeof v === 'object') {
       text = String(v.text != null ? v.text : (v.answer != null ? v.answer : ''));
-      if (v.score !== undefined && v.score !== null && v.score !== '') {
-        const n = Number(v.score);
-        if (Number.isFinite(n)) score = Math.max(0, Math.min(Number(q.max) || 0, Math.round(n * 10) / 10));
+      const rawScore = v.score != null ? v.score : (v['得分'] != null ? v['得分'] : (v['分数'] != null ? v['分数'] : (v.points != null ? v.points : v.grade)));
+      if (rawScore !== undefined && rawScore !== null && rawScore !== '') {
+        const n = parseScoreNumber(rawScore);
+        if (n !== null && Number.isFinite(n)) score = Math.max(0, Math.min(Number(q.max) || 0, Math.round(n * 10) / 10));
       }
-      reason = String(v.reason || '');
+      reason = String(v.reason != null ? v.reason : (v['依据'] != null ? v['依据'] : (v.comment != null ? v.comment : '')));
       if (v.confidence !== undefined && v.confidence !== null) conf = Number(v.confidence);
+      // 模型给出的人工复核标志：1/true/“是/待复核”等均视为需要老师复核。
+      const rawRev = v.review != null ? v.review : (v.needsReview != null ? v.needsReview : (v.reviewFlag != null ? v.reviewFlag : v['复核']));
+      if (rawRev !== undefined && rawRev !== null) {
+        flagged = rawRev === true || rawRev === 1 || /^(1|true|yes|y|是|需复核|待复核)$/i.test(String(rawRev).trim());
+      }
     } else if (typeof v === 'string') {
       text = v;
     }
@@ -297,17 +415,18 @@ function normalizeModelGrade(obj, rubric) {
     const vague = /[?？]/.test(text);
     recognition[q.id] = { text, confidence: conf, risk: vague ? '识别文本带问号，可能有看不清的字符' : '' };
     recognizedText[q.id] = text;
+    const review = flagged || vague || score === null || conf < 0.6 || score === undefined;
     if (score !== null) {
       graded++;
       scores[q.id] = score;
-      details[q.id] = { id: q.id, max: Number(q.max) || 0, score, reason, confidence: conf, text };
+      details[q.id] = { id: q.id, max: Number(q.max) || 0, score, reason, confidence: conf, text, needsReview: review };
     } else {
       needsReview = true;
     }
     if (reason) reasonParts.push((q.label || q.id) + '：' + reason);
-    if (vague) needsReview = true;
+    if (review) needsReview = true;
     minConf = Math.min(minConf, conf);
-  }
+  });
   if (minConf < 0.6) needsReview = true;
   const out = { recognizedText, recognition };
   if (qs.length && graded === qs.length) {
@@ -330,6 +449,168 @@ function extractModelError(parsed, raw) {
     return String(e || raw || '').slice(0, 200);
   }
   return '';
+}
+
+function resourceFile(rel) {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'app.asar.unpacked', 'resources', rel);
+  }
+  return path.join(__dirname, '..', 'resources', rel);
+}
+
+function findPython() {
+  const candidates = [];
+  if (process.env.XQ_PYTHON) candidates.push(process.env.XQ_PYTHON);
+  candidates.push(resourceFile('python/python.exe'));
+  candidates.push('python', 'py');
+  for (const c of candidates) {
+    if (c === 'python' || c === 'py') return c;
+    if (c && fs.existsSync(c)) return c;
+  }
+  return null;
+}
+
+function runUiBridge(args, timeoutMs) {
+  const py = findPython();
+  const script = resourceFile('uia_bridge.py');
+  if (!py) return Promise.reject(new Error('未找到 Python 运行环境，无法驱动本机 AI 对话窗口。请安装 Python 3，或联系管理员在安装包中附带运行环境。'));
+  if (!fs.existsSync(script)) return Promise.reject(new Error('缺少桌面对话桥接模块 uia_bridge.py'));
+  return new Promise((resolve, reject) => {
+    const cmdArgs = (py === 'py' ? ['-3', script] : [script]).concat(args);
+    const child = spawn(py, cmdArgs, {
+      windowsHide: true,
+      env: Object.assign({}, process.env, { PYTHONIOENCODING: 'utf-8' })
+    });
+    let out = '', err = '', settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { child.kill(); } catch (e) { /* ignore */ }
+      reject(new Error('本机 AI 对话窗口响应超时，请确认该软件已打开并停留在对话界面。'));
+    }, timeoutMs || 190000);
+    child.stdout.on('data', (d) => { out += d.toString(); });
+    child.stderr.on('data', (d) => { err += d.toString(); });
+    child.on('error', (e) => { if (!settled) { settled = true; clearTimeout(timer); reject(e); } });
+    child.on('close', () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const line = out.trim().split(/\r?\n/).filter(Boolean).pop() || '';
+      let data = null;
+      try { data = JSON.parse(line); } catch (e) {
+        reject(new Error('桌面对话桥接输出异常：' + (out || err).slice(0, 200)));
+        return;
+      }
+      if (!data || data.ok !== true) {
+        const error = new Error((data && data.error) || err.slice(0, 200) || '本机 AI 对话窗口调用失败');
+        // 模型只用文字写了分数而没有 JSON 时，把窗口里的整段回复带给上层做分数提取。
+        if (data && data.text) error.partialText = String(data.text);
+        reject(error);
+      } else {
+        resolve(data);
+      }
+    });
+  });
+}
+
+async function chatRaw(mode, prompt, image) {
+  const app = mode === 'workbuddy-chat' ? 'workbuddy' : 'doubao';
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xq-chat-'));
+  try {
+    const promptFile = path.join(tmp, 'prompt.txt');
+    fs.writeFileSync(promptFile, prompt, 'utf8');
+    const args = ['grade', '--app', app, '--prompt-file', promptFile, '--timeout', '150'];
+    // 生成评分细则时允许只发文字题目、不带图片。
+    if (image) {
+      const m = /^data:image\/([a-zA-Z0-9+.-]+);base64,([\s\S]+)$/.exec(image || '');
+      if (!m) throw new Error('图片数据格式不正确，无法交给本机 AI 对话窗口');
+      const ext = /png/i.test(m[1]) ? 'png' : (/jpe?g/i.test(m[1]) ? 'jpg' : 'png');
+      const imgFile = path.join(tmp, 'homework.' + ext);
+      fs.writeFileSync(imgFile, Buffer.from(m[2], 'base64'));
+      args.push('--image', imgFile);
+    }
+    // 严格按用户所选引擎执行：选了 WorkBuddy 就只驱动 WorkBuddy 窗口，
+    // 忙碌、待授权或超时都原样报错，绝不静默改走豆包。
+    return await runUiBridge(args, 195000);
+  } finally {
+    try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* ignore */ }
+  }
+}
+
+// 兜底：模型已给出分数但没按 JSON 回复（例如只写了“第20题得8分”）时，
+// 按题号/键名提取分数回填，并标低置信度待老师复核，避免“明明给了分却不回填”。
+function salvageGradeFromText(text, rubric) {
+  const s = String(text || '');
+  const qs = (rubric && rubric.questions) || [];
+  if (!s || !qs.length) return null;
+  const items = {};
+  let any = false;
+  qs.forEach((q, i) => {
+    const max = Number(q.max) || 0;
+    const label = String(q.label || '').trim();
+    const tags = [q.id, label, '第' + (i + 1) + '题', label ? '第' + label + '题' : '']
+      .filter(Boolean)
+      .map((x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    let val = null;
+    for (const tag of tags) {
+      const re = new RegExp(tag + '[^\\n。；;]{0,160}?(?:得分|给分|判分|应得|得|给|判|评|打)\\s*[:：]?\\s*(\\d+(?:\\.\\d+)?)\\s*分');
+      const m = re.exec(s);
+      if (m) { val = Number(m[1]); break; }
+    }
+    if (val === null) {
+      // “第2题得满分”“第2题满分 10 分”：没有写具体得分数字时按该题满分记，仍标待复核。
+      for (const tag of tags) {
+        if (new RegExp(tag + '[^\\n。；;]{0,40}?满分').test(s)) { val = max; break; }
+      }
+    }
+    if (val === null && qs.length === 1) {
+      const patterns = [
+        /(?:得分|应得|得)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*分/,
+        /给\s*(?:满分|分)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*分/,
+        /(?:判分|评分|打分)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*分/
+      ];
+      for (const re of patterns) {
+        const m = s.match(re);
+        if (!m) continue;
+        const n = Number(m[1]);
+        if (Number.isFinite(n) && n >= 0 && n <= max) { val = n; break; }
+      }
+    }
+    if (val !== null && Number.isFinite(val) && val >= 0 && val <= max) {
+      items[q.id] = { text: '', score: val, reason: '模型以文字给出分数，已自动提取，请老师核对', confidence: 0.55 };
+      any = true;
+    }
+  });
+  return any && Object.keys(items).length === qs.length ? { items } : null;
+}
+
+async function chatGrade(mode, rubric, image, opts) {
+  const modelName = (mode === 'workbuddy-chat' ? 'WorkBuddy' : '豆包') + '对话窗口';
+  let r;
+  try {
+    r = await chatRaw(mode, buildGradingPrompt(rubric, opts), image);
+  } catch (e) {
+    // 模型已在窗口里给出文字分数时，从桥接带回的最后回复中提取分数并回填，不让已判的分白白丢掉。
+    const partial = String((e && e.partialText) || '');
+    if (partial) {
+      const salv = salvageGradeFromText(partial, rubric);
+      if (salv) {
+        const snorm = normalizeModelGrade(salv, rubric);
+        if (snorm && snorm.scores) return Object.assign({ model: modelName }, snorm);
+      }
+    }
+    throw e;
+  }
+  const text = String(r.text || '');
+  let obj = parseLooseJson(text);
+  if (!obj || !obj.items) {
+    const ex = extractKeyObjects(text, rubric.questions.map((q) => q.id));
+    if (Object.keys(ex).length) obj = { items: ex };
+  }
+  if (!obj) obj = salvageGradeFromText(text, rubric);
+  if (!obj) throw new Error('本机 AI 对话没有返回可解析的判分 JSON：' + text.slice(0, 160));
+  const norm = normalizeModelGrade(obj, rubric);
+  return Object.assign({ model: modelName }, norm);
 }
 
 function findWorkBuddyCli() {
@@ -397,22 +678,29 @@ function runCli(runtime, cli, args, cwd, timeoutMs) {
   });
 }
 
-async function localAiGrade(payload, rubric, image) {
+async function localCliRaw(prompt, image) {
   const wb = findWorkBuddyCli();
-  if (!wb) throw new Error('未检测到本机已安装的 WorkBuddy，无法使用本地 AI 批改；请切换到 API 模式，或先安装 WorkBuddy 桌面端。');
+  if (!wb) throw new Error('未检测到本机已安装的 WorkBuddy，无法使用本机大模型；请改用其他批改方式，或先安装 WorkBuddy 桌面端。');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xq-local-ai-'));
   try {
-    const m = /^data:image\/([a-zA-Z0-9+.-]+);base64,([\s\S]+)$/.exec(image);
-    if (!m) throw new Error('图片数据格式不正确，无法交给本地 AI');
-    const ext = /png/i.test(m[1]) ? 'png' : (/jpe?g/i.test(m[1]) ? 'jpg' : 'png');
-    const imgFile = 'homework.' + ext;
-    fs.writeFileSync(path.join(tmp, imgFile), Buffer.from(m[2], 'base64'));
-    const prompt = '请先用 Read 工具读取当前目录图片 ' + imgFile + '，然后完成下面的阅卷任务。' + buildGradingPrompt(rubric);
-    const res = await runCli(wb.runtime, wb.cli,
-      ['-p', '--output-format', 'json', '--model', 'glm-5v-turbo', '--tools', 'Read', '--no-session-persistence', prompt], tmp, 120000);
+    let finalPrompt = prompt;
+    let hasImage = false;
+    if (image) {
+      const m = /^data:image\/([a-zA-Z0-9+.-]+);base64,([\s\S]+)$/.exec(image);
+      if (!m) throw new Error('图片数据格式不正确，无法交给本机大模型');
+      const ext = /png/i.test(m[1]) ? 'png' : (/jpe?g/i.test(m[1]) ? 'jpg' : 'png');
+      const imgFile = 'homework.' + ext;
+      fs.writeFileSync(path.join(tmp, imgFile), Buffer.from(m[2], 'base64'));
+      finalPrompt = '请先用 Read 工具读取当前目录图片 ' + imgFile + '，然后完成下面的任务。' + prompt;
+      hasImage = true;
+    }
+    const args = ['-p', '--output-format', 'json', '--model', 'glm-5v-turbo'];
+    if (hasImage) args.push('--tools', 'Read');
+    args.push('--no-session-persistence', finalPrompt);
+    const res = await runCli(wb.runtime, wb.cli, args, tmp, 120000);
     const combined = ((res.out || '') + '\n' + (res.err || '')).trim();
     if (/Authentication required|Please use \/login|not logged in|未登录|请登录/i.test(combined)) {
-      throw new Error('本机 WorkBuddy 命令行尚未登录（桌面端登录不会同步给命令行），无法静默批改。请改用“API 视觉模型”模式，或先在命令行完成登录。');
+      throw new Error('本机 WorkBuddy 命令行尚未登录（桌面端登录不会同步给命令行），无法静默调用本机大模型。请改用“本机 WorkBuddy 技能接口”，或先在命令行完成登录。');
     }
     let content = (res.out || '').trim();
     let parsed = null;
@@ -420,27 +708,34 @@ async function localAiGrade(payload, rubric, image) {
     if (parsed && typeof parsed === 'object') {
       const errMsg = extractModelError(parsed, content);
       if (errMsg) {
-        if (/auth|login|未登录/i.test(errMsg)) throw new Error('本机 WorkBuddy 命令行尚未登录，无法静默批改；请改用“API 视觉模型”模式。');
-        throw new Error('本地 AI 返回错误：' + errMsg);
+        if (/auth|login|未登录/i.test(errMsg)) throw new Error('本机 WorkBuddy 命令行尚未登录，无法静默调用本机大模型。');
+        throw new Error('本机大模型返回错误：' + errMsg);
       }
       if (typeof parsed.result === 'string' && parsed.result.trim()) content = parsed.result;
       else if (typeof parsed.content === 'string' && parsed.content.trim()) content = parsed.content;
-      else if (parsed.result && typeof parsed.result === 'object') parsed = parsed.result;
+      else if (parsed.result && typeof parsed.result === 'object') content = JSON.stringify(parsed.result);
     }
-    let obj = null;
-    if (parsed && typeof parsed === 'object' && (parsed.items || parsed.recognizedText || parsed.Q1 != null)) obj = parsed;
-    if (!obj) {
-      try { obj = parseJsonFromModel(content); } catch (e) { obj = null; }
-    }
-    if (!obj) {
-      const hint = content || combined || '（空响应）';
-      throw new Error('本地 AI 没有返回可解析的判分 JSON：' + hint.slice(0, 160));
-    }
-    const norm = normalizeModelGrade(obj, rubric);
-    return Object.assign({ model: 'local-workbuddy' }, norm);
+    content = String(content || '').trim();
+    if (!content) throw new Error('本机大模型没有返回内容：' + (combined || '（空响应）').slice(0, 160));
+    return { content, model: 'local-workbuddy' };
   } finally {
     try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* ignore */ }
   }
+}
+
+async function localAiGrade(payload, rubric, image) {
+  const r = await localCliRaw(buildGradingPrompt(rubric, { answerOnly: !!(payload && payload.answerOnly) }), image);
+  let obj = parseLooseJson(r.content);
+  if (!obj || !obj.items) {
+    const ex = extractKeyObjects(r.content, rubric.questions.map((q) => q.id));
+    if (Object.keys(ex).length) obj = { items: ex };
+  }
+  if (!obj) {
+    try { obj = parseJsonFromModel(r.content); } catch (e) { obj = null; }
+  }
+  if (!obj || typeof obj !== 'object') throw new Error('本机大模型没有返回可解析的判分 JSON：' + r.content.slice(0, 160));
+  const norm = normalizeModelGrade(obj, rubric);
+  return Object.assign({ model: r.model }, norm);
 }
 
 async function callWorkBuddySkill(prompt, image) {
@@ -453,14 +748,15 @@ async function callWorkBuddySkill(prompt, image) {
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 180000);
+  const userContent = [];
+  if (image) userContent.push({ type: 'image_url', image_url: { url: image } });
+  userContent.push({ type: 'text', text: prompt });
   let text;
   try {
     const resp = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token, 'x-workbuddy-mcp-context': ctx },
-      body: JSON.stringify({ model, stream: true, temperature: 0, messages: [{ role: 'user', content: [
-        { type: 'image_url', image_url: { url: image } }, { type: 'text', text: prompt }
-      ] }] }),
+      body: JSON.stringify({ model, stream: true, temperature: 0, messages: [{ role: 'user', content: userContent }] }),
       signal: controller.signal
     });
     if (!resp.ok) {
@@ -537,24 +833,35 @@ function extractKeyObjects(text, ids) {
   return out;
 }
 
+const parseLocalVlmMode = localModels.parseLocalVlmMode;
+
+// 直接调用本机扫描到的本地大模型；同一地址若在接口设置保存过 Key 则一并带上。
+async function callLocalVision(lv, prompt, image) {
+  const cfg = readAiConfig();
+  const key = (cfg.apiKey && cfg.baseUrl && cfg.baseUrl.replace(/\/+$/, '') === lv.base) ? cfg.apiKey : '';
+  return await localModels.chatLocalVlm(lv, prompt, image, key);
+}
+
 async function callVisionApi(mode, prompt, image) {
   const provider = mode === 'ark' ? 'ark' : 'dashscope';
   const cfg = provider === 'ark' ? readArkConfig() : readAiConfig();
-  const useDirect = !!cfg.apiKey;
+  // 本机回环地址（如 Ollama / vLLM 的 Qwen3-VL）不需要 API Key，可直接直连。
+  const localBase = /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?(\/|$)/i.test(cfg.baseUrl || '');
+  const useDirect = !!cfg.apiKey || (provider === 'dashscope' && localBase);
   const proxyUrl = process.env.XQ_GRADING_AI_PROXY || 'https://wscls.cn/api/grading-ai';
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
+  const userContent = [];
+  if (image) userContent.push({ type: 'image_url', image_url: { url: image } });
+  userContent.push({ type: 'text', text: prompt });
   const reqBody = {
-    messages: [{ role: 'user', content: [
-      { type: 'image_url', image_url: { url: image } },
-      { type: 'text', text: prompt }
-    ] }],
+    messages: [{ role: 'user', content: userContent }],
     temperature: 0
   };
   if (useDirect) reqBody.model = cfg.model;
   else if (provider === 'ark') reqBody.provider = 'ark';
   const headers = { 'Content-Type': 'application/json' };
-  if (useDirect) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+  if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
   let resp;
   try {
     resp = await fetch(useDirect ? (cfg.baseUrl.replace(/\/+$/, '') + '/chat/completions') : proxyUrl, {
@@ -587,8 +894,22 @@ async function aiGrade(payload) {
   if (!rubric || !Array.isArray(rubric.questions) || !rubric.questions.length) throw new Error('缺少评分细则');
   const image = payload && payload.imageBase64;
   if (!image) throw new Error('缺少图片数据');
+  const gradeOpts = { answerOnly: !!payload.answerOnly };
   if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
-  const prompt = buildGradingPrompt(rubric);
+  if (payload.mode === 'doubao-chat' || payload.mode === 'workbuddy-chat') {
+    return await chatGrade(payload.mode, rubric, image, gradeOpts);
+  }
+  const prompt = buildGradingPrompt(rubric, gradeOpts);
+  const localVlm = parseLocalVlmMode(payload.mode);
+  if (localVlm) {
+    const lr = await callLocalVision(localVlm, prompt, image);
+    let lobj = null;
+    try { lobj = parseJsonFromModel(lr.content); } catch (e) { lobj = null; }
+    if (!lobj) lobj = salvageGradeFromText(lr.content, rubric);
+    if (!lobj) throw new Error('本机大模型没有返回可解析的判分 JSON：' + String(lr.content || '').slice(0, 160));
+    const lnorm = normalizeModelGrade(lobj, rubric);
+    return Object.assign({ model: lr.model + '（本机大模型）' }, lnorm);
+  }
   if (payload.mode === 'workbuddy') {
     const r = await callWorkBuddySkill(prompt, image);
     let obj = parseLooseJson(r.content);
@@ -596,26 +917,74 @@ async function aiGrade(payload) {
       const ex = extractKeyObjects(r.content, rubric.questions.map((q) => q.id));
       if (Object.keys(ex).length) obj = { items: ex };
     }
+    if (!obj) obj = salvageGradeFromText(r.content, rubric);
     if (!obj) throw new Error('WorkBuddy 本地模型返回不是合法 JSON：' + r.content.slice(0, 140));
     const norm = normalizeModelGrade(obj, rubric);
     return Object.assign({ model: r.model }, norm);
   }
   const result = await callVisionApi(payload.mode, prompt, image);
-  const obj = parseJsonFromModel(result.content);
+  let obj = null;
+  try { obj = parseJsonFromModel(result.content); } catch (e) { obj = null; }
+  if (!obj) obj = salvageGradeFromText(result.content, rubric);
+  if (!obj) throw new Error('视觉模型返回不是合法 JSON：' + String(result.content || '').slice(0, 160));
   const norm = normalizeModelGrade(obj, rubric);
   return Object.assign({ model: result.model }, norm);
 }
 
-function buildDetectPrompt(totalHint) {
+const STRICT_RUBRIC_RULES =
+  '【评分细则的严谨性要求（必须逐题写具体，禁止套用通用模板）】\n' +
+  '① 标准解答（solution）每一步都要写出依据（题干条件、定义、定理名称），不能跳步或想当然；\n' +
+  '② 评分细则（gradingSuggestion）按解题步骤逐条列出得分点并标该步分值，各步分值之和必须等于满分；每个得分点注明依据（用了题干哪个条件、哪条定理），依据不合法的步骤 0 分；明确写“属于本题正确解题思路的步骤（表述简略、跳步或方法不同也算）给该步分；思路方向错或乱用条件不给分”，即人性化给分只对正确思路生效；\n' +
+  '③ 必须写出本题常见错误各扣多少分，至少覆盖：循环论证（把待证结论或与结论等价的性质当前提）、使用题干未给的条件或性质、对应边角写错、判定定理用错（SSA/AAA 等）、只写结论无依据；\n' +
+  '④ 纯证明题/说理题：结论分约为满分的 10%（10 分题 1 分）；核心论证循环或依据错误时整题不超过满分 20%，一般只给结论分；计算题步骤分只在依据正确时给，依赖错误步骤的后续推导不给分；\n' +
+  '⑤ 小瑕疵（漏括号、全半角、漏等号、书写潦草）只轻扣满分 10% 到 15%，不得整题判 0；空白或只写“不会”给 0 分。\n';
+
+function buildRubricFromTextPrompt(text, totalHint) {
   const total = Number(totalHint) || 100;
-  return '你是阅卷题目识别助手。请读取图片中的作业或试卷，识别作业标题、需要批改的题目（含小问），并给出每题的建议满分和详细评分建议。\n' +
+  return '你是阅卷题目整理与评分细则设计助手。老师提供了下面这份作业/试卷的题目文字（可能不完整、带编号或口语化），请你整理出需要批改的每道题，并先想清楚每题的评分细节，再输出评分细则。\n' +
+    '老师提供的题目文字：\n' + String(text || '').trim() + '\n' +
+    '规则：\n' +
+    '1) title 填作业主题或标题（如“因式分解”），不要编造学生姓名。\n' +
+    '2) label 照抄题目中的真实题号（例如“1”“2”“(1)”）；原文没有题号时按顺序写“第1题”等，禁止使用 Q1、Q2、Q3 这类固定占位符。\n' +
+    '3) prompt 是整理后的题目原文（数学式、文字题干），只保留题目与必要的小问，不要包含任何学生答案。\n' +
+    '4) 分值必须优先采用老师提供文字中写明的实际分值（例如“本题10分”“每小题5分”）：照抄为 max，并把 scoreFromPaper 设为 true，禁止把 10 分改成 ' + total + ' 分；只有文字完全没有标注任何分值时，才用总分 ' + total + ' 分按题目数量与难度分配，并令 scoreFromPaper 为 false。\n' +
+    '5) 必须先自己把每题完整解出来，再按解题步骤制定评分细则，两样都要写并分别回填：\n' +
+    '   a) solution：写出本题完整、规范的解题过程（标准解答，可被老师直接当答案核对）；\n' +
+    '   b) gradingSuggestion：把上面解题过程拆成可执行的评分细则——① 写清满分条件：什么最终答案或等价写法算全对；② 按解题步骤逐条列出得分点，每一条后标出该步分值（如“连接 BD 并写等边对等角得 3 分”），各步分值之和必须正好等于该题满分；③ 写清常见错误各扣多少分（如只写结论、用错定理、循环论证等）；④ 写清小瑕疵（漏括号、全半角、漏等号、书写潦草）只轻扣满分 10% 到 15%，不得整题判 0；⑤ 空白或只写“不会”给 0 分；字迹潦草时结合题型与数学结构辨认，认不出的标待复核，不因字丑直接判错。\n' +
+    '   gradingSuggestion 禁止只写“按步骤给分”“参考标准答案”之类的空话，必须带上具体步骤和数字分值，且 solution 与 gradingSuggestion 都会回填到老师的评分设置里。\n' +
+    STRICT_RUBRIC_RULES +
+    '6) 这是纯文字整理任务：禁止调用任何工具、禁止读写文件、禁止运行命令、禁止输出分析过程，只在回复正文里直接给出 JSON。\n' +
+    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号或小问","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"完整解题过程","gradingSuggestion":"两步：先写标准解题过程，再按步骤标分值写评分细则"}]}。题目以老师提供的文字为准，看不清或不完整之处不要编造题目条件，可在对应 gradingSuggestion 中注明“题干待老师补充”。';
+}
+
+function buildDetectPrompt(totalHint, kind) {
+  const total = Number(totalHint) || 100;
+  const questionOnly = kind === 'question';
+  return '你是阅卷题目识别助手。请读取图片中的' + (questionOnly ? '题目页（试卷或课本题目，可能没有学生作答）' : '作业或试卷') + '，识别作业标题、需要批改的题目（含小问），并给出每题的建议满分和详细评分建议。\n' +
     '规则：\n' +
     '1) title 填作业主题或题目名称（如“因式分解”），不要把学生姓名当作标题。\n' +
-    '2) prompt 只保留题目原文（数学式与文字题干），不要包含学生姓名、学号、学生写的答案、涂改或“不会哦”“不知道”这类作答内容。\n' +
-    '3) 本次作业总分固定为 ' + total + ' 分：所有题目的 max 之和必须恰好等于 ' + total + '；如果只有一题，该题 max 就是 ' + total + '。\n' +
-    '4) 默认阅卷原则（必须写进评分建议）：只要最终答案正确（含等价写法）就给满分，不计较书写、字迹潦草、是否写等号、步骤是否完整、括号全半角等细小问题；答案错误、只抄原题或写“不会”给 0 分；不得设置“书写工整分”或因格式细节扣分。\n' +
-    '5) gradingSuggestion 要详细可执行：写清满分条件（什么答案/等价写法算对）、常见错误答案及对应判分、书写宽容原则。\n' +
-    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号或小问","prompt":"题目原文","max":分值数字,"gradingSuggestion":"..."}]}。只识别图片中实际出现的题目，看不清不要编造。';
+    '2) label 必须照抄图片里的真实题号（例如“1”“2”“(1)”），禁止使用 Q1、Q2、Q3 这类固定占位符；prompt 只保留题目原文（数学式与文字题干），不要包含学生姓名、学号、学生写的答案、涂改或“不会哦”“不知道”这类作答内容。\n' +
+    '3) 每题分值以卷面上印的分值为准：如题号后或题干里写着“（本题 10 分）”“(10分)”等，max 必须原样填该分值（如 10），scoreFromPaper 填 true，禁止把它改写成 ' + total + ' 或凑总分；只有整张图完全没有标注任何分值时，才按规则 4 的默认总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
+    '4) 默认人性化阅卷原则（必须写进评分建议）：最终答案正确（含等价写法）给满分，不计较书写工整度；主观题只要步骤正确就给相应步骤分，不得因最终答案错而抹掉正确步骤；漏括号、括号全半角、漏等号等不改变本意的小瑕疵只轻扣满分 10% 到 15%，不得整题判 0；字迹潦草时结合题型与数学结构辨认，不因字丑直接判错，确实认不出的标记待复核；空白、只抄原题或写“不会”给 0 分。\n' +
+    '5) 每道题都必须先完整解出来，再按解题步骤写出详细评分细则，且禁止只给答案或只写“按步骤给分”：\n' +
+    '   a) solution：写出本题完整、规范的解题过程（含关键依据、辅助线、等式推导），作为标准解答回填给老师核对；\n' +
+    '   b) gradingSuggestion：把解题过程拆成评分细则——① 写清满分条件：什么最终答案或等价写法算全对；② 按步骤逐条列出得分点，每条后面标出该步分值，各步分值之和必须正好等于本题满分；③ 写清常见错误各扣多少分；④ 小瑕疵（漏括号、全半角、漏等号、书写潦草）只轻扣满分 10% 到 15%，不得整题判 0；⑤ 字迹潦草时结合题型与数学结构辨认，认不出的标待复核；空白、只抄原题或写“不会”给 0 分。\n' +
+    '   solution 与 gradingSuggestion 两栏都会被回填到老师的评分设置，缺一不可。\n' +
+    STRICT_RUBRIC_RULES +
+    '这是纯识别输出任务：禁止调用任何工具、禁止读写文件、禁止运行命令、禁止输出分析过程，只在回复正文里直接给出 JSON。\n' +
+    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号或小问","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"完整解题过程","gradingSuggestion":"按步骤标分值的详细评分细则"}]}。只识别图片中实际出现的题目，看不清不要编造；卷面分值是硬约束，卷面写 10 分就只能填 10。';
+}
+
+// 模型生成的细则若漏掉严谨性约束，兜底补上，避免批改时把循环论证、乱用条件当成有效步骤给分。
+function ensureStrictNote(note) {
+  let s = String(note || '').trim();
+  if (!s) return s;
+  const hasCircular = /循环论证|待证结论|把结论当/.test(s);
+  const hasBasisRule = /依据.{0,6}(不合法|不成立|错误|无效|不足)|无依据|不给分|依据合法/.test(s);
+  if (!hasCircular || !hasBasisRule) {
+    s += '\n【严谨性补充】每个得分点须有合法依据（题干条件/定义/定理）；只写结论、循环论证、用未给条件、对应关系写错、判定定理用错的步骤不得分；纯证明题结论分约为满分 10%（10 分题 1 分），核心论证无效时整题不超过满分 20%。';
+  }
+  return s;
 }
 
 function normalizeDetected(obj) {
@@ -628,35 +997,98 @@ function normalizeDetected(obj) {
     let max = Number(q.max);
     if (!Number.isFinite(max) || max <= 0) max = 10;
     max = Math.round(Math.min(1000, max) * 10) / 10;
-    const label = String(q.label || ('第' + (i + 1) + '题')).trim() || ('第' + (i + 1) + '题');
-    const note = String(q.gradingSuggestion || q.note || '').trim();
-    questions.push({ label, prompt: promptText, max, note });
+    const label = String(q.label || ('第' + (i + 1) + '题')).trim().replace(/^[Qq]\s*(\d+)$/, '$1') || ('第' + (i + 1) + '题');
+    // 兼容模型可能使用的不同字段名：解题过程与评分细则都收回评分设置，不能只留答案。
+    const solution = String(q.solution || q.standardSolution || q.solve || q.answerProcess || q.analysis || '').trim();
+    const suggestion = String(q.gradingSuggestion || q.grading_suggestion || q.scoringSuggestion || q.rubric || q.scoringRule || q.note || '').trim();
+    let note = suggestion;
+    if (solution && !suggestion) {
+      note = '【解题过程】' + solution + '\n【评分细则】模型未单独返回，请核对并按解题步骤补充每步分值。';
+    } else if (solution && suggestion && suggestion.indexOf(solution) === -1) {
+      note = '【解题过程】' + solution + '\n【评分细则】' + suggestion;
+    } else if (solution && suggestion) {
+      note = suggestion;
+    }
+    note = ensureStrictNote(note);
+    const printed = q.scoreFromPaper === true || q.scoreFromPaper === 'true' || q.scoreFromPaper === 1;
+    const hasRubric = /分/.test(note) && /步骤|得分|满分|扣/.test(note);
+    questions.push({ label, prompt: promptText, max, note, printed, hasRubric });
   });
   if (!questions.length) throw new Error('模型没有识别出题目');
   return { title: String((obj && obj.title) || '自动识别题目').trim() || '自动识别题目', questions };
+}
+
+function applyTotalBudget(detected, totalHint) {
+  // 卷面已印有分值的题目（如“本题 10 分”）必须按卷面分计，绝不再用默认总分给改写成 100。
+  if (detected.questions.some((q) => q.printed)) return detected;
+  const target = Number(totalHint) || 0;
+  const sum = detected.questions.reduce((a, q) => a + q.max, 0);
+  if (target > 0 && sum > 0 && Math.abs(sum - target) > 0.05) {
+    let acc = 0;
+    detected.questions.forEach((q, i) => {
+      if (i === detected.questions.length - 1) q.max = Math.round((target - acc) * 10) / 10;
+      else { q.max = Math.round((q.max / sum * target) * 10) / 10; acc += q.max; }
+    });
+  }
+  return detected;
+}
+
+function parseDetectedContent(content, label) {
+  let obj = parseLooseJson(content);
+  if (!obj || !Array.isArray(obj.questions)) {
+    try { obj = parseJsonFromModel(content); } catch (e) {
+      throw new Error(label + '结果不是合法 JSON：' + String(content || '').slice(0, 140));
+    }
+  }
+  return normalizeDetected(obj);
+}
+
+// 统一按老师当前选择的批改方式做一次“文字/图片 → 文字”的模型调用，
+// 题目识别、题目整理与评分细则生成、评分细则修改都走这里，六种批改方式全部可用。
+async function aiComplete(mode, prompt, image) {
+  if (mode === 'doubao-chat' || mode === 'workbuddy-chat') {
+    const r = await chatRaw(mode, prompt, image || null);
+    return { content: String(r.text || ''), model: mode === 'workbuddy-chat' ? 'WorkBuddy对话窗口' : '豆包对话窗口' };
+  }
+  if (mode === 'local') return await localCliRaw(prompt, image || null);
+  if (mode === 'workbuddy') return await callWorkBuddySkill(prompt, image || '');
+  const localVlm = parseLocalVlmMode(mode);
+  if (localVlm) {
+    const lr = await callLocalVision(localVlm, prompt, image || '');
+    return { content: lr.content, model: lr.model + '（本机大模型）' };
+  }
+  if (mode === 'api' || mode === 'ark') {
+    const r = await callVisionApi(mode, prompt, image || '');
+    return { content: r.content, model: r.model };
+  }
+  throw new Error('未选择可用的批改方式，请先在“批改方式”中选择本机已扫描到的本地大模型、本机豆包对话、本机 WorkBuddy 对话或 API。');
 }
 
 async function detectQuestions(payload) {
   const image = payload && payload.imageBase64;
   if (!image) throw new Error('缺少图片数据');
   const prompt = buildDetectPrompt(payload && payload.totalHint);
-  // 题目识别始终走通义 API（本机密钥或学校代理），不受“本机 WorkBuddy 未登录”影响
-  const result = await callVisionApi('api', prompt, image);
-  let obj;
-  try { obj = parseJsonFromModel(result.content); } catch (e) {
-    throw new Error('题目识别结果不是合法 JSON：' + result.content.slice(0, 140));
-  }
-  const detected = normalizeDetected(obj);
+  const mode = (payload && payload.mode) || 'api';
+  const r = await aiComplete(mode, prompt, image);
+  const content = String(r.content || '');
+  if (!content) throw new Error('当前批改方式没有返回题目识别结果');
+  const detected = parseDetectedContent(content, '题目识别');
+  return applyTotalBudget(detected, payload && payload.totalHint);
+}
+
+// “只批答案”模式第一步：根据老师导入的题目（照片或文字）整理题目并生成评分细则（步骤分、扣分点、小瑕疵轻扣）。
+async function prepareRubric(payload) {
+  const text = String((payload && payload.text) || '').trim();
+  const image = payload && payload.imageBase64;
+  if (!text && !image) throw new Error('请先导入题目照片或粘贴题目文字');
   const totalHint = Number(payload && payload.totalHint) || 100;
-  const sum = detected.questions.reduce((a, q) => a + q.max, 0);
-  if (totalHint > 0 && sum > 0 && Math.abs(sum - totalHint) > 0.05) {
-    let acc = 0;
-    detected.questions.forEach((q, i) => {
-      if (i === detected.questions.length - 1) q.max = Math.round((totalHint - acc) * 10) / 10;
-      else { q.max = Math.round((q.max / sum * totalHint) * 10) / 10; acc += q.max; }
-    });
-  }
-  return detected;
+  const mode = (payload && payload.mode) || '';
+  const prompt = text ? buildRubricFromTextPrompt(text, totalHint) : buildDetectPrompt(totalHint, 'question');
+  const r = await aiComplete(mode, prompt, text ? null : image);
+  const content = String(r.content || '');
+  if (!content) throw new Error('当前批改方式没有返回评分细则');
+  const detected = parseDetectedContent(content, '评分细则生成');
+  return applyTotalBudget(detected, totalHint);
 }
 
 const gotLock = app.requestSingleInstanceLock();
@@ -667,8 +1099,14 @@ if (!gotLock) {
     if (mainWindow && !mainWindow.isDestroyed()) { mainWindow.show(); mainWindow.focus(); }
   });
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     buildMenu();
+    try {
+      localPageUrl = await startLocalPageServer();
+      log('local grading page ready', localPageUrl);
+    } catch (e) {
+      log('local grading page failed', e && e.message);
+    }
     createMainWindow();
     ipcMain.handle('xq-rpc', async (_evt, payload) => {
       try {
@@ -677,6 +1115,23 @@ if (!gotLock) {
         log('rpc failed', payload && payload.method, e && e.message);
         throw e;
       }
+    });
+    ipcMain.handle('xq-ai-config', async (_evt, payload) => {
+      const file = path.join(app.getPath('userData'), 'ai-config.json');
+      let cur = {};
+      try { if (fs.existsSync(file)) cur = JSON.parse(fs.readFileSync(file, 'utf8')) || {}; } catch (e) { cur = {}; }
+      if (payload && payload.action === 'save') {
+        const baseUrl = String(payload.baseUrl || '').trim() || 'https://dashscope.aliyuncs.com/compatible-mode/v1';
+        const model = String(payload.model || '').trim() || 'qwen3-vl-plus';
+        cur.baseUrl = baseUrl;
+        cur.model = model;
+        // 密码框留空表示不修改已保存的 Key；本地回环地址可以没有 Key。
+        if (String(payload.apiKey || '').trim()) cur.apiKey = String(payload.apiKey).trim();
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, JSON.stringify(cur, null, 2), 'utf8');
+      }
+      const cfg = readAiConfig();
+      return { ok: true, baseUrl: cfg.baseUrl, model: cfg.model, hasKey: !!cfg.apiKey, file };
     });
     ipcMain.handle('xq-ai-grade', async (_evt, payload) => {
       const started = Date.now();
@@ -698,6 +1153,27 @@ if (!gotLock) {
       } catch (e) {
         log('ai detect failed', e && e.message);
         throw e;
+      }
+    });
+    ipcMain.handle('xq-ai-rubric', async (_evt, payload) => {
+      const started = Date.now();
+      try {
+        const result = await prepareRubric(payload || {});
+        log('ai rubric ok', (Date.now() - started) + 'ms', result.questions.length + ' questions');
+        return result;
+      } catch (e) {
+        log('ai rubric failed', e && e.message);
+        throw e;
+      }
+    });
+    ipcMain.handle('xq-local-models', async () => {
+      try {
+        const r = await localModels.scanLocalModels();
+        log('local models scan', 'running=' + r.running.length, 'models=' + r.models.length, 'downloaded=' + r.downloaded.length);
+        return r;
+      } catch (e) {
+        log('local models scan failed', e && e.message);
+        return { ok: false, error: String((e && e.message) || e), models: [], running: [], downloaded: [], visionCount: 0 };
       }
     });
     updater.initUpdater(log);

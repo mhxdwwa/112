@@ -89,7 +89,7 @@
  .step{font-size:13px;margin:14px 0 6px;color:#14213d}
  .qeditrow{display:grid;grid-template-columns:86px minmax(200px,1.55fr) 72px 50px;gap:6px;margin-bottom:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fbfcfe;align-items:center}
  .qeditrow input,.qeditrow textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px inherit;background:#fff}
- .qeditrow textarea{grid-column:1 / -1;min-height:46px;resize:vertical;line-height:1.5}
+ .qeditrow textarea{grid-column:1 / -1;min-height:110px;resize:vertical;line-height:1.6}
  .qeditrow button{padding:6px 8px;width:100%}
  @media(max-width:1000px){main{grid-template-columns:1fr}.livegrid{grid-template-columns:1fr}.qeditrow{grid-template-columns:1fr 1fr}}
 </style>
@@ -155,15 +155,38 @@
   </div>
 
   <div class="card" id="localCard">
-   <h2><span>本地作业导入与自动批改</span><span class="small" id="localHint">① 设置题目与分值 → ② 导入照片 → ③ 开始批改 → ④ 成绩列表</span></h2>
+   <h2><span>本地作业导入与自动批改</span><span class="small" id="localHint">① 准备题目与评分细则 → ② 导入照片 → ③ 开始批改 → ④ 成绩列表</span></h2>
+
+   <div class="row" id="localModeRow" style="margin-bottom:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc">
+    <span class="small"><b>阅卷模式：</b></span>
+    <label class="small"><input type="radio" name="localMode" value="full" checked> 整卷识别（照片含题目和作答，自动识别题目后批改）</label>
+    <label class="small"><input type="radio" name="localMode" value="answers"> 只批答案（先导入题目、生成评分细则，再批改只有答案的照片）</label>
+   </div>
+
+   <div id="answerModeBox" style="display:none;border:1px dashed #93c5fd;background:#f8fbff;border-radius:10px;padding:12px 14px;margin-bottom:12px">
+    <div class="step" style="margin-top:0">只批答案模式 · 第一步：先导入题目并生成评分细则</div>
+    <div class="small" style="margin-bottom:8px">适用于作业照片里只有学生答案、没有题干的情况。下面两种方式任选一种导入题目：上传题目照片（试卷 / 课本页），或直接粘贴题目文字。软件会先解出每题并整理成标准解题过程，再把解题步骤逐条标上分值、常见错误扣分和书写宽容原则，自动回填到下方“评分设置”每题的“评分要求”输入框，请核对后再批改答案。</div>
+    <input type="file" id="questionPhotoFiles" accept="image/*" style="display:none">
+    <div class="row" style="margin-bottom:8px">
+      <button id="btnPickQuestionPhoto">导入题目照片（试卷 / 课本页）</button>
+      <span class="small">或把题目文字粘贴在下面：</span>
+    </div>
+    <textarea id="questionTextInput" rows="3" placeholder="例如：因式分解（1）2a+8；（2）x²-9；（3）4x²-4x+1。满分 100 分。" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;font:13px/1.6 inherit;resize:vertical"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="btnRubricFromText">用题目文字生成评分细则</button>
+      <button id="btnRubricConfirm">题目与评分细则无误，确认用于批改</button>
+      <span class="small" id="prepareMsg">尚未导入题目。</span>
+    </div>
+   </div>
 
    <h3 class="step">① 设置本次批改的题目与分值（批改前先设好并保存）</h3>
-   <div class="small" style="margin-bottom:8px">不必每次手工输入：导入照片后会自动识别题目、分配建议分值并给出详细评分建议，填入下面的题目列表；也可点“从已导入照片识别题目与评分建议”重新识别，或直接修改每道题的题目内容、满分与评分要求。</div>
+   <div class="small" id="rubricHelp" style="margin-bottom:8px">不必每次手工输入：导入照片后会自动识别题目、分配建议分值并给出详细评分建议，填入下面的题目列表；也可点“从已导入照片识别题目与评分建议”重新识别，或直接修改每道题的题目内容、满分与评分要求。</div>
+   <div class="note" style="margin-bottom:8px">评分规则：学生书写中属于本题正确解题思路、且依据正确的步骤，即使写得简略或方法不同也按细则给该步分（人性化给分）；思路不对、乱用条件、循环论证、用错判定定理的步骤不给分；模型只直接返回分数和一句话依据，不写长篇分析；模型拿不准、建议人工复核的题会自动标“待复核”，请对照原图核对。</div>
    <div class="row" style="margin-bottom:8px">
     <label class="small">评分标题 <input type="text" id="rubricTitleInput" placeholder="例如：第17题 因式分解" style="width:min(420px,60vw)"></label>
    </div>
    <div class="row" style="margin-bottom:8px">
-    <label class="small">识别按总分 <input type="number" id="detectTotal" value="100" min="1" max="1000" step="1" style="width:72px"> 分</label>
+    <label class="small" title="卷面印有“本题10分”等分值时按卷面分计；只有整页完全没有标注分值时，才按这个总分分配">无分值标注时总分 <input type="number" id="detectTotal" value="100" min="1" max="1000" step="1" style="width:72px"> 分（卷面已印分值则按卷面分）</label>
     <button id="btnDetectQuestions">从已导入照片识别题目与评分建议</button>
     <label class="small"><input type="checkbox" id="autoDetectToggle" checked> 导入照片时自动识别题目</label>
     <span class="small" id="detectMsg"></span>
@@ -181,19 +204,35 @@
     <input type="file" id="localFiles" accept="image/*" multiple style="display:none">
     <button class="primary" id="btnLocalPick">导入作业照片（可多选）</button>
     <label class="small">批改方式
-     <select id="localAiMode" title="豆包桌面客户端与 WorkBuddy 桌面端都没有对外公开的静默调用接口：豆包选项走火山方舟 API；WorkBuddy 选项走本机 CLI，需要 CLI 已登录。">
-      <option value="api">通义千问 API（本机密钥 / 学校代理）</option>
+     <select id="localAiMode" title="软件会自动扫描本机已下载/运行的大模型（Ollama、LM Studio、vLLM 等），发现后直接出现在此下拉中，选中即可免密钥调用；也可选择本机豆包/WorkBuddy 对话窗口或 API。">
+      <option value="doubao-chat" selected>本机豆包对话（直接驱动已打开的豆包窗口）</option>
+      <option value="workbuddy-chat">本机 WorkBuddy 对话（直接驱动已打开的 WorkBuddy 窗口）</option>
+      <optgroup label="本机已扫描到的大模型（自动发现，免密钥）" id="localVlmGroup" style="display:none"></optgroup>
+      <option value="api">通义千问 API（千问3-VL / 学校代理，需密钥或本地接口）</option>
       <option value="ark">豆包（火山方舟 API，缺密钥自动改用通义）</option>
-      <option value="local">本机 WorkBuddy CLI（未登录自动改用通义）</option>
+      <option value="local">本机 WorkBuddy CLI（需命令行已登录）</option>
       <option value="workbuddy">本机 WorkBuddy 技能接口（需从 WorkBuddy 启动本软件）</option>
      </select>
     </label>
+    <button type="button" id="btnLocalModels" title="重新扫描本机正在运行/已下载的本地大模型（Ollama、LM Studio、vLLM 等）">刷新本机模型</button>
+    <span class="small" id="localModelsMsg"></span>
     <button class="primary" id="btnLocalGrade" disabled>开始批改</button>
     <button id="btnLocalSaveAll">全部加入成绩列表</button>
     <button id="btnLocalExport">导出成绩 CSV</button>
     <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
     <span class="small" id="localMsg">还没有导入照片。</span>
    </div>
+   <details id="aiConfigBox" style="margin-bottom:8px">
+    <summary class="small" style="cursor:pointer">接口设置：通义千问 / 本机 Qwen3-VL 等 OpenAI 兼容视觉模型（可选）</summary>
+    <div class="row" style="margin-top:6px">
+     <label class="small">接口地址 <input type="url" id="aiCfgBase" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" style="width:290px"></label>
+     <label class="small">模型 <input type="text" id="aiCfgModel" placeholder="qwen3-vl-plus" style="width:150px"></label>
+     <label class="small">API Key <input type="password" id="aiCfgKey" placeholder="本地模型可留空" style="width:170px"></label>
+     <button id="btnAiCfgSave">保存接口设置</button>
+     <span class="small" id="aiCfgMsg"></span>
+    </div>
+    <div class="small">选择“通义千问 API”时使用这里的配置。通义官方接口按量计费、需阿里云 DashScope API Key。若本机已下载并运行 Ollama、LM Studio、vLLM、llama.cpp、文本生成 WebUI 等本地模型服务，软件会自动扫描并把发现的模型直接加入上方“批改方式”下拉（标注“可识别图片”的视觉模型），“刷新本机模型”可随时重扫，无需在此手工填写；若使用其他本机地址，也可在此填入，地址为本机回环时可留空 Key。</div>
+   </details>
    <div class="small" style="margin-bottom:8px">操作：① 在上方设置并保存题目与分值 → ② 点“导入作业照片（可多选）”，文件名如 <code>张三.jpg</code> 会自动填姓名（可修改）→ ③ 点“开始批改”，逐张按评分设置识别并给分，成功的自动记入下方成绩列表，低置信度会标“待复核”，可对照照片手动改分 → ④ 成绩列表自动保存在本机，可导出 CSV。浏览器版需在页面顶部“识别接口”填写识别服务地址才能批改。</div>
    <div id="localQueue"></div>
 
