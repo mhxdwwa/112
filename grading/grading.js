@@ -617,8 +617,21 @@ window.detail = function (index) {
 
 /* ---------- 评分要求渲染与编辑 ---------- */
 function qLabel(q) { return (q && (q.label || q.id)) || ''; }
+function updateRubricSummary() {
+  const el = $('rubricSummary');
+  if (!el || !RUBRIC) return;
+  el.textContent = RUBRIC.questions.length + ' 题 · 满分 ' + RUBRIC.total + ' 分' + (RUBRIC.title ? ' · ' + RUBRIC.title : '');
+}
+function setRubricOpen(open) {
+  const body = $('rubricBody'), btn = $('btnToggleRubric');
+  if (!body || !btn) return;
+  body.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  btn.textContent = open ? '收起评分细则' : '展开编辑评分细则';
+}
 function renderRubric() {
   if (!RUBRIC) return;
+  updateRubricSummary();
   $('rubricTitle').textContent = '当前评分设置 · ' + RUBRIC.title + '（共 ' + RUBRIC.questions.length + ' 题，满分 ' + RUBRIC.total + ' 分）';
   $('rubricList').innerHTML = RUBRIC.questions.map((q) =>
     '<li><b>' + esc(qLabel(q)) + '（' + q.max + ' 分）</b> ' + esc(q.prompt) +
@@ -638,6 +651,7 @@ function renderRubricEditor() {
   const box = $('rubricEditor');
   if (!box || !RUBRIC) return;
   $('rubricTitleInput').value = RUBRIC.title || '';
+  updateRubricSummary();
   box.innerHTML = RUBRIC.questions.map(rubricEditorRow).join('');
   box.querySelectorAll('[data-del]').forEach((btn) => {
     btn.onclick = () => {
@@ -1483,6 +1497,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     $('prepareMsg').textContent = '已确认 ' + RUBRIC.questions.length + ' 道题、满分 ' + RUBRIC.total + ' 分，可以导入只有答案的照片并开始批改。';
   };
   renderLocalQueue();
+  // 顶部固定条需避开吸顶页签：用实际页签高度作为 sticky 偏移
+  const syncNavH = () => {
+    const nav = document.querySelector('.workspace-nav');
+    if (nav) document.documentElement.style.setProperty('--nav-h', Math.round(nav.getBoundingClientRect().height) + 'px');
+  };
+  syncNavH();
+  window.addEventListener('resize', syncNavH);
+  if ($('btnToggleRubric')) {
+    $('btnToggleRubric').onclick = () => setRubricOpen($('rubricBody') ? $('rubricBody').hidden : false);
+    setRubricOpen(false);
+  }
+  if ($('aiCfgBox')) {
+    const openCfg = (on) => $('aiCfgBox').classList.toggle('open', on);
+    if ($('btnOpenAiCfg')) $('btnOpenAiCfg').onclick = () => openCfg(true);
+    if ($('btnCloseAiCfg')) $('btnCloseAiCfg').onclick = () => openCfg(false);
+    $('aiCfgBox').onclick = (e) => { if (e.target === $('aiCfgBox')) openCfg(false); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openCfg(false); });
+  }
   $('btnAddQuestion').onclick = addQuestionRow;
   $('btnSaveRubric').onclick = saveRubricFromEditor;
   $('btnResetRubric').onclick = resetRubricToDefault;
