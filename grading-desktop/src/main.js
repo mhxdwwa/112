@@ -304,16 +304,21 @@ function buildGradingPrompt(rubric, opts) {
   const qs = (rubric && rubric.questions) || [];
   const title = (rubric && rubric.title) || '作业批改';
   const answerOnly = !!(opts && opts.answerOnly);
+  const photoMode = !!(opts && opts.photoMode);
   const lines = qs.map((q, i) => {
     const label = q.label || q.id || ('第' + (i + 1) + '题');
     return (i + 1) + '. 键名：' + q.id + '；题号：' + label + '；题目：' + String(q.prompt || '') + '；满分：' + q.max + '分' +
       (q.note ? '；评分要求：' + String(q.note) : '；评分要求：按常规步骤给分');
   }).join('\n');
   const first = qs[0] || { id: 'q1', max: 10 };
-  const sample = '{"items":{"' + first.id + '":{"text":"学生该题作答原文","score":8,"reason":"得分或扣分的一句话依据","review":0}}}';
+  const sample = photoMode
+    ? '{"items":{"' + first.id + '":{"text":"学生该题作答原文","visible":1,"score":8,"reason":"得分或扣分的一句话依据","review":0,"issues":[{"desc":"漏写负号","deduct":2,"type":"error","box":[120,430,260,90]}]}}}'
+    : '{"items":{"' + first.id + '":{"text":"学生该题作答原文","score":8,"reason":"得分或扣分的一句话依据","review":0}}}';
   const opening = answerOnly
     ? '你是阅卷助手。本次是“只批答案”模式：图片里只有学生作答，没有题干；题目原文、满分与评分要求一律以下面列表为准，严禁因为图里没有题目而判 0 分或要求补题目。请对照评分要求直接判分，少说话、不写分析。\n'
-    : '你是阅卷助手。请读图片里学生的作答（手写、涂改、划掉的以最终保留的为准），按下面题目与评分要求直接判分，少说话、不写分析。\n';
+    : (photoMode
+      ? '你是阅卷助手。本次是“拍照评分”模式：图片来自高拍仪或摄像头拍到的一帧，可能只拍到整张卷面的一部分，也可能只拍到部分题目。请先判断每题是否入镜，再对入镜的题按下面题目与评分要求直接判分，未入镜的题不要判 0 分；少说话、不写分析。\n'
+      : '你是阅卷助手。请读图片里学生的作答（手写、涂改、划掉的以最终保留的为准），按下面题目与评分要求直接判分，少说话、不写分析。\n');
   return opening +
     '评分标题：' + title + '\n题目列表：\n' + lines + '\n' +
     '【输出格式·必须遵守】只回复一个 JSON，不要思考过程，不要解释、不要寒暄、不要复述题目、不要总结、不要 markdown 代码块；回复的第一个字符必须是 {，最后一个字符必须是 }。唯一格式示例（键名必须换成上面每题“键名”）：\n' +
@@ -324,6 +329,13 @@ function buildGradingPrompt(rubric, opts) {
     '3) text 只写学生该题的作答转写，简短即可；reason 不超过 15 字，只写得分点或扣分点的一句话依据；禁止复述题目、禁止写解题分析或分步推理、禁止整段抄评分要求，直接给分即可。\n' +
     '4) review 是人工复核标志：只在确实拿不准、需要老师人工复核时写 1（如字迹或关键符号辨认不清、解法不常见但可能正确、给分处于两档之间、疑似乱用条件但看不准），其余写 0；review 写 1 的题仍要给出最可能的分数。\n' +
     '5) 不要输出示例里的分数 8，必须按学生实际作答判分。\n' +
+    (photoMode
+      ? '6) 本次为“拍照评分”，items 里每题还须额外输出：\n' +
+        '   a) visible：该题是否出现在画面里（题干或学生作答至少看到一处）——入镜写 1，完全没拍到的写 0；visible=0 时 score 必须写 null、reason 写“未拍到”，禁止把未拍到的题当成 0 分。\n' +
+        '   b) issues：用 0 到 1000 的归一化坐标（相对整张图片，左上角为原点，x 向右、y 向下，x/y 是框左上角，w/h 是框宽高）圈出该题答错、扣分或需要复核的位置；每项格式 {"desc":"问题或扣分说明，不超过 12 字","deduct":扣掉的分数(数字，没有写 0),"type":"error 或 review","box":[x,y,w,h]}，该题看不出问题就写 []。\n' +
+        '   c) review 写 1 但看不出明确错处的题，可在 issues 里给一个最可疑位置，type 写 review。\n' +
+        '   d) 顶层同时返回 visibleScore 与 visibleMax 两个数字，分别等于入镜题目的得分合计与满分合计，必须与 items 自洽。\n'
+      : '') +
     STRICT_MATH_RULES +
     '主观题证明题/说理题优先按上面的数学严谨性硬规则判分，人性化原则只适用于下面限定的情形：\n' +
     '1) 结果题作对即满分：计算、填空、选择等以最终结果判分的题，最终答案正确（含等价写法）就给满分，不计较字迹是否工整、是否写等号或步骤是否简略；证明题、说理题不适用本条。\n' +
@@ -378,18 +390,56 @@ function pickGradeItem(items, q, idx) {
   return null;
 }
 
+// 拍照评分：把 [x,y,w,h] 或 {x,y,w,h} 统一成相对整图的 0~1 坐标；兼容 0~1000 的归一化写法。
+function normalizeIssueBox(raw) {
+  let arr = null;
+  if (Array.isArray(raw)) arr = raw.map(Number);
+  else if (raw && typeof raw === 'object') {
+    arr = [raw.x, raw.y, (raw.w != null ? raw.w : raw.width), (raw.h != null ? raw.h : raw.height)].map(Number);
+  }
+  if (!arr || arr.length !== 4 || arr.some((n) => !Number.isFinite(n))) return null;
+  let [x, y, w, h] = arr;
+  if (Math.max(Math.abs(x), Math.abs(y), Math.abs(w), Math.abs(h)) > 1.5) { x /= 1000; y /= 1000; w /= 1000; h /= 1000; }
+  x = Math.max(0, Math.min(1, x));
+  y = Math.max(0, Math.min(1, y));
+  w = Math.max(0, Math.min(1 - x, w));
+  h = Math.max(0, Math.min(1 - y, h));
+  if (w < 0.008 || h < 0.008) return null;
+  const r4 = (n) => Math.round(n * 10000) / 10000;
+  return [r4(x), r4(y), r4(w), r4(h)];
+}
+function parseVisibleFlag(v) {
+  if (v === undefined || v === null || v === '') return true;
+  if (v === false || v === 0) return false;
+  return !/^(0|false|no|n|否|未拍到|未入镜|没拍到|none)$/i.test(String(v).trim());
+}
+function normalizeIssue(it) {
+  if (!it) return null;
+  if (typeof it === 'string') return { desc: it.slice(0, 40), deduct: 0, type: 'error', box: null };
+  if (typeof it !== 'object') return null;
+  const type = /rev|复核|check/i.test(String(it.type || it.kind || '')) ? 'review' : 'error';
+  const box = normalizeIssueBox(it.box != null ? it.box : (it.bbox != null ? it.bbox : (it.rect != null ? it.rect : null)));
+  const desc = String(it.desc != null ? it.desc : (it.reason != null ? it.reason : (it.text != null ? it.text : (it['说明'] || '')))).slice(0, 60);
+  const dn = Number(it.deduct != null ? it.deduct : (it.cut != null ? it.cut : (it['扣分'] || 0)));
+  const deduct = Number.isFinite(dn) && dn > 0 ? Math.round(dn * 10) / 10 : 0;
+  if (!box && !desc) return null;
+  return { desc, deduct, type, box };
+}
+
 function normalizeModelGrade(obj, rubric) {
   const qs = (rubric && rubric.questions) || [];
   let items = null;
   if (Array.isArray(obj)) items = obj;
   else if (obj && typeof obj === 'object') items = (obj.items && typeof obj.items === 'object') ? obj.items : obj;
   const recognizedText = {}, recognition = {}, scores = {}, details = {};
+  const unseenIds = [];
   let graded = 0, needsReview = false, minConf = 1;
   const reasonParts = [];
   qs.forEach((q, idx) => {
     let v = pickGradeItem(items, q, idx);
     if (v == null && obj && obj.recognizedText) v = obj.recognizedText[q.id];
     let text = '', score = null, reason = '', conf = 0.9, flagged = false;
+    let unseen = false, issues = [];
     if (Array.isArray(v)) {
       text = String(v[0] == null ? '' : v[0]);
       conf = Number(v[1]);
@@ -407,6 +457,10 @@ function normalizeModelGrade(obj, rubric) {
       if (rawRev !== undefined && rawRev !== null) {
         flagged = rawRev === true || rawRev === 1 || /^(1|true|yes|y|是|需复核|待复核)$/i.test(String(rawRev).trim());
       }
+      const visRaw = v.visible != null ? v.visible : (v.seen != null ? v.seen : v['入镜']);
+      if (!parseVisibleFlag(visRaw)) unseen = true;
+      const rawIssues = v.issues != null ? v.issues : (v.boxes != null ? v.boxes : v['问题']);
+      if (Array.isArray(rawIssues)) issues = rawIssues.map(normalizeIssue).filter(Boolean);
     } else if (typeof v === 'string') {
       text = v;
     }
@@ -415,11 +469,17 @@ function normalizeModelGrade(obj, rubric) {
     const vague = /[?？]/.test(text);
     recognition[q.id] = { text, confidence: conf, risk: vague ? '识别文本带问号，可能有看不清的字符' : '' };
     recognizedText[q.id] = text;
+    if (unseen) {
+      // 未入镜的题不计分也不按 0 分：只记录未拍到，等老师补拍或跳过。
+      unseenIds.push(q.id);
+      details[q.id] = { id: q.id, max: Number(q.max) || 0, score: null, reason: reason || '未拍到', confidence: conf, text: '', needsReview: false, unseen: true, issues: [] };
+      return;
+    }
     const review = flagged || vague || score === null || conf < 0.6 || score === undefined;
     if (score !== null) {
       graded++;
       scores[q.id] = score;
-      details[q.id] = { id: q.id, max: Number(q.max) || 0, score, reason, confidence: conf, text, needsReview: review };
+      details[q.id] = { id: q.id, max: Number(q.max) || 0, score, reason, confidence: conf, text, needsReview: review, issues };
     } else {
       needsReview = true;
     }
@@ -429,15 +489,33 @@ function normalizeModelGrade(obj, rubric) {
   });
   if (minConf < 0.6) needsReview = true;
   const out = { recognizedText, recognition };
-  if (qs.length && graded === qs.length) {
+  const visibleQs = qs.filter((q) => !unseenIds.includes(q.id));
+  const boxes = [];
+  visibleQs.forEach((q) => {
+    const d = details[q.id];
+    if (!d || !Array.isArray(d.issues)) return;
+    d.issues.forEach((it) => {
+      boxes.push({ qid: q.id, label: q.label || q.id, desc: it.desc, deduct: it.deduct, type: it.type, box: it.box });
+    });
+  });
+  const visibleMax = Math.round(visibleQs.reduce((a, q) => a + (Number(q.max) || 0), 0) * 10) / 10;
+  const visibleScore = Math.round(visibleQs.reduce((a, q) => a + (scores[q.id] || 0), 0) * 10) / 10;
+  const complete = !!qs.length && (visibleQs.length ? graded === visibleQs.length : unseenIds.length === qs.length);
+  if (complete) {
     out.scores = scores;
-    out.details = qs.map((q) => details[q.id]);
-    out.score = Math.round(qs.reduce((a, q) => a + (scores[q.id] || 0), 0) * 10) / 10;
+    out.details = qs.map((q) => details[q.id]).filter(Boolean);
+    out.score = visibleScore;
+    out.visibleScore = visibleScore;
+    out.visibleMax = visibleMax;
+    out.unseen = unseenIds;
+    out.boxes = boxes;
     out.reason = reasonParts.join('；');
     out.confidence = minConf;
     out.needsReview = needsReview;
   } else {
-    out.scores = null; // 旧格式只返回识别文本，页面会退回内置规则判分
+    out.scores = null; // 旧格式只有识别文本或缺分时，交由上层按旧规则处理
+    out.unseen = unseenIds;
+    out.boxes = boxes;
   }
   return out;
 }
@@ -724,7 +802,7 @@ async function localCliRaw(prompt, image) {
 }
 
 async function localAiGrade(payload, rubric, image) {
-  const r = await localCliRaw(buildGradingPrompt(rubric, { answerOnly: !!(payload && payload.answerOnly) }), image);
+  const r = await localCliRaw(buildGradingPrompt(rubric, { answerOnly: !!(payload && payload.answerOnly), photoMode: !!(payload && payload.photoMode) }), image);
   let obj = parseLooseJson(r.content);
   if (!obj || !obj.items) {
     const ex = extractKeyObjects(r.content, rubric.questions.map((q) => q.id));
@@ -894,7 +972,7 @@ async function aiGrade(payload) {
   if (!rubric || !Array.isArray(rubric.questions) || !rubric.questions.length) throw new Error('缺少评分细则');
   const image = payload && payload.imageBase64;
   if (!image) throw new Error('缺少图片数据');
-  const gradeOpts = { answerOnly: !!payload.answerOnly };
+  const gradeOpts = { answerOnly: !!payload.answerOnly, photoMode: !!payload.photoMode };
   if (payload.mode === 'local') return await localAiGrade(payload, rubric, image);
   if (payload.mode === 'doubao-chat' || payload.mode === 'workbuddy-chat') {
     return await chatGrade(payload.mode, rubric, image, gradeOpts);
