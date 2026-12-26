@@ -31074,6 +31074,15 @@ function castDemonSaint(){
   G.wkLockUntil = (G.t||0) + (ok ? WK_T_END : WK_T_SUMMON);
   p.rootT  = Math.max(p.rootT||0,  ok ? WK_T_END : WK_T_SUMMON);
   p.invuln = Math.max(p.invuln||0,  ok ? WK_T_END : WK_T_SUMMON);
+  /* ★v324 召唤成功后本体金身化：隐身（wkHide）+ 绥图通道绝对无敌，
+     连带 noInvuln 的真实伤害也不能碰到他（否则看不见人却在掉血） */
+  if(ok){
+    p.absInvulnUntil = Math.max(p.absInvulnUntil || 0, (G.t||0) + WK_T_END);
+    p.absImmLabel = '齐天 · 金身不灭';
+    p.absImmTint = '#ffe9a8';
+    p._absImmShown = false;
+    p.wkImmune = true;
+  }
   playSound('wkSummon');
   skCastPose(p, 1.2, '齐 天 · 妖 圣 临 世', '#ffd76a', 52);
   addEffect('skillSigil', p.x, p.y, 1.5,
@@ -31673,10 +31682,11 @@ function wkExecutionHit(ev){
 /* 每帧推进：开奖、命中、收尾；同时回收法天象地的体型 */
 function updateWukongEvent(dt){
   if(!G) return;
-  const sp = G.player;
-  if(sp && sp.wkSaintUntil && (G.t||0) >= sp.wkSaintUntil){
-    sp.wkSaintUntil = 0;
-    sp.scale = 1;
+  for(const sp of [G.player, G.player2]){
+    if(sp && sp.wkSaintUntil && (G.t||0) >= sp.wkSaintUntil){
+      sp.wkSaintUntil = 0;
+      sp.scale = 1;
+    }
   }
   const ev = G.wkEvent;
   if(!ev) return;
@@ -31704,7 +31714,15 @@ function updateWukongEvent(dt){
     if(!ev.hitDone && el >= WK_T_HIT){ ev.hitDone = true; wkExecutionHit(ev); }
   }
   if(el >= (ev.ok ? WK_T_END : WK_T_SUMMON + 1.0)){
-    if(ev.p) ev.p.wkHide = false;
+    if(ev.p){
+      ev.p.wkHide = false;
+      /* ★v324 金身结束：无敌与隐身同时撤，只撤本次召唤挂的那一份 */
+      if(ev.p.wkImmune){
+        ev.p.wkImmune = false;
+        ev.p.absInvulnUntil = 0;
+        ev.p._absImmShown = false;
+      }
+    }
     G.wkEvent = null;
     G.wkLockUntil = 0;
   }
