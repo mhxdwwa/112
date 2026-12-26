@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, ipcMain, Menu, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -1179,6 +1179,26 @@ if (!gotLock) {
 
   app.whenReady().then(async () => {
     buildMenu();
+    // 拍照评分需要调用高拍仪/摄像头：只对阅卷软件自己的页面（本地页面与阅卷站点）放行 media 权限。
+    const mediaAllowedOrigin = (url) => {
+      try {
+        const u = new URL(url);
+        return u.protocol === 'file:' || u.hostname === '127.0.0.1' || u.hostname === 'localhost' || /(^|\.)wscls\.cn$/i.test(u.hostname);
+      } catch (e) { return false; }
+    };
+    try {
+      session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => {
+        if (permission !== 'media') return callback(true);
+        const from = (details && details.requestingUrl) || (wc && typeof wc.getURL === 'function' ? wc.getURL() : '');
+        const mine = !!(wc && mainWindow && wc === mainWindow.webContents);
+        callback(mine || mediaAllowedOrigin(from));
+      });
+      session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => {
+        if (permission !== 'media') return true;
+        const mine = !!(wc && mainWindow && wc === mainWindow.webContents);
+        return mine || mediaAllowedOrigin(requestingOrigin);
+      });
+    } catch (e) { log('camera permission handler failed', e && e.message); }
     try {
       localPageUrl = await startLocalPageServer();
       log('local grading page ready', localPageUrl);
