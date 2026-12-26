@@ -24,7 +24,7 @@ let livePendingResolver = null;
 
 const S = { running: false, source: '', total: 0, records: [], timer: null };
 let LOCAL_QUEUE = [], LOCAL_SCORES = [], localSeq = 0, localGrading = false, localDetecting = false;
-let CAMERA_STREAM = null, CAMERA_BUSY = false, PHOTO_RESULT_ID = null;
+let CAMERA_STREAM = null, CAMERA_BUSY = false, CAMERA_TORCH_ON = false, PHOTO_RESULT_ID = null;
 const LOCAL_SCORES_KEY = 'xq_local_scores_v1';
 const LOCAL_RUBRIC_KEY = 'xq_rubric_v1';
 const LOCAL_MODE_KEY = 'xq_local_mode_v1';
@@ -1516,6 +1516,19 @@ function setCameraMsg(text, warn) {
   el.style.color = warn ? '#c0392b' : '';
   el.style.fontWeight = warn ? '600' : '';
 }
+const CAMERA_DEV_KEY = 'xq_camera_device_v1';
+// 依次尝试的取景分辨率：优先 4:3 高像素（高拍仪常见 2592×1944、3264×2448 等，拍整张卷面不裁上下），再退回常见规格。
+const CAMERA_RES_ATTEMPTS = [
+  { width: { ideal: 4096 }, height: { ideal: 3072 } },
+  { width: { ideal: 2592 }, height: { ideal: 1944 } },
+  { width: { ideal: 1920 }, height: { ideal: 1440 } },
+  { width: { ideal: 1920 }, height: { ideal: 1080 } }
+];
+const CAMERA_CAPTURE_MAX = 2560; // 抓拍后上传的最长边上限，避免 800 万/1300 万像素高拍仪一次传出过大的图片
+function setCameraInfo(text) {
+  const el = $('cameraInfo');
+  if (el) el.textContent = text || '';
+}
 async function refreshCameraList() {
   const sel = $('cameraDevice');
   if (!sel) return;
@@ -1524,25 +1537,38 @@ async function refreshCameraList() {
     const ds = await navigator.mediaDevices.enumerateDevices();
     const cams = ds.filter((d) => d.kind === 'videoinput');
     const prev = sel.value;
+    let saved = '';
+    try { saved = localStorage.getItem(CAMERA_DEV_KEY) || ''; } catch (e) { saved = ''; }
     sel.innerHTML = cams.length
       ? cams.map((c, i) => '<option value="' + esc(c.deviceId) + '">' + esc(c.label || ('摄像头 ' + (i + 1))) + '</option>').join('')
-      : '<option value="">未检测到摄像头（请检查高拍仪连接）</option>';
-    if (prev && cams.some((c) => c.deviceId === prev)) sel.value = prev;
+      : '<option value="">未检测到摄像头（请检查高拍仪 USB 连接后点“刷新设备”）</option>';
+    const pick = [prev, saved].find((id) => id && cams.some((c) => c.deviceId === id));
+    sel.value = pick || (cams[0] ? cams[0].deviceId : '');
+    if (sel.value) { try { localStorage.setItem(CAMERA_DEV_KEY, sel.value); } catch (e) { /* ignore */ } }
   } catch (e) { /* ignore */ }
 }
-function stopCamera() {
+function stopCamera(silent) {
   if (CAMERA_STREAM) {
-    try { CAMERA_STREAM.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ }
+    try { CAMERA_STREAM.getTracks().forEach((t) => { t.onended = null; t.stop(); }); } catch (e) { /* ignore */ }
     CAMERA_STREAM = null;
   }
+  CAMERA_TORCH_ON = false;
   const v = $('cameraVideo');
   if (v) { try { v.pause(); } catch (e) { /* ignore */ } v.srcObject = null; }
   const st = $('cameraStage');
   if (st) st.classList.remove('on');
-  const openBtn = $('btnCameraOpen'), closeBtn = $('btnCameraClose');
+  const openBtn = $('btnCameraOpen'), closeBtn = $('btnCameraClose'), lightBtn = $('btnCameraLight');
   if (openBtn) openBtn.disabled = false;
   if (closeBtn) closeBtn.disabled = true;
+  if (lightBtn) { lightBtn.style.display = 'none'; lightBtn.classList.remove('on'); }
+  if (!silent) setCameraInfo('');
   updateLocalButtons();
+}
+function cameraErrorTip(name) {
+  if (/NotAllowed|SecurityError|Permission/i.test(name)) return '系统或浏览器未授权使用摄像头，请在系统设置/地址栏授权后重试';
+  if (/NotFound|DevicesNotFound|Overconstrained/i.test(name)) return '未检测到可用的摄像头设备，请检查高拍仪 USB 连接后点“刷新设备”';
+  if (/NotReadable|TrackStart|Abort/i.test(name)) return '摄像头被其他程序占用（常见于高拍仪自带软件仍在运行）或连接异常，请关闭占用程序后重试';
+  return '';
 }
 async function openCamera() {
   const openBtn = $('btnCameraOpen'), closeBtn = $('btnCameraClose');
@@ -1550,43 +1576,74 @@ async function openCamera() {
     setCameraMsg('当前环境不能直接调用摄像头（桌面版或 HTTPS 网页才能用）；仍可用“导入作业照片”选高拍仪拍好的照片。', true);
     return false;
   }
-  stopCamera();
+  stopCamera(true);
   setCameraMsg('正在打开摄像头…');
   const sel = $('cameraDevice');
   const devId = sel && sel.value ? sel.value : '';
-  const base = { width: { ideal: 1920 }, height: { ideal: 1080 } };
-  const tryConstraints = async (withDevice) => {
-    const video = withDevice && devId
-      ? Object.assign({ deviceId: { exact: devId } }, base)
-      : Object.assign({ facingMode: 'environment' }, base);
-    return await navigator.mediaDevices.getUserMedia({ audio: false, video });
-  };
-  try {
-    let stream;
-    try { stream = await tryConstraints(true); } catch (e1) { stream = await tryConstraints(false); }
-    CAMERA_STREAM = stream;
-    const v = $('cameraVideo');
-    if (v) {
-      v.srcObject = stream;
-      try { await v.play(); } catch (e) { /* ignore autoplay rejection */ }
+  const attempts = [];
+  if (devId) attempts.push(Object.assign({ deviceId: { exact: devId } }, CAMERA_RES_ATTEMPTS[0]));
+  CAMERA_RES_ATTEMPTS.forEach((r, i) => { if (i > 0 || !devId) attempts.push(Object.assign({}, r)); });
+  if (devId) attempts.push({ deviceId: { exact: devId } });
+  attempts.push({});
+  let stream = null, lastErr = null;
+  for (const video of attempts) {
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video }); break; }
+    catch (err) {
+      lastErr = err;
+      // 未授权、被占用、安全策略拦截时，换分辨率或换设备参数都不会成功，直接报错
+      if (cameraErrorTip((err && err.name) || '')) break;
     }
-    const st = $('cameraStage');
-    if (st) st.classList.add('on');
-    if (openBtn) openBtn.disabled = true;
-    if (closeBtn) closeBtn.disabled = false;
-    setCameraMsg('摄像头已开启：把整张卷面放进取景画面（拍到哪几题就按哪几题算分），点“拍照并评分”。');
-    refreshCameraList();
-    updateLocalButtons();
-    return true;
-  } catch (err) {
-    const name = (err && err.name) || '';
-    const tip = /NotAllowed/i.test(name) ? '系统或浏览器未授权使用摄像头，请在系统设置/地址栏授权后重试'
-      : /NotFound|DevicesNotFound/i.test(name) ? '未检测到摄像头设备，请检查高拍仪 USB 连接'
-      : /NotReadable|TrackStart/i.test(name) ? '摄像头被其他软件占用，请关闭占用程序后重试'
-      : ((err && err.message) || '未知错误');
+  }
+  if (!stream) {
+    const tip = cameraErrorTip((lastErr && lastErr.name) || '') || ((lastErr && lastErr.message) || '未知错误');
     setCameraMsg('打开摄像头失败：' + tip + '。也可以直接用“导入作业照片”。', true);
     stopCamera();
     return false;
+  }
+  CAMERA_STREAM = stream;
+  const track = stream.getVideoTracks()[0] || null;
+  if (track) {
+    track.onended = () => {
+      if (CAMERA_STREAM !== stream) return;
+      stopCamera();
+      setCameraMsg('摄像头连接已断开（USB 被拔出或被其他程序占用），请检查后重新点“开启摄像头”。', true);
+    };
+  }
+  const v = $('cameraVideo');
+  if (v) {
+    v.srcObject = stream;
+    try { await v.play(); } catch (e) { /* ignore autoplay rejection */ }
+  }
+  const st = $('cameraStage');
+  if (st) st.classList.add('on');
+  if (openBtn) openBtn.disabled = true;
+  if (closeBtn) closeBtn.disabled = false;
+  const s = (track && typeof track.getSettings === 'function' && track.getSettings()) || {};
+  const label = (track && track.label) || '摄像头';
+  const w = Number(s.width) || (v && v.videoWidth) || 0, h = Number(s.height) || (v && v.videoHeight) || 0;
+  setCameraInfo('当前设备：' + label + (w && h ? ' · ' + w + '×' + h + (s.frameRate ? ' · ' + Math.round(s.frameRate) + ' 帧/秒' : '') : ''));
+  let caps = {};
+  try { caps = (track && typeof track.getCapabilities === 'function' && track.getCapabilities()) || {}; } catch (e) { caps = {}; }
+  const lightBtn = $('btnCameraLight');
+  if (lightBtn) lightBtn.style.display = caps.torch ? '' : 'none';
+  const lowRes = w > 0 && h > 0 && (w < 1600 && h < 1200);
+  setCameraMsg('摄像头已开启' + (lowRes ? '（当前清晰度偏低，字迹可能看不清，可重新插拔高拍仪或换一个 USB 口再试）' : '') +
+    '：把整张卷面放进取景画面（拍到哪几题就按哪几题算分），点“拍照并评分”。');
+  refreshCameraList();
+  updateLocalButtons();
+  return true;
+}
+async function toggleCameraLight() {
+  const track = CAMERA_STREAM && CAMERA_STREAM.getVideoTracks()[0];
+  if (!track) return;
+  const btn = $('btnCameraLight');
+  const next = !CAMERA_TORCH_ON;
+  try {
+    await track.applyConstraints({ advanced: [{ torch: next }] });
+    CAMERA_TORCH_ON = next;
+    if (btn) btn.classList.toggle('on', next);
+  } catch (e) {
+    setCameraMsg('该高拍仪驱动不支持用软件开关补光灯，请用机身按键或高拍仪自带软件。', true);
   }
 }
 async function captureFromCamera() {
@@ -1601,8 +1658,13 @@ async function captureFromCamera() {
   try { updateLocalButtons(); } catch (e) { /* ignore */ }
   try {
     const cv = $('cameraCanvas');
-    cv.width = v.videoWidth; cv.height = v.videoHeight;
-    cv.getContext('2d').drawImage(v, 0, 0, v.videoWidth, v.videoHeight);
+    const vw = v.videoWidth, vh = v.videoHeight;
+    const k = Math.min(1, CAMERA_CAPTURE_MAX / Math.max(vw, vh));
+    const cw = Math.max(1, Math.round(vw * k)), ch = Math.max(1, Math.round(vh * k));
+    cv.width = cw; cv.height = ch;
+    const c2d = cv.getContext('2d');
+    try { c2d.imageSmoothingQuality = 'high'; } catch (e) { /* ignore */ }
+    c2d.drawImage(v, 0, 0, cw, ch);
     const dataUrl = cv.toDataURL('image/jpeg', 0.92);
     const blob = await (await fetch(dataUrl)).blob();
     const file = new File([blob], '拍照.jpg', { type: 'image/jpeg' });
@@ -1785,7 +1847,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   if ($('btnCameraOpen')) $('btnCameraOpen').onclick = () => openCamera();
   if ($('btnCameraClose')) $('btnCameraClose').onclick = () => { stopCamera(); setCameraMsg('摄像头已关闭。'); };
   if ($('btnCameraShoot')) $('btnCameraShoot').onclick = () => captureFromCamera();
-  if ($('cameraDevice')) $('cameraDevice').onchange = () => { if (CAMERA_STREAM) openCamera(); };
+  if ($('btnCameraRefresh')) $('btnCameraRefresh').onclick = async () => { await refreshCameraList(); setCameraMsg('已刷新摄像头设备列表。'); };
+  if ($('btnCameraLight')) $('btnCameraLight').onclick = () => toggleCameraLight();
+  if ($('cameraDevice')) $('cameraDevice').onchange = () => {
+    try { if ($('cameraDevice').value) localStorage.setItem(CAMERA_DEV_KEY, $('cameraDevice').value); } catch (e) { /* ignore */ }
+    if (CAMERA_STREAM) openCamera();
+  };
+  if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
+    navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList(); });
+  }
   refreshCameraList();
   document.querySelectorAll('input[name="localMode"]').forEach((r) => {
     r.onchange = () => { if (r.checked) setLocalMode(r.value); };
