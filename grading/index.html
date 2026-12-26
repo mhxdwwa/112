@@ -428,38 +428,10 @@
      <div class="msg" id="prepareMsg">尚未导入题目。</div>
     </div>
 
-    <!-- 待批改照片队列 -->
-    <div class="card" id="batchCard">
-     <div class="card-head" style="margin-bottom:10px">
-      <div class="card-title"><span class="step-num">1</span><h2>待批改照片</h2></div>
-      <span class="hint">用上方“导入作业照片”添加；文件名如“张三.jpg”会自动填入姓名，可修改</span>
-     </div>
-     <div id="localQueue" class="queue"></div>
-    </div>
-
-    <!-- 成绩列表 -->
-    <div class="card" id="scoresCard">
-     <div class="card-head">
-      <div class="card-title"><span class="step-num">2</span><h2>成绩列表</h2></div>
-      <div class="scores-tools">
-       <span class="hint" id="localSummary"></span>
-       <button id="btnLocalSaveAll">全部加入成绩列表</button>
-       <button id="btnLocalExport">导出成绩 CSV</button>
-       <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
-      </div>
-     </div>
-     <div class="table-wrap">
-      <table>
-       <thead id="localScoresHead"></thead>
-       <tbody id="localScoresBody"></tbody>
-      </table>
-     </div>
-    </div>
-
     <!-- 题目与评分细则（默认折叠，避免页面过长） -->
     <div class="card" id="rubricCard">
      <div class="card-head" style="margin-bottom:0">
-      <div class="card-title"><span class="step-num">3</span><h2>题目与评分细则</h2></div>
+      <div class="card-title"><span class="step-num">1</span><h2>题目与评分细则</h2></div>
       <div class="row">
        <span class="rubric-summary" id="rubricSummary">-</span>
        <button type="button" id="btnToggleRubric" aria-expanded="false" aria-controls="rubricBody">展开编辑评分细则</button>
@@ -489,6 +461,34 @@
       </div>
      </div>
     </div>
+    <!-- 待批改照片队列 -->
+    <div class="card" id="batchCard">
+     <div class="card-head" style="margin-bottom:10px">
+      <div class="card-title"><span class="step-num">2</span><h2>待批改照片</h2></div>
+      <span class="hint">用上方“导入作业照片”添加；文件名如“张三.jpg”会自动填入姓名，可修改</span>
+     </div>
+     <div id="localQueue" class="queue"></div>
+    </div>
+
+    <!-- 成绩列表 -->
+    <div class="card" id="scoresCard">
+     <div class="card-head">
+      <div class="card-title"><span class="step-num">3</span><h2>成绩列表</h2></div>
+      <div class="scores-tools">
+       <span class="hint" id="localSummary"></span>
+       <button id="btnLocalSaveAll">全部加入成绩列表</button>
+       <button id="btnLocalExport">导出成绩 CSV</button>
+       <button class="danger" id="btnLocalClearScores">清空本地成绩</button>
+      </div>
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead id="localScoresHead"></thead>
+       <tbody id="localScoresBody"></tbody>
+      </table>
+     </div>
+    </div>
+
    </div>
   </section>
 
