@@ -336,6 +336,7 @@ function buildGradingPrompt(rubric, opts) {
         '   c) review 写 1 但看不出明确错处的题，可在 issues 里给一个最可疑位置，type 写 review。\n' +
         '   d) 顶层同时返回 visibleScore 与 visibleMax 两个数字，分别等于入镜题目的得分合计与满分合计，必须与 items 自洽。\n'
       : '') +
+    '【逐题验算·严禁马虎】每判一题都必须先独立把这道题重新算一遍或证一遍，得出正确结果，再与学生写的最终答案和每一步逐字比对；不得因为字迹工整、答案眼熟或前面几题都对就默认本题正确。只要有一个数字、符号、运算或步骤写错（例如 3-2 写成 4），该步或该题就必须按细则扣分，并在 reason 里写明错在哪、正确应是什么（如“3-2=4错，应为1”）；禁止没验算就写“结果正确”。确实看不清的写 review=1，不得猜对也不得猜错。\n' +
     STRICT_MATH_RULES +
     '主观题证明题/说理题优先按上面的数学严谨性硬规则判分，人性化原则只适用于下面限定的情形：\n' +
     '1) 结果题作对即满分：计算、填空、选择等以最终结果判分的题，最终答案正确（含等价写法）就给满分，不计较字迹是否工整、是否写等号或步骤是否简略；证明题、说理题不适用本条。\n' +
@@ -705,6 +706,7 @@ async function chatGrade(mode, rubric, image, opts) {
   if (!obj) obj = salvageGradeFromText(text, rubric);
   if (!obj) throw new Error('本机 AI 对话没有返回可解析的判分 JSON：' + text.slice(0, 160));
   const norm = normalizeModelGrade(obj, rubric);
+  if (!norm.scores) throw new Error('本机 AI 对话判分结果缺少逐题得分：' + text.slice(0, 160));
   return Object.assign({ model: modelName }, norm);
 }
 
@@ -1083,7 +1085,7 @@ function buildRubricFromTextPrompt(text, totalHint) {
     '老师提供的题目文字：\n' + String(text || '').trim() + '\n' +
     '规则：\n' +
     '1) title 填作业主题或标题，不要编造学生姓名；label 照抄原文的真实题号，原文没有题号按顺序写“第1题”等，禁止用 Q1/Q2/Q3；prompt 只保留题目原文与必要小问，不要含学生答案。\n' +
-    '2) 分值优先照抄文字中写明的分值（如“本题10分”“每小题5分”），max 照抄并令 scoreFromPaper 为 true；只有文字完全没写分值时，才用总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
+    '2) 分值优先照抄文字中写明的分值（如“本题10分”“每小题5分”），max 照抄并令 scoreFromPaper 为 true；若只在标题或大题处写了一个整题总分且下面包含多道小题，则各小题 max 合计必须等于该整题总分，禁止把整题总分抄给每一小题；只有文字完全没写分值时，才用总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
     '3) 每题先自己想清答案，再填两栏：solution 写关键解题步骤（约 100 字以内）；gradingSuggestion 用“满分条件；分步给分（每条带分值）；常见错误扣分”写清（约 180 字以内）。禁止只写“按步骤给分”“参考标准答案”之类空话。\n' +
     '4) 回复要短：不要大段抄写通用原则，不要寒暄或复述题目。\n' +
     STRICT_RUBRIC_RULES +
@@ -1097,12 +1099,13 @@ function buildDetectPrompt(totalHint, kind) {
   return '你是阅卷题目识别助手。请读取图片中的' + (questionOnly ? '题目页（试卷或课本题目，可能没有学生作答）' : '作业或试卷') + '，识别标题、需要批改的题目（含小问），给出每题满分与简短评分要点。\n' +
     '规则：\n' +
     '1) title 填作业主题或题目名称（如“因式分解”），不要把学生姓名当作标题；label 照抄图片里的真实题号，禁止使用 Q1、Q2、Q3；prompt 只写题目原文（数学式与文字题干），不要包含学生姓名、学号、学生作答、涂改或“不会”等字样。\n' +
-    '2) 每题分值以卷面印的分值为准（如“本题 10 分”）：max 原样填该分值，scoreFromPaper 填 true；只有整张图完全没有标注任何分值时，才按默认总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
+    '2) 每题分值以卷面印的分值为准（如“本题 10 分”）：max 原样填该分值，scoreFromPaper 填 true；若卷面只在标题或大题处标了一个整题总分（如“计算题（10分）”下含 5 道小题），则各小题 max 合计必须正好等于该整题总分（10 分 5 小题可各 2 分），禁止把整题总分抄给每一小题；只有整张图完全没有标注任何分值时，才按默认总分 ' + total + ' 分分配，并令 scoreFromPaper 为 false。\n' +
     '3) 每题先自己想清答案，再填两栏：solution 写关键解题步骤（约 100 字以内）；gradingSuggestion 用“满分条件；分步给分（每条带分值）；常见错误扣分”三句短话写清（约 180 字以内）。禁止只写“按步骤给分”之类空话。\n' +
+    '【逐题核算·严禁马虎】先自己独立解出每题（每道算式重新计算一遍，证明/应用/解答题按合法依据逐步推出），把正确结果写进 solution；再核对卷面上每个小题的实际写法，不能因为外观、题号顺序或前面题目正确就默认正确。solution 给出的标准答案必须是自己算出来的，不是抄学生写的。\n' +
     '4) 回复要短：不要逐题展开通用原则（如小瑕疵扣分、潦草辨认、空白给 0 分，这些阅卷程序已统一处理），不要复述题目，不要寒暄或写大段分析。\n' +
     STRICT_RUBRIC_RULES +
     '这是纯识别输出任务：禁止调用任何工具、禁止读写文件、禁止运行命令、禁止输出分析过程，只在回复正文里直接给出 JSON。\n' +
-    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"关键解题步骤","gradingSuggestion":"满分条件；分步给分；常见错误扣分"}]}。只识别图片中实际出现的题目，看不清不要编造；卷面分值是硬约束，卷面写 10 分就只能填 10。';
+    '只输出严格 JSON，不要 markdown，不要解释：{"title":"...","questions":[{"label":"题号","prompt":"题目原文","max":分值数字,"scoreFromPaper":true或false,"solution":"关键解题步骤","gradingSuggestion":"满分条件；分步给分；常见错误扣分"}]}。只识别图片中实际出现的题目，看不清不要编造；卷面分值是硬约束：整题标 10 分时各小题分值合计只能是 10，绝不能每题都填 10。';
 }
 
 // 模型生成的细则若漏掉严谨性约束，兜底补上，避免批改时把循环论证、乱用条件当成有效步骤给分。

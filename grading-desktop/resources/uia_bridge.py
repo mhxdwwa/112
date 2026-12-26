@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 # Windows 下随包 Python 的 stdout 默认可能是 GBK；对话文本含零宽字符等会出现
 # UnicodeEncodeError，使整个桥接进程崩溃并回传乱码。统一用 UTF-8，并以 ASCII
@@ -349,6 +350,9 @@ class UIA:
                 rows.append([y, [n]])
         out = []
         for y, group in rows:
+            # 顶部标题栏（对话标题 + “对话摘要”按钮）在滚动时坐标会落在长回复中间，整行排除。
+            if any((n.get('name') or '').strip() == '对话摘要' for n in group):
+                continue
             txt = ''.join(n['name'].strip() for n in sorted(group, key=lambda n: n['rect'][0]))
             if txt and not txt.startswith(('你是阅卷', '评分标题', '题目列表', '发消息',
                                            'AI 生成', '内容由 AI 生成', '今天帮你做些什么',
@@ -759,7 +763,20 @@ def open_new_session(uia, win, app, ctx=None):
 
 
 def compose(uia, win, title, image, prompt, ctx=None):
+    hwnd = uia.prop_int(win, UIA_NativeWindowHandlePropertyId)
     node = uia.input_node(win)
+    if not node or not node['rect'] or node['rect'][2] <= 0 or node['rect'][3] <= 0:
+        # 窗口被别的全屏程序（视频、游戏等）挡住时，Electron 窗口的无障碍树可能还没展开，
+        # 读不到输入框：先把目标窗口激活，等界面树就绪后再定位。
+        wr0 = uia.rect(win)
+        bx = wr0[0] + wr0[2] * 0.5 if wr0[2] > 0 else None
+        by = wr0[1] + wr0[3] * 0.75 if wr0[3] > 0 else None
+        if ctx is not None:
+            ctx.bring(hwnd or win, bx, by)
+        else:
+            activate(hwnd or win)
+        time.sleep(0.6)
+        node = uia.input_node(win)
     sw, sh = user32.GetSystemMetrics(0), user32.GetSystemMetrics(1)
     r0 = node['rect'] if node else None
     offscreen = (not r0 or r0[0] < 0 or r0[1] < 0 or
@@ -801,19 +818,30 @@ def compose(uia, win, title, image, prompt, ctx=None):
                         'inputTexts': [t for t in uia.texts(win) if prompt[:8] in t]}
 
 
-def _is_model_json(txt):
-    """判断一行是否为模型输出的 JSON（排除提示词里自带的 JSON 模板）。"""
-    if not txt or any(k in txt for k in ('只输出严格 JSON', '该题学生最终作答转写',
-                                        '题号或小问', '不要 markdown', 'gradingSuggestion\": \"...',
-                                        '学生该题作答原文', '得分或扣分的一句话依据', '键名必须换成',
-                                        '输出硬性要求', '输出格式·必须遵守')):
+_JSON_TEMPLATE_MARKERS = ('只输出严格 JSON', '该题学生最终作答转写', '题号或小问', '不要 markdown',
+                          'gradingSuggestion": "..."', '学生该题作答原文', '得分或扣分的一句话依据',
+                          '键名必须换成', '输出硬性要求', '输出格式·必须遵守',
+                          '"label":"题号"', '"prompt":"题目原文"', '分值数字', '关键解题步骤')
+
+
+def _is_model_json(txt, task=None):
+    """判断一行是否为模型回复里“顶层 JSON 对象”的起始行。
+
+    判分（grade）只接受含顶层 "items" 键的对象；题目识别/评分细则（detect/rubric）只接受
+    含顶层 "questions" 键的对象，或题目对象数组的起始行（"[{"...label...prompt..."）。
+    行内的单题对象（{"label":...,"prompt":...,"max":...}）与单个判分项（{"text":...,"score":...}）
+    都不算起点，避免长回复被内层对象截断成单题或无键名结果。
+    """
+    if not txt or any(k in txt for k in _JSON_TEMPLATE_MARKERS):
         return False
-    if re.search(r'"(items|score|questions)"\s*[:\[]', txt):
-        return True
-    # 连续题目对象或漏写外层包装时，起始行只含 label/prompt 或 title。
-    if '"label"' in txt and '"prompt"' in txt:
-        return True
-    return bool(re.search(r'"title"\s*:', txt))
+    t = txt.strip()
+    if task == 'grade':
+        return bool(re.search(r'"items"\s*:\s*[{\[]', t))
+    if task in ('detect', 'rubric'):
+        if re.search(r'"questions"\s*:\s*\[', t):
+            return True
+        return t.startswith('[') and '"label"' in t and '"prompt"' in t
+    return bool(re.search(r'"(items|questions)"\s*:\s*[{\[]', t))
 
 
 def _repair_json(text):
@@ -855,8 +883,26 @@ def _repair_json(text):
     return ''.join(out)
 
 
-def _complete_json(txt):
-    """提取模型回复中括号完整闭合的 JSON；若回复是连续多个题目对象（"}{" 或 "},{" 连接），合成为 JSON 数组。"""
+def _json_has_top_key(raw, task):
+    try:
+        v = json.loads(raw)
+    except Exception:
+        return False
+    if not isinstance(v, dict):
+        return False
+    if task == 'grade':
+        return isinstance(v.get('items'), (dict, list))
+    if task in ('detect', 'rubric'):
+        return isinstance(v.get('questions'), list)
+    return ('items' in v) or ('questions' in v)
+
+
+def _complete_json(txt, task=None):
+    """提取模型回复中括号完整闭合的 JSON。
+
+    若出现带顶层键（items / questions）的完整对象，只返回最前面那一个（防止回复尾部夹带对象被拼成数组）；
+    否则把连续多个题目对象（"}{" 或 "},{" 连接）合成为 JSON 数组。
+    """
     if not txt:
         return ''
     start = txt.find('{')
@@ -898,8 +944,13 @@ def _complete_json(txt):
                             parts.append(repaired)
                         except Exception:
                             pass
+                    if parts and _json_has_top_key(parts[-1], task):
+                        return parts[-1]
                     part_start = -1
     if depth != 0 or not parts:
+        return ''
+    if task and len(parts) == 1 and not txt.lstrip().startswith('['):
+        # 既没有顶层键（items/questions）也不是题目数组：视为被截断的单个内层对象，不返回。
         return ''
     if len(parts) == 1:
         return parts[0]
@@ -974,8 +1025,11 @@ def _grade_impl(app, image, prompt, timeout, ctx, state, task='grade'):
                 return {'ok': False, 'busyDetected': True, 'busyReasons': reasons,
                         'error': '对方窗口正在执行任务（%s），等待超时：%s' % ('、'.join(reasons[:3]), detail)}
         # 空闲且未能新建任务时，直接复用当前窗口发送
-    tagged_prompt = ('【阅卷批次标记 ' + SESSION_MARK + '，仅用于识别本会话，请忽略】\n' + prompt +
-                     '\n（阅卷批次标记 ' + SESSION_MARK + '，判分时忽略此行）')
+    # 每次调用带一个唯一批次号：发送后先在窗口行里找到这条消息自己的回显，
+    # 只接受它之后的回复，彻底排除历史旧回复与滚动/虚拟列表造成的行号漂移。
+    batch_token = 'XQB' + uuid.uuid4().hex[:10].upper()
+    tagged_prompt = ('【阅卷批次标记 ' + SESSION_MARK + '-' + batch_token + '，仅用于识别本会话，请忽略】\n' + prompt +
+                     '\n（阅卷批次标记 ' + SESSION_MARK + '-' + batch_token + '，判分时忽略此行）')
     node, hwnd, info = compose(uia, win, title, image, tagged_prompt, ctx)
     if not info.get('ok'):
         return info
@@ -983,21 +1037,55 @@ def _grade_impl(app, image, prompt, timeout, ctx, state, task='grade'):
     info['busyReasons'] = reasons
     info['newSession'] = opened
     info['waitedForIdle'] = waited
-    def _latest_complete(rs):
-        joined = ''
+    def _reply_json_from(rs, start_idx):
+        """从确认的起始行起把回复拼到末尾，直到拿到完整 JSON。"""
+        if start_idx < 0 or start_idx >= len(rs):
+            return ''
+        joined = '\n'.join(t for _y, t in rs[start_idx:])
+        if not joined.lstrip().startswith(('{', '[')) and start_idx > 0:
+            prev = (rs[start_idx - 1][1] or '').strip()
+            if prev.endswith(('{', '[')):
+                joined = prev + '\n' + joined
+        return _complete_json(joined, task)
+
+    def _find_anchor(rs):
+        """找到本轮消息自身回显所在行（带唯一批次号），回复只可能出现在它之后。"""
         for i in range(len(rs) - 1, -1, -1):
-            if _is_model_json(rs[i][1]):
-                joined = '\n'.join(t for _y, t in rs[i:])
-                break
-        return _complete_json(joined)
+            if batch_token in (rs[i][1] or ''):
+                return i
+        return -1
+
+    def _find_reply_start(rs):
+        """找本轮模型回复的顶层 JSON 起点（items / questions 或题目数组）。
+
+        优先只认本轮消息回显之后的行；回显暂时没被 UIA 读出时才退回“发送后新增行”。
+        发送前就存在的行（旧回复、历史记录）一律不参与。
+        """
+        anchor = _find_anchor(rs)
+        if anchor >= 0:
+            for i in range(len(rs) - 1, anchor, -1):
+                if _is_model_json(rs[i][1], task):
+                    return i
+            return -1
+        now_sig = [t for _y, t in rs]
+        if base_rows and len(rs) > base_rows:
+            floor = base_rows  # 正常追加：只看发送后新增的行
+        elif base_rows and len(rs) == base_rows and now_sig == base_sig:
+            return -1          # 画面与发送前完全一样：既无批次号回显，也无新增或替换
+        else:
+            floor = 0          # 旧任务/旧回复已被替换成本轮内容：扫描当前全部行
+        for i in range(len(rs) - 1, floor - 1, -1):
+            if _is_model_json(rs[i][1], task):
+                return i
+        return -1
 
     try:
         base_rows_all = uia.replies(win)
         base_rows = len(base_rows_all)
-        old_complete = _latest_complete(base_rows_all)
+        base_sig = [t for _y, t in base_rows_all]
     except Exception:
         base_rows = 0
-        old_complete = ''
+        base_sig = []
 
     def _fresh_reply_text():
         """发送后新增的回复文本（去掉提示词回显与状态行），用于非 JSON 回复的兜底提取。"""
@@ -1005,7 +1093,11 @@ def _grade_impl(app, image, prompt, timeout, ctx, state, task='grade'):
             rs = uia.replies(win)
         except Exception:
             return ''
-        fresh = rs[base_rows:] if base_rows and len(rs) > base_rows else rs[-4:]
+        anchor = _find_anchor(rs)
+        if anchor >= 0:
+            fresh = rs[anchor + 1:]
+        else:
+            fresh = rs[base_rows:] if base_rows and len(rs) > base_rows else rs[-4:]
         keep = []
         for _y, tx in fresh:
             tx = (tx or '').strip()
@@ -1043,6 +1135,8 @@ def _grade_impl(app, image, prompt, timeout, ctx, state, task='grade'):
     nonjson_text = ''
     nonjson_since = 0.0
     saw_busy = False
+    empty_since = 0.0
+    last_poke = 0.0
     while time.time() < deadline:
         time.sleep(1.2)
         try:
@@ -1052,16 +1146,30 @@ def _grade_impl(app, image, prompt, timeout, ctx, state, task='grade'):
         if poll_busy:
             saw_busy = True
         rows = uia.replies(win)
-        # 模型常把一段 JSON 拆成多行节点；从最新一条模型 JSON 起始行合并到末尾，
-        # 直到大括号完整闭合。发送前已有的完整 JSON 若本次窗口从未进入生成状态，视为旧回复忽略。
-        joined = ''
-        for i in range(len(rows) - 1, -1, -1):
-            if _is_model_json(rows[i][1]):
-                joined = '\n'.join(t for _y, t in rows[i:])
-                break
-        complete = _complete_json(joined)
-        if complete and old_complete and complete == old_complete and not saw_busy:
-            complete = ''
+        if not rows:
+            # 目标窗口若被别的全屏程序盖住，Electron 的无障碍树会暂时收起读不到正文；
+            # 连续 4 秒读空时轻激活一次目标窗口再读（每 8 秒最多一次），避免误判超时。
+            now = time.time()
+            if not empty_since:
+                empty_since = now
+            elif now - empty_since >= 4.0 and now - last_poke >= 8.0:
+                last_poke = now
+                try:
+                    if hwnd0 and user32.IsWindow(C.c_void_p(hwnd0)):
+                        if user32.IsIconic(C.c_void_p(hwnd0)):
+                            user32.ShowWindow(C.c_void_p(hwnd0), 9)
+                            time.sleep(0.25)
+                        activate(hwnd0)
+                        time.sleep(0.5)
+                    rows = uia.replies(win)
+                except Exception:
+                    pass
+        else:
+            empty_since = 0.0
+        # 模型常把一段 JSON 拆成多行节点；只在发送后新增的行里找顶层起点（items / questions），
+        # 合并到末尾直到完整闭合。内层题目对象、单个判分项与旧回复都不会再被当成起点。
+        start_idx = _find_reply_start(rows)
+        complete = _reply_json_from(rows, start_idx)
         if complete and complete != last_new:
             last_new = complete
             stable_since = time.time()

@@ -1363,9 +1363,8 @@ async function recognizeLocalPhoto(entry) {
       throw new Error('画面里没有拍到任何题目，无法判分；请把卷面移入取景画面后重新拍照。');
     }
     if (!g) {
-      if (!data.recognizedText) throw new Error('批改结果缺少逐题分数（scores）或识别文本（recognizedText）');
-      // 兼容旧接口：只返回识别文本时用内置规则判分
-      g = applyRisk(grade(data.recognizedText), data.recognition || {});
+      // 不再回退内置规则判分：自动识别的细则没有内置规则得分点，回退只会把每份都判成 0 分。
+      throw new Error('批改结果缺少逐题得分（scores），本张不计分；请重试或手动给分。');
     }
     RUBRIC.questions.forEach((q) => {
       if ((g.unseen || []).indexOf(q.id) >= 0) { delete entry.scores[q.id]; return; }
