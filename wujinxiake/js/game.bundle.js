@@ -4965,6 +4965,9 @@ function handleCanvasClick(cx, cy){
           if(typeof charSelScroll !== 'undefined') charSelScroll = 0;
           gameState = 'charSelect';
         }
+      } else if(r.id==='solo'){
+        /* ★v325 单人练习：先选站位与角色，对手交给 AI */
+        if(typeof soloOpenSelect==='function') soloOpenSelect();
       } else if(r.id==='pvp'){
         /* ★v108 练习模式统一走左右双屏选角：鼠标与键盘入口保持一致 */
         gameState = 'pvpSelect';
@@ -5034,8 +5037,11 @@ function handleCanvasClick(cx, cy){
         gameState = 'menu';
       }
     }
+  } else if(gameState==='soloSelect'){
+    if(typeof soloSelectClick==='function') soloSelectClick(pos);
   } else if(gameState==='pvpEnd'){
     const r = hitTestRegion(pos.x, pos.y, pvpEndClickRegions);
+    if(r && r.id==='rematch'){ if(typeof soloRematch==='function') soloRematch(); return; }
     if(r && r.id==='back'){
       if(!pvpFromMenu){
         /* 守门人试炼结束：无条件回到城镇，并清理对战残留状态 */
@@ -40779,13 +40785,20 @@ function updatePlayer(p, dt){
   if(p.lane === undefined || p.lane === null) p.lane = nearestLane(p.y);
   if(canMove){
     let mx=0, my=0;
-    if(p.isAI && G && G.player){
-      /* 守门人PK：AI自动走向玩家（横向连续，纵向按轨道切换） */
-      const dx = G.player.x - p.x;
-      const dist = Math.hypot(dx, G.player.y - p.y);
+    if(p.isAI && G && (G.player || G.player2)){
+      /* 守门人PK / 单人练习：AI自动走向对手（横向连续，纵向按轨道切换） */
+      const _foe = (p === G.player) ? G.player2 : G.player;
+      const dx = _foe ? (_foe.x - p.x) : 0;
+      const dist = _foe ? Math.hypot(dx, _foe.y - p.y) : 999;
       /* ★v234 皮球妖 AI 大脑：自己判断该放哪一招、什么时候放 */
       if(typeof ballAIBrain === 'function') ballAIBrain(p, dt);
-      if(typeof spinAIBrain === 'function') spinAIBrain(p, dt);   /* ★v249 陀螺侠 AI */
+      /* ★v325 单人练习：通用 AI 自己管「什么时候放哪招」，旧的固定节拍放招只留给老模式与陀螺侠本人 */
+      const _spinSelf = ((WEAPONS[p.weaponIdx] || {}).id === 'spin');
+      if(typeof spinAIBrain === 'function' && (!G.solo || _spinSelf)) spinAIBrain(p, dt);
+      if(G.solo && typeof soloAIBrain === 'function'){
+        /* ★v325 单人练习通用 AI：走位 / 普攻 / 按冷却放技能 / 连招 / 闪避，返回本帧水平输入 */
+        mx = soloAIBrain(p, _foe, dt) || 0;
+      } else {
       const _ballAI = ((WEAPONS[p.weaponIdx] || {}).id === 'ball');
       const _inBallForm = _ballAI && (p.pbBallUntil || 0) > (G.t || 0);
       if(_inBallForm){
@@ -40801,6 +40814,7 @@ function updatePlayer(p, dt){
         if(!p.action && Math.random() < 0.02){
           tryPlayerAttack(p);
         }
+      }
       }
     } else {
       /* ★ v41 键位：地下城/城镇PK 用自定义键位（默认 ↑↓←→）；
@@ -40820,10 +40834,11 @@ function updatePlayer(p, dt){
     let laneStep = 0;
     let verticalHeld = false;
     if(p.isAI){
-      if(G && G.player){
-        const want = (G.player.lane !== undefined) ? G.player.lane : nearestLane(G.player.y);
-        if(want !== p.lane){ laneStep = Math.sign(want - p.lane); verticalHeld = true; }
-      }
+      const _laneFoe = (G && p === G.player) ? G.player2 : ((G && G.player) || null);
+      let _want = null;
+      if(G && G.solo && p.aiLaneTarget !== undefined && p.aiLaneTarget !== null) _want = p.aiLaneTarget;
+      else if(_laneFoe) _want = (_laneFoe.lane !== undefined) ? _laneFoe.lane : nearestLane(_laneFoe.y);
+      if(_want !== null && _want !== p.lane){ laneStep = Math.sign(_want - p.lane); verticalHeld = true; }
     } else {
       const pn = p.playerNum || 1;
       /* 键盘纵向：按住连续切轨（首次立即一格，之后每 0.12s 一格；用 while 兼容低帧率） */
@@ -41458,8 +41473,11 @@ function handleInput(){
         pvpState = 'both'; pvpSelect = [0,1]; pvpReady = [false,false]; pvpWinner = -1;
         if(typeof pvpSelScroll !== 'undefined'){ pvpSelScroll = [0,0]; pvpSelDrag = null; }
         pvpFromMenu = true;
+      } else if(menuSelection === 2){
+        /* ★v325 单人练习（与 AI 对战） */
+        if(typeof soloOpenSelect==='function') soloOpenSelect();
       } else {
-        /* 单人冒险 / 开始：进入职业选择 */
+        /* 单人冒险：进入职业选择 */
         charSelectState.phase = 'single';
         charSelectState.step = 0;
         charSelectState.selections = [0, 0];
@@ -41546,10 +41564,15 @@ function handleInput(){
     if(pressed['Escape']) gameState = 'menu';
     for(const k in pressed) delete pressed[k]; return;
   }
+  if(gameState === 'soloSelect'){
+    if(typeof soloSelectKey==='function') soloSelectKey();
+    for(const k in pressed) delete pressed[k]; return;
+  }
   if(gameState === 'pvpVictory'){
     for(const k in pressed) delete pressed[k]; return;
   }
   if(gameState === 'pvpEnd'){
+    if(G && G.solo && pressed['KeyR']){ if(typeof soloRematch==='function') soloRematch(); for(const k in pressed) delete pressed[k]; return; }
     if(pressed['Space'] || pressed['Enter']){
       if(!pvpFromMenu){
         restoreSingleGIfNeeded();
@@ -41593,7 +41616,7 @@ function handleInput(){
   if(_safeKbPressed('skill5')) tryUseSkill(p, 4);
   if(_safeKbPressed('skill6')) tryUseSkill(p, 5);
   /* 御剑飞行已移除 */
-  if(G.isPvp && G.player2 && !G.player2.dead){
+  if(G.isPvp && G.player2 && !G.player2.dead && !G.solo){   /* ★v325 单人练习：AI 侧不接受本地键位 */
     const p2 = G.player2;
     if(pressed['Numpad1'] || pressed['Period']) tryPlayerAttack(p2);
     if(pressed['Numpad4'] || pressed['Comma']) tryUseSkill(p2, 0);
@@ -58355,7 +58378,8 @@ function drawPvpBattleBars(){
 
     ctx.fillStyle = isLeft ? '#5ee7ff' : '#ff6a5a';
     ctx.font = 'bold 15px "Microsoft YaHei"';
-    ctx.fillText((isLeft ? 'P1 · ' : 'P2 · ') + (w ? w.name : ''), textX, hpY - 10);
+    const _pTag = G.solo ? (pl === G.player ? '你' : 'AI') : (isLeft ? 'P1' : 'P2');
+    ctx.fillText(_pTag + ' · ' + (w ? w.name : ''), textX, hpY - 10);
 
     const bar = (y, ratio, color, label) => {
       ctx.fillStyle = 'rgba(0,0,0,0.72)';
@@ -58414,8 +58438,16 @@ function drawPvpBattleBars(){
     }
     ctx.restore();
   };
-  drawSide(G.player, WEAPONS[G.player.weaponIdx], true);
-  drawSide(G.player2, WEAPONS[G.player2.weaponIdx], false);
+  if(G.solo){
+    /* ★v325 单人练习：血条按「开局站位」决定左右（玩家可能站右侧），标签写「你 / AI」 */
+    const _leftEnt = (G.soloHumanLeft !== false) ? G.player : G.player2;
+    const _rightEnt = (_leftEnt === G.player) ? G.player2 : G.player;
+    drawSide(_leftEnt, WEAPONS[_leftEnt.weaponIdx], true);
+    drawSide(_rightEnt, WEAPONS[_rightEnt.weaponIdx], false);
+  } else {
+    drawSide(G.player, WEAPONS[G.player.weaponIdx], true);
+    drawSide(G.player2, WEAPONS[G.player2.weaponIdx], false);
+  }
   /* ★v238 练习模式回合时限倒计时（顶部居中，最后 20 秒转红、最后 10 秒闪烁）
      ★v295：从「双人同屏选角 → 开战」进的对局只有 pvpGuard、没有 isAI ——
      以前计时在后台正常跑，这一块却因为 isAI 判空不画，玩家看到的就是「130 秒倒计时不见了」。
@@ -58657,7 +58689,7 @@ function drawMenu(){
   const buttons = [
     { id:'single', label:'侠客之路', desc:'城镇刷图 · 装备成长', color:'#3cb478' },
     { id:'pvp',    label:'练习模式', desc:'本地对战 · 1级平衡', color:'#3c78b4' },
-    { id:'start',  label:'开始',     desc:'新的冒险旅程',         color:'#b4783c' }
+    { id:'solo',   label:'单人练习', desc:'与 AI 对战 · 可选左右', color:'#b4783c' }
   ];
 
   const pulse = 0.8+Math.sin(performance.now()*0.004)*0.2;
@@ -59218,6 +59250,11 @@ function drawPvpEnd(){
   const gateKeeper = !pvpFromMenu;
   let txt, color;
   if(pvpWinner === 0){ txt = '平 局'; color = '#d8dee8'; }
+  else if(G && G.solo){
+    /* ★v325 单人练习：按玩家实际站位判断输赢 */
+    const _win = (pvpWinner === 1) === (G.soloHumanLeft !== false);
+    txt = _win ? '你 获胜！' : 'AI 获胜！'; color = _win ? '#ffd700' : '#ff8a7a';
+  }
   else if(gateKeeper){ const win = pvpWinner === 1; txt = win ? '挑战成功！' : '挑战失败...'; color = win ? '#ffd700' : '#ff8a7a'; }
   else { txt = `玩家${pvpWinner} 获胜！`; color = (WEAPONS[pvpSelect[pvpWinner-1]] || {}).color || '#ffd166'; }
   const ty = VH/2 - 118;
@@ -59239,6 +59276,17 @@ function drawPvpEnd(){
   ctx.fillStyle = '#fff'; ctx.font = 'bold 24px "Microsoft YaHei"';
   ctx.fillText(gateKeeper ? '返回城镇' : '返回主菜单', VW/2, btnY+35);
   pvpEndClickRegions.push({id:'back', x:btnX, y:btnY, w:btnW, h:btnH});
+  if(G && G.solo){
+    /* ★v325 单人练习：再来一局（随机模式会自动换对手） */
+    const rY = btnY + btnH + 14;
+    ctx.fillStyle = 'rgba(196,150,60,0.55)';
+    ctx.beginPath(); ctx.roundRect(btnX, rY, btnW, btnH, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,241,201,0.9)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(btnX, rY, btnW, btnH, 12); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 21px "Microsoft YaHei"';
+    ctx.fillText('再来一局（R）', VW/2, rY + 35);
+    pvpEndClickRegions.push({id:'rematch', x:btnX, y:rY, w:btnW, h:btnH});
+  }
 }
 
 /* ★ 改进7: 暂停菜单 */
@@ -59326,7 +59374,7 @@ function drawPauseMenu(){
 let _pvpAuthHidden = null;
 function syncAuthButtonsForPvp(){
   const practice = (typeof gameState !== 'undefined') && (
-    gameState === 'pvpSelect' || gameState === 'pvpEnd' || gameState === 'pvpVictory' ||
+    gameState === 'pvpSelect' || gameState === 'soloSelect' || gameState === 'pvpEnd' || gameState === 'pvpVictory' ||
     ((gameState === 'playing' || gameState === 'stageClear') && (typeof G !== 'undefined') && G && G.isPvp)
   );
   if(practice === _pvpAuthHidden) return;
@@ -59604,6 +59652,7 @@ function loopBody(now){
   if(gameState === 'menu'){ drawMenu(); handleInput(); requestAnimationFrame(loop); return; }
   if(gameState === 'charSelect'){ drawCharSelect(); handleInput(); requestAnimationFrame(loop); return; }
   if(gameState === 'nameInput'){ drawNameInput(); handleInput(); requestAnimationFrame(loop); return; }
+  if(gameState === 'soloSelect'){ drawSoloSelect(); handleInput(); requestAnimationFrame(loop); return; }
   if(gameState === 'pvpSelect'){ drawPvpSelect(); handleInput(); requestAnimationFrame(loop); return; }
   if(gameState === 'town'){ drawTown(); drawQuestToast(); drawDialogue(); handleInput(); requestAnimationFrame(loop); return; }
   if(gameState === 'dungeonSelect'){ drawDungeonSelect(); handleInput(); requestAnimationFrame(loop); return; }
@@ -64180,5 +64229,627 @@ else boot();
     };
   }
 })();
+
+;
+/* ===== js/48_solo_practice.js ===== */
+/* ================= 单人练习模式（与 AI 对战） =================
+   ★v324 新增
+   入口：主页第三个按钮「单人练习」（原「开始」）
+   流程：选角页（可选左侧/右侧站位；对手每局随机，或自己指定）→ 与 AI 对战。
+   约定：玩家永远操作 G.player（P1 键位 W/A/S/D + A S D F G H / X）；AI 操作 G.player2。
+   双方身上都打 pvpGuard（沿用练习模式的伤害收口 / 130 秒回合）。
+*/
+
+let soloSel = { myChar: 0, side: 0, oppMode: 'random', oppChar: 1, scroll: 0 };
+let soloClickRegions = [];
+let soloScrollMax = 0;
+let soloSelCols = 5;
+let soloLastOppChar = -1;
+
+/* 需要玩家额外输入、或已有专属 AI 大脑的职业：通用 AI 不主动放技能（只普攻/走位） */
+const SOLO_AI_SKIP_ROLES = { zither:1, poet:1, mole:1, ball:1, spin:1 };
+
+/* ------------------------------------------------------------------ */
+/* 1. 选角页                                                           */
+/* ------------------------------------------------------------------ */
+function soloOpenSelect(){
+  soloSel.scroll = 0;
+  const N = CHARACTERS.length;
+  if(!(soloSel.myChar >= 0 && soloSel.myChar < N)) soloSel.myChar = 0;
+  if(!(soloSel.oppChar >= 0 && soloSel.oppChar < N)) soloSel.oppChar = Math.min(1, N - 1);
+  gameState = 'soloSelect';
+}
+
+function soloCardGeom(){
+  const _isMP = (typeof window !== 'undefined' && (!!window.IS_MOBILE_BROWSER || window.innerWidth < 600));
+  const px = 24, panelW = Math.max(300, Math.min(360, Math.round(VW * 0.27)));
+  const gx = px + panelW + 24;
+  const gw = VW - gx - 24;
+  const COLS = (gw < 700) ? 3 : 5;
+  const GAP_X = 8, GAP_Y = 6;
+  const cardW = Math.floor((gw - (COLS - 1) * GAP_X) / COLS);
+  const cardH = _isMP ? 92 : 70;
+  const viewTop = 96, viewBottom = VH - 24;
+  const rows = Math.ceil(CHARACTERS.length / COLS);
+  const contentH = rows * (cardH + GAP_Y) - GAP_Y;
+  const viewH = viewBottom - viewTop;
+  return { px, panelW, gx, gw, COLS, GAP_X, GAP_Y, cardW, cardH, viewTop, viewBottom, viewH, contentH, _isMP };
+}
+
+function soloDrawChar(ch, cx, cy, size, t){
+  const w = WEAPONS[ch.weaponIdx];
+  const at = (typeof CHAR_ATLASES !== 'undefined') ? CHAR_ATLASES[w.id] : null;
+  let drawn = false;
+  if(at && typeof charAtlasDrawable === 'function' && charAtlasDrawable(at)){
+    try{ drawn = drawCharCardSprite(ch.weaponIdx, cx, cy, size, t); }catch(e){ drawn = false; }
+  }
+  if(!drawn && typeof drawCharPreview === 'function'){
+    ctx.save(); ctx.translate(cx, cy); const sc = size / 120;
+    ctx.scale(sc, sc); drawCharPreview(ch, w); ctx.restore();
+  }
+}
+
+function drawSoloSelect(){
+  refreshPanelViewport();
+  drawSky(); drawFarScenery(); drawGround();
+  ctx.fillStyle = 'rgba(0,0,0,0.86)'; ctx.fillRect(0, 0, VW, VH);
+  soloClickRegions = [];
+  const backBtn = { id:'back', x:16, y:18, w:96, h:30 };
+  soloClickRegions.push(backBtn);
+
+  const g = soloCardGeom();
+  soloSelCols = g.COLS;
+  const N = CHARACTERS.length;
+  const t = performance.now() * 0.001;
+
+  /* ---- 标题 ---- */
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd166'; ctx.font = 'bold 30px "Microsoft YaHei"';
+  ctx.shadowColor = 'rgba(255,209,102,0.55)'; ctx.shadowBlur = 16;
+  ctx.fillText('单人练习 · 与 AI 对战', VW / 2, 48);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#8fa6b8'; ctx.font = '12px "Microsoft YaHei"';
+  ctx.fillText('选好你的侠客和站位，对面由 AI 使用并随机更换（也可以自己指定）', VW / 2, 72);
+
+  /* ---- 左栏 ---- */
+  const px = g.px, pw = g.panelW;
+  ctx.fillStyle = 'rgba(8,12,20,0.82)';
+  ctx.beginPath(); ctx.roundRect(px, 88, pw, VH - 88 - 18, 14); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,209,102,0.28)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(px, 88, pw, VH - 88 - 18, 14); ctx.stroke();
+
+  /* ① 站位 */
+  ctx.textAlign = 'left'; ctx.fillStyle = '#94a8ba'; ctx.font = 'bold 12px "Microsoft YaHei"';
+  ctx.fillText('① 你的站位', px + 16, 116);
+  const sBtn = { w: (pw - 44) / 2, h: 42, y: 126 };
+  for(let i = 0; i < 2; i++){
+    const bx = px + 16 + i * (sBtn.w + 12);
+    const on = (soloSel.side === i);
+    soloClickRegions.push({ id: 'side' + i, x: bx, y: sBtn.y, w: sBtn.w, h: sBtn.h });
+    ctx.fillStyle = on ? (i === 0 ? 'rgba(94,231,255,0.30)' : 'rgba(255,106,90,0.30)') : 'rgba(24,30,42,0.85)';
+    ctx.beginPath(); ctx.roundRect(bx, sBtn.y, sBtn.w, sBtn.h, 9); ctx.fill();
+    ctx.strokeStyle = on ? (i === 0 ? '#5ee7ff' : '#ff6a5a') : 'rgba(120,136,156,0.45)';
+    ctx.lineWidth = on ? 2 : 1;
+    ctx.beginPath(); ctx.roundRect(bx, sBtn.y, sBtn.w, sBtn.h, 9); ctx.stroke();
+    ctx.fillStyle = on ? '#fff' : '#9fb4c6'; ctx.font = 'bold 16px "Microsoft YaHei"';
+    ctx.textAlign = 'center';
+    ctx.fillText(i === 0 ? '我在左侧' : '我在右侧', bx + sBtn.w / 2, sBtn.y + 27);
+  }
+
+  /* ② 我的角色卡 */
+  ctx.textAlign = 'left'; ctx.fillStyle = '#94a8ba'; ctx.font = 'bold 12px "Microsoft YaHei"';
+  ctx.fillText('② 我的角色', px + 16, 194);
+  const mc = CHARACTERS[clamp(soloSel.myChar, 0, N - 1)];
+  const mw = WEAPONS[mc.weaponIdx], mb = PVP_BALANCE[mw.id];
+  const c1 = { x: px + 12, y: 204, w: pw - 24, h: 104 };
+  ctx.fillStyle = 'rgba(30,52,84,0.72)';
+  ctx.beginPath(); ctx.roundRect(c1.x, c1.y, c1.w, c1.h, 10); ctx.fill();
+  ctx.strokeStyle = mc.color; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.roundRect(c1.x, c1.y, c1.w, c1.h, 10); ctx.stroke();
+  soloDrawChar(mc, c1.x + 46, c1.y + 86, 62, t);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = mc.color; ctx.font = 'bold 18px "Microsoft YaHei"';
+  ctx.fillText(mc.name, c1.x + 88, c1.y + 32);
+  ctx.fillStyle = '#b8c6d4'; ctx.font = '11px "Microsoft YaHei"';
+  ctx.fillText(mw.name + ' · ' + (mb ? mb.desc : '均衡'), c1.x + 88, c1.y + 54);
+  ctx.fillStyle = '#8fa6b8'; ctx.font = '10px "Microsoft YaHei"';
+  ctx.fillText('生命 ' + (mb ? (mb.hp + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0)) : '-')
+             + '　攻击 ' + (mb ? mb.atk : '-') + '　速度 ' + (mb ? mb.spd : '-'), c1.x + 88, c1.y + 76);
+
+  /* ③ 对手 */
+  ctx.fillStyle = '#94a8ba'; ctx.font = 'bold 12px "Microsoft YaHei"';
+  ctx.fillText('③ 对手（AI 操作）', px + 16, 336);
+  const c2 = { x: px + 12, y: 346, w: pw - 24, h: 104 };
+  const isPick = (soloSel.oppMode === 'pick');
+  const oc = CHARACTERS[clamp(soloSel.oppChar, 0, N - 1)];
+  const ow = WEAPONS[oc.weaponIdx], ob = PVP_BALANCE[ow.id];
+  ctx.fillStyle = 'rgba(38,26,26,0.72)';
+  ctx.beginPath(); ctx.roundRect(c2.x, c2.y, c2.w, c2.h, 10); ctx.fill();
+  ctx.strokeStyle = isPick ? oc.color : 'rgba(255,120,100,0.75)'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.roundRect(c2.x, c2.y, c2.w, c2.h, 10); ctx.stroke();
+  if(isPick){
+    soloDrawChar(oc, c2.x + 46, c2.y + 86, 62, t);
+    ctx.fillStyle = oc.color; ctx.font = 'bold 18px "Microsoft YaHei"';
+    ctx.fillText(oc.name, c2.x + 88, c2.y + 32);
+    ctx.fillStyle = '#b8c6d4'; ctx.font = '11px "Microsoft YaHei"';
+    ctx.fillText(ow.name + ' · ' + (ob ? ob.desc : '均衡'), c2.x + 88, c2.y + 54);
+    ctx.fillStyle = '#8fa6b8'; ctx.font = '10px "Microsoft YaHei"';
+    ctx.fillText('生命 ' + (ob ? (ob.hp + (typeof PVP_EXTRA_HP !== 'undefined' ? PVP_EXTRA_HP : 0)) : '-')
+               + '　攻击 ' + (ob ? ob.atk : '-') + '　速度 ' + (ob ? ob.spd : '-'), c2.x + 88, c2.y + 76);
+  } else {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffcab0'; ctx.font = 'bold 34px "Microsoft YaHei"';
+    ctx.fillText('?', c2.x + 46, c2.y + 62);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffd166'; ctx.font = 'bold 18px "Microsoft YaHei"';
+    ctx.fillText('随机对手', c2.x + 88, c2.y + 32);
+    ctx.fillStyle = '#b8c6d4'; ctx.font = '11px "Microsoft YaHei"';
+    ctx.fillText('每局开战前从 35 位侠客里抽一位', c2.x + 88, c2.y + 54);
+    ctx.fillStyle = '#8fa6b8'; ctx.font = '10px "Microsoft YaHei"';
+    ctx.fillText('不会抽到你自己（除非只剩一位）', c2.x + 88, c2.y + 76);
+  }
+
+  /* 对手模式按钮 */
+  const mBtn = { w: (pw - 44) / 2, h: 34, y: 458 };
+  for(let i = 0; i < 2; i++){
+    const bx = px + 16 + i * (mBtn.w + 12);
+    const on = (i === 0) ? !isPick : isPick;
+    soloClickRegions.push({ id: i === 0 ? 'oppRand' : 'oppPick', x: bx, y: mBtn.y, w: mBtn.w, h: mBtn.h });
+    ctx.fillStyle = on ? 'rgba(255,209,102,0.26)' : 'rgba(24,30,42,0.85)';
+    ctx.beginPath(); ctx.roundRect(bx, mBtn.y, mBtn.w, mBtn.h, 8); ctx.fill();
+    ctx.strokeStyle = on ? '#ffd166' : 'rgba(120,136,156,0.45)'; ctx.lineWidth = on ? 1.8 : 1;
+    ctx.beginPath(); ctx.roundRect(bx, mBtn.y, mBtn.w, mBtn.h, 8); ctx.stroke();
+    ctx.fillStyle = on ? '#ffe9a8' : '#9fb4c6'; ctx.font = 'bold 13px "Microsoft YaHei"';
+    ctx.textAlign = 'center';
+    ctx.fillText(i === 0 ? '随机' : '我来指定', bx + mBtn.w / 2, mBtn.y + 22);
+  }
+  if(isPick){
+    const pBtn = { w: (pw - 44) / 2, h: 34, y: 500 };
+    const prev = { id:'oppPrev', x: px + 16, y: pBtn.y, w: pBtn.w, h: pBtn.h };
+    const next = { id:'oppNext', x: px + 16 + pBtn.w + 12, y: pBtn.y, w: pBtn.w, h: pBtn.h };
+    soloClickRegions.push(prev, next);
+    for(const [r, lab] of [[prev, '◀ 上一个'], [next, '下一个 ▶']]){
+      ctx.fillStyle = 'rgba(24,30,42,0.85)';
+      ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(160,185,210,0.5)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 8); ctx.stroke();
+      ctx.fillStyle = '#cfe0ee'; ctx.font = 'bold 13px "Microsoft YaHei"';
+      ctx.textAlign = 'center'; ctx.fillText(lab, r.x + r.w / 2, r.y + 22);
+    }
+  }
+
+  /* 开始按钮 */
+  const startBtn = { id:'start', x: px + 16, y: VH - 132, w: pw - 32, h: 64 };
+  soloClickRegions.push(startBtn);
+  const pulse = 0.82 + Math.sin(performance.now() * 0.004) * 0.18;
+  const gg = ctx.createLinearGradient(0, startBtn.y, 0, startBtn.y + startBtn.h);
+  gg.addColorStop(0, 'rgba(255,209,102,' + (0.60 * pulse + 0.26) + ')');
+  gg.addColorStop(1, 'rgba(184,120,60,' + (0.60 * pulse + 0.20) + ')');
+  ctx.fillStyle = gg;
+  ctx.beginPath(); ctx.roundRect(startBtn.x, startBtn.y, startBtn.w, startBtn.h, 13); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,241,201,0.95)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(startBtn.x, startBtn.y, startBtn.w, startBtn.h, 13); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 24px "Microsoft YaHei"'; ctx.textAlign = 'center';
+  ctx.fillText('开始对战', startBtn.x + startBtn.w / 2, startBtn.y + 40);
+
+  /* 提示 */
+  ctx.fillStyle = '#8498a8'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'center';
+  ctx.fillText('A/D 选角色 · F 换边 · R 随机/指定 · Z/X 换对手 · 空格开战', px + pw / 2, VH - 48);
+
+  /* ---- 右栏：角色网格 ---- */
+  soloScrollMax = Math.max(0, g.contentH - g.viewH);
+  soloSel.scroll = clamp(soloSel.scroll, 0, soloScrollMax);
+  const scroll = soloSel.scroll;
+  soloClickRegions.push({ id:'gridBg', x: g.gx - 6, y: g.viewTop - 4, w: g.gw + 12, h: g.viewH + 8 });
+  ctx.fillStyle = 'rgba(6,10,16,0.62)';
+  ctx.beginPath(); ctx.roundRect(g.gx - 8, g.viewTop - 6, g.gw + 16, g.viewH + 12, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,209,102,0.26)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(g.gx - 8, g.viewTop - 6, g.gw + 16, g.viewH + 12, 12); ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(g.gx - 2, g.viewTop, g.gw + 4, g.viewH); ctx.clip();
+  for(let i = 0; i < N; i++){
+    const ch = CHARACTERS[i], w = WEAPONS[ch.weaponIdx];
+    const col = i % g.COLS, row = Math.floor(i / g.COLS);
+    const sx = g.gx + col * (g.cardW + g.GAP_X);
+    const sy = g.viewTop + row * (g.cardH + g.GAP_Y) - scroll;
+    if(sy > g.viewBottom || sy + g.cardH < g.viewTop) continue;
+    const selMe = (soloSel.myChar === i);
+    const selOpp = isPick && (soloSel.oppChar === i);
+    if(selMe || selOpp){ ctx.shadowColor = ch.color; ctx.shadowBlur = 13; }
+    ctx.fillStyle = selMe ? 'rgba(46,92,150,0.78)' : (selOpp ? 'rgba(120,60,52,0.78)' : 'rgba(18,22,32,0.80)');
+    ctx.beginPath(); ctx.roundRect(sx, sy, g.cardW, g.cardH, 8); ctx.fill();
+    ctx.strokeStyle = selMe ? '#9fe6ff' : (selOpp ? '#ff8a7a' : 'rgba(95,112,138,0.42)');
+    ctx.lineWidth = (selMe || selOpp) ? 2.6 : 1.1;
+    ctx.beginPath(); ctx.roundRect(sx, sy, g.cardW, g.cardH, 8); ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    soloDrawChar(ch, sx + 30, sy + g.cardH - 12, g._isMP ? 54 : 44, t + i * 0.04);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = ch.color; ctx.font = (g._isMP ? 'bold 14px' : 'bold 13px') + ' "Microsoft YaHei"';
+    ctx.fillText(ch.name, sx + 58, sy + 24);
+    ctx.fillStyle = '#a8b8c8'; ctx.font = '9px "Microsoft YaHei"';
+    ctx.fillText(w.name, sx + 58, sy + 41);
+    if(selMe){
+      ctx.fillStyle = '#9fe6ff'; ctx.font = 'bold 9px "Microsoft YaHei"';
+      ctx.fillText('我的', sx + 58, sy + 57);
+    } else if(selOpp){
+      ctx.fillStyle = '#ff8a7a'; ctx.font = 'bold 9px "Microsoft YaHei"';
+      ctx.fillText('对手', sx + 58, sy + 57);
+    }
+    const cy0 = Math.max(sy, g.viewTop), cy1 = Math.min(sy + g.cardH, g.viewBottom);
+    if(cy1 > cy0) soloClickRegions.push({ id:'char', index:i, x:sx, y:cy0, w:g.cardW, h:cy1 - cy0 });
+  }
+  ctx.restore();
+
+  /* 返回按钮 */
+  ctx.fillStyle = 'rgba(20,28,40,0.92)';
+  ctx.beginPath(); ctx.roundRect(backBtn.x, backBtn.y, backBtn.w, backBtn.h, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(160,185,210,0.55)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.roundRect(backBtn.x, backBtn.y, backBtn.w, backBtn.h, 7); ctx.stroke();
+  ctx.fillStyle = '#cfe0ee'; ctx.font = '13px "Microsoft YaHei"'; ctx.textAlign = 'center';
+  ctx.fillText('← 返回菜单', backBtn.x + backBtn.w / 2, backBtn.y + 20);
+}
+
+/* 鼠标/触屏点击 */
+function soloSelectClick(pos){
+  const r = hitTestRegion(pos.x, pos.y, soloClickRegions);
+  if(!r) return;
+  const N = CHARACTERS.length;
+  if(r.id === 'back'){ gameState = 'menu'; return; }
+  if(r.id === 'side0'){ soloSel.side = 0; return; }
+  if(r.id === 'side1'){ soloSel.side = 1; return; }
+  if(r.id === 'oppRand'){ soloSel.oppMode = 'random'; return; }
+  if(r.id === 'oppPick'){ soloSel.oppMode = 'pick'; return; }
+  if(r.id === 'oppPrev'){ soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar - 1 + N) % N; return; }
+  if(r.id === 'oppNext'){ soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar + 1) % N; return; }
+  if(r.id === 'char'){
+    soloSel.myChar = r.index;
+    if(soloSel.oppMode === 'pick' && soloSel.oppChar === r.index) soloSel.oppChar = (r.index + 1) % N;
+    return;
+  }
+  if(r.id === 'start'){ startSoloFight(); return; }
+}
+
+/* 键盘 */
+function soloSelectKey(){
+  const N = CHARACTERS.length, COLS = soloSelCols || 5;
+  let sel = clamp(soloSel.myChar, 0, N - 1), moved = false;
+  if(pressed['KeyA'] || pressed['ArrowLeft']){ sel = (sel - 1 + N) % N; moved = true; }
+  if(pressed['KeyD'] || pressed['ArrowRight']){ sel = (sel + 1) % N; moved = true; }
+  if(pressed['KeyW'] || pressed['ArrowUp']){ sel = (sel - COLS + N * 2) % N; moved = true; }
+  if(pressed['KeyS'] || pressed['ArrowDown']){ sel = (sel + COLS) % N; moved = true; }
+  soloSel.myChar = sel;
+  if(moved){
+    const g = soloCardGeom();
+    const row = Math.floor(sel / g.COLS);
+    const itemTop = row * (g.cardH + g.GAP_Y), itemBottom = itemTop + g.cardH;
+    if(itemTop < soloSel.scroll) soloSel.scroll = itemTop;
+    else if(itemBottom > soloSel.scroll + g.viewH) soloSel.scroll = itemBottom - g.viewH;
+    soloSel.scroll = clamp(soloSel.scroll, 0, Math.max(0, g.contentH - g.viewH));
+  }
+  if(pressed['KeyF'] || pressed['Tab']) soloSel.side = soloSel.side === 0 ? 1 : 0;
+  if(pressed['KeyR']) soloSel.oppMode = soloSel.oppMode === 'random' ? 'pick' : 'random';
+  if(pressed['KeyZ']) { soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar - 1 + N) % N; }
+  if(pressed['KeyX']) { soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar + 1) % N; }
+  if(pressed['Space'] || pressed['Enter'] || pressed['KeyJ']){ startSoloFight(); return; }
+  if(pressed['Escape']){ gameState = 'menu'; return; }
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. 开战                                                             */
+/* ------------------------------------------------------------------ */
+function soloPickOpponent(myCharIdx){
+  const N = CHARACTERS.length;
+  if(soloSel.oppMode === 'pick') return clamp(soloSel.oppChar, 0, N - 1);
+  if(N <= 1) return 0;
+  let k = 0;
+  do { k = Math.floor(Math.random() * N); } while(k === myCharIdx && ++k < 0); /* 不会抽到自己 */
+  if(k === myCharIdx) k = (k + 1) % N;
+  return k;
+}
+
+function startSoloFight(){
+  const N = CHARACTERS.length;
+  const myIdx = clamp(soloSel.myChar, 0, N - 1);
+  const oppIdx = soloPickOpponent(myIdx);
+  soloLastOppChar = oppIdx;
+  const me = CHARACTERS[myIdx], oc = CHARACTERS[oppIdx];
+  const w1 = WEAPONS[me.weaponIdx], w2 = WEAPONS[oc.weaponIdx];
+  const bal1 = PVP_BALANCE[w1.id], bal2 = PVP_BALANCE[w2.id];
+  const humanLeft = (soloSel.side === 0);
+
+  savedSingleG = null;
+  pvpFromMenu = true;
+
+  G = { t:0, player:null, player2:null, enemies:[], projectiles:[], particles:[], effects:[], texts:[],
+    levelIdx:0, waveIdx:0, waveState:'fight', waveTimer:0,
+    combo:0, comboTimer:0, shake:0, hitstop:0, flash:0, hitFlashColor:'#fff', totalKills:0,
+    bannerText:'', bannerTimer:0, isPvp:true, solo:true, soloHumanLeft:humanLeft,
+    soloMyChar:myIdx, soloOppChar:oppIdx, pvpClock:0, pvpTimeUp:false };
+  if(typeof pickPvpEnv === 'function') G.pvpEnv = pickPvpEnv();
+
+  G.player = makePvpPlayer(1, me.weaponIdx, bal1);
+  G.player2 = makePvpPlayer(2, oc.weaponIdx, bal2);
+  G.player2.isAI = true;                 /* AI 自动行动 */
+  G.pvpGuard = true; G.player.pvpGuard = true; G.player2.pvpGuard = true;
+
+  if(humanLeft){
+    G.player.x = VW * 0.25; G.player.facing = 1;
+    G.player2.x = VW * 0.75; G.player2.facing = -1;
+  } else {
+    G.player.x = VW * 0.75; G.player.facing = -1;
+    G.player2.x = VW * 0.25; G.player2.facing = 1;
+  }
+  G.player.y = laneY(2); G.player2.y = laneY(2);
+  G.player.lane = 2; G.player2.lane = 2;
+
+  if(typeof frostIceWorldClear === 'function') frostIceWorldClear();
+  G.player.vacHidden = false; G.player2.vacHidden = false;
+  G.player.vacOX = 0; G.player.vacOY = 0; G.player.vacAlpha = 1;
+  G.player2.vacOX = 0; G.player2.vacOY = 0; G.player2.vacAlpha = 1;
+
+  soloInitAI(G.player2);
+
+  gameState = 'playing';
+  G.waveState = 'fight';
+  G.bannerText = '单人练习 · 你 vs ' + oc.name; G.bannerTimer = 1.8;
+  if(window.showTouchControls) window.showTouchControls(false);   /* 单人：收起 P2 半屏按键 */
+  updateSkillIcons(1, me.weaponIdx);
+  updateSkillIcons(2, oc.weaponIdx);
+  startBGM();
+}
+
+function soloRematch(){
+  if(typeof soloSel === 'undefined') return;
+  startSoloFight();
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. 通用 AI                                                          */
+/* ------------------------------------------------------------------ */
+function soloInitAI(p){
+  const t = (G && G.t) || 0;
+  p.aiFightStart = t;
+  p.aiThinkT = 0.30 + Math.random() * 0.25;
+  p.aiSkillGapUntil = t + 0.9;
+  p.aiStrafeUntil = t + 0.6;
+  p.aiStrafeDir = 0;
+  p.aiLaneTarget = 2;
+  p.aiLaneT = t + 0.3;
+  p.aiLastSkillI = -1;
+  p.aiLastSkillT = -99;
+  p.aiCasts = 0;
+  p.aiHesitateUntil = 0;
+}
+
+function soloAIRanged(w){
+  return !!(w && typeof RANGED_BASIC_WEAPONS !== 'undefined' && RANGED_BASIC_WEAPONS[w.id]);
+}
+
+function soloAIMeleeReach(w){
+  let r = 118;
+  if(w && w.combo) for(const c of w.combo) r = Math.max(r, c.reach || 0);
+  return r;
+}
+
+function soloAISkillFit(w, i, adx){
+  /* 距离不合就别空放：1/2 技偏近，3~6 技范围大 */
+  if(i <= 1) return adx <= (soloAIRanged(w) ? 620 : 400);
+  if(i === 2) return adx <= 560;
+  return adx <= 680;
+}
+
+function soloAISkillAllowed(p, foe, w, i){
+  if(!w || !w.skills || !w.skills[i]) return false;
+  if((p.cds && (p.cds[i] || 0) > 0)) return false;
+  if(p.skillsUnlocked && p.skillsUnlocked[i] === false && w.id === 'hoops') return false;
+  if(w.id === 'hoops'){
+    if(i >= 1){
+      if(!(p.skillsUnlocked && p.skillsUnlocked[i])) return false;
+      if(typeof hoopsHasBallTarget === 'function' && !hoopsHasBallTarget()) return false;
+    }
+  }
+  if(w.id === 'bomber' && i === 0 && typeof hasAnyBomb === 'function' && !hasAnyBomb(p)) return false;
+  if(w.id === 'jiangshi' && i === 5 && typeof ghoulCount === 'function' && ghoulCount() <= 0) return false;
+  if(w.id === 'cauldron'){
+    if(i === 5 && typeof pillStuckTotal === 'function' && pillStuckTotal(p) <= 0) return false;
+    if((i === 1 || i === 2) && typeof pillBagOf === 'function' && pillBagOf(p).length <= 0) return false;
+  }
+  if(w.id === 'judge' && typeof judgeMainTarget === 'function'){
+    const t = judgeMainTarget(p);
+    if(i === 5 && !(t && (t.jdSin || 0) > 0)) return false;
+    if(i < 5 && t && t.jdJudged && t.jdJudged[i]) return false;
+  }
+  if(w.id === 'spin' && i === 5 && typeof spTierGet === 'function' && spTierGet(p) < 3) return false;
+  if(w.id === 'devour' && i === 5 && !(p.devourCount || 0)) return false;
+  if(w.id === 'cauldron' && i === 0) return true;
+  return true;
+}
+
+function soloAISpellFree(p, w, i){
+  if(w.id === 'judge') return true;
+  if(w.id === 'spin' && i === 5) return true;
+  if(w.id === 'devour' && i === 5) return true;
+  if(w.id === 'cauldron' && i === 5) return true;
+  if((w.id === 'sword' || w.id === 'demon') && i === 5 && typeof freeUltReady === 'function') return !!freeUltReady(p, w.id, i);
+  if(w.id === 'cauldron') return true;
+  if(w.id === 'wealth') return true;
+  return false;
+}
+
+function soloTrySkill(p, foe, adx, hpR, foeHpR){
+  const w = WEAPONS[p.weaponIdx];
+  if(!w) return false;
+  if(SOLO_AI_SKIP_ROLES[w.id]) return false;
+  if((p.rootT || 0) > 0) return false;
+  if(p.cbState && (p.cbState.kind === 'hurt' || p.cbState.kind === 'silence')
+     && (G.t || 0) < (p.cbState.until || 0)) return false;
+
+  const cands = [];
+  for(let i = 0; i < 6; i++){
+    if(!soloAISkillAllowed(p, foe, w, i)) continue;
+    const sk = w.skills[i];
+    if(!soloAISpellFree(p, w, i) && (p.mp || 0) < (sk.cost || 0)) continue;
+    if(!soloAISkillFit(w, i, adx)) continue;
+    cands.push(i);
+  }
+  if(!cands.length) return false;
+
+  const nowT = G.t || 0;
+  const lastI = (p.aiLastSkillI === undefined) ? -1 : p.aiLastSkillI;
+  const lastT = p.aiLastSkillT || -99;
+
+  /* 6 技像人一样挑时机：开打 6 秒内不开大；敌血多、自己也不危急时先留着 */
+  const fightT = nowT - (p.aiFightStart || nowT);
+  const ultOk = (fightT > 6.0 && (foeHpR < 0.78 || hpR < 0.55 || adx < 300))
+             || (fightT > 13.0 && adx < 560);      /* 打了十几秒总得开一次大，别一直憋着像木头 */
+  let pool = ultOk ? cands.slice() : cands.filter(i => i !== 5);
+  if(!pool.length) pool = cands.slice();
+
+  let pick = -1;
+
+  /* 连携手感：1→2、3→4、2→6 优先接续 */
+  if(nowT - lastT <= 3.0 && pool.includes(1) && lastI === 0) pick = 1;
+  else if(nowT - lastT <= 3.0 && pool.includes(3) && lastI === 2) pick = 3;
+  else if(nowT - lastT <= 3.0 && pool.includes(5) && lastI === 4) pick = 5;
+  else if(nowT - lastT <= 2.6 && pool.includes(5) && lastI === 1) pick = 5;   /* 2+6 爆发 */
+
+  /* 大招真能放了就别一直憋着（人也会优先甩大） */
+  if(pick < 0 && ultOk && pool.includes(5) && Math.random() < 0.45) pick = 5;
+
+  if(pick < 0){
+    const r = Math.random();
+    let cand2 = pool;
+    /* 刚放过的招先躲一手，别连着重复，看起来才像有套路 */
+    if(cand2.length > 1 && lastI >= 0 && nowT - lastT < 1.8){
+      const filt = cand2.filter(i => i !== lastI);
+      if(filt.length) cand2 = filt;
+    }
+    if(foeHpR < 0.4 && cand2.includes(5) && r < 0.65) pick = 5;                /* 收尾 */
+    else if(hpR < 0.38 && r < 0.5){
+      /* 残血：优先自保类（丹/药/回血），否则拉开距离 */
+      const def = cand2.find(i => [1, 3].includes(i));
+      pick = (def !== undefined) ? def : cand2[Math.floor(Math.random() * cand2.length)];
+    } else pick = cand2[Math.floor(Math.random() * cand2.length)];
+  }
+  if(pick < 0) return false;
+
+  const cdBefore = (p.cds && p.cds[pick]) || 0;
+  if(typeof tryUseSkill === 'function') tryUseSkill(p, pick);
+  const cdAfter = (p.cds && p.cds[pick]) || 0;
+  if(cdAfter > cdBefore){       /* 真的放出去了 */
+    p.aiLastSkillI = pick; p.aiLastSkillT = nowT;
+    p.aiCasts = (p.aiCasts || 0) + 1;
+    if(typeof window !== 'undefined' && window.__soloAIDbg){
+      (p.aiLog = p.aiLog || []).push({ t:+nowT.toFixed(2), i:pick, pool:pool.join(''), adx:Math.round(adx), mp:Math.round(p.mp || 0) });
+    }
+    p.aiSkillGapUntil = nowT + 0.85 + Math.random() * 0.65;
+    return true;
+  }
+  /* 被条件拦下：短期内别再试这一招 */
+  p.aiSkillGapUntil = nowT + 0.35;
+  return false;
+}
+
+/* 返回本帧水平移动输入；同时驱动技能 / 普攻 / 跳跃 / 闪避 / 换线 */
+function soloAIBrain(p, foe, dt){
+  if(!G || !G.solo || !p || !foe || p.dead || foe.dead) return 0;
+  const now = G.t || 0;
+  const w = WEAPONS[p.weaponIdx];
+  if(!w) return 0;
+
+  const dx = foe.x - p.x;
+  const adx = Math.abs(dx);
+  const hpR = (p.hp || 0) / Math.max(1, p.maxHp || 1);
+  const foeHpR = (foe.hp || 0) / Math.max(1, foe.maxHp || 1);
+
+  /* 被控 / 硬直：不动 */
+  if((p.rootT || 0) > 0 || (p.hurtT || 0) > 0.18) return 0;
+
+  p.aiThinkT = (p.aiThinkT || 0) - dt;
+  if(p.aiThinkT > 0) return p.aiMove || 0;
+  p.aiThinkT = 0.20 + Math.random() * 0.22;
+
+  /* 面向敌人（技能与普攻都按朝向判定） */
+  if(!p.action && Math.abs(dx) > 6) p.facing = dx >= 0 ? 1 : -1;
+
+  const lane = (p.lane === undefined) ? nearestLane(p.y) : p.lane;
+  const flane = (foe.lane === undefined) ? nearestLane(foe.y) : foe.lane;
+  const reach = soloAIMeleeReach(w);
+  const ranged = soloAIRanged(w);
+  const pref = ranged ? (hpR < 0.32 ? 400 : 320) : Math.round(reach * 0.82);
+
+  let mx = 0;
+  /* 1) 技能（有冷却、有蓝、距离合适才放） */
+  if(!p.action && now >= (p.aiSkillGapUntil || 0) && Math.random() < 0.55){
+    soloTrySkill(p, foe, adx, hpR, foeHpR);
+  }
+  /* 2) 普攻 */
+  if(!p.action && Math.random() < 0.62){
+    const sameLane = (lane === flane);
+    const facingOK = (dx >= 0 && p.facing > 0) || (dx <= 0 && p.facing < 0);
+    const inRange = ranged ? (adx <= 620) : (adx <= reach + 6);
+    if(sameLane && facingOK && inRange && typeof tryPlayerAttack === 'function') tryPlayerAttack(p);
+  }
+  /* 3) 走位：接近 / 保持 / 后撤，偶尔停顿和侧移，像人在犹豫 */
+  if(now < (p.aiHesitateUntil || 0)){
+    mx = 0;
+  } else {
+    if(adx > pref + 60) mx = dx > 0 ? 1 : -1;
+    else if(adx < pref - 60) mx = dx > 0 ? -1 : 1;
+    else {
+      if(now >= (p.aiStrafeUntil || 0)){
+        p.aiStrafeUntil = now + 0.55 + Math.random() * 1.0;
+        p.aiStrafeDir = Math.random() < 0.55 ? 0 : (Math.random() < 0.5 ? -1 : 1);
+      }
+      mx = p.aiStrafeDir || 0;
+    }
+    /* 低血量：更愿意拉开，别站桩 */
+    if(hpR < 0.30 && adx < pref + 40 && Math.random() < 0.35) mx = dx > 0 ? -1 : 1;
+    /* 犹豫一拍（人味） */
+    if(Math.random() < 0.10) p.aiHesitateUntil = now + 0.12 + Math.random() * 0.16;
+    /* 贴墙处理 */
+    if(p.x <= WORLD_L + 200 && mx < 0) mx = 0;
+    if(p.x >= WORLD_R - 200 && mx > 0) mx = 0;
+  }
+  p.aiMove = mx;
+
+  /* 4) 换线：跟着对手那条线，晚半拍；偶尔故意站在邻线，像人在绕 */
+  if(now >= (p.aiLaneT || 0)){
+    p.aiLaneT = now + 0.28 + Math.random() * 0.35;
+    let want = flane;
+    if(Math.random() < 0.16) want = flane + (Math.random() < 0.5 ? -1 : 1);
+    p.aiLaneTarget = clamp(want, 0, LANE_COUNT - 1);
+  }
+
+  /* 5) 跳跃：小概率、随机，不跳太多 */
+  if(Math.random() < 0.02 && p.h <= 0 && !p.action && !p.jumpT && (p.noJumpUntil || 0) <= now){
+    p.jumpBufT = 0.12;
+  }
+
+  /* 6) 闪避：对手起大招且在近处，小概率翻滚 */
+  if(foe.action && foe.action.type !== 'attack' && adx < 280
+     && (p.dodgeCd || 0) <= 0 && (p.stamina || 0) >= 20
+     && !p.action && p.h <= 0 && !p.jumpT && Math.random() < 0.16){
+    p.dodgeT = 0.4;
+    p.dodgeCd = 0.6;
+    p.stamina -= 20;
+    p.state = 'dodge';
+    p.dodgeDir = (p.x <= foe.x) ? -1 : 1;
+    p.facing = p.dodgeDir;
+  }
+  return mx;
+}
+
+/* 滚轮滚角色列表（鼠标在网格上时） */
+if(typeof cvs !== 'undefined' && cvs.addEventListener){
+  cvs.addEventListener('wheel', function(e){
+    if(typeof gameState === 'undefined' || gameState !== 'soloSelect') return;
+    if(soloScrollMax <= 0) return;
+    soloSel.scroll = clamp(soloSel.scroll + Math.sign(e.deltaY) * 56, 0, soloScrollMax);
+    if(e.preventDefault) e.preventDefault();
+  }, { passive:false });
+}
 
 ;
