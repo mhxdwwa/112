@@ -64240,7 +64240,7 @@ else boot();
    双方身上都打 pvpGuard（沿用练习模式的伤害收口 / 130 秒回合）。
 */
 
-let soloSel = { myChar: 0, side: 0, oppMode: 'random', oppChar: 1, scroll: 0 };
+let soloSel = { myChar: 0, side: 0, oppMode: 'random', oppChar: 1, scroll: 0, focus: 'me' };
 let soloClickRegions = [];
 let soloScrollMax = 0;
 let soloSelCols = 5;
@@ -64342,10 +64342,18 @@ function drawSoloSelect(){
   const mc = CHARACTERS[clamp(soloSel.myChar, 0, N - 1)];
   const mw = WEAPONS[mc.weaponIdx], mb = PVP_BALANCE[mw.id];
   const c1 = { x: px + 12, y: 204, w: pw - 24, h: 104 };
+  soloClickRegions.push({ id:'slotMe', x:c1.x, y:c1.y, w:c1.w, h:c1.h });
   ctx.fillStyle = 'rgba(30,52,84,0.72)';
   ctx.beginPath(); ctx.roundRect(c1.x, c1.y, c1.w, c1.h, 10); ctx.fill();
   ctx.strokeStyle = mc.color; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.roundRect(c1.x, c1.y, c1.w, c1.h, 10); ctx.stroke();
+  if(soloSel.focus !== 'opp'){
+    ctx.strokeStyle = 'rgba(255,209,102,0.95)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(c1.x - 4, c1.y - 4, c1.w + 8, c1.h + 8, 13); ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px "Microsoft YaHei"'; ctx.textAlign = 'right';
+    ctx.fillText('◀ 正在选', c1.x + c1.w - 2, c1.y - 4);
+    ctx.textAlign = 'left';
+  }
   soloDrawChar(mc, c1.x + 46, c1.y + 86, 62, t);
   ctx.textAlign = 'left';
   ctx.fillStyle = mc.color; ctx.font = 'bold 18px "Microsoft YaHei"';
@@ -64360,6 +64368,7 @@ function drawSoloSelect(){
   ctx.fillStyle = '#94a8ba'; ctx.font = 'bold 12px "Microsoft YaHei"';
   ctx.fillText('③ 对手（AI 操作）', px + 16, 336);
   const c2 = { x: px + 12, y: 346, w: pw - 24, h: 104 };
+  soloClickRegions.push({ id:'slotOpp', x:c2.x, y:c2.y, w:c2.w, h:c2.h });
   const isPick = (soloSel.oppMode === 'pick');
   const oc = CHARACTERS[clamp(soloSel.oppChar, 0, N - 1)];
   const ow = WEAPONS[oc.weaponIdx], ob = PVP_BALANCE[ow.id];
@@ -64367,6 +64376,13 @@ function drawSoloSelect(){
   ctx.beginPath(); ctx.roundRect(c2.x, c2.y, c2.w, c2.h, 10); ctx.fill();
   ctx.strokeStyle = isPick ? oc.color : 'rgba(255,120,100,0.75)'; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.roundRect(c2.x, c2.y, c2.w, c2.h, 10); ctx.stroke();
+  if(soloSel.focus === 'opp'){
+    ctx.strokeStyle = 'rgba(255,209,102,0.95)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.roundRect(c2.x - 4, c2.y - 4, c2.w + 8, c2.h + 8, 13); ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.font = 'bold 10px "Microsoft YaHei"'; ctx.textAlign = 'right';
+    ctx.fillText('◀ 正在选', c2.x + c2.w - 2, c2.y - 4);
+    ctx.textAlign = 'left';
+  }
   if(isPick){
     soloDrawChar(oc, c2.x + 46, c2.y + 86, 62, t);
     ctx.fillStyle = oc.color; ctx.font = 'bold 18px "Microsoft YaHei"';
@@ -64434,7 +64450,8 @@ function drawSoloSelect(){
 
   /* 提示 */
   ctx.fillStyle = '#8498a8'; ctx.font = '11px "Microsoft YaHei"'; ctx.textAlign = 'center';
-  ctx.fillText('A/D 选角色 · F 换边 · R 随机/指定 · Z/X 换对手 · 空格开战', px + pw / 2, VH - 48);
+  ctx.fillText('点右侧卡片就能选人 · Q 切换「我 / 对手」', px + pw / 2, VH - 50);
+  ctx.fillText('A/D/W/S 也能选 · F 换边 · R 随机/指定 · 空格开战', px + pw / 2, VH - 34);
 
   /* ---- 右栏：角色网格 ---- */
   soloScrollMax = Math.max(0, g.contentH - g.viewH);
@@ -64491,21 +64508,36 @@ function drawSoloSelect(){
   ctx.fillText('← 返回菜单', backBtn.x + backBtn.w / 2, backBtn.y + 20);
 }
 
-/* 鼠标/触屏点击 */
+/* 鼠标/触屏点击：后画的区域压在上面，必须倒着找，否则网格底板会吃掉卡片点击 */
+function soloHitRegion(pos){
+  for(let i = soloClickRegions.length - 1; i >= 0; i--){
+    const r = soloClickRegions[i];
+    if(pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) return r;
+  }
+  return null;
+}
+
 function soloSelectClick(pos){
-  const r = hitTestRegion(pos.x, pos.y, soloClickRegions);
+  const r = soloHitRegion(pos);
   if(!r) return;
   const N = CHARACTERS.length;
   if(r.id === 'back'){ gameState = 'menu'; return; }
   if(r.id === 'side0'){ soloSel.side = 0; return; }
   if(r.id === 'side1'){ soloSel.side = 1; return; }
+  if(r.id === 'slotMe'){ soloSel.focus = 'me'; return; }
+  if(r.id === 'slotOpp'){ soloSel.focus = 'opp'; soloSel.oppMode = 'pick'; return; }
   if(r.id === 'oppRand'){ soloSel.oppMode = 'random'; return; }
-  if(r.id === 'oppPick'){ soloSel.oppMode = 'pick'; return; }
-  if(r.id === 'oppPrev'){ soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar - 1 + N) % N; return; }
-  if(r.id === 'oppNext'){ soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar + 1) % N; return; }
+  if(r.id === 'oppPick'){ soloSel.oppMode = 'pick'; soloSel.focus = 'opp'; return; }
+  if(r.id === 'oppPrev'){ soloSel.oppMode = 'pick'; soloSel.focus = 'opp'; soloSel.oppChar = (soloSel.oppChar - 1 + N) % N; return; }
+  if(r.id === 'oppNext'){ soloSel.oppMode = 'pick'; soloSel.focus = 'opp'; soloSel.oppChar = (soloSel.oppChar + 1) % N; return; }
   if(r.id === 'char'){
-    soloSel.myChar = r.index;
-    if(soloSel.oppMode === 'pick' && soloSel.oppChar === r.index) soloSel.oppChar = (r.index + 1) % N;
+    if(soloSel.focus === 'opp'){
+      soloSel.oppMode = 'pick';
+      soloSel.oppChar = r.index;
+    } else {
+      soloSel.myChar = r.index;
+      if(soloSel.oppMode === 'pick' && soloSel.oppChar === r.index) soloSel.oppChar = (r.index + 1) % N;
+    }
     return;
   }
   if(r.id === 'start'){ startSoloFight(); return; }
@@ -64514,12 +64546,18 @@ function soloSelectClick(pos){
 /* 键盘 */
 function soloSelectKey(){
   const N = CHARACTERS.length, COLS = soloSelCols || 5;
-  let sel = clamp(soloSel.myChar, 0, N - 1), moved = false;
+  const oppSlot = (soloSel.focus === 'opp');
+  let sel = clamp(oppSlot ? soloSel.oppChar : soloSel.myChar, 0, N - 1), moved = false;
   if(pressed['KeyA'] || pressed['ArrowLeft']){ sel = (sel - 1 + N) % N; moved = true; }
   if(pressed['KeyD'] || pressed['ArrowRight']){ sel = (sel + 1) % N; moved = true; }
   if(pressed['KeyW'] || pressed['ArrowUp']){ sel = (sel - COLS + N * 2) % N; moved = true; }
   if(pressed['KeyS'] || pressed['ArrowDown']){ sel = (sel + COLS) % N; moved = true; }
-  soloSel.myChar = sel;
+  if(oppSlot){
+    soloSel.oppChar = sel; soloSel.oppMode = 'pick';
+  } else {
+    soloSel.myChar = sel;
+    if(soloSel.oppMode === 'pick' && soloSel.oppChar === sel) soloSel.oppChar = (sel + 1) % N;
+  }
   if(moved){
     const g = soloCardGeom();
     const row = Math.floor(sel / g.COLS);
@@ -64529,9 +64567,10 @@ function soloSelectKey(){
     soloSel.scroll = clamp(soloSel.scroll, 0, Math.max(0, g.contentH - g.viewH));
   }
   if(pressed['KeyF'] || pressed['Tab']) soloSel.side = soloSel.side === 0 ? 1 : 0;
+  if(pressed['KeyQ']) soloSel.focus = (soloSel.focus === 'opp') ? 'me' : 'opp';
   if(pressed['KeyR']) soloSel.oppMode = soloSel.oppMode === 'random' ? 'pick' : 'random';
-  if(pressed['KeyZ']) { soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar - 1 + N) % N; }
-  if(pressed['KeyX']) { soloSel.oppMode = 'pick'; soloSel.oppChar = (soloSel.oppChar + 1) % N; }
+  if(pressed['KeyZ']) { soloSel.oppMode = 'pick'; soloSel.focus = 'opp'; soloSel.oppChar = (soloSel.oppChar - 1 + N) % N; }
+  if(pressed['KeyX']) { soloSel.oppMode = 'pick'; soloSel.focus = 'opp'; soloSel.oppChar = (soloSel.oppChar + 1) % N; }
   if(pressed['Space'] || pressed['Enter'] || pressed['KeyJ']){ startSoloFight(); return; }
   if(pressed['Escape']){ gameState = 'menu'; return; }
 }
