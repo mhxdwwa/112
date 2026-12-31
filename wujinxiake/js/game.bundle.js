@@ -1034,24 +1034,24 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=329');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=329');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=329');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=329');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=329');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=329');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=329');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=329');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=329');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=329');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=329');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=329');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=329');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=329');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=329');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=329');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=329');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=329');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=330');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=330');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=330');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=330');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=330');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=330');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=330');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=330');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=330');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=330');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=330');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=330');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=330');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=330');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=330');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=330');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=330');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=330');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1484,13 +1484,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=329', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=330', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=329', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=330', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=329', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=330', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -22497,10 +22497,13 @@ function v328Fx(key, x, y, life, r, tint, dir, extra){
   if(extra) Object.assign(o, extra);
   addEffect('fxSprite', x, y, life || 0.5, o);
 }
+/* ★v330：图片统一走 fxSprite（发光叠加 + 光球飞入显形），绝不再用 fxBillboard 平铺整张图。
+   平铺会把贴图自带的黑底画成黑方块 —— 这正是用户投诉「6 技就是放几张黑背景图片」的原因。 */
 function v328Bill(key, x, y, life, w, opt){
-  const o = { img:key, w:w || 240, anchorY:0.5, alpha:0.96, shadow:false };
+  const o = { img:key, r:(w || 240) / 2.4, sizeMul:2.4, anchorY:0.5, tint:'255,246,222', flashR:0 };
   if(opt) Object.assign(o, opt);
-  addEffect('fxBillboard', x, y, life || 0.8, o);
+  delete o.alpha; delete o.w; delete o.shadow;
+  addEffect('fxSprite', x, y, life || 0.8, o);
 }
 function v328Hold(t, sec, name, color){
   if(!t || t.dead) return;
@@ -22716,37 +22719,52 @@ function castChefBanquet(){
   const waves = Math.min(10, 8 + layers);
   const hot = chefHeat(p) >= 8;
   v328Cinema(p, '满 汉 全 席', '#ffd76a', 3.0);
-  /* ① 抬锅亮相：身后一张宴席大图，脚下灶台法阵 + 火光柱 */
-  v328Bill('chef5', p.x + p.facing * 26, p.y - 96, 1.0, 340, { anchorY:0.5, alpha:0.92, facing:p.facing });
-  addEffect('runeCircle', p.x, p.y - 12, 1.1, { color:'#ffb24a', n:10, r:190, spin:5 });
+  /* ① 起灶：脚下法阵 + 金色灶火冲天柱 + 火星上涌 */
+  addEffect('runeCircle', p.x, p.y - 12, 1.2, { color:'#ffb24a', n:12, r:210, spin:5 });
+  addEffect('goldenPillar', p.x, p.y + 4, 0.85, { color:'#ffd76a' });
+  addEffect('skyGlow', p.x, p.y - 70, 0.7, { color:'#ffb24a' });
+  spawnParticles(p.x, p.y - 30, 24, { color:'#ffd76a', angle:-Math.PI * 0.5, spread:2.2,
+    spMin:120, spMax:400, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:-70 });
   skAt(230, function(){
     if(!v328Go(p)) return;
-    v328Fx('chef5', p.x, p.y - 70, 0.9, 230, '255,190,90', p.facing, { sizeMul:4.6, anchorY:0.5 });
-    addEffect('explosion', p.x, p.y - 40, 0.6, { color:'#ff8a3d', r:150 });
-    addEffect('shockWave', p.x, p.y, 0.5, { facing:p.facing, r:240, color:'#ffd76a' });
-    skShake(12, 0.05, '#ffd76a');
+    /* 抬锅亮相：锅与灶火从自身位置轰开（不再是一张平板大图） */
+    v328Fx('chef4', p.x + p.facing * 12, p.y - 78, 0.9, 200, '255,190,90', p.facing,
+      { sizeMul:3.4, fromY: p.y - 44 });
+    addEffect('explosion', p.x, p.y - 42, 0.55, { color:'#ff8a3d', r:165 });
+    addEffect('shockWave', p.x, p.y, 0.5, { facing:p.facing, r:250, color:'#ffd76a' });
+    addEffect('lightBloom', p.x, p.y - 120, 0.45, { color:'#ffd76a', r:175 });
+    skShake(13, 0.05, '#ffd76a');
   });
-  /* ② 八道菜从天而降，一道一道砸在敌人身上 */
+  /* ② 八道菜从天而降：落点先打一道光柱，再让整盘菜从上砸落显形 */
   for(let i = 0; i < waves; i++){
-    skAt(420 + i * 185, function(){
+    skAt(440 + i * 180, function(){
       if(!v328Go(p)) return;
       const s = v328Spot(c);
-      v328Fx('chef5', s.x, s.y - 78, 0.46, 150, '255,190,90', p.facing,
-        { sizeMul:3.0, fromY:s.y - 470, fromX:s.x - p.facing * 60 });
+      addEffect('skyPillar', s.x, s.y, 0.34, { height:470, color:'#ffd76a' });
+      v328Fx('chef5', s.x, s.y - 74, 0.5, 140, '255,198,110', p.facing,
+        { sizeMul:2.9, fromX:s.x, fromY:s.y - 570 });
+      addEffect('impactCross', s.x, s.y - 44, 0.28, { color:'#fff2c8' });
+      addEffect('hitRing', s.x, s.y - 40, 0.32, { color:'#ffd76a', r:96 + (i % 3) * 14 });
       meleeAoe(p, s.x, s.y, 152 + (i % 2) * 16, v328Dmg(c, 0.40), { kb:50 + i * 10 });
-      addEffect('hitRing', s.x, s.y - 40, 0.3, { color:'#ffd76a', r:96 + (i % 3) * 12 });
-      spawnParticles(s.x, s.y - 40, 8, { color:'#ffe3a8', angle:-Math.PI * 0.5, spread:1.3,
+      spawnParticles(s.x, s.y - 40, 10, { color:'#ffe3a8', angle:-Math.PI * 0.5, spread:1.3,
         spMin:120, spMax:380, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:6, grav:280 });
-      skShake(6 + (i % 3) * 2, 0.02, '#ffd76a');
+      skShake(7 + (i % 3) * 2, 0.02, '#ffd76a');
       if(i % 3 === 2 && G){ G.flash = Math.max(G.flash || 0, 0.08); G.hitFlashColor = '#ffe3a8'; }
     });
   }
   /* ③ 火候够热 → 炸锅收尾；不够也有一锅端 */
-  const endAt = 420 + waves * 185;
+  const endAt = 440 + waves * 180;
   skAt(endAt + 60, function(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
-    v328Bill('chef5', s.x, s.y - 92, 1.0, 520, { anchorY:0.5, alpha:0.98, facing:p.facing });
+    /* 收尾：落点通天火柱 + 双圈爆闪 + 一整锅菜压下来 */
+    addEffect('skyPillar', s.x, s.y, 1.15, { height:700, color:'#ffd76a' });
+    addEffect('goldenPillar', s.x, s.y, 1.0, { color:'#ffd76a' });
+    addEffect('skyGlow', s.x, s.y - 80, 0.9, { color:'#ffb24a' });
+    addEffect('lightBloom', s.x, s.y - 96, 0.65, { color:'#fff2c8', r:255 });
+    addEffect('impactCross', s.x, s.y - 70, 0.5, { color:'#fff2c8' });
+    v328Fx('chef5', s.x, s.y - 88, 1.0, 235, '255,205,120', p.facing,
+      { sizeMul:4.4, fromX:s.x, fromY:s.y - 560 });
     addEffect('explosion', s.x, s.y - 40, 0.7, { color:'#ff8a3d', r:230 });
     if(hot){
       meleeAoe(p, s.x, s.y, 215, v328Dmg(c, 1.25), { kb:520, launch:true });
@@ -22937,8 +22955,11 @@ function castTombDragon(){
   if(!c) return;
   const p = c.p;
   v328Cinema(p, '寻 龙 点 穴', '#5ad8f0', 3.0);
-  v328Bill('tomb3', p.x, p.y - 118, 1.1, 400, { anchorY:0.5, alpha:0.94, facing:p.facing });
-  addEffect('runeCircle', p.x, p.y - 14, 1.2, { color:'#5ad8f0', n:10, r:200, spin:5 });
+  /* ① 起盘：罗盘法阵 + 天幕青光 + 天上的龙脉裂痕 */
+  addEffect('runeCircle', p.x, p.y - 14, 1.2, { color:'#5ad8f0', n:12, r:205, spin:5 });
+  addEffect('skyGlow', p.x, p.y - 120, 0.8, { color:'#7fe8ff' });
+  addEffect('skyCrack', p.x, p.y - 330, 0.7, { color:'#9fe6ff', width:260 });
+  addEffect('lightBloom', p.x, p.y - 150, 0.5, { color:'#9fe6ff', r:150 });
   skAt(300, function(){
     if(!v328Go(p)) return;
     const foe = wxFoe(p);
@@ -22951,39 +22972,49 @@ function castTombDragon(){
       const hx = cx + Math.cos(a) * R;
       const hy = cy + Math.sin(a) * 26;
       holes.push({ x:hx, y:hy });
-      const h = tombAddHole(p, hx, hy);
-      v328Fx('tomb1', hx, hy - 24, 0.95, 130, '120,220,235', p.facing, { sizeMul:1.9 });
-      addEffect('groundCrack', hx, hy, 0.9, { color:'#5ad8f0', r:70 });
+      tombAddHole(p, hx, hy);
+      /* 地气破土：石刺串从洞里窜出 + 落点光柱 */
+      addEffect('rockSpike', hx, hy, 0.6, { n:4, reach:96, h:86, w:20, facing:(i === 1 ? -1 : 1), color:'#5ad8f0' });
+      addEffect('skyPillar', hx, hy, 0.42, { height:300, color:'#5ad8f0' });
+      v328Fx('tomb1', hx, hy - 30, 0.8, 120, '120,220,235', p.facing, { sizeMul:1.9, fromY:hy - 30 });
+      addEffect('groundCrack', hx, hy, 0.9, { color:'#5ad8f0', r:74 });
+      skShake(6, 0.02, '#5ad8f0');
     }
-    addEffect('runeCircle', cx, cy - 8, 1.3, { color:'#5ad8f0', n:12, r:175, spin:6 });
-    /* 三洞连环：每洞一炸，附龙影大图 */
+    addEffect('runeCircle', cx, cy - 8, 1.3, { color:'#5ad8f0', n:14, r:180, spin:6 });
+    /* ② 三洞连环：每洞一炸 —— 爆心十字闪光 + 光球 + 冲击环 */
     for(let i = 0; i < 3; i++){
-      skAt(800 + i * 260, function(){
+      skAt(820 + i * 250, function(){
         if(!v328Go(p)) return;
         const h = holes[i];
-        v328Fx('tomb5', h.x, h.y - 52, 0.55, 190, '120,220,250', p.facing, { sizeMul:3.2 });
-        v328Bill('tomb5', h.x, h.y - 62, 0.55, 260, { anchorY:0.5, alpha:0.9, facing:p.facing });
-        addEffect('explosion', h.x, h.y - 30, 0.55, { color:'#5ad8f0', r:165 });
-        addEffect('shockWave', h.x, h.y, 0.4, { facing:p.facing, r:170, color:'#5ad8f0' });
+        v328Fx('tomb5', h.x, h.y - 54, 0.6, 175, '120,220,250', p.facing,
+          { sizeMul:3.0, fromY:h.y - 60 });
+        addEffect('lightBloom', h.x, h.y - 40, 0.36, { color:'#9fe8ff', r:130 });
+        addEffect('impactCross', h.x, h.y - 34, 0.3, { color:'#d8f6ff' });
+        addEffect('explosion', h.x, h.y - 30, 0.55, { color:'#5ad8f0', r:170 });
+        addEffect('shockWave', h.x, h.y, 0.4, { facing:p.facing, r:180, color:'#5ad8f0' });
         meleeAoe(p, h.x, h.y, 175, v328Dmg(c, 0.95), { kb:260 });
         const foe2 = wxFoe(p);
         if(v328Alive(foe2) && Math.abs(foe2.x - h.x) < 140) v328Hold(foe2, 0.7, '地陷', '#5ad8f0');
         skShake(13, 0.05, '#5ad8f0');
       });
     }
-    /* 龙脉贯顶：龙形气流从天上贯下来，敌人被定住吃满 */
+    /* ③ 龙脉贯顶：天上裂开 → 青光巨柱贯下来 → 龙形气团在敌头顶炸开 */
     skAt(1720, function(){
       if(!v328Go(p)) return;
       const foe3 = wxFoe(p);
       const tx = v328Alive(foe3) ? foe3.x : cx;
       const ty = v328Alive(foe3) ? (foe3.y || cy) : cy;
-      v328Fx('tomb5', tx, ty - 96, 0.95, 240, '120,220,250', p.facing,
-        { sizeMul:5.0, fromY: ty - 560 });
-      v328Bill('tomb5', tx, ty - 130, 1.0, 460, { anchorY:0.5, alpha:0.96, facing:p.facing });
-      addEffect('explosion', tx, ty - 30, 0.7, { color:'#9fe8ff', r:220, });
+      addEffect('skyCrack', tx, ty - 400, 0.7, { color:'#d8f6ff', width:300 });
+      addEffect('skyPillar', tx, ty, 1.0, { height:760, color:'#5ad8f0' });
+      addEffect('skyGlow', tx, ty - 150, 0.9, { color:'#9fe6ff' });
+      v328Fx('tomb5', tx, ty - 100, 0.95, 215, '120,220,250', p.facing,
+        { sizeMul:4.6, fromX:tx, fromY: ty - 600 });
+      addEffect('lightBloom', tx, ty - 70, 0.6, { color:'#d8f6ff', r:250 });
+      addEffect('impactCross', tx, ty - 60, 0.45, { color:'#d8f6ff' });
+      addEffect('explosion', tx, ty - 30, 0.7, { color:'#9fe8ff', r:225 });
       meleeAoe(p, tx, ty, 205, v328Dmg(c, 1.30), { kb:380, launch:true });
       if(v328Alive(foe3)) v328Hold(foe3, 1.0, '龙脉贯顶', '#9fe8ff');
-      spawnText(tx, ty - 186, 200, '龙 脉 · 贯 顶', '#9fe8ff', 28);
+      spawnText(tx, ty - 196, 200, '龙 脉 · 贯 顶', '#9fe8ff', 28);
       v328BigFinish(tx, ty, '#5ad8f0', 22, 0.20);
     });
   });
@@ -23010,6 +23041,8 @@ function gunHide(p, on){
   p.wkHide = !!on;
 }
 function gunBlinkSmoke(x, y, facing){
+  /* 消失点留一枚本体残影：人"凭空不见"的观感来自这枚残影 */
+  addEffect('afterImage', x, y, 0.36, { spriteKey:'gunner', anim:'dodge', alpha:0.62, color:'#bfe3ff', facing:facing });
   addEffect('explosion', x, y - 40, 0.35, { color:'#6f7a8a', r:70 });
   spawnParticles(x, y - 40, 10, { color:'#c9d6e6', angle:0, spread:6.3,
     spMin:40, spMax:150, lifeMin:0.2, lifeMax:0.4, sizeMin:2, sizeMax:5, grav:-20 });
@@ -23197,12 +23230,19 @@ function castGunSix(){
   const p = c.p;
   v328Cinema(p, '六 连 点 名', '#ff8a5a', 2.4);
   addEffect('runeCircle', p.x, p.y - 12, 0.9, { color:'#ff8a5a', n:6, r:130, spin:-6 });
+  /* 举枪定身的残影 + 枪口余温 */
+  addEffect('afterImage', p.x, p.y, 0.5, { spriteKey:'gunner', anim:'skill', alpha:0.5, color:'#ff8a5a', facing:p.facing });
+  addEffect('skyGlow', p.x + p.facing * 30, p.y - 80, 0.4, { color:'#ffb08a' });
   const group = function(t, idx, ang){
     if(!v328Alive(t)) return;
-    v328Bill('gunner1', t.x, t.y - 60, 0.42, 190,
-      { anchorY:0.5, alpha:0.85, facing:p.facing });
-    v328Fx('gunner4', t.x, t.y - 66, 0.36, 150, '255,180,90', p.facing,
-      { sizeMul:2.8, fromX: t.x - Math.cos(ang) * 420, fromY: t.y - 66 - Math.sin(ang) * 200 });
+    /* 弹道从对应方位射进来：先一道细光柱标出弹道，再在命中点炸开十字 */
+    const fromX = t.x - Math.cos(ang) * 460;
+    const fromY = t.y - 70 - Math.sin(ang) * 220;
+    v328Fx('gunner3', t.x, t.y - 70, 0.4, 130, '255,190,120', p.facing,
+      { sizeMul:2.6, fromX:fromX, fromY:fromY });
+    addEffect('lightning', fromX, fromY, 0.16, { endX:t.x, endY:t.y - 70, color:'#ffd7b0', width:3 });
+    addEffect('impactCross', t.x, t.y - 66, 0.28, { color:'#fff0d8' });
+    addEffect('lightBloom', t.x, t.y - 66, 0.24, { color:'#ffb08a', r:110 });
     meleeAoe(p, t.x, t.y, 118, v328Dmg(c, 0.55), { kb:40 });
     addEffect('hitRing', t.x, t.y - 46, 0.3, { color:'#ff8a5a', r:86 });
     const shots = ['右 肋', '左 肩', '腹 部', '背 心', '咽 喉', '眉 心'];
@@ -23232,13 +23272,19 @@ function castGunSix(){
       });
     }
   }
-  /* 第六发：爆头特写 */
+  /* 第六发：爆头特写 —— 准星爆闪 + 十字贯体 + 余温光柱 */
   skAt(180 + 5 * 190 + 90, function(){
     if(!v328Go(p)) return;
     const t = wxFoe(p);
     if(!v328Alive(t)) return;
-    v328Bill('gunner5', t.x, t.y - 84, 0.9, 470, { anchorY:0.5, alpha:0.98, facing:p.facing });
-    spawnText(t.x, t.y - 196, 210, '六 发 · 入 魂', '#ff8a5a', 30);
+    addEffect('afterImage', t.x, t.y, 0.36, { spriteKey:'gunner', anim:'atk1', alpha:0.4, color:'#ff8a5a', facing:p.facing });
+    addEffect('skyPillar', t.x, t.y, 0.6, { height:520, color:'#ff8a5a' });
+    addEffect('lightBloom', t.x, t.y - 90, 0.55, { color:'#ffd7b0', r:240 });
+    addEffect('impactCross', t.x, t.y - 86, 0.5, { color:'#fffaf0' });
+    addEffect('skyGlow', t.x, t.y - 90, 0.6, { color:'#ffb08a' });
+    v328Fx('gunner6', t.x, t.y - 86, 0.9, 210, '255,190,140', p.facing,
+      { sizeMul:4.2, fromX:t.x - p.facing * 420, fromY:t.y - 120 });
+    spawnText(t.x, t.y - 206, 210, '六 发 · 入 魂', '#ff8a5a', 30);
     v328BigFinish(t.x, t.y, '#ff8a5a', 20, 0.20);
     if(typeof fxHitstop === 'function') fxHitstop(0.12);
   });
