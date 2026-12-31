@@ -1034,26 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=333');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=333');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=333');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=333');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=333');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=333');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=333');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=333');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=333');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=333');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=333');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=333');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=333');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=333');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=333');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=333');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=333');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=333');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=334');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=334');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=334');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=334');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=334');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=334');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=334');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=334');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=334');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=334');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=334');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=334');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=334');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=334');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=334');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=334');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=334');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=334');
 /* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
-regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=333');
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=334');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1486,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=333', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=334', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=333', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=334', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=333', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=334', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -1710,6 +1710,8 @@ function monsterAnimFor(e){
 
 /* 用精灵表绘制敌人 */
 function drawMonsterSprite(e){
+  /* ★v334 被厨神装盘：整只怪换成那盘菜 */
+  if(typeof drawPlatedDish === 'function' && drawPlatedDish(e)) return true;
   const at = ensureMonsterAtlas(e.typeKey);
   if(!at || !at.ready) return false;
   /* ★ 篮球终结者：敌人被变成篮球后画成弹跳篮球，仅露出球体 */
@@ -2176,6 +2178,8 @@ function drawEquipBodyGlow(at, anim, prog, x, y, facing, bodyPx, part){
 }
 
 function drawFighterSprite(p, scaleMul){
+  /* ★v334 被厨神装盘：角色本体换成那盘菜 */
+  if(typeof drawPlatedDish === 'function' && drawPlatedDish(p)) return true;
   const at = atlasOf(p.weaponIdx);
   if(!at) return false;
   /* ★v232 皮球妖球形态：本体整只变成一颗滚动红皮球（1/3/4/6 技位移期） */
@@ -22680,9 +22684,14 @@ function chefPlate(p, foe, gi, burnt){
   const idx = Math.max(0, Math.min(3, gi | 0));
   const g = burnt ? CHEF_BURNT : CHEF_GRADE[idx];
   const tint = burnt ? '140,116,96' : ['255,250,240','255,238,186','255,212,136','255,246,210'][idx];
-  v328Hold(foe, 2.0, '装 盘', g.color);
-  v328Fx('dishPlate', foe.x, foe.y - 46 - (foe.h || 0), 1.9, 168, tint, p.facing || 1,
-    { sizeMul:2.2, alphaMul:1.0, capW:520, capH:520 });
+  v328Hold(foe, 2.2, '装 盘', g.color);
+  /* ★v334 用户口径：大招直接把敌人做成一盘菜 —— 敌人本体整只隐去，
+     由 drawPlatedDish() 在它自己的绘制槽位里画出这盘菜（连遮都不遮，模型是真的没了） */
+  foe.plateUntil = ((G && G.t) || 0) + 2.2;
+  foe.plateTint  = tint;
+  foe.plateGi    = idx;
+  foe.plateBurnt = !!burnt;
+  foe.plateName  = g.name;
   addEffect('hitRing', foe.x, foe.y - 34, 0.5, { color:g.color, r:150 });
   addEffect('shockWave', foe.x, foe.y, 0.42, { facing:p.facing || 1, r:210, color:g.color });
   spawnText(foe.x, foe.y - 214, 190, '装 盘 · ' + g.name, g.color, 22);
@@ -23479,8 +23488,38 @@ function castGunSix(){
     skShake(6 + i * 2, 0.02, '#ff8a5a');
     landed++;
   };
+  /* ★v334 用户口径：每开一枪人都要从原地消失、出现在另一个位置，六枪走六个身位。
+     每一发都拆成「① 原地消失 ② 新身位现身 ③ 开枪」三段。 */
+  const SPOT_OFF = [-260, 250, -170, 195, -320, 300];
+  const shotBase = function(i){ return 210 + i * 300; };
   for(let i = 0; i < shots; i++){
-    skAt(180 + i * 300, function(){
+    /* ① 原地消失：留一枚残影 + 烟雾，人凭空不见 */
+    skAt(shotBase(i) - 110, function(){
+      if(!v328Go(p)) return;
+      p._gunFromX = p.x;
+      gunHide(p, true);
+      addEffect('afterImage', p.x, p.y, 0.5, { spriteKey:'gunner', anim:'skill', alpha:0.55, color:'#ff8a5a', facing:p.facing });
+      gunBlinkSmoke(p.x, p.y, p.facing);
+      spawnText(p.x, p.y - 150, 150, '消 失', '#bfe3ff', 17);
+    });
+    /* ② 新身位现身：左右交替、越打越远；拉一条瞬身轨迹，看得出是"换了个地方" */
+    skAt(shotBase(i) - 40, function(){
+      if(!v328Go(p)){ gunHide(p, false); return; }
+      const t2 = wxFoe(p);
+      const tx0 = v328Alive(t2) ? t2.x : p.x;
+      const fromX = (p._gunFromX === undefined) ? p.x : p._gunFromX;
+      let nx = v328ClampX(tx0 + SPOT_OFF[i % 6]);
+      if(Math.abs(nx - fromX) < 100) nx = v328ClampX(nx + (SPOT_OFF[i % 6] > 0 ? 120 : -120));
+      p.x = nx;
+      p.facing = (v328Alive(t2) && t2.x < p.x) ? -1 : 1;
+      gunHide(p, false);
+      gunBlinkSmoke(p.x, p.y, p.facing);
+      addEffect('lightning', fromX, p.y - 74, 0.18, { endX:p.x, endY:p.y - 74, color:'#ffd7b0', width:3 });
+      addEffect('hitRing', p.x, p.y - 60, 0.3, { color:'#9fe8ff', r:72 });
+      spawnText(p.x, p.y - 154, 150, '现 身 · 第 ' + (i + 1) + ' 枪', '#ffd76a', 18);
+    });
+    /* ③ 开枪 */
+    skAt(shotBase(i) + 40, function(){
       if(!v328Go(p)) return;
       if(G && G.isPvp){
         fireOne(wxFoe(p), i);
@@ -23491,7 +23530,7 @@ function castGunSix(){
       }
     });
   }
-  const endAt = 180 + shots * 300;
+  const endAt = 210 + shots * 300;
   skAt(endAt + 90, function(){
     if(!v328Go(p)) return;
     const t = wxFoe(p);
@@ -39442,7 +39481,14 @@ function tryUseSkill(p, idx){
     spawnText(p.x, p.y - 104, 150, '敌 身 无 丹 · 无 从 引 爆', '#ffd166', 20);
     return;
   }
-  if(p.cds[idx] > 0 && !freeUlt) return;
+  /* ★v334 厨神 6 技「满汉全席」：不耗内力、无冷却 —— 只要有火候就能开席。
+     开席结束火候清零，所以「无 CD」不会变成连发，门槛只剩「火候 > 0」。 */
+  const isChefUlt = (w.id === 'chef' && idx === 5);
+  if(isChefUlt && (p.chefHeat || 0) <= 0){
+    spawnText(p.x, p.y - 104, 152, '灶 冷 · 无 火 候 可 开 席', '#ffb24a', 19);
+    return;
+  }
+  if(p.cds[idx] > 0 && !freeUlt && !isChefUlt) return;
   /* ★v241 剑士「残躯」：气血低于 30% 时，6 技「一剑开天门」不耗内力（冷却照常计算） */
   const isSwordFreeUlt = (w.id === 'sword' && idx === 5
                           && (p.hp || 0) < (p.maxHp || 1) * 0.30);
@@ -39469,6 +39515,8 @@ function tryUseSkill(p, idx){
     addEffect('hitRing', p.x, p.y - 40, 0.55, {color:(w.id === 'sword' ? '#ff8a9a' : '#ffd76a'), r:84});
   } else if(isJudgeJob){
     /* ★★v271 判官：整职业不耗内力（不校验、不扣蓝） */
+  } else if(isChefUlt){
+    /* ★v334 厨神 6 技：整招不耗内力（只以「火候 > 0」为条件，上面已校验） */
   } else if(isCauldronUlt){
     /* ★v296 丹道师 6 技「丹火引爆」：不耗内力（只以「敌身有丹」为条件，上面已校验） */
   } else if(w.id === 'tomb' && idx === 5 && p.tombArmed && ((G && G.t) || 0) < (p.tombArmed.until || 0)){
@@ -39506,6 +39554,8 @@ function tryUseSkill(p, idx){
       p.cds[idx] = 5 * cdMul;
     }
   }
+  /* ★v334 厨神 6 技把 CD 真正压成 0（含练习模式的大招 1 分钟 CD 口径也一并豁免） */
+  if(isChefUlt) p.cds[idx] = 0;
   /* ★ v82：先记录「释放前是否隐身」，否则下面破隐会把 p.stealthT 清零，
      导致影刃大招永远检测不到「隐身接大招」的爆发条件。 */
   const wasStealth = (p.stealthT || 0) > 0;
@@ -50197,6 +50247,11 @@ function drawShadow(x,y,w,alpha){
 }
 
 function drawFighter(o){
+  /* ★v334 厨神装盘：身体不再画，只画那盘菜 */
+  if(o && o.plateUntil && (G.t || 0) < o.plateUntil && typeof drawPlatedDish === 'function'){
+    if(drawPlatedDish({ x:o.x, y:o.y, h:o.h, scale:o.scale, plateUntil:o.plateUntil,
+                        plateBurnt:o.plateBurnt, plateName:o.plateName })) return;
+  }
   const sc = depthScale(o.y)*o.scale;
   /* ★v232 皮球妖球形态：整个本体变成一颗滚动红皮球（1/3/4/6 技位移期） */
   if((G.t||0) < (o.pbBallUntil||0) && typeof pbDrawBallForm === 'function'){
@@ -51674,6 +51729,72 @@ function drawFxSprite(ef, k){
   }
   ctx.globalAlpha=1;
 }
+/* ★v334 厨神「装盘」：敌人已经变成这盘菜了 —— 模型不再画，改画这一盘菜。
+   盘子按敌人身高定尺寸、落在地上、带热气，只在 plateUntil 期间存在。 */
+function drawPlatedDish(ent){
+  if(!ent) return false;
+  const now = (G && G.t) || 0;
+  const until = ent.plateUntil || 0;
+  if(!(until > now)) return false;
+  const img = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.dishPlate : null;
+  const hasImg = !!(img && img.ok && img.complete && img.naturalWidth);
+  const sc = depthScale(ent.y) * (ent.scale || 1);
+  /* 盘子大小按敌人身高走：一整盘菜比本体略宽，Boss 就是一整桌大菜，一眼看得出「人被做成了菜」 */
+  const R = Math.min(300, Math.max(58, (ent.h || 130) * sc * 0.74));
+  const left = until - now;
+  const fade = Math.min(1, left / 0.28);
+  const popK = Math.min(1, (2.2 - left) / 0.22);          /* 0→1：落盘时由小到大弹一下 */
+  const k = 0.74 + 0.26 * popK;
+  const cx = ent.x;
+  const cy = ent.y - R * 0.50 + Math.sin(now * 3.1) * 2.0; /* 盘底贴地，正好站在敌人原来的位置 */
+  const burnt = !!ent.plateBurnt;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, fade));
+  /* 落地投影 */
+  ctx.fillStyle = 'rgba(0,0,0,0.30)';
+  ctx.beginPath(); ctx.ellipse(cx, ent.y - 1, R * 0.86, R * 0.26, 0, 0, TAU); ctx.fill();
+  /* 盘缘暖光：深色战场上把盘子从背景里托出来 */
+  if(!burnt){
+    ctx.globalCompositeOperation = 'lighter';
+    const g0 = ctx.createRadialGradient(cx, cy - R * 0.10, R * 0.20, cx, cy - R * 0.10, R * 1.05);
+    g0.addColorStop(0, 'rgba(255,214,150,0.20)');
+    g0.addColorStop(1, 'rgba(255,170,80,0)');
+    ctx.fillStyle = g0;
+    ctx.beginPath(); ctx.arc(cx, cy - R * 0.10, R * 1.05, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  if(hasImg){
+    /* 糊锅的菜要看得出来：压暗 + 去色（弱机跳过滤镜，用叠色兜底） */
+    const filterOk = !window.PFX || PFX.filter !== false;
+    if(burnt && filterOk) ctx.filter = 'grayscale(0.62) brightness(0.58) sepia(0.35)';
+    ctx.drawImage(img, cx - R * k, cy - R * k, R * 2 * k, R * 2 * k);
+    if(burnt && filterOk) ctx.filter = 'none';
+    if(burnt && !filterOk){
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = 'rgba(150,124,104,1)';
+      ctx.beginPath(); ctx.ellipse(cx, cy - R * 0.06, R * 0.78, R * 0.50, 0, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  } else {
+    ctx.fillStyle = '#f4efe2';
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * 0.88, R * 0.48, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = burnt ? '#6b5647' : '#c8622a';
+    ctx.beginPath(); ctx.ellipse(cx, cy - R * 0.08, R * 0.42, R * 0.28, 0, 0, TAU); ctx.fill();
+  }
+  /* 热气：细柱状往上飘，不要一圈大白点 */
+  for(let i = 0; i < 4; i++){
+    const ph = (now * 0.8 + i * 0.26) % 1;
+    ctx.globalAlpha = (1 - ph) * 0.26 * fade;
+    ctx.fillStyle = burnt ? '#9c9086' : '#fff2d6';
+    ctx.beginPath();
+    ctx.ellipse(cx + (i - 1.5) * R * 0.24 + Math.sin(now * 1.9 + i * 1.7) * 3,
+                cy - R * 0.40 - ph * R * 0.62, 3 + ph * 5, 4 + ph * 7, 0, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+  return true;
+}
+
 function drawWaterFx(ef, k, sc){
   const kind = ef.kind || 'wave';
   const x = ef.x, y = ef.y;
@@ -61235,7 +61356,7 @@ function loopBody(now){
         if(_mat && _mat.ready){
           drawMonsterSprite(e);
         } else {
-          drawFighter({ x:e.x, y:e.y - breatheBob, h:e.h, facing:e.facing, scale:e.def.scale, pose:ePose, upperArmAng:eUpperArm, foreArmAng:eForeArm, backUpperArmAng:eUpperArm - 0.15, backForeArmAng:eForeArm - 0.1, weaponAng:eWeaponAng, bodyLean:eBodyLean, kneeBend:eKneeBend, legPose:0, weapon:e.def.weapon, walkPhase:e.walkPhase, pal:e.def.pal });
+          drawFighter({ x:e.x, y:e.y - breatheBob, h:e.h, facing:e.facing, scale:e.def.scale, pose:ePose, upperArmAng:eUpperArm, foreArmAng:eForeArm, backUpperArmAng:eUpperArm - 0.15, backForeArmAng:eForeArm - 0.1, weaponAng:eWeaponAng, bodyLean:eBodyLean, kneeBend:eKneeBend, legPose:0, weapon:e.def.weapon, walkPhase:e.walkPhase, pal:e.def.pal, plateUntil:e.plateUntil, plateBurnt:e.plateBurnt });
         }
       };
       drawables.push({ y:e.y, fn:()=>{
@@ -65976,6 +66097,11 @@ function soloAISkillAllowed(p, foe, w, i){
   }
   if(w.id === 'spin' && i === 5 && typeof spTierGet === 'function' && spTierGet(p) < 3) return false;
   if(w.id === 'devour' && i === 5 && !(p.devourCount || 0)) return false;
+  /* ★v334 厨神 6 技只要火候就能放（无蓝无 CD）：AI 只在上品火候（6~9）时开席；
+     火候 10 已经糊锅，先别开大，等 4 技收汁救回来再上菜 */
+  if(w.id === 'chef' && i === 5 && !((p.chefHeat || 0) >= 6 && (p.chefHeat || 0) < 10)) return false;
+  /* ★v334 枪手 6 技发数=弹仓：弹仓不足 3 发先装填，别拿点射交大 */
+  if(w.id === 'gunner' && i === 5 && (p.gunAmmo || 0) < 3) return false;
   if(w.id === 'cauldron' && i === 0) return true;
   return true;
 }
@@ -65987,6 +66113,7 @@ function soloAISpellFree(p, w, i){
   if(w.id === 'cauldron' && i === 5) return true;
   if((w.id === 'sword' || w.id === 'demon') && i === 5 && typeof freeUltReady === 'function') return !!freeUltReady(p, w.id, i);
   if(w.id === 'cauldron') return true;
+  if(w.id === 'chef' && i === 5) return true;
   if(w.id === 'wealth') return true;
   return false;
 }
