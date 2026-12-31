@@ -1034,24 +1034,24 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=331');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=331');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=331');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=331');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=331');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=331');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=331');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=331');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=331');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=331');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=331');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=331');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=331');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=331');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=331');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=331');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=331');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=331');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=332');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=332');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=332');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=332');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=332');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=332');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=332');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=332');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=332');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=332');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=332');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=332');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=332');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=332');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=332');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=332');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=332');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=332');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1484,13 +1484,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=331', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=332', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=331', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=332', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=331', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=332', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -22483,7 +22483,9 @@ function drawDreamEvent(){
    ② 三人补齐「常驻领域」（权重表在 09_world.js 的 ROLE_AURA_PROFILE）； 
    ③ 枪手装填是纯功能技，装填期间枪口闭锁，绝不造成任何伤害；
    ④ 三人 6 技升级为多层次电影演出（立绘/大图/法阵/闪光/震屏/顿帧），不再只是「丢一张图」；
-   ⑤ 玩法差异化：厨神=把敌人拽进锅里近身炒；摸金=盗洞地形战+宝物；枪手=弹仓管理+位移精准射击。 */
+   ⑤ 玩法差异化：厨神=把敌人拽进锅里近身炒；摸金=盗洞地形战+宝物；枪手=弹仓管理+位移精准射击。
+   ⑥ ★v332（用户 2026-12-31 定口径）：厨神 6 技「火候成熟度 → 菜品档次（下品/中品/上品/极品）→ 敌人掉血百分比」，
+      席间贴锅翻炒 4 次可把档次再抬一手；三人 1~5 技进刷图秒杀小怪、打 Boss 与练习/PVP 一律按敌方最大生命百分比掉血。 */
 
 /* ---------- 通用小工具 ---------- */
 function v328Dmg(c, frac){
@@ -22525,6 +22527,57 @@ function v328Hold(t, sec, name, color){
 function v328Alive(t){ return !!(t && !t.dead && t.alive !== false); }
 /* 演出回调统一守卫：回合结束/角色死亡后残留的定时段一律不结算 */
 function v328Go(p){ return !!(G && p && !p.dead && (typeof gameState === 'undefined' || gameState === 'playing')); }
+
+/* ===== ★v332 伤害口径：刷图小怪秒杀 / Boss 与练习·PVP 按最大生命百分比 ===== */
+/* Boss 判定与引擎其它地方同一套字段（def.boss / isBoss / boss / elite / affix） */
+function v332IsBoss(t){
+  if(!t) return false;
+  return !!(t.isBoss || t.boss || t.elite || t.affix === 'elite' || (t.def && t.def.boss));
+}
+/* 刷图小怪：按当前血量一刀清掉（不编造血量，直接结算为致死伤害） */
+function v332Kill(t, src, opt){
+  if(!t || t.dead || t.alive === false || !G || G.isPvp) return 0;
+  const dmg = Math.max(1, Math.round(t.hp || t.maxHp || 1));
+  damageEnemy(t, dmg, src, Object.assign({ exactPct:true, noInvuln:true, noBoost:true, trueHit:true }, opt || {}));
+  return dmg;
+}
+/* 单体百分比：刷图小怪直接秒杀；Boss / 练习 / PVP 走 wxPct 精确百分比 */
+function v332Pct(p, t, pct, label, color){
+  if(!t || t.dead || t.alive === false) return 0;
+  if(G && !G.isPvp && !v332IsBoss(t)){
+    const d = v332Kill(t, p, null);
+    if(label && typeof spawnText === 'function')
+      spawnText(t.x, t.y - 120 - (t.h || 0), 165, label + ' · 击杀', color || '#ffd23f', 19);
+    return d;
+  }
+  return wxPct(p, t, pct, label, color);
+}
+/* 范围百分比：练习/PVP 沿用原数值口径 frac（既有平衡不变），刷图则小怪秒杀、Boss 按 pct 结算 */
+function v332Aoe(c, cx, cy, R, frac, pct, opt){
+  const p = c && c.p;
+  if(!p || !G) return false;
+  if(G.isPvp){
+    meleeAoe(p, cx, cy, R, v328Dmg(c, frac), opt);
+    return true;
+  }
+  let hit = false;
+  const foes = G.enemies || [];
+  for(let i = 0; i < foes.length; i++){
+    const e = foes[i];
+    if(!e || !e.alive) continue;
+    const rr = R + (e.radius || 0);
+    const dx = e.x - cx, dy = (e.y - cy) * 2.2;
+    if(dx * dx + dy * dy > rr * rr) continue;
+    if(v332IsBoss(e)){
+      const dmg = Math.max(1, Math.round((e.maxHp || e.hp || 1) * pct / 100));
+      damageEnemy(e, dmg, p, Object.assign({ exactPct:true, noInvuln:true, noBoost:true }, opt || {}));
+    } else {
+      v332Kill(e, p, opt);
+    }
+    hit = true;
+  }
+  return hit;
+}
 function v328ClampX(x){
   const L = (typeof WORLD_L !== 'undefined') ? WORLD_L : 60;
   const R = (typeof WORLD_R !== 'undefined') ? WORLD_R : ((G && G.worldW) || VW) - 60;
@@ -22593,6 +22646,25 @@ function chefAddHeat(p, n){
   if(p.chefHeat >= 10) chefBurn(p);
 }
 
+/* ★v332 满汉全席·菜品档次：火候决定成熟度，成熟度决定菜品档次，档次决定敌人掉血
+   下品=夹生（火候 0~3）、中品=家常（4~6）、上品=招牌（7~9）、极品=御膳（7~9 且酱汁 2 层） */
+const CHEF_GRADE = [
+  { key:'下 品', name:'夹生菜', pct:9,  frac:0.95, color:'#9fb3c8',
+    tag:'下 品 · 夹 生 · 敌 生 命 -9%' },
+  { key:'中 品', name:'家常菜', pct:16, frac:1.15, color:'#ffd76a',
+    tag:'中 品 · 家 常 · 敌 生 命 -16%' },
+  { key:'上 品', name:'招牌菜', pct:24, frac:1.45, color:'#ffb24a',
+    tag:'上 品 · 招 牌 · 敌 生 命 -24%' },
+  { key:'极 品', name:'御 膳',   pct:33, frac:1.80, color:'#fff2c8',
+    tag:'极 品 · 御 膳 · 敌 生 命 -33%' }
+];
+function chefGradeIdx(heat, layers){
+  if(heat >= 7 && layers >= 2) return 3;
+  if(heat >= 7) return 2;
+  if(heat >= 4) return 1;
+  return 0;
+}
+
 /* 1 颠勺：把敌人从地上挑起来，并拽到自己锅前（近身开炒） */
 function castChefToss(){
   const c = nxBegin(0, '颠 勺', '#ffb24a', true);
@@ -22604,7 +22676,7 @@ function castChefToss(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
     v328Fx('chef0', s.x, s.y - 46, 0.55, 155, '255,178,96', p.facing);
-    meleeAoe(p, s.x, s.y, 152, v328Dmg(c, 0.55), { kb:60, launch:true });
+    v332Aoe(c, s.x, s.y, 152, 0.55, 3.5, { kb:60, launch:true });
     const foe = wxFoe(p);
     if(v328Alive(foe)){
       v328Hold(foe, 0.9, '颠勺·挑空', '#ffb24a');
@@ -22629,7 +22701,7 @@ function castChefStir(){
       const air = v328Alive(foe) && ((foe.h || 0) > 8 || (foe.rootT || 0) > 0);
       const k = air ? 1.30 : 1;
       v328Fx('chef1', s.x, s.y - 44, 0.42, 145, '255,140,70', p.facing);
-      meleeAoe(p, s.x, s.y, 148 + i * 8, v328Dmg(c, 0.42 * k), { kb:80 });
+      v332Aoe(c, s.x, s.y, 148 + i * 8, 0.42 * k, 3.0 * k, { kb:80 });
       spawnParticles(s.x, s.y - 44, 8, { color:'#ffcf7a', angle:-Math.PI * 0.5, spread:0.9,
         spMin:180, spMax:420, lifeMin:0.2, lifeMax:0.36, sizeMin:2, sizeMax:5, grav:320 });
       if(i === 2) skShake(8, 0.04, '#ff8a3d');
@@ -22647,7 +22719,7 @@ function castChefSauce(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
     v328Fx('chef2', s.x, s.y - 46, 0.55, 150, '200,110,60', p.facing);
-    meleeAoe(p, s.x, s.y, 150, v328Dmg(c, 0.85), { kb:110 });
+    v332Aoe(c, s.x, s.y, 150, 0.85, 4.5, { kb:110 });
     const foe = wxFoe(p);
     if(v328Alive(foe)){
       const now = (G && G.t) || 0;
@@ -22670,7 +22742,7 @@ function castChefReduce(){
     const layers = chefSauce(foe);
     v328Fx('chef3', s.x, s.y - 48, 0.6, 160, '255,110,80', p.facing);
     addEffect('runeCircle', s.x, s.y - 10, 0.6, { color:'#c8501a', n:6, r:100, spin:-4 });
-    meleeAoe(p, s.x, s.y, 158, v328Dmg(c, 1.10 + 0.55 * layers), { kb:180 });
+    v332Aoe(c, s.x, s.y, 158, 1.10 + 0.55 * layers, 6.0 + 3.0 * layers, { kb:180 });
     if(v328Alive(foe)) v328Pull(foe, p, 70);
     p.chefHeat = Math.max(0, chefHeat(p) - 4);
     p.hp = Math.min(p.maxHp || 1, p.hp + Math.round((p.maxHp || 1) * 0.06));
@@ -22702,7 +22774,7 @@ function castChefLid(){
       const tx = v328Alive(foe) ? foe.x : lock.x;
       const ty = v328Alive(foe) ? foe.y : lock.y;
       if(v328Alive(foe)) v328Hold(foe, 0.5, '盖锅盖·焖', '#cfd3da');
-      meleeAoe(p, tx, ty, 112, v328Dmg(c, 0.09), { kb:0 });
+      v332Aoe(c, tx, ty, 112, 0.09, 0.8, { kb:0 });
       spawnParticles(tx, ty - 60, 6, { color:'#dcdce4', angle:-Math.PI / 2, spread:1.1,
         spMin:80, spMax:220, lifeMin:0.3, lifeMax:0.5, sizeMin:3, sizeMax:7, grav:-40 });
     });
@@ -22714,7 +22786,7 @@ function castChefLid(){
     const ty = v328Alive(foe) ? foe.y : lock.y;
     v328Fx('chef4', tx, ty - 52, 0.7, 180, '210,210,220', p.facing, { sizeMul:2.2 });
     addEffect('shockWave', tx, ty, 0.5, { facing:p.facing, r:220, color:'#cfd3da' });
-    meleeAoe(p, tx, ty, 172, v328Dmg(c, 0.55), { kb:430, launch:true });
+    v332Aoe(c, tx, ty, 172, 0.55, 4.0, { kb:430, launch:true });
     skShake(14, 0.06, '#cfd3da');
   });
 }
@@ -22726,8 +22798,13 @@ function castChefBanquet(){
   const p = c.p;
   const foe0 = wxFoe(p);
   const layers = chefSauce(foe0);
-  const waves = Math.min(10, 8 + layers);
-  const hot = chefHeat(p) >= 8;
+  const heatAt = chefHeat(p);                        /* ★v332 开席瞬间锁火候：它是档次的唯一依据 */
+  const waves = 6 + Math.floor(heatAt / 3);          /* 火候越高下锅的菜越多：6~9 道 */
+  const gradeIdx = chefGradeIdx(heatAt, layers);     /* 0 下品 / 1 中品 / 2 上品 / 3 极品 */
+  const grade0 = CHEF_GRADE[gradeIdx];
+  let stir = 0;                                      /* 席间「翻炒」次数：贴锅上菜可把档次再抬一手 */
+  spawnText(p.x, p.y - 200, 185, grade0.key + ' · ' + grade0.name, grade0.color, 23);
+  spawnText(p.x, p.y - 170, 150, '火候 ' + heatAt + '/10  酱汁 ×' + layers, '#ffb24a', 16);
   v328Cinema(p, '满 汉 全 席', '#ffd76a', 3.0);
   /* ① 起灶：脚下法阵 + 金色灶火冲天柱 + 火星上涌 */
   addEffect('runeCircle', p.x, p.y - 12, 1.2, { color:'#ffb24a', n:12, r:210, spin:5 });
@@ -22755,35 +22832,43 @@ function castChefBanquet(){
         { sizeMul:2.9, fromX:s.x, fromY:s.y - 570 });
       addEffect('impactCross', s.x, s.y - 44, 0.28, { color:'#fff2c8' });
       addEffect('hitRing', s.x, s.y - 40, 0.32, { color:'#ffd76a', r:96 + (i % 3) * 14 });
-      meleeAoe(p, s.x, s.y, 152 + (i % 2) * 16, v328Dmg(c, 0.40), { kb:50 + i * 10 });
+      v332Aoe(c, s.x, s.y, 152 + (i % 2) * 16, 0.40, 1.0, { kb:50 + i * 10 });
       spawnParticles(s.x, s.y - 40, 10, { color:'#ffe3a8', angle:-Math.PI * 0.5, spread:1.3,
         spMin:120, spMax:380, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:6, grav:280 });
       skShake(7 + (i % 3) * 2, 0.02, '#ffd76a');
       if(i % 3 === 2 && G){ G.flash = Math.max(G.flash || 0, 0.05); G.hitFlashColor = '#ffe3a8'; }
+      /* ★v332 翻炒：上菜这一刻人还贴在锅边（150px 内），算一次翻炒，攒 4 次把菜品档次抬一手 */
+      const stirFoe = wxFoe(p);
+      if(v328Alive(stirFoe) && Math.abs(stirFoe.x - p.x) < 150){
+        stir++;
+        spawnText(p.x + p.facing * 26, p.y - 164, 145, '翻 炒 +' + stir, '#ffb24a', 16);
+      }
     });
   }
-  /* ③ 火候够热 → 炸锅收尾；不够也有一锅端 */
+  /* ③ 收尾：整席上桌，按菜品档次结算伤害 —— 夹生只是下品，火候+酱汁双满且翻炒过才是极品御膳 */
   const endAt = 440 + waves * 180;
   skAt(endAt + 60, function(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
-    /* 收尾：落点通天火柱 + 双圈爆闪 + 一整锅菜压下来 */
-    v331Pillar( s.x, s.y, 1.15, { height:700, color:'#ffd76a' });
-    v331Gold( s.x, s.y, 1.0, { color:'#ffd76a' });
+    const gi = Math.min(3, gradeIdx + (stir >= 4 ? 1 : 0));   /* 翻炒满 4 次：档次抬一手，最高极品 */
+    const grade = CHEF_GRADE[gi];
+    const big = 1 + gi * 0.16;
+    /* 收尾：落点通天火柱 + 双圈爆闪 + 一整锅菜压下来（档次越高柱越高、盘越大、光越金） */
+    v331Pillar( s.x, s.y, 1.15, { height:700 * big, color:grade.color });
+    v331Gold( s.x, s.y, 1.0, { color:grade.color });
     v331Glow( s.x, s.y - 80, 0.9, { color:'#ffb24a' });
-    v331Bloom( s.x, s.y - 96, 0.65, { color:'#fff2c8', r:255 });
+    v331Bloom( s.x, s.y - 96, 0.65, { color:'#fff2c8', r:Math.round(255 * big) });
     addEffect('impactCross', s.x, s.y - 70, 0.5, { color:'#fff2c8' });
     v328Fx('chef5', s.x, s.y - 88, 1.0, 235, '255,205,120', p.facing,
-      { sizeMul:4.4, fromX:s.x, fromY:s.y - 560 });
+      { sizeMul:4.4 * (1 + gi * 0.10), fromX:s.x, fromY:s.y - 560 });
     addEffect('explosion', s.x, s.y - 40, 0.7, { color:'#ff8a3d', r:230 });
-    if(hot){
-      meleeAoe(p, s.x, s.y, 215, v328Dmg(c, 1.25), { kb:520, launch:true });
-      spawnText(s.x, s.y - 176, 190, '炸 锅 · 一 锅 端', '#ff8a3d', 28);
-    } else {
-      meleeAoe(p, s.x, s.y, 200, v328Dmg(c, 0.95), { kb:460, launch:true });
-      spawnText(s.x, s.y - 176, 190, '满 汉 全 席', '#ffd76a', 26);
-    }
-    v328BigFinish(s.x, s.y, '#ffd76a', 22, 0.20);
+    v332Aoe(c, s.x, s.y, 188 + gi * 10, grade.frac, grade.pct, { kb:460 + gi * 30, launch:true });
+    /* 品质播报：档次 + 星级 + 实际掉血百分比，一眼可见「这桌菜值多少血」 */
+    spawnText(s.x, s.y - 206, 200, grade.tag, grade.color, 27);
+    spawnText(s.x, s.y - 240, 175,
+      '★'.repeat(gi + 1) + ' ' + grade.name + (stir >= 4 ? ' · 翻 炒 加 成' : ''), grade.color, 20);
+    if(gi >= 3) addEffect('skyCrack', s.x, s.y - 300, 0.7, { color:'#fff2c8', width:300 });
+    v328BigFinish(s.x, s.y, grade.color, 20 + gi * 3, 0.16 + gi * 0.02);
   });
   skAt(endAt + 420, function(){ if(p) p.chefHeat = 0; });
 }
@@ -22842,7 +22927,7 @@ function castTombDig(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
     v328Fx('tomb0', s.x, s.y - 44, 0.5, 145, '220,186,120', p.facing);
-    meleeAoe(p, s.x, s.y, 146, v328Dmg(c, 0.90) * tombBuffMul(p, wxFoe(p)), { kb:210 });
+    v332Aoe(c, s.x, s.y, 146, 0.90 * tombBuffMul(p, wxFoe(p)), 4.5 * tombBuffMul(p, wxFoe(p)), { kb:210 });
     addEffect('groundCrack', s.x, s.y, 0.5, { color:'#8a6a3a', r:78 });
     tombOnHit(p);
   });
@@ -22864,7 +22949,7 @@ function castTombHole(){
     addEffect('explosion', h.x, h.y - 16, 0.4, { color:'#c9a86a', r:96 });
     if(v328Alive(foe) && Math.abs(foe.x - h.x) < 96 && Math.abs((foe.y || 0) - h.y) < 76){
       v328Hold(foe, 0.9, '盗洞·陷落', '#5ad8f0');
-      meleeAoe(p, foe.x, foe.y, 104, v328Dmg(c, 0.80) * tombBuffMul(p, foe), { kb:50 });
+      v332Aoe(c, foe.x, foe.y, 104, 0.80 * tombBuffMul(p, foe), 4.5 * tombBuffMul(p, foe), { kb:50 });
       spawnText(foe.x, foe.y - 132, 150, '踩 空 · 陷 落', '#5ad8f0', 18);
       tombOnHit(p);
     }
@@ -22876,7 +22961,7 @@ function castTombHole(){
     if(!v328Alive(foe)) return;
     if(tombHoleBonus(p, foe)){
       v328Hold(foe, 0.5, '盗洞·塌', '#5ad8f0');
-      meleeAoe(p, foe.x, foe.y, 100, v328Dmg(c, 0.30) * tombBuffMul(p, foe), { kb:30 });
+      v332Aoe(c, foe.x, foe.y, 100, 0.30 * tombBuffMul(p, foe), 1.8 * tombBuffMul(p, foe), { kb:30 });
     }
   });
 }
@@ -22907,7 +22992,7 @@ function castTombDive(){
     v328Fx('tomb2', p.x, p.y - 34, 0.7, 170, '110,210,240', p.facing, { sizeMul:2.1 });
     addEffect('groundCrack', p.x, p.y, 0.7, { color:'#c9a86a', r:96 });
     addEffect('shockWave', p.x, p.y, 0.4, { facing:p.facing, r:150, color:'#5ad8f0' });
-    meleeAoe(p, p.x, p.y, 152, v328Dmg(c, 0.95) * tombBuffMul(p, wxFoe(p)), { kb:280, launch:true });
+    v332Aoe(c, p.x, p.y, 152, 0.95 * tombBuffMul(p, wxFoe(p)), 5.0 * tombBuffMul(p, wxFoe(p)), { kb:280, launch:true });
     const f2 = wxFoe(p);
     if(v328Alive(f2)) v328Hold(f2, 0.45, '土煞冲顶', '#5ad8f0');
     tombOnHit(p);
@@ -22928,7 +23013,7 @@ function castTombDetect(){
     if(!v328Alive(foe)) return;
     const now = (G && G.t) || 0;
     foe.tombWeakUntil = now + 4.0;
-    wxPct(p, foe, 3, '探穴 -3%', '#5ad8f0');
+    v332Pct(p, foe, 3, '探穴 -3%', '#5ad8f0');
     v328Fx('tomb3', foe.x, foe.y - 60, 0.7, 120, '120,215,245', p.facing);
     spawnText(foe.x, foe.y - 152, 160, '弱 点 · 4 秒', '#9fe8ff', 18);
     skShake(6, 0.03, '#5ad8f0');
@@ -22954,7 +23039,7 @@ function castTombCoffin(){
     v328Fx('tomb4', p.x, p.y - 50, 0.6, 165, '255,214,140', p.facing, { sizeMul:1.9 });
     addEffect('hitRing', p.x, p.y - 30, 0.5, { color:'#ffd76a', r:120 });
     const foe = wxFoe(p);
-    if(v328Alive(foe)) wxPct(p, foe, 4, '开棺 -4%', '#ffd76a');
+    if(v328Alive(foe)) v332Pct(p, foe, 4, '开棺 -4%', '#ffd76a');
     skShake(10, 0.05, '#ffd76a');
   });
 }
@@ -23002,7 +23087,7 @@ function castTombDragon(){
         addEffect('impactCross', h.x, h.y - 34, 0.3, { color:'#d8f6ff' });
         addEffect('explosion', h.x, h.y - 30, 0.55, { color:'#5ad8f0', r:170 });
         addEffect('shockWave', h.x, h.y, 0.4, { facing:p.facing, r:180, color:'#5ad8f0' });
-        meleeAoe(p, h.x, h.y, 175, v328Dmg(c, 0.95), { kb:260 });
+        v332Aoe(c, h.x, h.y, 175, 0.95, 3.5, { kb:260 });
         const foe2 = wxFoe(p);
         if(v328Alive(foe2) && Math.abs(foe2.x - h.x) < 140) v328Hold(foe2, 0.7, '地陷', '#5ad8f0');
         skShake(13, 0.05, '#5ad8f0');
@@ -23022,7 +23107,7 @@ function castTombDragon(){
       v331Bloom( tx, ty - 70, 0.6, { color:'#d8f6ff', r:250 });
       addEffect('impactCross', tx, ty - 60, 0.45, { color:'#d8f6ff' });
       addEffect('explosion', tx, ty - 30, 0.7, { color:'#9fe8ff', r:225 });
-      meleeAoe(p, tx, ty, 205, v328Dmg(c, 1.30), { kb:380, launch:true });
+      v332Aoe(c, tx, ty, 205, 1.30, 8.0, { kb:380, launch:true });
       if(v328Alive(foe3)) v328Hold(foe3, 1.0, '龙脉贯顶', '#9fe8ff');
       spawnText(tx, ty - 196, 200, '龙 脉 · 贯 顶', '#9fe8ff', 28);
       v328BigFinish(tx, ty, '#5ad8f0', 22, 0.20);
@@ -23110,7 +23195,7 @@ function castGunBlink(){
         const t = wxFoe(p);
         if(!v328Alive(t)) return;
         gunShotFx(p, t.x, t.y - 70);
-        meleeAoe(p, t.x, t.y, 100, v328Dmg(c, 0.55), { kb:60 });
+        v332Aoe(c, t.x, t.y, 100, 0.55, 2.2, { kb:60 });
         skShake(5, 0.02, '#ffd76a');
       });
     }
@@ -23138,7 +23223,7 @@ function castGunBlink(){
         const t = wxFoe(p);
         if(!v328Alive(t)) return;
         gunShotFx(p, t.x, t.y - 70);
-        meleeAoe(p, t.x, t.y, 100, v328Dmg(c, 0.55), { kb:60 });
+        v332Aoe(c, t.x, t.y, 100, 0.55, 2.2, { kb:60 });
         skShake(5, 0.02, '#ffd76a');
       });
     }
@@ -23171,7 +23256,7 @@ function castGunRicochet(){
     const tx = v328Alive(t) ? t.x : p.x + p.facing * 320;
     const ty = v328Alive(t) ? t.y : p.y;
     v328Fx('gunner2', tx, ty - 64, 0.45, 150, '255,230,160', p.facing, { sizeMul:2.2 });
-    meleeAoe(p, tx, ty, 132, v328Dmg(c, 1.50), { kb:150 });
+    v332Aoe(c, tx, ty, 132, 1.50, 7.0, { kb:150 });
     addEffect('hitRing', tx, ty - 40, 0.4, { color:'#ffd76a', r:90 });
   });
 }
@@ -23194,7 +23279,7 @@ function castGunRoll(){
       const t = wxFoe(p);
       if(!v328Alive(t)) return;
       gunShotFx(p, t.x, t.y - 70);
-      meleeAoe(p, t.x, t.y, 102, v328Dmg(c, 0.58), { kb:80 });
+      v332Aoe(c, t.x, t.y, 102, 0.58, 2.8, { kb:80 });
     });
   }
 }
@@ -23214,7 +23299,7 @@ function castGunDuel(){
     let k = 2.20;
     if(t.isAI && (t.dodgeT || 0) > 0) k += 0.80;
     v328Fx('gunner4', t.x, t.y - 66, 0.6, 180, '180,215,255', p.facing, { sizeMul:2.4 });
-    meleeAoe(p, t.x, t.y, 152, v328Dmg(c, k), { kb:280 });
+    v332Aoe(c, t.x, t.y, 152, k, 8.0 + ((t.isAI && (t.dodgeT || 0) > 0) ? 3.0 : 0), { kb:280 });
     const now = (G && G.t) || 0;
     t.gunWoundUntil = now + 3.0;
     t.gunWoundTick = now;
@@ -23228,7 +23313,7 @@ function castGunDuel(){
       if(!v328Alive(t)) return;
       const now = (G && G.t) || 0;
       if((t.gunWoundUntil || 0) <= now) return;
-      wxPct(p, t, 0.7, '枪伤', '#9fd0ff');
+      v332Pct(p, t, 0.7, '枪伤', '#9fd0ff');
     });
   }
 }
@@ -23253,7 +23338,7 @@ function castGunSix(){
     addEffect('lightning', fromX, fromY, 0.16, { endX:t.x, endY:t.y - 70, color:'#ffd7b0', width:3 });
     addEffect('impactCross', t.x, t.y - 66, 0.28, { color:'#fff0d8' });
     v331Bloom( t.x, t.y - 66, 0.24, { color:'#ffb08a', r:110 });
-    meleeAoe(p, t.x, t.y, 118, v328Dmg(c, 0.55), { kb:40 });
+    v332Aoe(c, t.x, t.y, 118, 0.55, 3.0, { kb:40 });
     addEffect('hitRing', t.x, t.y - 46, 0.3, { color:'#ff8a5a', r:86 });
     const shots = ['右 肋', '左 肩', '腹 部', '背 心', '咽 喉', '眉 心'];
     spawnText(t.x, t.y - 120 - (idx % 3) * 14, 130, shots[idx % 6], '#ffb08a', 15);
