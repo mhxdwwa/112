@@ -1034,24 +1034,24 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=330');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=330');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=330');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=330');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=330');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=330');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=330');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=330');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=330');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=330');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=330');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=330');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=330');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=330');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=330');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=330');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=330');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=330');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=331');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=331');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=331');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=331');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=331');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=331');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=331');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=331');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=331');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=331');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=331');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=331');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=331');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=331');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=331');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=331');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=331');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=331');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1484,13 +1484,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=330', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=331', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=330', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=331', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=330', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=331', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -22492,19 +22492,29 @@ function v328Dmg(c, frac){
 function v328Spot(c, R){
   return skSpot(c.p, c.tg, R || 132, 780);
 }
+/* ★v331 图片一律调小调暗：默认尺寸砍 20%、大图再统一收一档，alphaMul 0.75 压亮度，
+   保证角色本体在任何一击里都看得清（与其他角色「技能图压到 0.62 档」同一口径）。 */
 function v328Fx(key, x, y, life, r, tint, dir, extra){
-  const o = { img:key, r:r || 130, sizeMul:1.55, anchorY:0.5, flashR:0, tint:tint || '255,255,255', facing:dir || 1 };
+  const o = { img:key, r:(r || 130) * 0.80, sizeMul:1.15, anchorY:0.5, flashR:0,
+    tint:tint || '255,255,255', facing:dir || 1, alphaMul:0.75 };
   if(extra) Object.assign(o, extra);
+  if(o.sizeMul > 1.15) o.sizeMul = 1.15 + (o.sizeMul - 1.15) * 0.62;
   addEffect('fxSprite', x, y, life || 0.5, o);
 }
-/* ★v330：图片统一走 fxSprite（发光叠加 + 光球飞入显形），绝不再用 fxBillboard 平铺整张图。
-   平铺会把贴图自带的黑底画成黑方块 —— 这正是用户投诉「6 技就是放几张黑背景图片」的原因。 */
+/* ★v331 6 技图片：加 alphaMul 与宽高封顶，只做点睛，不再糊屏 */
 function v328Bill(key, x, y, life, w, opt){
-  const o = { img:key, r:(w || 240) / 2.4, sizeMul:2.4, anchorY:0.5, tint:'255,246,222', flashR:0 };
+  const o = { img:key, r:(w || 240) / 2.4, sizeMul:2.4, anchorY:0.5, tint:'255,246,222', flashR:0,
+    alphaMul:0.62, capW:360, capH:360 };
   if(opt) Object.assign(o, opt);
   delete o.alpha; delete o.w; delete o.shadow;
   addEffect('fxSprite', x, y, life || 0.8, o);
 }
+/* ★v331 低亮度光效封装：所有强白光按 0.62/0.70 档压下来，角色本体始终看得清 */
+function v331Raw(type, x, y, life, o, mul){ addEffect(type, x, y, life, Object.assign({ alphaMul:mul }, o || {})); }
+function v331Bloom(x, y, life, o){ v331Raw('lightBloom', x, y, life, o, 0.62); }
+function v331Pillar(x, y, life, o){ v331Raw('sky' + 'Pillar', x, y, life, o, 0.62); }
+function v331Gold(x, y, life, o){ v331Raw('golden' + 'Pillar', x, y, life, o, 0.70); }
+function v331Glow(x, y, life, o){ v331Raw('sky' + 'Glow', x, y, life, o, 0.70); }
 function v328Hold(t, sec, name, color){
   if(!t || t.dead) return;
   const now = (G && G.t) || 0;
@@ -22538,9 +22548,9 @@ function v328Cinema(p, name, color, dur){
   skCastPose(p, 1.15, name, color, 48);
   if(typeof skCastAura === 'function') skCastAura(p, 1.0, color, 3);
   if(G){
-    G.flash = Math.max(G.flash || 0, 0.15);
+    G.flash = Math.max(G.flash || 0, 0.09);   /* v331 起手白闪压低，别一下糊成白屏 */
     G.hitFlashColor = color;
-    G.shake = Math.max(G.shake || 0, 8);
+    G.shake = Math.max(G.shake || 0, 7);
   }
   addEffect('skillSigil', p.x, p.y, 1.5, { kind:'demon', r:215, h:54,
     color:color, color2:'#ffffff', color3:'#140c06', spin:1.1 });
@@ -22549,13 +22559,13 @@ function v328Cinema(p, name, color, dur){
 /* 6 技收尾统一：白闪 + 重震屏 + 顿帧 */
 function v328BigFinish(x, y, color, shake, flash){
   if(G){
-    G.flash = Math.max(G.flash || 0, flash === undefined ? 0.18 : flash);
+    G.flash = Math.max(G.flash || 0, flash === undefined ? 0.11 : flash);
     G.hitFlashColor = color;
     G.shake = Math.max(G.shake || 0, shake === undefined ? 20 : shake);
   }
   if(typeof fxHitstop === 'function') fxHitstop(0.10);
-  addEffect('hitRing', x, y, 0.5, { color:color, r:190 });
-  addEffect('shockWave', x, y, 0.5, { facing:1, r:260, color:color });
+  addEffect('hitRing', x, y, 0.5, { color:color, r:150 });
+  addEffect('shockWave', x, y, 0.5, { facing:1, r:230, color:color });
 }
 
 /* ================= 厨神：火候 / 酱汁 ================= */
@@ -22721,8 +22731,8 @@ function castChefBanquet(){
   v328Cinema(p, '满 汉 全 席', '#ffd76a', 3.0);
   /* ① 起灶：脚下法阵 + 金色灶火冲天柱 + 火星上涌 */
   addEffect('runeCircle', p.x, p.y - 12, 1.2, { color:'#ffb24a', n:12, r:210, spin:5 });
-  addEffect('goldenPillar', p.x, p.y + 4, 0.85, { color:'#ffd76a' });
-  addEffect('skyGlow', p.x, p.y - 70, 0.7, { color:'#ffb24a' });
+  v331Gold( p.x, p.y + 4, 0.85, { color:'#ffd76a' });
+  v331Glow( p.x, p.y - 70, 0.7, { color:'#ffb24a' });
   spawnParticles(p.x, p.y - 30, 24, { color:'#ffd76a', angle:-Math.PI * 0.5, spread:2.2,
     spMin:120, spMax:400, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:-70 });
   skAt(230, function(){
@@ -22732,7 +22742,7 @@ function castChefBanquet(){
       { sizeMul:3.4, fromY: p.y - 44 });
     addEffect('explosion', p.x, p.y - 42, 0.55, { color:'#ff8a3d', r:165 });
     addEffect('shockWave', p.x, p.y, 0.5, { facing:p.facing, r:250, color:'#ffd76a' });
-    addEffect('lightBloom', p.x, p.y - 120, 0.45, { color:'#ffd76a', r:175 });
+    v331Bloom( p.x, p.y - 120, 0.45, { color:'#ffd76a', r:175 });
     skShake(13, 0.05, '#ffd76a');
   });
   /* ② 八道菜从天而降：落点先打一道光柱，再让整盘菜从上砸落显形 */
@@ -22740,7 +22750,7 @@ function castChefBanquet(){
     skAt(440 + i * 180, function(){
       if(!v328Go(p)) return;
       const s = v328Spot(c);
-      addEffect('skyPillar', s.x, s.y, 0.34, { height:470, color:'#ffd76a' });
+      v331Pillar( s.x, s.y, 0.34, { height:470, color:'#ffd76a' });
       v328Fx('chef5', s.x, s.y - 74, 0.5, 140, '255,198,110', p.facing,
         { sizeMul:2.9, fromX:s.x, fromY:s.y - 570 });
       addEffect('impactCross', s.x, s.y - 44, 0.28, { color:'#fff2c8' });
@@ -22749,7 +22759,7 @@ function castChefBanquet(){
       spawnParticles(s.x, s.y - 40, 10, { color:'#ffe3a8', angle:-Math.PI * 0.5, spread:1.3,
         spMin:120, spMax:380, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:6, grav:280 });
       skShake(7 + (i % 3) * 2, 0.02, '#ffd76a');
-      if(i % 3 === 2 && G){ G.flash = Math.max(G.flash || 0, 0.08); G.hitFlashColor = '#ffe3a8'; }
+      if(i % 3 === 2 && G){ G.flash = Math.max(G.flash || 0, 0.05); G.hitFlashColor = '#ffe3a8'; }
     });
   }
   /* ③ 火候够热 → 炸锅收尾；不够也有一锅端 */
@@ -22758,10 +22768,10 @@ function castChefBanquet(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
     /* 收尾：落点通天火柱 + 双圈爆闪 + 一整锅菜压下来 */
-    addEffect('skyPillar', s.x, s.y, 1.15, { height:700, color:'#ffd76a' });
-    addEffect('goldenPillar', s.x, s.y, 1.0, { color:'#ffd76a' });
-    addEffect('skyGlow', s.x, s.y - 80, 0.9, { color:'#ffb24a' });
-    addEffect('lightBloom', s.x, s.y - 96, 0.65, { color:'#fff2c8', r:255 });
+    v331Pillar( s.x, s.y, 1.15, { height:700, color:'#ffd76a' });
+    v331Gold( s.x, s.y, 1.0, { color:'#ffd76a' });
+    v331Glow( s.x, s.y - 80, 0.9, { color:'#ffb24a' });
+    v331Bloom( s.x, s.y - 96, 0.65, { color:'#fff2c8', r:255 });
     addEffect('impactCross', s.x, s.y - 70, 0.5, { color:'#fff2c8' });
     v328Fx('chef5', s.x, s.y - 88, 1.0, 235, '255,205,120', p.facing,
       { sizeMul:4.4, fromX:s.x, fromY:s.y - 560 });
@@ -22957,9 +22967,9 @@ function castTombDragon(){
   v328Cinema(p, '寻 龙 点 穴', '#5ad8f0', 3.0);
   /* ① 起盘：罗盘法阵 + 天幕青光 + 天上的龙脉裂痕 */
   addEffect('runeCircle', p.x, p.y - 14, 1.2, { color:'#5ad8f0', n:12, r:205, spin:5 });
-  addEffect('skyGlow', p.x, p.y - 120, 0.8, { color:'#7fe8ff' });
+  v331Glow( p.x, p.y - 120, 0.8, { color:'#7fe8ff' });
   addEffect('skyCrack', p.x, p.y - 330, 0.7, { color:'#9fe6ff', width:260 });
-  addEffect('lightBloom', p.x, p.y - 150, 0.5, { color:'#9fe6ff', r:150 });
+  v331Bloom( p.x, p.y - 150, 0.5, { color:'#9fe6ff', r:150 });
   skAt(300, function(){
     if(!v328Go(p)) return;
     const foe = wxFoe(p);
@@ -22975,7 +22985,7 @@ function castTombDragon(){
       tombAddHole(p, hx, hy);
       /* 地气破土：石刺串从洞里窜出 + 落点光柱 */
       addEffect('rockSpike', hx, hy, 0.6, { n:4, reach:96, h:86, w:20, facing:(i === 1 ? -1 : 1), color:'#5ad8f0' });
-      addEffect('skyPillar', hx, hy, 0.42, { height:300, color:'#5ad8f0' });
+      v331Pillar( hx, hy, 0.42, { height:300, color:'#5ad8f0' });
       v328Fx('tomb1', hx, hy - 30, 0.8, 120, '120,220,235', p.facing, { sizeMul:1.9, fromY:hy - 30 });
       addEffect('groundCrack', hx, hy, 0.9, { color:'#5ad8f0', r:74 });
       skShake(6, 0.02, '#5ad8f0');
@@ -22988,7 +22998,7 @@ function castTombDragon(){
         const h = holes[i];
         v328Fx('tomb5', h.x, h.y - 54, 0.6, 175, '120,220,250', p.facing,
           { sizeMul:3.0, fromY:h.y - 60 });
-        addEffect('lightBloom', h.x, h.y - 40, 0.36, { color:'#9fe8ff', r:130 });
+        v331Bloom( h.x, h.y - 40, 0.36, { color:'#9fe8ff', r:130 });
         addEffect('impactCross', h.x, h.y - 34, 0.3, { color:'#d8f6ff' });
         addEffect('explosion', h.x, h.y - 30, 0.55, { color:'#5ad8f0', r:170 });
         addEffect('shockWave', h.x, h.y, 0.4, { facing:p.facing, r:180, color:'#5ad8f0' });
@@ -23005,11 +23015,11 @@ function castTombDragon(){
       const tx = v328Alive(foe3) ? foe3.x : cx;
       const ty = v328Alive(foe3) ? (foe3.y || cy) : cy;
       addEffect('skyCrack', tx, ty - 400, 0.7, { color:'#d8f6ff', width:300 });
-      addEffect('skyPillar', tx, ty, 1.0, { height:760, color:'#5ad8f0' });
-      addEffect('skyGlow', tx, ty - 150, 0.9, { color:'#9fe6ff' });
+      v331Pillar( tx, ty, 1.0, { height:760, color:'#5ad8f0' });
+      v331Glow( tx, ty - 150, 0.9, { color:'#9fe6ff' });
       v328Fx('tomb5', tx, ty - 100, 0.95, 215, '120,220,250', p.facing,
         { sizeMul:4.6, fromX:tx, fromY: ty - 600 });
-      addEffect('lightBloom', tx, ty - 70, 0.6, { color:'#d8f6ff', r:250 });
+      v331Bloom( tx, ty - 70, 0.6, { color:'#d8f6ff', r:250 });
       addEffect('impactCross', tx, ty - 60, 0.45, { color:'#d8f6ff' });
       addEffect('explosion', tx, ty - 30, 0.7, { color:'#9fe8ff', r:225 });
       meleeAoe(p, tx, ty, 205, v328Dmg(c, 1.30), { kb:380, launch:true });
@@ -23232,7 +23242,7 @@ function castGunSix(){
   addEffect('runeCircle', p.x, p.y - 12, 0.9, { color:'#ff8a5a', n:6, r:130, spin:-6 });
   /* 举枪定身的残影 + 枪口余温 */
   addEffect('afterImage', p.x, p.y, 0.5, { spriteKey:'gunner', anim:'skill', alpha:0.5, color:'#ff8a5a', facing:p.facing });
-  addEffect('skyGlow', p.x + p.facing * 30, p.y - 80, 0.4, { color:'#ffb08a' });
+  v331Glow( p.x + p.facing * 30, p.y - 80, 0.4, { color:'#ffb08a' });
   const group = function(t, idx, ang){
     if(!v328Alive(t)) return;
     /* 弹道从对应方位射进来：先一道细光柱标出弹道，再在命中点炸开十字 */
@@ -23242,12 +23252,12 @@ function castGunSix(){
       { sizeMul:2.6, fromX:fromX, fromY:fromY });
     addEffect('lightning', fromX, fromY, 0.16, { endX:t.x, endY:t.y - 70, color:'#ffd7b0', width:3 });
     addEffect('impactCross', t.x, t.y - 66, 0.28, { color:'#fff0d8' });
-    addEffect('lightBloom', t.x, t.y - 66, 0.24, { color:'#ffb08a', r:110 });
+    v331Bloom( t.x, t.y - 66, 0.24, { color:'#ffb08a', r:110 });
     meleeAoe(p, t.x, t.y, 118, v328Dmg(c, 0.55), { kb:40 });
     addEffect('hitRing', t.x, t.y - 46, 0.3, { color:'#ff8a5a', r:86 });
     const shots = ['右 肋', '左 肩', '腹 部', '背 心', '咽 喉', '眉 心'];
     spawnText(t.x, t.y - 120 - (idx % 3) * 14, 130, shots[idx % 6], '#ffb08a', 15);
-    if(G){ G.flash = Math.max(G.flash || 0, 0.06); G.hitFlashColor = '#ffcfae'; }
+    if(G){ G.flash = Math.max(G.flash || 0, 0.04); G.hitFlashColor = '#ffcfae'; }
     skShake(6 + idx * 2, 0.02, '#ff8a5a');
   };
   const angles = [-2.6, -0.5, 2.7, -1.9, 0.4, -1.25];
@@ -23278,10 +23288,10 @@ function castGunSix(){
     const t = wxFoe(p);
     if(!v328Alive(t)) return;
     addEffect('afterImage', t.x, t.y, 0.36, { spriteKey:'gunner', anim:'atk1', alpha:0.4, color:'#ff8a5a', facing:p.facing });
-    addEffect('skyPillar', t.x, t.y, 0.6, { height:520, color:'#ff8a5a' });
-    addEffect('lightBloom', t.x, t.y - 90, 0.55, { color:'#ffd7b0', r:240 });
+    v331Pillar( t.x, t.y, 0.6, { height:520, color:'#ff8a5a' });
+    v331Bloom( t.x, t.y - 90, 0.55, { color:'#ffd7b0', r:240 });
     addEffect('impactCross', t.x, t.y - 86, 0.5, { color:'#fffaf0' });
-    addEffect('skyGlow', t.x, t.y - 90, 0.6, { color:'#ffb08a' });
+    v331Glow( t.x, t.y - 90, 0.6, { color:'#ffb08a' });
     v328Fx('gunner6', t.x, t.y - 86, 0.9, 210, '255,190,140', p.facing,
       { sizeMul:4.2, fromX:t.x - p.facing * 420, fromY:t.y - 120 });
     spawnText(t.x, t.y - 206, 210, '六 发 · 入 魂', '#ff8a5a', 30);
@@ -33708,7 +33718,11 @@ const BASIC_COMBO_CFG = {
   wealth:     {need:13, mul:2.2, name:'铜臭蚀本', st:'healCut',  stName:'铜臭蚀本', stDur:5, stVal:0.60, slow:0.82, slowDur:5, color:'#ffd23f', shape:'coin'},
   devour:     {need:10, mul:3.5, name:'噬印',     st:'mark',     stName:'噬印',     stDur:5, stVal:0.016, stack:true, elem:'blood', color:'#a34aff', shape:'maw'},
   spin:       {need:11, mul:3.0, name:'缠旋拖拽', st:'drag',     stName:'缠旋拖拽', stDur:3.0, color:'#3fe0c0', shape:'vortex'},
-  mole:       {need:9,  mul:5.0, name:'震耳踉跄', st:'stagger',  stName:'震耳踉跄', stDur:2, color:'#c89a5a', shape:'axe'}
+  mole:       {need:9,  mul:5.0, name:'震耳踉跄', st:'stagger',  stName:'震耳踉跄', stDur:2, color:'#c89a5a', shape:'axe'},
+  /* ★★v331 厨神 / 摸金校尉 / 神枪手：补齐普攻连击特色终结（这三人此前缺表，普攻没有强化） */
+  chef:       {need:10, mul:3.2, name:'旺 火 爆 炒', st:'dot',   stName:'焦皮爆油', stDur:5, stVal:0.016, elem:'fire', color:'#ff7a3a', shape:'cauldron'},
+  tomb:       {need:11, mul:3.4, name:'卸 岭 钉 穴', st:'root',  stName:'钉穴',     stDur:2.4, color:'#5ad8f0', shape:'rock'},
+  gunner:     {need:12, mul:2.4, name:'穿 甲 连 点', st:'armorBreak', stName:'穿甲', stDur:4, stVal:0.18, color:'#ffd76a', shape:'arrow'}
 };
 
 /* 统一施加连击特色状态：复用现有 rootT/statusMark，新增轻量的 cb* 字段 */
@@ -51406,6 +51420,10 @@ function drawFxSprite(ef, k){
       let alpha = Math.min(0.82, ge*1.25);
       /* ★ 后加 9 角色特效图透明度偏高，在通用基础上再降一档 */
       if(/^(judge|chess|mirror|forge|ball|wealth|devour|spin|mole)/.test(key||'')) alpha *= 0.62;
+      /* ★v331 厨神/摸金/枪手：技能图同样按低透明度走（0.58），大图不再糊住本体 */
+      if(/^(chef|tomb|gunner)/.test(key||'')) alpha *= 0.58;
+      /* ★v331 逐招可再调：调用方传 alphaMul 即可按招式压亮度 */
+      if(ef.alphaMul !== undefined) alpha *= ef.alphaMul;
       if(rp>0.82) alpha *= Math.max(0,1-(rp-0.82)/0.18);
       ctx.globalAlpha=alpha;
       if(flip<0){ ctx.translate(cx,cy); ctx.scale(-1,1); ctx.translate(-cx,-cy); }
@@ -54864,7 +54882,7 @@ function drawEffects(dt){
     else if(ef.type === 'skyGlow'){
       const gk = ef.t/ef.dur;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = (1-gk)*0.5;
+      ctx.globalAlpha = (1-gk)*0.5*(ef.alphaMul===undefined?1:ef.alphaMul);
       const sg = ctx.createRadialGradient(ef.x,ef.y,5,ef.x,ef.y,200+gk*100);
       sg.addColorStop(0,'#fff'); sg.addColorStop(0.3,ef.color||'#9fe6ff'); sg.addColorStop(1,'rgba(0,0,0,0)');
       ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(ef.x,ef.y,200+gk*100,0,TAU); ctx.fill();
@@ -54977,7 +54995,7 @@ function drawEffects(dt){
       const gk = ef.t/ef.dur;
       const alpha = gk<0.2 ? gk/0.2 : (1-gk)/0.8;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = clamp(alpha,0,1)*0.6;
+      ctx.globalAlpha = clamp(alpha,0,1)*0.6*(ef.alphaMul===undefined?1:ef.alphaMul);
       const pillarH = 500;
       const pg = ctx.createLinearGradient(ef.x,ef.y,ef.x,ef.y-pillarH);
       pg.addColorStop(0, ef.color||'#ffd700'); pg.addColorStop(1,'rgba(255,215,0,0)');
@@ -55073,7 +55091,7 @@ function drawEffects(dt){
         {w:baseW*0.22, a:0.42, c:'#ffffff'}
       ];
       for(const b of bands){
-        ctx.globalAlpha = clamp(alpha,0,1)*b.a;
+        ctx.globalAlpha = clamp(alpha,0,1)*b.a*(ef.alphaMul===undefined?1:ef.alphaMul);
         ctx.fillStyle = b.c;
         ctx.beginPath();
         ctx.moveTo(ef.x-b.w, ef.y);                       /* 底部左 */
@@ -56477,7 +56495,7 @@ function drawEffects(dt){
       const spr = _sprBurst(col);
       const sz = R * 2.55;
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = clamp(ba, 0, 1) * 0.95;
+      ctx.globalAlpha = clamp(ba, 0, 1) * 0.95 * (ef.alphaMul === undefined ? 1 : ef.alphaMul);
       ctx.save();
       ctx.translate(ef.x, ef.y);
       ctx.rotate(bk * 0.5 + (ef.rot || 0));
