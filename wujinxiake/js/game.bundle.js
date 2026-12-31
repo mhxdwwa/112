@@ -1034,24 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=332');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=332');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=332');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=332');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=332');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=332');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=332');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=332');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=332');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=332');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=332');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=332');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=332');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=332');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=332');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=332');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=332');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=332');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=333');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=333');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=333');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=333');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=333');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=333');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=333');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=333');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=333');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=333');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=333');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=333');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=333');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=333');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=333');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=333');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=333');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=333');
+/* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=333');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1484,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=332', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=333', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=332', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=333', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=332', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=333', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -22631,38 +22633,64 @@ function chefSauce(foe){
 }
 function chefBurn(p){
   if(!p) return;
-  p.chefHeat = 0;
+  /* ★v333 火候停在 10：菜已经烧糊，6 技只能出「废品·焦糊」(下品)，除非 4 技收汁救回来 */
+  p.chefHeat = 10;
+  p.chefBurnt = true;
   const now = (G && G.t) || 0;
   if(!p.isAI) p.cbState = Object.assign({}, p.cbState || {}, {
     kind:'silence', name:'糊锅', color:'#ff7a3d', until: now + 2.0, by:null, nextTick:0 });
   p.hp = Math.max(1, p.hp - Math.max(1, Math.round((p.maxHp || 1) * 0.03)));
-  spawnText(p.x, p.y - 158, 170, '糊 锅！2 秒不能出招', '#ff7a3d', 20);
+  spawnText(p.x, p.y - 158, 170, '糊 锅！火 候 过 头 · 菜 烧 焦 了', '#ff7a3d', 20);
   addEffect('explosion', p.x, p.y - 42, 0.6, { color:'#5a5a62', r:118 });
   skShake(10, 0.05, '#ff7a3d');
 }
 function chefAddHeat(p, n){
   if(!p) return;
   p.chefHeat = Math.min(10, (p.chefHeat || 0) + (n === undefined ? 2 : n));
-  if(p.chefHeat >= 10) chefBurn(p);
+  if(p.chefHeat >= 10 && !p.chefBurnt) chefBurn(p);   /* ★v333 只罚一次，火候留在 10 等玩家自救 */
 }
 
-/* ★v332 满汉全席·菜品档次：火候决定成熟度，成熟度决定菜品档次，档次决定敌人掉血
-   下品=夹生（火候 0~3）、中品=家常（4~6）、上品=招牌（7~9）、极品=御膳（7~9 且酱汁 2 层） */
+/* ★v333 满汉全席·菜品档次（用户口径）：火候（成熟度）→ 菜品档次 → 敌人掉血
+   下品·夹生 15% / 中品·家常 23% / 上品·招牌 32% / 极品·御膳 51%
+   ★ 关键：火候不是越多越好 —— 火候 10 就是烧糊了，不管酱汁几层都只出「废品·焦糊」(下品 15%)。
+   现实可达火候是偶数（0/2/4/6/8/10），所以极品只在「火候 8 + 酱汁 2 层」这一档，8 之后再补火就是灾难。 */
 const CHEF_GRADE = [
-  { key:'下 品', name:'夹生菜', pct:9,  frac:0.95, color:'#9fb3c8',
-    tag:'下 品 · 夹 生 · 敌 生 命 -9%' },
-  { key:'中 品', name:'家常菜', pct:16, frac:1.15, color:'#ffd76a',
-    tag:'中 品 · 家 常 · 敌 生 命 -16%' },
-  { key:'上 品', name:'招牌菜', pct:24, frac:1.45, color:'#ffb24a',
-    tag:'上 品 · 招 牌 · 敌 生 命 -24%' },
-  { key:'极 品', name:'御 膳',   pct:33, frac:1.80, color:'#fff2c8',
-    tag:'极 品 · 御 膳 · 敌 生 命 -33%' }
+  { key:'下 品', name:'夹生菜', pct:15, frac:1.00, color:'#9fb3c8', tag:'下 品 · 夹 生 · 敌 生 命 -15%' },
+  { key:'中 品', name:'家常菜', pct:23, frac:1.50, color:'#ffd76a', tag:'中 品 · 家 常 · 敌 生 命 -23%' },
+  { key:'上 品', name:'招牌菜', pct:32, frac:2.00, color:'#ffb24a', tag:'上 品 · 招 牌 · 敌 生 命 -32%' },
+  { key:'极 品', name:'御 膳',  pct:51, frac:3.00, color:'#fff2c8', tag:'极 品 · 御 膳 · 敌 生 命 -51%' }
 ];
+/* 火候过头（10）专属档次：菜烧焦了，只值下品的钱 */
+const CHEF_BURNT = { key:'废 品', name:'焦 糊 菜', pct:15, frac:1.00, color:'#a4806a',
+                     tag:'废 品 · 焦 糊 · 敌 生 命 -15%（火 候 过 头）' };
 function chefGradeIdx(heat, layers){
-  if(heat >= 7 && layers >= 2) return 3;
-  if(heat >= 7) return 2;
-  if(heat >= 4) return 1;
-  return 0;
+  if(heat >= 10) return 0;                     /* 糊了：只算下品，酱汁再多也救不了 */
+  if(heat >= 7 && layers >= 2) return 3;       /* 刚好 + 两勺酱汁 → 御膳 */
+  if(heat >= 7) return 2;                      /* 刚好 → 招牌 */
+  if(heat >= 4) return 1;                      /* 半熟 → 家常 */
+  return 0;                                    /* 夹生 */
+}
+function chefGradeOf(heat, layers){
+  if(heat >= 10) return CHEF_BURNT;
+  return CHEF_GRADE[chefGradeIdx(heat, layers)];
+}
+/* ★v333 装盘：把整只敌人盛进盘里 —— 档次越高盘子越亮、热气越旺；废品则焦黑冒烟 */
+function chefPlate(p, foe, gi, burnt){
+  if(!p || !v328Alive(foe)) return;
+  const idx = Math.max(0, Math.min(3, gi | 0));
+  const g = burnt ? CHEF_BURNT : CHEF_GRADE[idx];
+  const tint = burnt ? '140,116,96' : ['255,250,240','255,238,186','255,212,136','255,246,210'][idx];
+  v328Hold(foe, 2.0, '装 盘', g.color);
+  v328Fx('dishPlate', foe.x, foe.y - 46 - (foe.h || 0), 1.9, 168, tint, p.facing || 1,
+    { sizeMul:2.2, alphaMul:1.0, capW:520, capH:520 });
+  addEffect('hitRing', foe.x, foe.y - 34, 0.5, { color:g.color, r:150 });
+  addEffect('shockWave', foe.x, foe.y, 0.42, { facing:p.facing || 1, r:210, color:g.color });
+  spawnText(foe.x, foe.y - 214, 190, '装 盘 · ' + g.name, g.color, 22);
+  for(let i = 0; i < 12; i++){
+    spawnParticles(foe.x + (i - 6) * 16, foe.y - 24, 2, { color:burnt ? '#7a6a5e' : '#ffe6b8',
+      angle:-Math.PI * 0.5, spread:0.5, spMin:60, spMax:150, lifeMin:0.6, lifeMax:1.2,
+      sizeMin:3, sizeMax:8, grav:-60 });
+  }
 }
 
 /* 1 颠勺：把敌人从地上挑起来，并拽到自己锅前（近身开炒） */
@@ -22745,6 +22773,7 @@ function castChefReduce(){
     v332Aoe(c, s.x, s.y, 158, 1.10 + 0.55 * layers, 6.0 + 3.0 * layers, { kb:180 });
     if(v328Alive(foe)) v328Pull(foe, p, 70);
     p.chefHeat = Math.max(0, chefHeat(p) - 4);
+    if(p.chefHeat < 10) p.chefBurnt = false;             /* ★v333 收汁把糊味救回来 */
     p.hp = Math.min(p.maxHp || 1, p.hp + Math.round((p.maxHp || 1) * 0.06));
     spawnText(p.x, p.y - 160, 150, '火候 −4 · 回血 6%', '#9fe8b0', 18);
     if(layers > 0) spawnText(s.x, s.y - 150, 150, '收汁 ×' + layers, '#ffb56a', 18);
@@ -22791,20 +22820,25 @@ function castChefLid(){
   });
 }
 
-/* 6 满汉全席：抬锅 → 灶台火光 → 八道菜从天砸下 → 一锅端 */
+/* 6 满汉全席：抬锅 → 灶台火光 → 六~九道菜从天砸下 → 装盘上桌 → 按档次掉血
+   ★v333 用户口径：火候（成熟度）→ 菜品档次 → 敌人掉血 15% / 23% / 32% / 51%
+   火候不是越多越好：火候 10 = 烧糊，只能出「废品·焦糊」（下品 15%），要用 4 技收汁救回来。 */
 function castChefBanquet(){
   const c = nxBegin(5, '满 汉 全 席', '#ffd76a', true);
   if(!c) return;
   const p = c.p;
   const foe0 = wxFoe(p);
   const layers = chefSauce(foe0);
-  const heatAt = chefHeat(p);                        /* ★v332 开席瞬间锁火候：它是档次的唯一依据 */
-  const waves = 6 + Math.floor(heatAt / 3);          /* 火候越高下锅的菜越多：6~9 道 */
-  const gradeIdx = chefGradeIdx(heatAt, layers);     /* 0 下品 / 1 中品 / 2 上品 / 3 极品 */
-  const grade0 = CHEF_GRADE[gradeIdx];
-  let stir = 0;                                      /* 席间「翻炒」次数：贴锅上菜可把档次再抬一手 */
+  const heatAt = chefHeat(p);                             /* 开席瞬间锁火候：档次的唯一依据 */
+  const burntAt = (heatAt >= 10);                         /* ★v333 火候过头 = 糊了 */
+  const waves = 6 + Math.floor(Math.min(9, heatAt) / 3);   /* 火候越高下锅的菜越多：6~9 道 */
+  const gradeIdx = burntAt ? 0 : chefGradeIdx(heatAt, layers);
+  const grade0 = burntAt ? CHEF_BURNT : CHEF_GRADE[gradeIdx];
+  let stir = 0;                                            /* 席间「翻炒」：贴锅上菜可把档次抬一手 */
   spawnText(p.x, p.y - 200, 185, grade0.key + ' · ' + grade0.name, grade0.color, 23);
-  spawnText(p.x, p.y - 170, 150, '火候 ' + heatAt + '/10  酱汁 ×' + layers, '#ffb24a', 16);
+  spawnText(p.x, p.y - 170, 150,
+    '火候 ' + heatAt + '/10  酱汁 ×' + layers + (burntAt ? ' · 火 候 过 头' : ''),
+    burntAt ? '#ff8a5a' : '#ffb24a', 16);
   v328Cinema(p, '满 汉 全 席', '#ffd76a', 3.0);
   /* ① 起灶：脚下法阵 + 金色灶火冲天柱 + 火星上涌 */
   addEffect('runeCircle', p.x, p.y - 12, 1.2, { color:'#ffb24a', n:12, r:210, spin:5 });
@@ -22814,7 +22848,6 @@ function castChefBanquet(){
     spMin:120, spMax:400, lifeMin:0.3, lifeMax:0.7, sizeMin:2, sizeMax:6, grav:-70 });
   skAt(230, function(){
     if(!v328Go(p)) return;
-    /* 抬锅亮相：锅与灶火从自身位置轰开（不再是一张平板大图） */
     v328Fx('chef4', p.x + p.facing * 12, p.y - 78, 0.9, 200, '255,190,90', p.facing,
       { sizeMul:3.4, fromY: p.y - 44 });
     addEffect('explosion', p.x, p.y - 42, 0.55, { color:'#ff8a3d', r:165 });
@@ -22822,7 +22855,7 @@ function castChefBanquet(){
     v331Bloom( p.x, p.y - 120, 0.45, { color:'#ffd76a', r:175 });
     skShake(13, 0.05, '#ffd76a');
   });
-  /* ② 八道菜从天而降：落点先打一道光柱，再让整盘菜从上砸落显形 */
+  /* ② 六~九道菜从天而降：落点先打一道光柱，再让整盘菜从上砸落显形 */
   for(let i = 0; i < waves; i++){
     skAt(440 + i * 180, function(){
       if(!v328Go(p)) return;
@@ -22837,7 +22870,7 @@ function castChefBanquet(){
         spMin:120, spMax:380, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:6, grav:280 });
       skShake(7 + (i % 3) * 2, 0.02, '#ffd76a');
       if(i % 3 === 2 && G){ G.flash = Math.max(G.flash || 0, 0.05); G.hitFlashColor = '#ffe3a8'; }
-      /* ★v332 翻炒：上菜这一刻人还贴在锅边（150px 内），算一次翻炒，攒 4 次把菜品档次抬一手 */
+      /* ★ 翻炒：上菜这一刻人还贴在锅边（150px 内），算一次翻炒，攒 4 次把菜品档次抬一手 */
       const stirFoe = wxFoe(p);
       if(v328Alive(stirFoe) && Math.abs(stirFoe.x - p.x) < 150){
         stir++;
@@ -22845,15 +22878,16 @@ function castChefBanquet(){
       }
     });
   }
-  /* ③ 收尾：整席上桌，按菜品档次结算伤害 —— 夹生只是下品，火候+酱汁双满且翻炒过才是极品御膳 */
+  /* ③ 收尾：整席上桌 —— 先把敌人装盘（看得见「变成了什么菜」），再按档次结算掉血 */
   const endAt = 440 + waves * 180;
   skAt(endAt + 60, function(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
-    const gi = Math.min(3, gradeIdx + (stir >= 4 ? 1 : 0));   /* 翻炒满 4 次：档次抬一手，最高极品 */
-    const grade = CHEF_GRADE[gi];
+    const gi = burntAt ? 0 : Math.min(3, gradeIdx + (stir >= 4 ? 1 : 0));
+    const grade = burntAt ? CHEF_BURNT : CHEF_GRADE[gi];
+    /* ★v333 收尾只补「档次总百分比 − 已经落下的每道菜 1%」，整桌伤害正好等于 15/23/32/51 */
+    const finishPct = Math.max(1, grade.pct - waves);
     const big = 1 + gi * 0.16;
-    /* 收尾：落点通天火柱 + 双圈爆闪 + 一整锅菜压下来（档次越高柱越高、盘越大、光越金） */
     v331Pillar( s.x, s.y, 1.15, { height:700 * big, color:grade.color });
     v331Gold( s.x, s.y, 1.0, { color:grade.color });
     v331Glow( s.x, s.y - 80, 0.9, { color:'#ffb24a' });
@@ -22862,15 +22896,18 @@ function castChefBanquet(){
     v328Fx('chef5', s.x, s.y - 88, 1.0, 235, '255,205,120', p.facing,
       { sizeMul:4.4 * (1 + gi * 0.10), fromX:s.x, fromY:s.y - 560 });
     addEffect('explosion', s.x, s.y - 40, 0.7, { color:'#ff8a3d', r:230 });
-    v332Aoe(c, s.x, s.y, 188 + gi * 10, grade.frac, grade.pct, { kb:460 + gi * 30, launch:true });
-    /* 品质播报：档次 + 星级 + 实际掉血百分比，一眼可见「这桌菜值多少血」 */
+    const dishFoe = wxFoe(p);
+    /* ★v333 装盘：整只敌人被盛进盘里（先钉在盘里再结算，才看得清「变成了什么菜」） */
+    if(v328Alive(dishFoe)) chefPlate(p, dishFoe, gi, burntAt);
+    v332Aoe(c, s.x, s.y, 188 + gi * 10, grade.frac, finishPct, { kb:120 });
     spawnText(s.x, s.y - 206, 200, grade.tag, grade.color, 27);
     spawnText(s.x, s.y - 240, 175,
-      '★'.repeat(gi + 1) + ' ' + grade.name + (stir >= 4 ? ' · 翻 炒 加 成' : ''), grade.color, 20);
+      '★'.repeat(gi + 1) + ' ' + grade.name + (stir >= 4 && !burntAt ? ' · 翻 炒 加 成' : '') +
+      ' · 整 桌 -' + grade.pct + '%', grade.color, 20);
     if(gi >= 3) addEffect('skyCrack', s.x, s.y - 300, 0.7, { color:'#fff2c8', width:300 });
     v328BigFinish(s.x, s.y, grade.color, 20 + gi * 3, 0.16 + gi * 0.02);
   });
-  skAt(endAt + 420, function(){ if(p) p.chefHeat = 0; });
+  skAt(endAt + 420, function(){ if(p){ p.chefHeat = 0; p.chefBurnt = false; } });
 }
 
 /* ================= 摸金校尉：盗洞 / 宝物 ================= */
@@ -23044,12 +23081,42 @@ function castTombCoffin(){
   });
 }
 
-/* 6 寻龙点穴：罗盘定穴 → 三洞成三角 → 三洞连环引爆 → 龙脉贯顶 */
+/* 6 寻龙点穴（★v333 两段式：布穴 → 引爆）
+   ① 布穴：罗盘定穴，在敌人周围的三个行走身位布下三穴（存在 10 秒、当场不炸），敌人踩在穴上会「入穴」（每穴最多 2 层）
+   ② 引爆：10 秒内再按一次 6 技（或到点自动引爆）→ 三穴连环炸，每穴 3.2% + 每层 2%；三穴都咬住同一敌人再补「龙脉贯顶」6%
+   两段合计约 29%~35%：玩法核心是「先把地形做成陷阱，再收网」，不是一键大招 */
+function tombArmOf(p){
+  const now = (G && G.t) || 0;
+  if(!p || !p.tombArmed || (p.tombArmed.until || 0) <= now) return null;
+  return p.tombArmed;
+}
+/* 每帧推进穴眼：敌人踩在穴上就叠「入穴」层数（每 0.45 秒一层，每穴上限 2 层） */
+function v333TrapTick(p, dt){
+  if(!p || !p.tombArmed) return;
+  const now = (G && G.t) || 0;
+  const arm = p.tombArmed;
+  if((arm.until || 0) <= now){ p.tombArmed = null; return; }
+  const foe = (typeof wxFoe === 'function') ? wxFoe(p) : null;
+  if(!v328Alive(foe)) return;
+  for(let i = 0; i < arm.holes.length; i++){
+    const h = arm.holes[i];
+    if(Math.abs(foe.x - h.x) > 120 || Math.abs((foe.y || 0) - h.y) > 92) continue;
+    if((h.layers || 0) >= 2) continue;
+    if(now < (h.nextAt || 0)) continue;
+    h.layers = (h.layers || 0) + 1;
+    h.nextAt = now + 0.45;
+    spawnText(h.x, h.y - 126, 130, '入 穴 ×' + h.layers, '#9fe8ff', 16);
+    addEffect('runeCircle', h.x, h.y - 4, 0.5, { color:'#5ad8f0', n:5, r:54, spin:3 });
+  }
+}
 function castTombDragon(){
   const c = nxBegin(5, '寻 龙 点 穴', '#5ad8f0', false);
   if(!c) return;
   const p = c.p;
-  v328Cinema(p, '寻 龙 点 穴', '#5ad8f0', 3.0);
+  const arm0 = tombArmOf(p);
+  if(arm0){ tombDetonate(c, arm0, false); return; }        /* ★ 第二段：再按一次 = 引爆 */
+  p.tombArmed = null;
+  v328Cinema(p, '寻 龙 点 穴', '#5ad8f0', 2.4);
   /* ① 起盘：罗盘法阵 + 天幕青光 + 天上的龙脉裂痕 */
   addEffect('runeCircle', p.x, p.y - 14, 1.2, { color:'#5ad8f0', n:12, r:205, spin:5 });
   v331Glow( p.x, p.y - 120, 0.8, { color:'#7fe8ff' });
@@ -23073,45 +23140,84 @@ function castTombDragon(){
       v331Pillar( hx, hy, 0.42, { height:300, color:'#5ad8f0' });
       v328Fx('tomb1', hx, hy - 30, 0.8, 120, '120,220,235', p.facing, { sizeMul:1.9, fromY:hy - 30 });
       addEffect('groundCrack', hx, hy, 0.9, { color:'#5ad8f0', r:74 });
+      v332Aoe(c, hx, hy, 96, 0.42, 2.5, { kb:90 });         /* 布穴这一下也要掉血 */
       skShake(6, 0.02, '#5ad8f0');
     }
     addEffect('runeCircle', cx, cy - 8, 1.3, { color:'#5ad8f0', n:14, r:180, spin:6 });
-    /* ② 三洞连环：每洞一炸 —— 爆心十字闪光 + 光球 + 冲击环 */
-    for(let i = 0; i < 3; i++){
-      skAt(820 + i * 250, function(){
-        if(!v328Go(p)) return;
-        const h = holes[i];
-        v328Fx('tomb5', h.x, h.y - 54, 0.6, 175, '120,220,250', p.facing,
-          { sizeMul:3.0, fromY:h.y - 60 });
-        v331Bloom( h.x, h.y - 40, 0.36, { color:'#9fe8ff', r:130 });
-        addEffect('impactCross', h.x, h.y - 34, 0.3, { color:'#d8f6ff' });
-        addEffect('explosion', h.x, h.y - 30, 0.55, { color:'#5ad8f0', r:170 });
-        addEffect('shockWave', h.x, h.y, 0.4, { facing:p.facing, r:180, color:'#5ad8f0' });
-        v332Aoe(c, h.x, h.y, 175, 0.95, 3.5, { kb:260 });
-        const foe2 = wxFoe(p);
-        if(v328Alive(foe2) && Math.abs(foe2.x - h.x) < 140) v328Hold(foe2, 0.7, '地陷', '#5ad8f0');
-        skShake(13, 0.05, '#5ad8f0');
-      });
-    }
-    /* ③ 龙脉贯顶：天上裂开 → 青光巨柱贯下来 → 龙形气团在敌头顶炸开 */
-    skAt(1720, function(){
+    const now = (G && G.t) || 0;
+    /* 先记下这一发真 CD（引擎在调用本函数前刚写入），再压成 0.25 秒的二段窗口 */
+    const cdFull = (p.cds && p.cds[5]) || 0;
+    p.tombArmed = { holes: holes.map(function(h){ return { x:h.x, y:h.y, layers:0, nextAt:0 }; }),
+                    until: now + 10, cdFull: cdFull };
+    /* ★ 第二段随时可用：把 6 技冷却压成 0.25 秒，演出锁一解除就能再按一次引爆 */
+    p.cds[5] = 0.25;
+    spawnText(p.x, p.y - 200, 175, '三 穴 已 布 · 10 秒内再按 6 技 引 爆', '#9fe8ff', 21);
+    skAt(9800, function(){
       if(!v328Go(p)) return;
-      const foe3 = wxFoe(p);
-      const tx = v328Alive(foe3) ? foe3.x : cx;
-      const ty = v328Alive(foe3) ? (foe3.y || cy) : cy;
-      addEffect('skyCrack', tx, ty - 400, 0.7, { color:'#d8f6ff', width:300 });
-      v331Pillar( tx, ty, 1.0, { height:760, color:'#5ad8f0' });
-      v331Glow( tx, ty - 150, 0.9, { color:'#9fe6ff' });
-      v328Fx('tomb5', tx, ty - 100, 0.95, 215, '120,220,250', p.facing,
-        { sizeMul:4.6, fromX:tx, fromY: ty - 600 });
-      v331Bloom( tx, ty - 70, 0.6, { color:'#d8f6ff', r:250 });
-      addEffect('impactCross', tx, ty - 60, 0.45, { color:'#d8f6ff' });
-      addEffect('explosion', tx, ty - 30, 0.7, { color:'#9fe8ff', r:225 });
-      v332Aoe(c, tx, ty, 205, 1.30, 8.0, { kb:380, launch:true });
-      if(v328Alive(foe3)) v328Hold(foe3, 1.0, '龙脉贯顶', '#9fe8ff');
-      spawnText(tx, ty - 196, 200, '龙 脉 · 贯 顶', '#9fe8ff', 28);
-      v328BigFinish(tx, ty, '#5ad8f0', 22, 0.20);
+      const a2 = tombArmOf(p);
+      if(a2) tombDetonate(c, a2, true);
     });
+  });
+}
+/* 第二段：三穴连环引爆 → 龙脉贯顶 */
+function tombDetonate(c, arm, auto){
+  const p = c.p;
+  p.tombArmed = null;
+  /* ★ 引爆后把真 CD 补回去（第一段曾把 CD 压成 0.25 秒做二段窗口）：
+     自动引爆没人替我们写 CD，手动引爆时引擎写的值与 arm.cdFull 相同，覆盖等价。 */
+  if(p.cds) p.cds[5] = Math.max(6, (arm && arm.cdFull) || 0);
+  if(!arm || !arm.holes || !arm.holes.length) return;
+  v328Cinema(p, '寻 龙 · 引 爆', '#9fe8ff', 2.4);
+  addEffect('skyCrack', p.x, p.y - 330, 0.7, { color:'#d8f6ff', width:280 });
+  v331Glow( p.x, p.y - 120, 0.8, { color:'#7fe8ff' });
+  spawnText(p.x, p.y - 200, 175, auto ? '穴 满 自 爆 · 寻 龙 收 网' : '引 爆 · 寻 龙 收 网', '#9fe8ff', 21);
+  let hits = 0;
+  for(let i = 0; i < arm.holes.length; i++){
+    const h = arm.holes[i];
+    skAt(220 + i * 260, function(){
+      if(!v328Go(p)) return;
+      const layer = h.layers || 0;
+      const pct = 3.2 + 2.0 * layer;
+      const frac = 0.45 + 0.30 * layer;
+      v328Fx('tomb5', h.x, h.y - 54, 0.7, 190, '120,220,250', p.facing, { sizeMul:3.4, fromY:h.y - 60 });
+      v331Pillar( h.x, h.y, 0.45, { height:430, color:'#5ad8f0' });
+      v331Bloom( h.x, h.y - 40, 0.4, { color:'#d8f6ff', r:150 });
+      addEffect('impactCross', h.x, h.y - 34, 0.32, { color:'#d8f6ff' });
+      addEffect('explosion', h.x, h.y - 30, 0.6, { color:'#5ad8f0', r:200 });
+      addEffect('shockWave', h.x, h.y, 0.45, { facing:p.facing, r:220, color:'#5ad8f0' });
+      addEffect('groundCrack', h.x, h.y, 0.9, { color:'#5ad8f0', r:96 });
+      const foe = wxFoe(p);
+      if(v328Alive(foe) && Math.abs(foe.x - h.x) < 150 && Math.abs((foe.y || 0) - h.y) < 96){
+        hits++;
+        v328Hold(foe, 0.8, '穴 爆', '#5ad8f0');
+      }
+      v332Aoe(c, h.x, h.y, 158, frac, pct, { kb:200 + layer * 40 });
+      spawnText(h.x, h.y - 150, 150, '入 穴 ×' + layer + ' · 穴 爆 -' + pct + '%', '#9fe8ff', 17);
+      skShake(12 + layer * 2, 0.04, '#5ad8f0');
+    });
+  }
+  skAt(220 + arm.holes.length * 260 + 220, function(){
+    if(!v328Go(p)) return;
+    const foe = wxFoe(p);
+    const tx = v328Alive(foe) ? foe.x : p.x;
+    const ty = v328Alive(foe) ? (foe.y || 0) : p.y;
+    addEffect('skyCrack', tx, ty - 400, 0.7, { color:'#d8f6ff', width:300 });
+    v331Pillar( tx, ty, 1.0, { height:760, color:'#5ad8f0' });
+    v331Glow( tx, ty - 150, 0.9, { color:'#9fe6ff' });
+    v328Fx('tomb5', tx, ty - 100, 0.95, 215, '120,220,250', p.facing, { sizeMul:4.6, fromX:tx, fromY: ty - 600 });
+    v331Bloom( tx, ty - 70, 0.6, { color:'#d8f6ff', r:250 });
+    addEffect('impactCross', tx, ty - 60, 0.45, { color:'#d8f6ff' });
+    addEffect('explosion', tx, ty - 30, 0.7, { color:'#9fe8ff', r:225 });
+    if(hits >= 3){
+      /* 三穴全部咬住同一个敌人：龙脉贯顶 */
+      v332Aoe(c, tx, ty, 205, 0.75, 6.0, { kb:320, launch:true });
+      if(v328Alive(foe)) v328Hold(foe, 1.0, '龙脉贯顶', '#9fe8ff');
+      spawnText(tx, ty - 196, 200, '龙 脉 · 贯 顶', '#9fe8ff', 28);
+    } else {
+      v332Aoe(c, tx, ty, 190, 0.45, 4.0, { kb:240 });
+      spawnText(tx, ty - 196, 190, '收 网', '#9fe8ff', 24);
+    }
+    v328BigFinish(tx, ty, '#5ad8f0', 22, 0.20);
   });
 }
 
@@ -23318,19 +23424,42 @@ function castGunDuel(){
   }
 }
 
-/* 6 六连点名：准星锁定 → 六发分批从不同角度贯穿 → 第六发爆头特写 */
+/* 6 六连点名（★v333 弹仓 + 换位 + 点名）
+   发数 = 弹仓里还剩几发（空仓只能出 2 发「空仓点射」，伤害减半）
+   每发间隔 0.30 秒：两发之间只要人换了位置（走位 / 2 技瞬移）就叠「换位精准」+10%（最多 3 层）
+   每一发都点名同一目标累积「点名」+6%（最多 5 层）；N 发全中追加「处决」6%
+   刷图时所有目标都吃满这 N 发 */
 function castGunSix(){
   const c = nxBegin(5, '六 连 点 名', '#ff8a5a', false);
   if(!c) return;
   const p = c.p;
+  const loaded = gunAmmo(p);
+  const weak = loaded <= 0;
+  const shots = weak ? 2 : Math.min(6, loaded);
+  p.gunAmmo = 0;
+  p.gunPrecise = 0;
+  p.gunNamed = 0;
+  p.gunLastPos = p.x || 0;
+  let landed = 0;
   v328Cinema(p, '六 连 点 名', '#ff8a5a', 2.4);
   addEffect('runeCircle', p.x, p.y - 12, 0.9, { color:'#ff8a5a', n:6, r:130, spin:-6 });
-  /* 举枪定身的残影 + 枪口余温 */
   addEffect('afterImage', p.x, p.y, 0.5, { spriteKey:'gunner', anim:'skill', alpha:0.5, color:'#ff8a5a', facing:p.facing });
   v331Glow( p.x + p.facing * 30, p.y - 80, 0.4, { color:'#ffb08a' });
-  const group = function(t, idx, ang){
+  spawnText(p.x, p.y - 196, 175,
+    weak ? '空 仓 · 点 射 2 发' : '点 名 ' + shots + ' 发（弹仓 ' + loaded + '/6）', '#ff8a5a', 20);
+  const ANGLES = [-2.6, -0.5, 2.7, -1.9, 0.4, -1.25];
+  const PARTS = ['右 肋', '左 肩', '腹 部', '背 心', '咽 喉', '眉 心'];
+  const fireOne = function(t, i){
     if(!v328Alive(t)) return;
-    /* 弹道从对应方位射进来：先一道细光柱标出弹道，再在命中点炸开十字 */
+    /* 换位精准：上一发之后人离开原位置 60px 以上 */
+    if(Math.abs((p.x || 0) - (p.gunLastPos || 0)) > 60){
+      p.gunPrecise = Math.min(3, (p.gunPrecise || 0) + 1);
+      spawnText(p.x, p.y - 220, 150, '换 位 精 准 +' + (p.gunPrecise * 10) + '%', '#9fe8ff', 17);
+      addEffect('hitRing', p.x, p.y - 62, 0.32, { color:'#9fe8ff', r:84 });
+    }
+    p.gunLastPos = p.x || 0;
+    const mul = (weak ? 0.55 : 1) * (1 + 0.10 * (p.gunPrecise || 0)) * (1 + 0.06 * (p.gunNamed || 0));
+    const ang = ANGLES[i % 6];
     const fromX = t.x - Math.cos(ang) * 460;
     const fromY = t.y - 70 - Math.sin(ang) * 220;
     v328Fx('gunner3', t.x, t.y - 70, 0.4, 130, '255,190,120', p.facing,
@@ -23338,57 +23467,57 @@ function castGunSix(){
     addEffect('lightning', fromX, fromY, 0.16, { endX:t.x, endY:t.y - 70, color:'#ffd7b0', width:3 });
     addEffect('impactCross', t.x, t.y - 66, 0.28, { color:'#fff0d8' });
     v331Bloom( t.x, t.y - 66, 0.24, { color:'#ffb08a', r:110 });
-    v332Aoe(c, t.x, t.y, 118, 0.55, 3.0, { kb:40 });
+    v332Aoe(c, t.x, t.y, 118, 0.55 * mul, 3.5 * mul, { kb:40 });
     addEffect('hitRing', t.x, t.y - 46, 0.3, { color:'#ff8a5a', r:86 });
-    const shots = ['右 肋', '左 肩', '腹 部', '背 心', '咽 喉', '眉 心'];
-    spawnText(t.x, t.y - 120 - (idx % 3) * 14, 130, shots[idx % 6], '#ffb08a', 15);
+    spawnText(t.x, t.y - 120 - (i % 3) * 14, 130, PARTS[i % 6], '#ffb08a', 15);
+    if((p.gunNamed || 0) < 5){
+      p.gunNamed = (p.gunNamed || 0) + 1;
+      if(i > 0) spawnText(t.x, t.y - 150, 140,
+        '点 名 ×' + p.gunNamed + '（后续 +' + (p.gunNamed * 6) + '%）', '#ffd7b0', 15);
+    }
     if(G){ G.flash = Math.max(G.flash || 0, 0.04); G.hitFlashColor = '#ffcfae'; }
-    skShake(6 + idx * 2, 0.02, '#ff8a5a');
+    skShake(6 + i * 2, 0.02, '#ff8a5a');
+    landed++;
   };
-  const angles = [-2.6, -0.5, 2.7, -1.9, 0.4, -1.25];
-  if(G && G.isPvp){
-    for(let i = 0; i < 6; i++){
-      skAt(180 + i * 190, function(){
-        if(!v328Go(p)) return;
-        const t2 = wxFoe(p);
-        group(t2, i, angles[i]);
-      });
-    }
-  } else {
-    const list = [];
-    if(G && G.enemies) for(const e of G.enemies){ if(e && e.alive) list.push(e); }
-    for(let i = 0; i < 6; i++){
-      skAt(180 + i * 190, function(){
-        if(!v328Go(p)) return;
-        for(const e of list){
-          if(!e || !e.alive) continue;
-          group(e, i, angles[i]);
-        }
-      });
-    }
+  for(let i = 0; i < shots; i++){
+    skAt(180 + i * 300, function(){
+      if(!v328Go(p)) return;
+      if(G && G.isPvp){
+        fireOne(wxFoe(p), i);
+      } else {
+        const foes = [];
+        if(G && G.enemies) for(const e of G.enemies){ if(e && e.alive) foes.push(e); }
+        for(const e of foes) fireOne(e, i);
+      }
+    });
   }
-  /* 第六发：爆头特写 —— 准星爆闪 + 十字贯体 + 余温光柱 */
-  skAt(180 + 5 * 190 + 90, function(){
+  const endAt = 180 + shots * 300;
+  skAt(endAt + 90, function(){
     if(!v328Go(p)) return;
     const t = wxFoe(p);
-    if(!v328Alive(t)) return;
-    addEffect('afterImage', t.x, t.y, 0.36, { spriteKey:'gunner', anim:'atk1', alpha:0.4, color:'#ff8a5a', facing:p.facing });
-    v331Pillar( t.x, t.y, 0.6, { height:520, color:'#ff8a5a' });
-    v331Bloom( t.x, t.y - 90, 0.55, { color:'#ffd7b0', r:240 });
-    addEffect('impactCross', t.x, t.y - 86, 0.5, { color:'#fffaf0' });
-    v331Glow( t.x, t.y - 90, 0.6, { color:'#ffb08a' });
-    v328Fx('gunner6', t.x, t.y - 86, 0.9, 210, '255,190,140', p.facing,
-      { sizeMul:4.2, fromX:t.x - p.facing * 420, fromY:t.y - 120 });
-    spawnText(t.x, t.y - 206, 210, '六 发 · 入 魂', '#ff8a5a', 30);
-    v328BigFinish(t.x, t.y, '#ff8a5a', 20, 0.20);
+    const tx = v328Alive(t) ? t.x : p.x + p.facing * 220;
+    const ty = v328Alive(t) ? (t.y || p.y) : p.y;
+    addEffect('skyCrack', tx, ty - 300, 0.6, { color:'#ffb08a', width:260 });
+    v331Pillar( tx, ty, 0.6, { height:520, color:'#ff8a5a' });
+    v331Bloom( tx, ty - 90, 0.55, { color:'#ffd7b0', r:240 });
+    addEffect('impactCross', tx, ty - 86, 0.5, { color:'#fffaf0' });
+    v331Glow( tx, ty - 90, 0.6, { color:'#ffb08a' });
+    v328Fx('gunner6', tx, ty - 86, 0.9, 210, '255,190,140', p.facing,
+      { sizeMul:4.2, fromX:tx - p.facing * 420, fromY:ty - 120 });
+    spawnText(tx, ty - 206, 210, '六 发 · 入 魂', '#ff8a5a', 30);
+    if(!weak && landed >= shots){
+      v332Aoe(c, tx, ty, 150, 0.62, 7.0, { kb:200 });
+      spawnText(tx, ty - 244, 185, '全 中 · 处 决', '#ff5a3c', 24);
+    }
+    v328BigFinish(tx, ty, '#ff8a5a', 20, 0.20);
     if(typeof fxHitstop === 'function') fxHitstop(0.12);
   });
-  skAt(180 + 5 * 190 + 420, function(){
+  skAt(endAt + 420, function(){
     if(!p || p.dead) return;
-    p.gunAmmo = 0;
-    spawnText(p.x, p.y - 158, 160, '弹仓 0/6', '#ff8a5a', 18);
+    spawnText(p.x, p.y - 158, 160, '弹仓 ' + gunAmmo(p) + '/6', '#ff8a5a', 18);
   });
 }
+
 
 ;
 /* ===== js/19_skills.js ===== */
@@ -39342,6 +39471,8 @@ function tryUseSkill(p, idx){
     /* ★★v271 判官：整职业不耗内力（不校验、不扣蓝） */
   } else if(isCauldronUlt){
     /* ★v296 丹道师 6 技「丹火引爆」：不耗内力（只以「敌身有丹」为条件，上面已校验） */
+  } else if(w.id === 'tomb' && idx === 5 && p.tombArmed && ((G && G.t) || 0) < (p.tombArmed.until || 0)){
+    /* ★v333 摸金 6 技第二段「引爆」：第一段已经付过内力，这里不再重复扣 */
   } else if(isSwordFreeUlt){
     /* ★v241 残躯免蓝：不扣内力、不校验内力，CD 走下面同一套计算 */
     p.swordFreeUltT = (G.t || 0) + 1.4;
@@ -41812,6 +41943,8 @@ function updatePlayer(p, dt){
   }
   /* ★★v128 统一推进职业异常状态：流血/灼烧/丹火/熊熊烈火在 PVP 玩家身上生效 */
   if(typeof tickRoleStatuses === 'function') tickRoleStatuses(p, dt);
+  /* ★v333 摸金「寻龙点穴」穴眼：敌人踩穴叠层（每帧推进） */
+  if(typeof v333TrapTick === 'function') v333TrapTick(p, dt);
   if(p.cbT > 0) p.cbT = Math.max(0, p.cbT - dt);
   if(p.kx && Math.abs(p.kx) > 1){
     p.x += p.kx*dt; p.kx *= Math.pow(0.001, dt);
@@ -57569,6 +57702,54 @@ function drawPillStuckMarks(ent){
   ctx.restore();
 }
 
+/* ★v333 厨神火候条：10 格火候 + 成熟度结论，让玩家一眼看出「现在开大是下品还是御膳」
+   位置在「已消费」之上（条 -152 / 文字 -168），与异常状态牌(-18~-98)、寒霜(-84) 全不重叠 */
+function drawChefHeatBar(ent){
+  if(!ent) return;
+  const heat = Math.max(0, Math.min(10, Math.round(ent.chefHeat || 0)));
+  const burnt = !!ent.chefBurnt || heat >= 10;
+  let label, col;
+  if(burnt){ label = '焦 糊 · 废 品'; col = '#ff8a5a'; }
+  else if(heat >= 8){ label = '刚 好 · 上 品'; col = '#fff2c8'; }
+  else if(heat >= 7){ label = '将 熟 · 上 品'; col = '#ffb24a'; }
+  else if(heat >= 4){ label = '半 熟 · 中 品'; col = '#ffd76a'; }
+  else { label = '夹 生 · 下 品'; col = '#9fb3c8'; }
+  const cellW = 7, gap = 1, cells = 10;
+  const totalW = cells * cellW + (cells - 1) * gap;
+  const x0 = -totalW / 2, y0 = -152, h = 7;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = 'bold 13px "PingFang SC","Microsoft YaHei",Arial,sans-serif';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(24,14,4,0.92)';
+  const txt = '火候 ' + heat + '/10 · ' + label;
+  ctx.strokeText(txt, 0, -168);
+  ctx.fillStyle = col;
+  ctx.fillText(txt, 0, -168);
+  ctx.fillStyle = 'rgba(12,8,4,0.82)';
+  ctx.beginPath(); ctx.roundRect(x0 - 3, y0 - 3, totalW + 6, h + 6, 3); ctx.fill();
+  const zoneCol = function(i){
+    if(i >= 9) return '#8a6a52';
+    if(i >= 7) return '#fff2c8';
+    if(i >= 4) return '#ffd76a';
+    return '#7f95a8';
+  };
+  for(let i = 0; i < cells; i++){
+    const bx = x0 + i * (cellW + gap);
+    ctx.fillStyle = (i < heat) ? zoneCol(i) : 'rgba(255,255,255,0.13)';
+    ctx.fillRect(bx, y0, cellW, h);
+    if(i === heat - 1){
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.4;
+      ctx.strokeRect(bx - 1, y0 - 1, cellW + 2, h + 2);
+    }
+  }
+  /* 第 8 格边界 = 「刚好」的甜点，告诉玩家再补火就过头 */
+  const bestX = x0 + 8 * (cellW + gap) - gap / 2;
+  ctx.strokeStyle = 'rgba(255,240,200,0.9)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(bestX, y0 - 4); ctx.lineTo(bestX, y0 + h + 4); ctx.stroke();
+  ctx.restore();
+}
+
 function drawEntityHealthBars(){
   const drawBar = (ent, isPlayer)=>{
     if(ent.dead || (!ent.isPlayer && !ent.alive)) return;
@@ -57693,6 +57874,10 @@ function drawEntityHealthBars(){
       ctx.fillStyle = '#ffd23f';
       ctx.fillText(_wt, 0, -132);
       ctx.restore();
+    }
+    /* ★v333 厨神火候条：画在「已消费」之上，与异常状态牌不重叠 */
+    if(ent.weaponIdx != null && WEAPONS[ent.weaponIdx] && WEAPONS[ent.weaponIdx].id === 'chef'){
+      try{ drawChefHeatBar(ent); }catch(e){}
     }
     drawComboStatusBadges(ent, isPlayer);   /* ★v106 连击负面状态文字牌 */
     ctx.restore();
