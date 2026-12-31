@@ -1033,6 +1033,25 @@ regFxImg('hoopsBall', 'assets/fx/hoops_ball.webp?v=1');
 regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
+/* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=327');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=327');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=327');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=327');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=327');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=327');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=327');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=327');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=327');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=327');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=327');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=327');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=327');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=327');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=327');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=327');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=327');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=327');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1296,6 +1315,33 @@ const FX_SKILL_MAP = {
     4:{img:"hoops4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,150,70"},
     5:{img:"hoops5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,210,120"},
   },
+  /* ★v327 厨神：橙金灶火 */
+  chef: {
+    0:{img:"chef0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,178,96"},
+    1:{img:"chef1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,140,70"},
+    2:{img:"chef2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"200,110,60"},
+    3:{img:"chef3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,110,80"},
+    4:{img:"chef4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"210,210,220"},
+    5:{img:"chef5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,190,90"},
+  },
+  /* ★v327 摸金校尉：土黄 + 青蓝地气 */
+  tomb: {
+    0:{img:"tomb0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"220,186,120"},
+    1:{img:"tomb1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"120,220,235"},
+    2:{img:"tomb2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"110,210,240"},
+    3:{img:"tomb3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"120,215,245"},
+    4:{img:"tomb4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,214,140"},
+    5:{img:"tomb5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"120,220,250"},
+  },
+  /* ★v327 神枪手：银白 + 金红暴击 */
+  gunner: {
+    0:{img:"gunner0",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,214,140"},
+    1:{img:"gunner1",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"190,225,255"},
+    2:{img:"gunner2",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"255,230,160"},
+    3:{img:"gunner3",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"225,230,240"},
+    4:{img:"gunner4",r:165,sizeMul:3.3,anchorY:0.5,flashR:125,tint:"180,215,255"},
+    5:{img:"gunner5",r:250,sizeMul:4.4,anchorY:0.5,flashR:185,tint:"255,180,90"},
+  },
 };
 
 ;
@@ -1436,6 +1482,16 @@ const CHAR_ATLASES = {
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   hoops: { url:'assets/chars/hoops_atlas.webp?v=2', prevVer:5, ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
+  chef: { url:'assets/chars/chef_atlas.webp?v=327', ready:false, img:new Image(),
+    cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=327', ready:false, img:new Image(),
+    cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
+    anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=327', ready:false, img:new Image(),
+    cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
 /* ===== 图集加载策略（首屏提速）=====
@@ -4617,6 +4673,33 @@ const SKILL_ICONS = {
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c85a2a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="9" r="5" fill="#ff8a3d"/><path d="M14 4 v10 M9 9 h10 M10.5 5.5 q3.5 3.5 7 7 M17.5 5.5 q-3.5 3.5 -7 7" stroke="#5a2c10" stroke-width="1.1"/><path d="M4 19 h8" stroke="#2a3a6a" stroke-width="2"/><path d="M6 19 v-3 M10 19 v-3" stroke="#2a3a6a" stroke-width="1.4"/></svg>`,
     `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c89a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="8" r="5" fill="#ffd24a"/><path d="M14 3 v10 M9 8 h10 M10.5 4.5 q3.5 3.5 7 7 M17.5 4.5 q-3.5 3.5 -7 7" stroke="#5a3a10" stroke-width="1.1"/><path d="M5 19 Q12 12 19 19" stroke="#2a3a6a" stroke-width="1.8" fill="none"/><path d="M7 19 h6" stroke="#2a3a6a" stroke-width="2"/></svg>`
   ],
+  /* ★v327 厨神：铁勺 + 灶火 */
+  chef: [
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7a4a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3 L17 3 L17 3.6 a3.6 3.6 0 0 1 -3.6 3.6 a3.6 3.6 0 0 1 -3.4 -3.6 Z" fill="#4a4a52"/><path d="M14 10 L14 21" stroke="#8a6a3a" stroke-width="2.2"/><path d="M10 21 Q14 16 18 21" stroke="#ffb24a" stroke-width="1.4" opacity=".85"/><path d="M8 6 L8 9 M20 6 L20 9" stroke="#ffb24a" stroke-width="1.4"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c85a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16 h14 l-2 5 h-10 Z" fill="#4a4a52"/><path d="M6 15 q6 -9 12 0" stroke="#ff8a3d" stroke-width="2" fill="#ffb24a" opacity=".9"/><path d="M12 4 q-2 3 0 5 q2 -2 0 -5" fill="#ffd24a" stroke="none"/><circle cx="8" cy="9" r=".9" fill="#ffd24a" stroke="none"/><circle cx="17" cy="9.5" r=".9" fill="#ffd24a" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#8a4a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13 Q9 4 15 6 Q21 8 17 14 Q13 19 8 17 Q5 15 6 13 Z" fill="#a8412a"/><path d="M9 10 q4 -3 7 1" stroke="#e8a05a" stroke-width="1.3" opacity=".9"/><circle cx="18" cy="6" r="1.2" fill="#a8412a" stroke="none"/><circle cx="5" cy="9" r="1" fill="#a8412a" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c8401a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="6" fill="none" stroke="#8a3a20"/><path d="M12 7 a6 6 0 1 1 -4.2 10.2" stroke="#c8501a" stroke-width="2.2"/><circle cx="12" cy="13" r="2" fill="#ffd24a" stroke="none"/><path d="M12 2 q-1.5 2 0 3.4 q1.5 -1.4 0 -3.4" fill="#ffb24a" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#3a3a44" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="9" ry="4" fill="#4a4a52"/><path d="M12 6 q5 0 5 5" stroke="#6a6a76" stroke-width="1.6"/><circle cx="12" cy="6" r="1.6" fill="#2a2a32" stroke="none"/><path d="M3 19 q9 4 18 0" stroke="#dcdce4" stroke-width="1.4" opacity=".85"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c88a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15 h14 l-2.5 6 h-9 Z" fill="#4a4a52"/><path d="M12 3 q-3 5 0 7 q3 -2 0 -7" fill="#ffd24a" stroke="none"/><path d="M6 10 q2 -4 4 -1 M18 10 q-2 -4 -4 -1" stroke="#ff8a3d" stroke-width="1.6"/><ellipse cx="12" cy="10" rx="9" ry="2.4" stroke="#ffd24a" opacity=".7"/></svg>`
+  ],
+  /* ★v327 摸金校尉：洛阳铲 + 青蓝地气 */
+  tomb: [
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#5a4520" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 h4 v11 h-4 Z" fill="#8a8f98"/><path d="M9 14 q3 4 6 0 Z" fill="#6a6f78"/><path d="M12 3 L12 14" stroke="#4a4f58" stroke-width="1"/><path d="M4 21 q8 -4 16 0" stroke="#c9a86a" stroke-width="1.6"/><path d="M7 19 q1 -3 3 -1" stroke="#c9a86a" stroke-width="1.2"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#4a3a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="15" rx="7" ry="3.4" fill="#3a2a18"/><path d="M5 15 q7 -6 14 0" stroke="#8a6a3a" stroke-width="1.4"/><path d="M12 8 q-1.5 3 0 4.6 q1.5 -1.6 0 -4.6" fill="#5ad8f0" stroke="none" opacity=".9"/><circle cx="8" cy="12" r=".9" fill="#5ad8f0" stroke="none"/><circle cx="16" cy="12" r=".9" fill="#5ad8f0" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#3a5a5a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 q6 2 4 8 q-2 5 4 8" stroke="#5ad8f0" stroke-width="2"/><path d="M6 5 q4 4 1 9 q-2 4 2 6" stroke="#5ad8f0" stroke-width="1.2" opacity=".7"/><path d="M4 21 q8 -3 16 0" stroke="#c9a86a" stroke-width="1.6"/><path d="M11 21 l1 -4 1 4" stroke="#3a2a18" stroke-width="1.2"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#3a5a6a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5" stroke="#5ad8f0" opacity=".8"/><circle cx="12" cy="12" r="5.5" stroke="#ffd76a" opacity=".8"/><path d="M12 3.5 v3 M12 17.5 v3 M3.5 12 h3 M17.5 12 h3" stroke="#ffd76a" stroke-width="1.4"/><path d="M9 12 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0" stroke="#5ad8f0" stroke-width="1.4"/><circle cx="12" cy="12" r="1.2" fill="#ffd76a" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#7a5a1a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="9" rx="1.4" fill="#8a6a3a"/><path d="M4 10 L9 5 L20 5 L15 10" fill="#a88a52"/><path d="M10 5 L10 8" stroke="#5a3a1a" stroke-width="1.2"/><circle cx="9" cy="15" r="1.4" fill="#ffd76a" stroke="none"/><circle cx="14" cy="16" r="1.4" fill="#ffd76a" stroke="none"/><circle cx="18" cy="14" r="1.1" fill="#ffd76a" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#3a6a7a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 q4 5 0 7 q4 1 3 5 q-1 3 -3 3 q-2 0 -3 -3 q-1 -4 3 -5 q-4 -2 0 -7 Z" fill="#5ad8f0" opacity=".85"/><ellipse cx="12" cy="20" rx="9" ry="2.6" stroke="#c9a86a" opacity=".8"/><circle cx="6" cy="19" r="1.5" fill="#3a2a18" stroke="none"/><circle cx="18" cy="19" r="1.5" fill="#3a2a18" stroke="none"/><circle cx="12" cy="20.6" r="1.5" fill="#3a2a18" stroke="none"/></svg>`
+  ],
+  /* ★v327 神枪手：左轮 + 弹仓 */
+  gunner: [
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#5a5a66" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="11" r="5" fill="#b8bcc6"/><circle cx="12" cy="7.5" r="1.3" fill="#ffd76a" stroke="none"/><circle cx="12" cy="14.5" r="1.3" fill="#ffd76a" stroke="none"/><circle cx="8.5" cy="11" r="1.3" fill="#ffd76a" stroke="none"/><circle cx="15.5" cy="11" r="1.3" fill="#ffd76a" stroke="none"/><circle cx="9.5" cy="8.5" r="1.3" fill="#7a7f8a" stroke="none"/><circle cx="14.5" cy="8.5" r="1.3" fill="#7a7f8a" stroke="none"/><path d="M12 16 v6" stroke="#5a5a66" stroke-width="2"/><circle cx="12" cy="11" r="8" stroke="#ffd76a" stroke-dasharray="2.4 2.4" opacity=".8"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#5a8ac8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18 L9 12 M3.5 21 L10.5 15 M5 24 L12 18" stroke="#cfe6ff" stroke-width="2"/><path d="M13 9 L20 4" stroke="#ffffff" stroke-width="1.6" opacity=".85"/><path d="M14 12 L21 7" stroke="#ffffff" stroke-width="1.6" opacity=".6"/><circle cx="13" cy="10" r="1.4" fill="#ffd76a" stroke="none"/><circle cx="14.4" cy="13" r="1.4" fill="#ffd76a" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#8a7a3a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 L8 14 L13 20" stroke="#ffd76a" stroke-width="1.8"/><circle cx="13" cy="20" r="2" fill="#fff2a8" stroke="none"/><path d="M13 20 L19 12" stroke="#ffd76a" stroke-width="1.4" opacity=".7"/><path d="M3 20 h6" stroke="#7a6a3a" stroke-width="2"/><circle cx="19" cy="11" r="1.6" fill="#efeff4" stroke="#8a8f9a"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#9aa0aa" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 q6 -7 14 -3" stroke="#dcdce4" stroke-width="2.2" opacity=".85"/><circle cx="5" cy="18" r="2.2" fill="#dcdce4" opacity=".5" stroke="none"/><path d="M2 12 L9 10" stroke="#ffd76a" stroke-width="1.6"/><path d="M3 9 L10 7.5" stroke="#ffd76a" stroke-width="1.6" opacity=".7"/><circle cx="11" cy="9.6" r="1.3" fill="#fff2a8" stroke="none"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#4a7ac8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12 q6 -6 12 0 q-6 6 -12 0 Z" fill="#cfe6ff" opacity=".7" stroke="#8ac0ff"/><circle cx="8" cy="12" r="2" fill="#ffffff" stroke="#8ac0ff"/><path d="M14 12 h9" stroke="#ffffff" stroke-width="2.4"/><circle cx="22" cy="12" r="1.6" fill="#fff2a8" stroke="none"/><path d="M11 4 L11 8 M11 16 L11 20" stroke="#8ac0ff" stroke-width="1.2" opacity=".7"/></svg>`,
+    `<svg class="skill-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c8402a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6" stroke="#c8402a"/><circle cx="12" cy="12" r="5.4" stroke="#ffd76a"/><path d="M12 2.6 v4.2 M12 17.2 v4.2 M2.6 12 h4.2 M17.2 12 h4.2" stroke="#c8402a" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="#ffd76a" stroke="none"/><circle cx="12" cy="6.4" r="1.2" fill="#ff8a5a" stroke="none"/><circle cx="12" cy="17.6" r="1.2" fill="#ff8a5a" stroke="none"/><circle cx="6.4" cy="12" r="1.2" fill="#ff8a5a" stroke="none"/><circle cx="17.6" cy="12" r="1.2" fill="#ff8a5a" stroke="none"/></svg>`
+  ],
 };
 
 /* ★ 把触屏技能按钮的图标同步成当前职业的真实技能图标（未学习的格子稍后隐藏） */
@@ -6297,12 +6380,43 @@ const WEAPONS = [
       {name:'中场休息',key:'4',cost:0,cd:18.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·四',desc:'中场休息5秒：进食回复20%已损失生命，敌人定身但可以回血（只控不打，对敌人零伤害）'},
       {name:'两分投篮',key:'5',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·五',desc:'两分投篮：刷图小怪直接秒杀；Boss/对手命中扣其最大生命1/2、打铁扣1/4（不吃暴击/连携/减伤，飘字显示实际比例）；需1技能成功且敌人在变球窗口内'},
       {name:'三分投篮',key:'6',cost:0,cd:15.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'篮球·六',desc:'三分投篮：刷图小怪直接秒杀；Boss/对手命中扣其最大生命2/3、打铁扣1/3（不吃暴击/连携/减伤，飘字显示实际比例）；需1技能成功且敌人在变球窗口内'}
+    ] },
+  /* ===== ★★ v327 新三角色：厨神 / 摸金校尉 / 神枪手 ===== */
+  { id:'chef', name:'玄铁大勺', color:'#ffb24a', atkMul:1.10, dmgType:'phys',
+    combo:[ {type:'sweep',dmg:0.80,reach:120,windup:0.06,strike:0.06,recover:0.12,kb:140,sound:'bladeSwing'},{type:'sweep',dmg:0.88,reach:125,windup:0.06,strike:0.06,recover:0.13,kb:160,sound:'bladeSwing'},{type:'chop',dmg:0.98,reach:130,windup:0.08,strike:0.06,recover:0.15,kb:190,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:135,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'bladeSwing'},{type:'slam',dmg:2.60,reach:150,windup:0.16,strike:0.10,recover:0.30,kb:420,launch:true,sound:'bladeSwing'} ],
+    skills:[
+      {name:'颠勺',key:'1',cost:20,cd:5.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'厨神·颠勺',desc:'把敌人当菜颠起来：大勺自下往上猛挑，命中挑空定身 0.9 秒（不能移动跳跃，仍可放技能）'},
+      {name:'爆炒',key:'2',cost:25,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'厨神·爆炒',desc:'烈火快炒三段：敌人被颠在空中时每段额外 +30% 伤害'},
+      {name:'浇汁',key:'3',cost:30,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'厨神·浇汁',desc:'一勺浓汁泼上去：挂「酱汁」6 秒，最多叠 2 层，每层让敌人受到厨神的伤害 +18%'},
+      {name:'收汁',key:'4',cost:35,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'厨神·收汁',desc:'汤汁收紧：每层酱汁 +60% 伤害，同时火候 −4、自己回 6% 最大生命'},
+      {name:'盖锅盖',key:'5',cost:30,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'厨神·盖锅盖',desc:'铁锅盖扣住焖 1.4 秒（定身，每秒 8% 技能伤害），开盖时爆开 60% 并击退'},
+      {name:'满汉全席',key:'6',cost:70,cd:32.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'厨神·满汉全席',desc:'全席开锅 8 段连炸，每层酱汁多炸 1 段；收尾时火候 ≥8 追加「炸锅」150%；放完火候归 0'}
+    ] },
+  { id:'tomb', name:'洛阳铲', color:'#c9a86a', atkMul:1.12, dmgType:'phys',
+    combo:[ {type:'chop',dmg:0.92,reach:130,windup:0.07,strike:0.07,recover:0.13,kb:150,sound:'bladeSwing'},{type:'thrust',dmg:1.00,reach:135,windup:0.07,strike:0.06,recover:0.14,kb:175,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:140,windup:0.09,strike:0.07,recover:0.16,kb:205,sound:'bladeSwing'},{type:'chop',dmg:1.22,reach:145,windup:0.10,strike:0.08,recover:0.18,kb:240,sound:'bladeSwing'},{type:'slam',dmg:2.80,reach:155,windup:0.17,strike:0.10,recover:0.32,kb:440,launch:true,sound:'bladeSwing'} ],
+    skills:[
+      {name:'破土铲',key:'1',cost:15,cd:4.5,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.5,src:'摸金·破土铲',desc:'铲头猛铲地面，溅起土块造成 90% 伤害并小幅击退'},
+      {name:'挖洞',key:'2',cost:20,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.3,src:'摸金·挖洞',desc:'在身前挖一个盗洞（最多存 3 个、各留 12 秒）：敌人踩进洞里陷落 0.9 秒并吃 80% 伤害'},
+      {name:'遁地',key:'3',cost:30,cd:10.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'摸金·遁地',desc:'钻入最近的盗洞，1 秒后从另一处冒出（期间无敌），冒出瞬间周围 90% 伤害'},
+      {name:'探穴',key:'4',cost:25,cd:14.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'摸金·探穴',desc:'罗盘定穴 4 秒：看清对手冷却并挂「弱点」标记，期间对其伤害 +15%'},
+      {name:'开棺',key:'5',cost:35,cd:18.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'摸金·开棺',desc:'撬开随身古棺摸出宝物（20 秒）：摸金符伤害 +20% / 铜甲每击回血 2% / 老酒每击回 4 内力'},
+      {name:'寻龙点穴',key:'6',cost:70,cd:34.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'摸金·寻龙点穴',desc:'在敌人四周连挖三个洞成三角并引爆：每洞 100% + 陷落，站在中心的敌人三洞全吃'}
+    ] },
+  { id:'gunner', name:'六发左轮', color:'#ffd76a', atkMul:1.05, dmgType:'phys',
+    combo:[ {type:'thrust',dmg:0.80,reach:620,windup:0.05,strike:0.05,recover:0.10,kb:110,sound:'swordSwing'},{type:'thrust',dmg:0.86,reach:620,windup:0.05,strike:0.05,recover:0.11,kb:120,sound:'swordSwing'},{type:'thrust',dmg:0.94,reach:620,windup:0.06,strike:0.05,recover:0.12,kb:130,sound:'swordSwing'},{type:'thrust',dmg:1.02,reach:620,windup:0.06,strike:0.06,recover:0.13,kb:150,sound:'swordSwing'},{type:'slam',dmg:2.30,reach:620,windup:0.12,strike:0.08,recover:0.26,kb:300,launch:true,sound:'swordSwing'} ],
+    skills:[
+      {name:'装填',key:'1',cost:10,cd:3.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.0,src:'枪手·装填',desc:'1.1 秒装满六发（不可被打断）；弹仓未打完也能补满'},
+      {name:'两段瞬移连射',key:'2',cost:25,cd:9.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'枪手·瞬移连射',desc:'瞬移到敌人身侧射 3 发，再瞬移一次补 3 发；每发耗 1 弹'},
+      {name:'跳弹',key:'3',cost:30,cd:8.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.2,src:'枪手·跳弹',desc:'朝地面打一发反弹命中敌人，150% 伤害；耗 1 弹'},
+      {name:'翻滚射击',key:'4',cost:20,cd:9.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.9,src:'枪手·翻滚射击',desc:'侧后翻滚 0.3 秒无敌帧，甩出 2 发各 60%；耗 2 弹'},
+      {name:'拔枪对决',key:'5',cost:45,cd:16.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.2,src:'枪手·拔枪对决',desc:'蓄势 0.6 秒（可被打断）后一枪 220% + 枪伤 3 秒；对手在蓄势期冲刺则判「先手」额外 +80%'},
+      {name:'六连点名',key:'6',cost:65,cd:30.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'枪手·六连点名',desc:'朝目标连射 6 枚暴击子弹（刷图时所有目标各吃 6 发），放完弹仓清空'}
     ] }
 ];
 
 /* ★ 远程普攻武器：这些法系角色的普通攻击是发射投射物，而非近身挥击 */
 /* ★ v55：神弓手也走远程普攻——后羿射出的是实体弓箭，不是贴身挥砍 */
-const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1, devour:1, dice:1, hoops:1 };
+const RANGED_BASIC_WEAPONS = { herb:1, talisman:1, cauldron:1, zither:1, frost:1, strategist:1, painter:1, serpent:1, archer:1, bomber:1, wind:1, ghost:1, judge:1, chess:1, mirror:1, wealth:1, devour:1, dice:1, hoops:1, gunner:1 };
 
 /* ★★ v119 职业普攻最小间隔（秒）：整体放慢约 40%，让每一击更有分量、连击状态有存在感。
    闸门在 tryPlayerAttack 入口生效，狂点只会排队不会加快动作；连击计数只认真实打出的一击。
@@ -6316,7 +6430,9 @@ const BASIC_ATK_GAP = {
   poet:0.42, serpent:0.50, bomber:0.58, wind:0.38, earth:0.64,
   jiangshi:0.56, ghost:0.50, demon:0.48,
   /* ★v135 新增9职业攻速梯度 */
-  judge:1.00, chess:0.52, mirror:0.48, wealth:0.52, forge:0.62, ball:0.42, devour:0.58, spin:0.40, mole:0.66, dice:0.50
+  judge:1.00, chess:0.52, mirror:0.48, wealth:0.52, forge:0.62, ball:0.42, devour:0.58, spin:0.40, mole:0.66, dice:0.50,
+  /* ★v327 新三角色 */
+  chef:0.62, tomb:0.66, gunner:0.45
 };
 function basicAtkGap(p){
   const w = p && WEAPONS[p.weaponIdx];
@@ -6795,7 +6911,9 @@ const BASIC_SHOT = {
   /* 骰子：白瓷骰子（黑点骰面） */
   dice:     { color:'#f2ecff', glow:'#c9a8ff', core:'#5a3f8a', w:20, hh:22, speed:860, pierce:0 },
   /* 篮球终结者：橙色篮球（黑色筋沟） */
-  hoops:    { color:'#ff8a3d', glow:'#ffc078', core:'#5a2c10', w:22, hh:22, speed:840, pierce:0 }
+  hoops:    { color:'#ff8a3d', glow:'#ffc078', core:'#5a2c10', w:22, hh:22, speed:840, pierce:0 },
+  /* ★v327 神枪手：细长的银色左轮子弹（金色弹头拖尾） */
+  gunner: { color:'#ffd76a', glow:'#fff0b8', core:'#8a8f9a', w:14, hh:6, speed:1600, pierce:0 }
 };
 
 
@@ -7651,7 +7769,11 @@ const PVP_BALANCE = {
   spin:{hp:10620,mp:238,atk:34,spd:350,atkMul:1.09,crit:13,dodge:11,int:0,mpRegen:1.1,desc:'旋力风暴·高机动'},
   mole:{hp:11500,mp:218,atk:38,spd:285,atkMul:1.15,crit:7,dodge:2,int:0,mpRegen:0.95,desc:'钻地重锤·高攻高血低回避'},
   dice:{hp:10600,mp:248,atk:32,spd:325,atkMul:1.00,crit:8,dodge:5,int:50,mpRegen:0.8,desc:'摇骰定命·概率裁决·远程'},
-  hoops:{hp:10800,mp:0,atk:33,spd:320,atkMul:1.05,crit:8,dodge:5,int:40,mpRegen:0,desc:'球场裁决·投篮爆发·控制'}
+  hoops:{hp:10800,mp:0,atk:33,spd:320,atkMul:1.05,crit:8,dodge:5,int:40,mpRegen:0,desc:'球场裁决·投篮爆发·控制'},
+  /* ★★ v327 新三角色 PK 平衡 */
+  chef:{hp:11250,mp:238,atk:35,spd:300,atkMul:1.10,crit:11,dodge:4,int:20,mpRegen:1.2,desc:'灶火滚雪球·近距连打'},
+  tomb:{hp:11130,mp:232,atk:35,spd:288,atkMul:1.12,crit:7,dodge:5,int:30,mpRegen:1.15,desc:'地形控制·随机宝物'},
+  gunner:{hp:10380,mp:246,atk:34,spd:318,atkMul:1.05,crit:24,dodge:9,int:10,mpRegen:1.25,desc:'左轮远射·弹仓管理·高暴'}
 };
 /* ★★ v127 练习模式额外血量：在 PVP_BALANCE 基础上统一 +6000。
    只改变 makePvpPlayer / makePvpPlayerWithChar 创建出的对战实例，不改 PVP_BALANCE 表本身，
@@ -7767,7 +7889,11 @@ const SKILL_CAST_DUR = {
   spin:[300,420,520,340,520,1900],
   mole:[340,340,430,430,820,1140],
   dice:[2000,2000,2000,2000,2000,2000],
-  hoops:[800,800,1000,1500,1200,1200]
+  hoops:[800,800,1000,1500,1200,1200],
+  /* ★v327 新三角色演出锁：厨神连炒 / 摸金三角引爆 / 枪手六连点名 */
+  chef:[240,520,380,420,880,2600],
+  tomb:[240,360,900,340,560,2400],
+  gunner:[1300,900,320,420,760,2200]
 };
 function skillCastLockMs(wid, idx){
   const base = (typeof SKILL_CAST_DUR !== 'undefined' && SKILL_CAST_DUR[wid] && SKILL_CAST_DUR[wid][idx]) || 0;
@@ -13202,6 +13328,28 @@ const CHARACTERS = [
     color:'#ff8a3d',
     skillsUnlocked:[true,false,false,true,false,false],
     skillDesc:['变篮球', '能量饮料', '传球分身', '中场休息', '两分投篮', '三分投篮']
+  },
+  /* ===== ★★ v327 新三角色（现实职业 / 影视原型：厨神、摸金校尉、神枪手） ===== */
+  { id:'chef', name:'厨神', title:'灶王爷', weaponIdx:35, weaponType:'chef',
+    desc:'铁勺颠菜，火候滚雪球，把敌人当菜炒',
+    pal:{skin:'#f6dfc0', cloth:'#f2efe6', cloth2:'#2c3a58', belt:'#3f4c66', hat:'#22304a', pants:'#2c3a58'},
+    hp:5400, mp:86, atk:11, spd:250, crit:6,
+    color:'#ffb24a',
+    skillDesc:['颠勺', '爆炒', '浇汁', '收汁', '盖锅盖', '满汉全席']
+  },
+  { id:'tomb', name:'摸金校尉', title:'分金定穴', weaponIdx:36, weaponType:'tomb',
+    desc:'洛阳铲打洞，遁地探穴，随机宝物越摸越强',
+    pal:{skin:'#e2c49c', cloth:'#7c5c2e', cloth2:'#43301a', belt:'#c9a86a', hat:'#4a3520', pants:'#3a2a16'},
+    hp:5500, mp:82, atk:12, spd:232, crit:5,
+    color:'#c9a86a',
+    skillDesc:['破土铲', '挖洞', '遁地', '探穴', '开棺', '寻龙点穴']
+  },
+  { id:'gunner', name:'神枪手', title:'六发左轮', weaponIdx:37, weaponType:'gunner',
+    desc:'左轮远射，装填六发，弹仓管理型射手',
+    pal:{skin:'#f2d8bc', cloth:'#3a2a22', cloth2:'#241812', belt:'#c0392b', hat:'#201410', pants:'#2a1d16'},
+    hp:5100, mp:88, atk:11, spd:246, crit:12,
+    color:'#ffd76a',
+    skillDesc:['装填', '两段瞬移连射', '跳弹', '翻滚射击', '拔枪对决', '六连点名']
   }
 ];
 
@@ -22316,6 +22464,615 @@ function drawDreamEvent(){
   }
   ctx.globalAlpha = 1;
   ctx.restore();
+}
+
+;
+/* ===== js/19d_new3.js ===== */
+/* ===== ★★ v327 新三角色技能实现：厨神（chef）/ 摸金校尉（tomb）/ 神枪手（gunner） =====
+   设计口径：六招全部作用在敌人身上并直接造成伤害；百分比裁决走 wxPct，
+   常规伤害走 meleeAoe（练习/PK 由预算池收口，不吃免伤硬闸）。 */
+
+/* ---------- 通用小工具 ---------- */
+function v327Dmg(c, frac){
+  return (c.A || 1) * (V137_DMG[c.idx] || 16) * (frac === undefined ? 1 : frac);
+}
+function v327Spot(c, R){
+  return skSpot(c.p, c.tg, R || 132, 780);
+}
+function v327Fx(key, x, y, life, r, tint, dir, extra){
+  const o = { img:key, r:r || 130, sizeMul:1.55, anchorY:0.5, flashR:0, tint:tint || '255,255,255', facing:dir || 1 };
+  if(extra) Object.assign(o, extra);
+  addEffect('fxSprite', x, y, life || 0.5, o);
+}
+function v327Hold(t, sec, name, color){
+  if(!t || t.dead) return;
+  const now = (G && G.t) || 0;
+  t.rootT = Math.max(t.rootT || 0, sec);
+  t.statusMark = Object.assign({}, t.statusMark || {}, {
+    kind:'root', name:name || '定身', color:color || '#ffd166', until:now + sec, armAt:now, bonus:0 });
+}
+function v327Alive(t){ return !!(t && !t.dead && t.alive !== false); }
+
+/* ================= 厨神：火候 / 酱汁 ================= */
+function chefHeat(p){ return (p && p.chefHeat) || 0; }
+function chefSauce(foe){
+  if(!foe) return 0;
+  const now = (G && G.t) || 0;
+  if((foe.chefSauceUntil || 0) < now) return 0;
+  return foe.chefSauce || 0;
+}
+function chefBurn(p){
+  if(!p) return;
+  p.chefHeat = 0;
+  const now = (G && G.t) || 0;
+  if(!p.isAI) p.cbState = Object.assign({}, p.cbState || {}, {
+    kind:'silence', name:'糊锅', color:'#ff7a3d', until:now + 2.0, by:null, nextTick:0 });
+  p.hp = Math.max(1, p.hp - Math.max(1, Math.round((p.maxHp || 1) * 0.03)));
+  spawnText(p.x, p.y - 158, 170, '糊 锅！2 秒不能出招', '#ff7a3d', 20);
+  addEffect('explosion', p.x, p.y - 42, 0.6, { color:'#5a5a62', r:118 });
+  skShake(10, 0.05, '#ff7a3d');
+}
+function chefAddHeat(p, n){
+  if(!p) return;
+  p.chefHeat = Math.min(10, (p.chefHeat || 0) + (n === undefined ? 2 : n));
+  if(p.chefHeat >= 10) chefBurn(p);
+}
+function chefDmgMul(p, foe){
+  let k = 1;
+  const s = chefSauce(foe);
+  if(s > 0) k *= (1 + 0.18 * s);
+  return k;
+}
+
+/* 1 颠勺 */
+function castChefToss(){
+  const c = nxBegin(0, '颠 勺', '#ffb24a', true);
+  if(!c) return;
+  const p = c.p;
+  chefAddHeat(p, 2);
+  v327Fx('chef0', p.x + p.facing * 52, p.y - 76, 0.55, 150, '255,178,96', p.facing);
+  skAt(150, function(){
+    if(!G || !p || p.dead) return;
+    const s = v327Spot(c);
+    v327Fx('chef0', s.x, s.y - 46, 0.5, 150, '255,178,96', p.facing);
+    meleeAoe(p, s.x, s.y, 150, v327Dmg(c, 0.60), { kb:180, launch:true });
+    const foe = wxFoe(p);
+    if(v327Alive(foe)){
+      v327Hold(foe, 0.9, '颠勺·挑空', '#ffb24a');
+      spawnText(foe.x, foe.y - 130, 150, '挑空', '#ffc46a', 18);
+    }
+    skShake(7, 0.03, '#ffb24a');
+  });
+}
+
+/* 2 爆炒：三段，敌人浮空时每段 +30% */
+function castChefStir(){
+  const c = nxBegin(1, '爆 炒', '#ff8a3d', true);
+  if(!c) return;
+  const p = c.p;
+  chefAddHeat(p, 2);
+  for(let i = 0; i < 3; i++){
+    skAt(120 + i * 150, function(){
+      if(!G || !p || p.dead) return;
+      const s = v327Spot(c);
+      const foe = wxFoe(p);
+      const air = v327Alive(foe) && ((foe.h || 0) > 8 || (foe.rootT || 0) > 0);
+      const k = air ? 1.30 : 1;
+      v327Fx('chef1', s.x, s.y - 44, 0.42, 140, '255,140,70', p.facing);
+      meleeAoe(p, s.x, s.y, 145 + i * 8, v327Dmg(c, 0.45 * k), { kb:90 });
+      spawnParticles(s.x, s.y - 44, 8, { color:'#ffcf7a', angle:-Math.PI * 0.5, spread:0.9,
+        spMin:180, spMax:420, lifeMin:0.2, lifeMax:0.36, sizeMin:2, sizeMax:5, grav:320 });
+      if(i === 2) skShake(8, 0.04, '#ff8a3d');
+    });
+  }
+}
+
+/* 3 浇汁：挂酱汁（最多 2 层、6 秒） */
+function castChefSauce(){
+  const c = nxBegin(2, '浇 汁', '#a8412a', true);
+  if(!c) return;
+  const p = c.p;
+  chefAddHeat(p, 2);
+  skAt(180, function(){
+    if(!G || !p || p.dead) return;
+    const s = v327Spot(c);
+    v327Fx('chef2', s.x, s.y - 46, 0.55, 150, '200,110,60', p.facing);
+    meleeAoe(p, s.x, s.y, 150, v327Dmg(c, 0.90), { kb:120 });
+    const foe = wxFoe(p);
+    if(v327Alive(foe)){
+      const now = (G && G.t) || 0;
+      foe.chefSauce = Math.min(2, chefSauce(foe) + 1);
+      foe.chefSauceUntil = now + 6.0;
+      spawnText(foe.x, foe.y - 138, 150, '酱汁 ×' + foe.chefSauce, '#e8905a', 18);
+    }
+  });
+}
+
+/* 4 收汁：每层酱汁 +60%，火候 −4、回 6% 最大血 */
+function castChefReduce(){
+  const c = nxBegin(3, '收 汁', '#c8501a', true);
+  if(!c) return;
+  const p = c.p;
+  skAt(220, function(){
+    if(!G || !p || p.dead) return;
+    const s = v327Spot(c);
+    const foe = wxFoe(p);
+    const layers = chefSauce(foe);
+    v327Fx('chef3', s.x, s.y - 48, 0.6, 155, '255,110,80', p.facing);
+    addEffect('runeCircle', s.x, s.y - 10, 0.55, { color:'#c8501a', n:6, r:96, spin:-4 });
+    meleeAoe(p, s.x, s.y, 155, v327Dmg(c, 1.20 + 0.60 * layers), { kb:160 });
+    p.chefHeat = Math.max(0, chefHeat(p) - 4);
+    p.hp = Math.min(p.maxHp || 1, p.hp + Math.round((p.maxHp || 1) * 0.06));
+    spawnText(p.x, p.y - 160, 150, '火候 −4 · 回血 6%', '#9fe8b0', 18);
+    if(layers > 0) spawnText(s.x, s.y - 150, 150, '收汁 ×' + layers, '#ffb56a', 18);
+    skShake(9, 0.04, '#c8501a');
+  });
+}
+
+/* 5 盖锅盖：焖 1.4 秒，每秒 8%，开盖爆 60% 并击退 */
+function castChefLid(){
+  const c = nxBegin(4, '盖 锅 盖', '#cfd3da', true);
+  if(!c) return;
+  const p = c.p;
+  chefAddHeat(p, 2);
+  const foe0 = wxFoe(p);
+  const spot0 = v327Spot(c);
+  const lockX = { x: spot0.x, y: spot0.y };
+  skAt(120, function(){
+    if(!G || !p || p.dead) return;
+    const s = v327Spot(c);
+    lockX.x = s.x; lockX.y = s.y;
+    v327Fx('chef4', s.x, s.y - 60, 0.9, 150, '210,210,220', p.facing);
+    const foe = wxFoe(p);
+    if(v327Alive(foe)) v327Hold(foe, 1.4, '盖锅盖·焖', '#cfd3da');
+  });
+  for(let i = 0; i < 3; i++){
+    skAt(320 + i * 380, function(){
+      if(!G || !p || p.dead) return;
+      const foe = wxFoe(p);
+      const tx = v327Alive(foe) ? foe.x : lockX.x;
+      const ty = v327Alive(foe) ? foe.y : lockX.y;
+      if(v327Alive(foe)) v327Hold(foe, 0.5, '盖锅盖·焖', '#cfd3da');
+      meleeAoe(p, tx, ty, 110, v327Dmg(c, 0.08), { kb:0 });
+      spawnParticles(tx, ty - 60, 6, { color:'#dcdce4', angle:-Math.PI / 2, spread:1.1,
+        spMin:80, spMax:220, lifeMin:0.3, lifeMax:0.5, sizeMin:3, sizeMax:7, grav:-40 });
+    });
+  }
+  skAt(1500, function(){
+    if(!G || !p || p.dead) return;
+    const foe = wxFoe(p);
+    const tx = v327Alive(foe) ? foe.x : lockX.x;
+    const ty = v327Alive(foe) ? foe.y : lockX.y;
+    v327Fx('chef4', tx, ty - 52, 0.6, 165, '210,210,220', p.facing, { sizeMul:1.9 });
+    meleeAoe(p, tx, ty, 170, v327Dmg(c, 0.60), { kb:420, launch:true });
+    skShake(13, 0.06, '#cfd3da');
+  });
+}
+
+/* 6 满汉全席：8 段 + 每层酱汁 +1 段 + 收尾炸锅 */
+function castChefBanquet(){
+  const c = nxBegin(5, '满 汉 全 席', '#ffd76a', true);
+  if(!c) return;
+  const p = c.p;
+  const foe0 = wxFoe(p);
+  const layers = chefSauce(foe0);
+  const waves = Math.min(10, 8 + layers);
+  const hot = chefHeat(p) >= 8;
+  skCastPose(p, 2.4, '满汉全席', '#ffd76a', 40);
+  v327Fx('chef5', p.x + p.facing * 40, p.y - 60, 1.0, 240, '255,190,90', p.facing, { sizeMul:2.2 });
+  addEffect('runeCircle', p.x, p.y - 12, 1.0, { color:'#ffd76a', n:8, r:140, spin:5 });
+  for(let i = 0; i < waves; i++){
+    skAt(260 + i * 190, function(){
+      if(!G || !p || p.dead) return;
+      const s = v327Spot(c);
+      v327Fx('chef5', s.x, s.y - 52, 0.42, 150, '255,190,90', p.facing);
+      meleeAoe(p, s.x, s.y, 150 + (i % 2) * 18, v327Dmg(c, 0.45), { kb: 60 + i * 12 });
+      skShake(5 + (i % 3) * 2, 0.02, '#ffd76a');
+    });
+  }
+  if(hot){
+    skAt(260 + waves * 190 + 120, function(){
+      if(!G || !p || p.dead) return;
+      const s = v327Spot(c);
+      v327Fx('chef5', s.x, s.y - 56, 0.8, 240, '255,120,60', p.facing, { sizeMul:2.4 });
+      addEffect('explosion', s.x, s.y - 40, 0.6, { color:'#ff8a3d', r:200 });
+      meleeAoe(p, s.x, s.y, 210, v327Dmg(c, 1.50), { kb:520, launch:true });
+      spawnText(s.x, s.y - 160, 170, '炸 锅', '#ff8a3d', 26);
+      skShake(18, 0.08, '#ff8a3d');
+    });
+  }
+  skAt(260 + waves * 190 + 400, function(){ if(p) p.chefHeat = 0; });
+}
+
+/* ================= 摸金校尉：盗洞 / 宝物 ================= */
+function tombHoles(p){
+  const now = (G && G.t) || 0;
+  if(!p.tombHoleList) p.tombHoleList = [];
+  p.tombHoleList = p.tombHoleList.filter(function(h){ return h && h.until > now; });
+  return p.tombHoleList;
+}
+function tombAddHole(p, x, y){
+  const now = (G && G.t) || 0;
+  const list = tombHoles(p);
+  list.push({ x:x, y:y, until: now + 12 });
+  while(list.length > 3) list.shift();
+  addEffect('groundCrack', x, y, 0.9, { color:'#8a6a3a', r:52 });
+  addEffect('runeCircle', x, y - 4, 0.8, { color:'#5ad8f0', n:5, r:44, spin:2 });
+  return list[list.length - 1];
+}
+function tombMark(foe){
+  const now = (G && G.t) || 0;
+  return !!(foe && (foe.tombWeakUntil || 0) > now);
+}
+function tombBuffMul(p, foe){
+  const now = (G && G.t) || 0;
+  let k = 1;
+  if((p.tombBuffUntil || 0) > now && p.tombBuff === 'dmg') k *= 1.20;
+  if(tombMark(foe)) k *= 1.15;
+  return k;
+}
+function tombOnHit(p){
+  const now = (G && G.t) || 0;
+  if((p.tombBuffUntil || 0) <= now) return;
+  if(p.tombBuff === 'mp') p.mp = Math.min(p.maxMp || 1, p.mp + 4);
+  else if(p.tombBuff === 'armor') p.hp = Math.min(p.maxHp || 1, p.hp + Math.round((p.maxHp || 1) * 0.02));
+}
+
+/* 1 破土铲 */
+function castTombDig(){
+  const c = nxBegin(0, '破 土 铲', '#c9a86a', true);
+  if(!c) return;
+  const p = c.p;
+  skAt(140, function(){
+    if(!G || !p || p.dead) return;
+    const s = v327Spot(c);
+    v327Fx('tomb0', s.x, s.y - 44, 0.5, 145, '220,186,120', p.facing);
+    meleeAoe(p, s.x, s.y, 145, v327Dmg(c, 0.90) * tombBuffMul(p, wxFoe(p)), { kb:210 });
+    addEffect('groundCrack', s.x, s.y, 0.5, { color:'#8a6a3a', r:76 });
+    tombOnHit(p);
+  });
+}
+
+/* 2 挖洞：留洞 + 踩洞陷落 */
+function castTombHole(){
+  const c = nxBegin(1, '挖 洞', '#5ad8f0', true);
+  if(!c) return;
+  const p = c.p;
+  const s = v327Spot(c);
+  const hy = s.y;
+  skAt(160, function(){
+    if(!G || !p || p.dead) return;
+    const h = tombAddHole(p, p.x + p.facing * 74, hy);
+    v327Fx('tomb1', h.x, h.y - 30, 0.7, 130, '120,220,235', p.facing);
+    const foe = wxFoe(p);
+    if(v327Alive(foe) && Math.abs(foe.x - h.x) < 90 && Math.abs((foe.y || 0) - h.y) < 70){
+      v327Hold(foe, 0.9, '盗洞·陷落', '#5ad8f0');
+      meleeAoe(p, foe.x, foe.y, 100, v327Dmg(c, 0.80) * tombBuffMul(p, foe), { kb:60 });
+      spawnText(foe.x, foe.y - 132, 150, '陷 落', '#5ad8f0', 18);
+      tombOnHit(p);
+    }
+  });
+}
+
+/* 3 遁地：钻进最近的洞，再从另一处冒出 */
+function castTombDive(){
+  const c = nxBegin(2, '遁 地', '#5ad8f0', false);
+  if(!c) return;
+  const p = c.p;
+  const list = tombHoles(p);
+  const from = list.length ? list[0] : null;
+  p.invuln = Math.max(p.invuln || 0, 1.0);
+  v327Fx('tomb2', from ? from.x : p.x, (from ? from.y : p.y) - 30, 0.7, 150, '110,210,240', p.facing);
+  spawnText(p.x, p.y - 150, 150, '遁 地', '#5ad8f0', 20);
+  skAt(650, function(){
+    if(!G || !p || p.dead) return;
+    const foe = wxFoe(p);
+    const baseX = from ? from.x : p.x;
+    let tx = p.x + p.facing * 160;
+    if(v327Alive(foe)){
+      const side = foe.x > p.x ? -1 : 1;
+      tx = Math.max(80, Math.min((G.worldW || VW) - 80, foe.x + side * 120));
+    } else {
+      tx = Math.max(80, Math.min((G.worldW || VW) - 80, baseX + p.facing * 200));
+    }
+    p.x = tx;
+    p.invuln = Math.max(p.invuln || 0, 0.2);
+    v327Fx('tomb2', p.x, p.y - 34, 0.6, 160, '110,210,240', p.facing, { sizeMul:1.9 });
+    addEffect('groundCrack', p.x, p.y, 0.6, { color:'#c9a86a', r:88 });
+    meleeAoe(p, p.x, p.y, 150, v327Dmg(c, 0.90) * tombBuffMul(p, wxFoe(p)), { kb:260 });
+    tombOnHit(p);
+    skShake(9, 0.04, '#5ad8f0');
+  });
+}
+
+/* 4 探穴：挂弱点 +15%，小比例伤害 */
+function castTombDetect(){
+  const c = nxBegin(3, '探 穴', '#5ad8f0', false);
+  if(!c) return;
+  const p = c.p;
+  addEffect('runeCircle', p.x, p.y - 60, 1.0, { color:'#5ad8f0', n:8, r:120, spin:3 });
+  v327Fx('tomb3', p.x, p.y - 56, 0.8, 150, '120,215,245', p.facing);
+  skAt(420, function(){
+    if(!G || !p || p.dead) return;
+    const foe = wxFoe(p);
+    if(!v327Alive(foe)) return;
+    const now = (G && G.t) || 0;
+    foe.tombWeakUntil = now + 4.0;
+    wxPct(p, foe, 3, '探穴 -3%', '#5ad8f0');
+    v327Fx('tomb3', foe.x, foe.y - 60, 0.7, 120, '120,215,245', p.facing);
+    spawnText(foe.x, foe.y - 150, 160, '弱 点 ×4 秒', '#9fe8ff', 18);
+    skShake(6, 0.03, '#5ad8f0');
+  });
+}
+
+/* 5 开棺：随机宝物 20 秒 */
+function castTombCoffin(){
+  const c = nxBegin(4, '开 棺', '#ffd76a', true);
+  if(!c) return;
+  const p = c.p;
+  v327Fx('tomb4', p.x + p.facing * 60, p.y - 40, 0.9, 170, '255,214,140', p.facing);
+  skAt(380, function(){
+    if(!G || !p || p.dead) return;
+    const now = (G && G.t) || 0;
+    const r = Math.random();
+    let name = '摸金符 · 伤害 +20%', col = '#ffd76a';
+    if(r < 0.34){ p.tombBuff = 'dmg'; }
+    else if(r < 0.67){ p.tombBuff = 'armor'; name = '铜甲 · 每击回 2% 血'; col = '#c8d8ff'; }
+    else { p.tombBuff = 'mp'; name = '老酒 · 每击回 4 内力'; col = '#9fe8ff'; }
+    p.tombBuffUntil = now + 20;
+    spawnText(p.x, p.y - 168, 180, name, col, 20);
+    v327Fx('tomb4', p.x, p.y - 50, 0.6, 160, '255,214,140', p.facing, { sizeMul:1.9 });
+    /* 棺材也要拍到人：给一记小比例实伤，避免「只开箱不打人」 */
+    const foe = wxFoe(p);
+    if(v327Alive(foe)) wxPct(p, foe, 4, '开棺 -4%', '#ffd76a');
+    skShake(10, 0.05, '#ffd76a');
+  });
+}
+
+/* 6 寻龙点穴：敌人四周三洞成三角并引爆 */
+function castTombDragon(){
+  const c = nxBegin(5, '寻 龙 点 穴', '#5ad8f0', false);
+  if(!c) return;
+  const p = c.p;
+  skCastPose(p, 2.0, '寻龙点穴', '#5ad8f0', 40);
+  skAt(260, function(){
+    if(!G || !p || p.dead) return;
+    const foe = wxFoe(p);
+    const cx = v327Alive(foe) ? foe.x : p.x + p.facing * 260;
+    const cy = v327Alive(foe) ? (foe.y || p.y) : p.y;
+    const holes = [];
+    const R = 130;
+    for(let i = 0; i < 3; i++){
+      const a = -Math.PI / 2 + i * (Math.PI * 2 / 3);
+      const hx = cx + Math.cos(a) * R;
+      const hy = cy + Math.sin(a) * 26;
+      holes.push({ x:hx, y:hy });
+      const h = tombAddHole(p, hx, hy);
+      v327Fx('tomb1', hx, hy - 24, 0.9, 120, '120,220,235', p.facing);
+      addEffect('groundCrack', hx, hy, 0.8, { color:'#5ad8f0', r:64 });
+    }
+    addEffect('runeCircle', cx, cy - 6, 1.2, { color:'#5ad8f0', n:9, r:150, spin:6 });
+    for(let i = 0; i < 3; i++){
+      skAt(700 + i * 240, function(){
+        if(!G || !p || p.dead) return;
+        const h = holes[i];
+        v327Fx('tomb5', h.x, h.y - 50, 0.55, 180, '120,220,250', p.facing, { sizeMul:2.0 });
+        addEffect('explosion', h.x, h.y - 30, 0.5, { color:'#5ad8f0', r:150 });
+        meleeAoe(p, h.x, h.y, 170, v327Dmg(c, 1.00), { kb:260 });
+        const foe2 = wxFoe(p);
+        if(v327Alive(foe2) && Math.abs(foe2.x - h.x) < 130) v327Hold(foe2, 0.7, '地陷', '#5ad8f0');
+        skShake(12, 0.05, '#5ad8f0');
+      });
+    }
+    skAt(1480, function(){
+      if(!G || !p || p.dead) return;
+      v327Fx('tomb5', cx, cy - 70, 0.9, 230, '120,220,250', p.facing, { sizeMul:2.4 });
+      spawnText(cx, cy - 170, 170, '龙 脉 爆', '#9fe8ff', 26);
+      skShake(18, 0.08, '#5ad8f0');
+    });
+  });
+}
+
+/* ================= 神枪手：弹仓 ================= */
+function gunAmmo(p){
+  if(!p) return 0;
+  if(p.gunAmmo === undefined || p.gunAmmo === null) p.gunAmmo = 6;
+  return p.gunAmmo;
+}
+function gunTake(p, n){
+  p.gunAmmo = Math.max(0, gunAmmo(p) - n);
+  return p.gunAmmo;
+}
+function gunShotFx(p, tx, ty, key, tint){
+  v327Fx(key || 'gunner1', tx, ty, 0.34, 120, tint || '190,225,255', p.facing);
+  spawnParticles(p.x + p.facing * 30, p.y - 74, 4, { color:'#ffe6a8', angle:Math.atan2(ty - (p.y - 74), tx - p.x),
+    spread:0.14, spMin:900, spMax:1500, lifeMin:0.12, lifeMax:0.2, sizeMin:2, sizeMax:4 });
+}
+
+/* 1 装填：1.1 秒不可打断 */
+function castGunReload(){
+  const c = nxBegin(0, '装 填', '#ffd76a', false);
+  if(!c) return;
+  const p = c.p;
+  p.gunAmmo = 0;
+  skCastPose(p, 1.35, '装填 6 发', '#ffd76a', 34);
+  addEffect('runeCircle', p.x, p.y - 50, 1.1, { color:'#ffd76a', n:6, r:66, spin:8 });
+  skAt(560, function(){
+    if(!G || !p || p.dead) return;
+    spawnParticles(p.x, p.y - 78, 10, { color:'#ffe6a8', angle:-Math.PI * 0.5, spread:1.6,
+      spMin:60, spMax:150, lifeMin:0.3, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:-30 });
+  });
+  skAt(1100, function(){
+    if(!G || !p || p.dead) return;
+    p.gunAmmo = 6;
+    v327Fx('gunner0', p.x, p.y - 70, 0.5, 140, '255,214,140', p.facing);
+    spawnText(p.x, p.y - 158, 150, '弹仓 6/6', '#ffd76a', 18);
+  });
+}
+
+/* 2 两段瞬移连射：3 + 3 发 */
+function castGunBlink(){
+  const c = nxBegin(1, '瞬 移 连 射', '#ffd76a', false);
+  if(!c) return;
+  const p = c.p;
+  const ammoCost = 6;
+  const volley = function(offset){
+    if(!G || !p || p.dead) return;
+    const foe = wxFoe(p);
+    if(!v327Alive(foe)) return;
+    const side = (offset % 2 === 0) ? -1 : 1;
+    let nx2 = foe.x + side * 150;
+    nx2 = Math.max(60, Math.min((G.worldW || VW) - 60, nx2));
+    p.x = nx2;
+    p.facing = foe.x >= p.x ? 1 : -1;
+    v327Fx('gunner1', p.x, p.y - 66, 0.45, 150, '190,225,255', p.facing);
+    for(let i = 0; i < 3; i++){
+      skAt(90 + i * 110, function(){
+        if(!G || !p || p.dead) return;
+        const t = wxFoe(p);
+        if(!v327Alive(t)) return;
+        gunShotFx(p, t.x, t.y - 70);
+        meleeAoe(p, t.x, t.y, 96, v327Dmg(c, 0.70), { kb:70 });
+      });
+    }
+  };
+  gunTake(p, ammoCost);
+  v327Fx('gunner1', p.x, p.y - 60, 0.5, 160, '190,225,255', p.facing);
+  skAt(150, function(){ volley(0); });
+  skAt(760, function(){ volley(1); });
+  skAt(1240, function(){
+    if(!p || p.dead) return;
+    spawnText(p.x, p.y - 152, 150, '弹仓 ' + gunAmmo(p) + '/6', '#ffd76a', 17);
+    skShake(7, 0.03, '#ffd76a');
+  });
+}
+
+/* 3 跳弹：打地反弹 */
+function castGunRicochet(){
+  const c = nxBegin(2, '跳 弹', '#ffd76a', false);
+  if(!c) return;
+  const p = c.p;
+  gunTake(p, 1);
+  skAt(120, function(){
+    if(!G || !p || p.dead) return;
+    const gx = p.x + p.facing * 150, gy = p.y;
+    v327Fx('gunner2', gx, gy - 20, 0.45, 130, '255,230,160', p.facing);
+    addEffect('groundCrack', gx, gy, 0.4, { color:'#ffd76a', r:56 });
+    skShake(5, 0.02, '#ffd76a');
+  });
+  skAt(380, function(){
+    if(!G || !p || p.dead) return;
+    const t = wxFoe(p);
+    const tx = v327Alive(t) ? t.x : p.x + p.facing * 320;
+    const ty = v327Alive(t) ? t.y : p.y;
+    v327Fx('gunner2', tx, ty - 64, 0.45, 140, '255,230,160', p.facing, { sizeMul:1.9 });
+    meleeAoe(p, tx, ty, 130, v327Dmg(c, 1.50), { kb:150 });
+    addEffect('hitRing', tx, ty - 40, 0.4, { color:'#ffd76a', r:86 });
+  });
+}
+
+/* 4 翻滚射击：0.3 秒无敌 + 2 发 */
+function castGunRoll(){
+  const c = nxBegin(3, '翻 滚 射 击', '#dcdce4', false);
+  if(!c) return;
+  const p = c.p;
+  gunTake(p, 2);
+  p.invuln = Math.max(p.invuln || 0, 0.3);
+  const dir = -(p.facing || 1);
+  p.x = Math.max(60, Math.min((G.worldW || VW) - 60, p.x + dir * 130));
+  v327Fx('gunner3', p.x, p.y - 40, 0.4, 150, '225,230,240', p.facing);
+  spawnParticles(p.x, p.y - 10, 10, { color:'#dcdce4', angle:0, spread:2.2,
+    spMin:80, spMax:220, lifeMin:0.25, lifeMax:0.45, sizeMin:3, sizeMax:7, grav:-20 });
+  for(let i = 0; i < 2; i++){
+    skAt(220 + i * 140, function(){
+      if(!G || !p || p.dead) return;
+      const t = wxFoe(p);
+      if(!v327Alive(t)) return;
+      gunShotFx(p, t.x, t.y - 70);
+      meleeAoe(p, t.x, t.y, 100, v327Dmg(c, 0.60), { kb:80 });
+    });
+  }
+}
+
+/* 5 拔枪对决：蓄势后 220% + 枪伤 dot */
+function castGunDuel(){
+  const c = nxBegin(4, '拔 枪 对 决', '#9fd0ff', false);
+  if(!c) return;
+  const p = c.p;
+  p.gunAmmo = Math.max(0, gunAmmo(p) - 1);
+  skCastPose(p, 0.7, '拔枪对决', '#9fd0ff', 34);
+  addEffect('runeCircle', p.x, p.y - 66, 0.6, { color:'#9fd0ff', n:6, r:64, spin:6 });
+  skAt(700, function(){
+    if(!G || !p || p.dead) return;
+    const t = wxFoe(p);
+    if(!v327Alive(t)) return;
+    let k = 2.20;
+    if(t.isAI && (t.dodgeT || 0) > 0) k += 0.80;
+    v327Fx('gunner4', t.x, t.y - 66, 0.6, 170, '180,215,255', p.facing, { sizeMul:2.0 });
+    meleeAoe(p, t.x, t.y, 150, v327Dmg(c, k), { kb:280 });
+    const now = (G && G.t) || 0;
+    t.gunWoundUntil = now + 3.0;
+    t.gunWoundTick = now;
+    spawnText(t.x, t.y - 150, 160, '枪伤 3 秒', '#9fd0ff', 18);
+    skShake(14, 0.06, '#9fd0ff');
+  });
+  for(let i = 1; i <= 6; i++){
+    skAt(1000 + i * 500, function(){
+      if(!G || !p || p.dead) return;
+      const t = wxFoe(p);
+      if(!v327Alive(t)) return;
+      const now = (G && G.t) || 0;
+      if((t.gunWoundUntil || 0) <= now) return;
+      wxPct(p, t, 0.7, '枪伤', '#9fd0ff');
+    });
+  }
+}
+
+/* 6 六连点名：6 发暴击，刷图全目标 */
+function castGunSix(){
+  const c = nxBegin(5, '六 连 点 名', '#ff8a5a', false);
+  if(!c) return;
+  const p = c.p;
+  skCastPose(p, 1.9, '六连点名', '#ff8a5a', 40);
+  const volley = function(){
+    if(!G || !p || p.dead) return;
+    const t = wxFoe(p);
+    if(G && G.isPvp){
+      if(!v327Alive(t)) return;
+      for(let i = 0; i < 6; i++){
+        skAt(120 + i * 150, function(){
+          if(!G || !p || p.dead) return;
+          const t2 = wxFoe(p);
+          if(!v327Alive(t2)) return;
+          gunShotFx(p, t2.x, t2.y - 70, 'gunner5', '255,180,90');
+          meleeAoe(p, t2.x, t2.y, 110, v327Dmg(c, 0.60), { kb:60 });
+          skShake(6, 0.02, '#ff8a5a');
+        });
+      }
+    } else {
+      /* 刷图：全屏目标各吃 6 发 */
+      const list = [];
+      if(G && G.enemies) for(const e of G.enemies){ if(e && e.alive) list.push(e); }
+      for(let i = 0; i < 6; i++){
+        skAt(120 + i * 150, function(){
+          if(!G || !p || p.dead) return;
+          for(const e of list){
+            if(!e || !e.alive) continue;
+            gunShotFx(p, e.x, e.y - 70, 'gunner5', '255,180,90');
+            meleeAoe(p, e.x, e.y, 120, v327Dmg(c, 0.60), { kb:40 });
+            addEffect('hitRing', e.x, e.y - 40, 0.3, { color:'#ff8a5a', r:76 });
+          }
+          skShake(8, 0.03, '#ff8a5a');
+        });
+      }
+    }
+  };
+  volley();
+  skAt(1400, function(){
+    if(!p || p.dead) return;
+    p.gunAmmo = 0;
+    spawnText(p.x, p.y - 158, 160, '弹仓 0/6', '#ff8a5a', 18);
+  });
 }
 
 ;
@@ -32886,7 +33643,11 @@ const SKILL_FUNCS = {
   spin:[castSpinWhip, castSpinBoomerang, castSpinSlam, castSpinOrbit, castSpinKick, castSpinAll],
   mole:[castMoleHammer, castMoleDig, castMoleSpike, castMoleRush, castMoleQuake, castMoleShake],
   dice:[castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll, castDiceRoll],
-  hoops:[castHoopsBall, castHoopsDrink, castHoopsPass, castHoopsRest, castHoopsTwo, castHoopsThree]
+  hoops:[castHoopsBall, castHoopsDrink, castHoopsPass, castHoopsRest, castHoopsTwo, castHoopsThree],
+  /* ★v327 新三角色：厨神 / 摸金校尉 / 神枪手（实现在 js/19d_new3.js） */
+  chef:[castChefToss, castChefStir, castChefSauce, castChefReduce, castChefLid, castChefBanquet],
+  tomb:[castTombDig, castTombHole, castTombDive, castTombDetect, castTombCoffin, castTombDragon],
+  gunner:[castGunReload, castGunBlink, castGunRicochet, castGunRoll, castGunDuel, castGunSix]
 };
 
 /* =====================================================================
