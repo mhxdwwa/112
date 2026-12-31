@@ -1034,24 +1034,24 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=328');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=328');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=328');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=328');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=328');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=328');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=328');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=328');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=328');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=328');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=328');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=328');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=328');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=328');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=328');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=328');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=328');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=328');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=329');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=329');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=329');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=329');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=329');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=329');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=329');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=329');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=329');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=329');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=329');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=329');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=329');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=329');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=329');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=329');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=329');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=329');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1484,13 +1484,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=328', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=329', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=328', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=329', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=328', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=329', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -22510,6 +22510,8 @@ function v328Hold(t, sec, name, color){
     kind:'root', name:name || '定身', color:color || '#ffd166', until:now + sec, armAt:now, bonus:0 });
 }
 function v328Alive(t){ return !!(t && !t.dead && t.alive !== false); }
+/* 演出回调统一守卫：回合结束/角色死亡后残留的定时段一律不结算 */
+function v328Go(p){ return !!(G && p && !p.dead && (typeof gameState === 'undefined' || gameState === 'playing')); }
 function v328ClampX(x){
   const L = (typeof WORLD_L !== 'undefined') ? WORLD_L : 60;
   const R = (typeof WORLD_R !== 'undefined') ? WORLD_R : ((G && G.worldW) || VW) - 60;
@@ -22586,7 +22588,7 @@ function castChefToss(){
   chefAddHeat(p, 2);
   v328Fx('chef0', p.x + p.facing * 52, p.y - 76, 0.5, 150, '255,178,96', p.facing);
   skAt(150, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const s = v328Spot(c);
     v328Fx('chef0', s.x, s.y - 46, 0.55, 155, '255,178,96', p.facing);
     meleeAoe(p, s.x, s.y, 152, v328Dmg(c, 0.55), { kb:60, launch:true });
@@ -22608,7 +22610,7 @@ function castChefStir(){
   chefAddHeat(p, 2);
   for(let i = 0; i < 3; i++){
     skAt(110 + i * 140, function(){
-      if(!G || !p || p.dead) return;
+      if(!v328Go(p)) return;
       const s = v328Spot(c);
       const foe = wxFoe(p);
       const air = v328Alive(foe) && ((foe.h || 0) > 8 || (foe.rootT || 0) > 0);
@@ -22629,7 +22631,7 @@ function castChefSauce(){
   const p = c.p;
   chefAddHeat(p, 2);
   skAt(170, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const s = v328Spot(c);
     v328Fx('chef2', s.x, s.y - 46, 0.55, 150, '200,110,60', p.facing);
     meleeAoe(p, s.x, s.y, 150, v328Dmg(c, 0.85), { kb:110 });
@@ -22649,7 +22651,7 @@ function castChefReduce(){
   if(!c) return;
   const p = c.p;
   skAt(200, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const s = v328Spot(c);
     const foe = wxFoe(p);
     const layers = chefSauce(foe);
@@ -22673,7 +22675,7 @@ function castChefLid(){
   chefAddHeat(p, 2);
   const lock = { x:0, y:0 };
   skAt(110, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const s = v328Spot(c);
     lock.x = s.x; lock.y = s.y;
     v328Fx('chef4', s.x, s.y - 60, 0.9, 150, '210,210,220', p.facing);
@@ -22682,7 +22684,7 @@ function castChefLid(){
   });
   for(let i = 0; i < 3; i++){
     skAt(320 + i * 380, function(){
-      if(!G || !p || p.dead) return;
+      if(!v328Go(p)) return;
       const foe = wxFoe(p);
       const tx = v328Alive(foe) ? foe.x : lock.x;
       const ty = v328Alive(foe) ? foe.y : lock.y;
@@ -22693,7 +22695,7 @@ function castChefLid(){
     });
   }
   skAt(1500, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const foe = wxFoe(p);
     const tx = v328Alive(foe) ? foe.x : lock.x;
     const ty = v328Alive(foe) ? foe.y : lock.y;
@@ -22718,7 +22720,7 @@ function castChefBanquet(){
   v328Bill('chef5', p.x + p.facing * 26, p.y - 96, 1.0, 340, { anchorY:0.5, alpha:0.92, facing:p.facing });
   addEffect('runeCircle', p.x, p.y - 12, 1.1, { color:'#ffb24a', n:10, r:190, spin:5 });
   skAt(230, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     v328Fx('chef5', p.x, p.y - 70, 0.9, 230, '255,190,90', p.facing, { sizeMul:4.6, anchorY:0.5 });
     addEffect('explosion', p.x, p.y - 40, 0.6, { color:'#ff8a3d', r:150 });
     addEffect('shockWave', p.x, p.y, 0.5, { facing:p.facing, r:240, color:'#ffd76a' });
@@ -22727,7 +22729,7 @@ function castChefBanquet(){
   /* ② 八道菜从天而降，一道一道砸在敌人身上 */
   for(let i = 0; i < waves; i++){
     skAt(420 + i * 185, function(){
-      if(!G || !p || p.dead) return;
+      if(!v328Go(p)) return;
       const s = v328Spot(c);
       v328Fx('chef5', s.x, s.y - 78, 0.46, 150, '255,190,90', p.facing,
         { sizeMul:3.0, fromY:s.y - 470, fromX:s.x - p.facing * 60 });
@@ -22742,7 +22744,7 @@ function castChefBanquet(){
   /* ③ 火候够热 → 炸锅收尾；不够也有一锅端 */
   const endAt = 420 + waves * 185;
   skAt(endAt + 60, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const s = v328Spot(c);
     v328Bill('chef5', s.x, s.y - 92, 1.0, 520, { anchorY:0.5, alpha:0.98, facing:p.facing });
     addEffect('explosion', s.x, s.y - 40, 0.7, { color:'#ff8a3d', r:230 });
@@ -22809,7 +22811,7 @@ function castTombDig(){
   if(!c) return;
   const p = c.p;
   skAt(140, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const s = v328Spot(c);
     v328Fx('tomb0', s.x, s.y - 44, 0.5, 145, '220,186,120', p.facing);
     meleeAoe(p, s.x, s.y, 146, v328Dmg(c, 0.90) * tombBuffMul(p, wxFoe(p)), { kb:210 });
@@ -22824,7 +22826,7 @@ function castTombHole(){
   if(!c) return;
   const p = c.p;
   skAt(150, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const s = v328Spot(c);
     const foe = wxFoe(p);
     const hx = v328Alive(foe) ? foe.x : s.x;
@@ -22841,7 +22843,7 @@ function castTombHole(){
   });
   /* 洞口陷阱：落下之后 0.6 秒内还会再咬一次走位失误的敌人 */
   skAt(700, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const foe = wxFoe(p);
     if(!v328Alive(foe)) return;
     if(tombHoleBonus(p, foe)){
@@ -22862,7 +22864,7 @@ function castTombDive(){
   v328Fx('tomb2', from ? from.x : p.x, (from ? from.y : p.y) - 26, 0.7, 150, '110,210,240', p.facing);
   spawnText(p.x, p.y - 150, 150, '遁 地', '#5ad8f0', 20);
   skAt(680, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const foe = wxFoe(p);
     let tx;
     if(v328Alive(foe)){
@@ -22893,7 +22895,7 @@ function castTombDetect(){
   addEffect('runeCircle', p.x, p.y - 60, 1.0, { color:'#5ad8f0', n:8, r:125, spin:3 });
   v328Fx('tomb3', p.x, p.y - 56, 0.8, 150, '120,215,245', p.facing);
   skAt(400, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const foe = wxFoe(p);
     if(!v328Alive(foe)) return;
     const now = (G && G.t) || 0;
@@ -22912,7 +22914,7 @@ function castTombCoffin(){
   const p = c.p;
   v328Fx('tomb4', p.x + p.facing * 60, p.y - 40, 0.9, 170, '255,214,140', p.facing);
   skAt(360, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const now = (G && G.t) || 0;
     const r = Math.random();
     let name = '摸金符 · 伤害 +20%', col = '#ffd76a';
@@ -22938,7 +22940,7 @@ function castTombDragon(){
   v328Bill('tomb3', p.x, p.y - 118, 1.1, 400, { anchorY:0.5, alpha:0.94, facing:p.facing });
   addEffect('runeCircle', p.x, p.y - 14, 1.2, { color:'#5ad8f0', n:10, r:200, spin:5 });
   skAt(300, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const foe = wxFoe(p);
     const cx = v328Alive(foe) ? foe.x : p.x + p.facing * 260;
     const cy = v328Alive(foe) ? (foe.y || p.y) : p.y;
@@ -22957,7 +22959,7 @@ function castTombDragon(){
     /* 三洞连环：每洞一炸，附龙影大图 */
     for(let i = 0; i < 3; i++){
       skAt(800 + i * 260, function(){
-        if(!G || !p || p.dead) return;
+        if(!v328Go(p)) return;
         const h = holes[i];
         v328Fx('tomb5', h.x, h.y - 52, 0.55, 190, '120,220,250', p.facing, { sizeMul:3.2 });
         v328Bill('tomb5', h.x, h.y - 62, 0.55, 260, { anchorY:0.5, alpha:0.9, facing:p.facing });
@@ -22971,7 +22973,7 @@ function castTombDragon(){
     }
     /* 龙脉贯顶：龙形气流从天上贯下来，敌人被定住吃满 */
     skAt(1720, function(){
-      if(!G || !p || p.dead) return;
+      if(!v328Go(p)) return;
       const foe3 = wxFoe(p);
       const tx = v328Alive(foe3) ? foe3.x : cx;
       const ty = v328Alive(foe3) ? (foe3.y || cy) : cy;
@@ -23025,12 +23027,12 @@ function castGunReload(){
   skCastPose(p, 1.2, '装填 6 发', '#ffd76a', 34);
   addEffect('runeCircle', p.x, p.y - 50, 1.1, { color:'#ffd76a', n:6, r:62, spin:8 });
   skAt(560, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     spawnParticles(p.x, p.y - 78, 10, { color:'#ffe6a8', angle:-Math.PI * 0.5, spread:1.6,
       spMin:60, spMax:150, lifeMin:0.3, lifeMax:0.5, sizeMin:2, sizeMax:5, grav:-30 });
   });
   skAt(1100, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     p.gunAmmo = 6;
     p.gunReloadUntil = (G.t || 0) + 0.05;
     v328Fx('gunner0', p.x, p.y - 70, 0.45, 140, '255,214,140', p.facing);
@@ -23051,7 +23053,7 @@ function castGunBlink(){
   spawnText(startX, p.y - 150, 160, '消 失', '#bfe3ff', 20);
   /* 第一次现身：敌人另一侧，射 3 发 */
   skAt(220, function(){
-    if(!G || !p || p.dead){ gunHide(p, false); return; }
+    if(!v328Go(p)){ gunHide(p, false); return; }
     const foe = wxFoe(p);
     const side = v328Alive(foe) ? (foe.x >= startX ? 1 : -1) : (p.facing || 1);
     p.x = v328ClampX((v328Alive(foe) ? foe.x : startX) + side * 150);
@@ -23061,7 +23063,7 @@ function castGunBlink(){
     spawnText(p.x, p.y - 152, 160, '现 身', '#ffd76a', 20);
     for(let i = 0; i < 3; i++){
       skAt(70 + i * 105, function(){
-        if(!G || !p || p.dead) return;
+        if(!v328Go(p)) return;
         const t = wxFoe(p);
         if(!v328Alive(t)) return;
         gunShotFx(p, t.x, t.y - 70);
@@ -23072,14 +23074,14 @@ function castGunBlink(){
   });
   /* 第二次消失 */
   skAt(760, function(){
-    if(!G || !p || p.dead){ gunHide(p, false); return; }
+    if(!v328Go(p)){ gunHide(p, false); return; }
     gunHide(p, true);
     gunBlinkSmoke(p.x, p.y, p.facing);
     spawnText(p.x, p.y - 150, 160, '再 消 失', '#bfe3ff', 19);
   });
   /* 第二次现身：换到另一边，补 3 发 */
   skAt(980, function(){
-    if(!G || !p || p.dead){ gunHide(p, false); return; }
+    if(!v328Go(p)){ gunHide(p, false); return; }
     const foe = wxFoe(p);
     const side = v328Alive(foe) ? (p.x >= foe.x ? -1 : 1) : -(p.facing || 1);
     p.x = v328ClampX((v328Alive(foe) ? foe.x : p.x) + side * 150);
@@ -23089,7 +23091,7 @@ function castGunBlink(){
     spawnText(p.x, p.y - 152, 160, '再 现 身', '#ffd76a', 20);
     for(let i = 0; i < 3; i++){
       skAt(70 + i * 105, function(){
-        if(!G || !p || p.dead) return;
+        if(!v328Go(p)) return;
         const t = wxFoe(p);
         if(!v328Alive(t)) return;
         gunShotFx(p, t.x, t.y - 70);
@@ -23114,14 +23116,14 @@ function castGunRicochet(){
   const p = c.p;
   gunTake(p, 1);
   skAt(110, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const gx = p.x + p.facing * 150, gy = p.y;
     v328Fx('gunner2', gx, gy - 20, 0.45, 130, '255,230,160', p.facing);
     addEffect('groundCrack', gx, gy, 0.4, { color:'#ffd76a', r:58 });
     skShake(5, 0.02, '#ffd76a');
   });
   skAt(370, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const t = wxFoe(p);
     const tx = v328Alive(t) ? t.x : p.x + p.facing * 320;
     const ty = v328Alive(t) ? t.y : p.y;
@@ -23145,7 +23147,7 @@ function castGunRoll(){
     spMin:80, spMax:220, lifeMin:0.25, lifeMax:0.45, sizeMin:3, sizeMax:7, grav:-20 });
   for(let i = 0; i < 2; i++){
     skAt(220 + i * 140, function(){
-      if(!G || !p || p.dead) return;
+      if(!v328Go(p)) return;
       const t = wxFoe(p);
       if(!v328Alive(t)) return;
       gunShotFx(p, t.x, t.y - 70);
@@ -23163,7 +23165,7 @@ function castGunDuel(){
   skCastPose(p, 0.7, '拔枪对决', '#9fd0ff', 34);
   addEffect('runeCircle', p.x, p.y - 66, 0.6, { color:'#9fd0ff', n:6, r:64, spin:6 });
   skAt(700, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const t = wxFoe(p);
     if(!v328Alive(t)) return;
     let k = 2.20;
@@ -23178,7 +23180,7 @@ function castGunDuel(){
   });
   for(let i = 1; i <= 6; i++){
     skAt(1000 + i * 500, function(){
-      if(!G || !p || p.dead) return;
+      if(!v328Go(p)) return;
       const t = wxFoe(p);
       if(!v328Alive(t)) return;
       const now = (G && G.t) || 0;
@@ -23212,7 +23214,7 @@ function castGunSix(){
   if(G && G.isPvp){
     for(let i = 0; i < 6; i++){
       skAt(180 + i * 190, function(){
-        if(!G || !p || p.dead) return;
+        if(!v328Go(p)) return;
         const t2 = wxFoe(p);
         group(t2, i, angles[i]);
       });
@@ -23222,7 +23224,7 @@ function castGunSix(){
     if(G && G.enemies) for(const e of G.enemies){ if(e && e.alive) list.push(e); }
     for(let i = 0; i < 6; i++){
       skAt(180 + i * 190, function(){
-        if(!G || !p || p.dead) return;
+        if(!v328Go(p)) return;
         for(const e of list){
           if(!e || !e.alive) continue;
           group(e, i, angles[i]);
@@ -23232,7 +23234,7 @@ function castGunSix(){
   }
   /* 第六发：爆头特写 */
   skAt(180 + 5 * 190 + 90, function(){
-    if(!G || !p || p.dead) return;
+    if(!v328Go(p)) return;
     const t = wxFoe(p);
     if(!v328Alive(t)) return;
     v328Bill('gunner5', t.x, t.y - 84, 0.9, 470, { anchorY:0.5, alpha:0.98, facing:p.facing });
