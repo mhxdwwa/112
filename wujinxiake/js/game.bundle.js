@@ -1034,26 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=335');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=335');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=335');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=335');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=335');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=335');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=335');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=335');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=335');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=335');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=335');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=335');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=335');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=335');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=335');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=335');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=335');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=335');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=336');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=336');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=336');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=336');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=336');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=336');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=336');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=336');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=336');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=336');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=336');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=336');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=336');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=336');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=336');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=336');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=336');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=336');
 /* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
-regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=335');
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=336');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1486,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=335', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=336', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=335', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=336', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=335', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=336', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -4017,14 +4017,19 @@ function setupTouchControls(){
           /* ★v294 丹道师「神品丹药」抉择：改成 5 技旁边弹出的「攻 / 防」两个圆钮（syncCauldronChoiceDom），
              这里不再借用 1/2 键，避免和正常技能键抢手 */
           const _cg = false;
-          if((p.cds[idx]||0) > 0 && !_cg){
+          const _wid = WEAPONS[p.weaponIdx].id;
+          /* ★v336 厨神 6 技「满汉全席」：无冷却、无内力 —— 触屏点它不能再弹「冷却中 / 内力不足」 */
+          const _chefUlt = (_wid === 'chef' && idx === 5);
+          /* ★v268 残血自开（剑士 / 妖圣）：图标亮起就能放，触屏同样免冷却 */
+          const _ultFree = _chefUlt || (typeof freeUltReady === 'function' && !!freeUltReady(p, _wid, idx));
+          if((p.cds[idx]||0) > 0 && !_cg && !_ultFree){
             showToast(sk.name + ' 冷却中…', '#9fb6cc');
             return;
           }
           /* ★v241 剑士残躯：气血 <30% 时 6 技免内力，触屏也别拦 */
-          const _freeUlt = (WEAPONS[p.weaponIdx].id === 'sword' && idx === 5
+          const _freeUlt = _ultFree || (_wid === 'sword' && idx === 5
                             && (p.hp || 0) < (p.maxHp || 1) * 0.30);
-          if(p.mp < sk.cost && !_freeUlt && !_cg && WEAPONS[p.weaponIdx].id !== 'judge'){
+          if(p.mp < sk.cost && !_freeUlt && !_cg && _wid !== 'judge'){
             showToast('内力不足（需要 ' + sk.cost + '）', '#7fd4ff');
             return;
           }
@@ -6391,12 +6396,12 @@ const WEAPONS = [
   { id:'chef', name:'玄铁大勺', color:'#ffb24a', atkMul:1.10, dmgType:'phys',
     combo:[ {type:'sweep',dmg:0.80,reach:120,windup:0.06,strike:0.06,recover:0.12,kb:140,sound:'bladeSwing'},{type:'sweep',dmg:0.88,reach:125,windup:0.06,strike:0.06,recover:0.13,kb:160,sound:'bladeSwing'},{type:'chop',dmg:0.98,reach:130,windup:0.08,strike:0.06,recover:0.15,kb:190,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:135,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'bladeSwing'},{type:'slam',dmg:2.60,reach:150,windup:0.16,strike:0.10,recover:0.30,kb:420,launch:true,sound:'bladeSwing'} ],
     skills:[
-      {name:'颠勺',key:'1',cost:20,cd:5.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'厨神·颠勺',desc:'大勺自下往上猛挑，把敌人挑空定身 0.9 秒，并顺势拽到自己锅前——厨神的招都要在近处开炒'},
-      {name:'爆炒',key:'2',cost:25,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'厨神·爆炒',desc:'烈火快炒三段：敌人被颠在空中时每段额外 +30% 伤害'},
-      {name:'浇汁',key:'3',cost:30,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'厨神·浇汁',desc:'一勺浓汁泼上去：挂「酱汁」6 秒，最多叠 2 层，每层让敌人受到厨神的伤害 +18%'},
-      {name:'收汁',key:'4',cost:35,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'厨神·收汁',desc:'汤汁收紧并把敌人吸到锅心：每层酱汁 +55% 伤害，同时火候 −4、自己回 6% 最大生命'},
-      {name:'盖锅盖',key:'5',cost:30,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'厨神·盖锅盖',desc:'铁锅盖扣住焖 1.4 秒（定身，每秒 9% 技能伤害），开盖时爆开 55% 并击退'},
-      {name:'满汉全席',key:'6',cost:70,cd:32.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'厨神·满汉全席',desc:'抬锅上灶（法阵＋火光柱）→ 八道菜从天一道道砸下（每层酱汁多落一道）→ 收尾「一锅端」；火候 ≥8 时整锅炸开，放完火候归 0'}
+      {name:'颠勺',key:'1',cost:20,cd:5.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'厨神·颠勺',desc:'大勺自下往上猛挑，把敌人挑空定身 0.9 秒，并顺势拽到自己锅前——厨神的招都要在近处开炒（火候 +3）'},
+      {name:'爆炒',key:'2',cost:25,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'厨神·爆炒',desc:'烈火快炒三段：敌人被颠在空中时每段额外 +30% 伤害（火候 +2）'},
+      {name:'浇汁',key:'3',cost:30,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'厨神·浇汁',desc:'一勺浓汁泼上去：挂「酱汁」6 秒，最多叠 2 层，每层让敌人受到厨神的伤害 +18%（火候 +2）'},
+      {name:'收汁',key:'4',cost:35,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'厨神·收汁',desc:'汤汁收紧并把敌人吸到锅心：每层酱汁 +55% 伤害，同时火候 −3（可随时把糊锅救回来）、自己回 6% 最大生命'},
+      {name:'盖锅盖',key:'5',cost:30,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'厨神·盖锅盖',desc:'铁锅盖扣住焖 1.4 秒（定身，每秒 9% 技能伤害），开盖时爆开 55% 并击退（火候 +4）'},
+      {name:'满汉全席',key:'6',cost:0,cd:0.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'厨神·满汉全席',desc:'无内力消耗、无冷却，只要还有火候就能开席。抬锅上灶 → 六~九道菜从天砸下 → 收尾把敌人做成菜：1~4 成火候出下品（-15%）、5~6 成中品（-23%）、7~9 成上品（-32%）、正好 10 成极品御膳（-51%）、过了 10 成就是糊锅废品（-15%）；放完火候归 0'}
     ] },
   { id:'tomb', name:'洛阳铲', color:'#c9a86a', atkMul:1.12, dmgType:'phys',
     combo:[ {type:'chop',dmg:0.92,reach:130,windup:0.07,strike:0.07,recover:0.13,kb:150,sound:'bladeSwing'},{type:'thrust',dmg:1.00,reach:135,windup:0.07,strike:0.06,recover:0.14,kb:175,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:140,windup:0.09,strike:0.07,recover:0.16,kb:205,sound:'bladeSwing'},{type:'chop',dmg:1.22,reach:145,windup:0.10,strike:0.08,recover:0.18,kb:240,sound:'bladeSwing'},{type:'slam',dmg:2.80,reach:155,windup:0.17,strike:0.10,recover:0.32,kb:440,launch:true,sound:'bladeSwing'} ],
@@ -22637,8 +22642,7 @@ function chefSauce(foe){
 }
 function chefBurn(p){
   if(!p) return;
-  /* ★v335 火候满十成才是极品；一旦过了十成就是糊锅，停在 11 等 4 技收汁救回来 */
-  p.chefHeat = Math.max(11, p.chefHeat || 11);
+  /* ★v336 火候可以继续往上叠（不封顶到 11）：过了十成就是糊锅，热得越久越是浪费，等 4 技收汁救回来 */
   p.chefBurnt = true;
   const now = (G && G.t) || 0;
   if(!p.isAI) p.cbState = Object.assign({}, p.cbState || {}, {
@@ -22652,7 +22656,7 @@ function chefAddHeat(p, n){
   if(!p) return;
   const add = (n === undefined ? 2 : n);
   const before = p.chefHeat || 0;
-  p.chefHeat = Math.min(12, before + add);
+  p.chefHeat = Math.min(30, before + add);        /* ★v336 总火候可以一直往上加，只记「过没过十成」 */
   /* ★v335 火候条：每一次加火都明说加了几成、现在几成 —— 玩家才可能"算着"凑满十成 */
   if(!p.isAI && add !== 0){
     spawnText(p.x, p.y - 196, 148, '火 候 ' + (add > 0 ? '+' : '') + add + ' → ' + p.chefHeat + '/10',
@@ -22670,7 +22674,9 @@ function chefAddHeat(p, n){
 /* ★v335 满汉全席·菜品档次（用户口径）：火候（成熟度）→ 菜品档次 → 敌人掉血
    下品·夹生 15% / 中品·家常 23% / 上品·招牌 32% / 极品·御膳 51%
    ★ 关键：十成火候（10）才是最佳状态 = 极品御膳；超过十成就是糊锅，只出「废品·焦糊」(下品 15%)。
-   火候由技能搭配凑出来（1技+3 / 2技+2 / 3技+2 / 5技+4 / 4技收汁 −4），
+   高档线（用户 v336 口径）：1~4 成 下品 15% / 5~6 成 中品 23% / 7~9 成 上品 32% / 正好 10 成 极品 51% /
+   过了 10 成一律下品（糊锅）。
+   火候由技能搭配凑出来（1技+3 / 2技+2 / 3技+2 / 5技+4 / 4技收汁 −3），
    能刚好凑到 10 的搭配例如：颠勺×2+爆炒+浇汁（3+3+2+2）、爆炒×3+盖锅（2+2+2+4）、颠勺×2+盖锅（3+3+4）。 */
 const CHEF_GRADE = [
   { key:'下 品', name:'夹生菜', pct:15, frac:1.00, color:'#9fb3c8', tag:'下 品 · 夹 生 · 敌 生 命 -15%' },
@@ -22683,10 +22689,10 @@ const CHEF_BURNT = { key:'废 品', name:'焦 糊 菜', pct:15, frac:1.00, color
                      tag:'废 品 · 焦 糊 · 敌 生 命 -15%（火 候 过 头）' };
 function chefGradeIdx(heat, layers){
   if(heat > 10) return 0;                      /* 过了十成 = 糊锅，铺再多料也救不了 */
-  if(heat >= 10) return 3;                     /* ★v335 十成火候 = 极品御膳（最佳状态） */
-  if(heat >= 7) return 2;                      /* 七到九成 → 招牌 */
-  if(heat >= 4) return 1;                      /* 四到六成 → 家常 */
-  return 0;                                    /* 三成以下 → 夹生 */
+  if(heat >= 10) return 3;                     /* ★v336 正好十成 = 极品御膳（最佳状态） */
+  if(heat >= 7) return 2;                      /* 七到九成 → 招牌（上品） */
+  if(heat >= 5) return 1;                      /* 五到六成 → 家常（中品） */
+  return 0;                                    /* 一到四成 → 夹生（下品） */
 }
 function chefGradeOf(heat, layers){
   if(heat > 10) return CHEF_BURNT;
@@ -22781,7 +22787,7 @@ function castChefSauce(){
   });
 }
 
-/* 4 收汁：每层酱汁 +55%，把敌人吸到锅心，火候 −4、回 6% 最大血 */
+/* 4 收汁：每层酱汁 +55%，把敌人吸到锅心，火候 −3、回 6% 最大血 */
 function castChefReduce(){
   const c = nxBegin(3, '收 汁', '#c8501a', true);
   if(!c) return;
@@ -22795,10 +22801,10 @@ function castChefReduce(){
     addEffect('runeCircle', s.x, s.y - 10, 0.6, { color:'#c8501a', n:6, r:100, spin:-4 });
     v332Aoe(c, s.x, s.y, 158, 1.10 + 0.55 * layers, 6.0 + 3.0 * layers, { kb:180 });
     if(v328Alive(foe)) v328Pull(foe, p, 70);
-    p.chefHeat = Math.max(0, chefHeat(p) - 4);
-    if(p.chefHeat <= 10) p.chefBurnt = false;            /* ★v335 收汁把糊味救回来（回到十成以内都算救活） */
+    p.chefHeat = Math.max(0, chefHeat(p) - 3);            /* ★v336 收汁降 3 成火候 */
+    if(p.chefHeat <= 10) p.chefBurnt = false;            /* 收汁把糊味救回来（回到十成以内都算救活） */
     p.hp = Math.min(p.maxHp || 1, p.hp + Math.round((p.maxHp || 1) * 0.06));
-    spawnText(p.x, p.y - 160, 150, '火候 −4 → ' + p.chefHeat + '/10 · 回血 6%', '#9fe8b0', 18);
+    spawnText(p.x, p.y - 160, 150, '火候 −3 → ' + p.chefHeat + '/10 · 回血 6%', '#9fe8b0', 18);
     if(layers > 0) spawnText(s.x, s.y - 150, 150, '收汁 ×' + layers, '#ffb56a', 18);
     skShake(9, 0.04, '#c8501a');
   });
@@ -57845,14 +57851,14 @@ function drawPillStuckMarks(ent){
    位置在「已消费」之上（条 -152 / 文字 -168），与异常状态牌(-18~-98)、寒霜(-84) 全不重叠 */
 function drawChefHeatBar(ent){
   if(!ent) return;
-  const heat = Math.max(0, Math.min(12, Math.round(ent.chefHeat || 0)));
+  const heat = Math.max(0, Math.min(20, Math.round(ent.chefHeat || 0)));
   const burnt = !!ent.chefBurnt || heat > 10;
   let label, col;
   if(burnt){ label = '糊 锅 · 废 品（过十成）'; col = '#ff8a5a'; }
   else if(heat >= 10){ label = '十 成 · 极 品 御 膳'; col = '#ffe9a8'; }   /* ★v335 十成才是最佳 */
   else if(heat >= 8){ label = '九 成 · 上 品'; col = '#fff2c8'; }
   else if(heat >= 7){ label = '七 成 · 上 品'; col = '#ffb24a'; }
-  else if(heat >= 4){ label = '半 熟 · 中 品'; col = '#ffd76a'; }
+  else if(heat >= 5){ label = '半 熟 · 中 品'; col = '#ffd76a'; }
   else { label = '夹 生 · 下 品'; col = '#9fb3c8'; }
   const cellW = 7, gap = 1, cells = 10;
   const totalW = cells * cellW + (cells - 1) * gap;
