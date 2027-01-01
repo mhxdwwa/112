@@ -1034,26 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=340');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=340');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=340');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=340');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=340');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=340');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=340');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=340');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=340');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=340');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=340');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=340');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=340');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=340');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=340');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=340');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=340');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=340');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=341');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=341');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=341');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=341');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=341');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=341');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=341');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=341');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=341');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=341');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=341');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=341');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=341');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=341');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=341');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=341');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=341');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=341');
 /* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
-regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=340');
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=341');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1486,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=340', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=341', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=340', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=341', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=340', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=341', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -6620,11 +6620,22 @@ function statusApplyMul(base, kind, pm){
 
 /* ★v340 用户口径：厨神的持续伤害（常驻领域「灶火蒸腾」+ 焦灼）在练习/PK 与 Boss 身上一律不结算 ——
    练习里 1~5 技一滴血都不能掉；Boss 的血只能由 6 技满汉全席结算。刷图小怪照旧。 */
+/* ★v341 只认「真刷图」：练习 / 单人练习 / 切磋 / PK 一律不算刷图。
+   之前只判 G.isPvp，一旦单人练习那条路径的 isPvp 不是 true（对手是 G.player2 的玩家型实体），
+   厨神 1~5 技的出锅秒杀与领域 DoT 就全都放行了 —— 这就是「修两次还在掉血」的真因。 */
+function chefFarmOnly(){
+  if(!G) return false;
+  if(typeof gameState !== 'undefined' && gameState !== 'playing') return false;
+  if(G.isPvp || G.solo || G.practice || G.training) return false;
+  if(G.player2) return false;                       /* 有第二个玩家实体 = 切磋/练习，不是刷图 */
+  return true;
+}
 function chefDotMuted(by, target){
   if(!by) return false;
   const w = (by.weaponIdx !== undefined && typeof WEAPONS !== 'undefined' && WEAPONS[by.weaponIdx]) ? WEAPONS[by.weaponIdx] : null;
   if(!w || w.id !== 'chef') return false;
-  if(G && G.isPvp) return true;
+  /* ★v341 不再只看 isPvp：只要不是真刷图，厨神的持续伤害一律静音 */
+  if(!chefFarmOnly()) return true;
   if(target && (target.isBoss || target.boss || target.elite || target.affix === 'elite' || (target.def && target.def.boss))) return true;
   return false;
 }
@@ -22580,6 +22591,9 @@ function v332IsBoss(t){
 /* 刷图小怪：按当前血量一刀清掉（不编造血量，直接结算为致死伤害） */
 function v332Kill(t, src, opt){
   if(!t || t.dead || t.alive === false || !G || G.isPvp) return 0;
+  /* ★v341 玩家型目标（练习/切磋对手）永不进秒杀通道 */
+  if(t.isPlayer || t.pvpGuard || (G.player2 && t === G.player2)) return 0;
+  if(typeof chefFarmOnly === 'function' && !chefFarmOnly()) return 0;
   const dmg = Math.max(1, Math.round(t.hp || t.maxHp || 1));
   damageEnemy(t, dmg, src, Object.assign({ exactPct:true, noInvuln:true, noBoost:true, trueHit:true }, opt || {}));
   return dmg;
@@ -22636,11 +22650,14 @@ function chefFlavor(c, cx, cy, R, opt){
     spMin:60, spMax:180, lifeMin:0.25, lifeMax:0.5, sizeMin:1.5, sizeMax:3, grav:40 });
   if(o.shake) skShake(o.shake, 0.03, '#ffb24a');
   /* 刷图：范围内的小怪秒掉；Boss 跳过（不打血）；练习 / PVP 全部跳过 */
-  if(!G.isPvp && G.enemies){
+  /* ★v341 出锅只认真刷图：练习/切磋里对手是玩家型实体，绝不被出锅秒掉 */
+  const _farmScene = (typeof chefFarmOnly === 'function') ? chefFarmOnly() : (!!G && !G.isPvp);
+  if(_farmScene && G.enemies){
     let killed = 0;
     for(let i = 0; i < G.enemies.length; i++){
       const e = G.enemies[i];
       if(!e || !e.alive || v332IsBoss(e)) continue;
+      if(e.isPlayer || e.pvpGuard || (G.player2 && e === G.player2)) continue;
       const rr = (R || 130) + (e.radius || 0);
       const dx = e.x - cx, dy = (e.y - cy) * 2.2;
       if(dx * dx + dy * dy > rr * rr) continue;
@@ -22968,10 +22985,22 @@ function castChefBanquet(){
     skShake(13, 0.05, '#ffd76a');
   });
   /* ② 六~九道菜从天而降：落点先打一道光柱，再让整盘菜从上砸落显形 */
+  const banquetSpots = [];                                  /* ★v341 落点先锁：地面指示圈与落菜同一坐标 */
   for(let i = 0; i < waves; i++){
+    /* ★v341 网游式预警：菜砸下来前 0.4s 先亮地面指示圈，圈归零的同一刻菜才落地（判定与画面同步） */
+    (function(ii){
+      const s0 = v328Spot(c);
+      banquetSpots[ii] = s0;
+      if(typeof tgStrike === 'function'){
+        skAt(40 + ii * 180, function(){
+          if(!v328Go(p)) return;
+          tgStrike(s0.x, s0.y, 152 + (ii % 2) * 16, { warn:0.40, color:'#ffd76a', color2:'#fff2c8' });
+        });
+      }
+    })(i);
     skAt(440 + i * 180, function(){
       if(!v328Go(p)) return;
-      const s = v328Spot(c);
+      const s = banquetSpots[i] || v328Spot(c);
       v331Pillar( s.x, s.y, 0.34, { height:470, color:'#ffd76a' });
       v328Fx('chef5', s.x, s.y - 74, 0.5, 140, '255,198,110', p.facing,
         { sizeMul:2.9, fromX:s.x, fromY:s.y - 570 });
@@ -24480,6 +24509,265 @@ function drawUltCine(){
     else if(ev.kind === 'tomb') ucDrawTombCine(ev, el, dur, ev.meta);
     else if(ev.kind === 'gunner') ucDrawGunnerCine(ev, el, dur, ev.meta);
   }catch(e){ G.ultCine = null; }
+}
+
+;
+/* ===== js/19f_telegraph.js ===== */
+/* =====================================================================
+   19f_telegraph.js  —— v341 技能「地面预警 / 命中同步」层（对着大型网游学的）
+   ---------------------------------------------------------------------
+   参考口径：
+   · FF14 的 AoE 约定 —— 地面先亮出橙色指示区，指示区「消失的那一瞬」就是判定时刻
+     （snapshot），后续动画只是表现，不改变判定。玩家因此可以靠"圈"读招。
+   · 暴雪/拳头特效分享 —— 特效必须做「预期（anticipation）」：在真正爆发前先给预警，
+     玩家的准备动作才有意义；再配「慢进慢出」的收缩与「次要动作」的余波。
+   所以这一层只做三件事：
+   ① 起手先落地面积/形状完全等于判定范围的指示区（圆 / 环形 / 直线 / 扇形）；
+   ② 指示区从外向内收缩，最后 25% 时间闪一次（预期），归零的同时调用 onHit（判定）；
+   ③ 判定结束后立刻撤掉指示区，只留余波（余波交给既有 addEffect / 粒子）。
+   用法：
+     tgStrike(x, y, r, { warn:0.45, color:'#ff8a5a', kind:'circle', onHit:function(){ ... } });
+   立刻判定（不需要预警）就直接走原来的 addEffect 体系，不必进这里。
+   ===================================================================== */
+const TG_LIST = [];
+const TG_MAX = 10;
+let TG_SEQ = 0;
+
+/* 注册一个预警区。返回 id。opt:
+   warn      预警时长（秒），默认 0.45
+   kind      'circle' | 'donut' | 'line' | 'cone'
+   color     主色（描边/填充都从这里派生）
+   color2    内圈/脉冲色，默认偏白
+   inner     donut 的内半径比例（0~0.9），默认 0.55
+   w         line / cone 的宽度（line 是粗度，cone 是张角对应的半宽），默认 r
+   angle     line / cone 的朝向（弧度），默认 0
+   onHit     到点执行的回调（判定在这里做）
+   owner     施法者（用于朝向跟随，可省） */
+function tgStrike(x, y, r, opt){
+  opt = opt || {};
+  if(!Number.isFinite(x) || !Number.isFinite(y)) return 0;
+  if(TG_LIST.length >= TG_MAX) TG_LIST.shift();
+  const id = ++TG_SEQ;
+  const now = (G && G.t) || 0;
+  TG_LIST.push({
+    id: id, x: x, y: y, r: Math.max(18, r || 90),
+    kind: opt.kind || 'circle',
+    color: opt.color || '#ff8a5a',
+    color2: opt.color2 || '#ffffff',
+    inner: (opt.inner === undefined) ? 0.55 : opt.inner,
+    w: opt.w || (opt.kind === 'line' ? 60 : r),
+    angle: opt.angle || 0,
+    t0: now, warn: Math.max(0.12, opt.warn === undefined ? 0.45 : opt.warn),
+    fired: false, onHit: opt.onHit || null
+  });
+  return id;
+}
+/* 把这个预警区提前撤掉（技能被打断 / 目标死了） */
+function tgCancel(x, y, radius){
+  const now = (G && G.t) || 0;
+  for(let i = TG_LIST.length - 1; i >= 0; i--){
+    const tg = TG_LIST[i];
+    if(tg.fired) continue;
+    const dx = tg.x - x, dy = (tg.y - y) * 2.2;
+    if(dx * dx + dy * dy <= (radius || 0) * (radius || 0)) TG_LIST.splice(i, 1);
+  }
+  return now;
+}
+/* 每帧推进：到点的预警区执行判定并从列表里移除（判定与指示消失同一帧 = snapshot） */
+function tgUpdate(){
+  if(!TG_LIST.length) return;
+  const now = (G && G.t) || 0;
+  for(let i = TG_LIST.length - 1; i >= 0; i--){
+    const tg = TG_LIST[i];
+    if(tg.fired){ TG_LIST.splice(i, 1); continue; }
+    if(now - tg.t0 >= tg.warn){
+      tg.fired = true;
+      TG_LIST.splice(i, 1);
+      if(typeof tg.onHit === 'function'){
+        try { tg.onHit(); } catch(e){ /* 判定回调异常不得打断整帧渲染 */ }
+      }
+    }
+  }
+}
+/* 清场：切关 / 重开时调用 */
+function tgClear(){ TG_LIST.length = 0; }
+
+/* 指示区绘制：画在场地层之上、角色之下。alpha 全部压得低，绝不糊住角色。 */
+function drawTelegraphs(){
+  if(!TG_LIST.length || typeof ctx === 'undefined') return;
+  const now = (G && G.t) || 0;
+  ctx.save();
+  for(let i = 0; i < TG_LIST.length; i++){
+    const tg = TG_LIST[i];
+    if(tg.fired) continue;
+    const k = Math.max(0, Math.min(1, (now - tg.t0) / tg.warn));   /* 0 → 1 收缩进度 */
+    /* 慢进慢出：前段慢慢显形，后段加速收口（anticipation） */
+    const ease = k * k * (3 - 2 * k);
+    const pulse = (Math.sin(now * 14 + tg.id) * 0.5 + 0.5);
+    const fadeIn = Math.min(1, k * 6);                             /* 头 1/6 时间淡入 */
+    const R = tg.r;
+    const squash = 0.42;                                           /* 场地是侧视，纵向压扁 */
+    const fillA = 0.055 + 0.05 * ease + 0.045 * pulse * (k > 0.62 ? 1 : 0.35);
+    const edgeA = 0.34 + 0.26 * ease + (k > 0.62 ? 0.18 * pulse : 0);
+    ctx.globalAlpha = fadeIn;
+
+    /* ① 形状填充 */
+    ctx.save();
+    ctx.translate(tg.x, tg.y);
+    if(tg.kind === 'line' || tg.kind === 'cone') ctx.rotate(tg.angle);
+    ctx.scale(1, squash);
+    if(tg.kind === 'donut'){
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.arc(0, 0, R * Math.max(0.05, tg.inner), 0, Math.PI * 2, true);
+      ctx.fillStyle = hexA(tg.color, fillA);
+      ctx.fill();
+    } else if(tg.kind === 'line'){
+      const w = tg.w || 60;
+      ctx.fillStyle = hexA(tg.color, fillA);
+      ctx.fillRect(-R, -w / 2, R * 2, w);
+    } else if(tg.kind === 'cone'){
+      const half = Math.atan2(tg.w || R * 0.7, R);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, -half, half);
+      ctx.closePath();
+      ctx.fillStyle = hexA(tg.color, fillA);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 0, R, 0, Math.PI * 2);
+      ctx.fillStyle = hexA(tg.color, fillA);
+      ctx.fill();
+    }
+    /* ② 外缘描边（判定范围 = 最终圆环，绝不缩放变形，读招靠它） */
+    ctx.strokeStyle = hexA(tg.color, edgeA);
+    ctx.lineWidth = 2.4;
+    if(tg.kind === 'line'){
+      const w = tg.w || 60;
+      ctx.strokeRect(-R, -w / 2, R * 2, w);
+    } else if(tg.kind === 'cone'){
+      const half = Math.atan2(tg.w || R * 0.7, R);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, -half, half); ctx.closePath(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+      if(tg.kind === 'donut'){
+        ctx.beginPath(); ctx.arc(0, 0, R * Math.max(0.05, tg.inner), 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+    /* ③ 收口内圈：从外缘一路收进来，收到中心就是命中（慢进慢出） */
+    const shrinkR = R * (1 - ease * 0.94);
+    ctx.strokeStyle = hexA(tg.color2, 0.30 + 0.35 * ease);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(4, shrinkR), 0, Math.PI * 2); ctx.stroke();
+    /* ④ 临近命中的一次性白闪（预期） */
+    if(k > 0.74 && k < 0.92){
+      const fl = 1 - Math.abs((k - 0.83) / 0.09);
+      ctx.globalAlpha = fadeIn * Math.max(0, fl) * 0.55;
+      ctx.strokeStyle = hexA(tg.color2, 0.85);
+      ctx.lineWidth = 3.6;
+      ctx.beginPath(); ctx.arc(0, 0, R * 1.02, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = fadeIn;
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+/* 便捷封装：预警 → 判定 → 余波。技能里想"像网游一样先亮圈再打"就用它。 */
+function tgCast(x, y, r, opt){
+  opt = opt || {};
+  const fx = opt.fx || {};
+  const color = opt.color || '#ff8a5a';
+  return tgStrike(x, y, r, {
+    warn: opt.warn === undefined ? 0.45 : opt.warn,
+    kind: opt.kind || 'circle', color: color,
+    color2: opt.color2 || '#ffffff', inner: opt.inner, w: opt.w, angle: opt.angle,
+    onHit: function(){
+      /* 命中瞬间的公共余波：地面冲击环 + 尘光（各技能自己的大特效照旧叠加） */
+      addEffect('hitRing', x, y, 0.32, { color: color, r: r * 0.9 });
+      addEffect('shockWave', x, y, (fx.shock === undefined ? 0.34 : fx.shock),
+                { facing: 1, r: r * 1.15, color: color });
+      if(fx.shake) skShake(fx.shake, 0.04, color);
+      if(fx.flash && G){ G.flash = Math.max(G.flash || 0, fx.flash); G.hitFlashColor = color; }
+      spawnParticles(x, y - 10, 8, { color: color, angle: -Math.PI * 0.5, spread: 1.5,
+        spMin: 140, spMax: 380, lifeMin: 0.18, lifeMax: 0.34, sizeMin: 2, sizeMax: 5, grav: 420 });
+      if(typeof opt.onHit === 'function') opt.onHit();
+      if(typeof fxHitstop === 'function' && fx.hitstop) fxHitstop(fx.hitstop);
+    }
+  });
+}
+
+;
+/* ===== js/19g_chef_audit.js ===== */
+/* =====================================================================
+   19g_chef_audit.js —— v341 厨神「对手掉血来源」现场审计（临时诊断 + 长期兜底）
+   ---------------------------------------------------------------------
+   为什么要有它：用户三次反馈「练习模式下厨神 1~5 技仍让敌人掉血」，
+   而源码里 1~5 技已经没有任何伤害调用（只走 chefFlavor 的纯表现分支），
+   领域 DoT 与焦灼也已双关卡静音。既然静态读写都对不上，就必须让游戏自己说话：
+   这里每帧盯着「对手」的血，只要掉血就把「这一跳掉了多少 + 当时身上挂的是什么状态」
+   记进一个环形缓冲，并在画面左下角写出来。这样一眼就能分清：
+     · 掉血时身上有「焦灼 / 灶火蒸腾」→ 是状态 DoT 漏了，按状态名再封一次；
+     · 掉血时身上什么都没有 → 走的是别处（普攻连击 / 装备词条 / 对手自己），与 1~5 技无关。
+   ===================================================================== */
+const CHEF_AUDIT = [];
+let chefAuditLastHp = 0;
+let chefAuditArmed = false;
+
+function chefAuditIsChef(){
+  if(!G || !G.player) return false;
+  const w = (typeof WEAPONS !== 'undefined' && G.player.weaponIdx !== undefined) ? WEAPONS[G.player.weaponIdx] : null;
+  return !!(w && w.id === 'chef');
+}
+function chefAuditTick(){
+  if(!G || !G.player2){ chefAuditArmed = false; chefAuditLastHp = 0; return; }
+  if(!chefAuditIsChef()) return;
+  const now = (G.t || 0);
+  const hp = (G.player2.dead || G.player2.alive === false) ? 0 : (G.player2.hp || 0);
+  if(!chefAuditArmed){ chefAuditLastHp = hp; chefAuditArmed = true; return; }
+  if(hp < chefAuditLastHp - 0.001){
+    const tgt = G.player2;
+    const names = [];
+    if(tgt.roleFxList) for(let i = 0; i < tgt.roleFxList.length; i++){
+      const f = tgt.roleFxList[i];
+      if(f && f.name) names.push(f.name + (f.perTickMaxHp || f.perTickFlat ? '' : '·视觉'));
+    }
+    if(tgt.cbState && tgt.cbState.name) names.push(tgt.cbState.name);
+    if(tgt.elemFx && tgt.elemFx.name) names.push(tgt.elemFx.name);
+    CHEF_AUDIT.push({
+      t: now,
+      d: Math.round((chefAuditLastHp - hp) * 10) / 10,
+      st: names.length ? names.join('/') : '无状态',
+      scene: G.solo ? '单人练习' : (G.isPvp ? 'PK' : '刷图')
+    });
+    if(CHEF_AUDIT.length > 5) CHEF_AUDIT.shift();
+  }
+  chefAuditLastHp = hp;
+}
+/* 画面左下角小字：只在厨神对局里出现，三行内，绝不挡角色 */
+function drawChefAudit(){
+  if(!CHEF_AUDIT.length || typeof ctx === 'undefined' || !G || !chefAuditIsChef()) return;
+  const now = (G.t || 0);
+  const alive = CHEF_AUDIT.filter(function(e){ return now - e.t < 6; });
+  if(!alive.length) return;
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  ctx.font = '12px "Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'left';
+  const x = 10, y0 = (typeof VH === 'number' ? VH : 720) - 76;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.fillRect(x - 4, y0 - 14, 292, 16 + alive.length * 14);
+  ctx.fillStyle = 'rgba(255,214,120,0.95)';
+  ctx.fillText('对手掉血审计（' + (G.solo ? '单人练习' : (G.isPvp ? 'PK' : '刷图')) + '）', x, y0);
+  for(let i = 0; i < alive.length; i++){
+    const e = alive[i];
+    ctx.fillStyle = 'rgba(230,236,242,0.9)';
+    ctx.fillText('-' + e.d + ' → ' + e.st, x, y0 + 14 + i * 14);
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
 }
 
 ;
@@ -50169,6 +50457,188 @@ function drawSnowMountainNear(){
 }
 
 ;
+/* ===== js/29b_map_guides.js ===== */
+/* =====================================================================
+   29b_map_guides.js —— v341 关卡「视觉引导 / 纵深」层（对着关卡设计公开资料学的）
+   ---------------------------------------------------------------------
+   参考口径：
+   · 《旷野之息》的「引力」设计 —— 地标不是装饰，是带功能与高对比的"点"，
+     用「高大醒目」「亮度突出」「有目的性」三招把玩家吸过去；塔—事件—塔连成"线"。
+   · 《黑神话》关卡复盘的反面案例 —— 主路径被"屏风式"大石挡住就迷路；
+     主路必须短而直接、视觉上要压过支路。
+   · 结构构图模式里的 Directional Line（重复元素定义路径）与 Shifting Elevation（错落高度）。
+   所以这一层做四件事（全部低透明度，绝不糊住角色）：
+   ① 主路径脊线：地面中央一条踏出来的石径，重复石阶随相机滚动 —— 方向性引导线；
+   ② 地标剪影：远景 2~3 座高塔 / 牌坊 / 枯树，带顶部微光（亮度引力），视差更慢；
+   ③ 错落高度：地标由远到近三级高度差，形成纵深感，不做一条平线；
+   ④ 纵深雾 + 近景压暗：远景提亮雾化、近景压暗，角色脚下的对比始终最强。
+   ===================================================================== */
+
+/* 取得当前房间的调色板与背景图（失败就退回中性色，绝不抛错） */
+function mgPal(){
+  let pal = null;
+  try { pal = (typeof roomPal === 'function') ? roomPal() : null; } catch(e){ pal = null; }
+  if(!pal) pal = { ground:['#1b2320','#0d1210'], accent:'#8fd7c0', near:'#0a0f0d' };
+  return pal;
+}
+function mgCamX(){
+  return (G && G.camera) ? (G.camera.x || 0) : 0;
+}
+/* 稳定的关卡种子：同一关卡每次进都一样，换关才换地貌 */
+function mgSeed(){
+  if(!G) return 1;
+  const s = (G.stage || G.stageIdx || G.roomIdx || G.level || 1) | 0;
+  const w = (G.worldW || 1280) | 0;
+  return (s * 131 + w * 7 + 17) | 0;
+}
+
+/* ① + ③：主路径脊线（重复石阶 = 方向性引导线） + 三级地标剪影 */
+function drawMapGuides(){
+  if(typeof ctx === 'undefined' || typeof GY_TOP !== 'number') return;
+  const pal = mgPal();
+  const camX = mgCamX();
+  const seed = mgSeed();
+
+  /* ---------- 主路径：中央一条踏亮的石径 ---------- */
+  ctx.save();
+  const laneMid = (typeof laneY === 'function' && typeof LANE_COUNT !== 'undefined')
+    ? laneY(Math.floor(LANE_COUNT / 2)) : (GY_TOP + 60);
+  const pathY = laneMid + 16;
+  /* 石径底色：横向长渐变，中间最亮，两头融进地面 */
+  const pg = ctx.createLinearGradient(0, pathY - 34, 0, pathY + 54);
+  pg.addColorStop(0, hexA(pal.accent, 0.0));
+  pg.addColorStop(0.35, hexA(pal.accent, 0.10));
+  pg.addColorStop(0.75, hexA(pal.accent, 0.055));
+  pg.addColorStop(1, hexA(pal.accent, 0.0));
+  ctx.fillStyle = pg;
+  ctx.beginPath();
+  ctx.moveTo(0, pathY - 26);
+  ctx.quadraticCurveTo(VW * 0.5, pathY - 34, VW, pathY - 22);
+  ctx.lineTo(VW, pathY + 46);
+  ctx.quadraticCurveTo(VW * 0.5, pathY + 54, 0, pathY + 40);
+  ctx.closePath();
+  ctx.fill();
+  /* 重复石阶：跟着相机 1:1 滚（近景层），越靠画面中间越大 —— 透视方向感 */
+  const stepW = 92;
+  const off = ((camX % stepW) + stepW) % stepW;
+  for(let i = -1; i < VW / stepW + 2; i++){
+    const x = i * stepW - off;
+    const cx = x + stepW / 2;
+    const scale = 1 + Math.abs(cx - VW / 2) / (VW * 1.6);   /* 两边略大，模拟广角 */
+    ctx.strokeStyle = hexA(pal.accent, 0.13);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + 6, pathY - 18 * scale);
+    ctx.lineTo(x + 6, pathY + 34 * scale);
+    ctx.stroke();
+    ctx.strokeStyle = hexA('#ffffff', 0.045);
+    ctx.beginPath();
+    ctx.moveTo(x + 8, pathY - 16 * scale);
+    ctx.lineTo(x + 8, pathY + 30 * scale);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  /* ---------- 地标剪影：远景三档高度，顶部带亮度 ---------- */
+  const specs = [
+    { px: 0.16, h: 240, w: 46, kind: 0, par: 0.22 },   /* 远：塔 */
+    { px: 0.52, h: 176, w: 76, kind: 1, par: 0.30 },   /* 中：牌坊 */
+    { px: 0.84, h: 300, w: 30, kind: 2, par: 0.16 }    /* 最远最高：枯树尖 */
+  ];
+  ctx.save();
+  for(let i = 0; i < specs.length; i++){
+    const sp = specs[i];
+    const baseX = sp.px * VW * 1.35 + ((seed >> (i * 3)) & 63) - 32;
+    const x = baseX - camX * sp.par;
+    if(x < -220 || x > VW + 220) continue;
+    const h = sp.h + ((seed >> (i * 5)) & 31) - 16;
+    const baseY = GY_TOP + 6;
+    const alpha = i === 1 ? 0.62 : 0.5;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#070c0b';
+    if(sp.kind === 0){
+      /* 塔：三层檐 + 塔身 */
+      ctx.fillRect(x - sp.w / 2, baseY - h + 40, sp.w, h - 40);
+      for(let t = 0; t < 3; t++){
+        const ty = baseY - h + 40 + t * (h - 60) / 3;
+        const ww = sp.w * (1.5 - t * 0.16);
+        ctx.beginPath();
+        ctx.moveTo(x - ww, ty);
+        ctx.lineTo(x + ww, ty);
+        ctx.lineTo(x + ww * 0.6, ty - 16);
+        ctx.lineTo(x - ww * 0.6, ty - 16);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.beginPath(); ctx.moveTo(x, baseY - h - 26); ctx.lineTo(x + 7, baseY - h + 42);
+      ctx.lineTo(x - 7, baseY - h + 42); ctx.closePath(); ctx.fill();
+    } else if(sp.kind === 1){
+      /* 牌坊：两柱一横 + 匾 */
+      ctx.fillRect(x - sp.w / 2 - 8, baseY - h, 16, h);
+      ctx.fillRect(x + sp.w / 2 - 8, baseY - h, 16, h);
+      ctx.fillRect(x - sp.w / 2 - 26, baseY - h - 6, sp.w + 52, 15);
+      ctx.fillRect(x - sp.w / 2 - 16, baseY - h - 34, sp.w + 32, 12);
+      ctx.fillRect(x - 26, baseY - h - 22, 52, 18);
+    } else {
+      /* 枯树：主干 + 两根折枝 */
+      ctx.beginPath();
+      ctx.moveTo(x - 9, baseY);
+      ctx.lineTo(x - 4, baseY - h * 0.62);
+      ctx.lineTo(x + 3, baseY - h);
+      ctx.lineTo(x + 9, baseY - h * 0.58);
+      ctx.lineTo(x + 11, baseY);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x + 2, baseY - h * 0.72);
+      ctx.lineTo(x + 54, baseY - h * 0.92);
+      ctx.lineTo(x + 50, baseY - h * 0.86);
+      ctx.lineTo(x + 4, baseY - h * 0.64);
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(x - 4, baseY - h * 0.8);
+      ctx.lineTo(x - 48, baseY - h * 0.96);
+      ctx.lineTo(x - 44, baseY - h * 0.9);
+      ctx.lineTo(x - 3, baseY - h * 0.74);
+      ctx.closePath(); ctx.fill();
+    }
+    /* 亮度引力：地标顶部一圈微光，让远景点位一眼可见 */
+    const gy = baseY - h - 18;
+    const rg = ctx.createRadialGradient(x, gy, 4, x, gy, 92);
+    rg.addColorStop(0, hexA(pal.accent, 0.16));
+    rg.addColorStop(1, hexA(pal.accent, 0));
+    ctx.globalAlpha = alpha * 0.85;
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.arc(x, gy, 92, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+/* ④：纵深雾（远景雾化）+ 近景压暗，保证角色/敌人在画面中对比最强 */
+function drawMapDepth(){
+  if(typeof ctx === 'undefined' || typeof GY_TOP !== 'number') return;
+  const pal = mgPal();
+  /* 远景雾：贴地平线往上走，把远处的剪影与地面推开 */
+  const fog = ctx.createLinearGradient(0, GY_TOP - 150, 0, GY_TOP + 26);
+  fog.addColorStop(0, hexA(pal.accent, 0.0));
+  fog.addColorStop(0.55, hexA(pal.accent, 0.055));
+  fog.addColorStop(1, hexA(pal.accent, 0.10));
+  ctx.fillStyle = fog;
+  ctx.fillRect(0, GY_TOP - 150, VW, 176);
+  /* 近景压暗：画面上下边缘各压一层，视线自动收到中间的战斗带 */
+  const topV = ctx.createLinearGradient(0, GY_TOP - 90, 0, GY_TOP + 40);
+  topV.addColorStop(0, 'rgba(0,0,0,0.20)');
+  topV.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = topV;
+  ctx.fillRect(0, GY_TOP - 90, VW, 130);
+  const botY = (typeof VH === 'number' ? VH : 720);
+  const botV = ctx.createLinearGradient(0, botY - 120, 0, botY);
+  botV.addColorStop(0, 'rgba(0,0,0,0)');
+  botV.addColorStop(1, 'rgba(0,0,0,0.28)');
+  ctx.fillStyle = botV;
+  ctx.fillRect(0, botY - 120, VW, 120);
+}
+
+;
 /* ===== js/30_rooms.js ===== */
 /* ============================================================
    ★ 房间场景：8 套配色 + 8 类道具，按「关卡主题 × 房间号」轮换
@@ -51011,6 +51481,9 @@ function drawPvpWeather(){
 }
 
 function drawGround(){
+  /* ★ v341 技能预警推进：到点即判定（与指示圈消失同一帧），放在每帧最先跑 */
+  if(typeof tgUpdate === 'function') tgUpdate();
+  if(typeof chefAuditTick === 'function') chefAuditTick();
   const pal = roomPal();
   const camX = (G && G.camera) ? G.camera.x : 0;
   const bgimg = activeBgImg();
@@ -51056,6 +51529,8 @@ function drawGround(){
     ctx.lineTo(x + (x - VW / 2) * 0.16, VH);
     ctx.stroke();
   }
+  /* ★ v341 关卡视觉引导：主路径脊线 + 远景地标剪影（学旷野之息/黑神话的引力与主路原则） */
+  if(typeof drawMapGuides === 'function') drawMapGuides();
   /* 地表高光 */
   const hg = ctx.createLinearGradient(0, GY_TOP, 0, GY_TOP + 26);
   hg.addColorStop(0, hexA(pal.accent, 0.20));
@@ -51076,6 +51551,11 @@ function drawGround(){
   }
   ctx.restore();
 
+  /* ★ v341 纵深雾 + 近景压暗：远景雾化、上下边缘压暗，角色与敌人对比最强 */
+  if(typeof drawMapDepth === 'function') drawMapDepth();
+  /* ★ v341 技能地面预警层：网游式「指示圈归零即判定」，画在场地之上、角色之下 */
+  if(typeof drawTelegraphs === 'function') drawTelegraphs();
+  if(typeof drawChefAudit === 'function') drawChefAudit();
   /* ★ 篮球终结者：变球后战场切换为篮球场（木地板 + 标线 + 篮筐） */
   drawHoopsCourtFx();
   /* ★ 投篮粉丝弹幕（喝彩 / 鼓励吐槽），画在场地层之上 */
