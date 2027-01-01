@@ -1034,26 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=339');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=339');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=339');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=339');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=339');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=339');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=339');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=339');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=339');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=339');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=339');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=339');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=339');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=339');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=339');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=339');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=339');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=339');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=340');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=340');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=340');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=340');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=340');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=340');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=340');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=340');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=340');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=340');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=340');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=340');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=340');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=340');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=340');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=340');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=340');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=340');
 /* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
-regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=339');
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=340');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1486,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=339', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=340', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=339', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=340', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=339', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=340', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -6618,6 +6618,16 @@ function statusApplyMul(base, kind, pm){
   return Math.max(0.30, Math.min(0.99, 1 - amt));
 }
 
+/* ★v340 用户口径：厨神的持续伤害（常驻领域「灶火蒸腾」+ 焦灼）在练习/PK 与 Boss 身上一律不结算 ——
+   练习里 1~5 技一滴血都不能掉；Boss 的血只能由 6 技满汉全席结算。刷图小怪照旧。 */
+function chefDotMuted(by, target){
+  if(!by) return false;
+  const w = (by.weaponIdx !== undefined && typeof WEAPONS !== 'undefined' && WEAPONS[by.weaponIdx]) ? WEAPONS[by.weaponIdx] : null;
+  if(!w || w.id !== 'chef') return false;
+  if(G && G.isPvp) return true;
+  if(target && (target.isBoss || target.boss || target.elite || target.affix === 'elite' || (target.def && target.def.boss))) return true;
+  return false;
+}
 /* 领域挂载：把 cfg 的元素效果写到 target 身上（不弹文字、不铺大图，
  * 视觉由脚下领域法阵 + 状态自带粒子承担）。返回是否成功挂载。 */
 function applyRoleAuraStatus(target, src, cfg){
@@ -6669,9 +6679,10 @@ function applyRoleAuraStatus(target, src, cfg){
     else if(cfg.blindDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'blind', name:cfg.name, color:cfg.color, until:now+cfg.blindDur*dm, by:src, nextTick:0});
     else if(cfg.chaosDur) target.cbState = Object.assign({}, target.cbState||{}, {kind:'chaos', name:cfg.name, color:cfg.color, until:now+cfg.chaosDur*dm, by:src, nextTick:0});
   }
-  /* DoT：roleFxList，tickRoleStatuses 每 0.5s 结算最大生命百分比并喷状态粒子 */
+  /* DoT：roleFxList，tickRoleStatuses 每 0.5s 结算最大生命百分比并喷状态粒子
+     ★v340 厨神领域在练习/PK 与 Boss 上只挂视觉、不结算伤害（perTickMaxHp = 0） */
   if(cfg.dotPct){
-    const perTickMaxHp = cfg.dotPct / 2;
+    const perTickMaxHp = chefDotMuted(src, target) ? 0 : (cfg.dotPct / 2);
     upsertRoleFx(target, {
       key, name:cfg.name, color:cfg.color, element:cfg.element||'', classes:['aura'],
       until, permanent:false, nextTick:now+0.5, perTickFlat:0, perTickMaxHp, by:src
@@ -6871,6 +6882,8 @@ function tickRoleStatuses(ent, dt){
            一套预算 / 单发上限 / 6 技上限——刀客「血刃流血」按技能实伤 5%/秒结算，
            在高伤害连招里会变成预算外的第二条命脉，是「2+6+5 秒人」的帮凶。
            练习/PK 里持续伤害每跳最多 1% 最大生命（约 0.5 秒一跳）。 */
+        /* ★v340 厨神的持续伤害在练习/PK 与 Boss 身上不跳 */
+        if(dmg > 0 && chefDotMuted(fx.by, ent)) dmg = 0;
         if(dmg > 0 && G && G.isPvp && ent.isPlayer){
           const _dotCap = Math.max(1, Math.round((ent.maxHp || ent.hp || 1) * 0.01));
           if(dmg > _dotCap) dmg = _dotCap;
