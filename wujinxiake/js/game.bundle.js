@@ -1034,26 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=342');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=342');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=342');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=342');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=342');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=342');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=342');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=342');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=342');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=342');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=342');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=342');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=342');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=342');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=342');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=342');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=342');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=342');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=343');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=343');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=343');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=343');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=343');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=343');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=343');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=343');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=343');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=343');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=343');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=343');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=343');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=343');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=343');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=343');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=343');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=343');
 /* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
-regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=342');
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=343');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1486,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=342', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=343', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=342', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=343', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=342', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=343', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -6626,8 +6626,15 @@ function statusApplyMul(base, kind, pm){
 function chefFarmOnly(){
   if(!G) return false;
   if(typeof gameState !== 'undefined' && gameState !== 'playing') return false;
+  /* 逐个认「这是切磋/练习场」的痕迹，漏掉任何一个标志都还能靠别的认出来：
+     · isPvp / solo / practice / training 显式标志
+     · player2 = 第二个玩家实体
+     · pvpGuard = 切磋护盾标记
+     · pvpClock / pvpTimeUp = 练习场计时（PVP_PRACTICE_LIMIT 那套） */
   if(G.isPvp || G.solo || G.practice || G.training) return false;
-  if(G.player2) return false;                       /* 有第二个玩家实体 = 切磋/练习，不是刷图 */
+  if(G.player2) return false;
+  if(G.pvpGuard) return false;
+  if(G.pvpClock !== undefined || G.pvpTimeUp !== undefined) return false;
   return true;
 }
 function chefDotMuted(by, target){
@@ -14208,6 +14215,16 @@ function isJobWid(p, wid){
 function damagePvpPlayer(target,dmg,src,opt){
   opt = opt||{};
   if(!target || target.dead || (target.invuln>0 && !opt.noInvuln)) return;
+  /* ★v343 厨神 1~5 技「只演不结算」硬兜底：招式窗口内落向对手的伤害在结算口直接返回，
+     不扣血、不弹数字，只留一句「只演不结算」提示。即使以后哪个通道漏写判断，也漏不出来；
+     刷图（chefSmallBlocked 认得出是刷图时恒为 false）与 6 技（开席先清窗口）完全不受影响。 */
+  if(src && typeof chefSmallBlocked === 'function' && chefSmallBlocked(src)){
+    if(typeof spawnText === 'function' && !(target._chefTagT > (G.t||0))){
+      target._chefTagT = (G.t||0) + 0.5;
+      spawnText(target.x, target.y - 146, 138, '练 习 · 只 演 不 结 算', '#9fe6b8', 14);
+    }
+    return;
+  }
   /* ★v242 绝对无敌：剑士「一剑开天门」演出 6 秒内万法不侵——连 noInvuln 的真实伤害也挡 */
   if((target.absInvulnUntil || 0) > (G.t || 0)){
     if(!target._absImmShown){
@@ -14519,6 +14536,8 @@ function damagePvpPlayer(target,dmg,src,opt){
 function damageEnemy(e,dmg,src,opt){
   opt = opt||{};
   if(!e.alive) return;
+  /* ★v343 厨神 1~5 技窗口内，非刷图场景（练习/切磋）下的任何目标都不吃伤害 */
+  if(src && typeof chefSmallBlocked === 'function' && chefSmallBlocked(src)) return;
   /* ★v272 霸王枪「长枪留世」：攻击力 +30%（★v278 练习/PK 减半，刷图不变） */
   if(src && (G.t||0) < (src.slBuffUntil||0) && !opt.pctBurst) dmg *= (G.isPvp ? 1.075 : 1.30);
   /* ★★v271 判官「以罪量刑」：刷图侧同样精确百分比（不吃防御减伤/格挡/护盾） */
@@ -22665,7 +22684,32 @@ function chefFlavor(c, cx, cy, R, opt){
       killed++;
     }
     if(killed) spawnText(cx, cy - 104, 150, '出 锅', '#ffc46a', 16);
+  } else {
+    /* ★v343 练习/切磋：招式贴到对手身上时给一句「只演不结算」，玩家能当场确认这一击没掉血 */
+    const foe = (typeof wxFoe === 'function') ? wxFoe(p) : null;
+    if(foe && !foe.dead && !(foe._chefTagT > ((G && G.t) || 0))){
+      const rr = (R || 130) + (foe.radius || 0);
+      const dx = foe.x - cx, dy = (foe.y - cy) * 2.2;
+      if(dx * dx + dy * dy <= rr * rr){
+        foe._chefTagT = ((G && G.t) || 0) + 0.5;
+        spawnText(foe.x, foe.y - 146, 138, '练 习 · 只 演 不 结 算', '#9fe6b8', 14);
+      }
+    }
   }
+  return true;
+}
+/* ★v343 厨神 1~5 技「只演不结算」的硬兜底（与吞吞兽 devourBurst 同一套 sink 思路）：
+   招式窗口内，凡是落向玩家型对手的伤害都在结算口直接归零 —— 不依赖招式内部有没有写错伤害，
+   也不依赖场景标志猜得准不准。刷图（真刷图）完全不受影响，6 技开席会先把这个窗口清掉。 */
+function chefSmallWindow(p, dur){
+  if(!p || !G) return;
+  if(typeof chefFarmOnly === 'function' && chefFarmOnly()) return;   /* 刷图放行：1~5 照旧出锅 */
+  p.chefSmallUntil = ((G && G.t) || 0) + (dur || 2.6);
+}
+function chefSmallBlocked(src){
+  if(!G || !src) return false;
+  if(!(src.chefSmallUntil > ((G && G.t) || 0))) return false;
+  if(typeof chefFarmOnly === 'function' && chefFarmOnly()) return false;
   return true;
 }
 function v328ClampX(x){
@@ -22824,6 +22868,7 @@ function castChefToss(){
   const c = nxBegin(0, '颠 勺', '#ffb24a', true);
   if(!c) return;
   const p = c.p;
+  chefSmallWindow(p, 2.6);                            /* ★v343 只演不结算硬窗口 */
   chefAddHeat(p, 3);                                  /* ★v335 颠勺 = 大火，加三成 */
   v328Fx('chef0', p.x + p.facing * 52, p.y - 76, 0.5, 150, '255,178,96', p.facing);
   skAt(150, function(){
@@ -22846,6 +22891,7 @@ function castChefStir(){
   const c = nxBegin(1, '爆 炒', '#ff8a3d', true);
   if(!c) return;
   const p = c.p;
+  chefSmallWindow(p, 2.8);                            /* ★v343 只演不结算硬窗口 */
   chefAddHeat(p, 2);
   for(let i = 0; i < 3; i++){
     skAt(110 + i * 140, function(){
@@ -22868,6 +22914,7 @@ function castChefSauce(){
   const c = nxBegin(2, '浇 汁', '#a8412a', true);
   if(!c) return;
   const p = c.p;
+  chefSmallWindow(p, 2.6);                            /* ★v343 只演不结算硬窗口 */
   chefAddHeat(p, 2);
   skAt(170, function(){
     if(!v328Go(p)) return;
@@ -22889,6 +22936,7 @@ function castChefReduce(){
   const c = nxBegin(3, '收 汁', '#c8501a', true);
   if(!c) return;
   const p = c.p;
+  chefSmallWindow(p, 2.6);                            /* ★v343 只演不结算硬窗口 */
   skAt(200, function(){
     if(!v328Go(p)) return;
     const s = v328Spot(c);
@@ -22912,6 +22960,7 @@ function castChefLid(){
   const c = nxBegin(4, '盖 锅 盖', '#cfd3da', true);
   if(!c) return;
   const p = c.p;
+  chefSmallWindow(p, 3.2);                            /* ★v343 只演不结算硬窗口（本招演出 1.5s） */
   chefAddHeat(p, 4);                                  /* ★v335 盖锅盖 = 焖煮，加四成 */
   const lock = { x:0, y:0 };
   skAt(110, function(){
@@ -22953,6 +23002,7 @@ function castChefBanquet(){
   const c = nxBegin(5, '满 汉 全 席', '#ffd76a', true);
   if(!c) return;
   const p = c.p;
+  p.chefSmallUntil = 0;                          /* ★v343 6 技开席：先清掉 1~5 技的静音窗口，本招必须能掉血 */
   const foe0 = wxFoe(p);
   const layers = chefSauce(foe0);
   const heatAt = chefHeat(p);                             /* 开席瞬间锁火候：档次的唯一依据 */
@@ -42922,7 +42972,10 @@ function updatePlayer(p, dt){
     const cs = p.cbState, nowT = G.t || 0;
     if((cs.kind === 'dot' || cs.kind === 'echo' || cs.kind === 'mark') && nowT >= (cs.nextTick||0)){
       cs.nextTick = nowT + 0.5;
-      if(!_absImm) p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * cs.val));
+      /* ★v343 厨神：练习/切磋里 1~5 技窗口与厨神持续状态一律不扣血（这两条扣血原本绕过了结算口） */
+      const _chefMute = (typeof chefDotMuted === 'function' && chefDotMuted(cs.by, p)) ||
+                        (typeof chefSmallBlocked === 'function' && chefSmallBlocked(cs.by));
+      if(!_absImm && !_chefMute) p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * cs.val));
     }
     if(nowT >= cs.until){
       p.cbState = null; p.cbBlindUntil = 0; p.cbSilenceUntil = 0; p.cbChaosUntil = 0;
@@ -42936,7 +42989,9 @@ function updatePlayer(p, dt){
     const fx = p.elemFx, nowT = G.t || 0;
     if(fx.dot > 0 && nowT >= (fx.nextTick||0)){
       fx.nextTick = nowT + 0.5;
-      if(!_absImm) p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * fx.dot));
+      const _chefMute2 = (typeof chefDotMuted === 'function' && chefDotMuted(fx.by, p)) ||
+                         (typeof chefSmallBlocked === 'function' && chefSmallBlocked(fx.by));
+      if(!_absImm && !_chefMute2) p.hp -= Math.max(1, Math.round((p.maxHp||p.hp||0) * fx.dot));
     }
     if(nowT >= fx.until) p.elemFx = null;
   }
