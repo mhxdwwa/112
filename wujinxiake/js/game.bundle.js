@@ -1034,26 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=338');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=338');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=338');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=338');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=338');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=338');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=338');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=338');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=338');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=338');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=338');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=338');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=338');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=338');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=338');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=338');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=338');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=338');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=339');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=339');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=339');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=339');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=339');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=339');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=339');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=339');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=339');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=339');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=339');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=339');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=339');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=339');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=339');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=339');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=339');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=339');
 /* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
-regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=338');
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=339');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1486,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=338', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=339', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=338', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=339', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=338', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=339', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -6415,11 +6415,11 @@ const WEAPONS = [
   { id:'chef', name:'玄铁大勺', color:'#ffb24a', atkMul:1.10, dmgType:'phys',
     combo:[ {type:'sweep',dmg:0.80,reach:120,windup:0.06,strike:0.06,recover:0.12,kb:140,sound:'bladeSwing'},{type:'sweep',dmg:0.88,reach:125,windup:0.06,strike:0.06,recover:0.13,kb:160,sound:'bladeSwing'},{type:'chop',dmg:0.98,reach:130,windup:0.08,strike:0.06,recover:0.15,kb:190,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:135,windup:0.09,strike:0.07,recover:0.16,kb:220,sound:'bladeSwing'},{type:'slam',dmg:2.60,reach:150,windup:0.16,strike:0.10,recover:0.30,kb:420,launch:true,sound:'bladeSwing'} ],
     skills:[
-      {name:'颠勺',key:'1',cost:20,cd:5.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'厨神·颠勺',desc:'大勺自下往上猛挑，把敌人挑空定身 0.9 秒，并顺势拽到自己锅前（火候 +3）—— 这一下只是开炒，不打血，伤害全留给满汉全席'},
-      {name:'爆炒',key:'2',cost:25,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'厨神·爆炒',desc:'烈火快炒三段（火候 +2）：只是把菜翻炒透，本身不结算伤害，锅气全靠后面的满汉全席爆出来'},
-      {name:'浇汁',key:'3',cost:30,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'厨神·浇汁',desc:'一勺浓汁泼上去：挂「酱汁」6 秒，最多叠 2 层，每层让满汉全席的掉血 +18%（火候 +2）；本身不造成伤害'},
-      {name:'收汁',key:'4',cost:35,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'厨神·收汁',desc:'汤汁收紧并把敌人吸到锅心：火候 −3（可随时把糊锅救回来）、自己回 6% 最大生命，每层酱汁让后面那道上菜更狠；本身不造成伤害'},
-      {name:'盖锅盖',key:'5',cost:30,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'厨神·盖锅盖',desc:'铁锅盖扣住焖 1.4 秒（定身，火候 +4），开盖只是把锅抬起准备出锅；本身不造成伤害'},
+      {name:'颠勺',key:'1',cost:20,cd:5.0,unlock:1,plannedUnlock:1,maxLv:20,spCost:3,spStep:1,power:1.6,src:'厨神·颠勺',desc:'大勺自下往上猛挑，把敌人挑空定身 0.9 秒，并顺势拽到自己锅前（火候 +3）—— 刷图小怪翻炒即出锅（秒杀），Boss 一滴血都不掉，Boss 的血只能靠满汉全席结算'},
+      {name:'爆炒',key:'2',cost:25,cd:6.0,unlock:1,plannedUnlock:1,maxLv:15,spCost:5,spStep:1,power:2.4,src:'厨神·爆炒',desc:'烈火快炒三段（火候 +2）：刷图小怪翻炒即出锅（秒杀），Boss 与切磋不掉血，锅气全靠后面的满汉全席爆出来'},
+      {name:'浇汁',key:'3',cost:30,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'厨神·浇汁',desc:'一勺浓汁泼上去：挂「酱汁」6 秒，最多叠 2 层，每层让满汉全席的掉血 +18%（火候 +2）；刷图小怪即出锅，Boss 与切磋不掉血'},
+      {name:'收汁',key:'4',cost:35,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'厨神·收汁',desc:'汤汁收紧并把敌人吸到锅心：火候 −3（可随时把糊锅救回来）、自己回 6% 最大生命，每层酱汁让后面那道上菜更狠；刷图小怪即出锅，Boss 不掉血'},
+      {name:'盖锅盖',key:'5',cost:30,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'厨神·盖锅盖',desc:'铁锅盖扣住焖 1.4 秒（定身，火候 +4）：刷图小怪一盖即出锅（秒杀），Boss 与切磋只焖不掉血'},
       {name:'满汉全席',key:'6',cost:0,cd:0.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'厨神·满汉全席',desc:'无内力消耗、无冷却，只要还有火候就能开席。抬锅上灶 → 六~九道菜从天砸下 → 收尾把敌人做成菜：1~4 成火候下品（-5%）、5~6 成中品（-15%）、7~9 成上品（-32%）、正好 10 成极品御膳（-100% 一菜换一命）、过了 10 成糊锅废品（菜端不出去，赔偿客人：敌血 +15%）；放完火候归 0'}
     ] },
   { id:'tomb', name:'洛阳铲', color:'#c9a86a', atkMul:1.12, dmgType:'phys',
@@ -22608,8 +22608,9 @@ function v332Aoe(c, cx, cy, R, frac, pct, opt){
   }
   return hit;
 }
-/* ★v338 用户口径：厨神 1~5 技「只炒菜、不结算」—— 只加火候 / 挂酱汁 / 定身，绝不打敌人血，
-   伤害一律留给 6 技满汉全席按菜品档次结算。这里只放打击感的视觉，不碰 hp。 */
+/* ★v338 用户口径：厨神 1~5 技「只炒菜、不结算」—— 只加火候 / 挂酱汁 / 定身。
+   伤害口径（v339）：刷图小怪翻炒即出锅（秒杀），Boss 一滴血都不掉，练习 / PVP 也不掉血；
+   Boss 的血只能由 6 技满汉全席按菜品档次结算。这里只放打击感的视觉 + 小怪清场。 */
 function chefFlavor(c, cx, cy, R, opt){
   const p = c && c.p;
   if(!p || !G) return false;
@@ -22621,6 +22622,20 @@ function chefFlavor(c, cx, cy, R, opt){
   spawnParticles(cx, cy - 44, 5, { color:'#fff2cc', angle:-Math.PI * 0.5, spread:0.8,
     spMin:60, spMax:180, lifeMin:0.25, lifeMax:0.5, sizeMin:1.5, sizeMax:3, grav:40 });
   if(o.shake) skShake(o.shake, 0.03, '#ffb24a');
+  /* 刷图：范围内的小怪秒掉；Boss 跳过（不打血）；练习 / PVP 全部跳过 */
+  if(!G.isPvp && G.enemies){
+    let killed = 0;
+    for(let i = 0; i < G.enemies.length; i++){
+      const e = G.enemies[i];
+      if(!e || !e.alive || v332IsBoss(e)) continue;
+      const rr = (R || 130) + (e.radius || 0);
+      const dx = e.x - cx, dy = (e.y - cy) * 2.2;
+      if(dx * dx + dy * dy > rr * rr) continue;
+      v332Kill(e, p, null);
+      killed++;
+    }
+    if(killed) spawnText(cx, cy - 104, 150, '出 锅', '#ffc46a', 16);
+  }
   return true;
 }
 function v328ClampX(x){
