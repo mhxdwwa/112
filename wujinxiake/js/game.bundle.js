@@ -1034,26 +1034,26 @@ regFxImg('hoopsLeg', 'assets/fx/hoops_leg.webp?v=1');
 /* ★v92 炸弹专家：实物炸弹投射物（普攻与所有技能光球共用） */
 regFxImg('bombProj', 'assets/fx/bomb_proj.webp?v=1');
 /* ★★ v327 新三角色技能图片特效：厨神（玄铁大勺）/ 摸金校尉（洛阳铲）/ 神枪手（六发左轮） */
-regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=336');
-regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=336');
-regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=336');
-regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=336');
-regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=336');
-regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=336');
-regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=336');
-regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=336');
-regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=336');
-regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=336');
-regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=336');
-regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=336');
-regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=336');
-regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=336');
-regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=336');
-regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=336');
-regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=336');
-regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=336');
+regFxImg('chef0', 'assets/fx/chef_sk1.webp?v=337');
+regFxImg('chef1', 'assets/fx/chef_sk2.webp?v=337');
+regFxImg('chef2', 'assets/fx/chef_sk3.webp?v=337');
+regFxImg('chef3', 'assets/fx/chef_sk4.webp?v=337');
+regFxImg('chef4', 'assets/fx/chef_sk5.webp?v=337');
+regFxImg('chef5', 'assets/fx/chef_sk6.webp?v=337');
+regFxImg('tomb0', 'assets/fx/tomb_sk1.webp?v=337');
+regFxImg('tomb1', 'assets/fx/tomb_sk2.webp?v=337');
+regFxImg('tomb2', 'assets/fx/tomb_sk3.webp?v=337');
+regFxImg('tomb3', 'assets/fx/tomb_sk4.webp?v=337');
+regFxImg('tomb4', 'assets/fx/tomb_sk5.webp?v=337');
+regFxImg('tomb5', 'assets/fx/tomb_sk6.webp?v=337');
+regFxImg('gunner0', 'assets/fx/gunner_sk1.webp?v=337');
+regFxImg('gunner1', 'assets/fx/gunner_sk2.webp?v=337');
+regFxImg('gunner2', 'assets/fx/gunner_sk3.webp?v=337');
+regFxImg('gunner3', 'assets/fx/gunner_sk4.webp?v=337');
+regFxImg('gunner4', 'assets/fx/gunner_sk5.webp?v=337');
+regFxImg('gunner5', 'assets/fx/gunner_sk6.webp?v=337');
 /* ★v333 厨神 6 技装盘：一整只菜盛在白瓷金边盘里（真透明底实物图） */
-regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=336');
+regFxImg('dishPlate', 'assets/fx/dishPlate.webp?v=337');
 
 const FX_SKILL_MAP = {
   sword: {
@@ -1486,13 +1486,13 @@ const CHAR_ATLASES = {
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
   /* ★★ v327 新三角色图集（4×8 原图按 8 列重排：待机4 / 走8 / 攻击4 / 连射4 / 技能8 / 跳跃4） */
-  chef: { url:'assets/chars/chef_atlas.webp?v=336', ready:false, img:new Image(),
+  chef: { url:'assets/chars/chef_atlas.webp?v=337', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:112,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  tomb: { url:'assets/chars/tomb_atlas.webp?v=336', ready:false, img:new Image(),
+  tomb: { url:'assets/chars/tomb_atlas.webp?v=337', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:110,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } },
-  gunner: { url:'assets/chars/gunner_atlas.webp?v=336', ready:false, img:new Image(),
+  gunner: { url:'assets/chars/gunner_atlas.webp?v=337', ready:false, img:new Image(),
     cellW:256, cellH:256, cols:8, rows:8, feetX:128, groundY:244, bodyH:200.0, bodyWorld:118,
     anims:{ idle:{frames:[0,1,2,3]}, run:{frames:[4,5,6,7,8,9,10,11]}, atk1:{frames:[12,13,14,15]}, atk2:{frames:[16,17,18,19]}, atk3:{frames:[16,17,18,19]}, skill:{frames:[20,21,22,23,24,25,26,27]}, jump:{frames:[28,29,30,31]}, dodge:{frames:[28,29,30]}, hurt:{frames:[31]}, death:{frames:[30,31]}, victory:{frames:[0]} } }
 };
@@ -1802,6 +1802,13 @@ function fighterAnimFor(p){
   }
   /* ★ 死亡：定格倒地帧（不播碎裂碎片），角色保持躺地上 */
   if(p.dead) return { name:'death', t:0 };
+  /* ★v337 神枪手射击姿态：开枪后 0.24 秒内切图集 atk 帧，逐枪都能看到他真的在开枪 */
+  if((G.t || 0) < (p.gunPoseUntil || 0)){
+    const el2 = Math.max(0, (G.t || 0) - (p.gunPoseT0 || 0));
+    const step2 = Math.floor(el2 / 0.075);
+    const nm = step2 % 3 === 2 ? 'atk3' : (step2 % 3 === 1 ? 'atk2' : 'atk1');
+    return { name:nm, t: clamp(el2 / 0.24, 0, 1) };
+  }
   const a = p.action;
   if(a){
     if(a.type === 'attack'){
@@ -2283,6 +2290,18 @@ function drawFighterSprite(p, scaleMul){
     ctx.translate(p.x + sway, cy);
     ctx.scale(yaw, 1);
     ctx.translate(-p.x - sway, -cy);
+  }
+  /* ★v337 神枪手：① 翻滚射击——整只人绕腰心就地翻滚一整圈（gunRollAng 由 3 技逐步写入）
+     ② 开枪后坐——枪口一响整个人往回一顿，看得出「在开枪」而不是站着放光 */
+  if((G.t || 0) < (p.gunRollUntil || 0)){
+    const cy2 = py - bodyPx * 0.46;
+    ctx.translate(p.x, cy2 + bodyPx * 0.10);
+    ctx.rotate(p.gunRollAng || 0);
+    ctx.translate(-p.x, -cy2);
+  } else if((G.t || 0) < (p.gunRecoilUntil || 0)){
+    const rk = 1 - clamp(((G.t || 0) - (p.gunRecoilT0 || 0)) / 0.16, 0, 1);
+    ctx.translate(-facing * 7 * rk, 0);
+    ctx.rotate(-facing * 0.055 * rk);
   }
   /* ★ 装备外观（身后层：短披 / 胸口甲光） */
   drawEquipAppearanceBack(p, p.x, py, bodyPx, {facing:facing});
@@ -6401,7 +6420,7 @@ const WEAPONS = [
       {name:'浇汁',key:'3',cost:30,cd:7.0,unlock:8,plannedUnlock:8,maxLv:12,spCost:8,spStep:1,power:4.0,src:'厨神·浇汁',desc:'一勺浓汁泼上去：挂「酱汁」6 秒，最多叠 2 层，每层让敌人受到厨神的伤害 +18%（火候 +2）'},
       {name:'收汁',key:'4',cost:35,cd:12.0,unlock:14,plannedUnlock:14,maxLv:15,spCost:10,spStep:2,power:5.8,src:'厨神·收汁',desc:'汤汁收紧并把敌人吸到锅心：每层酱汁 +55% 伤害，同时火候 −3（可随时把糊锅救回来）、自己回 6% 最大生命'},
       {name:'盖锅盖',key:'5',cost:30,cd:14.0,unlock:22,plannedUnlock:22,maxLv:12,spCost:14,spStep:2,power:11.0,src:'厨神·盖锅盖',desc:'铁锅盖扣住焖 1.4 秒（定身，每秒 9% 技能伤害），开盖时爆开 55% 并击退（火候 +4）'},
-      {name:'满汉全席',key:'6',cost:0,cd:0.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'厨神·满汉全席',desc:'无内力消耗、无冷却，只要还有火候就能开席。抬锅上灶 → 六~九道菜从天砸下 → 收尾把敌人做成菜：1~4 成火候出下品（-15%）、5~6 成中品（-23%）、7~9 成上品（-32%）、正好 10 成极品御膳（-51%）、过了 10 成就是糊锅废品（-15%）；放完火候归 0'}
+      {name:'满汉全席',key:'6',cost:0,cd:0.0,unlock:30,plannedUnlock:30,maxLv:10,spCost:18,spStep:2,power:18.2,src:'厨神·满汉全席',desc:'无内力消耗、无冷却，只要还有火候就能开席。抬锅上灶 → 六~九道菜从天砸下 → 收尾把敌人做成菜：1~4 成火候下品（-5%）、5~6 成中品（-15%）、7~9 成上品（-32%）、正好 10 成极品御膳（-100% 一菜换一命）、过了 10 成糊锅废品（菜端不出去，赔偿客人：敌血 +15%）；放完火候归 0'}
     ] },
   { id:'tomb', name:'洛阳铲', color:'#c9a86a', atkMul:1.12, dmgType:'phys',
     combo:[ {type:'chop',dmg:0.92,reach:130,windup:0.07,strike:0.07,recover:0.13,kb:150,sound:'bladeSwing'},{type:'thrust',dmg:1.00,reach:135,windup:0.07,strike:0.06,recover:0.14,kb:175,sound:'bladeSwing'},{type:'sweep',dmg:1.10,reach:140,windup:0.09,strike:0.07,recover:0.16,kb:205,sound:'bladeSwing'},{type:'chop',dmg:1.22,reach:145,windup:0.10,strike:0.08,recover:0.18,kb:240,sound:'bladeSwing'},{type:'slam',dmg:2.80,reach:155,windup:0.17,strike:0.10,recover:0.32,kb:440,launch:true,sound:'bladeSwing'} ],
@@ -7913,7 +7932,7 @@ const SKILL_CAST_DUR = {
   /* ★v328 新三角色演出锁：厨神满汉全席 / 摸金寻龙点穴 / 枪手两段瞬移·六连点名 */
   chef:[240,520,380,420,880,2900],
   tomb:[240,360,900,340,560,2600],
-  gunner:[1300,1400,380,420,760,2900]
+  gunner:[1300,1400,900,420,760,4000]
 };
 function skillCastLockMs(wid, idx){
   const base = (typeof SKILL_CAST_DUR !== 'undefined' && SKILL_CAST_DUR[wid] && SKILL_CAST_DUR[wid][idx]) || 0;
@@ -22671,22 +22690,40 @@ function chefAddHeat(p, n){
   if(p.chefHeat > 10 && !p.chefBurnt) chefBurn(p);   /* 超过十成只罚一次，火候留在 11 等自救 */
 }
 
-/* ★v335 满汉全席·菜品档次（用户口径）：火候（成熟度）→ 菜品档次 → 敌人掉血
-   下品·夹生 15% / 中品·家常 23% / 上品·招牌 32% / 极品·御膳 51%
-   ★ 关键：十成火候（10）才是最佳状态 = 极品御膳；超过十成就是糊锅，只出「废品·焦糊」(下品 15%)。
-   高档线（用户 v336 口径）：1~4 成 下品 15% / 5~6 成 中品 23% / 7~9 成 上品 32% / 正好 10 成 极品 51% /
-   过了 10 成一律下品（糊锅）。
+/* ★v337 满汉全席·菜品档次（用户新口径）：火候（成熟度）→ 菜品档次 → 敌人掉血
+   下品·夹生 5% / 中品·家常 15% / 上品·招牌 32% / 极品·御膳 100%（一菜换一命）
+   ★ 关键：十成火候（10）才是最佳状态 = 极品御膳；超过十成就糊锅，「废品·焦糊」一分不掉，反而「赔偿客人」。
+   高档线（v337）：1~4 成 下品 5% / 5~6 成 中品 15% / 7~9 成 上品 32% / 正好 10 成 极品 100% / 过了 10 成 废品（赔 15%）。
    火候由技能搭配凑出来（1技+3 / 2技+2 / 3技+2 / 5技+4 / 4技收汁 −3），
    能刚好凑到 10 的搭配例如：颠勺×2+爆炒+浇汁（3+3+2+2）、爆炒×3+盖锅（2+2+2+4）、颠勺×2+盖锅（3+3+4）。 */
+/* ★v337 用户口径（练习模式 6 技为唯一伤害来源）：
+   下品·夹生 -5% / 中品·家常 -15% / 上品·招牌 -32% / 极品·御膳 -100%（一菜换一命）/ 废品·焦糊：一道没吃上，得赔客人钱 */
 const CHEF_GRADE = [
-  { key:'下 品', name:'夹生菜', pct:15, frac:1.00, color:'#9fb3c8', tag:'下 品 · 夹 生 · 敌 生 命 -15%' },
-  { key:'中 品', name:'家常菜', pct:23, frac:1.50, color:'#ffd76a', tag:'中 品 · 家 常 · 敌 生 命 -23%' },
+  { key:'下 品', name:'夹生菜', pct:5,  frac:1.00, color:'#9fb3c8', tag:'下 品 · 夹 生 · 敌 生 命 -5%' },
+  { key:'中 品', name:'家常菜', pct:15, frac:1.50, color:'#ffd76a', tag:'中 品 · 家 常 · 敌 生 命 -15%' },
   { key:'上 品', name:'招牌菜', pct:32, frac:2.00, color:'#ffb24a', tag:'上 品 · 招 牌 · 敌 生 命 -32%' },
-  { key:'极 品', name:'御 膳',  pct:51, frac:3.00, color:'#fff2c8', tag:'极 品 · 御 膳 · 敌 生 命 -51%' }
+  { key:'极 品', name:'御 膳',  pct:100, frac:3.00, color:'#fff2c8', tag:'极 品 · 御 膳 · 敌 生 命 -100%' }
 ];
-/* 火候过头（10）专属档次：菜烧焦了，只值下品的钱 */
-const CHEF_BURNT = { key:'废 品', name:'焦 糊 菜', pct:15, frac:1.00, color:'#a4806a',
-                     tag:'废 品 · 焦 糊 · 敌 生 命 -15%（火 候 过 头）' };
+/* 火候过头（10 成以上）专属：菜烧焦了端不出去，只能「赔偿客人」——把已损失的血量还 15% 给他 */
+const CHEF_BURNT = { key:'废 品', name:'焦 糊 菜', pct:0, frac:0, healPct:15, color:'#a4806a',
+                     tag:'废 品 · 焦 糊 · 赔 偿 客 人（敌 血 +15%）' };
+/* 赔偿客人：把敌人「已经损失的血量」还 15% 回去，返回实际回血百分比（用于播报） */
+function chefCompensate(foe, frac){
+  if(!foe || foe.dead || foe.alive === false) return 0;
+  const maxHp = foe.maxHp || foe.hp || 1;
+  const lost = Math.max(0, maxHp - (foe.hp || 0));
+  const heal = Math.round(lost * (frac === undefined ? 0.15 : frac));
+  if(heal > 0){
+    foe.hp = Math.min(maxHp, (foe.hp || 0) + heal);
+    if(foe.dmgTaken) foe.dmgTaken = Math.max(0, foe.dmgTaken - heal);
+    if(foe.hp > 0){ foe.dead = false; foe.alive = true; }
+    if(typeof spawnParticles === 'function'){
+      spawnParticles(foe.x, foe.y - 60, 10, { color:'#ffd7a8', angle:-Math.PI * 0.5, spread:1.2,
+        spMin:60, spMax:200, lifeMin:0.3, lifeMax:0.6, sizeMin:2, sizeMax:5, grav:-60 });
+    }
+  }
+  return Math.round(heal / maxHp * 100);
+}
 function chefGradeIdx(heat, layers){
   if(heat > 10) return 0;                      /* 过了十成 = 糊锅，铺再多料也救不了 */
   if(heat >= 10) return 3;                     /* ★v336 正好十成 = 极品御膳（最佳状态） */
@@ -22850,8 +22887,8 @@ function castChefLid(){
 }
 
 /* 6 满汉全席：抬锅 → 灶台火光 → 六~九道菜从天砸下 → 装盘上桌 → 按档次掉血
-   ★v333 用户口径：火候（成熟度）→ 菜品档次 → 敌人掉血 15% / 23% / 32% / 51%
-   火候不是越多越好：火候 10 = 烧糊，只能出「废品·焦糊」（下品 15%），要用 4 技收汁救回来。 */
+   ★v337 用户口径：火候（成熟度）→ 菜品档次 → 敌人掉血 5% / 15% / 32% / 100%
+   火候不是越多越好：火候 10 = 极品；超过十成 = 糊锅，只能「赔偿客人」（把已损失血量还 15%），要用 4 技收汁救回。 */
 function castChefBanquet(){
   const c = nxBegin(5, '满 汉 全 席', '#ffd76a', true);
   if(!c) return;
@@ -22860,9 +22897,12 @@ function castChefBanquet(){
   const layers = chefSauce(foe0);
   const heatAt = chefHeat(p);                             /* 开席瞬间锁火候：档次的唯一依据 */
   const burntAt = (heatAt > 10);                          /* ★v335 超过十成才算糊；十成正好是极品 */
-  const waves = 6 + Math.floor(Math.min(10, heatAt) / 3);  /* 火候越高下锅的菜越多：6~9 道 */
   const gradeIdx = burntAt ? 0 : chefGradeIdx(heatAt, layers);
   const grade0 = burntAt ? CHEF_BURNT : CHEF_GRADE[gradeIdx];
+  /* ★v337 菜道数不能超过档次百分比：下品只值 5%，最多 4 道，多出来的那道等于白送 */
+  const waves = Math.min(6 + Math.floor(Math.min(10, heatAt) / 3), Math.max(1, grade0.pct - 1));
+  /* ★v337 电影演出层：黑边 + 巨型铁锅 + 六~九道菜砸落 + 长桌开席 */
+  if(typeof ultCineStart === 'function') ultCineStart('chef', p, foe0, { heat: heatAt, waves: waves });
   let stir = 0;                                            /* 席间「翻炒」：贴锅上菜可把档次抬一手 */
   spawnText(p.x, p.y - 200, 185, grade0.key + ' · ' + grade0.name, grade0.color, 23);
   spawnText(p.x, p.y - 170, 150,
@@ -22894,7 +22934,8 @@ function castChefBanquet(){
         { sizeMul:2.9, fromX:s.x, fromY:s.y - 570 });
       addEffect('impactCross', s.x, s.y - 44, 0.28, { color:'#fff2c8' });
       addEffect('hitRing', s.x, s.y - 40, 0.32, { color:'#ffd76a', r:96 + (i % 3) * 14 });
-      v332Aoe(c, s.x, s.y, 152 + (i % 2) * 16, 0.40, 1.0, { kb:50 + i * 10 });
+      /* ★v337 废品一道菜都不掉血；练习模式的伤害全部留到收尾一次按百分比精确结算 */
+      if(!burntAt && !G.isPvp) v332Aoe(c, s.x, s.y, 152 + (i % 2) * 16, 0.40, 1.0, { kb:50 + i * 10 });
       spawnParticles(s.x, s.y - 40, 10, { color:'#ffe3a8', angle:-Math.PI * 0.5, spread:1.3,
         spMin:120, spMax:380, lifeMin:0.2, lifeMax:0.45, sizeMin:2, sizeMax:6, grav:280 });
       skShake(7 + (i % 3) * 2, 0.02, '#ffd76a');
@@ -22916,8 +22957,9 @@ function castChefBanquet(){
     const stirBonus = (stir >= 4 && !burntAt) ? 2 : 0;
     const gi = burntAt ? 0 : gradeIdx;
     const grade = burntAt ? CHEF_BURNT : CHEF_GRADE[gi];
-    /* 收尾只补「档次总百分比 − 已经落下的每道菜 1%」，整桌伤害正好等于 15/23/32/51（极品再+2%） */
-    const finishPct = Math.max(1, grade.pct + stirBonus - waves);
+    /* ★v337 整桌伤害 = 档次百分比（+翻炒提味 2%）；练习模式直接用精确百分比，刷图则扣掉已经落下的每道菜 1% */
+    const totalPct = grade.pct + stirBonus;
+    const finishPct = Math.max(1, totalPct - waves);
     const big = 1 + gi * 0.16;
     v331Pillar( s.x, s.y, 1.15, { height:700 * big, color:grade.color });
     v331Gold( s.x, s.y, 1.0, { color:grade.color });
@@ -22930,12 +22972,21 @@ function castChefBanquet(){
     const dishFoe = wxFoe(p);
     /* ★v333 装盘：整只敌人被盛进盘里（先钉在盘里再结算，才看得清「变成了什么菜」） */
     if(v328Alive(dishFoe)) chefPlate(p, dishFoe, gi, burntAt);
-    v332Aoe(c, s.x, s.y, 188 + gi * 10, grade.frac, finishPct, { kb:120 });
+    if(burntAt){
+      /* ★v337 废品：整桌报废，一分钱收不到还得赔 —— 把已损失血量的 15% 还给客人 */
+      const healPct = chefCompensate(dishFoe, 0.15);
+      spawnText(s.x, s.y - 168, 168, '赔 偿 客 人 · 敌 血 +' + healPct + '%', '#ff9a6a', 20);
+    }else if(G && G.isPvp){
+      /* ★v337 练习模式：6 技是唯一稳定伤害来源，按档次百分比精确扣血（5% / 15% / 32% / 100%） */
+      if(v328Alive(dishFoe)) wxPct(p, dishFoe, totalPct, '', grade.color);
+    }else{
+      v332Aoe(c, s.x, s.y, 188 + gi * 10, grade.frac, finishPct, { kb:120 });
+    }
     spawnText(s.x, s.y - 206, 200, grade.tag, grade.color, 27);
     spawnText(s.x, s.y - 240, 175,
       '★'.repeat(gi + 1) + ' ' + grade.name + (stirBonus ? ' · 翻 炒 提 味 +2%' : '') +
-      ' · 整 桌 -' + (grade.pct + stirBonus) + '%', grade.color, 20);
-    if(gi >= 3) addEffect('skyCrack', s.x, s.y - 300, 0.7, { color:'#fff2c8', width:300 });
+      (burntAt ? ' · 整 桌 报 废' : ' · 整 桌 -' + totalPct + '%'), grade.color, 20);
+    if(gi >= 3 && !burntAt) addEffect('skyCrack', s.x, s.y - 300, 0.7, { color:'#fff2c8', width:300 });
     v328BigFinish(s.x, s.y, grade.color, 20 + gi * 3, 0.16 + gi * 0.02);
   });
   skAt(endAt + 420, function(){ if(p){ p.chefHeat = 0; p.chefBurnt = false; } });
@@ -23148,6 +23199,8 @@ function castTombDragon(){
   if(arm0){ tombDetonate(c, arm0, false); return; }        /* ★ 第二段：再按一次 = 引爆 */
   p.tombArmed = null;
   v328Cinema(p, '寻 龙 点 穴', '#5ad8f0', 2.4);
+  /* ★v337 电影演出层：黑边 + 巨型罗盘 + 地裂 + 龙脉冲天 */
+  if(typeof ultCineStart === 'function') ultCineStart('tomb', p, wxFoe(p));
   /* ① 起盘：罗盘法阵 + 天幕青光 + 天上的龙脉裂痕 */
   addEffect('runeCircle', p.x, p.y - 14, 1.2, { color:'#5ad8f0', n:12, r:205, spin:5 });
   v331Glow( p.x, p.y - 120, 0.8, { color:'#7fe8ff' });
@@ -23262,11 +23315,58 @@ function gunTake(p, n){
   p.gunAmmo = Math.max(0, gunAmmo(p) - n);
   return p.gunAmmo;
 }
-function gunShotFx(p, tx, ty, key, tint){
-  v328Fx(key || 'gunner1', tx, ty, 0.34, 120, tint || '190,225,255', p.facing);
-  spawnParticles(p.x + p.facing * 30, p.y - 74, 4, { color:'#ffe6a8',
-    angle:Math.atan2(ty - (p.y - 74), tx - p.x),
-    spread:0.14, spMin:900, spMax:1500, lifeMin:0.12, lifeMax:0.2, sizeMin:2, sizeMax:4 });
+/* ---------- ★v337 枪口系统：子弹一律从枪口出，动作 + 后坐 + 弹道 + 命中炸裂 ---------- */
+/* 枪口世界坐标：身前 58px、肩高（脚底往上 78px）。朝向决定左右，蹲/跳都能对上 */
+function gunMuzzlePoint(p){
+  const f = ((p && p.facing) || 1) >= 0 ? 1 : -1;
+  return { x:((p && p.x) || 0) + f * 58, y:((p && p.y) || 0) - 78, f:f };
+}
+/* 枪口动静：星芒闪光 + 硝烟 + 抛壳（普攻和技能共用同一套手感） */
+function gunMuzzleFlash(p, ang){
+  const m = gunMuzzlePoint(p);
+  const a = (ang === undefined) ? 0 : ang;
+  addEffect('impactCross', m.x, m.y, 0.11, { color:'#fff6dc' });
+  addEffect('hitRing', m.x, m.y, 0.13, { color:'#ffd7a0', r:32 });
+  spawnParticles(m.x, m.y, 8, { color:'#ffe3a0', angle:a, spread:0.5,
+    spMin:240, spMax:560, lifeMin:0.07, lifeMax:0.16, sizeMin:2, sizeMax:5, grav:0 });
+  spawnParticles(m.x, m.y, 5, { color:'#cfd6e0', angle:a, spread:1.0,
+    spMin:40, spMax:130, lifeMin:0.22, lifeMax:0.45, sizeMin:4, sizeMax:9, grav:-40 });
+  /* 抛壳：往斜后上方弹出去，落地有重力 */
+  spawnParticles(m.x - m.f * 8, m.y + 4, 2, { color:'#ffd76a', angle:(m.f > 0 ? -2.25 : -0.89), spread:0.45,
+    spMin:120, spMax:230, lifeMin:0.28, lifeMax:0.5, sizeMin:2, sizeMax:4, grav:520 });
+  return m;
+}
+/* 射击姿态 + 后坐：让角色真的做出开枪动作（图集 atk 帧）+ 往回收一下 */
+function gunPose(p, hold){
+  if(!p) return;
+  const now = (G && G.t) || 0;
+  p.gunPoseUntil = Math.max(p.gunPoseUntil || 0, now + (hold || 0.24));
+  p.gunPoseT0 = now;
+  p.gunRecoilT0 = now;
+  p.gunRecoilUntil = now + 0.16;
+}
+/* 打一发子弹：枪口闪光 → 枪口到目标的弹道 → 命中炸裂（全程序绘制，不往目标身上贴图） */
+function gunFireBullet(p, tx, ty, opt){
+  opt = opt || {};
+  const m = gunMuzzlePoint(p);
+  const ang = Math.atan2(ty - m.y, tx - m.x);
+  gunMuzzleFlash(p, ang);
+  gunPose(p, opt.hold || 0.24);
+  /* 弹道：主弹亮白 + 一层暖色拖影，看得出是从枪口拉出去的 */
+  addEffect('lightning', m.x, m.y, 0.12, { endX:tx, endY:ty, color:'#fff6dc', width:(opt.width || 4.5) });
+  addEffect('lightning', m.x, m.y, 0.17, { endX:tx, endY:ty + 4, color:'#ffb24a', width:2 });
+  /* 命中炸裂：星芒 + 冲击环 + 小火球 + 双向火花 */
+  addEffect('impactCross', tx, ty, 0.22, { color:'#fff2d0' });
+  addEffect('hitRing', tx, ty, 0.26, { color:'#ffd7a0', r:(opt.r || 84) });
+  addEffect('explosion', tx, ty, 0.26, { color:'#ffb24a', r:Math.round((opt.r || 84) * 0.8) });
+  if(opt.heavy) addEffect('shockWave', tx, ty, 0.4, { facing:m.f, r:190, color:'#ffd76a' });
+  spawnParticles(tx, ty, 8, { color:'#ffe3a0', angle:ang, spread:1.9, spMin:170, spMax:430,
+    lifeMin:0.11, lifeMax:0.28, sizeMin:2, sizeMax:5, grav:320 });
+  spawnParticles(tx, ty, 4, { color:'#ff8a4a', angle:ang + Math.PI, spread:1.2, spMin:90, spMax:240,
+    lifeMin:0.16, lifeMax:0.36, sizeMin:2, sizeMax:4, grav:140 });
+  if(G){ G.flash = Math.max(G.flash || 0, opt.flash || 0.03); G.hitFlashColor = '#ffe8c0'; }
+  skShake(opt.shake || 4, 0.02, '#ffd76a');
+  return m;
 }
 function gunHide(p, on){
   if(!p) return;
@@ -23278,7 +23378,12 @@ function gunBlinkSmoke(x, y, facing){
   addEffect('explosion', x, y - 40, 0.35, { color:'#6f7a8a', r:70 });
   spawnParticles(x, y - 40, 10, { color:'#c9d6e6', angle:0, spread:6.3,
     spMin:40, spMax:150, lifeMin:0.2, lifeMax:0.4, sizeMin:2, sizeMax:5, grav:-20 });
-  v328Fx('gunner1', x, y - 60, 0.4, 140, '190,225,255', facing, { sizeMul:1.8, anchorY:0.5 });
+  /* ★v337 不贴图：用一圈向外散的白烟代替 */
+  for(let _i = 0; _i < 8; _i++){
+    const _a = (_i / 8) * Math.PI * 2;
+    spawnParticles(x, y - 56, 1, { color:'#dfe8f4', angle:_a, spread:0.5,
+      spMin:60, spMax:150, lifeMin:0.22, lifeMax:0.4, sizeMin:5, sizeMax:10, grav:-30 });
+  }
 }
 
 /* 1 装填：纯功能技——1.1 秒装满六发，不可打断，全程不造成任何伤害 */
@@ -23300,7 +23405,13 @@ function castGunReload(){
     if(!v328Go(p)) return;
     p.gunAmmo = 6;
     p.gunReloadUntil = (G.t || 0) + 0.05;
-    v328Fx('gunner0', p.x, p.y - 70, 0.45, 140, '255,214,140', p.facing);
+    /* ★v337 装填收势：压弹入仓的金属光点 + 枪口抬平（不贴图） */
+    for(let _i = 0; _i < 6; _i++){
+      const _mx = p.x + p.facing * 44, _my = p.y - 62 + _i * 2;
+      spawnParticles(_mx, _my, 2, { color:'#ffd76a', angle:-Math.PI * 0.5, spread:0.7,
+        spMin:60, spMax:170, lifeMin:0.12, lifeMax:0.26, sizeMin:2, sizeMax:4, grav:-60 });
+    }
+    gunPose(p, 0.2);
     spawnText(p.x, p.y - 158, 150, '弹仓 6/6', '#ffd76a', 18);
   });
 }
@@ -23331,9 +23442,8 @@ function castGunBlink(){
         if(!v328Go(p)) return;
         const t = wxFoe(p);
         if(!v328Alive(t)) return;
-        gunShotFx(p, t.x, t.y - 70);
+        gunFireBullet(p, t.x, t.y - 68, { r:88, width:4.2, shake:5 });
         v332Aoe(c, t.x, t.y, 100, 0.55, 2.2, { kb:60 });
-        skShake(5, 0.02, '#ffd76a');
       });
     }
   });
@@ -23359,9 +23469,8 @@ function castGunBlink(){
         if(!v328Go(p)) return;
         const t = wxFoe(p);
         if(!v328Alive(t)) return;
-        gunShotFx(p, t.x, t.y - 70);
+        gunFireBullet(p, t.x, t.y - 68, { r:88, width:4.2, shake:5 });
         v332Aoe(c, t.x, t.y, 100, 0.55, 2.2, { kb:60 });
-        skShake(5, 0.02, '#ffd76a');
       });
     }
   });
@@ -23380,21 +23489,33 @@ function castGunRicochet(){
   if(!c) return;
   const p = c.p;
   gunTake(p, 1);
+  /* ★v337 跳弹：① 从枪口打向地面 ② 在地面炸出一片火星 ③ 反弹出去命中敌人 */
+  const m0 = gunMuzzlePoint(p);
+  const gx = v328ClampX(p.x + p.facing * 150), gy = p.y;
+  gunMuzzleFlash(p, Math.atan2((gy - 18) - m0.y, gx - m0.x));
+  gunPose(p, 0.26);
+  addEffect('lightning', m0.x, m0.y, 0.11, { endX:gx, endY:gy - 18, color:'#fff6dc', width:4 });
   skAt(110, function(){
     if(!v328Go(p)) return;
-    const gx = p.x + p.facing * 150, gy = p.y;
-    v328Fx('gunner2', gx, gy - 20, 0.45, 130, '255,230,160', p.facing);
     addEffect('groundCrack', gx, gy, 0.4, { color:'#ffd76a', r:58 });
+    addEffect('impactCross', gx, gy - 12, 0.2, { color:'#fff2d0' });
+    spawnParticles(gx, gy - 10, 9, { color:'#ffd76a', angle:-Math.PI / 2, spread:1.9,
+      spMin:140, spMax:390, lifeMin:0.14, lifeMax:0.34, sizeMin:2, sizeMax:5, grav:430 });
     skShake(5, 0.02, '#ffd76a');
   });
   skAt(370, function(){
     if(!v328Go(p)) return;
     const t = wxFoe(p);
     const tx = v328Alive(t) ? t.x : p.x + p.facing * 320;
-    const ty = v328Alive(t) ? t.y : p.y;
-    v328Fx('gunner2', tx, ty - 64, 0.45, 150, '255,230,160', p.facing, { sizeMul:2.2 });
-    v332Aoe(c, tx, ty, 132, 1.50, 7.0, { kb:150 });
-    addEffect('hitRing', tx, ty - 40, 0.4, { color:'#ffd76a', r:90 });
+    const ty = v328Alive(t) ? (t.y - 68) : (p.y - 68);
+    addEffect('lightning', gx, gy - 18, 0.14, { endX:tx, endY:ty, color:'#ffd76a', width:4 });
+    addEffect('impactCross', tx, ty, 0.24, { color:'#fff2d0' });
+    addEffect('hitRing', tx, ty, 0.4, { color:'#ffd76a', r:96 });
+    addEffect('explosion', tx, ty, 0.28, { color:'#ffb24a', r:96 });
+    spawnParticles(tx, ty, 10, { color:'#ffe3a0', angle:Math.atan2(ty - (gy - 18), tx - gx), spread:1.6,
+      spMin:180, spMax:430, lifeMin:0.11, lifeMax:0.28, sizeMin:2, sizeMax:5, grav:320 });
+    v332Aoe(c, tx, ty + 68, 132, 1.50, 7.0, { kb:150 });
+    skShake(9, 0.03, '#ffd76a');
   });
 }
 
@@ -23404,21 +23525,39 @@ function castGunRoll(){
   if(!c) return;
   const p = c.p;
   gunTake(p, 2);
-  p.invuln = Math.max(p.invuln || 0, 0.3);
-  const dir = -(p.facing || 1);
-  p.x = v328ClampX(p.x + dir * 130);
-  v328Fx('gunner3', p.x, p.y - 40, 0.4, 150, '225,230,240', p.facing);
-  spawnParticles(p.x, p.y - 10, 10, { color:'#dcdce4', angle:0, spread:2.2,
-    spMin:80, spMax:220, lifeMin:0.25, lifeMax:0.45, sizeMin:3, sizeMax:7, grav:-20 });
+  const now0 = (G && G.t) || 0;
+  const dir = -(p.facing || 1);                       /* 朝背后翻，天然拉开距离 */
+  p.invuln = Math.max(p.invuln || 0, 0.62);
+  /* ★v337 ① 真的在地上滚一整圈：0.56 秒滚过 190px，整只人绕腰心转 360°（角色绘制层读 gunRollAng） */
+  const ROLL_MS = 560, ROLL_STEPS = 9, ROLL_DIST = 190;
+  p.gunRollT0 = now0;
+  p.gunRollUntil = now0 + ROLL_MS / 1000;
+  p.gunRollAng = 0;
+  p.gunRollFromX = p.x;
+  for(let i = 1; i <= ROLL_STEPS; i++){
+    skAt((ROLL_MS / ROLL_STEPS) * i, function(){
+      if(!v328Go(p)) return;
+      const k = i / ROLL_STEPS;
+      /* 整圈走到 2π（和 0 是同一个姿态，不会「啪」地弹回），收势由最后那一拍清 0 */
+      p.gunRollAng = k * Math.PI * 2 * (dir > 0 ? 1 : -1);
+      p.x = v328ClampX((p.gunRollFromX || p.x) + dir * ROLL_DIST * k);
+      /* 一路扬尘：滚动轨迹看得见 */
+      spawnParticles(p.x, p.y - 6, 3, { color:'#cfd6e0', angle:0, spread:2.6,
+        spMin:40, spMax:130, lifeMin:0.2, lifeMax:0.4, sizeMin:3, sizeMax:6, grav:-30 });
+    });
+  }
+  /* ② 滚完起身，就地朝敌人从枪口连开两枪 */
   for(let i = 0; i < 2; i++){
-    skAt(220 + i * 140, function(){
+    skAt(ROLL_MS + 70 + i * 150, function(){
       if(!v328Go(p)) return;
       const t = wxFoe(p);
       if(!v328Alive(t)) return;
-      gunShotFx(p, t.x, t.y - 70);
+      p.facing = (t.x < p.x) ? -1 : 1;
+      gunFireBullet(p, t.x, t.y - 68, { r:92, width:4.6, shake:5 });
       v332Aoe(c, t.x, t.y, 102, 0.58, 2.8, { kb:80 });
     });
   }
+  skAt(ROLL_MS + 70 + 150 * 2 + 140, function(){ if(p) p.gunRollAng = 0; });
 }
 
 /* 5 拔枪对决：蓄势后 220% + 枪伤 dot */
@@ -23435,7 +23574,8 @@ function castGunDuel(){
     if(!v328Alive(t)) return;
     let k = 2.20;
     if(t.isAI && (t.dodgeT || 0) > 0) k += 0.80;
-    v328Fx('gunner4', t.x, t.y - 66, 0.6, 180, '180,215,255', p.facing, { sizeMul:2.4 });
+    /* ★v337 重弹从枪口出：粗弹道 + 命中冲击波 */
+    gunFireBullet(p, t.x, t.y - 66, { r:150, width:7, flash:0.06, shake:14, heavy:true, hold:0.34 });
     v332Aoe(c, t.x, t.y, 152, k, 8.0 + ((t.isAI && (t.dodgeT || 0) > 0) ? 3.0 : 0), { kb:280 });
     const now = (G && G.t) || 0;
     t.gunWoundUntil = now + 3.0;
@@ -23473,6 +23613,8 @@ function castGunSix(){
   p.gunLastPos = p.x || 0;
   let landed = 0;
   v328Cinema(p, '六 连 点 名', '#ff8a5a', 2.4);
+  /* ★v337 电影演出层：黑边 + 巨型准星锁定 + 六道弹道 + 收束白闪 */
+  if(typeof ultCineStart === 'function') ultCineStart('gunner', p, wxFoe(p), { shots: shots });
   addEffect('runeCircle', p.x, p.y - 12, 0.9, { color:'#ff8a5a', n:6, r:130, spin:-6 });
   addEffect('afterImage', p.x, p.y, 0.5, { spriteKey:'gunner', anim:'skill', alpha:0.5, color:'#ff8a5a', facing:p.facing });
   v331Glow( p.x + p.facing * 30, p.y - 80, 0.4, { color:'#ffb08a' });
@@ -23493,11 +23635,9 @@ function castGunSix(){
     const ang = ANGLES[i % 6];
     const fromX = t.x - Math.cos(ang) * 460;
     const fromY = t.y - 70 - Math.sin(ang) * 220;
-    v328Fx('gunner3', t.x, t.y - 70, 0.4, 130, '255,190,120', p.facing,
-      { sizeMul:2.6, fromX:fromX, fromY:fromY });
-    addEffect('lightning', fromX, fromY, 0.16, { endX:t.x, endY:t.y - 70, color:'#ffd7b0', width:3 });
-    addEffect('impactCross', t.x, t.y - 66, 0.28, { color:'#fff0d8' });
-    v331Bloom( t.x, t.y - 66, 0.24, { color:'#ffb08a', r:110 });
+    /* ★v337 每一枪都从枪口真打出去：枪口闪光 + 弹道 + 命中炸裂（不再贴 gunner3 图片） */
+    gunFireBullet(p, t.x, t.y - 68, { r:96 + i * 6, width:5, flash:0.04, shake:5 + i,
+      heavy:(i === shots - 1), hold:0.30 });
     v332Aoe(c, t.x, t.y, 118, 0.55 * mul, 3.5 * mul, { kb:40 });
     addEffect('hitRing', t.x, t.y - 46, 0.3, { color:'#ff8a5a', r:86 });
     spawnText(t.x, t.y - 120 - (i % 3) * 14, 130, PARTS[i % 6], '#ffb08a', 15);
@@ -23513,8 +23653,8 @@ function castGunSix(){
   /* ★v334 用户口径：每开一枪人都要从原地消失、出现在另一个位置，六枪走六个身位。
      每一发都拆成「① 原地消失 ② 新身位现身 ③ 开枪」三段。 */
   const SPOT_OFF = [-260, 250, -170, 195, -320, 300];
-  /* ★v335 用户口径：整套演化放慢到 3 秒 —— 每枪间隔 380ms，六枪 = 230→2130ms，收尾 2930ms */
-  const SHOT_GAP = 380;
+  /* ★v337 用户口径：整套演化拉到 4 秒 —— 每枪间隔 520ms，六枪 = 270→2870ms，收尾 3440ms、收枪 3860ms */
+  const SHOT_GAP = 520;
   const shotBase = function(i){ return 230 + i * SHOT_GAP; };
   for(let i = 0; i < shots; i++){
     /* ① 原地消失：留一枚残影 + 烟雾，人凭空不见 */
@@ -23565,8 +23705,14 @@ function castGunSix(){
     v331Bloom( tx, ty - 90, 0.55, { color:'#ffd7b0', r:240 });
     addEffect('impactCross', tx, ty - 86, 0.5, { color:'#fffaf0' });
     v331Glow( tx, ty - 90, 0.6, { color:'#ffb08a' });
-    v328Fx('gunner6', tx, ty - 86, 0.9, 210, '255,190,140', p.facing,
-      { sizeMul:4.2, fromX:tx - p.facing * 420, fromY:ty - 120 });
+    /* ★v337 收尾不贴图：六道弹道从六个方向同时贯穿目标（六连点名的画面总结） */
+    for(let k6 = 0; k6 < 6; k6++){
+      const a6 = -2.6 + k6 * 0.95;
+      addEffect('lightning', tx + Math.cos(a6) * 420, ty - 70 + Math.sin(a6) * 260,
+                0.10, { endX:tx, endY:ty - 70, color:(k6 % 2 ? '#fff6dc' : '#ffb24a'), width:4 });
+    }
+    addEffect('shockWave', tx, ty, 0.5, { facing:p.facing, r:240, color:'#ff8a5a' });
+    addEffect('hitRing', tx, ty - 70, 0.5, { color:'#fff2d0', r:190 });
     spawnText(tx, ty - 206, 210, '六 发 · 入 魂', '#ff8a5a', 30);
     if(!weak && landed >= shots){
       v332Aoe(c, tx, ty, 150, 0.62, 7.0, { kb:200 });
@@ -23581,6 +23727,718 @@ function castGunSix(){
   });
 }
 
+
+;
+/* ===== js/19e_ultcine.js ===== */
+/* ==================== ★★v337 三职业（厨神 / 摸金校尉 / 神枪手）6 技电影演出层 ====================
+   参考妖圣「齐天·妖圣临世」的做法：屏幕空间叠层 —— 上下黑边压成电影画幅 + 世界压暗 +
+   巨型意象（铁锅 / 罗盘地裂 / 巨型准星）+ 逐字弹出的大标题 + 加色光效 + 关键帧白闪与震屏。
+   这一层只负责"看着震撼"，伤害仍由各自 castXxx 的时间轴结算，两者互不干扰。
+   绘制顺序：世界画完 → drawWukongEvent → 本层 → 梦境层 → HUD（所以 HUD 永远盖在最上面）。 */
+
+const ULT_CINE_META = {
+  chef:   { name:'满 汉 全 席', color:'#ffd76a', color2:'#ff8a3d', dur:3.6 },
+  tomb:   { name:'寻 龙 点 穴', color:'#5ad8f0', color2:'#2f6f9a', dur:3.4 },
+  gunner: { name:'六 连 点 名', color:'#ff9a6a', color2:'#ffd76a', dur:4.1 }
+};
+
+function ultCineStart(kind, p, foe, extra){
+  if(!p || !G) return null;
+  const meta = ULT_CINE_META[kind] || ULT_CINE_META.chef;
+  G.ultCine = {
+    kind: kind, meta: meta, t0: (G.t || 0), x: p.x, y: p.y,
+    facing: (p.facing >= 0 ? 1 : -1),
+    foeX: (foe && foe.x !== undefined) ? foe.x : p.x + (p.facing >= 0 ? 1 : -1) * 190,
+    foeY: (foe && foe.y !== undefined) ? foe.y : p.y,
+    fx: extra || {}
+  };
+  return G.ultCine;
+}
+function ultCineStop(){ if(G) G.ultCine = null; }
+
+/* ---------- 基础工具（全部屏幕空间，不改世界坐标） ---------- */
+function uc01(x){ return x < 0 ? 0 : (x > 1 ? 1 : x); }
+function ucEase(x){ return 1 - Math.pow(1 - uc01(x), 3); }
+function ucEaseIO(x){ x = uc01(x); return x * x * (3 - 2 * x); }
+function ucSX(worldX){ return worldX - ((G && G.camera) ? (G.camera.x || 0) : 0); }
+function ucT(){ return (G && G.t) || 0; }
+
+/* 电影黑边 */
+function ucBars(k){
+  const h = 76 * k;
+  if(h <= 0.5) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.94)';
+  ctx.fillRect(0, 0, VW, h);
+  ctx.fillRect(0, VH - h, VW, h);
+  /* 黑边内侧一道极细的金/冷光，像镜头镀膜 */
+  ctx.globalAlpha = 0.5 * k;
+  ctx.fillStyle = 'rgba(255,255,255,0.10)';
+  ctx.fillRect(0, h, VW, 1.2);
+  ctx.fillRect(0, VH - h - 1.2, VW, 1.2);
+  ctx.restore();
+}
+/* 世界压暗（中间留亮，边缘全黑）+ 整体色调 */
+function ucVignette(k, tint, tintA){
+  if(k <= 0.003) return;
+  ctx.save();
+  const g = ctx.createRadialGradient(VW * 0.5, VH * 0.54, VH * 0.20, VW * 0.5, VH * 0.54, VW * 0.60);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.62, 'rgba(0,0,0,' + (0.30 * k).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(0,0,0,' + (0.80 * k).toFixed(3) + ')');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+  if(tint){
+    ctx.globalAlpha = (tintA === undefined ? 0.14 : tintA) * k;
+    ctx.fillStyle = tint; ctx.fillRect(0, 0, VW, VH);
+  }
+  ctx.restore();
+}
+/* 逐字弹出的大标题（和妖圣召唤字同一套手感） */
+function ucTitle(text, el, t0, color, size){
+  const chars = String(text).split('');
+  const fs = size || 52;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for(let i = 0; i < chars.length; i++){
+    if(chars[i] === ' ') continue;
+    const k = uc01((el - (t0 + i * 0.062)) / 0.20);
+    if(k <= 0) continue;
+    const pop = 1 + (1 - ucEase(k)) * 0.85;
+    const y = VH * 0.255 - (1 - ucEase(k)) * 44;
+    const x = VW * 0.5 + (i - (chars.length - 1) / 2) * fs * 1.16;
+    ctx.globalAlpha = Math.min(1, k * 1.35);
+    ctx.font = 'bold ' + Math.round(fs * pop) + 'px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.shadowColor = color; ctx.shadowBlur = 30;
+    ctx.fillStyle = '#fffaea';
+    ctx.fillText(chars[i], x, y);
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2.2; ctx.strokeStyle = color;
+    ctx.globalAlpha *= 0.72;
+    ctx.strokeText(chars[i], x, y);
+  }
+  ctx.restore();
+}
+/* 全屏速度线（横向） */
+function ucSpeedLines(k, color){
+  if(k <= 0.01) return;
+  const t = ucT();
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.42 * k;
+  for(let i = 0; i < 22; i++){
+    const ph = (t * (0.9 + (i % 4) * 0.35) + i * 0.137) % 1;
+    const y = ph * VH;
+    const w = 90 + (i % 5) * 120;
+    const x = ((i * 173) % VW) - w * 0.5 + Math.sin(t * 2 + i) * 30;
+    const grd = ctx.createLinearGradient(x, y, x + w, y);
+    grd.addColorStop(0, 'rgba(255,255,255,0)');
+    grd.addColorStop(0.5, color);
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grd;
+    ctx.fillRect(x, y, w, 1.6 + (i % 3) * 0.8);
+  }
+  ctx.restore();
+}
+/* 地面椭圆光（比圆形更贴地） */
+function ucGroundLight(sx, sy, rw, color, a){
+  if(a <= 0.004) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = a;
+  const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, rw);
+  g.addColorStop(0, color);
+  g.addColorStop(0.5, color);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save();
+  ctx.translate(sx, sy); ctx.scale(1, 0.34);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, rw, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+}
+/* 加色光环 */
+function ucRing(sx, sy, r, lw, color, a){
+  if(a <= 0.004 || r <= 1) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = a;
+  ctx.strokeStyle = color; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+/* ==================== 厨神 · 满汉全席 ==================== */
+/* 巨型铁锅（程序绘制）：锅身 + 金边 + 锅内火光 + 蒸汽柱 */
+function ucChefPot(sx, sy, k, T, heat){
+  if(k <= 0.01) return;
+  const R = 190 * ucEase(k);
+  const body = 118 * ucEase(k);
+  ctx.save();
+  ctx.translate(sx, sy);
+  /* 灶火：锅下火苗 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 9; i++){
+    const a = -0.5 + i * 0.125 + Math.sin(T * 3 + i) * 0.06;
+    const h = (46 + 26 * Math.sin(T * 6 + i * 1.7)) * ucEase(k);
+    const x = Math.cos(a) * R * 0.62, y = Math.sin(a) * 8 + 6;
+    const grd = ctx.createLinearGradient(x, y, x, y - h);
+    grd.addColorStop(0, 'rgba(255,240,180,0.95)');
+    grd.addColorStop(0.55, 'rgba(255,140,50,0.55)');
+    grd.addColorStop(1, 'rgba(255,80,20,0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.moveTo(x - 9, y); ctx.quadraticCurveTo(x - 3, y - h * 0.6, x + Math.sin(T * 5 + i) * 6, y - h);
+    ctx.quadraticCurveTo(x + 5, y - h * 0.5, x + 9, y);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+  /* 锅身（侧面看是梯形厚铁锅） */
+  ctx.beginPath();
+  ctx.moveTo(-R, 0);
+  ctx.quadraticCurveTo(-R * 0.96, body * 1.28, 0, body * 1.32);
+  ctx.quadraticCurveTo(R * 0.96, body * 1.28, R, 0);
+  ctx.closePath();
+  const gb = ctx.createLinearGradient(0, 0, 0, body * 1.32);
+  gb.addColorStop(0, 'rgba(36,26,18,0.96)');
+  gb.addColorStop(0.55, 'rgba(20,14,10,0.96)');
+  gb.addColorStop(1, 'rgba(52,38,24,0.92)');
+  ctx.fillStyle = gb; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,203,110,0.85)'; ctx.lineWidth = 3.2; ctx.stroke();
+  /* 锅口金边 */
+  ctx.beginPath();
+  ctx.ellipse(0, 0, R, R * 0.20, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(28,20,12,0.98)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,214,120,0.95)'; ctx.lineWidth = 4; ctx.stroke();
+  /* 锅内热油翻滚（火候越高越亮） */
+  const hot = 0.45 + 0.55 * uc01((heat || 0) / 10);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const gi = ctx.createRadialGradient(0, 0, 4, 0, 0, R * 0.94);
+  gi.addColorStop(0, 'rgba(255,246,214,' + (0.80 * hot).toFixed(3) + ')');
+  gi.addColorStop(0.42, 'rgba(255,168,64,' + (0.52 * hot).toFixed(3) + ')');
+  gi.addColorStop(1, 'rgba(255,90,20,0)');
+  ctx.fillStyle = gi;
+  ctx.beginPath(); ctx.ellipse(0, 0, R * 0.94, R * 0.185, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  /* 蒸汽柱：从锅里冲到画外 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 7; i++){
+    const ph = (T * 0.55 + i * 0.14) % 1;
+    const h = 520 * ph * ucEase(k);
+    const wc = (26 + i * 7) * (1 - ph * 0.45);
+    const xx = Math.sin(T * 1.6 + i) * 34 + (i - 3) * 16;
+    const a = (0.28 * (1 - ph) * ucEase(k)).toFixed(3);
+    const gs = ctx.createLinearGradient(xx, 0, xx, -h);
+    gs.addColorStop(0, 'rgba(255,236,190,' + a + ')');
+    gs.addColorStop(0.6, 'rgba(255,205,140,' + (a * 0.5).toFixed(3) + ')');
+    gs.addColorStop(1, 'rgba(255,190,120,0)');
+    ctx.fillStyle = gs;
+    ctx.beginPath(); ctx.ellipse(xx, -h * 0.5, wc, h * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  ctx.restore();
+}
+/* 一道菜从天砸落：菜盘贴图（有素材用素材，没素材画盘） */
+function ucDishDrop(sx, sy, k, spin, sz){
+  const im = (typeof FX_IMAGES !== 'undefined') ? FX_IMAGES.dishPlate : null;
+  const R = (sz || 150) * (0.75 + 0.35 * ucEase(k));
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(spin || 0);
+  ctx.globalAlpha = Math.min(1, 0.35 + k * 1.1);
+  if(im && im.ok && im.naturalWidth){
+    ctx.drawImage(im, -R, -R * 0.62, R * 2, R * 1.24);
+  }else{
+    ctx.beginPath(); ctx.ellipse(0, 0, R, R * 0.56, 0, 0, Math.PI * 2);
+    const g = ctx.createRadialGradient(0, -R * 0.12, R * 0.1, 0, 0, R);
+    g.addColorStop(0, 'rgba(255,250,238,0.98)');
+    g.addColorStop(0.72, 'rgba(238,226,198,0.96)');
+    g.addColorStop(1, 'rgba(190,160,110,0.9)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,208,120,0.95)'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  ctx.restore();
+}
+/* 长桌：横贯屏幕的一整席（桌布 + 金边 + 一溜盘子） */
+function ucBanquetTable(k, T, n){
+  if(k <= 0.01) return;
+  const y = VH * 0.80;
+  const hh = 128 * ucEase(k);
+  const halfW = VW * 0.52 * ucEase(k);
+  ctx.save();
+  ctx.translate(VW * 0.5, y);
+  /* 桌面（红绒 + 金边） */
+  ctx.beginPath();
+  ctx.moveTo(-halfW, 0);
+  ctx.lineTo(halfW, 0);
+  ctx.lineTo(halfW * 1.06, hh * 0.42);
+  ctx.lineTo(-halfW * 1.06, hh * 0.42);
+  ctx.closePath();
+  const gt = ctx.createLinearGradient(0, 0, 0, hh * 0.42);
+  gt.addColorStop(0, 'rgba(150,28,24,0.96)');
+  gt.addColorStop(0.5, 'rgba(104,18,16,0.96)');
+  gt.addColorStop(1, 'rgba(62,10,10,0.96)');
+  ctx.fillStyle = gt; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,206,110,0.92)'; ctx.lineWidth = 3; ctx.stroke();
+  /* 桌前沿的流苏 */
+  ctx.save();
+  ctx.globalAlpha = 0.75;
+  ctx.strokeStyle = 'rgba(255,214,130,0.8)'; ctx.lineWidth = 2;
+  for(let i = 0; i <= 40; i++){
+    const xx = -halfW * 1.06 + (i / 40) * halfW * 2.12;
+    ctx.beginPath(); ctx.moveTo(xx, hh * 0.42); ctx.lineTo(xx + 3, hh * 0.42 + 14); ctx.stroke();
+  }
+  ctx.restore();
+  /* 一溜盘子 */
+  const cnt = Math.max(6, Math.min(11, n || 8));
+  for(let i = 0; i < cnt; i++){
+    const t = (i + 0.5) / cnt;
+    const xx = (t - 0.5) * halfW * 1.86;
+    const yy = -10 - Math.sin(t * Math.PI) * 8;
+    ucDishDrop(xx, yy, 1, 0, 58 + (i % 3) * 4);
+  }
+  /* 桌面反光 */
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.20 + 0.10 * Math.sin(T * 3);
+  const gl = ctx.createLinearGradient(-halfW, 0, halfW, 0);
+  gl.addColorStop(0, 'rgba(255,220,140,0)');
+  gl.addColorStop(0.5, 'rgba(255,230,170,0.8)');
+  gl.addColorStop(1, 'rgba(255,220,140,0)');
+  ctx.fillStyle = gl;
+  ctx.fillRect(-halfW, -6, halfW * 2, 14);
+  ctx.restore();
+  ctx.restore();
+}
+function ucDrawChefCine(ev, el, dur, meta){
+  const x = ucSX(ev.x), y = ev.y;
+  const fx = ucSX(ev.foeX), fy = ev.foeY;
+  const T = ucT();
+  const heat = (ev.fx && ev.fx.heat) || 0;
+  const dishes = Math.max(6, Math.min(9, (ev.fx && ev.fx.waves) || 6));
+  /* 0.00 画幅压进来 + 世界压暗 */
+  const barsK = uc01(el / 0.22) * (1 - uc01((el - (dur - 0.20)) / 0.20));
+  ucBars(barsK);
+  ucVignette(uc01(el / 0.25), '#2a1206', 0.18);
+  /* 0.05 标题 */
+  ucTitle(meta.name, el, 0.05, meta.color, 54);
+  /* 0.15~1.35 巨型铁锅从地里升起 */
+  const potK = uc01((el - 0.15) / 1.05);
+  if(potK > 0.001){
+    ucGroundLight(x, y + 6, 300 * ucEase(potK), 'rgba(255,170,70,0.55)', 0.55 * ucEase(potK));
+    ucChefPot(x, y + 8, potK, T, heat);
+  }
+  /* 0.85~2.55 菜从画外一道道砸在敌人头顶 */
+  const dropStart = 0.85, dropGap = Math.min(0.20, 1.62 / dishes);
+  for(let i = 0; i < dishes; i++){
+    const d0 = dropStart + i * dropGap;
+    const tt = el - d0;
+    if(tt < 0 || tt > 0.62) continue;
+    const fall = uc01(tt / 0.34);
+    const landY = ucEase(fall);
+    const yy = (-190 + (fy - (-190)) * landY);
+    const xx = fx + Math.sin(i * 1.7) * 46 * (1 - landY);
+    /* 落的尾迹 */
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (0.55 * (1 - landY * 0.35)).toFixed(3);
+    const tr = ctx.createLinearGradient(xx, yy - 150, xx, yy);
+    tr.addColorStop(0, 'rgba(255,180,80,0)');
+    tr.addColorStop(1, 'rgba(255,226,160,0.85)');
+    ctx.fillStyle = tr;
+    ctx.fillRect(xx - 11, yy - 150, 22, 150);
+    ctx.restore();
+    ucDishDrop(xx, yy - 40, 1 - landY * 0.25, (1 - landY) * 1.4, 96);
+    /* 落地冲击 */
+    if(tt > 0.34){
+      const ik = uc01((tt - 0.34) / 0.26);
+      ucRing(xx, fy - 34, 60 + 160 * ik, 7 * (1 - ik), 'rgba(255,232,170,0.9)', (1 - ik));
+      ucGroundLight(xx, fy + 4, 210 * ik, 'rgba(255,190,90,0.5)', 0.5 * (1 - ik));
+    }
+  }
+  /* 2.55~2.95 整席上桌 + 横扫白闪 */
+  const tableK = uc01((el - 2.52) / 0.34);
+  if(tableK > 0.001) ucBanquetTable(tableK, T, dishes);
+  const sweep = uc01((el - 2.60) / 0.30);
+  if(sweep > 0 && sweep < 1){
+    const sx = VW * (0.1 + sweep * 1.05);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.72 * (1 - Math.abs(sweep - 0.5) * 1.4);
+    const gg = ctx.createLinearGradient(sx - 190, 0, sx + 190, 0);
+    gg.addColorStop(0, 'rgba(255,255,255,0)');
+    gg.addColorStop(0.5, 'rgba(255,252,236,0.98)');
+    gg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gg; ctx.fillRect(sx - 190, 0, 380, VH);
+    ctx.restore();
+  }
+  /* 2.62 高潮：光柱 + 全屏金闪 + 震屏（只在那一刻打一次） */
+  if(!ev._boom && el >= 2.62){
+    ev._boom = true;
+    G.flash = Math.max(G.flash || 0, 0.20);
+    G.hitFlashColor = '#fff0c8';
+    G.shake = Math.max(G.shake || 0, 22);
+    if(typeof fxHitstop === 'function') fxHitstop(0.12);
+  }
+  /* 2.6 之后：敌人位置金柱 + 星芒 */
+  if(el >= 2.60 && el < dur){
+    const bk = uc01((el - 2.60) / 0.30);
+    const beamW = 150 * (1 - bk * 0.25);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const bg = ctx.createLinearGradient(fx, fy, fx, 0);
+    bg.addColorStop(0, 'rgba(255,240,190,' + (0.55 * (1 - bk * 0.6)).toFixed(3) + ')');
+    bg.addColorStop(1, 'rgba(255,190,90,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(fx - beamW * 0.5, 0, beamW, fy); 
+    ctx.restore();
+    ucSpeedLines(uc01((el - 2.6) / 0.2) * (1 - uc01((el - (dur - 0.4)) / 0.4)), 'rgba(255,214,120,0.9)');
+  }
+  /* 收尾淡出 */
+  const out = uc01((el - (dur - 0.35)) / 0.35);
+  if(out > 0){ ctx.save(); ctx.globalAlpha = 0.5 * out; ctx.fillStyle = '#2a1206'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+}
+
+/* ==================== 摸金校尉 · 寻龙点穴 ==================== */
+/* 巨大风水罗盘（程序绘制） */
+function ucCompass(sx, sy, k, T){
+  if(k <= 0.01) return;
+  const R = 300 * ucEase(k);
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.globalAlpha = 0.85 * k;
+  /* 三层同心环 */
+  for(let i = 0; i < 3; i++){
+    ctx.beginPath();
+    ctx.ellipse(0, 0, R * (1 - i * 0.22), R * (0.34 - i * 0.062), 0, 0, Math.PI * 2);
+    ctx.strokeStyle = i === 0 ? 'rgba(150,240,255,0.85)' : 'rgba(110,200,240,0.55)';
+    ctx.lineWidth = i === 0 ? 3 : 1.6;
+    ctx.stroke();
+  }
+  /* 24 方位刻度 */
+  const rot = T * 0.55;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(let i = 0; i < 24; i++){
+    const a = rot + (i / 24) * Math.PI * 2;
+    const long = (i % 3 === 0);
+    const r1 = R * 0.98, r2 = R * (long ? 0.80 : 0.88);
+    ctx.strokeStyle = long ? 'rgba(180,255,255,0.9)' : 'rgba(90,190,230,0.55)';
+    ctx.lineWidth = long ? 2.4 : 1.2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.34);
+    ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2 * 0.34);
+    ctx.stroke();
+  }
+  /* 指针：一阴一阳两根，反向缓慢转 */
+  ctx.strokeStyle = 'rgba(255,240,190,0.95)'; ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(Math.cos(rot * 1.7) * R * 0.72, Math.sin(rot * 1.7) * R * 0.24);
+  ctx.lineTo(-Math.cos(rot * 1.7) * R * 0.72, -Math.sin(rot * 1.7) * R * 0.24);
+  ctx.stroke();
+  ctx.restore();
+  /* 八卦方位字（简化为八个光点） */
+  for(let i = 0; i < 8; i++){
+    const a = -rot * 0.6 + (i / 8) * Math.PI * 2;
+    const px = Math.cos(a) * R * 0.90, py = Math.sin(a) * R * 0.30;
+    ctx.fillStyle = 'rgba(200,255,255,0.85)';
+    ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+/* 地裂：从施法点往两侧劈开的折线裂口 */
+function ucEarthCracks(sx, sy, k, T){
+  if(k <= 0.01) return;
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.globalCompositeOperation = 'lighter';
+  for(let s = -1; s <= 1; s += 2){
+    let px = 0, py = 0;
+    const seg = 9;
+    for(let i = 0; i < seg; i++){
+      const grow = ucEase(uc01(k * 1.35 - i * 0.09));
+      if(grow <= 0) break;
+      const nx = px + s * (46 + i * 12) * grow;
+      const ny = py + Math.sin(i * 2.1 + s) * 12 * grow;
+      const a = (0.75 - i * 0.055) * k;
+      ctx.strokeStyle = 'rgba(120,235,255,' + a.toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1, 7 - i * 0.65);
+      ctx.beginPath(); ctx.moveTo(px, py * 0.42); ctx.lineTo(nx, ny * 0.42); ctx.stroke();
+      ctx.strokeStyle = 'rgba(30,60,90,' + (a * 0.85).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(2, 11 - i * 0.9);
+      ctx.beginPath(); ctx.moveTo(px, py * 0.42 + 3); ctx.lineTo(nx, ny * 0.42 + 3); ctx.stroke();
+      px = nx; py = ny;
+    }
+  }
+  ctx.restore();
+}
+/* 龙脉：从地底沿 S 形冲天的龙形气流（节点链 + 头 + 鳞光） */
+function ucDragon(sx, sy, k, T){
+  if(k <= 0.005) return;
+  const N = 22;
+  const pts = [];
+  const riseH = 470 * ucEase(k);
+  for(let i = 0; i < N; i++){
+    const t = i / (N - 1);
+    pts.push({
+      x: sx + Math.sin(t * 5.2 + T * 1.8) * (74 * (1 - t * 0.45)),
+      y: sy - t * riseH * 0.92
+    });
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  /* 身体：从尾到头逐段变粗、变亮 */
+  for(let i = 1; i < N; i++){
+    const a = pts[i - 1], b = pts[i];
+    const w = 4 + i * 1.5;
+    const al = (0.14 + (i / N) * 0.52) * ucEase(k);
+    ctx.strokeStyle = 'rgba(120,240,255,' + al.toFixed(3) + ')';
+    ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    /* 背鳍鳞光 */
+    if(i % 3 === 0){
+      ctx.strokeStyle = 'rgba(230,255,255,' + (al * 0.9).toFixed(3) + ')';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - 12, b.y - 14);
+      ctx.stroke();
+    }
+  }
+  /* 龙头：三角头 + 双角 + 竖瞳 */
+  const h0 = pts[N - 1];
+  const ang = Math.atan2(pts[N - 1].y - pts[N - 3].y, pts[N - 1].x - pts[N - 3].x);
+  ctx.save();
+  ctx.translate(h0.x, h0.y); ctx.rotate(ang);
+  const hk = ucEase(uc01(k * 1.1));
+  ctx.fillStyle = 'rgba(180,250,255,' + (0.85 * hk).toFixed(3) + ')';
+  ctx.beginPath();
+  ctx.moveTo(34 * hk, 0); ctx.lineTo(-6 * hk, -20 * hk);
+  ctx.lineTo(-18 * hk, 0); ctx.lineTo(-6 * hk, 20 * hk);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(2 * hk, -12 * hk); ctx.lineTo(-16 * hk, -34 * hk);
+  ctx.moveTo(2 * hk, 12 * hk); ctx.lineTo(-16 * hk, 34 * hk);
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(20,30,40,0.95)';
+  ctx.beginPath(); ctx.ellipse(12 * hk, -5 * hk, 4 * hk, 6 * hk, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,120,90,0.95)';
+  ctx.beginPath(); ctx.arc(12 * hk, -5 * hk, 2.1 * hk, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  /* 龙身光晕 */
+  for(let i = 0; i < 10; i++){
+    const t = (T * 0.9 + i * 0.1) % 1;
+    const ix = Math.floor(t * (N - 1));
+    ctx.globalAlpha = (0.5 * (1 - t)).toFixed(3);
+    ctx.fillStyle = 'rgba(150,245,255,0.9)';
+    ctx.beginPath(); ctx.arc(pts[ix].x, pts[ix].y, 2.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function ucDrawTombCine(ev, el, dur, meta){
+  const x = ucSX(ev.x), y = ev.y;
+  const fx = ucSX(ev.foeX), fy = ev.foeY;
+  const T = ucT();
+  const barsK = uc01(el / 0.22) * (1 - uc01((el - (dur - 0.20)) / 0.20));
+  ucBars(barsK);
+  ucVignette(uc01(el / 0.25), '#04161f', 0.22);
+  ucTitle(meta.name, el, 0.05, meta.color, 52);
+  /* 0.12~1.5 罗盘巨影（在施法者脚下铺开） */
+  const compK = uc01((el - 0.12) / 0.7) * (1 - uc01((el - 1.45) / 0.35));
+  if(compK > 0.001){
+    ucGroundLight(x, y + 4, 330, 'rgba(90,216,240,0.42)', 0.5 * compK);
+    ucCompass(x, y + 4, compK, T);
+  }
+  /* 0.45~1.7 地裂向两侧蔓延 */
+  ucEarthCracks(x, y + 2, uc01((el - 0.45) / 0.9) * (1 - uc01((el - 2.6) / 0.4)), T);
+  /* 1.35~2.75 龙脉从地底冲天 */
+  const dk = uc01((el - 1.35) / 1.15);
+  if(dk > 0.001){
+    ucGroundLight(x, y + 4, 260, 'rgba(120,240,255,0.45)', 0.55 * (1 - dk * 0.5));
+    ucDragon(x, y + 6, dk, T);
+  }
+  /* 2.35 高潮：青色天光 + 全屏闪 */
+  if(!ev._boom && el >= 2.30){
+    ev._boom = true;
+    G.flash = Math.max(G.flash || 0, 0.18);
+    G.hitFlashColor = '#d8fbff';
+    G.shake = Math.max(G.shake || 0, 20);
+    if(typeof fxHitstop === 'function') fxHitstop(0.10);
+  }
+  /* 2.30~ 敌人头顶天光柱 + 冲击环 */
+  if(el >= 2.30 && el < dur){
+    const bk = uc01((el - 2.30) / 0.32);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const bg = ctx.createLinearGradient(fx, 0, fx, fy);
+    bg.addColorStop(0, 'rgba(190,255,255,' + (0.45 * (1 - bk * 0.5)).toFixed(3) + ')');
+    bg.addColorStop(1, 'rgba(80,200,255,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(fx - 90 * (1 - bk * 0.3), 0, 180 * (1 - bk * 0.3), fy);
+    ctx.restore();
+    ucRing(fx, fy - 50, 90 + 190 * bk, 8 * (1 - bk), 'rgba(180,250,255,0.95)', 1 - bk);
+    ucSpeedLines(uc01((el - 2.30) / 0.2) * (1 - uc01((el - (dur - 0.4)) / 0.4)), 'rgba(120,235,255,0.85)');
+  }
+  const out = uc01((el - (dur - 0.35)) / 0.35);
+  if(out > 0){ ctx.save(); ctx.globalAlpha = 0.5 * out; ctx.fillStyle = '#04161f'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+}
+
+/* ==================== 神枪手 · 六连点名 ==================== */
+/* 巨型准星：双圈 + 四刻度 + 中心十字，带锁定收缩 */
+function ucCrosshair(sx, sy, R, k, color){
+  if(k <= 0.01) return;
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.globalAlpha = k;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.78, 0, Math.PI * 2); ctx.stroke();
+  /* 四个角刻 */
+  for(let i = 0; i < 4; i++){
+    const a = i * Math.PI / 2 + (G.t || 0) * 0.6;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * R * 0.78, Math.sin(a) * R * 0.78);
+    ctx.lineTo(Math.cos(a) * R * 1.16, Math.sin(a) * R * 1.16);
+    ctx.lineWidth = 2.2; ctx.stroke();
+  }
+  /* 中心十字 */
+  ctx.beginPath();
+  ctx.moveTo(-R * 0.30, 0); ctx.lineTo(-R * 0.10, 0);
+  ctx.moveTo(R * 0.10, 0); ctx.lineTo(R * 0.30, 0);
+  ctx.moveTo(0, -R * 0.30); ctx.lineTo(0, -R * 0.10);
+  ctx.moveTo(0, R * 0.10); ctx.lineTo(0, R * 0.30);
+  ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.restore();
+}
+/* 弹道：起点渐隐、终点最亮的能量线 */
+function ucTracer(x1, y1, x2, y2, k, color){
+  if(k <= 0.01) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = k;
+  const g = ctx.createLinearGradient(x1, y1, x2, y2);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(0.55, color);
+  g.addColorStop(1, 'rgba(255,255,255,0.98)');
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 2 + 3 * k;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.restore();
+}
+/* 命中星芒 */
+function ucImpactStar(sx, sy, r, k, color){
+  if(k <= 0.01) return;
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = k;
+  ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 2;
+  for(let i = 0; i < 8; i++){
+    const a = i * Math.PI / 4 + 0.2;
+    const l = (i % 2 ? r * 1.5 : r) * (0.5 + k * 0.9);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * l, Math.sin(a) * l); ctx.stroke();
+  }
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.34 * (0.6 + k), 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function ucDrawGunnerCine(ev, el, dur, meta){
+  const x = ucSX(ev.x), y = ev.y - 70;
+  const fx = ucSX(ev.foeX), fy = ev.foeY - 70;
+  const T = ucT();
+  const barsK = uc01(el / 0.22) * (1 - uc01((el - (dur - 0.20)) / 0.20));
+  ucBars(barsK);
+  ucVignette(uc01(el / 0.25), '#1a0806', 0.20);
+  ucTitle(meta.name, el, 0.04, meta.color, 52);
+  /* 0.10~0.6 准星从大收拢锁死敌人 */
+  const lockK = uc01((el - 0.10) / 0.45);
+  const lockR = 210 - 105 * ucEase(lockK);
+  if(el > 0.10 && el < dur - 0.3){
+    ucCrosshair(fx, fy, lockR, 0.55 + 0.35 * Math.sin(T * 5), 'rgba(255,120,90,0.92)');
+    /* 锁定四角框 */
+    ctx.save();
+    ctx.globalAlpha = 0.6 * ucEase(lockK);
+    ctx.strokeStyle = 'rgba(255,150,110,0.9)'; ctx.lineWidth = 2;
+    const s = lockR * 1.5, c = s * 0.28;
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function(q){
+      ctx.beginPath();
+      ctx.moveTo(fx + q[0] * s, fy + q[1] * s - q[1] * c);
+      ctx.lineTo(fx + q[0] * s, fy + q[1] * s);
+      ctx.lineTo(fx + q[0] * s - q[0] * c, fy + q[1] * s);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+  /* ★v337 与 6 技真实时间轴对齐：每枪 520ms，第一枪 270ms 起 */
+  const shotGap = 0.52, shot0 = 0.27;
+  for(let i = 0; i < 6; i++){
+    const t0 = shot0 + i * shotGap;
+    const tt = el - t0;
+    if(tt < 0 || tt > 0.26) continue;
+    const k = 1 - uc01(tt / 0.26);
+    /* 枪口闪光 */
+    ucImpactStar(x + ev.facing * 46, y + 8, 26, k, 'rgba(255,220,150,0.95)');
+    /* 主弹道 + 两条偏移 */
+    ucTracer(x + ev.facing * 52, y + 8, fx, fy, k, 'rgba(255,210,140,0.95)');
+    ucTracer(x + ev.facing * 52, y + 14, fx, fy + 9, k * 0.5, 'rgba(120,220,255,0.7)');
+    ucTracer(x + ev.facing * 52, y + 2, fx, fy - 9, k * 0.5, 'rgba(120,220,255,0.7)');
+    /* 命中 */
+    ucImpactStar(fx, fy, 22, k, 'rgba(255,240,190,0.95)');
+    ucRing(fx, fy, 40 + 90 * (1 - k), 6 * k, 'rgba(255,220,160,0.9)', k);
+  }
+  /* 2.25 高潮：六道弹道同时收束 + 全屏白闪 */
+  if(!ev._boom && el >= 3.44){
+    ev._boom = true;
+    G.flash = Math.max(G.flash || 0, 0.20);
+    G.hitFlashColor = '#fff4e0';
+    G.shake = Math.max(G.shake || 0, 21);
+    if(typeof fxHitstop === 'function') fxHitstop(0.12);
+  }
+  if(el >= 3.44 && el < dur){
+    const bk = uc01((el - 3.44) / 0.28);
+    const fade = 1 - uc01((el - 3.78) / 0.32);
+    if(fade > 0.01){
+      for(let i = 0; i < 6; i++){
+        const ang = -0.9 + i * 0.36;
+        ucTracer(fx + Math.cos(ang) * 520, fy + Math.sin(ang) * 320, fx, fy,
+                 fade * (0.4 + 0.6 * bk), 'rgba(255,190,120,0.9)');
+      }
+    }
+    /* 巨大 × 压在敌人身上 */
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (1 - bk) * 0.9;
+    ctx.strokeStyle = 'rgba(255,240,210,0.95)';
+    ctx.lineWidth = 10 * (1 - bk) + 2;
+    const L = 150 * (0.6 + 0.6 * bk);
+    ctx.beginPath();
+    ctx.moveTo(fx - L, fy - L * 0.7); ctx.lineTo(fx + L, fy + L * 0.7);
+    ctx.moveTo(fx + L, fy - L * 0.7); ctx.lineTo(fx - L, fy + L * 0.7);
+    ctx.stroke();
+    ctx.restore();
+    ucSpeedLines(uc01((el - 2.20) / 0.2) * (1 - uc01((el - (dur - 0.4)) / 0.4)), 'rgba(255,170,120,0.85)');
+  }
+  const out = uc01((el - (dur - 0.35)) / 0.35);
+  if(out > 0){ ctx.save(); ctx.globalAlpha = 0.5 * out; ctx.fillStyle = '#1a0806'; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+}
+
+/* ---------- 总入口：世界画完、HUD 之前调用一次 ---------- */
+function drawUltCine(){
+  const ev = G && G.ultCine;
+  if(!ev || !ev.meta) return;
+  const el = ucT() - ev.t0;
+  const dur = ev.meta.dur;
+  if(el < 0){ return; }
+  if(el > dur + 0.02){ G.ultCine = null; return; }
+  try{
+    if(ev.kind === 'chef') ucDrawChefCine(ev, el, dur, ev.meta);
+    else if(ev.kind === 'tomb') ucDrawTombCine(ev, el, dur, ev.meta);
+    else if(ev.kind === 'gunner') ucDrawGunnerCine(ev, el, dur, ev.meta);
+  }catch(e){ G.ultCine = null; }
+}
 
 ;
 /* ===== js/19_skills.js ===== */
@@ -39852,12 +40710,20 @@ function fireBasicProjectile(p, c){
   const dir = p.facing || 1;
   /* ★ v81：枪口高度用轨道 y 而非视觉 y——平滑过渡中投射物也不会飘出轨道 */
   const shotLane = entLane(p);
-  const sx = p.x + dir * 22, sy = laneY(shotLane) - 12;
+  /* ★v337 神枪手：普攻也必须是「枪口吐出子弹」——起点取枪口坐标，并补枪口闪光 + 后坐 */
+  const _isGunner = (w.id === 'gunner');
+  const _muz = _isGunner && (typeof gunMuzzlePoint === 'function') ? gunMuzzlePoint(p) : null;
+  if(_muz && typeof gunMuzzleFlash === 'function'){
+    gunMuzzleFlash(p, 0);
+    if(typeof gunPose === 'function') gunPose(p, 0.18);
+  }
+  const sx = _muz ? _muz.x : (p.x + dir * 22);
+  const sy = _muz ? _muz.y : (laneY(shotLane) - 12);
   /* ★ v51 纯直射：不做任何目标锁定，水平直飞 */
   const vx = dir * cfg.speed, vy = 0;
   const pr = {
     kind:'spellShot', subKind:w.id,
-    x:sx, y:sy, h:40, vx, vy,   /* ★ h 只抬视觉高度：法术弹从手臂高度平飞，不贴地 */
+    x:sx, y:sy, h:_isGunner ? 0 : 40, vx, vy,   /* ★v337 枪手子弹已经在枪口高度，不再额外抬 */
     life:1.15, w:cfg.w, hh:cfg.hh,
     dmg:atkVal, pierce:cfg.pierce, hitSet:new Set(),
     color:cfg.color, glow:cfg.glow, core:cfg.core, rot:0, owner:p, trail:true,
@@ -57854,12 +58720,13 @@ function drawChefHeatBar(ent){
   const heat = Math.max(0, Math.min(20, Math.round(ent.chefHeat || 0)));
   const burnt = !!ent.chefBurnt || heat > 10;
   let label, col;
-  if(burnt){ label = '糊 锅 · 废 品（过十成）'; col = '#ff8a5a'; }
-  else if(heat >= 10){ label = '十 成 · 极 品 御 膳'; col = '#ffe9a8'; }   /* ★v335 十成才是最佳 */
-  else if(heat >= 8){ label = '九 成 · 上 品'; col = '#fff2c8'; }
-  else if(heat >= 7){ label = '七 成 · 上 品'; col = '#ffb24a'; }
-  else if(heat >= 5){ label = '半 熟 · 中 品'; col = '#ffd76a'; }
-  else { label = '夹 生 · 下 品'; col = '#9fb3c8'; }
+  /* ★v337 结论直接标出这一档开席能打多少：让玩家一眼判断「现在开不开」 */
+  if(burnt){ label = '糊 锅 · 废 品（赔 15%）'; col = '#ff8a5a'; }
+  else if(heat >= 10){ label = '十 成 · 极 品 御 膳 -100%'; col = '#ffe9a8'; }   /* ★v335 十成才是最佳 */
+  else if(heat >= 8){ label = '九 成 · 上 品 -32%'; col = '#fff2c8'; }
+  else if(heat >= 7){ label = '七 成 · 上 品 -32%'; col = '#ffb24a'; }
+  else if(heat >= 5){ label = '半 熟 · 中 品 -15%'; col = '#ffd76a'; }
+  else { label = '夹 生 · 下 品 -5%'; col = '#9fb3c8'; }
   const cellW = 7, gap = 1, cells = 10;
   const totalW = cells * cellW + (cells - 1) * gap;
   const x0 = -totalW / 2, y0 = -152, h = 7;
@@ -61516,6 +62383,8 @@ function loopBody(now){
     if(typeof drawSpearCageScreen === 'function') drawSpearCageScreen();   /* ★v245 霸王枪：天光/贯顶金白闪 */
     if(typeof drawBladeRiftScreen === 'function') drawBladeRiftScreen();   /* ★v244 裂岳一刀：血云/标题/落点橙白闪 */
     if(typeof drawWukongEvent === 'function') drawWukongEvent();
+    /* ★v337 厨神 / 摸金校尉 / 神枪手 6 技电影演出层（黑边 + 巨型意象 + 大字 + 全屏闪） */
+    if(typeof drawUltCine === 'function') drawUltCine();
     /* ★v237 催梦师·南柯一梦：梦境舞台（水墨压暗 / 巨月 / 纸蝶 / 破梦进度），同样在 HUD 之前 */
     if(typeof drawDreamEvent === 'function') drawDreamEvent();
     /* ★v294 冰封万里：全屏霜花暗角（屏幕层，HUD 之下，不挡血条与技能栏） */
